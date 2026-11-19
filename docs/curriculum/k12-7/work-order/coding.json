@@ -12304,6 +12304,66 @@
       "evidenceUnderCommittedPolicy": "none",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": []
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "scored_lesson",
+        "id": "pixel.debug-boundary-error.v1",
+        "version": 1,
+        "gradeBand": "8",
+        "locale": "en",
+        "passedCompletenessGate": true,
+        "gate": "AIVO_FEATURE_SCORED_LESSONS",
+        "gateOpenInCommittedConfig": false,
+        "review": {
+         "kind": "scored_lesson_forms",
+         "key": "pixel.debug-boundary-error",
+         "contentVersion": 1,
+         "contentDigest": "e4b88457544da37d0124c682996cb2f5ce20e38970ca73550ee574cb22ce41f9",
+         "status": "draft_pending_review",
+         "requiredGroups": [
+          "subject_teacher (registered for the subject)",
+          "access_specialist"
+         ],
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
+        },
+        "forms": {
+         "guided": 1,
+         "guided_reteach": 1,
+         "practice": 1,
+         "independent": 1,
+         "transfer": 1,
+         "recheck": 1,
+         "delayed": 1
+        },
+        "responseMethods": [
+         "Keyboard or touch selection of contrasting test pairs and repaired conditions",
+         "Screen-reader accessible code blocks and structured trace tables",
+         "AAC or switch selection of equivalent debugging choices"
+        ],
+        "responseMethodsNotSupported": [
+         "Timed live-coding race"
+        ]
+       }
+      ],
+      "eligibleToServe": false,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": "the scored lesson's rollout gate is off in the committed configuration and its forms have no review of record",
+      "evidenceUnderCommittedPolicy": "none",
+      "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
+      "responseMethods": [
+       "Keyboard or touch selection of contrasting test pairs and repaired conditions",
+       "Screen-reader accessible code blocks and structured trace tables",
+       "AAC or switch selection of equivalent debugging choices"
+      ]
      }
     ],
     "served": {
@@ -12314,12 +12374,17 @@
    },
    "forms": {
     "packLoop": null,
-    "scoredLesson": null,
-    "delayedFormAvailable": false,
+    "scoredLesson": {
+     "independent": 1,
+     "transfer": 1,
+     "reserveRecheck": 1,
+     "reserveDelayed": 1
+    },
+    "delayedFormAvailable": true,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content",
+   "status": "review_pending",
+   "statusReason": "a scored lesson is authored and passed the completeness gate; its forms have no recorded human review, so it is disabled by default and practice only when its gate is opened",
    "access": {
     "status": "not_applicable",
     "levelsNotBound": [],
@@ -12329,6 +12394,10 @@
     {
      "type": "content",
      "reason": "bound pack lacks a full planner loop: coding-6-8-fall-2026:no_usable_content"
+    },
+    {
+     "type": "review",
+     "reason": "record the subject reviewer's and the access specialist's decisions on pixel.debug-boundary-error@1 (digest e4b88457544d) through the review route, export the record, then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant"
     }
    ]
   },

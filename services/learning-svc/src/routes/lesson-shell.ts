@@ -150,6 +150,7 @@ import {
   type Lesson,
   type LessonShellState,
   type PrepareLessonResponse,
+  type TodayLessonBinding,
   type ResumeUnavailableReason,
   type ResumeUnavailableRefusal,
   RESUME_UNAVAILABLE_CODE,
@@ -195,6 +196,7 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { matchesInternalServiceToken } from "@aivo/security";
 import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
 import { defaultCodeRunnerClient } from "../services/code-run-client.js";
 import { defaultSpeechEvalClient, scoreSpeechAttempt, typedFallbackOutcome, verifySpeechReceipt, type SpeechOutcome } from "../services/speech-response.js";
@@ -301,8 +303,10 @@ import {
   learnerRecognitionV2ResponseSchema,
   type GovernedCompletionContext,
 } from "../services/learner-completion-projection.js";
-import { deriveCompletionId } from "@aivo/tutor-surface-protocol";
+import { deriveCompletionId, deriveTaskActivationCommandId } from "@aivo/tutor-surface-protocol";
 import { canonicalSubjectKey } from "@aivo/scoring";
+import { getSkillCatalogue } from "../services/skill-catalogue.js";
+import { learnerSkillState } from "../services/learner-skill-progress.js";
 import {
   applyRequiredSupportFloor,
   buildLessonInstructionContract,
@@ -385,7 +389,9 @@ import {
   lessonContentHash,
   resolveCertifiedTemplate,
   resolveLeveledTemplate,
+  storedGenerationServing,
   type LessonGenerationFailureReason,
+  type LessonServingReceipt,
 } from "../services/lesson-script-generator.js";
 import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe } from "../lib/metrics.js";
 import {
@@ -536,6 +542,7 @@ export interface ShellSessionData {
     supportLedger?: SessionSupportLedger | null;
     /** G2: immutable Today task occurrence bound to this launched session. */
     taskOccurrenceId?: string | null;
+    todayBinding?: TodayLessonBinding;
     /** D05: the entry provenance (teacher_assigned | homework_upload) the
      * serve was bound under — persisted with the session so a deep-link
      * replay resolves it and the completion ledger cites the version. */
@@ -1681,6 +1688,57 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     return { intakeId: rejected.id, status: rejected.status };
   });
 
+  app.post("/api/learning/lesson-shell/internal/today-occurrences", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "registerTodayLessonOccurrence",
+      body: {
+        type: "object",
+        additionalProperties: false,
+        required: ["id", "tenantId", "learnerId", "planId", "civilDay", "timeZone", "slotKey", "category", "targetKind", "tutorSlug", "objectiveId", "graphSkillId", "contentVersion", "evidenceMode"],
+        properties: {
+          id: { type: "string", format: "uuid" },
+          tenantId: { type: "string", format: "uuid" },
+          learnerId: { type: "string", format: "uuid" },
+          planId: { type: "string", minLength: 1, maxLength: 200 },
+          civilDay: { type: "string", format: "date" },
+          timeZone: { type: "string", minLength: 1, maxLength: 100 },
+          slotKey: { type: "string", minLength: 1, maxLength: 200 },
+          category: { type: "string", enum: ["required", "selected", "optional", "enrichment"] },
+          targetKind: { type: "string", enum: ["lesson", "targeted"] },
+          tutorSlug: { type: "string", minLength: 1, maxLength: 64 },
+          objectiveId: { type: ["string", "null"], minLength: 1, maxLength: 200 },
+          graphSkillId: { type: ["string", "null"], minLength: 1, maxLength: 200 },
+          contentVersion: { type: ["string", "null"], minLength: 1, maxLength: 200 },
+          evidenceMode: { type: "string", enum: ["scored", "practice_only", "observation", "participation", "unscored"] },
+        },
+      },
+    },
+  }, async (request, reply) => {
+    const token = request.headers["x-service-token"];
+    if (request.headers["x-internal-service"] !== "web-bff" || typeof token !== "string" || !matchesInternalServiceToken(token)) {
+      return reply.code(403).send({ code: "forbidden" });
+    }
+    const input = request.body as Pick<typeof learnerPlanTaskOccurrences.$inferInsert,
+      "id" | "tenantId" | "learnerId" | "planId" | "civilDay" | "timeZone" | "slotKey" |
+      "category" | "targetKind" | "tutorSlug" | "objectiveId" | "graphSkillId" | "contentVersion" | "evidenceMode">;
+    if (!input.id || !input.tutorSlug || !isTutorKey(input.tutorSlug)) return reply.code(422).send({ code: "unknown_tutor" });
+    const [learner] = await db.select({ id: learners.id }).from(learners).where(and(
+      eq(learners.id, input.learnerId), eq(learners.tenantId, input.tenantId),
+    )).limit(1);
+    if (!learner) return reply.code(409).send({ code: "objective_unconfirmed" });
+    await db.insert(learnerPlanTaskOccurrences).values(input).onConflictDoNothing();
+    const [occurrence] = await db.select().from(learnerPlanTaskOccurrences).where(and(
+      eq(learnerPlanTaskOccurrences.id, input.id),
+      eq(learnerPlanTaskOccurrences.tenantId, input.tenantId),
+      eq(learnerPlanTaskOccurrences.learnerId, input.learnerId),
+    )).limit(1);
+    if (!occurrence || Object.keys(input).some((key) => occurrence[key] !== input[key as keyof typeof input])) {
+      return reply.code(409).send({ code: "objective_unconfirmed" });
+    }
+    return { taskOccurrenceId: input.id };
+  });
+
   // ---- Prepare -------------------------------------------------------------
   app.post("/api/learning/lesson-shell/prepare", {
     schema: {
@@ -1707,6 +1765,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           intakeId: { type: "string" },
           /** G2: immutable Today task occurrence bound to this launch. */
           taskOccurrenceId: { type: "string", maxLength: 160 },
+          todayCommandId: { type: "string", minLength: 1, maxLength: 200 },
+          todayLessonId: { type: "string", minLength: 1, maxLength: 200 },
+          todayObjectiveId: { type: "string", minLength: 1, maxLength: 200 },
           /**
            * A concept resolved through concept intake (POST
            * /api/learning/learners/:learnerId/concepts/resolve). The server
@@ -1773,6 +1834,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       intakeId?: string;
       /** G2: immutable Today task occurrence bound to this launch. */
       taskOccurrenceId?: string;
+      todayCommandId?: string;
+      todayLessonId?: string;
+      todayObjectiveId?: string;
       /** B3: a concept resolved through concept intake (server re-validates). */
       conceptId?: string;
       /** BX03: intake-resolved graph objective (server re-validates). */
@@ -1805,6 +1869,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
+    const todayRefusal = () => reply.code(409).send({ error: "objective_unconfirmed", code: "objective_unconfirmed" });
+    let todayOccurrence: typeof learnerPlanTaskOccurrences.$inferSelect | undefined;
+    if (body.todayCommandId) {
+      if (!taskOccurrenceId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskOccurrenceId) ||
+          body.todayCommandId !== deriveTaskActivationCommandId({ tenantId, learnerId, occurrenceId: taskOccurrenceId, attemptOrdinal: 1 })) {
+        return todayRefusal();
+      }
+      [todayOccurrence] = await db.select().from(learnerPlanTaskOccurrences).where(and(
+        eq(learnerPlanTaskOccurrences.id, taskOccurrenceId),
+        eq(learnerPlanTaskOccurrences.tenantId, tenantId),
+        eq(learnerPlanTaskOccurrences.learnerId, learnerId),
+      )).limit(1);
+      if (!todayOccurrence || todayOccurrence.tutorSlug !== tutorSlug ||
+          !["ready", "in-progress"].includes(todayOccurrence.state) ||
+          (body.todayObjectiveId && todayOccurrence.objectiveId !== body.todayObjectiveId) ||
+          (body.objectiveGraphSkillId && todayOccurrence.graphSkillId !== body.objectiveGraphSkillId) ||
+          (body.resumeSessionId && todayOccurrence.launchedSessionId !== body.resumeSessionId)) return todayRefusal();
+      if (todayOccurrence.launchedSessionId) body.resumeSessionId = todayOccurrence.launchedSessionId;
+      if (todayOccurrence.graphSkillId) body.objectiveGraphSkillId = todayOccurrence.graphSkillId;
+    }
     // BH-09: the whole-learner serve policy for THIS learner, resolved once
     // per prepare request (fresh from the database; never held across
     // requests) and shared by whichever wire exit below answers.
@@ -2023,6 +2107,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             ),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
+            ...(existingShell.todayBinding ? { todayBinding: existingShell.todayBinding } : {}),
             ...teachingWireForStored(existingShell),
             stepIndex: existingShell.state.stepIndex ?? 0,
             replayed: true,
@@ -2369,6 +2454,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const resumed = row
         ? await withLockedShell(db, row.id, async (tx, locked, s) => {
             if (!locked || !s) return null;
+            const savedBinding = s.todayBinding;
+            if (todayOccurrence && (!savedBinding || savedBinding.taskOccurrenceId !== todayOccurrence.id ||
+                savedBinding.commandId !== body.todayCommandId ||
+                (body.todayLessonId && savedBinding.lessonId !== body.todayLessonId))) return null;
             // Profile Visibility & Recap pack (P12): resume is a safe
             // boundary — the CURRENT governing outcome re-resolves the
             // support plan before any new scored work; saved work is kept.
@@ -2472,6 +2561,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
+          ...(resumed.todayBinding ? { todayBinding: resumed.todayBinding } : {}),
           // F1: a resumed client learns here whether the served version is
           // under correction and what to do with saved work.
           contentVersion: resumedContentVersion,
@@ -2500,6 +2590,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // client keeps the earlier fresh lesson, which now says (resumeOutcome)
       // that the requested session was not resumed.
       const reason = await resumeMissReason(db, { sessionId: body.resumeSessionId, learnerId, tutorSku, mode });
+      if (todayOccurrence) return todayRefusal();
       resumeMiss = { requestedSessionId: body.resumeSessionId, reason };
       learningRouteLog.logger.info(
         { event: "lesson_shell.resume_target_missing", learnerId, tutorSlug, resumeSessionId: body.resumeSessionId, reason },
@@ -2513,7 +2604,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
         return reply.code(409).send(refusal);
       }
-    } else if (resumable && !body.startFresh) {
+    } else if (resumable && !body.startFresh && !todayOccurrence) {
       const s = shellOf(resumable)!;
       return state("resume", {
         resume: {
@@ -2524,7 +2615,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           assignmentVersion: s.entry?.assignmentVersion ?? null,
         },
       });
-    } else if (resumable && body.startFresh) {
+    } else if (resumable && body.startFresh && !todayOccurrence) {
       await db
         .update(lessonSessions)
         .set({ status: "ABANDONED" })
@@ -3928,6 +4019,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               // The promotion record rides with the serve so an audit can
               // walk serve → certified row → sealed scorecard → image.
               certified: certified.certified,
+              // A certified script is a stored artifact: this serve ran no
+              // inference, and is recorded as a cache serve whatever model
+              // produced the artifact.
+              servingReceipt: {
+                origin: "cached_artifact",
+                freshOwnedInference: false,
+                generation: storedGenerationServing(certified.qualityGateResult),
+              } satisfies LessonServingReceipt,
             }),
             safetyGateResult: certified.safetyGateResult,
             fallbackReason: null,
@@ -3950,6 +4049,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // once, for every content source, further below).
             qualityGateResult: mergeServeExtras(generated.qualityGateResult, {
               groundingReceipt: generated.groundingReceipt,
+              // Fresh inference vs cached artifact, and what generated it.
+              servingReceipt: generated.servingReceipt,
             }),
             safetyGateResult: generated.safetyGateResult,
             fallbackReason: null,
@@ -4922,6 +5023,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       lessonVersion: composed.lessonVersion,
       teachingAttachment: composed.teachingAttachment,
     });
+    let todayBinding: TodayLessonBinding | undefined;
+    if (todayOccurrence && body.todayCommandId) {
+      const servedIds = new Set([...servedGraphSkillIds, effectiveSkillCode, composed.templateId]);
+      if ((todayOccurrence.objectiveId && !servedIds.has(todayOccurrence.objectiveId)) ||
+          (todayOccurrence.graphSkillId && !servedIds.has(todayOccurrence.graphSkillId)) ||
+          (body.todayLessonId && body.todayLessonId !== composed.templateId)) return todayRefusal();
+      todayBinding = {
+        taskOccurrenceId: todayOccurrence.id,
+        objectiveId: todayOccurrence.objectiveId,
+        graphSkillId: todayOccurrence.graphSkillId,
+        lessonId: composed.templateId,
+        commandId: body.todayCommandId,
+      };
+    }
     provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { servedContentPin: contentPin }) };
 
     const sessionData: ShellSessionData = {
@@ -4948,6 +5063,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           ? { subjectText: openTopicServe.subjectText, slug: openTopicServe.slug }
           : null,
         taskOccurrenceId,
+        ...(todayBinding ? { todayBinding } : {}),
         entry: assignmentEntry
           ? { ...assignmentEntry, ...(taskOccurrenceId ? { taskOccurrenceId } : {}) }
           : null,
@@ -4969,6 +5085,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // row committed — an unevented serve is structurally impossible.
     const contentHash = servedContentHash;
     const session = await db.transaction(async (tx: any) => {
+      if (todayBinding) {
+        const [lockedOccurrence] = await tx.select().from(learnerPlanTaskOccurrences)
+          .where(eq(learnerPlanTaskOccurrences.id, todayBinding.taskOccurrenceId)).for("update");
+        if (!lockedOccurrence || !["ready", "in-progress"].includes(lockedOccurrence.state) || lockedOccurrence.launchedSessionId) return null;
+      }
       const [row] = await tx
         .insert(lessonSessions)
         .values({
@@ -5119,6 +5240,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       return { ...row, fulfilledPreparations };
     });
+    if (!session) return todayRefusal();
 
     // Serve committed (session row + mandatory source event): count the mix
     // by the honest source mode that was just persisted. Observation only —
@@ -5416,6 +5538,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // bank cannot measure the enrolled grade yet, so nothing here is a
     // placement and the baseline is asked for again once it can.
     return state(servedStatus, {
+      ...(todayBinding ? { todayBinding } : {}),
       ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
       ...(resumeMiss ? { resumeOutcome: { requestedSessionId: resumeMiss.requestedSessionId, status: "not_resumed" as const, reason: resumeMiss.reason } } : {}),
       ...teachingWireForLesson(shellState, composed.lesson),
@@ -7764,14 +7887,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : ("none" as const);
       const contentVersionAtCompletion = servedContentVersion(shellData.lesson.steps as unknown[]);
       const boundTaskOccurrenceId =
-        shellData.taskOccurrenceId ?? shellData.entry?.taskOccurrenceId ?? null;
+        shellData.todayBinding?.taskOccurrenceId ?? shellData.taskOccurrenceId ?? shellData.entry?.taskOccurrenceId ?? null;
       const objectiveIdAtCompletion =
-        planTarget.standardCode && planTarget.standardCode !== "authored"
+        shellData.todayBinding?.objectiveId ?? (planTarget.standardCode && planTarget.standardCode !== "authored"
           ? planTarget.standardCode
-          : primaryTargetKey || null;
+          : primaryTargetKey || null);
       const governedCompletionBase: GovernedCompletionContext = {
         objectiveId: objectiveIdAtCompletion,
-        graphSkillId: evidenceKeying.primaryGraphSkillId ?? (primaryTargetKey || null),
+        graphSkillId: shellData.todayBinding?.graphSkillId ?? evidenceKeying.primaryGraphSkillId ?? (primaryTargetKey || null),
         targetSkillIds,
         accommodationTreatment,
         contentVersion: contentVersionAtCompletion,
@@ -7897,8 +8020,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ) {
           return { claimed: false as const, stale: true as const };
         }
+        const exactOccurrenceId = lockedShell.todayBinding?.taskOccurrenceId;
         const lockedOccurrenceId =
-          lockedShell.taskOccurrenceId ?? lockedShell.entry?.taskOccurrenceId ?? boundTaskOccurrenceId;
+          exactOccurrenceId ?? lockedShell.taskOccurrenceId ?? lockedShell.entry?.taskOccurrenceId ?? boundTaskOccurrenceId;
         const lockedOccIsUuid =
           lockedOccurrenceId !== null &&
           /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lockedOccurrenceId);
@@ -7909,7 +8033,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             and(
               eq(learnerPlanTaskOccurrences.tenantId, row.tenantId),
               eq(learnerPlanTaskOccurrences.learnerId, row.learnerId),
-              lockedOccurrenceId
+              exactOccurrenceId
+                ? and(eq(learnerPlanTaskOccurrences.id, exactOccurrenceId), eq(learnerPlanTaskOccurrences.launchedSessionId, sessionId))
+                : lockedOccurrenceId
                 ? or(
                     lockedOccIsUuid
                       ? eq(learnerPlanTaskOccurrences.id, lockedOccurrenceId)
@@ -8685,7 +8811,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // therapist gentle roll-up; district aggregate-safe (no learner name).
     const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
     const self = access.relationship === "self";
-    return { sessionId, summary: summaryForReader(projectSummaryForAudience(row.summary, audience), self), createdAt: row.createdAt, audience };
+    const summary = summaryForReader(projectSummaryForAudience(row.summary, audience), self);
+    if (!self) return { sessionId, summary, createdAt: row.createdAt, audience };
+
+    const [session] = await db.select({ subject: lessonSessions.subject })
+      .from(lessonSessions).where(and(eq(lessonSessions.id, sessionId), eq(lessonSessions.tenantId, access.tenantId),
+        eq(lessonSessions.learnerId, row.learnerId), eq(lessonSessions.status, "COMPLETED"))).limit(1);
+    const subject = session?.subject && canonicalSubjectKey(session.subject);
+    const evidence = subject ? await db.select().from(adaptiveMasteryEvidence).where(and(
+      eq(adaptiveMasteryEvidence.tenantId, access.tenantId), eq(adaptiveMasteryEvidence.learnerId, row.learnerId),
+      eq(adaptiveMasteryEvidence.lessonSessionId, sessionId), eq(adaptiveMasteryEvidence.subjectKey, subject),
+    )).orderBy(desc(adaptiveMasteryEvidence.createdAt), desc(adaptiveMasteryEvidence.id)) : [];
+    const catalogue = getSkillCatalogue();
+    const progress = new Map();
+    for (const item of evidence) {
+      const state = learnerSkillState(item);
+      if (!state || progress.has(item.skillId)) continue;
+      progress.set(item.skillId, { skillId: item.skillId, subject, label: catalogue.get(item.skillId)?.label ?? null, state });
+    }
+    return { sessionId, summary, createdAt: row.createdAt, audience, skillProgress: [...progress.values()] };
   });
 
   app.get("/api/learning/lesson-shell/summaries/:learnerId", {

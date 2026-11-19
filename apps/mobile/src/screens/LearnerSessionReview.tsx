@@ -1,7 +1,8 @@
 import * as React from "react";
 import { View, Text, Pressable } from "react-native";
 import { C } from "@mobile/theme";
-import { getLessonShellSummary } from "@/lib/api/lesson-shell";
+import { getLessonShellSummary, type LessonShellSummaryRow } from "@/lib/api/lesson-shell";
+import { LearnerSkillProgress } from "@mobile/components/LearnerSkillProgress";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { Icon } from "@mobile/icons";
@@ -9,7 +10,7 @@ import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { navIntent } from "@mobile/routeParity";
-import { FORBIDDEN_CODES, NOT_FOUND_CODES, Stat, s, type SummaryRow } from "@mobile/screens/SessionReview";
+import { FORBIDDEN_CODES, NOT_FOUND_CODES, Stat, s } from "@mobile/screens/SessionReview";
 
 export function LearnerSessionReview({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
@@ -19,8 +20,8 @@ export function LearnerSessionReview({ tablet }: { tablet?: boolean }) {
   const statesT = useTranslations("mobile.states");
   const actionsT = useTranslations("common.actions");
   const sessionId = intent?.params.sessionId ?? "";
-  const row = useData<SummaryRow | undefined>(
-    () => (sessionId ? getLessonShellSummary(sessionId) : present<SummaryRow | undefined>(undefined)),
+  const row = useData<LessonShellSummaryRow | undefined>(
+    () => (sessionId ? getLessonShellSummary(sessionId) : present<LessonShellSummaryRow | undefined>(undefined)),
     [sessionId],
     undefined as never,
   );
@@ -78,7 +79,7 @@ export function LearnerSessionReview({ tablet }: { tablet?: boolean }) {
       </View>
     );
   }
-  if (!row.data?.summary) return <View testID="learner-session-review-not-found">{notFound}</View>;
+  if (!row.data?.summary || row.data.sessionId !== sessionId) return <View testID="learner-session-review-not-found">{notFound}</View>;
 
   const summary = row.data.summary;
   const independent = summary.scored === true ? summary.independent : undefined;
@@ -113,6 +114,7 @@ export function LearnerSessionReview({ tablet }: { tablet?: boolean }) {
             <Text style={s.explainerNote}>{t("completeUnscoredBody")}</Text>
           </View>
         ) : null}
+        <LearnerSkillProgress skills={row.data.skillProgress ?? []} partial={row.data.skillProgress === undefined} />
       </View>
     </View>
   );

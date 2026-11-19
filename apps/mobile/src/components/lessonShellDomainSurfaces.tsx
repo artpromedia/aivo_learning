@@ -96,7 +96,7 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
             testIDPrefix="sage-word"
             onChange={(value) => setSelectedWord(typeof value === "string" ? value : "")}
           />
-          {audioDecoding ? <HearButton readAloud={readAloud} text={selectedWord} label={t("learningPatterns.domain.hearMyChoice")} testID="sage-hear-my-choice" /> : null}
+          {audioDecoding ? <HearButton readAloud={readAloud} text={selectedWord} scope="choices" label={t("learningPatterns.domain.hearMyChoice")} testID="sage-hear-my-choice" /> : null}
           <TypeInstead defaultShown={false}>
             <TextInput testID="sage-answer" value={text} onChangeText={setText} accessibilityLabel={t("domain.sage.answerAria")} />
           </TypeInstead>

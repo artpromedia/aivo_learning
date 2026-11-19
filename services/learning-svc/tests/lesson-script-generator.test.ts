@@ -351,3 +351,120 @@ test("a different reading demand misses the cache and regenerates", async () => 
   assert.equal(r3.cacheHit ?? false, false, "a lower reading demand must NOT reuse the demand-7 cell");
   assert.equal(third.calls.length, 1);
 });
+
+// ── Serving receipt: a cached artifact is never a fresh inference ───────────
+//
+// The generator used to keep a model NAME and drop everything ai-svc could
+// say about what served the generation, and its `cacheHit` flag never
+// reached the lesson's provenance. These tests pin that a fresh owned
+// inference, a hosted answer and a cache re-serve are recorded as three
+// different events. `generate` is a fake: this is contract evidence about
+// what the lesson records, not evidence about any model.
+
+const OWNED_SERVING = {
+  mode: "aivo_self_hosted" as const,
+  deploymentId: "dep-synthetic-1",
+  artifactDigest: `sha256:${"a".repeat(64)}`,
+  servingStage: "shadow",
+  cacheHit: false,
+  freshOwnedInference: true,
+  receiptId: "11111111-2222-4333-8444-555555555555",
+  promptVersion: "content_generation_v4",
+  rejectedAttempts: 0,
+  governance: "lesson_instruction_contract",
+  teaching: null,
+};
+
+function makeServingGenerate(serving: unknown) {
+  const { generate, calls } = makeGenerate(VALID_LESSON);
+  const withServing = (async (params: unknown) => ({ ...(await (generate as any)(params)), serving })) as never;
+  return { generate: withServing, calls };
+}
+
+test("a fresh owned generation records a fresh owned inference and stores its receipt with the artifact", async () => {
+  const { store, saved } = makeStore();
+  const { generate } = makeServingGenerate(OWNED_SERVING);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "generated");
+  if (result.outcome !== "generated") return;
+  assert.deepEqual(result.servingReceipt, { origin: "fresh_generation", freshOwnedInference: true, generation: OWNED_SERVING });
+  const row = saved[0] as { qualityLog: { serving?: unknown } };
+  assert.deepEqual(row.qualityLog.serving, OWNED_SERVING, "the artifact keeps the receipt of the call that produced it");
+});
+
+test("a hosted generation is fresh but is not an owned inference", async () => {
+  const { store } = makeStore();
+  const hosted = { ...OWNED_SERVING, mode: "hosted_fallback" as const, deploymentId: null, artifactDigest: null, servingStage: null, freshOwnedInference: false };
+  const { generate } = makeServingGenerate(hosted);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "generated");
+  if (result.outcome !== "generated") return;
+  assert.equal(result.servingReceipt.origin, "fresh_generation");
+  assert.equal(result.servingReceipt.freshOwnedInference, false);
+  assert.equal(result.servingReceipt.generation?.mode, "hosted_fallback");
+});
+
+test("an ai-svc build with no serving block records no receipt rather than a guessed one", async () => {
+  const { store, saved } = makeStore();
+  const { generate } = makeGenerate(VALID_LESSON);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "generated");
+  if (result.outcome !== "generated") return;
+  assert.deepEqual(result.servingReceipt, { origin: "fresh_generation", freshOwnedInference: false, generation: null });
+  assert.equal("serving" in (saved[0] as { qualityLog: object }).qualityLog, false);
+});
+
+test("re-serving an owned artifact from the cache is a cache serve, never a fresh owned inference", async () => {
+  const { store } = makeStore({
+    loadActive: async () => ({
+      id: "cached-row-id",
+      template: { lesson: VALID_LESSON },
+      model: "aivo-tutor",
+      // The receipt of the earlier call that produced this artifact.
+      qualityLog: { score: 0.9, serving: OWNED_SERVING },
+      safetyGateResult: { pass: true },
+      contentHash: "sha256:deadbeef",
+      createdAt: new Date("2026-07-01T00:00:00Z"),
+      generationInputs: { groundingKey: scriptGroundingKey(CELL) } as never,
+    }),
+  });
+  const { generate, calls } = makeServingGenerate(OWNED_SERVING);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "generated");
+  if (result.outcome !== "generated") return;
+  assert.equal(calls.length, 0, "no inference ran for this serve");
+  assert.equal(result.servingReceipt.origin, "cached_artifact");
+  assert.equal(result.servingReceipt.freshOwnedInference, false);
+  // What generated the artifact is still known — and is not re-counted.
+  assert.equal(result.servingReceipt.generation?.artifactDigest, OWNED_SERVING.artifactDigest);
+  assert.equal(result.servingReceipt.generation?.freshOwnedInference, true);
+});
+
+test("a cached artifact that predates serving receipts has no generation receipt", async () => {
+  const { store } = makeStore({
+    loadActive: async () => ({
+      id: "cached-row-id",
+      template: { lesson: VALID_LESSON },
+      model: "cached-model",
+      qualityLog: { score: 0.9 },
+      safetyGateResult: { pass: true },
+      contentHash: "sha256:deadbeef",
+      createdAt: new Date("2026-07-01T00:00:00Z"),
+      generationInputs: { groundingKey: scriptGroundingKey(CELL) } as never,
+    }),
+  });
+  const { generate } = makeGenerate(VALID_LESSON);
+  const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
+  assert.equal(result.outcome, "generated");
+  if (result.outcome !== "generated") return;
+  assert.deepEqual(result.servingReceipt, { origin: "cached_artifact", freshOwnedInference: false, generation: null });
+});
+
+test("the generator sends no learner-bound governed object for a shared, cacheable cell", async () => {
+  const { store } = makeStore();
+  const { generate, calls } = makeGenerate(VALID_LESSON);
+  await resolveLeveledTemplate(store, CELL, LOG, generate);
+  const sent = calls[0] as Record<string, unknown>;
+  assert.equal("instructionalContext" in sent, false);
+  assert.equal("teachingContract" in sent, false);
+});

@@ -463,6 +463,162 @@ export const SCIENCE_ECOSYSTEMS_BUNDLE: ConceptContentBundle = {
   ],
   freshChecks: targetFreshChecks,
   delayedReviewForms: targetDelayedReviewForms,
+  modelConstructionTasks: [
+    {
+      taskId: "ec-model-pond-transfer",
+      role: "independent_model_construction",
+      constructId: ECOSYSTEMS_TARGET_SKILL_ID,
+      standardReference: "NGSS MS-LS2-3 (Develop a model to describe the cycling of matter and flow of energy among living and nonliving parts of an ecosystem)",
+      systemContext: "Freshwater meadow pond (distinct transfer context from the kelp forest modeled during instruction)",
+      systemBoundary: "Pond surface, shoreline, and bottom sediment (matter stays inside the closed pond boundary; sunlight enters from outside and thermal energy leaves across the boundary).",
+      prompt:
+        "Build a bounded model of a freshwater pond showing how matter cycles among living and nonliving parts and how energy flows through the pond. Then revise your model when dense floating duckweed blocks half the sunlight entering the water.",
+      simplePrompt:
+        "Build a pond model with matter loops and one-way energy arrows, then update it when duckweed blocks half the sunlight.",
+      availableComponents: [
+        { id: "sunlight", label: "Sunlight entering pond surface", category: "abiotic_energy_input" },
+        { id: "dissolved_nutrients", label: "Dissolved carbon dioxide, water, and mineral nutrients", category: "abiotic_matter_pool" },
+        { id: "pond_algae", label: "Pond algae (producers)", category: "producer" },
+        { id: "mayfly_larvae", label: "Mayfly larvae (primary consumers)", category: "consumer" },
+        { id: "bluegill", label: "Bluegill fish (secondary consumers)", category: "consumer" },
+        { id: "pond_bacteria", label: "Bottom-sediment bacteria and fungi (decomposers)", category: "decomposer" },
+        { id: "thermal_heat_out", label: "Thermal energy leaving the pond", category: "energy_output_heat" },
+      ],
+      allowedRelationshipTypes: [
+        {
+          id: "matter_cycle",
+          label: "Matter cycle arrow (conserved atoms)",
+          rule: "Connects living and nonliving components inside the pond boundary into a closed loop through decomposers back to producers.",
+        },
+        {
+          id: "energy_flow",
+          label: "One-way energy flow arrow",
+          rule: "Enters producers from sunlight and transfers along feeding links without returning from consumers or heat back to sunlight.",
+        },
+        {
+          id: "energy_loss_heat",
+          label: "Thermal energy exit arrow",
+          rule: "Exits across the pond boundary from producers, consumers, and decomposers as heat.",
+        },
+      ],
+      changedConditionRevision: {
+        scenario: "A thick mat of floating duckweed covers the pond surface and blocks half the incoming sunlight for three weeks.",
+        prompt:
+          "Revise your pond model and explain what changes for algae, mayfly larvae, bluegill, total conserved atoms inside the boundary, and energy input.",
+        expectedRevisionSummary:
+          "Incoming light-energy flow into submerged algae decreases, reducing food production and consumer population support while energy continues exiting as heat; total matter atoms remain conserved inside the pond boundary and shift into nonliving pools and decomposers rather than vanishing.",
+      },
+      accessibleModes: [
+        {
+          modeId: "graphic_node_link_canvas",
+          label: "Interactive Pond Model Canvas",
+          learnerInstructions:
+            "Place the pond boundary ring around living and nonliving pond components, connect closed-loop matter arrows in blue, connect one-way energy arrows in amber from sunlight through organisms to heat leaving the boundary, then toggle the duckweed condition to annotate affected arrows.",
+          constructEquivalence: "Directly encodes boundary membership, directed matter-cycle edges, directed energy-flow/heat-exit edges, and changed-condition revision notes.",
+          requiresPointerDrag: true,
+        },
+        {
+          modeId: "keyboard_relationship_editor",
+          label: "Keyboard Relationship Table Editor",
+          learnerInstructions:
+            "Use Tab and Enter to mark each component inside or outside the pond boundary, then add structured relationship rows (Source -> Relationship Type -> Target) and enter your duckweed revision note. Every row announces its full statement to screen readers.",
+          constructEquivalence: "Produces the exact same boundary set, typed directed edge list, and changed-condition revision record as the canvas with zero pointer or drag requirement.",
+          requiresPointerDrag: false,
+        },
+        {
+          modeId: "aac_structured_statement_builder",
+          label: "AAC / Switch Structured Statement Builder",
+          learnerInstructions:
+            "Select slot tiles to assemble system statements: [Component] transfers [matter (atoms) / energy] to [Component] [inside pond boundary / leaving pond as heat], then select the duckweed impact statement and evidence reason.",
+          constructEquivalence: "Parses directly into the identical relational graph and revision justification scored by ecosystem_model_rubric_v1 without simplifying the science construct.",
+          requiresPointerDrag: false,
+        },
+      ],
+      rubricId: "ecosystem_model_rubric_v1",
+      scoringGuide: {
+        requiredMatterCycleEdges: [
+          { from: "dissolved_nutrients", to: "pond_algae" },
+          { from: "pond_algae", to: "mayfly_larvae" },
+          { from: "mayfly_larvae", to: "bluegill" },
+          { from: "bluegill", to: "pond_bacteria" },
+          { from: "pond_bacteria", to: "dissolved_nutrients" },
+        ],
+        requiredEnergyFlowEdges: [
+          { from: "sunlight", to: "pond_algae" },
+          { from: "pond_algae", to: "mayfly_larvae" },
+          { from: "mayfly_larvae", to: "bluegill" },
+          { from: "bluegill", to: "thermal_heat_out" },
+        ],
+        prohibitedMisconceptionEdges: [
+          {
+            from: "thermal_heat_out",
+            to: "pond_algae",
+            misconceptionId: "energy_recycles_like_matter",
+            feedback: "Heat leaving organisms cannot be captured by algae to rebuild food. Show energy entering from sunlight and exiting as heat.",
+          },
+          {
+            from: "sunlight",
+            to: "dissolved_nutrients",
+            misconceptionId: "light_becomes_atoms",
+            feedback: "Sunlight brings energy rather than matter particles. Atoms come from dissolved carbon dioxide, water, and minerals.",
+          },
+        ],
+      },
+    },
+  ],
+  assessmentRubric: {
+    rubricId: "ecosystem_model_rubric_v1",
+    version: 1,
+    title: "Grade 7 Bounded Ecosystem Model Rubric (MS-LS2-3)",
+    standardReference: "NGSS MS-LS2-3",
+    reviewStatus: "draft_pending_review",
+    criteria: [
+      {
+        criterionId: "system_boundary_and_components",
+        dimension: "System boundary and living/nonliving components",
+        standardAlignment: "MS-LS2-3 Modeling System Boundaries",
+        meetsDescription: "Defines the pond boundary accurately, places producers, consumers, decomposers, and dissolved nutrients inside the boundary, and places sunlight input and heat output crossing the boundary.",
+        partialDescription: "Includes living organisms inside the pond but omits decomposers, nonliving matter pools, or the boundary separating system inputs/outputs.",
+        misconceptionIndicators: ["Treats nonliving nutrients as outside the ecosystem", "Omits decomposers from the model"],
+        nextTeachingMove: "Contrast a closed jar terrarium boundary with open sunlight entry and heat exit before revising components.",
+      },
+      {
+        criterionId: "matter_cycling_conservation",
+        dimension: "Conserved matter cycling through decomposers",
+        standardAlignment: "MS-LS2-3 Cycling of Matter / Conservation of Atoms",
+        meetsDescription: "Models a complete closed loop of matter arrows connecting dissolved nutrients -> algae -> consumers -> decomposers -> dissolved nutrients without atoms disappearing.",
+        partialDescription: "Traces matter from producers to consumers but leaves dead matter or waste unreturned to nonliving pools.",
+        misconceptionIndicators: ["Claims dead matter vanishes into nothing", "Routes to Grade 5 particle bridge ngss.5-PS1-1 if conservation of matter is unmastered"],
+        nextTeachingMove: "If the learner models atoms disappearing during decay, launch the Grade 5 particle bridge (ngss.5-PS1-1) using middle-school lab language, then return to a fresh ecosystem model.",
+      },
+      {
+        criterionId: "one_way_energy_flow",
+        dimension: "One-way energy flow distinguished from matter cycling",
+        standardAlignment: "MS-LS2-3 Flow of Energy",
+        meetsDescription: "Models energy entering exclusively via sunlight at producers, transferring through feeding relationships, and exiting as thermal energy without looping back from heat to producers.",
+        partialDescription: "Shows sunlight entering algae and moving to consumers but omits heat dissipation or merges matter and energy into one unlabeled arrow.",
+        misconceptionIndicators: ["Draws heat recycling back into algae or sunlight", "Draws sunlight turning directly into matter atoms"],
+        nextTeachingMove: "Use the dual-arrow comparison diagram separating reusable building blocks (matter) from one-way fuel-to-warmth flow (energy).",
+      },
+      {
+        criterionId: "changed_condition_revision",
+        dimension: "Evidence-based model revision under a changed condition",
+        standardAlignment: "MS-LS2-3 Predicting System Changes",
+        meetsDescription: "Revises the pond model accurately for reduced sunlight under duckweed: predicts lower producer energy capture and consumer support while explicitly preserving total conserved atoms inside the boundary.",
+        partialDescription: "Identifies reduced algae growth but does not distinguish energy starvation from matter loss.",
+        misconceptionIndicators: ["Claims blocking light destroys carbon or water atoms in the pond"],
+        nextTeachingMove: "Compare total mass of a sealed shaded aquarium versus its declining usable energy flow.",
+      },
+    ],
+  },
+  claimScopeBoundary: {
+    selectedResponseClaim:
+      "Selected-response items (ec4, ec5, ec6, ec-fresh-1, ec-delayed-1) support narrower component-recognition claims distinguishing matter cycling from one-way energy flow.",
+    constructedModelClaim:
+      "Claiming the full NGSS MS-LS2-3 performance expectation requires scoring a learner-constructed or learner-directed bounded ecosystem model (ec-model-pond-transfer, via canvas, keyboard relationship editor, or AAC statement builder) against a human-reviewed ecosystem_model_rubric_v1.",
+    prerequisiteBridgeIsolationRule:
+      "Success on the Grade 5 particle bridge (spark.particle-matter-bridge.g5.v1 / ngss.5-PS1-1) credits only ngss.5-PS1-1 and never promotes Grade 7 mastery (aivo.sci.g7.ecosystems-matter-energy).",
+  },
   misconceptions: [
     {
       id: "energy_recycles_like_matter",
@@ -516,6 +672,9 @@ function ecosystemsBundleDigest(bundle: ConceptContentBundle): string {
     prerequisiteTeaching: bundle.prerequisiteTeaching,
     freshChecks: bundle.freshChecks,
     delayedReviewForms: bundle.delayedReviewForms,
+    modelConstructionTasks: bundle.modelConstructionTasks,
+    assessmentRubric: bundle.assessmentRubric,
+    claimScopeBoundary: bundle.claimScopeBoundary,
     glossary: bundle.glossary,
     diagrams: bundle.diagrams,
   });
@@ -527,7 +686,7 @@ SCIENCE_ECOSYSTEMS_BUNDLE.sources.push(
     sourceId: `aivo-content:${AUTHORED_BUNDLE_TEXT_VERSION}`,
     contentHash: ecosystemsBundleDigest(SCIENCE_ECOSYSTEMS_BUNDLE),
     kind: "authored_bundle",
-    citation: "AIVO authored concept bundle — ecosystems matter cycling and energy flow, v1 (Grade 7 target + Grade 5 particle bridge)",
+    citation: "AIVO authored concept bundle — ecosystems matter cycling and energy flow, v1 (Grade 7 target + MS-LS2-3 pond model construction & rubric + Grade 5 particle bridge)",
   },
   {
     sourceId: "ngss:MS-LS2-3+5-PS1-1",

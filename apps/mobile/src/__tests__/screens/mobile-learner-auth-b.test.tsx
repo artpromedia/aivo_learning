@@ -13,7 +13,9 @@ jest.mock("@mobile/AppContext", () => ({
   useRouteIntent: () => ({ params: { tutorId: "nova" }, query: {} }),
   useSessionUserId: () => "learner-synthetic-1",
 }));
-jest.mock("@mobile/useData", () => ({ useData: () => mockLevels }));
+jest.mock("@mobile/useData", () => ({ useData: (_: unknown, __: unknown, empty: unknown) => Array.isArray(empty)
+  ? mockLevels
+  : { status: "success", data: { skills: [{ skillId: "fractions", subject: "math", label: "Compare fractions", state: "emerging" }], partial: false } } }));
 jest.mock("@/lib/levels/pathTrail", () => ({
   buildPathTrail: () => [
     { band: "K", state: "earlier" },
@@ -62,6 +64,8 @@ describe("Path states", () => {
     expect(screen.getByTestId("path-map")).toBeTruthy();
     expect(screen.getByTestId("path-node-1").props.accessibilityState).toEqual({ selected: true });
     expect(screen.getByTestId("path-node-K").props.accessibilityState).toEqual({ selected: false });
+    expect(screen.getByText("Compare fractions")).toBeTruthy();
+    expect(screen.getByText("Emerging")).toBeTruthy();
   });
 });
 

@@ -14,6 +14,7 @@ import type { KStep } from "./kModel";
 
 const api = vi.hoisted(() => ({
   openKLesson: vi.fn(),
+  reportKStepSupportEvidence: vi.fn(),
   getKLessonSteps: vi.fn(),
   answerKStep: vi.fn(),
   skipKStep: vi.fn(),
@@ -65,6 +66,29 @@ afterEach(() => {
 });
 
 describe("KStageClient", () => {
+  it("shows the unavailable notice for an unrecognized authored support", async () => {
+    const first = step("first", { supports: ["Unrecognized support"] });
+    api.openKLesson.mockResolvedValue({ status: "success", data: session([first]) });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    expect(r.container.textContent).toContain("This support isn't ready here");
+    expect(api.reportKStepSupportEvidence).toHaveBeenCalledWith("sess-1", first.stepId, first.taskVersion, {
+      requested: [], applied: [], used: [], unavailable: [], unresolvedCount: 1,
+    });
+  });
+
+  it("applies the adult support floor and reports the rendered step's available and unavailable supports", async () => {
+    const first = step("first");
+    api.openKLesson.mockResolvedValue({ status: "success", data: session([first], {
+      supportProfile: { required: ["large_text", "switch_scan"], unavailableRequiredCount: 1 },
+    }) });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    expect(r.container.textContent).toContain("This support isn't ready here");
+    expect(api.reportKStepSupportEvidence).toHaveBeenCalledWith("sess-1", first.stepId, first.taskVersion, {
+      requested: ["large_text", "switch_scan"], applied: ["large_text"], used: [], unavailable: ["switch_scan"], unresolvedCount: 1,
+    });
+  });
   it("opens the session, serves the first step, follows the server's nextStepId and completes; saved only once delivered", async () => {
     const steps = [step("1", { phase: "instruction", interaction: "narration", choices: [] }), step("2"), step("3", { phase: "summative" })];
     api.openKLesson.mockResolvedValue({ status: "success", data: session(steps) });

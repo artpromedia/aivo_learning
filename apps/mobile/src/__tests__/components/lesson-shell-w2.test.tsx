@@ -667,7 +667,7 @@ test("repeat replays THIS step through the accommodation-aware speak seam", asyn
   fireEvent.press(screen.getByTestId("support-item-repeat", Q));
   // Prompt only (no separate readAloud script on the fixture): one utterance,
   // exactly what is on screen, nothing added.
-  expect(mockView.readAloud).toHaveBeenCalledWith("Which fraction is bigger?");
+  expect(mockView.readAloud).toHaveBeenCalledWith("Which fraction is bigger?", { scope: "stimulus" });
 });
 
 test("emergency help: never gated, durable shell event + straight to the Calm Space", async () => {

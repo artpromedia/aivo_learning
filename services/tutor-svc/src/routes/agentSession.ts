@@ -72,14 +72,43 @@ import {
 import {
   gateClientGradeOverrides,
   negotiateFunctioningLevel,
-  resolveDeliveryLevel,
+  normalizeGradeBand,
   type DeliveryLevelSource,
 } from "../lib/learnerContext.js";
 import { resolveMemoryConsent } from "../lib/personalizationConsent.js";
+import {
+  refreshSessionTeaching,
+  resolveSessionDeliveryLevel,
+  resolveSessionSubject,
+  resolveSessionTeaching,
+  sessionTeachingRefusalBody,
+  type SessionDeliveryLevelSource,
+  type SessionTeaching,
+  type SessionTeachingResolution,
+} from "../lib/teaching-contract.js";
 import { composeAndPersistPlanForSession, loadLatestPlanRow } from "./learningPlan.js";
 import { agentOpenClaim } from "../lib/agent-open-binding.js";
 import { composeOutcomeRecord } from "../agent/outcome-updater.js";
-import type { TutorLearningPlanV2, TutorOutcomeRecordV1 } from "@aivo/aivo-intelligence-contracts";
+import {
+  teachingContractReceiptView,
+  type TutorLearningPlanV2,
+  type TutorOutcomeRecordV1,
+} from "@aivo/aivo-intelligence-contracts";
+
+/**
+ * The audit row and the open response keep the delivery-level source
+ * vocabulary older readers know. The governed context is its own source;
+ * the brain's per-subject and aggregate levels keep their existing labels.
+ */
+const LEGACY_DELIVERY_SOURCE: Record<SessionDeliveryLevelSource, DeliveryLevelSource> = {
+  trusted_service_override: "trusted_service_override",
+  governed_subject_context: "governed_subject_context",
+  brain_subject_level: "brain_flp",
+  brain_alignment_subject_level: "brain_alignment",
+  brain_aggregate_level: "brain_flp",
+  grade_band: "grade_band",
+  default: "default",
+};
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
@@ -622,6 +651,20 @@ export function registerAgentSessionRoutes(
     store: depOverrides.store ?? store,
     callAiTurn: depOverrides.callAiTurn ?? defaultCallAiTurn,
     fetchBrainContext: depOverrides.fetchBrainContext ?? defaultFetchBrainContext,
+    // Authority and the required-support version are re-read for every NEW
+    // turn through the shared governed lookup, the same way agent open, chat
+    // and homework read them.
+    resolveTeachingAuthority:
+      depOverrides.resolveTeachingAuthority ??
+      ((args) =>
+        refreshSessionTeaching(db, {
+          tenantId: args.tenantId,
+          learnerId: args.learnerId,
+          tutorKey: args.tutorKey,
+          held: args.held,
+          responseLanguage: args.responseLanguage ?? null,
+          brainFetch: fetchBrainContextDetailed,
+        })),
     getCurriculumFocus:
       depOverrides.getCurriculumFocus ??
       (async (learnerId: string, subject: string) => {
@@ -873,6 +916,12 @@ export function registerAgentSessionRoutes(
       "STANDARD";
 
     const subject = String(def.subjects[0] ?? "math");
+    // The subject this session is FOR. A tutor that owns two subjects (Sage:
+    // reading and writing; Compass: executive function and life skills) used
+    // to resolve its FIRST one for every session, so a writing session was
+    // planned from the reading placement. A requested subject the tutor owns
+    // is honoured; anything else falls back to the tutor's first subject.
+    const sessionSubject = resolveSessionSubject(tutorKey, body.subject);
     // B05: ONE server-owned teaching context for this (tenant, learner,
     // subject): governed per-subject instructional level with provenance,
     // presentation grade, accommodations and verified response methods.
@@ -880,7 +929,7 @@ export function registerAgentSessionRoutes(
     const canonical = await resolveCanonicalTeachingContext(db, {
       tenantId,
       learnerId,
-      subject: canonicalSubjectForTutor(tutorKey, def),
+      subject: sessionSubject.canonical ?? canonicalSubjectForTutor(tutorKey, def),
       brainFetch: fetchBrainContextDetailed,
       lookup: governLookup,
       fallbackBrainContext: brainContext as Record<string, unknown>,
@@ -942,16 +991,46 @@ export function registerAgentSessionRoutes(
       deliveryLevel: trustedDeliveryLevel ?? undefined,
       gradeBand: trustedGradeBand ?? undefined,
     };
-    const resolved = resolveDeliveryLevel(
-      gatedBody,
-      brainContext as Record<string, unknown>,
-      subject,
+    // ONE resolution: the governed per-subject context decides the delivery
+    // level, exactly as it decides the planning band below. The previous
+    // second resolver could pick the learner's AGGREGATE level ahead of this
+    // subject's own, forwarded whatever spelling was stored, and ended in a
+    // literal "3"; its answer was what the session and ai-svc then used.
+    const sessionLevel = resolveSessionDeliveryLevel({
+      trustedOverride: trustedDeliveryLevel,
+      governedBand: canonical.instructionalBand,
+      governed: canonical.governance === "governed" && canonical.instructionalBandSource !== "not_assessed",
+      brainContext: brainContext as Record<string, unknown>,
+      subjectKeys: [...new Set([sessionSubject.canonical, subject].filter((k): k is string => Boolean(k)))],
+      normalize: normalizeGradeBand,
+    });
+    const deliveryLevel = sessionLevel.level;
+    const deliveryLevelSource: DeliveryLevelSource = LEGACY_DELIVERY_SOURCE[sessionLevel.source];
+
+    // The session's teaching contract, resolved BEFORE anything is written:
+    // a required way of responding that cannot be delivered refuses the open
+    // as a recoverable access barrier — never a session that silently lacks
+    // an approved support.
+    const openedTeaching = await resolveSessionTeaching(db, {
+      tenantId,
+      learnerId,
+      tutorKey,
+      subjectRequested: sessionSubject.requested,
+      lookup: governLookup,
+      // The brain was already fetched for this open: reuse it.
+      brainFetch: async () => brainFetch,
+      learnerGradeLevel: (authedLearner as { gradeLevel?: string | null } | null)?.gradeLevel ?? null,
+    }).catch(
+      (): SessionTeachingResolution => ({
+        status: "unavailable",
+        reason: "resolution_error",
+        requiredAccommodations: governLookup.status === "approved" ? [...governLookup.requiredAccommodations] : [],
+      }),
     );
-    const deliveryLevel = resolved.level;
-    const deliveryLevelSource: DeliveryLevelSource =
-      trustedDeliveryLevel && deliveryLevel === trustedDeliveryLevel
-        ? "trusted_service_override"
-        : resolved.source;
+    if (openedTeaching.status === "refused") {
+      return reply.code(openedTeaching.httpStatus).send(sessionTeachingRefusalBody(openedTeaching));
+    }
+    let sessionTeaching: SessionTeaching | null = openedTeaching.status === "unavailable" ? null : openedTeaching.teaching;
     const lessonRunId = typeof body.lessonRunId === "string" ? body.lessonRunId : null;
     // A07: tutor memory is gated on a CURRENT server decision from the
     // canonical ai_personalization ledger — NEVER a client-declared body
@@ -967,6 +1046,7 @@ export function registerAgentSessionRoutes(
       deliveryLevel,
       lessonRunId,
       aiPersonalizationConsent: memoryConsent.allowed,
+      teaching: sessionTeaching,
     });
 
     const [session] = await db
@@ -1004,12 +1084,14 @@ export function registerAgentSessionRoutes(
       resolvedDeliveryLevel: deliveryLevel,
     });
     let planBinding: { outcome: string; reason?: string; detail?: string } = { outcome: "not_attempted" };
+    let boundPlan: TutorLearningPlanV2 | null = null;
     try {
       const composed = await composeAndPersistPlanForSession(db, request, session, gatedBody, {
         planningBand: planningBand.band,
         planningBandSource: planningBand.source,
         trustBodyGradeBand: isServiceCaller,
       });
+      if (composed.outcome === "created" || composed.outcome === "existing") boundPlan = composed.plan;
       planBinding = {
         outcome: composed.outcome,
         ...(composed.outcome === "objective_unmapped" ? { reason: composed.reason } : {}),
@@ -1039,6 +1121,47 @@ export function registerAgentSessionRoutes(
       );
     }
     const planReadiness = planReadinessOf(planBindingClaim, lessonRunId);
+
+    // Bind the composed plan's objective into the teaching contract. The
+    // objective's own subject decides which per-subject context applies, so
+    // a Sage plan for a writing objective is taught from the writing
+    // placement. Without a bound plan the contract keeps `objective: none`
+    // and its scoring stays unavailable — conversation-only help is not
+    // presented as instruction toward a standard.
+    if (boundPlan && sessionTeaching) {
+      const objective = boundPlan.objective;
+      const standard = objective.standardRefs?.[0];
+      const rebound = await resolveSessionTeaching(db, {
+        tenantId,
+        learnerId,
+        tutorKey,
+        subjectRequested: sessionTeaching.subjectRequested,
+        lookup: governLookup,
+        brainFetch: async () => brainFetch,
+        learnerGradeLevel: (authedLearner as { gradeLevel?: string | null } | null)?.gradeLevel ?? null,
+        held: sessionTeaching,
+        objective: {
+          kind: "enrolled_curriculum",
+          targetObjectiveId: objective.objectiveId,
+          standardCode: standard?.code ?? null,
+          framework: standard?.framework ?? null,
+          subjectId: objective.subjectId,
+        },
+      }).catch((): SessionTeachingResolution => ({ status: "unchanged", teaching: sessionTeaching! }));
+      if (rebound.status === "resolved") {
+        sessionTeaching = rebound.teaching;
+        try {
+          await db
+            .update(tutorSessions)
+            .set({ agentState: { ...agentState, teaching: sessionTeaching } })
+            .where(eq(tutorSessions.id, session.id));
+        } catch (err) {
+          // The session keeps the open-time contract; the first turn
+          // re-resolves and persists the objective-bound one.
+          tutorRouteLog.logger.warn({ err, sessionId: session.id }, "teaching contract objective bind was not persisted");
+        }
+      }
+    }
 
     // SG12: the open response and the audit row state what this open
     // ACHIEVED — a bound plan (for the lesson run, or tutor-led) or
@@ -1149,6 +1272,18 @@ export function registerAgentSessionRoutes(
         verifiedResponseMethods: negotiation.usableResponseMethods,
       },
       profileVersion: getTutorAgentProfile(tutorKey)?.profileVersion ?? null,
+      // The scope every turn of this session is composed from and validated
+      // against: exact grade, the one subject, the objective, the language,
+      // the plan revision and the required supports. Content-free. Null when
+      // no contract could be built — those turns run on legacy fields and
+      // say so on each decision.
+      teaching: sessionTeaching
+        ? {
+            ...teachingContractReceiptView(sessionTeaching.contract),
+            subjectSource: sessionTeaching.contract.subject.source,
+            deliveryLevelResolved: sessionLevel.resolved,
+          }
+        : { state: "unavailable", deliveryLevelResolved: sessionLevel.resolved },
       ...(usage ? { usage } : {}),
     };
   });
@@ -1304,6 +1439,31 @@ export function registerAgentSessionRoutes(
       learnerAuthorization,
     });
     if ("error" in result) {
+      if (result.refusal) {
+        // The governing authority refused this NEW turn before any model was
+        // called (consent withdrawn or expired, guardian changes requested,
+        // profile unreadable, or a required support that cannot be
+        // delivered). Audited content-free; the learner's recorded answer is
+        // untouched and the same receipt can be decided once it is resolved.
+        await emitTutorAudit({
+          db,
+          request,
+          eventType: "TUTOR_AGENT_SESSION_TURN",
+          tenantId: authedLearner.tenantId,
+          learnerId,
+          sessionId,
+          details: {
+            verdictSource: "lesson_shell_step",
+            verdictEventId: verdict.eventId,
+            refused: true,
+            refusalCode: result.refusal.code,
+            ...(result.refusal.reason ? { refusalReason: result.refusal.reason } : {}),
+            retryable: result.refusal.retryable,
+            modelCalled: false,
+          },
+        });
+        return reply.code(result.status).send(result.refusal);
+      }
       return reply.code(result.status).send({ error: result.error });
     }
     // C05: another delivery of this receipt owns the decision claim and has

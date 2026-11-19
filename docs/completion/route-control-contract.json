@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 381,
-        "apis": 296,
+        "apis": 297,
         "controls": 736
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 477,
-      "apis": 323,
+      "apis": 324,
       "screens": 108,
       "controls": 1809
     }
@@ -8767,6 +8767,12 @@
           "route": "/api/learn/retention/checks/[checkId]/respond",
           "methods": [
             "POST"
+          ]
+        },
+        {
+          "route": "/api/learn/retention/skills",
+          "methods": [
+            "GET"
           ]
         },
         {

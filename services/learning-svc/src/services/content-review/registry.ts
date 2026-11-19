@@ -439,13 +439,16 @@ export function listReviewableItems(): ReviewableItem[] {
           freshChecks: b.freshChecks,
           delayedReviewForms: b.delayedReviewForms ?? [],
           essentialDistinctions: b.essentialDistinctions,
+          ...(b.modelConstructionTasks ? { modelConstructionTasks: b.modelConstructionTasks } : {}),
+          ...(b.assessmentRubric ? { assessmentRubric: b.assessmentRubric } : {}),
+          ...(b.claimScopeBoundary ? { claimScopeBoundary: b.claimScopeBoundary } : {}),
         },
         requiredGroups: [SUBJECT_TEACHER(SUBJECT_NAMES[b.subjectKey] ?? b.subjectKey), ACCESS_SPECIALIST],
         checklist: [
           "The target lesson and prerequisite bridge lessons are scientifically/academically accurate and age-respectful for the intended grade band.",
           "Every check item has one unambiguous correct answer and never leaks the answer key in teaching chunks.",
           "Prerequisite checks assess only the prerequisite skill and never claim target-grade credit.",
-          "Wording and diagrams work across read-aloud, high-contrast, reduced-choices, and alternative input modes.",
+          "Wording, diagrams, and any model-construction rubric or relationship editor work across read-aloud, high-contrast, keyboard-only, AAC, and alternative input modes.",
         ],
       }),
     );

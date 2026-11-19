@@ -1,0 +1,197 @@
+{
+  "schema": "aivo.backend-handoff-deterministic-vectors/v1",
+  "baseAuditSha": "f5f38e83f8e7eff35950f8ea088f9ed0c96948f7",
+  "executedBy": "scripts/curriculum/__tests__/backend-handoff-vectors.test.mjs",
+  "vectors": [
+    {
+      "id": "V01-today-vs-assigned-agreement",
+      "category": "selection_agreement",
+      "input": {
+        "tutorSlug": "pixel",
+        "subject": "coding",
+        "grade": "8",
+        "skillId": "csta.2-AP-17",
+        "scoredLessons": true,
+        "studioPractice": true
+      },
+      "expected": {
+        "templateId": "pixel.debug-boundary-error.v1",
+        "objectiveBinding": "target",
+        "boundSkillId": "csta.2-AP-17",
+        "todayAndAssignedIdentical": true
+      }
+    },
+    {
+      "id": "V02-same-grade-different-hs-courses",
+      "category": "course_isolation",
+      "cases": [
+        {
+          "label": "Grade 11 Calculus elective assigned",
+          "tutorSlug": "nova",
+          "grade": "11",
+          "skillId": "aivo.math.11.derivative-as-limit",
+          "expectedTemplateId": "nova.derivative-as-limit.v1",
+          "expectedCourseStatus": "elective_when_assigned"
+        },
+        {
+          "label": "Grade 11 non-Calculus peer preserves alternative",
+          "tutorSlug": "nova",
+          "grade": "11",
+          "skillId": "ccss-math.HSF.IF.B.4",
+          "mustNotSelectTemplateId": "nova.derivative-as-limit.v1"
+        },
+        {
+          "label": "Grade 12 AP Statistics elective assigned",
+          "tutorSlug": "nova",
+          "grade": "12",
+          "skillId": "aivo.math.12.two-sample-inference",
+          "expectedTemplateId": "nova.two-sample-inference.v1",
+          "expectedCourseStatus": "elective_when_assigned"
+        },
+        {
+          "label": "Grade 12 non-Statistics peer preserves alternative",
+          "tutorSlug": "nova",
+          "grade": "12",
+          "skillId": "aivo.math.11.derivative-as-limit",
+          "mustNotSelectTemplateId": "nova.two-sample-inference.v1"
+        }
+      ]
+    },
+    {
+      "id": "V03-gate-off-practice-fallback",
+      "category": "feature_gate_fail_closed",
+      "input": {
+        "tutorSlug": "nova",
+        "grade": "3",
+        "skillId": "ccss-math.3.NF.A.3a",
+        "scoredLessons": false,
+        "studioPractice": true
+      },
+      "pixelGateOffInput": {
+        "tutorSlug": "pixel",
+        "subject": "coding",
+        "grade": "8",
+        "skillId": "csta.2-AP-17",
+        "scoredLessons": false,
+        "studioPractice": true
+      },
+      "expected": {
+        "fallbackTemplateId": "nova.studio-practice.fraction_ops.v1",
+        "scoredLessonUndefined": true,
+        "mustNotSelectTemplateId": "pixel.debug-boundary-error.v1"
+      }
+    },
+    {
+      "id": "V04-independent-vs-guided-evidence",
+      "category": "evidence_classification",
+      "templateId": "pixel.debug-boundary-error.v1",
+      "guidedSteps": ["db-guided", "db-fresh-parking~reteach-followup", "db-test-table"],
+      "independentEligibleSteps": ["db-check-ticket", "db-transfer-thermostat", "db-recheck-battery~recheck", "db-delayed-elevator~delayed"]
+    },
+    {
+      "id": "V05-misconception-reteach-fresh-recheck",
+      "category": "misconception_routing_and_fresh_recheck",
+      "templateId": "pixel.debug-boundary-error.v1",
+      "stepId": "db-check-ticket",
+      "wrongChoiceIndex": 0,
+      "expectedMisconceptionId": "swapped_comparison_direction",
+      "correctChoiceIndex": 1,
+      "expectedMasteryDelta": 12,
+      "expectedReserveRecheckId": "db-recheck-battery",
+      "expectedReserveDelayedId": "db-delayed-elevator"
+    },
+    {
+      "id": "V06-ef-untimed-multiple-defensible-plans",
+      "category": "executive_function_rubric_variants",
+      "templateId": "compass.replan-on-constraint.v1",
+      "stepId": "rc-check-exhibit",
+      "wrongChoiceIndex": 0,
+      "expectedMisconceptionId": "abandoned_core_goal",
+      "correctChoiceIndex": 2,
+      "expectedMasteryDelta": 12,
+      "mustHaveAcceptableVariants": true
+    },
+    {
+      "id": "V07-aid-directions-vs-decoding-audio-exposure",
+      "category": "aid_interpretation_and_exposure",
+      "templateId": "sage.self-correct-with-context.v1",
+      "stepId": "sc-check",
+      "expectedReadAloudScope": "directions_only",
+      "audioExposedVariantId": "sc-check~recheck",
+      "expectedAudioExposed": true,
+      "expectedGeneralExposed": false
+    },
+    {
+      "id": "V08-wire-projection-strips-keys-and-reserves",
+      "category": "trust_boundary_projection",
+      "scoredLessonKeys": [
+        "sage.self-correct-with-context",
+        "nova.equivalent-fractions",
+        "pixel.debug-boundary-error",
+        "compass.replan-on-constraint",
+        "nova.derivative-as-limit",
+        "nova.two-sample-inference"
+      ],
+      "forbiddenWireSubstrings": ["\"correct\"", "misconception", "responseMisconceptions", "feedbackRight"]
+    },
+    {
+      "id": "V09-legacy-session-resolution",
+      "category": "legacy_session_identity",
+      "templateIds": [
+        "nova.right-angles.v1",
+        "nova.balance-equations.v1",
+        "nova.linear-functions.v1",
+        "sage.words-and-their-meanings.v1",
+        "sage.self-correct-with-context.v1",
+        "nova.equivalent-fractions.v1",
+        "pixel.debug-boundary-error.v1",
+        "compass.replan-on-constraint.v1",
+        "nova.derivative-as-limit.v1",
+        "nova.two-sample-inference.v1"
+      ]
+    },
+    {
+      "id": "V10-nova-band-no-answer-leak-composition",
+      "category": "serving_template_leak_prevention",
+      "checks": [
+        { "templateId": "nova.right-angles.v1", "stepId": "ra5", "forbiddenSimplePromptRegex": "90\\s*°|90\\s*deg" },
+        { "templateId": "nova.balance-equations.v1", "stepId": "ba8", "forbiddenPromptRegex": "x\\s*\\+\\s*3\\s*=\\s*7" },
+        { "templateId": "nova.linear-functions.v1", "stepId": "lf6", "forbiddenPromptRegex": "\\(\\s*1\\s*,\\s*1\\s*\\)" },
+        { "templateId": "nova.linear-functions.v1", "stepId": "lf8", "forbiddenPromptRegex": "2x\\s*-\\s*1" }
+      ]
+    },
+    {
+      "id": "V11-retry-and-duplicate-attempt-determinism",
+      "category": "idempotency_and_determinism",
+      "templateId": "nova.derivative-as-limit.v1",
+      "stepId": "dl-check-distance",
+      "choiceIndex": 2,
+      "priorAttempts": 0,
+      "hintsUsed": 0
+    },
+    {
+      "id": "V12-access-barrier-equivalent-modes",
+      "category": "access_barrier_routing",
+      "bundleId": "bundle.science.ecosystems.matter-energy",
+      "taskId": "ec-model-pond-transfer",
+      "requiredNonPointerModes": ["keyboard_relationship_editor", "aac_structured_statement_builder"],
+      "rubricId": "ecosystem_model_rubric_v1"
+    },
+    {
+      "id": "V13-pending-human-review-stays-draft",
+      "category": "review_gate_honesty",
+      "expectedScoredLessonCount": 6,
+      "expectedReviewStatus": "draft_pending_review",
+      "expectedQualifiedScoredCount": 0
+    },
+    {
+      "id": "V14-observation-only-prek-boundary",
+      "category": "prek_observation_boundary",
+      "workOrderShard": "docs/curriculum/k12-7/work-order/math.json",
+      "objectiveId": "u.math.aivo.counting-cardinality.prek.count-three-by-touch",
+      "expectedRoute": "prek_observation",
+      "expectedEvidencePolicy": "adult_observation",
+      "expectedStatus": "observed_or_rubric"
+    }
+  ]
+}

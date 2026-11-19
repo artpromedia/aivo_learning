@@ -13,10 +13,13 @@
  * parent-facing error.
  */
 import { taskEvidenceReceiptSchema, type TaskEvidenceReceipt } from "@aivo/lesson-shell/client";
+import { TUTOR_SUBJECTS, type TutorKey } from "@aivo/aivo-intelligence-contracts";
 import type { Result } from "@/lib/contracts/types";
+import type { LearnerSkillProgress } from "@/lib/lesson-shell/skill-progress";
 import { viaService, viaServiceWrite } from "./wire/transport";
 import type { SkillCatalogueFields, SkillCatalogueState, SkillListFilters, SkillListQuery, SkillSixState } from "./main-brain";
 import { skillListParams } from "./skill-list-params";
+import { jsonCall } from "./lesson-shell";
 
 const SVC = "learning";
 
@@ -142,6 +145,7 @@ export interface AdaptiveDomainsResponse {
 
 /** BK-F2: every tile carries the catalogue's readable fields (optional on older servers). */
 export interface AdaptiveSkillTile extends SkillCatalogueFields {
+  learnerProgress?: LearnerSkillProgress["state"] | null;
   skillId: string;
   standardCode: string | null;
   isBridge: boolean;
@@ -404,6 +408,35 @@ export function listAdaptiveDomainSkills(
     () => unavailable<AdaptiveDomainSkillsPage>(),
     { supportReason: opts?.supportReason },
   );
+}
+
+export async function listLearnerPathProgress(learnerId: string, tutorSlug: string): Promise<Result<{ skills: LearnerSkillProgress[]; partial: boolean }>> {
+  const subjects = TUTOR_SUBJECTS[tutorSlug as TutorKey] ?? [];
+  const [results, reviews] = await Promise.all([
+    Promise.all(subjects.map(async (subject) => ({
+      subject,
+      result: await listAdaptiveDomainSkills(learnerId, tutorSlug, { subject: [subject], sort: "recent", limit: 100 }),
+    }))),
+    jsonCall<LearnerSkillProgress[]>(`/api/learn/retention/skills?${new URLSearchParams({ learnerId, tutor: tutorSlug })}`),
+  ]);
+  const skills: LearnerSkillProgress[] = [];
+  let partial = reviews.status !== "success" || !reviews.data;
+  for (const { subject, result } of results) {
+    if (result.status !== "success" || !result.data || result.data.tutorSlug !== tutorSlug || result.data.subject !== subject) {
+      partial = true;
+      continue;
+    }
+    partial ||= Boolean(result.data.nextCursor || result.data.evidenceWindow?.truncated);
+    for (const tile of result.data.skills) {
+      if (tile.learnerProgress) skills.push({ skillId: tile.skillId, subject, label: tile.label ?? null, state: tile.learnerProgress });
+    }
+  }
+  const seen = new Set(skills.map((skill) => JSON.stringify([skill.subject, skill.skillId])));
+  for (const skill of reviews.status === "success" ? reviews.data ?? [] : []) {
+    if (skill.state === "reviewed" && subjects.some((subject) => subject === skill.subject)
+        && !seen.has(JSON.stringify([skill.subject, skill.skillId]))) skills.push(skill);
+  }
+  return { status: "success", data: { skills, partial } };
 }
 
 /** F: the latest completed session's adult summary (404 → error result, rendered as honest absence). */

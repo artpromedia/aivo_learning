@@ -402,7 +402,7 @@ describe("lesson shell: strict Focus card lifecycle", () => {
     const hearButton = await hearModelButton();
     expect(hearButton).toBeTruthy();
     await click(hearButton!);
-    expect(readAloud).toHaveBeenCalledWith("hola", { lang: "es" });
+    expect(readAloud).toHaveBeenCalledWith("hola", { lang: "es", scope: "stimulus" });
   });
 
   it("stops model speech it started when the session and step change", async () => {

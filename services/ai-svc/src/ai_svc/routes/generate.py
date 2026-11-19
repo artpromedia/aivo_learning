@@ -62,6 +62,7 @@ from ..services.iep_drafter import (
 from ..services.injection_guard import detect_prompt_injection
 from ..services.instructional_context import (
     receipt_view,
+    render_prompt_block as render_instructional_context_block,
     resolve_for_gate,
     strict_mode,
 )
@@ -93,11 +94,19 @@ from ..services.routing_receipts import (
     attach_gate_outcome,
     attach_grounding_status,
     attach_instructional_context,
+    attach_teaching_contract,
 )
 from ..services.scaffold_enforcer import (
     build_pre_symbolic_observation_payload,
     enforce_batch as enforce_scaffold_batch,
     normalize_level as normalize_functioning_level,
+)
+from ..services.teaching_contract import (
+    check_supports,
+    generation_governance,
+    receipt_view as teaching_receipt_view,
+    render_prompt_block as render_teaching_block,
+    resolve_generation_scope,
 )
 
 logger = logging.getLogger("ai-svc.generate")
@@ -163,6 +172,11 @@ class ContentRequest(BaseModel):
     # undeclared fields. When present it is the single source of the delivery /
     # reading-demand levels; ai-svc computes no grade.
     instructional_context: dict | None = None
+    # The ``teaching-contract/1`` for a learner-bound generation. When present
+    # it is the single source of the grade, subject, locale and required
+    # supports for BOTH the prompt and the output checks. Must be declared —
+    # pydantic silently drops undeclared fields.
+    teaching_contract: dict | None = None
     # F01 / B24: the caller's declaration of where the prompt text came from.
     # "synthetic" marks program-authored traffic (the lesson:eval harness and
     # the BX03 pre-generation job) and is forwarded to the serving plane as
@@ -183,6 +197,20 @@ class ContentResponse(BaseModel):
     quality_score: float
     quality_gate_passed: bool
     quality_gate_log: dict
+    # Serving provenance for the generation behind ``content``. ``model`` above
+    # is an alias and proves nothing about ownership or release eligibility;
+    # this block carries what the gateway actually attributed:
+    #   mode                  aivo_self_hosted | hosted_fallback
+    #   deployment_id / artifact_digest / serving_stage   (owned serving only)
+    #   cache_hit             the answer came from a provider cache
+    #   fresh_owned_inference a fresh inference on an attributed owned artifact
+    #   receipt_id            the routing receipt, for joining evidence
+    #   rejected_attempts     model outputs rejected before this one was accepted
+    #   governance            teaching_contract | instructional_context |
+    #                         lesson_instruction_contract | legacy_loose_field
+    #   teaching              the scope the prompt and the checks both used
+    # Additive and optional: an older client that ignores it is unaffected.
+    serving: dict | None = None
 
 
 class TutorChatRequest(BaseModel):
@@ -252,11 +280,52 @@ class TutorChatResponse(BaseModel):
 
 @router.post("/generate", response_model=ContentResponse)
 async def generate_content(req: ContentRequest):
+    # ONE governed scope decides the level the lesson is WRITTEN at and the
+    # level, supports and choice limit it is ACCEPTED at. Until now the
+    # declared ``instructional_context`` was never read here, and the access
+    # constraints in ``curriculum_context`` reached the prompt only — the
+    # output was validated against the loose ``delivery_level`` and
+    # ``brain_context`` fields. A present-but-invalid governed object is a
+    # producer bug and fails closed (422), exactly as tutor chat does.
+    gate_ctx = resolve_for_gate(
+        req.instructional_context,
+        top_level_delivery_level=req.delivery_level,
+        legacy_level=req.delivery_level,
+    )
+    if gate_ctx.state == "invalid":
+        raise HTTPException(status_code=422, detail="invalid instructional_context")
+    if gate_ctx.state == "absent" and strict_mode():
+        raise HTTPException(status_code=422, detail="instructional_context required")
+    scope = resolve_generation_scope(
+        teaching_contract=req.teaching_contract,
+        instructional_context=gate_ctx.ctx,
+        curriculum_context=req.curriculum_context,
+        loose_delivery_level=req.delivery_level,
+        loose_locale=req.response_language,
+        brain_context=req.brain_context,
+    )
+    if scope.state == "invalid":
+        raise HTTPException(status_code=422, detail="invalid teaching_contract")
+    if (
+        scope.contract is not None
+        and gate_ctx.ctx is not None
+        and scope.contract["links"]["instructionalContextFingerprint"] != gate_ctx.ctx["fingerprint"]
+    ):
+        # Two governed objects that do not describe the same resolution.
+        raise HTTPException(
+            status_code=422, detail="teaching_contract does not link the instructional_context sent"
+        )
+    governance = generation_governance(
+        scope, instructional_context=gate_ctx.ctx, curriculum_context=req.curriculum_context
+    )
+    gate_level = scope.gate_level
+    response_locale = scope.locale if scope.contract is not None else req.response_language
+
     system_prompt, user_prompt = build_content_generation_prompt(
         subject=req.subject,
         topic=req.topic,
         grade_target=req.grade_target,
-        delivery_level=req.delivery_level,
+        delivery_level=gate_level,
         functioning_level=req.functioning_level,
         brain_context=req.brain_context,
         content_type=req.content_type,
@@ -264,8 +333,12 @@ async def generate_content(req: ContentRequest):
         mastery_trend=req.mastery_trend,
         current_mastery=req.current_mastery,
         curriculum_context=req.curriculum_context,
-        locale=req.response_language,
+        locale=response_locale,
     )
+    if gate_ctx.ctx is not None:
+        system_prompt += "\n\n" + render_instructional_context_block(gate_ctx.ctx)
+    if scope.contract is not None:
+        system_prompt += "\n\n" + render_teaching_block(scope.contract)
 
     # One corrective regeneration when (and only when) the readability gate
     # fails: "delivered at {delivery_level} comprehension level" is the core
@@ -274,6 +347,7 @@ async def generate_content(req: ContentRequest):
     # never retry — those go to moderation, not to a second roll of the dice.
     result = None
     quality = None
+    rejected_attempts = 0
     # ADR 0024: lesson / practice content — default pool with complexity-based
     # escalation, curriculum-grounded validation. `traffic_data_class: "synthetic"` (the lesson:eval
     # harness, the pre-generation job) is carried on the routing context so
@@ -281,7 +355,7 @@ async def generate_content(req: ContentRequest):
     routing_ctx = routing_signals.for_content_generation(
         subject=req.subject,
         grade_target=req.grade_target,
-        delivery_level=req.delivery_level,
+        delivery_level=gate_level,
         functioning_level=req.functioning_level,
         content_type=req.content_type,
         brain_context=req.brain_context,
@@ -289,6 +363,19 @@ async def generate_content(req: ContentRequest):
         attempts_on_current_topic=req.attempts_on_current_topic,
         mastery_trend=req.mastery_trend,
         current_mastery=req.current_mastery,
+    )
+    # The routed validation pipeline reads the same supports as the gate below.
+    routing_ctx = dataclasses.replace(
+        routing_ctx,
+        accommodations=scope.accommodations or routing_ctx.accommodations,
+        access_plan=scope.access_plan or routing_ctx.access_plan,
+        signals=routing_ctx.signals.model_copy(
+            update={
+                "locale": response_locale,
+                "accessibility_needs": routing_ctx.signals.accessibility_needs
+                or bool(scope.accommodations),
+            }
+        ),
     )
     if (req.traffic_data_class or "").strip().lower() == "synthetic":
         routing_ctx = dataclasses.replace(routing_ctx, is_synthetic=True)
@@ -312,13 +399,32 @@ async def generate_content(req: ContentRequest):
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"LLM generation failed: {e!s}") from e
 
+        if result.get("refused"):
+            # The owned plane REFUSED this prompt (guardrail / unsupported
+            # scope). Its safe message is not a lesson: it is never gated,
+            # audited or returned as generated content, and the prompt is not
+            # re-sent. The caller gets an explicit, typed unavailability.
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "error": {
+                        "code": "owned_model_refused",
+                        "retryable": False,
+                        "state": str(result.get("refusal_state") or "refused"),
+                        "reasonCodes": [str(c) for c in result.get("refusal_reason_codes") or []],
+                        "receiptId": result.get("receipt_id"),
+                        "message": "The model declined this request. No lesson was generated.",
+                    }
+                },
+            )
+
         quality = run_quality_gate(
             content=result["content"],
-            delivery_level=req.delivery_level,
+            delivery_level=gate_level,
             functioning_level=req.functioning_level,
             sensory_profile=req.brain_context.get("sensory_profile"),
-            accommodations=req.brain_context.get("active_accommodations"),
-            access_plan=req.brain_context.get("access_plan"),
+            accommodations=scope.accommodations or None,
+            access_plan=scope.access_plan,
             model_used=result.get("model"),
             learner_id=req.brain_context.get("learner_id"),
             tenant_id=req.brain_context.get("tenant_id"),
@@ -326,6 +432,7 @@ async def generate_content(req: ContentRequest):
         )
         if quality["passed"] or attempt == 1:
             break
+        rejected_attempts += 1
         gates = {g["gate"]: g for g in quality.get("gates", [])}
         readability = gates.get("readability")
         only_readability_failed = (
@@ -338,10 +445,11 @@ async def generate_content(req: ContentRequest):
         fk = readability["details"].get("flesch_kincaid_grade")
         allowed = readability["details"].get("max_allowed_grade")
         logger.info(
-            "generate: readability retry (fk=%s allowed=%s delivery_level=%s)",
+            "generate: readability retry (fk=%s allowed=%s gate_level=%s source=%s)",
             fk,
             allowed,
-            req.delivery_level,
+            gate_level,
+            scope.gate_level_source,
         )
         system_prompt += (
             f"\n\n## READABILITY CORRECTION (previous attempt rejected)\n"
@@ -356,6 +464,42 @@ async def generate_content(req: ContentRequest):
 
     # Complete the routing receipt with the gate verdict (GL-A9-1).
     attach_gate_outcome(result.get("receipt_id"), quality)
+
+    # Provenance of the scope both the prompt and the checks used, and what
+    # the output boundary established about the required supports.
+    if gate_ctx.state != "absent":
+        attach_instructional_context(
+            result.get("receipt_id"),
+            state=gate_ctx.state,
+            view=receipt_view(gate_ctx.ctx) if gate_ctx.ctx else None,
+            ignored_top_level_delivery_level=gate_ctx.ignored_top_level_delivery_level,
+        )
+    teaching = teaching_receipt_view(scope)
+    teaching["governance"] = governance
+    if scope.contract is not None:
+        teaching["supports"] = check_supports(
+            scope.contract, result["content"], gate_verdict=quality
+        ).as_receipt()
+    attach_teaching_contract(result.get("receipt_id"), teaching)
+    self_hosted = bool(result.get("self_hosted"))
+    cache_hit = bool(result.get("cache_hit"))
+    serving = {
+        "mode": "aivo_self_hosted" if self_hosted else "hosted_fallback",
+        "deployment_id": result.get("deployment_id") if self_hosted else None,
+        "artifact_digest": result.get("artifact_digest") if self_hosted else None,
+        "serving_stage": result.get("serving_stage") if self_hosted else None,
+        "cache_hit": cache_hit,
+        # An alias alone proves nothing: fresh owned inference needs the
+        # gateway's artifact attribution and no cache.
+        "fresh_owned_inference": self_hosted
+        and bool(result.get("artifact_digest"))
+        and not cache_hit,
+        "receipt_id": result.get("receipt_id"),
+        "prompt_version": prompt_version("content_generation"),
+        "rejected_attempts": rejected_attempts,
+        "governance": governance,
+        "teaching": teaching,
+    }
 
     # Sprint 10: responsible-AI evaluation in warn mode. Flag-gated; a
     # violation logs and is surfaced in the response but does not fail
@@ -414,6 +558,7 @@ async def generate_content(req: ContentRequest):
         quality_score=quality["score"],
         quality_gate_passed=quality["passed"],
         quality_gate_log=quality,
+        serving=serving,
     )
 
 

@@ -27,6 +27,7 @@ from .self_hosted_route import (
     is_aivo_model,
     lesson_generation_model_chain,
     should_try_self_hosted,
+    take_fallback_reason_class,
     try_self_hosted,
 )
 
@@ -240,6 +241,22 @@ def _declaring_pool_invoke(traffic_data_class: str):
 _TERMINAL_REFUSAL_MESSAGE = (
     "I can't help with that request. Let's try a different question about your lesson."
 )
+
+
+def _fell_back_entry(model: str) -> dict:
+    """The route entry for an owned-model attempt that fell back.
+
+    When the plane's signed serving ceiling refused the request's traffic
+    class, the entry says so (``reason: serving_ceiling_refused``): a receipt
+    that then records a hosted answer shows the owned model was REFUSED, not
+    merely unavailable, and the hosted answer can never be read as an
+    owned-model success. Every other fallback keeps the entry it always had.
+    """
+    entry: dict = {"model": model, "outcome": "self_hosted_fell_back"}
+    reason = take_fallback_reason_class()
+    if reason:
+        entry["reason"] = reason
+    return entry
 
 
 def _terminal_refusal_result(
@@ -541,7 +558,7 @@ async def _generate_completion_legacy(
                         prompt_version=prompt_version,
                     ),
                 }
-            route.append({"model": model, "outcome": "self_hosted_fell_back"})
+            route.append(_fell_back_entry(model))
             if is_aivo_model(model):
                 # LiteLLM has never heard of an AIVO family id — handing it
                 # one would burn an error on a call that cannot succeed.
@@ -758,7 +775,7 @@ async def _generate_chat_completion_legacy(
                         prompt_version=prompt_version,
                     ),
                 }, model
-            route.append({"model": model, "outcome": "self_hosted_fell_back"})
+            route.append(_fell_back_entry(model))
             if is_aivo_model(model):
                 continue
         elif is_aivo_model(model):
@@ -1449,7 +1466,7 @@ async def generate_completion_self_hosted(
             if decision is not None and decision.mode != "off":
                 _attach_legacy_outcome(result, decision, outcome)
             return result
-        route.append({"model": model, "outcome": "self_hosted_fell_back"})
+        route.append(_fell_back_entry(model))
 
     raise SelfHostedUnavailable(
         task_type=routing.signals.task_type if routing is not None else None,

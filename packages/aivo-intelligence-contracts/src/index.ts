@@ -47,6 +47,8 @@ export * from "./subject-measurement.js";
 export * from "./learner-profile-sections.js";
 export * from "./family-profile.js";
 export * from "./instructional-context.js";
+export * from "./teaching-contract.js";
+export * from "./teaching-act.js";
 
 
 export * from "./civil-day.js";

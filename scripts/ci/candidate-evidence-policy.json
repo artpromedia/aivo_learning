@@ -644,6 +644,7 @@
                 "tests/p2-session-binding.test.ts": 1,
                 "tests/p4-representation-generate.test.ts": 1,
                 "tests/pf-evidence-lifecycle.db.test.ts": 11,
+                "tests/teaching-contract-authority.integration.test.ts": 14,
                 "tests/tutor-gate-tenant-rows.test.ts": 4,
                 "tests/ws3-ops-fixtures.test.ts": 2,
                 "tests/ws3-tutor-ops-outcomes-audit.test.ts": 1

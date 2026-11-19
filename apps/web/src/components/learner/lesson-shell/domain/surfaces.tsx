@@ -158,6 +158,7 @@ export function SageSurface(ctx: DomainTaskCtx) {
               <HearButton
                 readAloud={ctx.readAloud}
                 text={selectedWord}
+                scope="choices"
                 label={td("hearMyChoice")}
                 register={variant.register}
                 testId="sage-hear-my-choice"

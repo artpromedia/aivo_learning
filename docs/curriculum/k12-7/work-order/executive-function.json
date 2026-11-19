@@ -24102,6 +24102,66 @@
        "drawing",
        "selection"
       ]
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "scored_lesson",
+        "id": "compass.replan-on-constraint.v1",
+        "version": 1,
+        "gradeBand": "10",
+        "locale": "en",
+        "passedCompletenessGate": true,
+        "gate": "AIVO_FEATURE_SCORED_LESSONS",
+        "gateOpenInCommittedConfig": false,
+        "review": {
+         "kind": "scored_lesson_forms",
+         "key": "compass.replan-on-constraint",
+         "contentVersion": 1,
+         "contentDigest": "bd249a7b9feffcaedcdff08b919be321c215bd03e92a810e377cd7a6faedb03c",
+         "status": "draft_pending_review",
+         "requiredGroups": [
+          "subject_teacher (registered for the subject)",
+          "access_specialist"
+         ],
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
+        },
+        "forms": {
+         "guided": 1,
+         "guided_reteach": 1,
+         "practice": 1,
+         "independent": 1,
+         "transfer": 1,
+         "recheck": 1,
+         "delayed": 1
+        },
+        "responseMethods": [
+         "Touch, keyboard, or switch selection of replanning strategies",
+         "Screen-reader accessible structured task lists and scenarios",
+         "AAC or voice-to-text selection paired with open-ended rubric review when extending beyond selected response"
+        ],
+        "responseMethodsNotSupported": [
+         "Timed speed-replanning drill"
+        ]
+       }
+      ],
+      "eligibleToServe": false,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": "the scored lesson's rollout gate is off in the committed configuration and its forms have no review of record",
+      "evidenceUnderCommittedPolicy": "none",
+      "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
+      "responseMethods": [
+       "Touch, keyboard, or switch selection of replanning strategies",
+       "Screen-reader accessible structured task lists and scenarios",
+       "AAC or voice-to-text selection paired with open-ended rubric review when extending beyond selected response"
+      ]
      }
     ],
     "served": {
@@ -24119,8 +24179,13 @@
      "keyedActivities": 5,
      "rubricActivities": 2
     },
-    "scoredLesson": null,
-    "delayedFormAvailable": false,
+    "scoredLesson": {
+     "independent": 1,
+     "transfer": 1,
+     "reserveRecheck": 1,
+     "reserveDelayed": 1
+    },
+    "delayedFormAvailable": true,
     "assessmentItemsAcceptedForImport": 0
    },
    "status": "scored_teaching_unqualified",

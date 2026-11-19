@@ -44,6 +44,7 @@ export type TutorAuditEventType =
   | "TUTOR_K_LESSON_OPENED"
   | "TUTOR_K_STEP_ANSWERED"
   | "TUTOR_K_STEP_SKIPPED"
+  | "TUTOR_K_SUPPORT_REPORTED"
   | "TUTOR_K_LESSON_COMPLETED"
   | "TUTOR_K_TRY_AT_HOME_ACK"
   // D02 item 3: an adult confirmed a needs_confirmation scoring receipt.

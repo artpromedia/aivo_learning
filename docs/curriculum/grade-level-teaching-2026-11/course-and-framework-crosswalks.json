@@ -1,0 +1,174 @@
+{
+  "schema": "aivo.course-and-framework-crosswalks/v1",
+  "baseAuditSha": "f5f38e83f8e7eff35950f8ea088f9ed0c96948f7",
+  "reviewStatus": "draft_pending_review",
+  "jurisdictionNotice": "US illustrative calibration sources (CCSS, NGSS, CSTA, NCSS C3, NCAS, ACTFL, SHAPE America, CASEL, ASHA, MN ECIPS). Not international equivalence and not a universal claim that every US state adopts identical standards. Always bind to the learner's assigned jurisdiction or district curriculum where available.",
+  "highSchoolMath": {
+    "pathways": [
+      {
+        "pathway": "traditional",
+        "sequence": ["Algebra I (Grade 9)", "Geometry (Grade 10)", "Algebra II (Grade 11)", "Precalculus / Calculus / AP Statistics / Quantitative Reasoning (Grade 11–12)"]
+      },
+      {
+        "pathway": "integrated",
+        "sequence": ["Integrated Math I (Grade 9)", "Integrated Math II (Grade 10)", "Integrated Math III (Grade 11)", "Calculus / AP Statistics / Quantitative Reasoning (Grade 11–12)"]
+      }
+    ],
+    "courseScopedBindings": [
+      {
+        "artifactId": "nova.linear-functions.v1",
+        "skillIds": ["ccss-math.HSF.IF.B.4", "ccss-math.HSF.LE.A.1", "ccss-math.HSF.LE.A.2", "ccss-math.HSF.LE.B.5"],
+        "courses": ["Algebra I", "Integrated Math I"],
+        "assignmentRule": "assigned_course_required",
+        "prerequisites": ["ccss-math.8.F.B.4", "ccss-math.8.EE.B.5"],
+        "sameGradePeerIsolation": "Two Grade 9 learners in different courses (e.g., Algebra I vs Geometry) receive only their assigned course's objectives."
+      },
+      {
+        "artifactId": "matrix:math:9",
+        "skillIds": ["ccss.math.hsf.le.a.1"],
+        "courses": ["Algebra I", "Integrated Math I"],
+        "assignmentRule": "assigned_course_required",
+        "sourceStatus": "source_retrieval_blocked_http_511"
+      },
+      {
+        "artifactId": "matrix:math:10",
+        "skillIds": ["ccss.math.hsg.srt.b.5"],
+        "courses": ["Geometry", "Integrated Math II"],
+        "assignmentRule": "assigned_course_required",
+        "sourceStatus": "source_retrieval_blocked_http_511"
+      },
+      {
+        "artifactId": "nova.derivative-as-limit.v1",
+        "skillIds": ["aivo.math.11.derivative-as-limit"],
+        "courses": ["AP Calculus AB", "AP Calculus BC", "Honors Calculus", "Calculus"],
+        "assignmentRule": "elective_when_assigned",
+        "prerequisites": ["aivo.math.11.evaluate-limits-graph-table", "aivo.math.11.average-rate-of-change"],
+        "sameGradePeerIsolation": "Never assigned by age/grade alone; Grade 11 peers in Algebra II, Integrated Math III, or Precalculus retain their enrolled pathway."
+      },
+      {
+        "artifactId": "nova.two-sample-inference.v1",
+        "skillIds": ["aivo.math.12.two-sample-inference"],
+        "courses": ["AP Statistics", "Statistics"],
+        "assignmentRule": "elective_when_assigned",
+        "prerequisites": ["aivo.math.12.construct-confidence-intervals", "aivo.math.12.run-significance-tests"],
+        "sameGradePeerIsolation": "Never assigned by age/grade alone; Grade 12 peers in Calculus, Precalculus, or Quantitative Reasoning retain their enrolled pathway."
+      }
+    ],
+    "ccssAppendixASourceBlock": {
+      "status": "source_retrieval_blocked",
+      "affectedObjectivesCount": 192,
+      "httpStatus": 511,
+      "explanation": "Upstream CCSS High School Appendix A pages at thecorestandards.org are gated behind an HTTP 511 network/anti-bot challenge. Per strict access-control policy, the gate is never bypassed. The 192 affected HS Math items remain explicitly tagged source_retrieval_blocked until curriculum owners import licensed/directly retrieved official text.",
+      "nextAction": "Curriculum math lead retrieves official Appendix A PDF/text through sanctioned institutional channels and attaches SHA-256 provenance."
+    }
+  },
+  "highSchoolScience": {
+    "pathways": [
+      { "course": "Physics / Physical Science", "grades": ["9", "10", "11"], "exemplarSkills": ["ngss.hs-ps2-1", "ngss.hs-ps3-1", "ngss.hs-ps4-1"] },
+      { "course": "Chemistry", "grades": ["10", "11"], "exemplarSkills": ["ngss.hs-ps1-1", "ngss.hs-ps1-7"] },
+      { "course": "Biology / Life Science", "grades": ["9", "10"], "exemplarSkills": ["ngss.hs-ls1-5", "ngss.hs-ls2-4"] },
+      { "course": "Earth & Space Science", "grades": ["9", "11", "12"], "exemplarSkills": ["ngss.hs-ess3-6"] }
+    ],
+    "crossGradeBridgeIsolation": {
+      "example": "Grade 7 Spark ecosystems target (aivo.sci.g7.ecosystems-matter-energy, NGSS MS-LS2-3) with Grade 5 particle bridge (ngss.5-PS1-1).",
+      "rule": "Bridge completion credits only ngss.5-PS1-1; full MS-LS2-3 claim requires scored bounded pond model construction (ec-model-pond-transfer) under human-reviewed ecosystem_model_rubric_v1."
+    }
+  },
+  "artsAndMusicNcas": {
+    "authority": "National Core Arts Standards (NCAS) and Model Cornerstone Assessments",
+    "highSchoolProficiencyLevels": ["HS Proficient", "HS Accomplished", "HS Advanced"],
+    "coursePlacementRules": [
+      { "subject": "art", "tutor": "muse", "grades": ["9", "10", "11", "12"], "strands": ["Visual Arts — 2D/Drawing & Painting", "Visual Arts — 3D/Sculpture", "Media Arts"], "evidencePolicy": "Portfolio artifact, iterative critique documentation, and criterion-based rubric; MCQ never replaces studio creation." },
+      { "subject": "music", "tutor": "cadence", "grades": ["9", "10", "11", "12"], "strands": ["Music Theory & Composition", "Harmonizing Instruments", "Traditional & Emerging Ensembles"], "evidencePolicy": "Notation/analysis tasks paired with perceivable visual/tactile timing cues when auditory perception is outside the target construct." }
+    ]
+  },
+  "worldLanguagesActfl": {
+    "authority": "ACTFL Proficiency Guidelines 2024 / Can-Do Statements",
+    "ageDecouplingRule": "Proficiency level (Pre-Novice through Intermediate High) is strictly decoupled from chronological grade. A Grade 10 learner starting a new language begins at Novice Low; a heritage speaker in Grade 5 may operate at Intermediate Mid.",
+    "communicativeModes": ["Interpretive", "Interpersonal", "Presentational"],
+    "exemplarTargetLanguage": "Spanish (es) illustrative sequences; transferable to each learner's assigned target language with qualified-speaker authoring.",
+    "qualifiedSpeakerGate": "Every target-language prompt, answer key, cultural note, and acceptable orthographic/dialectal variant requires sign-off by a qualified target-language teacher or native/proficient specialist before leaving draft_pending_review.",
+    "proficiencyBandMap": [
+      { "actflLevel": "Pre-Novice Exposure", "matrixExemplarGrades": ["PreK"], "offeringClass": "developmental_prek" },
+      { "actflLevel": "Novice Low", "matrixExemplarGrades": ["K", "1", "2"], "offeringClass": "elective" },
+      { "actflLevel": "Novice Mid", "matrixExemplarGrades": ["3", "4", "5"], "offeringClass": "elective" },
+      { "actflLevel": "Novice High", "matrixExemplarGrades": ["6", "7", "8"], "offeringClass": "elective" },
+      { "actflLevel": "Intermediate Low", "matrixExemplarGrades": ["9"], "offeringClass": "elective" },
+      { "actflLevel": "Intermediate Mid", "matrixExemplarGrades": ["10", "11"], "offeringClass": "elective" },
+      { "actflLevel": "Intermediate High", "matrixExemplarGrades": ["12"], "offeringClass": "elective" }
+    ]
+  },
+  "codingCstaCrosswalk": {
+    "legacyEditionInRepo": "CSTA K-12 Computer Science Standards (2017)",
+    "currentEdition": "CSTA PK-12 Computer Science Standards (2026)",
+    "governanceRule": "Attested repository skill graphs carry legacy CSTA 2017 identifiers. Do NOT silently relabel 2017 claims as 2026 claims; maintain an explicit versioned crosswalk reviewed by the CS curriculum owner before updating public standard claims.",
+    "bandMappings": [
+      { "csta2017Band": "1A (K–2)", "sampleRepoSkillIds": ["csta.1a-da-06", "csta.depth.1.ap.11", "csta.depth.2.ni.04"], "csta2026AlignmentStatus": "crosswalk_pending_cs_owner_review" },
+      { "csta2017Band": "1B (3–5)", "sampleRepoSkillIds": ["csta.1b-ap-08.revision", "csta.1b-ap-10", "csta.1b-ap-11"], "csta2026AlignmentStatus": "crosswalk_pending_cs_owner_review" },
+      { "csta2017Band": "2 (6–8)", "sampleRepoSkillIds": ["csta.2-cs-02", "csta.2-ap-13.decomposition", "csta.2-ap-17"], "csta2026AlignmentStatus": "crosswalk_pending_cs_owner_review" },
+      { "csta2017Band": "3A (9–10)", "sampleRepoSkillIds": ["csta.3a-ic-26", "csta.3a-ap-17"], "csta2026AlignmentStatus": "crosswalk_pending_cs_owner_review" },
+      { "csta2017Band": "3B (11–12)", "sampleRepoSkillIds": ["csta.3b-ap-12", "csta.3b-ic-25"], "csta2026AlignmentStatus": "crosswalk_pending_cs_owner_review" }
+    ],
+    "grade7CodingPlacementProposal": {
+      "cellKey": "coding:7",
+      "candidateSkillId": "csta.2-ap-13.decomposition",
+      "currentAttestedGraphState": "Assigned to Grade 6 in the attested 6–8 band graph; Grade 7 currently has 0 exact-grade coding anchors in work-order.",
+      "proposalStatus": "proposed_local_progression_pending_review",
+      "attestedGraphMutated": false,
+      "rationale": "Between Grade 6 hardware-software sensing (csta.2-cs-02) and Grade 8 systematic boundary-case debugging (csta.2-ap-17), Grade 7 learners need explicit modular program decomposition by responsibility (helper functions with clear inputs/outputs and unit boundaries).",
+      "reviewGate": "Requires CS curriculum specialist + CSTA 2017↔2026 crosswalk approval before any graph grade-anchor update."
+    }
+  },
+  "preKMnEcipsAndLocalPrecursors": {
+    "authority": "Minnesota Early Childhood Indicators of Progress (MN ECIPS)",
+    "url": "https://dcyf.mn.gov/ecips/about-early-childhood-indicators-progress",
+    "editionAndTimeline": "Early-adoption revision available now; full Minnesota implementation scheduled for 2028.",
+    "jurisdiction": "Minnesota (illustrative US early-childhood reference; not universal state or international equivalence).",
+    "nonAssessmentBoundary": "Use MN ECIPS exclusively to guide curriculum planning and play-based adult observation on the 4-state ladder (independent, prompted, partner_assisted, not_observed). It is NOT a scored assessment instrument; never generate timed quizzes, numeric grade placements, or failure labels for unobserved play.",
+    "directPreKDomainAlignments": [
+      "art",
+      "executive-function",
+      "life",
+      "math",
+      "music",
+      "physical-education",
+      "reading",
+      "science",
+      "social",
+      "speech",
+      "writing"
+    ],
+    "aivoLocalPrecursorSubjects": [
+      {
+        "subject": "coding",
+        "skillId": "aivo.coding.prek.handle-device-gently",
+        "status": "aivo_local_precursor",
+        "rationale": "No direct preschool CS coding standard in MN ECIPS; framed as safe shared-device handling and sequential routine care pending early-childhood review."
+      },
+      {
+        "subject": "engineering",
+        "skillId": "aivo.engineering.prek.stack-five-tower",
+        "status": "aivo_local_precursor",
+        "rationale": "Framed as exploratory block-stability play linked to early spatial/scientific inquiry rather than formal K–12 engineering design."
+      },
+      {
+        "subject": "geography",
+        "skillId": "aivo.geography.prek.sort-weather-pictures",
+        "status": "aivo_local_precursor",
+        "rationale": "Framed as everyday weather-sorting observation rather than formal cartography or geographic inquiry."
+      },
+      {
+        "subject": "social-studies",
+        "skillId": "aivo.social-studies.prek.token-for-item",
+        "status": "aivo_local_precursor",
+        "rationale": "Framed as pretend-shop turn-taking and symbolic exchange play rather than K–12 economics or civics."
+      },
+      {
+        "subject": "world-languages",
+        "skillId": "aivo.world-languages.prek.orient-to-target-song",
+        "status": "aivo_local_precursor",
+        "rationale": "Framed as pre-novice auditory/movement orientation to a familiar target-language song or rhyme without scored production demands."
+      }
+    ]
+  }
+}

@@ -25,6 +25,7 @@ import {
   getKLessonReceipt,
   getKLessonSteps,
   openKLesson,
+  reportKStepSupportEvidence,
   skipKStep,
   toKResult,
   type KLessonSession,
@@ -85,6 +86,13 @@ export function KStageClient({
   const router = useRouter();
   const { speak, supported: speechSupported } = useSpeech();
   const [phase, setPhase] = React.useState<Phase>({ kind: "loading" });
+  const supportSessionId = phase.kind === "lesson" ? phase.session.sessionId : null;
+  const supportStep = phase.kind === "lesson" ? phase.session.steps.find((step) => step.stepId === phase.stepId) : undefined;
+  const reportSupport = React.useCallback((evidence: Parameters<typeof reportKStepSupportEvidence>[3]) => {
+    if (supportSessionId && supportStep && (evidence.requested.length || evidence.unresolvedCount)) {
+      void reportKStepSupportEvidence(supportSessionId, supportStep.stepId, supportStep.taskVersion, evidence);
+    }
+  }, [supportSessionId, supportStep]);
   const [voiceState, setVoiceState] = React.useState<KVoiceState | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   // Draw items: the ink layer's own on/off toggle (always starts on).
@@ -289,6 +297,9 @@ export function KStageClient({
         step={step}
         tutorName={session.tutorName}
         voiceState={voiceState}
+        requiredSupports={session.supportProfile?.required}
+        unavailableRequiredCount={session.supportProfile?.unavailableRequiredCount}
+        onSupportEvidence={reportSupport}
         onSubmit={onSubmit}
         onContinue={(next) => void onContinue(next)}
         onSkip={(id) => void onSkip(id)}

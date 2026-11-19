@@ -55,6 +55,21 @@ import { deriveRung, guardChildReply, VALIDATOR_VERSION } from "../lib/answer-wi
 import { checkReplyLanguage, responseLanguageField } from "../lib/response-language.js";
 import type { SupportedLocale } from "@aivo/i18n-contract";
 import { CATALOGUE_BREAK_PREVIEW_NOTE } from "../lib/curriculum-context.js";
+import {
+  normalizeTeachingAct,
+  teachingContractReceiptView,
+  type TeachingActRecord,
+  type TeachingContract,
+  type TeachingContractChange,
+} from "@aivo/aivo-intelligence-contracts";
+import {
+  applyRequiredFloorToBrain,
+  contractForTurn,
+  parseSessionTeaching,
+  sessionTeachingRefusalBody,
+  type SessionTeaching,
+  type SessionTeachingResolution,
+} from "../lib/teaching-contract.js";
 
 const logger = createLogger("tutor-svc.agent");
 
@@ -150,6 +165,14 @@ export interface AgentSessionState {
    *  bounded to MAX_CONSUMED_RECEIPTS). Absent on states persisted before
    *  the field existed; `parseAgentState` defaults it. */
   consumedReceipts?: string[];
+  /**
+   * The session's `teaching-contract/1` with the authority it was built
+   * under and the approved required supports. Resolved at open and
+   * re-resolved before every NEW turn. Absent on sessions opened before the
+   * field existed (the next turn resolves one) and null when no contract
+   * could be built — those turns run on the legacy fields, labelled so.
+   */
+  teaching?: SessionTeaching | null;
 }
 
 /** The validated agent action, as returned by ai-svc (snake_case wire). */
@@ -172,6 +195,15 @@ export interface AiTurnResult {
     artifact_digest?: string | null;
     serving_stage?: string | null;
     prompt_version?: string;
+    /** True only for a fresh inference on a gateway-attributed owned artifact. */
+    fresh_owned_inference?: boolean;
+    cache_hit?: boolean;
+    /** The ai-svc routing receipt for this turn (opaque id). */
+    receipt_id?: string | null;
+    /** Model outputs produced and rejected before this result. */
+    rejected_attempts?: number;
+    /** `teaching-contract/1` provenance and the output boundary's verdict. */
+    teaching?: Record<string, unknown> | null;
   };
 }
 
@@ -191,6 +223,15 @@ export interface StoredTurnDecision {
   /** BX07: present when an accepted action carried learner-visible text and
    *  answer-withholding/1 judged it (outcome + version only, never codes). */
   answerWithholding?: { outcome: "pass" | "block"; version: typeof VALIDATOR_VERSION };
+  /**
+   * `teaching-act/1`: what this turn did, the scope it was composed from,
+   * what served it and what the output boundary enforced. Persisted with
+   * the decision, so a retried or duplicated delivery replays the SAME
+   * record — one receipt per decision however often it is delivered. It
+   * never confers teaching credit. Absent on decisions stored before it
+   * existed.
+   */
+  teachingAct?: TeachingActRecord;
 }
 
 /** What the orchestrator returns to the BFF for one turn. */
@@ -222,6 +263,19 @@ export interface TurnInProgress {
 }
 
 export type TurnResult = TurnDecision | TurnInProgress;
+
+/**
+ * A turn that was not decided. `refusal` is present when the governing
+ * authority refused the turn (withdrawn or unreadable profile, or a required
+ * support that cannot be delivered): the typed, learner-safe body the route
+ * answers with. Nothing was sent to a model and the learner's answer is
+ * preserved.
+ */
+export interface TurnError {
+  error: string;
+  status: 403 | 404 | 409 | 503;
+  refusal?: ReturnType<typeof sessionTeachingRefusalBody>;
+}
 
 /** C05: per-turn effect-identity context (see `AgentOrchestrator.runEffect`). */
 interface EffectContext {
@@ -321,6 +375,23 @@ export interface OrchestratorDeps {
   decisionLeaseMs?: number;
   /** POST to ai-svc /api/ai/tutor-agent/turn with X-Internal-Auth. */
   callAiTurn(payload: Record<string, unknown>): Promise<AiTurnResult>;
+  /**
+   * Re-resolve the governing authority and the required-support version for
+   * a NEW turn (never for a replay: a settled receipt returns its stored
+   * decision before this is consulted). Withdrawn or unreadable authority,
+   * or a required support that cannot be delivered, is a typed refusal — no
+   * model is called and the claim is released so the turn can be retried
+   * once the cause is resolved. Optional so legacy tests run unchanged; the
+   * route always wires it.
+   */
+  resolveTeachingAuthority?(args: {
+    tenantId: string;
+    learnerId: string;
+    sessionId: string;
+    tutorKey: string;
+    held: SessionTeaching | null;
+    responseLanguage?: string | null;
+  }): Promise<SessionTeachingResolution>;
   /** Read tools. Failures resolve to an error payload, never throw a turn. */
   fetchBrainContext(learnerId: string): Promise<Record<string, unknown>>;
   getCurriculumFocus(learnerId: string, subject: string): Promise<unknown | null>;
@@ -558,6 +629,8 @@ export function initialAgentState(input: {
   lessonRunId: string | null;
   /** S12: recorded at open; the BFF only opens behind the consent guard. */
   aiPersonalizationConsent?: boolean;
+  /** The teaching contract resolved at open, when one could be built. */
+  teaching?: SessionTeaching | null;
 }): AgentSessionState {
   return {
     seq: 0,
@@ -570,6 +643,7 @@ export function initialAgentState(input: {
     writes: { evidence: 0, proposals: 0, memories: 0 },
     consent: { aiPersonalization: input.aiPersonalizationConsent ?? false },
     consumedReceipts: [],
+    ...(input.teaching !== undefined ? { teaching: input.teaching } : {}),
   };
 }
 
@@ -611,6 +685,9 @@ function parseAgentState(raw: unknown, fallbackTutorKey: string): AgentSessionSt
           .filter((id): id is string => typeof id === "string" && id.length > 0)
           .slice(-MAX_CONSUMED_RECEIPTS)
       : [],
+    // Re-validated on every load: a contract that no longer seals is dropped
+    // (the next turn resolves a fresh one), never used as stored.
+    ...(s.teaching !== undefined ? { teaching: parseSessionTeaching(s.teaching) } : {}),
   };
 }
 
@@ -724,7 +801,14 @@ function compactBrainSnapshot(brain: Record<string, unknown>): Record<string, un
     mastery_levels: pick("mastery_levels"),
     preferred_modality: pick("preferred_modality"),
     modality_fit: pick("modality_fit"),
-    accommodations: pick("accommodations"),
+    // `active_accommodations` is the approved list and the key agent open
+    // merges the governed REQUIRED supports under. This snapshot used to
+    // read only the legacy `accommodations` key, which neither open nor the
+    // brain writes — so the model never saw a required support.
+    accommodations: pick("active_accommodations") ?? pick("accommodations"),
+    // The approved required supports, kept apart so the model can tell what
+    // it must never remove from what is merely in use.
+    required_accommodations: pick("required_accommodations"),
   };
   for (const k of Object.keys(snapshot)) {
     if (snapshot[k] === undefined) delete snapshot[k];
@@ -874,7 +958,7 @@ export class AgentOrchestrator {
      * the learner-visible reply is checked against it and the verdict logged.
      */
     responseLanguage?: SupportedLocale | null;
-  }): Promise<TurnResult | { error: string; status: 403 | 404 | 409 }> {
+  }): Promise<TurnResult | TurnError> {
     const now = this.deps.now ?? Date.now;
     const started = now();
 
@@ -1011,7 +1095,7 @@ export class AgentOrchestrator {
     started: number;
     /** The ledger of a RECOVERED claim (empty for a fresh one). */
     recoveredEffects: AppliedEffect[];
-  }): Promise<TurnResult | { error: string; status: 403 | 404 | 409 }> {
+  }): Promise<TurnResult | TurnError> {
     const now = this.deps.now ?? Date.now;
     const { session, state, consumedReceipts, decisionId, claimToken, started } = input;
     /** Counters as loaded — the finalize merges only this turn's DELTAS. */
@@ -1053,6 +1137,66 @@ export class AgentOrchestrator {
         state.consent.aiPersonalization = false;
       }
     }
+
+    // Authority and the required-support version are re-resolved LIVE for
+    // this new turn (a replay returned its stored decision before reaching
+    // here). A consent withdrawn mid-session, a profile that cannot be read
+    // or a required support that cannot be delivered stops the turn before
+    // any model is called; a corrected revision or a changed support gives
+    // this turn — and every later one — the new contract. The claim is
+    // released on refusal so the same receipt can be decided once the cause
+    // is resolved: the learner's answer is preserved, not consumed.
+    let requiredFloorWithoutContract: string[] = [];
+    let teachingChanges: TeachingContractChange[] = ["none"];
+    if (this.deps.resolveTeachingAuthority) {
+      let resolution: SessionTeachingResolution;
+      try {
+        resolution = await this.deps.resolveTeachingAuthority({
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId: input.sessionId,
+          tutorKey: state.tutorKey,
+          held: state.teaching ?? null,
+          responseLanguage: input.responseLanguage ?? null,
+        });
+      } catch {
+        // An unreadable authority is never read as "no requirements".
+        resolution = { status: "refused", code: "profile_temporarily_unavailable", httpStatus: 503, retryable: true };
+      }
+      if (resolution.status === "refused") {
+        await this.deps.store
+          .failDecision({ decisionId, claimToken, error: `teaching authority refused: ${resolution.code}` })
+          .catch(() => {});
+        return { error: resolution.code, status: resolution.httpStatus, refusal: sessionTeachingRefusalBody(resolution) };
+      }
+      if (resolution.status === "resolved") {
+        state.teaching = resolution.teaching;
+        teachingChanges = resolution.changes;
+      } else if (resolution.status === "unchanged") {
+        state.teaching = resolution.teaching;
+      } else {
+        state.teaching = null;
+        requiredFloorWithoutContract = resolution.requiredAccommodations;
+      }
+      if (!teachingChanges.includes("none")) {
+        // Content-free: which parts of the scope changed, never their values.
+        logger.info("agent turn re-resolved its teaching contract", {
+          sessionId: input.sessionId,
+          decisionId,
+          changes: teachingChanges,
+        });
+      }
+    }
+    // The contract for THIS turn: the session's contract plus the class of
+    // the learner's verified previous response (the lesson shell's server
+    // verdict — never the request body, never model text).
+    const turnContract: TeachingContract | null = state.teaching
+      ? contractForTurn(state.teaching.contract, {
+          isCorrect: input.observation.isCorrect,
+          hintsUsed: input.observation.hintsUsed,
+          scaffoldsUsed: input.observation.scaffoldsUsed,
+        })
+      : null;
 
     const def = input.getDefinition(state.tutorKey);
     if (!def) {
@@ -1120,6 +1264,35 @@ export class AgentOrchestrator {
         result.kind === "action" && serving?.mode
           ? serving.mode
           : "deterministic_fallback";
+      // `teaching-act/1`: what this turn did and under which scope. Built
+      // here so it is persisted with the decision and replayed verbatim.
+      const boundary = (serving?.teaching ?? null) as { supports?: { passed?: unknown; enforced?: unknown; unverified?: unknown } } | null;
+      const teachingAct = normalizeTeachingAct({
+        decisionKind: result.kind,
+        action: result.action ? { kind: String(result.action.kind), approach: result.action.approach } : null,
+        contract: turnContract ? teachingContractReceiptView(turnContract) : null,
+        serving: {
+          mode: serving?.mode ?? null,
+          modelId: serving?.model || null,
+          deploymentId: serving?.deployment_id ?? null,
+          artifactDigest: serving?.artifact_digest ?? null,
+          servingStage: serving?.serving_stage ?? null,
+          promptVersion: serving?.prompt_version || bindings?.promptVersion || null,
+          cacheHit: serving?.cache_hit === true,
+          freshOwnedInference: serving?.fresh_owned_inference === true,
+          receiptId: serving?.receipt_id ?? null,
+          rejectedAttempts: Number(serving?.rejected_attempts ?? 0) || 0,
+        },
+        supports:
+          boundary?.supports && typeof boundary.supports === "object"
+            ? {
+                passed: boundary.supports.passed !== false,
+                enforced: Array.isArray(boundary.supports.enforced) ? boundary.supports.enforced.map(String) : [],
+                unverified: Array.isArray(boundary.supports.unverified) ? boundary.supports.unverified.map(String) : [],
+              }
+            : null,
+        priorResponseClass: turnContract?.priorResponse?.class ?? null,
+      });
       const tokenDelta = Math.max(0, state.envelope.used - loadedEnvelopeUsed);
       const writeDelta = {
         evidence: Math.max(0, state.writes.evidence - loadedWrites.evidence),
@@ -1167,8 +1340,11 @@ export class AgentOrchestrator {
             // A07: the LIVE consent resolution persists, never the stale open-time value.
             consent: { aiPersonalization: state.consent.aiPersonalization },
             consumedReceipts: [...new Set(mergedConsumed)].slice(-MAX_CONSUMED_RECEIPTS),
+            // The contract this turn was re-resolved under persists for the
+            // next one (the SESSION contract, not this turn's prior-response copy).
+            ...(state.teaching !== undefined ? { teaching: state.teaching } : {}),
           };
-          const stored: StoredTurnDecision = { ...result, rung, seq, latencyMs };
+          const stored: StoredTurnDecision = { ...result, rung, seq, latencyMs, teachingAct };
           return {
             state: nextState,
             decision: stored,
@@ -1275,8 +1451,13 @@ export class AgentOrchestrator {
         (WRITE_TOOLS.has(t) && Boolean(this.deps.runWriteTool)) ||
         (t === MEMORY_TOOL && memoryEnabled),
     );
-    let brain = (session.brainContext ?? {}) as Record<string, unknown>;
-    const subject = String(def.subjects[0] ?? "math");
+    // The required floor is applied to the brain at EVERY read below: the
+    // stored open-time copy here, the mid-session refresh, and the snapshot
+    // tool. A raw brain-svc read never displaces an approved support.
+    const requiredFloor = state.teaching?.requiredAccommodations ?? requiredFloorWithoutContract;
+    let brain = applyRequiredFloorToBrain((session.brainContext ?? {}) as Record<string, unknown>, requiredFloor);
+    // The subject the session is FOR (the contract's), not the tutor's first.
+    const subject = String(state.teaching?.contract.subject.id ?? def.subjects[0] ?? "math");
 
     // 3b. Mid-session snapshot re-fetch (S10): frustration, a 2-miss
     // streak, or a beat running >2× the learner's processing speed means
@@ -1287,7 +1468,7 @@ export class AgentOrchestrator {
       try {
         const fresh = await this.deps.fetchBrainContext(session.learnerId);
         if (fresh && Object.keys(fresh).length > 0) {
-          brain = { ...brain, ...fresh };
+          brain = applyRequiredFloorToBrain({ ...brain, ...fresh }, requiredFloor);
         }
         toolResults.push({
           name: "get_learner_snapshot",
@@ -1321,6 +1502,15 @@ export class AgentOrchestrator {
       curriculumFocusTitle: typeof focus?.title === "string" ? focus.title : undefined,
       curriculumFocusClassClaim: focus?.classClaim !== false,
     });
+
+    // With a teaching contract, ai-svc renders the mandatory block (grade,
+    // subject, objective, required supports) from that validated object.
+    // Without one the approved required supports still belong in EVERY
+    // teaching turn, so they are stated here — never left to an optional
+    // snapshot tool the model may not call.
+    if (!turnContract && requiredFloor.length > 0) {
+      personaContext += `\nRequired supports for this learner (never remove, weaken or describe as optional): ${requiredFloor.join(", ")}.`;
+    }
 
     // S13: per-tutor onboarding specialisations.
     // Vigor — an active DAPE (adapted PE) plan changes what "advance" may
@@ -1446,6 +1636,10 @@ export class AgentOrchestrator {
           functioning_level: state.negotiatedLevel,
           locale: localePref,
           ...responseLanguageField(input.responseLanguage ?? null),
+          // The ONE governed object ai-svc builds the prompt block from and
+          // validates the accepted action against. `delivery_level` and
+          // `locale` above stay for older ai-svc builds and lose to it.
+          ...(turnContract ? { teaching_contract: turnContract } : {}),
         });
       } catch (err) {
         ladderRecord.failure(err instanceof Error ? err.message : String(err));
@@ -1769,7 +1963,12 @@ export class AgentOrchestrator {
         case "get_learner_snapshot": {
           const brain = await this.deps.fetchBrainContext(ctx.learnerId);
           const merged = Object.keys(brain).length > 0 ? brain : ctx.brain;
-          return compactBrainSnapshot(merged);
+          // The fresh read replaces the snapshot; the required floor the
+          // turn was opened under is re-applied on top of it.
+          const floor = Array.isArray(ctx.brain.required_accommodations)
+            ? (ctx.brain.required_accommodations as unknown[]).filter((a): a is string => typeof a === "string")
+            : [];
+          return compactBrainSnapshot(applyRequiredFloorToBrain(merged, floor));
         }
         case "get_skill_position": {
           const skillId =

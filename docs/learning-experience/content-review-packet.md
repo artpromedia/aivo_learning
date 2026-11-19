@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 45 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 49 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -63,14 +63,18 @@ Until every listed group has approved an item, the product keeps showing it as *
 35. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Nova (Math) with a pinned studio: 2 lessons** (`studio-practice-lessons.nova.pinned-studio` v1)
 36. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for RF.1.4c (ccss-ela.1.RF.4c), grade 1 reading: Does that word make sense here?** (`sage.self-correct-with-context` v1)
 37. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for 3.NF.A.3a (ccss-math.3.NF.A.3a), grade 3 mathematics: Equal fractions: same amount, same point** (`nova.equivalent-fractions` v1)
-38. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
-39. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
-40. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
-41. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
-42. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
-43. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
-44. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
-45. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
+38. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for CSTA 2-AP-17 (csta.2-AP-17), grade 8 Computer Science: Catching boundary bugs on purpose** (`pixel.debug-boundary-error` v1)
+39. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route** (`compass.replan-on-constraint` v1)
+40. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit` v1)
+41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups** (`nova.two-sample-inference` v1)
+42. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
+43. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
+44. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
+45. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
+46. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
+47. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
+48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
+49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
 
 ---
 
@@ -3710,7 +3714,1240 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 ---
 
-## 38. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
+## 38. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for CSTA 2-AP-17 (csta.2-AP-17), grade 8 Computer Science: Catching boundary bugs on purpose
+
+`scored_lesson_forms` · key `pixel.debug-boundary-error` · version 1 · fingerprint `e4b88457544da37d0124c682996cb2f5ce20e38970ca73550ee574cb22ce41f9`
+
+**Where it is used:** Shown to learners whose objective is csta.2-AP-17. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.
+
+### Content
+
+**Skill:** `csta.2-AP-17` (CSTA 2-AP-17), written for grade 8 Computer Science, language en.
+
+**Learner's goal:** "I can test a program with edge cases and find bugs methodically."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Creates a test table with ordinary and boundary inputs, expected results, and actual results for a supplied program.
+1. Uses a failing test and an execution trace to identify the responsible instruction or assumption, keeping an unresolved case visible.
+
+**How the idea is shown.** Worked model: Trace table comparing expected vs actual outputs across ordinary and exact-boundary inputs on a library return rule. Reteach: Number-line boundary border showing strict '<' excluding the cut-off vs inclusive '<=' including the cut-off.
+
+**Lesson card.** Title: "Catching boundary bugs on purpose" · Goal: "Build ordinary and boundary test cases, trace a mismatch to its condition, and verify the repair." · Why: "A program can pass every usual case and still slip right on the cut-off line." · By the end: "You will pick contrasting boundary test inputs, trace why a cut-off fails, repair the condition, and re-run your tests." · Next: "Test compound boolean conditions with multi-variable boundary tables."
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "When code works on your first try with one easy input, how sure are you it has no bugs?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Still need to test edge cases |
+| Pretty sure it works |
+| Not sure what else to test |
+
+**Step 2 (learn). Worked model.** Trace the exact cut-off.
+
+Directions: "Watch how a systematic test table finds a hidden boundary bug."
+
+Read aloud: "A library charges no fine for seven days or fewer, but the code checks days less than seven. Testing three days passes, hiding the bug. Testing the boundary pair seven and eight shows seven fails because seven is not less than seven. Changing less than to less than or equal to and re-running all three cases fixes the rule."
+
+- Picture described as: "Library trace: days = 3 passes, days = 7 exposes `days < 7`, repair to `days <= 7`."
+
+Words explained: "boundary input — a value sitting directly on a rule's cut-off" · "execution trace — checking what each instruction actually evaluates to for one input"
+
+What the tutor says, one idea at a time:
+
+1. Suppose a library charges no late fee for books kept 7 days or fewer, and writes: `if days < 7: fine = 0 else: fine = 1`.
+2. Predict an ordinary case first: days = 3 gives `3 < 7` (true) -> fine = 0, matching expected 0. One habitual case alone hides the bug!
+3. Now test the boundary pair: days = 7 and days = 8. At days = 7, expected is 0, but `7 < 7` is false -> actual fine = 1. At days = 8, expected and actual are both 1.
+4. The trace isolates `<` as the responsible instruction. Repairing to `days <= 7` and re-running 3, 7, and 8 confirms every row matches.
+
+**Step 3 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together: a courier gives free standard shipping for boxes weighing 5 kg or less, using `if weight < 5: shipping = 0 else: shipping = 8`. You already tested weight = 3 (got $0, expected $0). What is the smallest contrasting pair of test inputs to check the boundary next?"
+
+- Picture described as: "Shipping rule: free up to 5 kg; code checks weight < 5."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| weight = 1 and weight = 9 | no | `only_tested_ordinary_case` | Both 1 and 9 sit far from 5, so both pass even though the boundary is off. Test the cut-off value itself. |
+| weight = 5 and weight = 6 | **yes** |  |  |
+| weight = 3 and weight = 4 | no | `missed_boundary_value` | Both 3 and 4 are inside the free range. Include weight = 5 and the first paid weight beside it. |
+
+Hints, in order: "One passing ordinary case (3 kg) does not check the cut-off." → "Put the exact free limit (5 kg) right next to the first weight that should pay (6 kg)."
+
+Another way to explain it: "At 5 kg the expected shipping is $0 but `5 < 5` returns $8; at 6 kg both expect $8. That pair pinpoints the boundary."
+
+After a right answer: "Exactly — pairing 5 kg and 6 kg immediately surfaces the off-by-one border condition."
+
+If the learner does not get this on the first try, the lesson reteaches (`only_tested_ordinary_case`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Put the cut-off on a number line.
+>
+> Directions: "Let's view the cut-off visually on a line instead of reading only code."
+>
+> Read aloud: "Put the cut-off value on a number line. Mark one number below it, the cut-off itself, and one number above it. Testing the exact cut-off alongside its nearest neighbor shows right away whether the boundary belongs inside or outside."
+>
+> - Picture: same-size bars: "below cut-off" (3 of 6 equal parts shaded); "at cut-off" (4 of 6 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. Draw a number line around the cut-off value. Mark one number just below the cut-off, the cut-off itself, and one number just above it.
+> 2. With '<', the cut-off sits OUTSIDE the passing zone. With '<=', the cut-off sits INSIDE the passing zone.
+> 3. Always test the exact cut-off value and the nearest neighbor on the other side: that two-input pair immediately separates '<' from '<='.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. A garage offers free parking for stays of 2 hours or less, using: `if hours < 2: fee = 0 else: fee = 5`. Which two-input pair isolates the boundary mismatch?"
+>
+> - Picture described as: "Parking timer: free up to 2 hours, code checks hours < 2."
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | hours = 1 and hours = 4 | no | `only_tested_ordinary_case` | Both 1 and 4 match the rule even with '<'. Include the exact cut-off value 2 so the boundary itself gets tested. |
+> | hours = 2 and hours = 3 | **yes** |  |  |
+> | hours = 0 and hours = 1 | no | `missed_boundary_value` | Both 0 and 1 sit safely below the cut-off. Put the exact cut-off (2) beside its neighbor (3) to expose the border. |
+>
+> Hints, in order: "Ask which single hour count gets charged $5 when the policy promises $0." → "Pair the exact boundary value 2 with the first value that should pay: 3."
+>
+> Another way to explain it: "At hours = 2 the rule expects $0 but `2 < 2` is false and charges $5; at hours = 3 both expect $5."
+>
+> After a right answer: "Yes — testing hours = 2 (mismatch) beside hours = 3 (expected charge) pins down the border."
+>
+
+**Step 4 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "A quiz awards a badge for scores of 80 or higher using `if score > 80: badge = true`. You build a test table with ordinary and boundary inputs. Which row reveals an unresolved discrepancy between expected and actual results?"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Input 92 \| Expected: true \| Actual: true | no | `only_tested_ordinary_case` | Input 92 is an ordinary passing case where expected and actual match. Check the row right at the cut-off. |
+| Input 74 \| Expected: false \| Actual: false | no | `missed_boundary_value` | Input 74 stays below 80 so expected and actual agree. Look for the input where expected and actual disagree. |
+| Input 80 \| Expected: true \| Actual: false | **yes** |  |  |
+
+Hints, in order: "Evaluate `80 > 80` carefully — is 80 strictly greater than 80?"
+
+Another way to explain it: "Because `80 > 80` evaluates to false, input 80 produces false when the rule requires true."
+
+After a right answer: "Yes — logging `80 | Expected: true | Actual: false` keeps the failing boundary case visible in the test table."
+
+**Step 5 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "A museum grants youth admission for ages 12 and under with `if age < 12: rate = 'youth' else: rate = 'adult'`. Your trace table records age 9 -> youth (expected youth), age 12 -> adult (expected youth), age 13 -> adult (expected adult). Which repair fixes the responsible instruction?"
+
+- Picture described as: "Museum ticket trace: age 12 returned adult instead of youth."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Change `age < 12` to `age > 12` | no | `swapped_comparison_direction` | Changing `<` to `>` gives youth pricing to adults over 12 and adult pricing to 9-year-olds. Keep `<` and include the boundary. |
+| Change `age < 12` to `age <= 12` and re-run ages 9, 12, and 13 | **yes** |  |  |
+| Hard-code `rate = 'youth'` for every visitor | no | `fixed_output_not_condition` | Forcing every visitor to youth breaks age 13. Adjust only the boundary operator and re-test all three rows. |
+
+Hints, in order: "Compare what `< 12` and `<= 12` return for ages 9, 12, and 13."
+
+Another way to explain it: "`age <= 12` includes 9 and 12 in youth while keeping 13 in adult."
+
+After a right answer: "Clean repair — updating the condition to `age <= 12` and re-running 9, 12, and 13 confirms all three cases."
+
+**Step 6 (show). Transfer item (same skill, new setting).**
+
+Directions: "Transfer to a smart fan controller: the fan should turn ON at 26°C or warmer, and stay OFF below 26°C. The code reads `if temp > 26: fan = 'ON' else: fan = 'OFF'`. Which debugging plan follows systematic testing and fixes the exact boundary bug?"
+
+- Picture described as: "Smart fan controller: cut-off at 26°C."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Test 30°C once; since it returns ON, keep `temp > 26` unchanged | no | `only_tested_ordinary_case` | One habitual warm case (30°C) cannot establish systematic debugging because it skips the 26°C boundary. |
+| Test 25°C, 26°C, and 27°C; trace the mismatch at 26°C to `>`; update to `temp >= 26` and re-run all three inputs | **yes** |  |  |
+| Raise the cut-off to `temp > 27` so 26°C is no longer near the edge | no | `missed_boundary_value` | Moving the number to 27°C breaks both 26°C and 27°C. Keep the 26°C threshold and include equality with `>=`. |
+
+Hints, in order: "Include one input below 26°C, 26°C itself, and one above 26°C before changing the operator."
+
+Another way to explain it: "Testing 25, 26, and 27 exposes 26 -> OFF; switching `>` to `>=` makes 26 and 27 turn ON while 25 stays OFF."
+
+After a right answer: "Well done — testing below, at, and above 26°C isolated the operator and verified the repair."
+
+**Step 7 (reflect). Reflection (not scored).**
+
+Directions: "Which debugging move helped you most today?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Testing the exact cut-off value |
+| Writing expected vs actual in a table |
+| Re-running all cases after a repair |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "A tablet should show a low-battery warning at 15% or lower. Its code runs `if percent < 15: warn = true`. Testing percent = 10 returns true, percent = 15 returns false, and percent = 20 returns false. Which change fixes the rule without breaking other inputs?"
+
+- Picture described as: "Battery check: expected true at 15%, actual false."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Change the condition to `percent <= 15` and re-run 10, 15, and 20 | **yes** |  |  |
+| Change the condition to `percent > 15` so 15 stops returning false | no | `swapped_comparison_direction` | Flipping to '>' warns when the battery is full (like 20%) and still returns false at 15%. Keep the direction and include 15. |
+| Add `if percent == 15: warn = true` and skip re-running other cases | no | `fixed_output_not_condition` | A special patch hides the boundary operator slip and skips verification. Repair the condition itself and re-test all three inputs. |
+
+Hints, in order: "Check which comparison operator keeps 10 true, makes 15 true, and leaves 20 false."
+
+Another way to explain it: "`percent <= 15` includes the boundary 15 while keeping 10 true and 20 false."
+
+After a right answer: "Right — repairing the condition to `percent <= 15` and re-running the test table resolves the boundary cleanly."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "A freight lift permits loads up to and including 400 kg. The controller runs `if load < 400: allow = true`. A test table shows 350 -> true, 400 -> false (expected true), 450 -> false. What is the clean repair?"
+
+- Picture described as: "Lift limit: expected true at 400 kg, actual false."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Change the limit number from 400 to 450 | no | `missed_boundary_value` | Raising the threshold to 450 would allow unsafe loads between 401 and 449 kg. Keep 400 and fix the operator. |
+| Replace `<` with `>` so 400 is no longer rejected | no | `swapped_comparison_direction` | Using `>` allows loads above 400 kg and blocks safe loads like 350 kg. Check which side of 400 should be allowed. |
+| Change `load < 400` to `load <= 400` and re-run 350, 400, and 450 | **yes** |  |  |
+
+Hints, in order: "Which operator accepts 350 and 400 while still blocking 450?"
+
+Another way to explain it: "`load <= 400` allows every load up to and including 400 kg and still blocks 450 kg."
+
+After a right answer: "Yes — `load <= 400` preserves safety above 400 kg and fixes the exact boundary case."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `db-guided` | guided | 0 | `code.boundary-test-pair` | operator: <; threshold: 5; domain: shipping_weight | courier free-shipping weight tier | Keyed choice selects the exact boundary (5) paired with its immediate neighbor (6). Also accepted: Any test table including 5 and 6 (or 4 and 5) that isolates '<' vs '<='. |
+| `db-fresh-parking~reteach-followup` | guided_reteach | 0 | `code.boundary-test-pair` | operator: <; threshold: 2; domain: parking_hours | garage free-parking stay limit | Keyed choice selects hours = 2 and hours = 3 after number-line reteach. |
+| `db-test-table` | practice | 0 | `code.boundary-table-row` | operator: >; threshold: 80; domain: quiz_badge | quiz score badge threshold | Keyed choice identifies the boundary row where expected true disagrees with actual false. |
+| `db-check-ticket` | independent | 1 | `code.boundary-condition-repair` | operator: <; repairedOperator: <=; threshold: 12; domain: museum_age | museum youth admission age rule | Keyed choice repairs `age < 12` to `age <= 12` and re-runs ordinary and boundary tests. Also accepted: Equivalent condition `age < 13` for integer ages only when explicitly justified; `age <= 12` preserves non-integer age semantics. |
+| `db-transfer-thermostat` | transfer | 1 | `code.boundary-plan-transfer` | operator: >; repairedOperator: >=; threshold: 26; domain: smart_fan | smart fan thermostat controller | Keyed choice tests below/at/above 26°C, repairs `>` to `>=`, and re-runs all three inputs. |
+| `db-recheck-battery` | recheck | 1 | `code.boundary-condition-repair` | operator: <; repairedOperator: <=; threshold: 15; domain: battery_warning | tablet low-battery alert threshold | Keyed choice repairs `percent < 15` to `percent <= 15` and re-runs 10, 15, and 20. |
+| `db-delayed-elevator` | delayed | 1 | `code.boundary-condition-repair` | operator: <; repairedOperator: <=; threshold: 400; domain: freight_lift | freight lift maximum load check | Keyed choice repairs `load < 400` to `load <= 400` and re-runs 350, 400, and 450. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `only_tested_ordinary_case` | Relies on one or more non-boundary interior inputs where `<` and `<=` behave identically. | Re-model with a number-line cut-off visual showing why testing only interior values leaves boundary operators unchecked, then serve a fresh contrasting-pair item. |
+| `swapped_comparison_direction` | Reverses the relational operator (`<` to `>`) instead of preserving direction and adjusting inclusivity. | Trace an ordinary passing input through the reversed operator so the learner sees valid cases break, then isolate strict vs inclusive comparison. |
+| `fixed_output_not_condition` | Hard-codes a special-case output or constant instead of fixing the responsible conditional expression. | Contrast rule repair with output patching using a second test row that breaks under the patch. |
+| `missed_boundary_value` | Shifts the numeric threshold or tests inputs only on one side of the cut-off. | Anchor the specification threshold on a number line and pair the exact threshold with its immediate neighbor on the opposite side. |
+
+**Aids that leave the response the learner's own:**
+
+- Read-aloud of scenario and code directions. Construct is logical debugging and boundary analysis, not decoding speed; spoken directions preserve independence.
+- High-contrast monospace code view and unlimited untimed trace scratchpad. Removes visual and working-memory barriers without supplying which operator or test pair is correct.
+- Keyboard-only / switch selection of test rows and code edits. Measures the exact same debugging construct without pointer/drag dexterity.
+
+**Help that changes the evidence:**
+
+- Worked number-line reteach or highlighting the buggy operator. Identifies the responsible instruction for the learner; item becomes guided practice and requires the reserve recheck (`db-recheck-battery`) for independent credit.
+- Adult verbal hint naming `<=` or the exact boundary value. Recorded as assisted performance; independent evidence requires a fresh unseen algorithm.
+
+**Ways to answer every scored form:** Keyboard or touch selection of contrasting test pairs and repaired conditions; Screen-reader accessible code blocks and structured trace tables; AAC or switch selection of equivalent debugging choices.
+
+**Not available, or would change what is measured:**
+
+- Timed live-coding race: Speed is outside CSTA 2-AP-17; methodical boundary testing and tracing are untimed.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+
+### Sign-off
+
+**Certified Computer Science teacher or curriculum specialist, registered for coding, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-pixel.debug-boundary-error-v1-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "pixel.debug-boundary-error",
+  "contentVersion": 1,
+  "contentDigest": "e4b88457544da37d0124c682996cb2f5ce20e38970ca73550ee574cb22ce41f9",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 39. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route
+
+`scored_lesson_forms` · key `compass.replan-on-constraint` · version 1 · fingerprint `bd249a7b9feffcaedcdff08b919be321c215bd03e92a810e377cd7a6faedb03c`
+
+**Where it is used:** Shown to learners whose objective is aivo.executive-function.10.replan-on-constraint. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.
+
+### Content
+
+**Skill:** `aivo.executive-function.10.replan-on-constraint` (AIVO-EF.10.FLEX.1), written for grade 10 Executive Function, language en.
+
+**Learner's goal:** "I can rebuild the affected part of a project when a requirement or resource changes."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Given a lost source or changed requirement, identify which steps are affected, revise the plan while retaining the agreed goal, and explain a new tradeoff; planning quality, not rapid replanning, is assessed.
+
+**How the idea is shown.** Worked model: Dependency check on a science poster losing color-printer access two days before due date. Reteach: Three-bucket Keep / Swap / Trade-off visual isolating blocked dependencies from completed work.
+
+**Lesson card.** Title: "Keep the goal while changing the route" · Goal: "Identify which steps a missing resource affects, swap only the blocked path, and state a real trade-off." · Why: "Real projects hit snags. Good planners protect finished work and adjust the route instead of giving up or restarting." · By the end: "You will isolate a blocked project step, pick an alternate feasible plan, and explain its trade-off." · Next: "Draft and defend an original open-ended revision plan for one of your own upcoming multi-week tasks."
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "When a tool or plan falls through right before a deadline, what is your first reaction?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Check what still works |
+| Feel stuck and restart |
+| Rush and skip steps |
+
+**Step 2 (learn). Worked model.** Protect the goal, swap the snag.
+
+Directions: "Watch how a planner handles a missing resource without throwing away finished work."
+
+Read aloud: "When a color printer runs out of ink two days before a poster is due, keep your finished data and conclusions, swap only the printing step for black-and-white panels with marker highlights, and budget twenty extra minutes as your trade-off."
+
+- Picture described as: "Biology poster: keep data and sketch, swap color print for monochrome + markers, note 20-minute trade-off."
+
+Words explained: "constraint — a fixed limit such as a due date or unavailable tool" · "trade-off — what a backup route gives up so the main goal still succeeds"
+
+What the tutor says, one idea at a time:
+
+1. Suppose a biology poster is due in 2 days. Your data table, conclusions, and sketch are finished, but the school color printer runs out of ink.
+2. Step 1 — Check dependencies: your data, conclusions, and layout sketch do NOT need the color printer. Keep them.
+3. Step 2 — Swap only the blocked piece: print crisp black-and-white panels and highlight key bars with colored markers (or present a clean monochrome legend with patterns).
+4. Step 3 — Name the trade-off: hand-shading takes 20 extra minutes and looks less glossy, yet the science evidence and due date stay fully protected. Notice more than one backup plan can work well.
+
+**Step 3 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together: you are preparing a 5-minute slide presentation for civics due tomorrow. Your three evidence slides and speaker notes are done, but the shared projector adapter stops working. Which replan preserves your goal and names a real trade-off?"
+
+- Picture described as: "Civics talk: slides and notes finished, projector adapter unavailable."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Keep your argument and speaker notes; export the three key charts as a one-page handout or shared class link; accept the trade-off of less slide animation so everyone still sees the evidence | **yes** |  |  |
+| Skip the presentation and turn in no evidence | no | `abandoned_core_goal` | Only the display adapter stopped working — your civics argument and evidence are ready. Look for an alternate way to share them. |
+| Choose a brand-new civics topic tonight so you do not need charts | no | `rebuilt_unaffected_steps` | Your topic, notes, and evidence are already finished. Keep them and swap only how the visuals are displayed. |
+
+Hints, in order: "Ask which parts of your talk are already done and unaffected by the adapter." → "Pick a realistic way to share the existing charts and notice what changes."
+
+Another way to explain it: "Sharing the existing charts via handout or digital link keeps your argument intact while trading away slide animations."
+
+After a right answer: "Nice work — you kept the finished research and notes, replaced only the display channel, and named the trade-off."
+
+If the learner does not get this on the first try, the lesson reteaches (`rebuilt_unaffected_steps`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Sort steps into Keep, Swap, and Trade-off.
+>
+> Directions: "Let's map the project into three buckets instead of restarting from scratch."
+>
+> Read aloud: "Sort your project into three buckets: Keep the steps that do not need the missing resource, Swap only the blocked step for a feasible alternative that preserves your goal, and name one clear trade-off so nothing surprises you."
+>
+> - Picture: same-size bars: "Keep (unaffected)" (3 of 4 equal parts shaded); "Swap (blocked step)" (1 of 4 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. Bucket 1 — Keep: list the parts that do not rely on the missing resource. Your research, outline, and finished draft stay intact.
+> 2. Bucket 2 — Swap: circle ONLY the blocked step and pick a feasible substitute that still fulfills the original goal.
+> 3. Bucket 3 — Trade-off: name one real cost of the swap (such as using plain visuals or booking a shorter review window) so you plan for it ahead of time.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. You have 3 days left to finish a 4-minute community-interview audio piece. Your script and guest confirmation are ready, but the school recording booth closes for repairs. Which plan uses Keep-Swap-Trade-off cleanly?"
+>
+> - Picture described as: "Audio interview: script ready, booth unavailable, 3 days left."
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | Keep the script and guest; swap to a quiet empty classroom with a phone voice memo; note the trade-off of spending 15 minutes trimming background hum | **yes** |  |  |
+> | Drop the interview and write a short opinion paragraph instead | no | `abandoned_core_goal` | Switching to an opinion paragraph drops the community-interview goal. Look for a route that keeps the guest interview. |
+> | Rewrite all interview questions and invite a new guest from scratch | no | `rebuilt_unaffected_steps` | Your questions and guest are unaffected by the booth closure. Keep what already works and swap only the recording space. |
+>
+> Hints, in order: "Which steps do NOT depend on the recording booth?" → "Keep the guest and script, swap the recording tool, and name the trade-off."
+>
+> Another way to explain it: "Only the recording location changed, so keeping the script and guest while recording in a quiet room preserves the goal."
+>
+> After a right answer: "Exactly — you protected the finished script and guest, swapped only the blocked step, and planned for the audio trade-off."
+>
+
+**Step 4 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "A documentary group has four tasks: (1) finalize citations, (2) edit voiceover, (3) film a lab tour, (4) check caption accuracy. The lab closes for maintenance this week. Which task set is directly blocked, and which stays ready to finish now?"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| All four tasks must freeze until the lab reopens | no | `rebuilt_unaffected_steps` | Citations, voiceover editing, and caption checks do not require entering the lab room. Separate blocked work from unaffected work. |
+| Only task 3 (film lab tour) is blocked; tasks 1, 2, and 4 continue while you swap task 3 for still photos or a teacher-approved diagram | **yes** |  |  |
+| None of the tasks are affected; keep the exact schedule unchanged | no | `ignored_constraint_or_tradeoff` | Task 3 physically requires access to the closed lab, so keeping the original filming step ignores the constraint. |
+
+Hints, in order: "Check each numbered task one by one: does it physically require entering the closed lab?"
+
+Another way to explain it: "Only filming inside the lab depends on room access; citations, voiceover, and captions stay unblocked."
+
+After a right answer: "Spot on — isolating task 3 lets three-quarters of the project keep moving without wasted effort."
+
+**Step 5 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "Your local-history exhibit panel is due Monday. Your timeline, thesis, and two newspaper clippings are ready, but the town archive closed early so you cannot photocopy a third ledger page. Which revised plan best meets the exhibit goal and names a realistic trade-off?"
+
+- Picture described as: "History exhibit: thesis and two sources ready, third archive copy blocked."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Abandon the local-history thesis and switch to a different century | no | `abandoned_core_goal` | Switching centuries throws away your completed timeline and two valid clippings. Keep the core goal and adapt the third evidence slot. |
+| Leave a blank box labeled missing source without checking digital public records | no | `ignored_constraint_or_tradeoff` | Leaving an empty evidence slot weakens the exhibit before exploring feasible alternatives like online library scans. |
+| Keep the thesis, timeline, and two clippings; substitute a verified digitized city-directory record from the public library website; accept the trade-off of citing a census-style directory instead of a handwritten ledger | **yes** |  |  |
+
+Hints, in order: "Which option keeps your finished timeline and clippings, finds a feasible third source, and names the trade-off?"
+
+Another way to explain it: "Using a verified digital library record keeps the thesis and Monday deadline intact while honestly noting the narrower source format."
+
+After a right answer: "Strong plan — you preserved unaffected evidence, substituted a feasible primary source, and weighed the source trade-off."
+
+**Step 6 (show). Transfer item (same skill, new setting).**
+
+Directions: "Transfer to a robotics showcase: your team planned 60 minutes of full-course rehearsal after school, but bus schedules cut rehearsal to 25 minutes. Your robot already passes straight-line and turn checks; only the ramp climb is untested. Which replan uses the 25 minutes best and states its trade-off?"
+
+- Picture described as: "Robotics showcase: 25-minute window, ramp climb untested."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Spend all 25 minutes re-running the straight-line check that already works | no | `rebuilt_unaffected_steps` | Re-running already-verified steps uses up the shortened slot without testing the risky ramp climb. |
+| Spend 20 minutes testing and tuning the ramp climb plus 5 minutes on one full end-to-end check; accept the trade-off of fewer repeat runs on the already-verified flat section | **yes** |  |  |
+| Try to run the full 60-minute checklist at triple speed and ignore safety checks | no | `ignored_constraint_or_tradeoff` | Cramming 60 minutes of work into 25 minutes ignores the time constraint and risks breaking working parts. |
+
+Hints, in order: "Put the scarce 25 minutes on the untested constraint first while saving a quick full check."
+
+Another way to explain it: "Prioritizing the untested ramp climb protects showcase readiness and transparently trades off extra flat-floor repeats."
+
+After a right answer: "Effective replan — focusing the shortened slot on the untested ramp with one full verification run matches the constraint."
+
+**Step 7 (reflect). Reflection (not scored).**
+
+Directions: "Which part of replanning feels most useful for your own projects?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Spotting steps I can keep |
+| Picking a realistic backup |
+| Naming the trade-off upfront |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "Your club yearbook spread is due Thursday. Captions and layout grid are complete, but the team photographer's memory card with candid shots is lost. Which revision protects the goal with an honest trade-off?"
+
+- Picture described as: "Yearbook spread: layout ready, candid photo card lost."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Delete the layout grid and captions and redesign a text-only newsletter | no | `rebuilt_unaffected_steps` | Your layout grid and captions still work. Keep the unaffected work and replace only the missing images. |
+| Keep the grid and captions; collect two verified club photos from members' phones and take one fresh group shot at lunch; accept the trade-off of fewer candid angles to hit Thursday's deadline | **yes** |  |  |
+| Wait until Friday in case the lost memory card shows up | no | `ignored_constraint_or_tradeoff` | Waiting past Thursday misses the deadline without a backup route. Choose a feasible substitute that meets the due date. |
+
+Hints, in order: "Keep the finished layout grid, solve only the missing photos, and check the Thursday deadline."
+
+Another way to explain it: "Gathering member-approved photos plus one new group shot solves the photo gap while keeping the existing layout and deadline."
+
+After a right answer: "Well reasoned — you kept the unaffected layout, substituted feasible photos, and stated the trade-off clearly."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "Your neighborhood herb bed build is scheduled for Saturday morning. Volunteers, soil, and seedlings are confirmed, but the cedar boards are delayed until next Wednesday. Which replan keeps Saturday productive and preserves the herb garden goal?"
+
+- Picture described as: "Garden build: volunteers and plants ready, lumber delayed."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Cancel the herb garden project for the season | no | `abandoned_core_goal` | A four-day lumber delay does not require giving up the whole herb garden. Check what can move forward safely. |
+| Ask volunteers to stand by Saturday morning and hope the truck arrives early | no | `ignored_constraint_or_tradeoff` | Relying on an unconfirmed early delivery ignores the known Wednesday constraint. Plan around the confirmed timeline. |
+| Keep the herb-garden goal and confirmed volunteers; use Saturday to clear the bed, mix soil, and pot seedlings temporarily, accepting the trade-off of a 30-minute border install next Thursday | **yes** |  |  |
+
+Hints, in order: "Which tasks do not need the cedar boards yet, and what keeps the seedlings healthy until Wednesday?"
+
+Another way to explain it: "Site prep and temporary potting use Saturday's volunteers without the boards, leaving a short border install once lumber arrives."
+
+After a right answer: "Solid replan — you separated unaffected tasks, protected the seedlings, and accounted for the follow-up trade-off."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `rc-guided` | guided | 0 | `ef.replan-constraint` | constraintType: hardware_failure; leadTime: 1_day; domain: civics_presentation | civics presentation missing projector adapter | Keyed choice preserves completed argument/notes, substitutes chart sharing, and states the trade-off. Also accepted: Sharing charts via printed handout, shared tablet screen, or whiteboard sketch are all defensible plans. |
+| `rc-fresh-podcast~reteach-followup` | guided_reteach | 0 | `ef.replan-constraint` | constraintType: space_closure; leadTime: 3_days; domain: community_podcast | community audio interview with closed booth | Keyed choice keeps script/guest, swaps to quiet classroom + phone memo, and budgets hum cleanup. Also accepted: Recording via phone memo, library study room, or remote call are all defensible substitutes. |
+| `rc-impact-sort` | practice | 0 | `ef.dependency-triage` | constraintType: room_maintenance; taskCount: 4; domain: documentary_group | documentary task triage during lab maintenance | Keyed choice isolates only the blocked filming task while continuing unaffected tasks. |
+| `rc-check-exhibit` | independent | 0 | `ef.replan-preserve-goal` | constraintType: missing_source; leadTime: weekend; domain: history_exhibit | local-history exhibit missing archive photocopy | Keyed choice retains thesis/timeline/clippings, substitutes a verified digitized record, and states the format trade-off. Also accepted: Any feasible third verified local source (e.g., oral-history transcript or digitized map) with a named trade-off also satisfies the rubric. |
+| `rc-transfer-robotics` | transfer | 0 | `ef.replan-time-budget` | constraintType: shortened_window; leadTime: same_day; domain: robotics_showcase | robotics showcase shortened rehearsal window | Keyed choice allocates scarce time to the untested ramp climb plus one integrated verification and names the trade-off. Also accepted: Any split dedicating most minutes to the untested ramp and reserving a brief full-course check is defensible. |
+| `rc-recheck-yearbook` | recheck | 0 | `ef.replan-preserve-goal` | constraintType: lost_media; leadTime: 2_days; domain: yearbook_spread | club yearbook spread with lost candid photo card | Keyed choice keeps layout/captions, gathers verified replacement photos, and accepts fewer candid angles. Also accepted: Using verified club-archive photos or taking fresh club-meeting photos both satisfy the rubric. |
+| `rc-delayed-garden` | delayed | 0 | `ef.replan-preserve-goal` | constraintType: supply_delay; leadTime: 4_days; domain: herb_garden | neighborhood herb bed with delayed cedar boards | Keyed choice keeps volunteers productive on unblocked prep/potting and schedules a brief border install when lumber arrives. Also accepted: Sourcing reclaimed brick edging or staging seedlings in temporary containers are both defensible plans. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `abandoned_core_goal` | Abandons the agreed project goal or deliverable when a single resource becomes unavailable. | Separate the core goal from the specific tool/channel used to deliver it, then brainstorm two tool substitutes. |
+| `rebuilt_unaffected_steps` | Re-does unaffected completed work or freezes the entire task list instead of isolating the blocked step. | Re-model with the Keep / Swap / Trade-off visual so the learner explicitly marks unaffected work first. |
+| `ignored_constraint_or_tradeoff` | Assumes the constraint will disappear on its own or compresses impossible work without acknowledging costs. | Verify the proposed timeline against the fixed constraint and require naming one concrete trade-off. |
+
+**Aids that leave the response the learner's own:**
+
+- Unlimited processing time and untimed reflection breaks. Evidence statement explicitly assesses planning quality rather than rapid replanning; untimed work preserves the construct.
+- Read-aloud of scenario text, visual checklist layout, and keyboard/AAC selection. Removes reading/motor barriers while keeping dependency analysis and trade-off reasoning with the learner.
+
+**Help that changes the evidence:**
+
+- Adult sorting the tasks into Keep vs Swap for the learner. Performs dependency analysis for the learner; requires a fresh scenario (`rc-recheck-yearbook`) for independent evidence.
+- Showing the Keep/Swap/Trade-off reteach branch. Guided practice only; independent credit requires the unexposed reserve check.
+
+**Ways to answer every scored form:** Touch, keyboard, or switch selection of replanning strategies; Screen-reader accessible structured task lists and scenarios; AAC or voice-to-text selection paired with open-ended rubric review when extending beyond selected response.
+
+**Not available, or would change what is measured:**
+
+- Timed speed-replanning drill: Speed violates the objective's explicit rule that planning quality, not rapid replanning, is assessed.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+
+### Sign-off
+
+**Certified Executive Function teacher or curriculum specialist, registered for executive_function, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-compass.replan-on-constraint-v1-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "compass.replan-on-constraint",
+  "contentVersion": 1,
+  "contentDigest": "bd249a7b9feffcaedcdff08b919be321c215bd03e92a810e377cd7a6faedb03c",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 40. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input
+
+`scored_lesson_forms` · key `nova.derivative-as-limit` · version 1 · fingerprint `814061a637202f357b8aa699f5278acb684e03443a9f55b0fa9b3a243c5c2d9a`
+
+**Where it is used:** Shown to learners whose objective is aivo.math.11.derivative-as-limit. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.
+
+### Content
+
+**Skill:** `aivo.math.11.derivative-as-limit` (AIVO-CALC.11.DERIV.1), written for grade 11 Mathematics (Calculus), language en.
+
+**Learner's goal:** "I can shrink the gap between two inputs and use the resulting slopes to estimate the slope at one point."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Computes secant slopes for two or more smaller nonzero steps toward a target input and estimates a shared instantaneous rate, with units when supplied.
+1. Simplifies a polynomial difference quotient for nonzero steps, finds its limit as the step tends to zero and interprets the resulting point rate.
+
+**How the idea is shown.** Worked model: Shrinking-interval secant slope table for d(t) = t^2 approaching t = 3 (h = 1, 0.1, 0.01 -> 7, 6.1, 6.01 -> 6 m/s). Reteach: Algebraic simplification of polynomial difference quotient ((a + h)^2 - a^2)/h = 2a + h cancelling nonzero h before taking the limit.
+
+**Lesson card.** Title: "Find a rate at one input" · Goal: "Use shrinking secant intervals and simplified difference quotients to find an instantaneous rate of change." · Why: "Average rate needs two moments, yet speedometers and growth rates ask how fast a quantity changes at one instant." · By the end: "You will read a shrinking-step slope table, simplify a difference quotient, and interpret a local rate with units." · Next: "Connect the limit definition to tangent-line equations and derivative rules."
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "If you know a runner's position at every second, how could you estimate their speed right at t = 3 seconds?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Measure average speed over a tiny window around t = 3 |
+| Just read their position at t = 3 |
+| Not sure yet |
+
+**Step 2 (learn). Worked model.** Shrink the interval, watch the slope settle.
+
+Directions: "Watch how secant slopes over smaller and smaller steps reveal a single local rate."
+
+Read aloud: "For distance d of t equals t squared near t equals three, shrink the step h from one to zero point one to zero point zero one. The average slopes go seven, six point one, six point zero one, settling on an instantaneous speed of six meters per second."
+
+- Picture described as: "d(t) = t^2 near t = 3 s: h = 1 -> 7 m/s, h = 0.1 -> 6.1 m/s, h = 0.01 -> 6.01 m/s -> limit 6 m/s."
+
+Words explained: "secant slope — average rate of change between two inputs (f(a + h) - f(a)) / h" · "instantaneous rate — the single value secant slopes approach as h shrinks toward 0"
+
+What the tutor says, one idea at a time:
+
+1. Suppose a runner's distance in meters is d(t) = t^2, and we want the speed right at t = 3 seconds.
+2. We cannot plug h = 0 straight into (d(3 + h) - d(3)) / h because 0/0 has no value. Instead, shrink the step h toward 0.
+3. For h = 1 on [3, 4]: (16 - 9) / 1 = 7 m/s. For h = 0.1 on [3, 3.1]: (9.61 - 9) / 0.1 = 6.1 m/s. For h = 0.01 on [3, 3.01]: (9.0601 - 9) / 0.01 = 6.01 m/s.
+4. The secant slopes 7, 6.1, 6.01 settle on 6 m/s — the local instantaneous rate at t = 3 s (not the distance 9 meters).
+
+**Step 3 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together: for f(x) = x^2 near x = 2, the secant slope is 5 on [2, 3] (h = 1), 4.1 on [2, 2.1] (h = 0.1), and 4.01 on [2, 2.01] (h = 0.01). What local slope at x = 2 do these shrinking intervals approach?"
+
+- Picture described as: "f(x) = x^2 near x = 2: h = 1 -> 5, h = 0.1 -> 4.1, h = 0.01 -> 4.01."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| 5 | no | `used_widest_interval_slope` | 5 is the slope over the widest gap h = 1. Notice how the slope keeps dropping as h gets smaller: 5, 4.1, 4.01. |
+| 4 | **yes** |  |  |
+| 0.25 | no | `inverted_rise_over_run` | 0.25 is 1/4, which divides change in x by change in y. Slope is always change in y divided by change in x. |
+
+Hints, in order: "Follow the numbers as h shrinks from 1 to 0.1 to 0.01." → "The extra piece above 4 shrinks by a factor of 10 each step."
+
+Another way to explain it: "4.1 is 4 + 0.1 and 4.01 is 4 + 0.01; as h shrinks toward 0, the secant slope settles at 4."
+
+After a right answer: "Right — 5, 4.1, 4.01 closes in on a local slope of 4 at x = 2."
+
+If the learner does not get this on the first try, the lesson reteaches (`used_widest_interval_slope`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Cancel h before letting h approach 0.
+>
+> Directions: "Let's look at the algebra behind the shrinking-step table so you can see why the slopes settle on one number."
+>
+> Read aloud: "Write the difference quotient for x squared: a plus h squared minus a squared, all divided by h. Expand and cancel the nonzero factor h to get two a plus h. As h shrinks toward zero, the slope settles at two a."
+>
+> - Picture: same-size bars: "h = 0.5" (5 of 10 equal parts shaded); "h = 0.1" (1 of 10 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. For f(x) = x^2 at a point a, the secant slope over a nonzero step h is ((a + h)^2 - a^2) / h.
+> 2. Expand the top: (a^2 + 2ah + h^2 - a^2) / h = (2ah + h^2) / h.
+> 3. Because h is nonzero on every interval, divide out h to get 2a + h. Now let h shrink toward 0: 2a + h settles at 2a — NOT the height a^2, and NOT the slope from the widest gap.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. For f(x) = x^2 near x = 5, secant slopes over shrinking steps h = 1, 0.1, 0.01 are 11, 10.1, 10.01. What instantaneous rate do these slopes approach at x = 5?"
+>
+> - Picture described as: "f(x) = x^2 near x = 5: h = 1 -> 11, h = 0.1 -> 10.1, h = 0.01 -> 10.01."
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | 25 | no | `read_function_height_not_slope` | 25 is the function height f(5), not the rate of change. Follow the sequence 11, 10.1, 10.01 as h shrinks. |
+> | 10 | **yes** |  |  |
+> | 11 | no | `used_widest_interval_slope` | 11 is the average slope across the widest step h = 1. Watch which single number 11, 10.1, 10.01 closes in on. |
+>
+> Hints, in order: "Look at the decimals shrinking: .1, then .01. What stays fixed in front?"
+>
+> Another way to explain it: "Using 2a + h with a = 5 gives 10 + h; as h approaches 0, the slope approaches 10."
+>
+> After a right answer: "Yes — the secant slopes settle on 10, matching 2(5) as h shrinks to 0."
+>
+
+**Step 4 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "For g(x) = 3x^2 at x = 1 and nonzero step h, simplify the difference quotient (g(1 + h) - g(1)) / h and find its limit as h approaches 0."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Undefined because plugging h = 0 gives 0/0 | no | `plugged_h_equals_zero_before_cancelling` | Plugging h = 0 before dividing out the nonzero factor h leaves 0/0. Divide by h first while h != 0, then let h tend to 0. |
+| Simplifies to 6 + 3h for h != 0, so the limit as h -> 0 is 6 | **yes** |  |  |
+| Simplifies to 3 + 3h, so the limit as h -> 0 is 3 | no | `read_function_height_not_slope` | 3 is g(1), the function value. Check the middle term of 3(1 + 2h + h^2): 3 times 2h is 6h. |
+
+Hints, in order: "Factor h out of (6h + 3h^2) before letting h approach 0."
+
+Another way to explain it: "(6h + 3h^2)/h = h(6 + 3h)/h = 6 + 3h for h != 0; letting h -> 0 gives 6."
+
+After a right answer: "Clean algebra — cancelling nonzero h yields 6 + 3h, giving an exact point rate of 6."
+
+**Step 5 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "A cyclist's distance in meters is s(t) = 2t^2. Compute the trend from the secant-slope table at t = 2: delta_t = 0.5 gives 9.0 m/s, delta_t = 0.1 gives 8.2 m/s, delta_t = 0.01 gives 8.02 m/s. What is the instantaneous speed at t = 2 seconds?"
+
+- Picture described as: "Cyclist distance s(t) = 2t^2 near t = 2 s."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| 9.0 m/s | no | `used_widest_interval_slope` | 9.0 m/s is the average speed over the full 0.5-second window [2, 2.5]. Trace where the table converges as delta_t shrinks. |
+| 0.125 s/m | no | `inverted_rise_over_run` | 0.125 is delta_t / delta_s instead of delta_s / delta_t. Speed measures meters per second. |
+| 8 m/s | **yes** |  |  |
+
+Hints, in order: "Compare 9.0, 8.2, and 8.02: notice how the excess over 8 equals 2 times delta_t."
+
+Another way to explain it: "(2(2 + h)^2 - 8) / h = 8 + 2h; as h approaches 0, the speed approaches 8 m/s."
+
+After a right answer: "Yes — the secant slopes converge to an instantaneous speed of 8 m/s at t = 2 s."
+
+**Step 6 (show). Transfer item (same skill, new setting).**
+
+Directions: "Transfer to a draining water tank whose volume in liters is V(t) = 50 - t^2. For nonzero h near t = 4 minutes, (V(4 + h) - V(4)) / h simplifies to -8 - h. What does the limit as h -> 0 tell you about the tank at t = 4 minutes?"
+
+- Picture described as: "Draining tank V(t) = 50 - t^2 at t = 4 minutes."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Water volume is decreasing at an instantaneous rate of 8 liters per minute at t = 4 minutes | **yes** |  |  |
+| The tank holds 34 liters total, so the drain rate is 34 liters per minute | no | `read_function_height_not_slope` | 34 liters is the amount V(4) remaining in the tank, not how fast it is draining. Use the limit of -8 - h. |
+| The rate cannot be found because h cannot equal 0 in the original fraction | no | `plugged_h_equals_zero_before_cancelling` | The factor h already cancelled for nonzero h, leaving -8 - h, whose limit as h approaches 0 is -8 L/min. |
+
+Hints, in order: "Take the limit of -8 - h as h -> 0 and pay attention to the negative sign and units (liters per minute)."
+
+Another way to explain it: "As h -> 0, -8 - h approaches -8, meaning volume is dropping at 8 L/min right at t = 4 minutes."
+
+After a right answer: "Precisely — a point rate of -8 L/min means the tank is draining at 8 liters per minute at t = 4 minutes."
+
+**Step 7 (reflect). Reflection (not scored).**
+
+Directions: "What made the instantaneous rate click today?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Seeing the table decimals shrink toward one number |
+| Cancelling h before taking the limit |
+| Distinguishing rate units from position units |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "A probe's height in meters is h(t) = 3t^2. Secant slopes from t = 2 over shrinking steps delta_t = 0.5, 0.1, 0.01 are 13.5 m/s, 12.3 m/s, and 12.03 m/s. What is the estimated instantaneous upward rate at t = 2 seconds?"
+
+- Picture described as: "Probe height h(t) = 3t^2: shrinking secant slopes near t = 2 s."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| 12 m/s | **yes** |  |  |
+| 13.5 m/s | no | `used_widest_interval_slope` | 13.5 m/s is the average rate across the widest half-second window. Follow the trend as delta_t shrinks toward 0. |
+| 0.083 s/m | no | `inverted_rise_over_run` | That value flips delta_t over delta_h. Keep change in height divided by change in time (m/s). |
+
+Hints, in order: "Compare 13.5, 12.3, and 12.03: what target value do those slopes converge to?"
+
+Another way to explain it: "On [2, 2 + h], (3(2 + h)^2 - 12) / h = 12 + 3h, which approaches 12 m/s as h tends to 0."
+
+After a right answer: "Right — the shrinking secant slopes approach an instantaneous rate of 12 m/s at t = 2 s."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "A lab cart's position in centimeters is p(t) = t^2 + 2t. Over shrinking steps from t = 3 (delta_t = 1, 0.1, 0.01), average velocities are 9 cm/s, 8.1 cm/s, and 8.01 cm/s. What instantaneous velocity does this table indicate at t = 3 s?"
+
+- Picture described as: "Lab cart p(t) = t^2 + 2t: shrinking average velocities near t = 3 s."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| 15 cm | no | `read_function_height_not_slope` | 15 cm is the cart's position p(3), not its velocity. Read the limiting value of the slope sequence. |
+| 9 cm/s | no | `used_widest_interval_slope` | 9 cm/s covers the full 1-second step [3, 4]. Check where 9, 8.1, and 8.01 settle as delta_t shrinks. |
+| 8 cm/s | **yes** |  |  |
+
+Hints, in order: "Look at 9, 8.1, 8.01 as the interval shrinks toward 0 seconds."
+
+Another way to explain it: "((3 + h)^2 + 2(3 + h) - 15) / h = 8 + h, which approaches 8 cm/s as h tends to 0."
+
+After a right answer: "Yes — the cart's instantaneous velocity at t = 3 s approaches 8 cm/s."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `dl-guided` | guided | 0 | `calc.secant-slope-limit` | fn: x^2; point: 2; targetRate: 4 | abstract parabola f(x) = x^2 at x = 2 | Keyed choice estimates limiting slope 4 from shrinking secant slopes 5, 4.1, 4.01. |
+| `dl-fresh-five~reteach-followup` | guided_reteach | 0 | `calc.secant-slope-limit` | fn: x^2; point: 5; targetRate: 10 | parabola f(x) = x^2 at x = 5 after algebraic reteach | Keyed choice identifies limiting slope 10 from 11, 10.1, 10.01. |
+| `dl-quotient` | practice | 1 | `calc.difference-quotient-poly` | fn: 3x^2; point: 1; simplified: 6 + 3h; targetRate: 6 | polynomial difference quotient for g(x) = 3x^2 at x = 1 | Keyed choice cancels nonzero h to 6 + 3h and finds limit 6. |
+| `dl-check-distance` | independent | 0 | `calc.instantaneous-rate-table` | fn: 2t^2; point: 2; targetRate: 8 m/s; domain: cyclist | cyclist distance table s(t) = 2t^2 | Keyed choice estimates instantaneous speed 8 m/s from shrinking intervals. |
+| `dl-transfer-tank` | transfer | 1 | `calc.point-rate-interpretation` | fn: 50 - t^2; point: 4; targetRate: -8 L/min; domain: draining_tank | draining water tank volume V(t) = 50 - t^2 | Keyed choice interprets -8 L/min as volume decreasing at 8 liters per minute at t = 4. |
+| `dl-recheck-rocket` | recheck | 0 | `calc.instantaneous-rate-table` | fn: 3t^2; point: 2; targetRate: 12 m/s; domain: probe_height | probe height table h(t) = 3t^2 | Keyed choice estimates instantaneous upward rate 12 m/s at t = 2 s. |
+| `dl-delayed-cart` | delayed | 0 | `calc.instantaneous-rate-table` | fn: t^2 + 2t; point: 3; targetRate: 8 cm/s; domain: lab_cart | lab cart position table p(t) = t^2 + 2t | Keyed choice estimates instantaneous velocity 8 cm/s at t = 3 s. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `used_widest_interval_slope` | Reports the average slope over the largest interval instead of the limit as h shrinks to 0. | Re-model with the algebraic form 2a + h so the learner sees the h term vanish as h shrinks, then serve a fresh shrinking-table item. |
+| `read_function_height_not_slope` | Confuses function value f(a) (height/position) with instantaneous rate of change f'(a) (slope). | Contrast units (meters vs meters per second) and compare position values against slope ratios side by side. |
+| `inverted_rise_over_run` | Computes run over rise (delta_x / delta_y) instead of rise over run (delta_y / delta_x). | Anchor slope units as output-unit per input-unit and recompute one secant ratio step by step. |
+| `plugged_h_equals_zero_before_cancelling` | Substitutes h = 0 into the unsimplified quotient and concludes no instantaneous rate exists. | Show factor cancellation while h != 0 before evaluating the limit as h -> 0. |
+
+**Aids that leave the response the learner's own:**
+
+- Four-function calculator and tabular screen-reader navigation. Arithmetic lookup does not supply the limit concept or unit interpretation; independence is preserved.
+- Read-aloud of scenario text, enlarged equation rendering, and untimed work. Supports reading and visual access without altering the calculus construct.
+
+**Help that changes the evidence:**
+
+- Pre-simplifying the difference quotient or highlighting the limiting value. Supplies target algebraic or limit reasoning; scored as guided practice and requires reserve recheck (`dl-recheck-rocket`).
+
+**Ways to answer every scored form:** Touch, keyboard, or switch selection with accessible math verbalization; Screen-reader navigable secant-slope tables and algebraic expressions.
+
+**Not available, or would change what is measured:**
+
+- Timed mental-arithmetic speed drill: Construct is instantaneous rate as a limit of secant slopes, not rapid decimal division.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+
+### Sign-off
+
+**Certified Mathematics (Calculus) teacher or curriculum specialist, registered for math, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-nova.derivative-as-limit-v1-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "nova.derivative-as-limit",
+  "contentVersion": 1,
+  "contentDigest": "814061a637202f357b8aa699f5278acb684e03443a9f55b0fa9b3a243c5c2d9a",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups
+
+`scored_lesson_forms` · key `nova.two-sample-inference` · version 1 · fingerprint `7d8096c37effe3fdedd24e1c2a23b10d143f72f1ec8fc605246e54387a0ab381`
+
+**Where it is used:** Shown to learners whose objective is aivo.math.12.two-sample-inference. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.
+
+### Content
+
+**Skill:** `aivo.math.12.two-sample-inference` (AIVO-STAT.12.INF.2), written for grade 12 Mathematics (Statistics), language en.
+
+**Learner's goal:** "I can use separate samples to check how much two groups might differ while allowing for chance variation."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Checks conditions and uses a two-proportion interval or test to compare two independent groups, reporting the group order and a conclusion about the population proportions.
+1. Checks conditions and uses a two-mean interval or test with independent samples, reporting the group order and a conclusion about the population means.
+
+**How the idea is shown.** Worked model: Four-step check (independence/counts, group order, uncertainty interval, causal scope) on a two-group study-habit survey. Reteach: Centered zero-reference number line contrasting intervals that cross 0 against intervals strictly on one side of 0.
+
+**Lesson card.** Title: "Estimate or test a gap between independent groups" · Goal: "Verify conditions, track subtraction order, interpret uncertainty, and match conclusions to study design when comparing two independent groups." · Why: "Two groups rarely have identical numbers — inference separates real differences from ordinary chance variation." · By the end: "You will check two-group conditions, read confidence intervals and p-values in context, and state honest scope of inference." · Next: "Compare matched-pairs designs against independent two-sample designs so paired data are never analyzed as independent."
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "If Group A scores 64% and Group B scores 59% in two small polls, what should you check before claiming Group A is ahead?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| How much chance variation and study design allow |
+| Nothing — 64% is already bigger than 59% |
+| Not sure yet |
+
+**Step 2 (learn). Worked model.** Four checks before claiming a two-group gap.
+
+Directions: "Watch how a statistician checks conditions, order, uncertainty, and study design together."
+
+Read aloud: "Before claiming a difference between two independent groups, check four things: independence and count conditions, subtraction order, whether zero sits inside the interval, and whether random assignment exists before making any causal claim."
+
+- Picture described as: "Morning minus Afternoon club 95% CI: (0.03, 0.17) — positive gap, observational association only."
+
+Words explained: "group order — which population is subtracted from which, such as (p_A - p_B)" · "scope of inference — random sampling supports generalizing to populations; random assignment supports causal claims"
+
+What the tutor says, one idea at a time:
+
+1. Suppose independent random surveys of Morning Club (n = 110) and Afternoon Club (n = 105) check daily reading rates, with at least 10 yes and 10 no in each group.
+2. Step 1 — Conditions: two independent random groups and all yes and no counts are at least 10, so the two-proportion interval is valid.
+3. Step 2 — Group order and uncertainty: suppose the 95% confidence interval for (p_morning - p_afternoon) is (0.03, 0.17). Every value is positive, so we estimate Morning Club's population rate is 3 to 17 percentage points higher.
+4. Step 3 — Scope of inference: because students chose their club rather than being randomly assigned, we report an association between club populations and do NOT claim the meeting time causes higher reading.
+
+**Step 3 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together: independent random surveys of West Campus (n = 90) and East Campus (n = 95) students ask whether they pack lunch. Conditions are met, and the 95% confidence interval for (p_west - p_east) is (-0.04, 0.11). What does this interval support?"
+
+- Picture described as: "Lunch survey: 95% CI for p_west - p_east is (-0.04, 0.11)."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Convincing evidence that the first group packs lunch more often because most of the interval is positive | no | `treated_interval_containing_zero_as_proof_of_difference` | Even when more of the interval is positive, 0 still sits inside (-0.04, 0.11), so equal proportions remain plausible. |
+| No convincing evidence of a population difference because 0 is inside (-0.04, 0.11), so chance variation could explain the observed gap | **yes** |  |  |
+| No conclusion can be drawn without knowing the exact number of students in the whole school | no | `ignored_independence_or_count_condition` | Once independence and large-count conditions are verified, the confidence interval validly quantifies sampling uncertainty. |
+
+Hints, in order: "Check whether 0 (zero difference between the two groups) falls inside (-0.04, 0.11)."
+
+Another way to explain it: "Plausible values range from -4 percentage points to +11 percentage points, including 0, so a true gap is not established."
+
+After a right answer: "Exactly — when 0 sits inside the interval, sampling variability could easily explain the gap."
+
+If the learner does not get this on the first try, the lesson reteaches (`treated_interval_containing_zero_as_proof_of_difference`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Check where zero sits on the interval line.
+>
+> Directions: "Let's place the confidence interval on a number line with 0 marked in the center."
+>
+> Read aloud: "Place zero at the center of the number line. When a confidence interval for Group one minus Group two crosses zero, zero is a plausible value, so the data do not establish a reliable difference between the populations."
+>
+> - Picture: same-size bars: "negative side (< 0)" (4 of 10 equal parts shaded); "positive side (> 0)" (6 of 10 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. Every two-group interval estimates (Group 1 minus Group 2). A positive number means Group 1 is higher; a negative number means Group 2 is higher; 0 means no difference.
+> 2. If 0 sits INSIDE the interval (for example from -0.05 to +0.09), then 'no real difference between the groups' is still a plausible value.
+> 3. Only when the ENTIRE interval sits strictly above 0 (or strictly below 0) do we have evidence of a directional gap — and even then, causal claims require random assignment, not an observational survey.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. Random independent surveys of weekday and weekend commuters give a 95% confidence interval for (p_weekday - p_weekend) of (-0.06, 0.08), with all conditions met. What conclusion follows?"
+>
+> - Picture described as: "Commuter survey: 95% CI for p_weekday - p_weekend is (-0.06, 0.08)."
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | Because 0 lies inside (-0.06, 0.08), the survey does not provide convincing evidence of a difference in population proportions | **yes** |  |  |
+> | Weekday commuters definitely have a higher proportion because 0.08 is farther from 0 than -0.06 | no | `treated_interval_containing_zero_as_proof_of_difference` | Even though 0.08 is positive, 0 and negative values are also plausible inside (-0.06, 0.08). Check whether the entire interval stays above 0. |
+> | Riding on weekdays causes commuters to change habits | no | `claimed_causation_from_observational_data` | This study was an observational survey rather than a randomized experiment, and the interval crosses 0. |
+>
+> Hints, in order: "Ask whether 0 falls between -0.06 and 0.08."
+>
+> Another way to explain it: "Since -0.06 < 0 < 0.08, no difference (p_weekday = p_weekend) remains plausible."
+>
+> After a right answer: "Yes — because 0 sits inside (-0.06, 0.08), we cannot claim a clear difference between the two population proportions."
+>
+
+**Step 4 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "An engineer compares battery runtime (hours) for two independent brands using 40 randomly chosen Brand X cells and 40 randomly chosen Brand Y cells. Neither distribution has extreme outliers, and the 95% CI for (mu_X - mu_Y) is (0.8, 2.4) hours. Which statement checks conditions and reports group order accurately?"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Conditions are met (independent random groups, n >= 30 each); we are 95% confident Brand X's mean runtime exceeds Brand Y's mean runtime by 0.8 to 2.4 hours | **yes** |  |  |
+| Conditions are not met because two-mean inference requires identical sample variances before computing an interval | no | `ignored_independence_or_count_condition` | Unpooled two-sample t intervals do not require equal variances; independence and sample size / shape conditions are what matter. |
+| Brand Y's mean runtime exceeds Brand X's by 0.8 to 2.4 hours | no | `reversed_group_subtraction_order` | Look at the order (mu_X - mu_Y): a positive interval means mu_X is greater than mu_Y. |
+
+Hints, in order: "Check n = 40 against the Central Limit Theorem guideline (n >= 30) and check the order mu_X - mu_Y."
+
+Another way to explain it: "Independent draws with n = 40 each satisfy two-sample t conditions, and (0.8, 2.4) > 0 shows Brand X averages longer runtime."
+
+After a right answer: "Clear two-mean inference — both conditions and subtraction order are verified."
+
+**Step 5 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "Two independent random surveys compare household composting rates in North District (n = 160, 64 yes) and South District (n = 150, 42 yes). Both yes and no counts exceed 10 in each district. A 95% confidence interval for (p_north - p_south) is (0.02, 0.22). Which conclusion is warranted?"
+
+- Picture described as: "Composting survey: 95% CI for p_north - p_south is (0.02, 0.22)."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Living in North District causes households to compost more often | no | `claimed_causation_from_observational_data` | Households were surveyed rather than randomly assigned to districts, so we cannot claim living in North District causes composting. |
+| Conditions are met; we are 95% confident North District's population composting proportion is 2 to 22 percentage points higher than South District's, without claiming causation | **yes** |  |  |
+| South District's composting proportion is 2 to 22 percentage points higher than North District's | no | `reversed_group_subtraction_order` | Because (p_north - p_south) is entirely positive, the first group (North District) has the higher proportion. |
+
+Hints, in order: "Check all three pieces: conditions, group order (North minus South), and observational vs causal wording."
+
+Another way to explain it: "With conditions met and the entire interval above 0, North exceeds South by 2 to 22 percentage points as an observational association."
+
+After a right answer: "Well done — you checked conditions, tracked North minus South, and respected the observational scope."
+
+**Step 6 (show). Transfer item (same skill, new setting).**
+
+Directions: "Transfer to a greenhouse experiment: 70 identical tomato seedlings are randomly assigned—35 to Compost Mix A and 35 to Standard Mix B—and grown independently. After four weeks, a 95% two-mean t interval for (mu_A - mu_B) is (1.4, 3.8) cm with no strong skew. What can you legitimately conclude here that an observational survey could not?"
+
+- Picture described as: "Randomized seedling experiment: 95% CI for mu_A - mu_B is (1.4, 3.8) cm."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Because seedlings were randomly assigned and the entire interval is above 0, there is convincing evidence that Compost Mix A causes greater mean 4-week height than Mix B by 1.4 to 3.8 cm for seedlings like these | **yes** |  |  |
+| Every single seedling in Mix A will grow at least 1.4 cm taller than every seedling in Mix B | no | `ignored_independence_or_count_condition` | A two-mean interval estimates the difference in group MEANS (mu_A - mu_B), not individual seedling-to-seedling guarantees. |
+| Because the interval stops at 3.8 cm, zero difference is still plausible | no | `treated_interval_containing_zero_as_proof_of_difference` | Both endpoints 1.4 and 3.8 sit strictly above 0, so 0 is outside the interval. |
+
+Hints, in order: "Notice two critical details: random assignment to treatments, and that the interval estimates the difference in population MEANS."
+
+Another way to explain it: "Random assignment justifies a causal claim about the mean height increase (1.4 to 3.8 cm) for comparable seedlings, not a guarantee for every individual plant."
+
+After a right answer: "Sharp statistical reasoning — random assignment supports a causal claim about mean height while keeping uncertainty bounded."
+
+**Step 7 (reflect). Reflection (not scored).**
+
+Directions: "Which inference check do you want to double-check every time?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Whether 0 falls inside the interval |
+| Which group comes first in subtraction |
+| Observational association vs randomized cause |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "Two independent random groups of East-branch (n = 120) and West-branch (n = 115) patrons are surveyed on e-book borrowing. Both groups have at least 15 borrowers and 15 non-borrowers. A 95% confidence interval for (p_east - p_west) is (0.04, 0.16). Which conclusion is accurate?"
+
+- Picture described as: "Library survey: 95% CI for p_east - p_west is (0.04, 0.16)."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| We are 95% confident the East-branch population proportion of e-book borrowers is between 4 and 16 percentage points higher than the West-branch proportion (observational association only) | **yes** |  |  |
+| We are 95% confident the West-branch proportion is between 4 and 16 percentage points higher than East-branch | no | `reversed_group_subtraction_order` | Check the subtraction order: (p_east - p_west) is entirely positive, meaning the first group (East) is higher than the second (West). |
+| Visiting the East branch causes patrons to borrow e-books at a higher rate | no | `claimed_causation_from_observational_data` | Patrons were surveyed, not randomly assigned to library branches. Report an association between branch populations without claiming causation. |
+
+Hints, in order: "Check the subtraction order (East minus West) and whether this study used random assignment or an observational survey."
+
+Another way to explain it: "All plausible values of (p_east - p_west) are positive from 0.04 to 0.16, indicating East exceeds West in this observational survey."
+
+After a right answer: "Accurate — you respected group order (East minus West), stated uncertainty, and kept causal scope honest."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "Independent random audits of Route Red (n = 140) and Route Blue (n = 150) buses check on-time arrivals. All counts exceed 20. A two-proportion z-test for H0: p_red - p_blue = 0 versus Ha: p_red - p_blue != 0 yields p_hat_red - p_hat_blue = -0.09 and p-value = 0.014 at alpha = 0.05. What is the valid conclusion?"
+
+- Picture described as: "Transit audit: p_hat_red - p_hat_blue = -0.09, p-value = 0.014."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Because p-value 0.014 < 0.05 and the difference (Red - Blue) is negative, there is convincing evidence that Route Blue has a higher population on-time proportion than Route Red | **yes** |  |  |
+| Route Red has a higher on-time proportion because 0.014 is positive | no | `reversed_group_subtraction_order` | A p-value is always positive; the direction comes from p_hat_red - p_hat_blue = -0.09, which shows Red is lower than Blue. |
+| The bus paint color causes Route Blue buses to arrive earlier | no | `claimed_causation_from_observational_data` | Auditing existing routes is observational; traffic patterns or route length may confound the gap. |
+
+Hints, in order: "Compare the p-value to 0.05, then check the sign of (Red minus Blue)."
+
+Another way to explain it: "p = 0.014 < 0.05 gives convincing evidence of a difference, and Red - Blue < 0 shows Route Blue is higher."
+
+After a right answer: "Well done — you combined the p-value decision with the negative subtraction sign and avoided overclaiming causation."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `ts-guided` | guided | 0 | `stat.two-prop-zero-check` | interval: (-0.04, 0.11); containsZero: true; studyType: observational | student lunch-packing survey | Keyed choice concludes no convincing evidence of a difference because 0 lies in (-0.04, 0.11). |
+| `ts-fresh-sleep~reteach-followup` | guided_reteach | 0 | `stat.two-prop-zero-check` | interval: (-0.06, 0.08); containsZero: true; studyType: observational | weekday vs weekend commuter survey | Keyed choice concludes no convincing difference because 0 lies in (-0.06, 0.08). |
+| `ts-two-mean-conditions` | practice | 1 | `stat.two-mean-ci` | interval: (0.8, 2.4); n1: 40; n2: 40; domain: battery_runtime | independent battery runtime comparison | Keyed choice confirms independent n >= 30 conditions and reports Brand X exceeds Brand Y by 0.8 to 2.4 hours. |
+| `ts-check-recycling` | independent | 0 | `stat.two-prop-inference` | interval: (0.02, 0.22); containsZero: false; studyType: observational; domain: composting | North vs South district household composting survey | Keyed choice confirms conditions, preserves North - South order, and avoids causal overclaim. |
+| `ts-transfer-seedlings` | transfer | 1 | `stat.two-mean-causal-scope` | interval: (1.4, 3.8); n1: 35; n2: 35; studyType: randomized_experiment; domain: greenhouse_seedlings | randomized tomato seedling soil-mix experiment | Keyed choice connects random assignment to causal inference on group means (1.4 to 3.8 cm) without overgeneralizing to every individual plant. |
+| `ts-recheck-library` | recheck | 0 | `stat.two-prop-inference` | interval: (0.04, 0.16); containsZero: false; studyType: observational; domain: library_ebooks | East vs West library branch e-book survey | Keyed choice confirms East > West by 4 to 16 percentage points with observational scope. |
+| `ts-delayed-transit` | delayed | 0 | `stat.two-prop-inference` | diff: -0.09; pValue: 0.014; alpha: 0.05; studyType: observational; domain: transit_routes | Route Red vs Route Blue on-time bus audit | Keyed choice uses p-value < 0.05 and negative Red - Blue sign to conclude Route Blue has a higher population on-time proportion. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `claimed_causation_from_observational_data` | Makes a causal claim from an observational survey lacking random assignment to treatments. | Contrast random sampling (generalization) with random assignment (causation) using the greenhouse transfer example. |
+| `treated_interval_containing_zero_as_proof_of_difference` | Treats an asymmetric confidence interval containing 0 as convincing evidence of a real population difference. | Re-model with the zero-centered number line showing that 0 remains a plausible true difference inside the interval. |
+| `reversed_group_subtraction_order` | Interprets a positive or negative interval/difference in the opposite group direction. | Write the subtraction expression (Group 1 - Group 2) explicitly above the interval endpoints and test the sign. |
+| `ignored_independence_or_count_condition` | Skips checking independence/count conditions, invents an equal-variance requirement, or confuses group means with every individual observation. | Review the exact two-proportion and two-mean condition checklists and distinguish population parameters from individual outcomes. |
+
+**Aids that leave the response the learner's own:**
+
+- Formula sheet, graphing/statistical calculator, and screen-reader navigable tables. Standard AP Statistics tools leave condition verification, interpretation, and scope-of-inference reasoning with the learner.
+- Read-aloud of scenario prompts and untimed response. Supports reading and processing access without supplying statistical conclusions.
+
+**Help that changes the evidence:**
+
+- Prompting whether 0 is inside the interval or identifying observational vs experimental design. Supplies target statistical reasoning; counts as guided practice and requires the reserve recheck (`ts-recheck-library`).
+
+**Ways to answer every scored form:** Touch, keyboard, or switch selection of statistical interpretations; Screen-reader accessible interval notation and condition summaries.
+
+**Not available, or would change what is measured:**
+
+- Rapid arithmetic computation without context interpretation: The objective measures valid condition checking, group-order reporting, and scope-of-inference interpretation in context.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+
+### Sign-off
+
+**Certified Mathematics (Statistics) teacher or curriculum specialist, registered for math, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-nova.two-sample-inference-v1-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "nova.two-sample-inference",
+  "contentVersion": 1,
+  "contentDigest": "7d8096c37effe3fdedd24e1c2a23b10d143f72f1ec8fc605246e54387a0ab381",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 42. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
 
 `concept_bundle` · key `bundle.science.cells.plant-animal` · version 1 · fingerprint `40167cf3de85385ae4de48efe0177310c77ff77624703425dc02f35572ccd5b6`
 
@@ -3742,7 +4979,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 - [ ] The target lesson and prerequisite bridge lessons are scientifically/academically accurate and age-respectful for the intended grade band.
 - [ ] Every check item has one unambiguous correct answer and never leaks the answer key in teaching chunks.
 - [ ] Prerequisite checks assess only the prerequisite skill and never claim target-grade credit.
-- [ ] Wording and diagrams work across read-aloud, high-contrast, reduced-choices, and alternative input modes.
+- [ ] Wording, diagrams, and any model-construction rubric or relationship editor work across read-aloud, high-contrast, keyboard-only, AAC, and alternative input modes.
 
 ### Sign-off
 
@@ -3797,9 +5034,9 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 ---
 
-## 39. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
+## 43. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
 
-`concept_bundle` · key `bundle.science.ecosystems.matter-energy` · version 1 · fingerprint `44ad4a77aa080c560e79db8a01e16fa0938c2d89310dda01a6011a093063b7d9`
+`concept_bundle` · key `bundle.science.ecosystems.matter-energy` · version 1 · fingerprint `850feb9cba6003f8c477139ef0ca545c9be39d69eb8d46f513098434a72bbe10`
 
 **Where it is used:** Served when a learner or authorized adult launches concept science.ecosystems.matter-energy. Includes the target lesson (spark.ecosystems-matter-energy.g7.v1), optional prerequisite bridge lessons, fresh post-help checks, and delayed review forms.
 
@@ -3827,7 +5064,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 - [ ] The target lesson and prerequisite bridge lessons are scientifically/academically accurate and age-respectful for the intended grade band.
 - [ ] Every check item has one unambiguous correct answer and never leaks the answer key in teaching chunks.
 - [ ] Prerequisite checks assess only the prerequisite skill and never claim target-grade credit.
-- [ ] Wording and diagrams work across read-aloud, high-contrast, reduced-choices, and alternative input modes.
+- [ ] Wording, diagrams, and any model-construction rubric or relationship editor work across read-aloud, high-contrast, keyboard-only, AAC, and alternative input modes.
 
 ### Sign-off
 
@@ -3865,7 +5102,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
   "contentKind": "concept_bundle",
   "contentKey": "bundle.science.ecosystems.matter-energy",
   "contentVersion": 1,
-  "contentDigest": "44ad4a77aa080c560e79db8a01e16fa0938c2d89310dda01a6011a093063b7d9",
+  "contentDigest": "850feb9cba6003f8c477139ef0ca545c9be39d69eb8d46f513098434a72bbe10",
   "reviewer": {
     "id": "<reviewer email or SSO id>",
     "name": "<name>",
@@ -3882,7 +5119,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 ---
 
-## 40. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
+## 44. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.3.NF.A.3a` · version 1 · fingerprint `b033d7d0446ff8649e0502e769099b1abdbb438dcfdc6ccf59713a6b33946e7f`
 
@@ -3963,7 +5200,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 ---
 
-## 41. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
+## 45. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.1.RF.4c` · version 1 · fingerprint `322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506`
 
@@ -4044,7 +5281,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 ---
 
-## 42. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
+## 46. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.5.NF.A.1` · version 1 · fingerprint `20ffeeb029e7be0b4aca20e82d44b4df695731a685c826c3f81ef18164d29588`
 
@@ -4125,7 +5362,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 ---
 
-## 43. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
+## 47. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.4.RL.1` · version 1 · fingerprint `d823c29708ac44efc2037c62ecd9fd29806e0d39e3de6166be54e7905a5273ab`
 
@@ -4206,7 +5443,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 ---
 
-## 44. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
+## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.5.RI.2` · version 1 · fingerprint `6bc610304a28ad7db1635b706c394fc226045ce158548b959b1469803329e4e9`
 
@@ -4287,7 +5524,7 @@ Once approved, this lesson stands in for the unscored practice lesson `nova.stud
 
 ---
 
-## 45. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
+## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-writing.4.W.1` · version 1 · fingerprint `d563b46ed4d512ea6d24c14a9ea1e2f0dc6a619bf8e8a75c1a7078ceac753b87`
 

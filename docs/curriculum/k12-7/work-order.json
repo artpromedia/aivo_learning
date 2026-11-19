@@ -48,10 +48,10 @@
    "qualified_scored_teaching": 0,
    "scored_teaching_unqualified": 495,
    "observed_or_rubric": 206,
-   "review_pending": 3,
+   "review_pending": 6,
    "policy_held": 0,
    "unscored_practice": 62,
-   "missing_content": 3662
+   "missing_content": 3659
   },
   "byAccess": {
    "all_declared_levels_bound": 648,
@@ -78,17 +78,17 @@
     "executedJourneys": 0
    },
    "lesson_shell_prepare": {
-    "inInventory": 157,
+    "inInventory": 161,
     "eligibleToServe": 157,
     "withLocalRouteReceipt": 26,
     "executedJourneys": 0
    }
   },
   "withPlannerAudit": 59,
-  "withDelayedForm": 3,
+  "withDelayedForm": 7,
   "workByType": {
-   "content": 3773,
-   "review": 498,
+   "content": 3771,
+   "review": 501,
    "runtime": 1,
    "device": 701
   },
@@ -119,6 +119,54 @@
     "key": "nova.equivalent-fractions",
     "version": 1,
     "contentDigest": "be506f9d2d6f7aaae61419b3429a5f57ed1c42194a28cd1f1168e26cc4947846",
+    "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
+    "gate": "AIVO_FEATURE_SCORED_LESSONS",
+    "passedCompletenessGate": true
+   },
+   {
+    "skill": "csta.2-ap-17",
+    "id": "pixel.debug-boundary-error.v1",
+    "key": "pixel.debug-boundary-error",
+    "version": 1,
+    "contentDigest": "e4b88457544da37d0124c682996cb2f5ce20e38970ca73550ee574cb22ce41f9",
+    "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
+    "gate": "AIVO_FEATURE_SCORED_LESSONS",
+    "passedCompletenessGate": true
+   },
+   {
+    "skill": "aivo.executive-function.10.replan-on-constraint",
+    "id": "compass.replan-on-constraint.v1",
+    "key": "compass.replan-on-constraint",
+    "version": 1,
+    "contentDigest": "bd249a7b9feffcaedcdff08b919be321c215bd03e92a810e377cd7a6faedb03c",
+    "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
+    "gate": "AIVO_FEATURE_SCORED_LESSONS",
+    "passedCompletenessGate": true
+   },
+   {
+    "skill": "aivo.math.11.derivative-as-limit",
+    "id": "nova.derivative-as-limit.v1",
+    "key": "nova.derivative-as-limit",
+    "version": 1,
+    "contentDigest": "814061a637202f357b8aa699f5278acb684e03443a9f55b0fa9b3a243c5c2d9a",
+    "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
+    "gate": "AIVO_FEATURE_SCORED_LESSONS",
+    "passedCompletenessGate": true
+   },
+   {
+    "skill": "aivo.math.12.two-sample-inference",
+    "id": "nova.two-sample-inference.v1",
+    "key": "nova.two-sample-inference",
+    "version": 1,
+    "contentDigest": "7d8096c37effe3fdedd24e1c2a23b10d143f72f1ec8fc605246e54387a0ab381",
     "reviewStatus": "draft_pending_review",
     "recordedReviews": 0,
     "reviewBasis": "no review record is committed for scored lessons",
@@ -2724,13 +2772,13 @@
     "qualified_scored_teaching": 0,
     "scored_teaching_unqualified": 0,
     "observed_or_rubric": 0,
-    "review_pending": 0,
+    "review_pending": 1,
     "policy_held": 0,
     "unscored_practice": 2,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
-   "withDelayedForm": 0,
+   "withDelayedForm": 1,
    "withLocalRouteReceipt": 0,
    "executedJourneys": 0,
    "resolution": {
@@ -2811,7 +2859,8 @@
     "bandStandardsCoveringGrade": 23,
     "taughtAtThisGrade": 2,
     "taughtAtThisGradeByStatus": {
-     "missing_content": 2
+     "review_pending": 1,
+     "missing_content": 1
     },
     "objectiveIds": [
      "u.coding.csta.2-ap-17",
@@ -3778,7 +3827,7 @@
     "missing_content": 13
    },
    "accessGaps": 0,
-   "withDelayedForm": 0,
+   "withDelayedForm": 1,
    "withLocalRouteReceipt": 0,
    "executedJourneys": 0,
    "resolution": {
@@ -5143,13 +5192,13 @@
     "qualified_scored_teaching": 0,
     "scored_teaching_unqualified": 0,
     "observed_or_rubric": 0,
-    "review_pending": 0,
+    "review_pending": 1,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 12
+    "missing_content": 11
    },
    "accessGaps": 0,
-   "withDelayedForm": 0,
+   "withDelayedForm": 1,
    "withLocalRouteReceipt": 0,
    "executedJourneys": 0,
    "resolution": {
@@ -5175,13 +5224,13 @@
     "qualified_scored_teaching": 0,
     "scored_teaching_unqualified": 0,
     "observed_or_rubric": 0,
-    "review_pending": 0,
+    "review_pending": 1,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 12
+    "missing_content": 11
    },
    "accessGaps": 0,
-   "withDelayedForm": 0,
+   "withDelayedForm": 1,
    "withLocalRouteReceipt": 0,
    "executedJourneys": 0,
    "resolution": {
@@ -9664,7 +9713,7 @@
    "file": "work-order/coding.json",
    "rows": 132,
    "remaining": 97,
-   "sha256": "3e3324f8d7dd8a5d4b78690671345e8dcd11456def57e84159d2dfd2016578b7"
+   "sha256": "78c1aba2fa00381c764ec5e9ec476d25cb1534e48062c8852bce7848a0f3d5b7"
   },
   {
    "subject": "engineering",
@@ -9678,7 +9727,7 @@
    "file": "work-order/executive-function.json",
    "rows": 196,
    "remaining": 157,
-   "sha256": "5aa8bfbbfe77564184a3fdf0e1af985cb2fa711542a8d92359e51076977ac8e5"
+   "sha256": "908f6b230abae2d7e176d0e0185cc7f35fce47cc15e5e006d4638aaa37667d11"
   },
   {
    "subject": "geography",
@@ -9699,7 +9748,7 @@
    "file": "work-order/math.json",
    "rows": 549,
    "remaining": 477,
-   "sha256": "0c121d49cbf1f37217d53d8cc5813a889517a1d5564e8869aa714b68c71ea073"
+   "sha256": "48dc0b97185089bb153f0e58af79a6f30e14ae350d1da5e644c975ce34b170b8"
   },
   {
    "subject": "music",
@@ -9720,7 +9769,7 @@
    "file": "work-order/reading.json",
    "rows": 397,
    "remaining": 314,
-   "sha256": "4601c5f682c920a6b2b122f0b6c72b690c14ba31158b8478d9e235732a2b3f24"
+   "sha256": "5f200c2cf0e97837cd3c37f0eb9e66e53bc580b077f463aa5a3bb654551ad6d5"
   },
   {
    "subject": "science",

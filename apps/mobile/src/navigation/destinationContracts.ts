@@ -257,7 +257,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     // the plan item into the Lesson Shell prepare call. ?coLearningSessionId
     // (a grown-up's co-learning offer) is consumed by the stage's
     // CoLearningLearnerPanel (@mobile/components/learning-experience).
-    optionalQuery: ["mode", "resume", "holidayItem", "intakeId", "assignmentId", "assignmentVersion", "graphSkillId", "coLearningSessionId"],
+    optionalQuery: ["mode", "resume", "holidayItem", "intakeId", "assignmentId", "assignmentVersion", "graphSkillId", "coLearningSessionId", "lessonId", "objectiveId", "taskOccurrenceId", "commandId"],
     fragments: [],
     subviews: [],
     evidence: ["stageTutor", "intent?.mode", "holidayItem", "intent?.query?.intakeId", "intent?.query?.assignmentId", "intent?.query?.assignmentVersion"],

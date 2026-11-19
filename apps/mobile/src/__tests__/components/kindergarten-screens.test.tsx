@@ -68,6 +68,13 @@ describe("K native screens", () => {
     expect(onSkip).toHaveBeenCalledWith("s1");
   });
 
+  it("shows the unavailable notice for an unrecognized authored support", () => {
+    const ui = render(
+      <KLessonStepNative onSkip={() => {}} step={step({ supports: ["Unrecognized support"] })} tutorName="Nova" onSubmit={jest.fn()} onContinue={() => {}} />,
+    );
+    expect(ui.getByText("supportUnavailable")).toBeTruthy();
+  });
+
   it("shows the authored picture, falling back to its alt text", () => {
     const ui = render(
       <KLessonStepNative

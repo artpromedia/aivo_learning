@@ -56,7 +56,8 @@ process.env.AIVO_FEATURE_CO_LEARNING_COACH = "true";
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { signJWT } from "@aivo/security";
+import { internalSenderSecret, signJWT } from "@aivo/security";
+import { deriveTaskActivationCommandId, deriveTaskOccurrenceId } from "@aivo/tutor-surface-protocol";
 import { correctAnswerFor, isScoredKind, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 
@@ -222,6 +223,63 @@ async function answerAllCorrect(fam: Family, sessionId: string): Promise<Step[]>
 
 const complete = (fam: Family, sessionId: string) => L(fam.learnerToken, "POST", `/api/learning/lesson-shell/${sessionId}/complete`, {});
 
+test("exact Today lesson launch, resume and duplicate completion settle only the selected occurrence", { skip: SKIP }, async () => {
+  const fam = await seedFamily({ grade: "3", mathPrior: 40 });
+  const objectives = ["ccss-math.3.NF.A.3a", "ccss-math.3.NF.A.1"];
+  const occurrencesToRegister = objectives.map((objectiveId, index) => ({
+    id: deriveTaskOccurrenceId({ tenantId: fam.tenantId, learnerId: fam.learnerId, planId: "exact-today-plan", slotKey: `math-${index}`, targetKey: objectiveId }),
+    tenantId: fam.tenantId,
+    learnerId: fam.learnerId,
+    planId: "exact-today-plan",
+    civilDay: "2026-11-18",
+    timeZone: "UTC",
+    slotKey: `math-${index}`,
+    category: "selected",
+    targetKind: index === 0 ? "lesson" : "targeted",
+    tutorSlug: "nova",
+    objectiveId,
+    graphSkillId: objectiveId,
+    contentVersion: "v1",
+    evidenceMode: "scored",
+  }));
+  const register = (payload: typeof occurrencesToRegister[number]) => learningApp.inject({
+    method: "POST", url: "/api/learning/lesson-shell/internal/today-occurrences", payload,
+    headers: { "x-internal-service": "web-bff", "x-service-token": internalSenderSecret("INTERNAL_SERVICE_TOKEN") },
+  });
+  for (const occurrence of [...occurrencesToRegister, occurrencesToRegister[1]]) {
+    const response = await register(occurrence);
+    assert.equal(response.statusCode, 200, response.body);
+    assert.equal(response.json().taskOccurrenceId, occurrence.id);
+  }
+  const [first, selected] = occurrencesToRegister;
+  const commandId = deriveTaskActivationCommandId({
+    tenantId: fam.tenantId, learnerId: fam.learnerId, occurrenceId: selected.id,
+  });
+  const request = { taskOccurrenceId: selected.id, todayCommandId: commandId, todayObjectiveId: objectives[1] };
+  await db.update(dbm.learnerPlanTaskOccurrences).set({ state: "in-progress" })
+    .where(orm.eq(dbm.learnerPlanTaskOccurrences.id, selected.id));
+  const prepared = await prepareFresh(fam, request);
+  const binding = {
+    taskOccurrenceId: selected.id, objectiveId: objectives[1], graphSkillId: objectives[1],
+    lessonId: shellOf(await sessionRow(prepared.sessionId)).templateId, commandId,
+  };
+  assert.deepEqual(prepared.body.todayBinding, binding);
+  const resumed = await prepareFresh(fam, { ...request, resumeSessionId: prepared.sessionId, todayLessonId: binding.lessonId });
+  assert.equal(resumed.sessionId, prepared.sessionId);
+  assert.deepEqual(resumed.body.todayBinding, binding);
+  await answerAllCorrect(fam, prepared.sessionId);
+  const results = await Promise.all([complete(fam, prepared.sessionId), complete(fam, prepared.sessionId)]);
+  for (const result of results) assert.equal(result.status, 200, result.raw.slice(0, 400));
+  const occurrences: Array<{ id: string; state: string; launchedSessionId: string | null; completionId: string | null }> = await db.select().from(dbm.learnerPlanTaskOccurrences)
+    .where(orm.inArray(dbm.learnerPlanTaskOccurrences.id, [first.id, selected.id]));
+  const byId = new Map(occurrences.map((row) => [row.id, row]));
+  assert.equal(byId.get(first.id)?.state, "ready");
+  assert.equal(byId.get(first.id)?.launchedSessionId, null);
+  assert.equal(byId.get(selected.id)?.state, "completed");
+  assert.equal(byId.get(selected.id)?.launchedSessionId, prepared.sessionId);
+  assert.ok(byId.get(selected.id)?.completionId);
+});
+
 async function count(text: string, params: unknown[] = []): Promise<number> {
   const res = await db.execute(orm.sql.raw(text.replace(/\$(\d+)/g, (_m: string, i: string) => `'${String(params[Number(i) - 1]).replace(/'/g, "")}'`)));
   const rows = (res as any).rows ?? res;
@@ -318,6 +376,9 @@ test("B11-1 graded completion persists evidence once; one mastery_observations a
   assert.equal(e1.milestones, 1);
   assert.equal(e1.completedEvents, 1);
   assert.ok(e1.evidenceRows > 0, "mastery evidence rows written");
+  const review = await L(fam.learnerToken, "GET", `/api/learning/lesson-shell/${sessionId}/summary`);
+  assert.equal(review.status, 200, review.raw);
+  assert.ok(review.body.skillProgress.some((skill: any) => skill.skillId === primaryGraphSkill && skill.subject === "math"));
   assert.equal(e1.evidenceDuplicateSkills, 0);
   assert.equal(e1.observations.length, 1, "exactly ONE learning.mastery_observations row per completion");
   assert.equal(e1.observations[0].idempotencyKey, `mastery-observations:${sessionId}:${fam.learnerId}`);
@@ -977,4 +1038,3 @@ test("B11-9 simultaneous online lesson-shell finish and offline package reconnec
     else process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES = prevOfflineFlag;
   }
 });
-

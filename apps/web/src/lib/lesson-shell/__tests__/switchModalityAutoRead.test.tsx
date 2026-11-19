@@ -211,6 +211,7 @@ describe("useLessonSession — applied switch_modality (auditory)", () => {
     // (guided has no readAloud script, so the prompt itself is the text).
     expect(speak).toHaveBeenCalledTimes(1);
     expect(speak).toHaveBeenCalledWith(guided.prompt);
+    expect(api.sendLessonShellEventDurable).not.toHaveBeenCalledWith("sess-1", expect.objectContaining({ eventType: "read_aloud_requested" }), expect.anything());
     // The status line announces the applied action (spec §2).
     expect(view.agentStatus?.kind).toBe("switch_modality");
   });
@@ -223,6 +224,15 @@ describe("useLessonSession — applied switch_modality (auditory)", () => {
     expect(view.step?.presentation).toBeUndefined();
     expect(view.agentStatus).toBeNull();
     expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("records an explicit unscoped read-aloud as a stimulus request", async () => {
+    await mountAndPrepare();
+    act(() => view.readAloud(guided.prompt));
+    expect(speak).toHaveBeenCalledWith(guided.prompt, undefined);
+    expect(api.sendLessonShellEventDurable).toHaveBeenCalledWith("sess-1", expect.objectContaining({
+      eventType: "read_aloud_requested", stepId: guided.id, payload: { scope: "stimulus" },
+    }), expect.anything());
   });
 });
 

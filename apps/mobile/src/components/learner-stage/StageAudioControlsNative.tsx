@@ -38,7 +38,7 @@ export function useNativeStageMedia(createPort: (recorder: () => NativeRecorder 
 const useAudio = (audio: StageAudioController) => React.useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
 export const useCapture = (capture: StageCaptureController) => React.useSyncExternalStore(capture.subscribe, capture.getSnapshot, capture.getSnapshot);
 
-export function StageAudioButtonNative({ audio, stage, guidance, preferences, minimumTarget, context, actionId = "stage-audio-replay" }: { audio: StageAudioController; stage: StageIdentity | null; guidance: AudioGuidance | null; preferences: StagePreferences; minimumTarget?: number; context?: Omit<AudioPlayContext, "explicit">; actionId?: string }) {
+export function StageAudioButtonNative({ audio, stage, guidance, preferences, minimumTarget, context, actionId = "stage-audio-replay", onRequest }: { audio: StageAudioController; stage: StageIdentity | null; guidance: AudioGuidance | null; preferences: StagePreferences; minimumTarget?: number; context?: Omit<AudioPlayContext, "explicit">; actionId?: string; onRequest?: (text: string) => void }) {
   const t = useTranslations("stageAudio");
   const state = useAudio(audio);
   if (!guidance || !stage) return null;
@@ -48,7 +48,7 @@ export function StageAudioButtonNative({ audio, stage, guidance, preferences, mi
   const label = restricted ? t("restricted") : active ? t("stop") : guidance.a11yLabel;
   return <View testID="stage-audio" accessibilityValue={{ text: mine ? state.status : "idle" }}>
     <StageAction actionId={actionId} label={label} disabled={restricted} selected={active} preferences={preferences} minimumTarget={minimumTarget}
-      onPress={() => { if (active) audio.stop(); else audio.play(stage, guidance, { ...context, explicit: true }); }}>{active ? "■" : "🔊"}</StageAction>
+      onPress={() => { if (active) audio.stop(); else if (!restricted) { onRequest?.(guidance.segment.captionText); audio.play(stage, guidance, { ...context, explicit: true }); } }}>{active ? "■" : "🔊"}</StageAction>
   </View>;
 }
 export function StageCaptionNative({ audio, text, style }: { audio: StageAudioController; text: string; style: object }) {

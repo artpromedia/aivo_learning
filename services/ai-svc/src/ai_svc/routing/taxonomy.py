@@ -213,6 +213,14 @@ def normalize_grade_band(value: Any) -> str | None:
         return text
     if text in ("k", "kindergarten", "pre-k", "prek", "tk"):
         return "k-2"
+    # Every Pre-K / K spelling a producer emits routes to the same pooled
+    # band the readability gate resolves it to (one normalizer for both), so
+    # `PRE_K` and `PK` — which carry no digit — are no longer unroutable.
+    # The individual grade is kept beside the band on the routing signals.
+    from ai_svc.contracts.teaching_contract import normalize_exact_grade
+
+    if normalize_exact_grade(value) in ("PRE_K", "K"):
+        return "k-2"
     # Reject fractional/decimal grades (e.g. "5.5"): a decimal is an
     # uncalibrated estimate, never a whole-grade band. Stripping the dot and
     # concatenating the digits ("5.5" → "55" → "9-12") would place the learner
