@@ -55,8 +55,10 @@ export const elaTutor: TutorDefinition = defineTutor({
     // derived objective is unchanged and an assigned foundations objective
     // falls through to the pack that teaches it.
     "ela-1-foundations-fall-2026",
+    "ela-g1-lessons-fall-2026",
     "ela-2-fall-2026",
     "ela-2-foundations-fall-2026",
+    "ela-g2-lessons-fall-2026",
     "writing-k-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "writing-k-lessons-fall-2026",
@@ -64,7 +66,9 @@ export const elaTutor: TutorDefinition = defineTutor({
     // grade's reading pack, so the objective-bound planner reaches them for a
     // writing objective and the reading pack still leads a derived one.
     "writing-1-fall-2026",
+    "writing-g1-lessons-fall-2026",
     "writing-2-fall-2026",
+    "writing-g2-lessons-fall-2026",
     "ela-3-5-fall-2026",
     "writing-3-5-fall-2026",
     "ela-6-8-fall-2026",

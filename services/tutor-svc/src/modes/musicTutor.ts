@@ -46,6 +46,8 @@ export const musicTutor: TutorDefinition = defineTutor({
     "music-k2-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "music-k-lessons-fall-2026",
+    "music-g1-lessons-fall-2026",
+    "music-g2-lessons-fall-2026",
     "music-3-5-fall-2026",
     "music-6-8-fall-2026",
     "music-6-8-loops-fall-2026",

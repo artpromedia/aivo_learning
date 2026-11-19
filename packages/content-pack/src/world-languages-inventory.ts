@@ -129,7 +129,17 @@ const SPANISH: SupportedWorldLanguage = {
   programDecision: "offered",
   bands: {
     PRE_K: PREK_EXPOSURE,
-    "K-2": { status: "authored", packIds: ["world-languages-k-fall-2026", "world-languages-k-lessons-fall-2026"], proficiencyClaim: "none", graphStatus: "reviewed" },
+    "K-2": {
+      status: "authored",
+      packIds: [
+        "world-languages-k-fall-2026",
+        "world-languages-k-lessons-fall-2026",
+        "world-languages-g1-lessons-fall-2026",
+        "world-languages-g2-lessons-fall-2026",
+      ],
+      proficiencyClaim: "none",
+      graphStatus: "reviewed",
+    },
     "3-5": { status: "authored", packIds: ["world-languages-3-5-fall-2026"], proficiencyClaim: "none", graphStatus: "reviewed" },
     "6-8": {
       status: "authored",

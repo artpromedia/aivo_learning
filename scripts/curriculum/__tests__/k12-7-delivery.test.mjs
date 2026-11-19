@@ -357,11 +357,21 @@ describe("the committed work order", () => {
       for (const r of hit) {
         const scoredPath = r.delivery.paths.find((p) => p.inventory.some((i) => i.id === l.id));
         assert.ok(scoredPath, `${r.id}: missing scored-lesson delivery path`);
+        const scoredItem = scoredPath.inventory.find((i) => i.id === l.id);
+        const hasPracticeFallbackOnPath = scoredPath.inventory.some(
+          (i) => i.kind === "studio_practice_lesson" && i.gateOpenInCommittedConfig === true,
+        );
         const hasOtherEligiblePath = r.delivery.paths.some((p) => p !== scoredPath && p.eligibleToServe);
         if (hasOtherEligiblePath) {
           assert.equal(r.status, "scored_teaching_unqualified", r.id);
-          assert.equal(scoredPath.eligibleToServe, false, `${r.id}: unreviewed scored-lesson path must stay ineligible`);
-          assert.match(scoredPath.heldBy ?? "", /no review of record/i, r.id);
+          if (hasPracticeFallbackOnPath) {
+            assert.equal(scoredPath.evidenceUnderCommittedPolicy, "practice_only", `${r.id}: unreviewed scored lesson with studio practice fallback must stay practice_only`);
+            assert.equal(scoredItem.gateOpenInCommittedConfig, false, `${r.id}: unreviewed scored lesson gate stays closed`);
+            assert.equal(scoredItem.review?.status, "draft_pending_review", `${r.id}: unreviewed scored lesson stays draft_pending_review`);
+          } else {
+            assert.equal(scoredPath.eligibleToServe, false, `${r.id}: unreviewed scored-lesson path must stay ineligible`);
+            assert.match(scoredPath.heldBy ?? "", /no review of record/i, r.id);
+          }
         } else {
           assert.equal(r.status, "review_pending", r.id);
         }

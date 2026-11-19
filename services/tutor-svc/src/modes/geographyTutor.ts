@@ -46,6 +46,8 @@ export const geographyTutor: TutorDefinition = defineTutor({
     "geography-k2-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "geography-k-lessons-fall-2026",
+    "geography-g1-lessons-fall-2026",
+    "geography-g2-lessons-fall-2026",
     "geography-3-5-fall-2026",
     "geography-3-5-depth-fall-2026",
     "geography-6-8-fall-2026",

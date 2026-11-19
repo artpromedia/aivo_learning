@@ -18,7 +18,7 @@
       "candidateId": "TRAIN-CAND-001",
       "rightsSection": "DATA_RIGHTS_PLAN \u00a72.2 (Repository-owned AIVO authored curriculum)",
       "sourcePath": "packages/content-pack/src/seeds/remediation-shared.ts",
-      "sourceSha256": "d8fa31e65dda9f30a559ae200cb398b050459bf5ea5475bcbe55cea2c049b68c",
+      "sourceSha256": "748716949384476b5785b22d464b13fa37971500073a0c5c6694cc7235a582f9",
       "rightsHolder": "AIVO Learning",
       "licenseBasis": "AIVO-owned proprietary curriculum repository content",
       "targetModelFamilies": [

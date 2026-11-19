@@ -26,7 +26,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -129,7 +132,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -232,7 +238,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -337,7 +346,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -442,7 +454,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -548,7 +563,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -653,7 +671,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -758,7 +779,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -861,7 +885,10 @@
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -973,8 +1000,11 @@
    "boundPackIds": [
     "stem-engineering-k-fall-2026",
     "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
     "stem-engineering-prek-fall-2026",
-    "stem-engineering-prek-protocols-fall-2026"
+    "stem-engineering-prek-protocols-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1091,8 +1121,11 @@
    "boundPackIds": [
     "stem-engineering-k-fall-2026",
     "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
     "stem-engineering-prek-fall-2026",
-    "stem-engineering-prek-protocols-fall-2026"
+    "stem-engineering-prek-protocols-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1106,10 +1139,13 @@
      "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-k-fall-2026"
+     "stem-engineering-k-fall-2026",
+     "stem-engineering-k-gap-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -1156,14 +1192,65 @@
        "freeForm": 0,
        "activities": 6
       }
+     },
+     {
+      "packId": "stem-engineering-k-gap-fall-2026",
+      "source": "default:stem-engineering-k-gap-fall-2026",
+      "skillId": "ngss.k-2-ets1-2.shape-function",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 18,
+       "voiceKeyed": 0,
+       "rubric": 3,
+       "freeForm": 0,
+       "activities": 24
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-k-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.k.copy-structure-model",
@@ -1186,8 +1273,11 @@
    "boundPackIds": [
     "stem-engineering-k-fall-2026",
     "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
     "stem-engineering-prek-fall-2026",
-    "stem-engineering-prek-protocols-fall-2026"
+    "stem-engineering-prek-protocols-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1291,8 +1381,11 @@
    "boundPackIds": [
     "stem-engineering-k-fall-2026",
     "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
     "stem-engineering-prek-fall-2026",
-    "stem-engineering-prek-protocols-fall-2026"
+    "stem-engineering-prek-protocols-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1396,8 +1489,11 @@
    "boundPackIds": [
     "stem-engineering-k-fall-2026",
     "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
     "stem-engineering-prek-fall-2026",
-    "stem-engineering-prek-protocols-fall-2026"
+    "stem-engineering-prek-protocols-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1512,8 +1608,11 @@
    "boundPackIds": [
     "stem-engineering-k-fall-2026",
     "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
     "stem-engineering-prek-fall-2026",
-    "stem-engineering-prek-protocols-fall-2026"
+    "stem-engineering-prek-protocols-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1608,28 +1707,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g1-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g1-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g1-lessons-fall-2026",
+      "source": "default:stem-engineering-g1-lessons-fall-2026",
+      "skillId": "aivo.engineering.1.lever-lift-books",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.1.ramp-beats-lifting",
@@ -1650,28 +1814,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g1-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g1-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g1-lessons-fall-2026",
+      "source": "default:stem-engineering-g1-lessons-fall-2026",
+      "skillId": "aivo.engineering.1.ramp-beats-lifting",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.1.roll-on-rollers",
@@ -1692,28 +1921,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g1-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g1-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g1-lessons-fall-2026",
+      "source": "default:stem-engineering-g1-lessons-fall-2026",
+      "skillId": "aivo.engineering.1.roll-on-rollers",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.1.fold-standing-paper",
@@ -1736,28 +2030,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g1-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g1-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g1-lessons-fall-2026",
+      "source": "default:stem-engineering-g1-lessons-fall-2026",
+      "skillId": "aivo.engineering.1.fold-standing-paper",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.1.pass-shake-test",
@@ -1780,28 +2139,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g1-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g1-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g1-lessons-fall-2026",
+      "source": "default:stem-engineering-g1-lessons-fall-2026",
+      "skillId": "aivo.engineering.1.pass-shake-test",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.1.triangle-vs-square",
@@ -1824,28 +2248,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g1-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g1-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g1-lessons-fall-2026",
+      "source": "default:stem-engineering-g1-lessons-fall-2026",
+      "skillId": "aivo.engineering.1.triangle-vs-square",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.2.compare-ramp-steepness",
@@ -1868,28 +2357,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g2-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g2-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g2-lessons-fall-2026",
+      "source": "default:stem-engineering-g2-lessons-fall-2026",
+      "skillId": "aivo.engineering.2.compare-ramp-steepness",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.2.find-best-pivot",
@@ -1912,28 +2466,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g2-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g2-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g2-lessons-fall-2026",
+      "source": "default:stem-engineering-g2-lessons-fall-2026",
+      "skillId": "aivo.engineering.2.find-best-pivot",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.2.raise-with-pulley",
@@ -1956,28 +2575,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g2-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g2-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g2-lessons-fall-2026",
+      "source": "default:stem-engineering-g2-lessons-fall-2026",
+      "skillId": "aivo.engineering.2.raise-with-pulley",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.2.fold-paper-bridge",
@@ -2000,28 +2684,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g2-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g2-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g2-lessons-fall-2026",
+      "source": "default:stem-engineering-g2-lessons-fall-2026",
+      "skillId": "aivo.engineering.2.fold-paper-bridge",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.2.test-base-width",
@@ -2044,28 +2793,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g2-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g2-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g2-lessons-fall-2026",
+      "source": "default:stem-engineering-g2-lessons-fall-2026",
+      "skillId": "aivo.engineering.2.test-base-width",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.2.tube-column-book",
@@ -2088,28 +2902,93 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "stem-engineering-g2-lessons-fall-2026",
     "stem-engineering-prek-fall-2026",
     "stem-engineering-prek-protocols-fall-2026",
     "stem-engineering-k-fall-2026",
-    "stem-engineering-k-lessons-fall-2026"
+    "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g2-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g2-lessons-fall-2026",
+      "source": "default:stem-engineering-g2-lessons-fall-2026",
+      "skillId": "aivo.engineering.2.tube-column-book",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.3.build-paperclip-switch",

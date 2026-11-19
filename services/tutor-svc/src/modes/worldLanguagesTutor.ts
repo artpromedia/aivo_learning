@@ -46,6 +46,8 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "world-languages-k-lessons-fall-2026",
     "world-languages-novice-low-fall-2026",
+    "world-languages-g1-lessons-fall-2026",
+    "world-languages-g2-lessons-fall-2026",
     "world-languages-3-5-fall-2026",
     "world-languages-6-8-fall-2026",
     "world-languages-9-12-fall-2026",

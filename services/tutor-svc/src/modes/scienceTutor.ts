@@ -47,6 +47,8 @@ export const scienceTutor: TutorDefinition = defineTutor({
     "science-k2-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "science-k-lessons-fall-2026",
+    "science-g1-lessons-fall-2026",
+    "science-g2-lessons-fall-2026",
     "science-3-5-fall-2026",
     "science-6-8-fall-2026",
     "science-6-8-loops-fall-2026",

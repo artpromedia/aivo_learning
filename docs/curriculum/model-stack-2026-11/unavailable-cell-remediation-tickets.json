@@ -578,7 +578,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
@@ -633,7 +632,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
@@ -867,7 +865,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1099,7 +1096,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1508,7 +1504,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
@@ -1563,7 +1558,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
@@ -2910,7 +2904,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
@@ -3139,7 +3132,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
