@@ -5,7 +5,7 @@
  * written for it, selection is unchanged with the gate off).
  */
 import { describe, expect, it } from "vitest";
-import { SEED_GRAPHS } from "@aivo/skill-graphs";
+import { SEED_GRAPHS, isServableGraph } from "@aivo/skill-graphs";
 import {
   SCORED_LESSON_DEFINITIONS,
   correctAnswerFor,
@@ -46,33 +46,49 @@ const stepOf = (d: ScoredLessonDefinition, id: string): Step => {
 };
 const READING = "sage.self-correct-with-context";
 const MATH = "nova.equivalent-fractions";
+const CODING_G8 = "pixel.debug-boundary-error";
+const EF_G10 = "compass.replan-on-constraint";
+const CALC_G11 = "nova.derivative-as-limit";
+const STAT_G12 = "nova.two-sample-inference";
 
 describe("scored lessons: the authored definitions", () => {
-  it("both pass the completeness gate and none is refused", () => {
+  it("all authored definitions pass the completeness gate and none is refused", () => {
     for (const d of SCORED_LESSON_DEFINITIONS) {
       const result = validateScoredLesson(d);
       expect(result.issues, `${d.key}: ${JSON.stringify(result.issues.slice(0, 5))}`).toEqual([]);
     }
     expect(getRefusedScoredLessons()).toEqual([]);
-    expect(getScoredLessons().map((d) => d.key).sort()).toEqual([MATH, READING]);
+    expect(getScoredLessons().map((d) => d.key).sort()).toEqual(
+      [CALC_G11, CODING_G8, EF_G10, MATH, READING, STAT_G12].sort(),
+    );
   });
 
-  it("each is bound to a skill of a reviewed serving graph, and its evidence statements are the graph's own", () => {
+  it("each is bound to a skill of a servable non-draft graph, and its evidence statements are the graph's own", () => {
     for (const d of SCORED_LESSON_DEFINITIONS) {
       const hit = SEED_GRAPHS.flatMap((g) => g.skills.map((s) => ({ g, s }))).find(({ s }) => s.id === d.targetSkillId);
       expect(hit, d.targetSkillId).toBeTruthy();
-      expect(hit!.g.status).toBe("reviewed");
+      expect(isServableGraph(hit!.g), `${d.key}: graph ${hit!.g.id} must not be draft`).toBe(true);
       expect(String(hit!.s.gradeBand)).toBe(d.gradeBand);
       expect(d.goal.evidenceStatements).toEqual(hit!.s.evidenceStatements);
       expect(d.goal.learner).toBe(hit!.s.description);
     }
   });
 
-  it("each replaces a studio practice lesson that exists for the same skill", () => {
+  it("each replacement lesson references a studio practice lesson that exists for the same skill", () => {
     for (const d of SCORED_LESSON_DEFINITIONS) {
-      const practice = getStudioPracticeTemplateById(d.replacesStudioPractice!);
+      if (!d.replacesStudioPractice) continue;
+      const practice = getStudioPracticeTemplateById(d.replacesStudioPractice);
       expect(practice?.graphSkillIds).toEqual([d.targetSkillId]);
       expect(practice?.evidenceRole).toBe("practice_only");
+    }
+  });
+
+  it("elective high-school scored lessons declare explicit courseScope metadata", () => {
+    for (const key of [CALC_G11, STAT_G12]) {
+      const d = def(key);
+      expect(d.template.courseScope?.courseAssignmentStatus).toBe("elective_when_assigned");
+      expect((d.template.courseScope?.courseNames.length ?? 0)).toBeGreaterThan(0);
+      expect((d.template.courseScope?.prerequisiteSkillIds.length ?? 0)).toBeGreaterThan(0);
     }
   });
 

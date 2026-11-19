@@ -142,22 +142,22 @@ is never an executed journey: none is recorded for any objective.
 | Qualified scored teaching | 0 | A reviewed scored loop is bound, an assessment item is accepted for the objective and the serving cell is supported |
 | Scored teaching, not yet qualified | 495 | A reviewed-of-record path with keyed scoring is bound; each row lists the qualification it still owes |
 | Observed or rubric-based | 206 | Evidence is an adult observation (Pre-K) or a rubric judgement, by design |
-| Review pending | 3 | Content is authored and waits for a human review decision; disabled or practice only until then |
+| Review pending | 6 | Content is authored and waits for a human review decision; disabled or practice only until then |
 | Policy-held | 0 | Content exists and a committed policy keeps it from serving |
 | Unscored practice | 62 | Only practice that records nothing reaches the skill, by design of that practice |
-| Missing content | 3662 | Nothing teaches the skill, or teaching exists and is not bound at the grade |
+| Missing content | 3659 | Nothing teaches the skill, or teaching exists and is not bound at the grade |
 
 ### Status by subject
 
 | Subject | Qualified scored teaching | Scored teaching, not yet qualified | Observed or rubric-based | Review pending | Policy-held | Unscored practice | Missing content | Total |
 |---|---|---|---|---|---|---|---|---|
 | art | 0 | 14 | 12 | 0 | 0 | 6 | 203 | 235 |
-| coding | 0 | 24 | 12 | 0 | 0 | 2 | 94 | 132 |
+| coding | 0 | 24 | 12 | 1 | 0 | 2 | 93 | 132 |
 | engineering | 0 | 12 | 9 | 0 | 0 | 2 | 93 | 116 |
 | executive-function | 0 | 25 | 14 | 0 | 0 | 0 | 157 | 196 |
 | geography | 0 | 23 | 18 | 0 | 0 | 7 | 204 | 252 |
 | life | 0 | 22 | 13 | 0 | 0 | 0 | 257 | 292 |
-| math | 0 | 65 | 16 | 2 | 0 | 21 | 445 | 549 |
+| math | 0 | 65 | 16 | 4 | 0 | 21 | 443 | 549 |
 | music | 0 | 23 | 12 | 0 | 0 | 7 | 192 | 234 |
 | physical-education | 0 | 21 | 9 | 0 | 0 | 1 | 177 | 208 |
 | reading | 0 | 69 | 15 | 1 | 0 | 0 | 312 | 397 |
@@ -175,8 +175,8 @@ is never an executed journey: none is recorded for any objective.
 | PreK | 0 | 0 | 206 | 0 | 0 | 0 | 0 | 206 |
 | K-2 | 0 | 389 | 0 | 1 | 0 | 26 | 510 | 926 |
 | 3-5 | 0 | 55 | 0 | 2 | 0 | 18 | 981 | 1056 |
-| 6-8 | 0 | 9 | 0 | 0 | 0 | 13 | 1008 | 1030 |
-| 9-12 | 0 | 42 | 0 | 0 | 0 | 5 | 1163 | 1210 |
+| 6-8 | 0 | 9 | 0 | 1 | 0 | 13 | 1007 | 1030 |
+| 9-12 | 0 | 42 | 0 | 2 | 0 | 5 | 1161 | 1210 |
 
 ## Inventory, eligible to serve, served, evidence
 
@@ -190,10 +190,10 @@ Executed journey: a learner journey on a supported client.
 | Pre-K adult observation | 206 | 206 | 0 | 0 |
 | Kindergarten lesson route | 353 | 341 | 11 | 0 |
 | Tutor planner | 683 | 683 | 18 | 0 |
-| Lesson shell | 157 | 157 | 26 | 0 |
+| Lesson shell | 161 | 157 | 26 | 0 |
 
 Objectives with a planner audit (a static run of the real resolver and planner, not a route run): 59.
-Objectives with a fresh form held in reserve for a delayed check: 3.
+Objectives with a fresh form held in reserve for a delayed check: 7.
 
 The tutor planner and the lesson shell select different material. The planner binds content packs; the lesson
 shell serves lesson-shell lessons and never a pack. An objective the planner can teach is not thereby taught by
@@ -247,7 +247,7 @@ recorded here, because none has been made.
 | coding | 4 | band sequence | 21 | 1 | scored teaching, not yet qualified 1 |
 | coding | 5 | band sequence | 21 | 2 | scored teaching, not yet qualified 1; missing content 1 |
 | coding | 7 | missing coverage | 23 | 0 | none |
-| coding | 8 | band sequence | 23 | 2 | missing content 2 |
+| coding | 8 | band sequence | 23 | 2 | review pending 1; missing content 1 |
 | coding | 10 | band sequence | 30 | 1 | scored teaching, not yet qualified 1 |
 | coding | 12 | band sequence | 58 | 1 | missing content 1 |
 | math | 10 | band sequence | 192 | 8 | scored teaching, not yet qualified 2; missing content 6 |
@@ -272,6 +272,10 @@ No record is committed, so no review is counted: each lesson is disabled by its 
 |---|---|---|---|---|---|---|---|
 | `ccss.ela.1.rf.4c` | `sage.self-correct-with-context.v1` | `sage.self-correct-with-context` v1 | `ed6f94f4740ea958` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 | `ccss.math.3.nf.a.3a` | `nova.equivalent-fractions.v1` | `nova.equivalent-fractions` v1 | `be506f9d2d6f7aaa` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `csta.2-ap-17` | `pixel.debug-boundary-error.v1` | `pixel.debug-boundary-error` v1 | `e4b88457544da37d` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `aivo.executive-function.10.replan-on-constraint` | `compass.replan-on-constraint.v1` | `compass.replan-on-constraint` v1 | `bd249a7b9feffcae` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `aivo.math.11.derivative-as-limit` | `nova.derivative-as-limit.v1` | `nova.derivative-as-limit` v1 | `814061a637202f35` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `aivo.math.12.two-sample-inference` | `nova.two-sample-inference.v1` | `nova.two-sample-inference` v1 | `7d8096c37effe3fd` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 
 ## Work owed, by kind
 
@@ -279,7 +283,7 @@ Each row's `work` names what is owed for that exact objective. An objective can 
 
 | Kind | Objectives | What it is |
 |---|---|---|
-| Content | 3773 | Author a teaching loop, complete a partial loop, add level variants, or replace an unscored practice with a scored lesson |
-| Review | 498 | A human decision: a content review, or the two reads each assessment item needs |
+| Content | 3771 | Author a teaching loop, complete a partial loop, add level variants, or replace an unscored practice with a scored lesson |
+| Review | 501 | A human decision: a content review, or the two reads each assessment item needs |
 | Runtime | 1 | Bind existing teaching at the grade, or change a policy that holds reviewed content |
 | Device | 701 | An executed learner journey on a supported client |

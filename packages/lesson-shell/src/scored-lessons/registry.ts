@@ -14,12 +14,23 @@ import type { TutorKey } from "@aivo/billing-entitlements";
 import { rootItemId } from "../adaptive-insertion.js";
 import type { LessonTemplate, PracticeGuidedReason, Step } from "../types.js";
 import type { ScoredForm, ScoredLessonDefinition } from "./forms.js";
+import { COMPASS_REPLAN_CONSTRAINT } from "./compass-replan-constraint.js";
+import { NOVA_DERIVATIVE_LIMIT } from "./nova-derivative-limit.js";
 import { NOVA_EQUIVALENT_FRACTIONS } from "./nova-equivalent-fractions.js";
+import { NOVA_TWO_SAMPLE_INFERENCE } from "./nova-two-sample-inference.js";
+import { PIXEL_DEBUG_BOUNDARY } from "./pixel-debug-boundary.js";
 import { SAGE_SELF_CORRECT } from "./sage-self-correct.js";
 import { validateScoredLesson, type ScoredLessonIssue } from "./validate.js";
 
 /** Every authored definition, in registration order. */
-export const SCORED_LESSON_DEFINITIONS: readonly ScoredLessonDefinition[] = [SAGE_SELF_CORRECT, NOVA_EQUIVALENT_FRACTIONS];
+export const SCORED_LESSON_DEFINITIONS: readonly ScoredLessonDefinition[] = [
+  SAGE_SELF_CORRECT,
+  NOVA_EQUIVALENT_FRACTIONS,
+  PIXEL_DEBUG_BOUNDARY,
+  COMPASS_REPLAN_CONSTRAINT,
+  NOVA_DERIVATIVE_LIMIT,
+  NOVA_TWO_SAMPLE_INFERENCE,
+];
 
 export interface ScoredLessonSet {
   lessons: ScoredLessonDefinition[];

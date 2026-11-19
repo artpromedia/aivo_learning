@@ -80314,6 +80314,64 @@
       "evidenceUnderCommittedPolicy": "none",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": []
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "scored_lesson",
+        "id": "nova.derivative-as-limit.v1",
+        "version": 1,
+        "gradeBand": "11",
+        "locale": "en",
+        "passedCompletenessGate": true,
+        "gate": "AIVO_FEATURE_SCORED_LESSONS",
+        "gateOpenInCommittedConfig": false,
+        "review": {
+         "kind": "scored_lesson_forms",
+         "key": "nova.derivative-as-limit",
+         "contentVersion": 1,
+         "contentDigest": "814061a637202f357b8aa699f5278acb684e03443a9f55b0fa9b3a243c5c2d9a",
+         "status": "draft_pending_review",
+         "requiredGroups": [
+          "subject_teacher (registered for the subject)",
+          "access_specialist"
+         ],
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
+        },
+        "forms": {
+         "guided": 1,
+         "guided_reteach": 1,
+         "practice": 1,
+         "independent": 1,
+         "transfer": 1,
+         "recheck": 1,
+         "delayed": 1
+        },
+        "responseMethods": [
+         "Touch, keyboard, or switch selection with accessible math verbalization",
+         "Screen-reader navigable secant-slope tables and algebraic expressions"
+        ],
+        "responseMethodsNotSupported": [
+         "Timed mental-arithmetic speed drill"
+        ]
+       }
+      ],
+      "eligibleToServe": false,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": "the scored lesson's rollout gate is off in the committed configuration and its forms have no review of record",
+      "evidenceUnderCommittedPolicy": "none",
+      "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
+      "responseMethods": [
+       "Touch, keyboard, or switch selection with accessible math verbalization",
+       "Screen-reader navigable secant-slope tables and algebraic expressions"
+      ]
      }
     ],
     "served": {
@@ -80324,12 +80382,17 @@
    },
    "forms": {
     "packLoop": null,
-    "scoredLesson": null,
-    "delayedFormAvailable": false,
+    "scoredLesson": {
+     "independent": 1,
+     "transfer": 1,
+     "reserveRecheck": 1,
+     "reserveDelayed": 1
+    },
+    "delayedFormAvailable": true,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "review_pending",
+   "statusReason": "a scored lesson is authored and passed the completeness gate; its forms have no recorded human review, so it is disabled by default and practice only when its gate is opened",
    "access": {
     "status": "not_applicable",
     "levelsNotBound": [],
@@ -80337,8 +80400,8 @@
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "record the subject reviewer's and the access specialist's decisions on nova.derivative-as-limit@1 (digest 814061a63720) through the review route, export the record, then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant"
     }
    ]
   },
@@ -81500,6 +81563,64 @@
       "evidenceUnderCommittedPolicy": "none",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": []
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "scored_lesson",
+        "id": "nova.two-sample-inference.v1",
+        "version": 1,
+        "gradeBand": "12",
+        "locale": "en",
+        "passedCompletenessGate": true,
+        "gate": "AIVO_FEATURE_SCORED_LESSONS",
+        "gateOpenInCommittedConfig": false,
+        "review": {
+         "kind": "scored_lesson_forms",
+         "key": "nova.two-sample-inference",
+         "contentVersion": 1,
+         "contentDigest": "7d8096c37effe3fdedd24e1c2a23b10d143f72f1ec8fc605246e54387a0ab381",
+         "status": "draft_pending_review",
+         "requiredGroups": [
+          "subject_teacher (registered for the subject)",
+          "access_specialist"
+         ],
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
+        },
+        "forms": {
+         "guided": 1,
+         "guided_reteach": 1,
+         "practice": 1,
+         "independent": 1,
+         "transfer": 1,
+         "recheck": 1,
+         "delayed": 1
+        },
+        "responseMethods": [
+         "Touch, keyboard, or switch selection of statistical interpretations",
+         "Screen-reader accessible interval notation and condition summaries"
+        ],
+        "responseMethodsNotSupported": [
+         "Rapid arithmetic computation without context interpretation"
+        ]
+       }
+      ],
+      "eligibleToServe": false,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": "the scored lesson's rollout gate is off in the committed configuration and its forms have no review of record",
+      "evidenceUnderCommittedPolicy": "none",
+      "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
+      "responseMethods": [
+       "Touch, keyboard, or switch selection of statistical interpretations",
+       "Screen-reader accessible interval notation and condition summaries"
+      ]
      }
     ],
     "served": {
@@ -81510,12 +81631,17 @@
    },
    "forms": {
     "packLoop": null,
-    "scoredLesson": null,
-    "delayedFormAvailable": false,
+    "scoredLesson": {
+     "independent": 1,
+     "transfer": 1,
+     "reserveRecheck": 1,
+     "reserveDelayed": 1
+    },
+    "delayedFormAvailable": true,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "review_pending",
+   "statusReason": "a scored lesson is authored and passed the completeness gate; its forms have no recorded human review, so it is disabled by default and practice only when its gate is opened",
    "access": {
     "status": "not_applicable",
     "levelsNotBound": [],
@@ -81523,8 +81649,8 @@
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "record the subject reviewer's and the access specialist's decisions on nova.two-sample-inference@1 (digest 7d8096c37eff) through the review route, export the record, then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant"
     }
    ]
   },

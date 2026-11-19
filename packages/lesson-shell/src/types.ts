@@ -1947,4 +1947,26 @@ export interface LessonTemplate {
    * serves it as practice only (no graph evidence, no level movement).
    */
   scoredLesson?: { key: string; version: number };
+  /**
+   * Optional secondary course-assignment and prerequisite scope metadata.
+   * Band-scoped lessons (such as gradeBand "9-12") and high-school electives
+   * declare the assigned courses, pathway options, prerequisites, and
+   * grade-specific teaching decision explicitly rather than assuming a single
+   * chronological grade implies course enrollment.
+   */
+  courseScope?: LessonCourseScope;
 }
+
+export interface LessonCourseScope {
+  /** Named courses in which this lesson's target belongs (e.g. Algebra I, Integrated Math I, Calculus). */
+  courseNames: readonly string[];
+  /** Curriculum pathway labels (e.g. traditional, integrated, elective, core_band). */
+  pathways: readonly string[];
+  /** Graph skill IDs expected before independent mastery of this target. */
+  prerequisiteSkillIds: readonly string[];
+  /** Whether delivery requires explicit course enrollment or applies when assigned as an elective. */
+  courseAssignmentStatus: "assigned_course_required" | "elective_when_assigned" | "band_sequence_validated";
+  /** Explicit grade-specific teaching decision and scope boundary for educators and planners. */
+  gradeDecision: string;
+}
+

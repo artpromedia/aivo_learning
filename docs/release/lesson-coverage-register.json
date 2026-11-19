@@ -680,7 +680,7 @@
             "version": 1,
             "gradeBand": "4",
             "objectiveIds": [],
-            "contentHash": "sha256:382ee18f36b0fa1a"
+            "contentHash": "sha256:a647311bb174a4a9"
           }
         ]
       },
@@ -776,7 +776,7 @@
             "objectiveIds": [
               "ccss-math.6.EE.B.5"
             ],
-            "contentHash": "sha256:e6c3ff6b059417ee"
+            "contentHash": "sha256:b414e3d0c419372b"
           },
           {
             "templateId": "nova.coordinate-plane.v1",
@@ -924,7 +924,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:b0ad1ea37b2960eb"
+            "contentHash": "sha256:d70b1e594938b67f"
           }
         ]
       },
@@ -977,7 +977,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:b0ad1ea37b2960eb"
+            "contentHash": "sha256:d70b1e594938b67f"
           }
         ]
       },
@@ -1030,7 +1030,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:b0ad1ea37b2960eb"
+            "contentHash": "sha256:d70b1e594938b67f"
           }
         ]
       },
@@ -1083,7 +1083,7 @@
             "objectiveIds": [
               "ccss-math.HSF.BF.A.1"
             ],
-            "contentHash": "sha256:b0ad1ea37b2960eb"
+            "contentHash": "sha256:d70b1e594938b67f"
           }
         ]
       },

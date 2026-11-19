@@ -348,13 +348,24 @@ describe("the committed work order", () => {
     assert.equal(index.delivery.studioPracticeWrappers.pendingReview, 2);
     assert.match(index.delivery.studioPracticeWrappers.attestation, /^owner-attested:/);
     const packet = readFileSync(join(REPO, "docs/learning-experience/content-review-packet.md"), "utf8");
-    assert.equal(index.delivery.scoredLessons.length, 2);
+    assert.equal(index.delivery.scoredLessons.length, 6);
     for (const l of index.delivery.scoredLessons) {
       assert.equal(l.reviewStatus, "draft_pending_review");
       assert.ok(packet.includes(`key \`${l.key}\` · version ${l.version} · fingerprint \`${l.contentDigest}\``), `${l.key}: the work order and the review packet name the same digest`);
       const hit = rows.filter((r) => r.delivery.paths.some((p) => p.inventory.some((i) => i.id === l.id)));
       assert.ok(hit.length > 0, l.id);
-      for (const r of hit) assert.equal(r.status, "review_pending", r.id);
+      for (const r of hit) {
+        const scoredPath = r.delivery.paths.find((p) => p.inventory.some((i) => i.id === l.id));
+        assert.ok(scoredPath, `${r.id}: missing scored-lesson delivery path`);
+        const hasOtherEligiblePath = r.delivery.paths.some((p) => p !== scoredPath && p.eligibleToServe);
+        if (hasOtherEligiblePath) {
+          assert.equal(r.status, "scored_teaching_unqualified", r.id);
+          assert.equal(scoredPath.eligibleToServe, false, `${r.id}: unreviewed scored-lesson path must stay ineligible`);
+          assert.match(scoredPath.heldBy ?? "", /no review of record/i, r.id);
+        } else {
+          assert.equal(r.status, "review_pending", r.id);
+        }
+      }
     }
   });
 });

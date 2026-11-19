@@ -89,6 +89,85 @@ export interface BundleSourcePin {
   citation: string;
 }
 
+/**
+ * One accessible mode for constructing or revising a scientific/system model
+ * without narrowing the construct measured by the performance expectation.
+ */
+export interface AccessibleModelInputMode {
+  modeId: "graphic_node_link_canvas" | "keyboard_relationship_editor" | "aac_structured_statement_builder";
+  label: string;
+  /** Exact learner-facing instructions for this modality. */
+  learnerInstructions: string;
+  /** How this mode produces the same relational graph for rubric evaluation. */
+  constructEquivalence: string;
+  /** Whether the mode requires pointer/drag dexterity. */
+  requiresPointerDrag: boolean;
+}
+
+/**
+ * A learner-constructed or learner-revised system model task (e.g. NGSS MS-LS2-3
+ * bounded ecosystem model distinguishing matter cycling from one-way energy flow).
+ */
+export interface ModelConstructionTaskSpec {
+  taskId: string;
+  role: "independent_model_construction" | "transfer_model_revision";
+  constructId: string;
+  standardReference: string;
+  systemContext: string;
+  systemBoundary: string;
+  prompt: string;
+  simplePrompt: string;
+  availableComponents: ReadonlyArray<{
+    id: string;
+    label: string;
+    category: "abiotic_energy_input" | "abiotic_matter_pool" | "producer" | "consumer" | "decomposer" | "energy_output_heat";
+  }>;
+  allowedRelationshipTypes: ReadonlyArray<{
+    id: "matter_cycle" | "energy_flow" | "energy_loss_heat";
+    label: string;
+    rule: string;
+  }>;
+  changedConditionRevision: {
+    scenario: string;
+    prompt: string;
+    expectedRevisionSummary: string;
+  };
+  accessibleModes: readonly AccessibleModelInputMode[];
+  rubricId: string;
+  /** Never exposed on the client wire; server/reviewer evaluation guide only. */
+  scoringGuide: {
+    requiredMatterCycleEdges: ReadonlyArray<{ from: string; to: string }>;
+    requiredEnergyFlowEdges: ReadonlyArray<{ from: string; to: string }>;
+    prohibitedMisconceptionEdges: ReadonlyArray<{ from: string; to: string; misconceptionId: string; feedback: string }>;
+  };
+}
+
+/** Criterion-based rubric registered for human review alongside the concept bundle. */
+export interface ConceptRubricCriterion {
+  criterionId: string;
+  dimension: string;
+  standardAlignment: string;
+  meetsDescription: string;
+  partialDescription: string;
+  misconceptionIndicators: readonly string[];
+  nextTeachingMove: string;
+}
+
+export interface ConceptAssessmentRubric {
+  rubricId: string;
+  version: number;
+  title: string;
+  standardReference: string;
+  reviewStatus: BundleReviewStatus;
+  criteria: readonly ConceptRubricCriterion[];
+}
+
+export interface ConceptClaimScopeBoundary {
+  selectedResponseClaim: string;
+  constructedModelClaim: string;
+  prerequisiteBridgeIsolationRule: string;
+}
+
 export interface ConceptContentBundle {
   bundleId: string;
   version: string;
@@ -117,6 +196,12 @@ export interface ConceptContentBundle {
   freshChecks: Step[];
   /** Equivalent delayed-review forms for retention checks across time. */
   delayedReviewForms?: Step[];
+  /** Optional learner-constructed / revised model tasks with accessible equivalents. */
+  modelConstructionTasks?: readonly ModelConstructionTaskSpec[];
+  /** Optional criterion-based rubric gating full performance-expectation claims. */
+  assessmentRubric?: ConceptAssessmentRubric;
+  /** Explicit separation of selected-response vs model-construction vs bridge claims. */
+  claimScopeBoundary?: ConceptClaimScopeBoundary;
   misconceptions: ConceptMisconception[];
   /** term → plain-language definition. */
   glossary: Record<string, string>;
