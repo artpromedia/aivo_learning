@@ -10,19 +10,30 @@
  * is the primary guarantee either way: even with the Clerk account alive, no
  * AIVO token is minted.
  *
+ * Reactivation is the inverse and is durable by state too. Restoring a
+ * suspended link also unlocks the Clerk account that the deactivation pass
+ * locked. A locked Clerk account is refused at sign-in (403) before the
+ * exchange is ever reached, so a restored link alone does not let the person
+ * back in. The restore marks the link `clerkUnlockPending`, tries the unlock
+ * at once, and reconcileClerkUnlocks retries on every housekeeping tick until
+ * Clerk accepts it.
+ *
  * Tenant suspension is intentionally NOT mirrored to Clerk: the exchange
  * enforces it per-request, and unsuspending must be instant.
  */
 import { users, identityLinks, auditEvents, appendAudit } from "@aivo/db";
-import { eq, and, sql, isNotNull } from "drizzle-orm";
+import { eq, and, sql, isNotNull, isNull } from "drizzle-orm";
 import { clerkEnabled } from "../lib/clerk/config.js";
-import { revokeClerkUserAccess } from "../lib/clerk/client.js";
-import { recordClerkRevocation } from "../lib/clerk-observability.js";
+import { revokeClerkUserAccess, unlockClerkUser } from "../lib/clerk/client.js";
+import { recordClerkRevocation, recordClerkUnlock } from "../lib/clerk-observability.js";
 import { createLogger } from "@aivo/observability";
 
 const logger = createLogger("identity-svc.clerk-lifecycle");
 
 const MAX_BATCH = 50;
+
+/** How long one Clerk unlock may take before it is left for the next tick. */
+const UNLOCK_TIMEOUT_MS = 10_000;
 
 export interface ReconcileResult {
   scanned: number;
@@ -33,6 +44,17 @@ export interface ReconcileResult {
 /** Injectable Clerk revocation surface (tests stub this; prod uses the real client). */
 export interface ClerkLifecycleDeps {
   revoke: (clerkUserId: string) => Promise<void>;
+}
+
+/** Injectable Clerk unlock surface (tests stub this; prod uses the real client). */
+export interface ClerkRestoreDeps {
+  unlock: (clerkUserId: string) => Promise<void>;
+}
+
+export interface UnlockReconcileResult {
+  scanned: number;
+  unlocked: number;
+  failed: number;
 }
 
 /**
@@ -126,19 +148,29 @@ export async function reconcileClerkDeactivations(
  *
  * Only "suspended" links — the exact status reconcileClerkDeactivations writes
  * — are restored; links parked non-active for any other reason are left alone.
- * The Clerk account itself unlocks on the caller's next sign-in (Clerk
- * re-issues a session); we own only the AIVO-side link status. Idempotent:
- * returns 0 when there is nothing to restore, so it is safe to call on every
- * reactivation regardless of whether the account ever held a Clerk link.
+ *
+ * The Clerk account does NOT unlock by itself on the next sign-in: Clerk
+ * refuses a locked user's sign-in with 403 until the lock is lifted or its
+ * configured duration runs out. (Deploy — Staging run 44560008297: the J13
+ * fixture was reactivated, its link restored, and every sign-in was still
+ * refused for the rest of the run.) So each restored link is marked
+ * `clerkUnlockPending` and the unlock is attempted here. A failed unlock never
+ * fails the reactivation: the flag stays and reconcileClerkUnlocks retries.
+ *
+ * Idempotent: returns 0 when there is nothing to restore, so it is safe to
+ * call on every reactivation regardless of whether the account ever held a
+ * Clerk link.
  */
 export async function restoreClerkLinksForReactivatedUser(
   db: any,
   userId: string,
+  deps: ClerkRestoreDeps = { unlock: unlockClerkUser },
 ): Promise<number> {
   const rows = await db
     .select({
       linkId: identityLinks.id,
       tenantId: identityLinks.tenantId,
+      clerkUserId: identityLinks.externalId,
       metadata: identityLinks.metadata,
     })
     .from(identityLinks)
@@ -159,7 +191,7 @@ export async function restoreClerkLinksForReactivatedUser(
       .update(identityLinks)
       .set({
         status: "active",
-        metadata: { ...restMeta, restoredAt: new Date().toISOString() },
+        metadata: { ...restMeta, restoredAt: new Date().toISOString(), clerkUnlockPending: true },
         updatedAt: new Date(),
       })
       // Latch on the same status we selected — a concurrent writer that already
@@ -175,9 +207,150 @@ export async function restoreClerkLinksForReactivatedUser(
       ipAddress: null,
       userAgent: null,
     });
+    await settleClerkUnlock(db, { linkId: row.linkId, userId, clerkUserId: row.clerkUserId }, deps);
     restored += 1;
   }
   return restored;
+}
+
+/**
+ * Lift the Clerk lock for one restored link and clear its pending flag.
+ * Returns whether the unlock landed. Never throws: a Clerk failure leaves the
+ * flag in place for the next tick.
+ */
+async function settleClerkUnlock(
+  db: any,
+  link: { linkId: string; userId: string; clerkUserId: string },
+  deps: ClerkRestoreDeps,
+): Promise<boolean> {
+  // With Clerk off there is no account to unlock; the flag waits for the day
+  // Clerk is back on (reconcileClerkUnlocks is gated the same way).
+  if (!clerkEnabled()) return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    // Bounded: a restore runs inside the request that reactivates the account,
+    // and a Clerk call that never answers must not hold that request open.
+    await Promise.race([
+      deps.unlock(link.clerkUserId),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error("clerk unlock timed out")), UNLOCK_TIMEOUT_MS);
+      }),
+    ]);
+  } catch (e) {
+    recordClerkUnlock("retry");
+    logger.warn("clerk unlock deferred", {
+      userId: link.userId,
+      reason: e instanceof Error ? e.name : "unknown",
+    });
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  const [current] = await db
+    .select({ metadata: identityLinks.metadata })
+    .from(identityLinks)
+    .where(eq(identityLinks.id, link.linkId))
+    .limit(1);
+  const { clerkUnlockPending: _pending, ...restMeta } =
+    ((current?.metadata as Record<string, unknown>) ?? {}) as Record<string, unknown>;
+  await db
+    .update(identityLinks)
+    .set({
+      metadata: { ...restMeta, clerkUnlockedAt: new Date().toISOString() },
+      updatedAt: new Date(),
+    })
+    .where(eq(identityLinks.id, link.linkId));
+  recordClerkUnlock("ok");
+  return true;
+}
+
+/**
+ * Ask again for the unlock of every ACTIVE Clerk link of a user who is not
+ * deactivated: mark each `clerkUnlockPending` and try it now. For a caller
+ * that knows AIVO's own deactivation pass locked the Clerk account and the
+ * link has since been restored without the unlock landing (a reactivation by
+ * a build that did not unlock yet, or one interrupted before it could). It is
+ * not a general override of Clerk's own lockout, and no product route calls
+ * it; the fixture reset does. Returns how many unlocks landed.
+ */
+export async function retryClerkUnlockForUser(
+  db: any,
+  userId: string,
+  deps: ClerkRestoreDeps = { unlock: unlockClerkUser },
+): Promise<number> {
+  // With Clerk off there is nothing to unlock, and nothing to leave pending.
+  if (!clerkEnabled()) return 0;
+  const rows = await db
+    .select({
+      linkId: identityLinks.id,
+      clerkUserId: identityLinks.externalId,
+      metadata: identityLinks.metadata,
+    })
+    .from(identityLinks)
+    .innerJoin(users, eq(users.id, identityLinks.userId))
+    .where(
+      and(
+        eq(identityLinks.userId, userId),
+        eq(identityLinks.provider, "clerk"),
+        eq(identityLinks.status, "active"),
+        isNull(users.deactivatedAt),
+      ),
+    );
+  let unlocked = 0;
+  for (const row of rows) {
+    await db
+      .update(identityLinks)
+      .set({
+        metadata: { ...((row.metadata as object) ?? {}), clerkUnlockPending: true },
+        updatedAt: new Date(),
+      })
+      .where(and(eq(identityLinks.id, row.linkId), eq(identityLinks.status, "active")));
+    if (await settleClerkUnlock(db, { linkId: row.linkId, userId, clerkUserId: row.clerkUserId }, deps)) {
+      unlocked += 1;
+    }
+  }
+  return unlocked;
+}
+
+/**
+ * One retry pass for unlocks a restore could not land: ACTIVE links still
+ * marked `clerkUnlockPending` whose user is not deactivated. A user who was
+ * deactivated again in the meantime is skipped here; reconcileClerkDeactivations
+ * owns that account until it is reactivated. Changes no link's status.
+ */
+export async function reconcileClerkUnlocks(
+  db: any,
+  deps: ClerkRestoreDeps = { unlock: unlockClerkUser },
+): Promise<UnlockReconcileResult> {
+  if (!clerkEnabled()) return { scanned: 0, unlocked: 0, failed: 0 };
+  const rows = await db
+    .select({
+      linkId: identityLinks.id,
+      userId: identityLinks.userId,
+      clerkUserId: identityLinks.externalId,
+    })
+    .from(identityLinks)
+    .innerJoin(users, eq(users.id, identityLinks.userId))
+    .where(
+      and(
+        eq(identityLinks.provider, "clerk"),
+        eq(identityLinks.status, "active"),
+        isNull(users.deactivatedAt),
+        sql`${identityLinks.metadata} ->> 'clerkUnlockPending' = 'true'`,
+      ),
+    )
+    .limit(MAX_BATCH);
+
+  let unlocked = 0;
+  let failed = 0;
+  for (const row of rows) {
+    if (await settleClerkUnlock(db, row, deps)) unlocked += 1;
+    else failed += 1;
+  }
+  if (rows.length > 0) {
+    logger.info("clerk unlock reconcile", { scanned: rows.length, unlocked, failed });
+  }
+  return { scanned: rows.length, unlocked, failed };
 }
 
 /**

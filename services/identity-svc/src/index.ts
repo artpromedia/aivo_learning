@@ -587,7 +587,9 @@ async function start() {
     // accounts. Every tick retries any deactivated user whose Clerk link is
     // still active, so a Clerk API outage only delays convergence (the
     // exchange refuses deactivated users regardless).
-    const { reconcileClerkDeactivations } = await import("./services/clerk-lifecycle.js");
+    const { reconcileClerkDeactivations, reconcileClerkUnlocks } = await import(
+      "./services/clerk-lifecycle.js"
+    );
     startSafeCron({
       jobName: "identity.clerk-deactivation-reconcile",
       lock: createDrizzleAdvisoryLock(db as any),
@@ -597,7 +599,12 @@ async function start() {
       tickIntervalMs: 60_000,
       run: async () => {
         const r = await reconcileClerkDeactivations(db);
-        return { status: "ok", sent: r.revoked, failed: r.failed, errors: r.failed };
+        // Same tick, other direction: unlocks a reactivation could not land.
+        // After the deactivation pass, so an account deactivated again is
+        // locked first and never unlocked here.
+        const u = await reconcileClerkUnlocks(db);
+        const failed = r.failed + u.failed;
+        return { status: "ok", sent: r.revoked + u.unlocked, failed, errors: failed };
       },
     });
     // Admin-estate Prompt 4: drain the identity-svc transactional outbox —

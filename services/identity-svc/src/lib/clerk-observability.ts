@@ -24,6 +24,7 @@ const invitationAcceptance = createCounter("clerk_invitation_acceptance_total", 
 const legacyAuthUsage = createCounter("legacy_auth_usage_total", ["surface"]);
 const authProviderUsage = createCounter("auth_provider_usage_total", ["provider"]);
 const revocationOutcome = createCounter("clerk_revocation_total", ["outcome"]);
+const unlockOutcome = createCounter("clerk_unlock_total", ["outcome"]);
 
 export type ExchangeResolution =
   | "linked"
@@ -257,4 +258,9 @@ export function recordLegacyAuthUsage(surface: "public" | "admin" | "district" |
 
 export function recordClerkRevocation(outcome: "ok" | "retry" | "failed"): void {
   revocationOutcome.increment(1, { outcome });
+}
+
+/** The inverse of a revocation: a reactivated account's Clerk user was unlocked, or the unlock was deferred to the next tick. */
+export function recordClerkUnlock(outcome: "ok" | "retry"): void {
+  unlockOutcome.increment(1, { outcome });
 }

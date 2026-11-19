@@ -34,7 +34,10 @@ import argon2 from "argon2";
 import crypto from "node:crypto";
 import { signJWT, hashOtpCode } from "@aivo/security";
 import { mintInviteToken } from "./district-invitations.js";
-import { restoreClerkLinksForReactivatedUser } from "../services/clerk-lifecycle.js";
+import {
+  restoreClerkLinksForReactivatedUser,
+  retryClerkUnlockForUser,
+} from "../services/clerk-lifecycle.js";
 import {
   FIXTURE_AUTH_HEADER,
   fixtureAuthConfigured,
@@ -161,7 +164,14 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       // reset the WS-6 deactivated-account journey (J13) was missing — without
       // it a suspended link leaks across runs and poisons every later phase-A
       // sign-in. No-op for the many fixtures that never held a Clerk link.
-      await restoreClerkLinksForReactivatedUser(db, user.id);
+      // The restore also unlocks the Clerk account the deactivation pass locked.
+      const restoredLinks = await restoreClerkLinksForReactivatedUser(db, user.id);
+      // Nothing to restore can still mean a locked Clerk account: a run killed
+      // mid-cleanup, or a reset by a build from before the restore unlocked,
+      // leaves an ACTIVE link whose Clerk user is refused at sign-in (Deploy —
+      // Staging run 44560008297, J13 retry). Ask for the unlock again so the
+      // fixture really is back to a known state.
+      if (restoredLinks === 0) await retryClerkUnlockForUser(db, user.id);
 
       const accessToken = await signJWT({
         sub: user.id,

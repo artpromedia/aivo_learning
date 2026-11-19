@@ -313,6 +313,7 @@ runbook, recorded in the cutover log:
 | Collisions | `sum(increase(clerk_identity_collision_total[1d]))` | < 10/day |
 | Webhooks | `sum by (reason) (increase(clerk_webhook_failure_total[1d]))` | signature_invalid = 0 |
 | Revocation | `sum by (outcome) (increase(clerk_revocation_total[1d]))` | `failed` = 0 (reconcile cron converging) |
+| Unlock on reactivation | `sum by (outcome) (increase(clerk_unlock_total[1d]))` | `retry` not growing day over day (the same cron lands deferred unlocks) |
 
 **Abort trigger:** any gate red → hold at current exposure; fix; re-run the
 gate a week later. Expansion without a green gate is forbidden.

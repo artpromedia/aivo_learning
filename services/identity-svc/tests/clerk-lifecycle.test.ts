@@ -20,7 +20,7 @@ import assert from "node:assert/strict";
 import crypto, { generateKeyPairSync } from "node:crypto";
 import { SignJWT, importPKCS8 } from "jose";
 import type { ClerkUserProfile } from "../src/lib/clerk/client.js";
-import type { ClerkLifecycleDeps } from "../src/services/clerk-lifecycle.js";
+import type { ClerkLifecycleDeps, ClerkRestoreDeps } from "../src/services/clerk-lifecycle.js";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -113,6 +113,20 @@ function scopedRevoke(owned: Set<string>, calls: string[]): ClerkLifecycleDeps {
     revoke: async (clerkUserId: string) => {
       if (!owned.has(clerkUserId)) throw new Error("foreign row — not this test's");
       calls.push(clerkUserId);
+    },
+  };
+}
+
+/**
+ * The unlock counterpart of scopedRevoke: acts only on subjects this test
+ * owns, records each call, and can be told to fail like a Clerk outage.
+ */
+function scopedUnlock(owned: Set<string>, calls: string[], opts: { fail?: boolean } = {}): ClerkRestoreDeps {
+  return {
+    unlock: async (clerkUserId: string) => {
+      if (!owned.has(clerkUserId)) throw new Error("foreign row — not this test's");
+      calls.push(clerkUserId);
+      if (opts.fail) throw new Error("clerk backend api unavailable");
     },
   };
 }
@@ -289,12 +303,20 @@ test(
       // Reactivate: clear deactivatedAt (what seed-parent already did) AND
       // restore the link (the half that was missing and leaked across runs).
       await db.update(users).set({ deactivatedAt: null }).where(eq(users.id, user.id));
-      assert.equal(await restoreClerkLinksForReactivatedUser(db, user.id), 1);
+      const unlocks: string[] = [];
+      const unlock = scopedUnlock(new Set([subject]), unlocks);
+      assert.equal(await restoreClerkLinksForReactivatedUser(db, user.id, unlock), 1);
 
       const after = await loadLink(db, link.id);
       assert.equal(after.status, "active", "link is active again");
       assert.equal((after.metadata as any).revokedAt, undefined, "suspension marker cleared");
       assert.ok((after.metadata as any).restoredAt, "restoration moment recorded");
+      // The deactivation pass LOCKED the Clerk account; a restored link alone
+      // does not let the person back in (Clerk refuses a locked user at
+      // sign-in), so the restore lifts the lock too.
+      assert.deepEqual(unlocks, [subject], "the Clerk account is unlocked exactly once");
+      assert.equal((after.metadata as any).clerkUnlockPending, undefined, "no unlock left pending");
+      assert.ok((after.metadata as any).clerkUnlockedAt, "unlock moment recorded");
 
       const audits = await db
         .select()
@@ -316,10 +338,11 @@ test(
 
       // Idempotent: a second reactivation restores nothing and writes no audit.
       assert.equal(
-        await restoreClerkLinksForReactivatedUser(db, user.id),
+        await restoreClerkLinksForReactivatedUser(db, user.id, unlock),
         0,
         "idempotent — nothing left to restore",
       );
+      assert.deepEqual(unlocks, [subject], "and no second unlock");
       const auditsAfter = await db
         .select()
         .from(auditEvents)
@@ -332,6 +355,143 @@ test(
       assert.equal(auditsAfter.length, 1, "no duplicate restore audit");
     } finally {
       await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await closeDb(db);
+    }
+  },
+);
+
+test(
+  "a Clerk outage at reactivation: the link is restored, the unlock stays pending, and the next tick lands it",
+  { skip: SKIP },
+  async () => {
+    const db = await createDbOnly();
+    const { closeDb, users } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { reconcileClerkDeactivations, restoreClerkLinksForReactivatedUser, reconcileClerkUnlocks } =
+      await import("../src/services/clerk-lifecycle.js");
+    const { tenant, user, link, subject } = await seedLinkedUser(db, { deactivatedAt: new Date() });
+    try {
+      await reconcileClerkDeactivations(db, scopedRevoke(new Set([subject]), []));
+      await db.update(users).set({ deactivatedAt: null }).where(eq(users.id, user.id));
+
+      // Clerk refuses the unlock. Reactivation must not fail on it.
+      const refused: string[] = [];
+      assert.equal(
+        await restoreClerkLinksForReactivatedUser(
+          db,
+          user.id,
+          scopedUnlock(new Set([subject]), refused, { fail: true }),
+        ),
+        1,
+        "the link is still restored",
+      );
+      assert.deepEqual(refused, [subject], "the unlock was attempted");
+      const pending = await loadLink(db, link.id);
+      assert.equal(pending.status, "active");
+      assert.equal((pending.metadata as any).clerkUnlockPending, true, "left pending for the tick");
+      assert.equal((pending.metadata as any).clerkUnlockedAt, undefined);
+
+      // The housekeeping tick retries by state and clears the flag.
+      const landed: string[] = [];
+      const result = await reconcileClerkUnlocks(db, scopedUnlock(new Set([subject]), landed));
+      assert.deepEqual(landed, [subject]);
+      assert.ok(result.unlocked >= 1);
+      const done = await loadLink(db, link.id);
+      assert.equal(done.status, "active", "the retry never changes a link's status");
+      assert.equal((done.metadata as any).clerkUnlockPending, undefined);
+      assert.ok((done.metadata as any).clerkUnlockedAt);
+
+      // Nothing pending any more: a later tick does not call Clerk for it again.
+      const again: string[] = [];
+      await reconcileClerkUnlocks(db, scopedUnlock(new Set([subject]), again));
+      assert.deepEqual(again, []);
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await closeDb(db);
+    }
+  },
+);
+
+test(
+  "the unlock retry never unlocks an account that was deactivated again",
+  { skip: SKIP },
+  async () => {
+    const db = await createDbOnly();
+    const { closeDb, users } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { reconcileClerkDeactivations, restoreClerkLinksForReactivatedUser, reconcileClerkUnlocks } =
+      await import("../src/services/clerk-lifecycle.js");
+    const { tenant, user, link, subject } = await seedLinkedUser(db, { deactivatedAt: new Date() });
+    try {
+      await reconcileClerkDeactivations(db, scopedRevoke(new Set([subject]), []));
+      await db.update(users).set({ deactivatedAt: null }).where(eq(users.id, user.id));
+      await restoreClerkLinksForReactivatedUser(
+        db,
+        user.id,
+        scopedUnlock(new Set([subject]), [], { fail: true }),
+      );
+      assert.equal((await loadLink(db, link.id)).metadata.clerkUnlockPending, true);
+
+      // Deactivated again before any tick could land the unlock.
+      await db.update(users).set({ deactivatedAt: new Date() }).where(eq(users.id, user.id));
+      const calls: string[] = [];
+      await reconcileClerkUnlocks(db, scopedUnlock(new Set([subject]), calls));
+      assert.deepEqual(calls, [], "a deactivated account is not unlocked");
+      const after = await loadLink(db, link.id);
+      assert.equal(after.status, "active", "left for the deactivation pass to lock and suspend");
+      assert.equal((after.metadata as any).clerkUnlockedAt, undefined);
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await closeDb(db);
+    }
+  },
+);
+
+test(
+  "retryClerkUnlockForUser: an ACTIVE link of an active user is unlocked; suspended links and deactivated users are not",
+  { skip: SKIP },
+  async () => {
+    const db = await createDbOnly();
+    const { closeDb, users, identityLinks } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { retryClerkUnlockForUser } = await import("../src/services/clerk-lifecycle.js");
+    const active = await seedLinkedUser(db);
+    const suspended = await seedLinkedUser(db);
+    const deactivated = await seedLinkedUser(db, { deactivatedAt: new Date() });
+    await db.update(identityLinks).set({ status: "suspended" }).where(eq(identityLinks.id, suspended.link.id));
+    const owned = new Set([active.subject, suspended.subject, deactivated.subject]);
+    try {
+      const calls: string[] = [];
+      const deps = scopedUnlock(owned, calls);
+
+      // The residue the fixture reset has to heal: link active, Clerk user locked.
+      assert.equal(await retryClerkUnlockForUser(db, active.user.id, deps), 1);
+      assert.deepEqual(calls, [active.subject]);
+      const healed = await loadLink(db, active.link.id);
+      assert.equal(healed.status, "active");
+      assert.equal((healed.metadata as any).clerkUnlockPending, undefined);
+      assert.ok((healed.metadata as any).clerkUnlockedAt);
+
+      // A suspended link belongs to the restore, not to this.
+      assert.equal(await retryClerkUnlockForUser(db, suspended.user.id, deps), 0);
+      assert.equal((await loadLink(db, suspended.link.id)).status, "suspended");
+
+      // A deactivated account is never unlocked.
+      assert.equal(await retryClerkUnlockForUser(db, deactivated.user.id, deps), 0);
+      assert.deepEqual(calls, [active.subject], "no Clerk call for either of them");
+
+      // A refused unlock leaves the flag for the tick instead of throwing.
+      const refused: string[] = [];
+      assert.equal(
+        await retryClerkUnlockForUser(db, active.user.id, scopedUnlock(owned, refused, { fail: true })),
+        0,
+      );
+      assert.equal((await loadLink(db, active.link.id)).metadata.clerkUnlockPending, true);
+    } finally {
+      await cleanup(db, {
+        userIds: [active.user.id, suspended.user.id, deactivated.user.id],
+        tenantIds: [active.tenant.id, suspended.tenant.id, deactivated.tenant.id],
+      });
       await closeDb(db);
     }
   },
