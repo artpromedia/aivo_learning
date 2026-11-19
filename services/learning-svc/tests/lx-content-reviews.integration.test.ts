@@ -88,9 +88,12 @@ test("only a human platform admin records a review, and only against the current
   // pinned-studio lesson list (added 2026-11-14) + the 2 scored lessons
   // (scored-lesson/v1: Sage ccss-ela.1.RF.4c, Nova ccss-math.3.NF.A.3a, items
   // 36–37) + 2 concept bundles (items 38–39) + 6 objective teaching packs
-  // (items 40–45), each digest-bound and draft until reviewed.
-  assert.equal(items.length, 45);
-  assert.equal(items.filter((i) => i.kind === "scored_lesson_forms").length, 2);
+  // (items 40–45) + the 4 scored lessons added with the 224-cell matrix
+  // (Pixel debug-boundary-error, Compass replan-on-constraint, Nova
+  // derivative-as-limit, Nova two-sample-inference; items 46–49), each
+  // digest-bound and draft until reviewed.
+  assert.equal(items.length, 49);
+  assert.equal(items.filter((i) => i.kind === "scored_lesson_forms").length, 6);
   assert.equal(items.filter((i) => i.kind === "concept_bundle").length, 2);
   assert.equal(items.filter((i) => i.kind === "objective_teaching_pack").length, 6);
   assert.deepEqual(find(items, "scored_lesson_forms", "sage.self-correct-with-context").requiredGroups.map((g: any) => [g.id, g.subjectKey ?? null]), [["subject_teacher", "reading"], ["access_specialist", null]]);
