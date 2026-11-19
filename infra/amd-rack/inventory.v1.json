@@ -3,7 +3,7 @@
   "inventoryVersion": 1,
   "rackPlanRef": "infra/amd-rack/rack-provision-plan.v1.json",
   "siteId": "site-primary-rack-01",
-  "stage": "runpod_50_student_trial_zero_owned_units",
+  "stage": "runpod_5000_student_pilot_zero_owned_units",
   "autoProvisionOrPurchaseAllowed": false,
   "provisionalServingHeadroomFraction": 0.25,
   "alternativeHeadroomMarginsToTest": [0.15, 0.25, 0.35],

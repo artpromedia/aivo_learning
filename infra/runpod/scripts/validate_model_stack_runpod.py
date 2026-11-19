@@ -58,10 +58,10 @@ def validate_runpod_model_stack(
         issues.append(f"unexpected-trial-plan-schema:{plan.get('schema')!r}")
     if plan.get("ownedAmdUnitsRequired") != 0:
         issues.append("runpod-trial-must-require-0-owned-amd-units")
-    if plan.get("cohortControls", {}).get("maxDistinctExposedStudents") != 50:
-        issues.append("runpod-trial-must-cap-maxDistinctExposedStudents-at-50")
+    if plan.get("cohortControls", {}).get("maxDistinctExposedStudents") != 5000:
+        issues.append("runpod-pilot-must-cap-maxDistinctExposedStudents-at-5000")
     if plan.get("cohortControls", {}).get("withdrawalReopensSlot") is not False:
-        issues.append("withdrawal-must-never-reopen-51st-slot")
+        issues.append("withdrawal-must-never-reopen-slot-past-cap")
 
     pod_files = sorted(p for p in directory.glob("*.json") if p.name != "trial-plan.json")
     lifecycle = DeploymentLifecycle(FakeRunPodClient(), Path(tempfile.gettempdir()))

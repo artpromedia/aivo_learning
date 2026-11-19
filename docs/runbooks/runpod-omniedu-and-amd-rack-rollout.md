@@ -1,6 +1,6 @@
 # RunPod OmniEdu Model-Stack & Incremental AMD AI GPU Server Rollout Runbook
 
-- **Scope**: Repository implementation, offline verification, RunPod 50-student trial provisioning (0 owned AMD units), and incremental 0→8-unit AMD AI GPU server qualification & expansion.
+- **Scope**: Repository implementation, offline verification, RunPod 5,000-student pilot provisioning (0 owned AMD units), and incremental 0→8-unit AMD AI GPU server qualification & expansion.
 - **Strict Epistemic Honesty**: All live RunPod/GPU bakeoff runs, weight acquisitions for OmniEdu 9B/27B & Gemma-4, and AMD physical host qualifications are currently **UNEXECUTED** (`0` live runs, `0` physically installed AMD units, `0` live enrolled students). A CUDA receipt NEVER certifies an AMD host.
 
 ---
@@ -26,7 +26,7 @@ Safe to run in any checkout with zero credentials and zero cloud mutations:
 python3 ml/scripts/model_stack_intake.py validate-all
 python3 ml/scripts/model_stack_intake.py list-profiles
 
-# [READ-ONLY] Validate all 6 RunPod Model-Stack manifests + 50-student trial plan
+# [READ-ONLY] Validate all 6 RunPod Model-Stack manifests + 5,000-student pilot plan
 python3 infra/runpod/scripts/validate_model_stack_runpod.py --check
 
 # [READ-ONLY] Validate 8-slot AMD rack provision plan, 0-of-8 inventory & capacity/1M forecast
@@ -69,13 +69,13 @@ python3 infra/runpod/scripts/validate_model_stack_runpod.py --check --require-ex
 
 ---
 
-## 4. Phase 3 — RunPod 50-Student Trial Deployment, Rehearsal, Activation & Rollback (Mutating)
+## 4. Phase 3 — RunPod 5,000-Student Pilot Deployment, Rehearsal, Activation & Rollback (Mutating)
 
 **Prerequisites (Enrollment Gate Remains Closed Until All Hold)**:
 1. `672/672` live web (224), iOS (224), and Android (224) learner journeys PASSED.
 2. `44/44` records in `ml/evals/model-stack-2026-11/educator-review-records.json` human-approved.
 3. Signed bakeoff (`ml/scripts/run_bakeoff_items.py`) + serving qualification (`ml/scripts/qualify_serving_candidate.py`) pass with 0 PII leakage and clean `curriculum_grounding` on every claimed grade/subject.
-4. Sustained shadow (`>= 1,000` samples over `>= 7` days, 0 isolation violations) + 50-account synthetic rehearsal (synchronized class-start burst + single-replica failover).
+4. Sustained shadow (`>= 1,000` samples over `>= 7` days, 0 isolation violations) + synthetic rehearsal sized for up to 5,000-student pilot load (synchronized class-start burst + single-replica failover).
 
 ```bash
 # [READ-ONLY] Preview RunPod deployment plan for OmniEdu 9B & 27B replicas (US-KS-2 + US-TX-3)
@@ -101,13 +101,13 @@ python3 infra/runpod/scripts/deploy.py drain --config infra/runpod/model-stack-2
 python3 infra/runpod/scripts/deploy.py terminate --config infra/runpod/model-stack-2026-11/aivo-omniedu-9b-tutor-a.json --state-dir /var/lib/aivo-runpod-state
 ```
 
-- **Canary Enrollment & Withdrawal**: Managed by `CanaryController` (`services/model-serving-svc/src/model_serving_svc/canary.py`) with atomic cumulative cap `MAX_CANARY_DISTINCT_STUDENTS = 50`. Calling `withdraw_student(opaque_student_hash)` immediately routes that student back to `"baseline"` without reopening a 51st slot. Persist/restore the roster across restarts via `export_roster_checkpoint()` / `restore_roster_checkpoint()`.
+- **Canary Enrollment & Withdrawal**: Managed by `CanaryController` (`services/model-serving-svc/src/model_serving_svc/canary.py`) with atomic cumulative cap `MAX_CANARY_DISTINCT_STUDENTS = 5000`. Calling `withdraw_student(opaque_student_hash)` immediately routes that student back to `"baseline"` without reopening a 5,001st slot. Persist/restore the roster across restarts via `export_roster_checkpoint()` / `restore_roster_checkpoint()`.
 
 ---
 
 ## 5. Phase 4 — Incremental AMD AI GPU Server Qualification & Cutover (`0 → 1 → ... → 8` Units)
 
-1. **Zero owned AMD units (`installed = 0`)**: Execute the entire 50-student RunPod trial with `infra/amd-rack/inventory.v1.json` at `0` installed units.
+1. **Zero owned AMD units (`installed = 0`)**: Execute the entire 5,000-student RunPod pilot with `infra/amd-rack/inventory.v1.json` at `0` installed units.
 2. **First physical AMD unit (`installed = 1`, e.g., Ryzen AI Max+ 395 / 128 GB)**:
    - Capture actual SKU, system RAM, usable GPU memory, storage, and network via `rocm-smi` / `amd-smi` (`hardware_record_from_rocm_smi` in `ml/src/aivo_ml/acquisition/hardware_profiles.py`).
    - Run **vLLM/ROCm** (`amd-ryzen-ai-max-395-128gb-vllm-rocm`) and **llama.cpp/HIP** (`amd-ryzen-ai-max-395-128gb-llamacpp-hip`) qualification suites independently; verify with `ml/scripts/model_stack_intake.py verify-receipt`.

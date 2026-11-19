@@ -59,9 +59,9 @@ INCIDENT_KIND = "educator-incident-review/1"
 
 #: Hard ceiling on the named cohort. A canary is tiny by definition.
 MAX_COHORT_TENANTS = 10
-#: Hard cumulative cap on distinct exposed live students for the RunPod trial.
-#: Withdrawn students stop further access and NEVER reopen a 51st slot.
-MAX_CANARY_DISTINCT_STUDENTS = 50
+#: Hard cumulative cap on distinct exposed live students for the RunPod pilot.
+#: Withdrawn students stop further access and NEVER reopen a 5,001st slot.
+MAX_CANARY_DISTINCT_STUDENTS = 5000
 
 #: Sustained-shadow floors: below these, no shadow campaign — whatever its
 #: own predeclared target said — counts as "sustained".
@@ -682,8 +682,8 @@ class CanaryController:
           - Admission is atomic across concurrent callers and sticky across
             devices, retries, and restarts.
           - Cumulative exposed live students (active + withdrawn) never exceed
-            ``max_distinct_students`` (default 50); a withdrawal stops further
-            access without opening a 51st slot.
+            ``max_distinct_students`` (default 5,000); a withdrawal stops further
+            access without opening a 5,001st slot.
           - Synthetic preflight accounts (``synthetic_account=True``) are
             tracked separately and NEVER count toward the live cohort cap.
           - Admission NEVER depends on grade, Discovery result, response
@@ -712,10 +712,10 @@ class CanaryController:
             return "canary"
 
     def withdraw_student(self, student_boundary: str) -> bool:
-        """Withdraw an exposed student from the live trial cohort.
+        """Withdraw an exposed student from the live pilot cohort.
 
         Withdrawal stops all further canary access for that student and NEVER
-        reopens their slot for a 51st distinct student.
+        reopens their slot for a 5,001st distinct student.
         """
         if not isinstance(student_boundary, str) or not _TENANT_BOUNDARY_RE.match(
             student_boundary

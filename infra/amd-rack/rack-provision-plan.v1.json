@@ -2,7 +2,7 @@
   "schema": "aivo.amd-rack-provision-plan/1",
   "planVersion": 1,
   "title": "Aivo Incremental 0-to-8 Unit AMD AI GPU Server Rack Provision Plan",
-  "policyNote": "Planning and inventory specification only. A rack-size setting NEVER triggers a hardware purchase or deploys paid cloud compute. RunPod 50-student trial executes with 0 physically installed AMD units.",
+  "policyNote": "Planning and inventory specification only. A rack-size setting NEVER triggers a hardware purchase or deploys paid cloud compute. RunPod 5,000-student pilot executes with 0 physically installed AMD units.",
   "maxSlots": 8,
   "configurableHardwareSelection": true,
   "referenceHardwareOption": {
@@ -71,8 +71,8 @@
   "rolloutStages": [
     {
       "installedUnits": 0,
-      "stage": "runpod_50_student_trial",
-      "operatingStep": "Run 50-student Pre-K–12 trial on authorized RunPod deployments with 0 owned AMD units; reserve separate budgeted RunPod training window.",
+      "stage": "runpod_5000_student_pilot",
+      "operatingStep": "Run 5,000-student Pre-K–12 pilot on authorized RunPod deployments with 0 owned AMD units; reserve separate budgeted RunPod training window.",
       "acceptanceEvidence": "Completed 672/672 full-band learning-path gate, RunPod latency/cost measurements, trial exit decision, bounded spend, retained last-known-good champion."
     },
     {

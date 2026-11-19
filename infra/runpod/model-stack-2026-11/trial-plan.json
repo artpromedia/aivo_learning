@@ -1,11 +1,11 @@
 {
   "schema": "aivo.runpod-trial-plan/1",
-  "title": "50-Student Open Pre-K–12 RunPod Trial Plan (Zero Owned AMD Units)",
+  "title": "5,000-Student Open Pre-K–12 RunPod Pilot Plan (Zero Owned AMD Units)",
   "status": "HOLD_PENDING_LIVE_GATES",
   "ownedAmdUnitsRequired": 0,
   "amdRackInventoryRef": "infra/amd-rack/inventory.v1.json",
   "cohortControls": {
-    "maxDistinctExposedStudents": 50,
+    "maxDistinctExposedStudents": 5000,
     "withdrawalReopensSlot": false,
     "syntheticPreflightAccountsCountTowardCap": false,
     "admissionDependsOnGradeOrLevel": false,
@@ -64,8 +64,8 @@
     "Live HF weight acquisition + SHA-256 snapshot pinning for omni-edu-9b and omni-edu-27b",
     "Signed bakeoff & serving qualification runs (0 PII leakage, curriculum_grounding clean, per-grade OmniEdu turns)",
     "Sustained shadow (>= 1,000 synthetic/shadow samples over >= 7 days, 0 isolation violations)",
-    "50-account synthetic rehearsal including synchronized class-start burst and replica failover",
-    "Signed operator trial authorization with explicit spend cap, stop date, consent verification, and rollback target"
+    "Synthetic rehearsal sized for up to 5,000-student pilot load including synchronized class-start burst and replica failover",
+    "Signed operator pilot authorization with explicit spend cap, stop date, consent verification, and rollback target"
   ],
   "liveExecutionStatus": {
     "runpodPodsProvisioned": 0,

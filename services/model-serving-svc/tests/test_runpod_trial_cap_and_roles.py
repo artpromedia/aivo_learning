@@ -1,4 +1,4 @@
-"""Tests for the 50-distinct-student cumulative canary cap and OmniEdu 9B/27B role bindings."""
+"""Tests for the 5,000-distinct-student cumulative canary cap and OmniEdu 9B/27B role bindings."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from model_serving_svc.role_bindings import (
     validate_escalation_preserves_supports,
 )
 
-KEY_ENV = {"AIVO_TRAINING_RECEIPT_KEY_V1": "test-canary-key-trial50"}
+KEY_ENV = {"AIVO_TRAINING_RECEIPT_KEY_V1": "test-canary-key-pilot5k"}
 TENANT_A = "a" * 32
 TENANT_OUTSIDE = "b" * 32
 ARTIFACT = "sha256:" + "1" * 64
@@ -43,7 +43,7 @@ def _signed_start_approval(ctrl: CanaryController) -> dict:
         "rollbackDeploymentId": ctrl.rollback_deployment_id,
         "approver": "release-approver-01",
         "decidedAt": "2026-11-19T12:00:00Z",
-        "rationale": "Authorized 50-student RunPod pilot after sustained shadow",
+        "rationale": "Authorized 5,000-student RunPod pilot after sustained shadow",
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     payload_sha = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -94,30 +94,44 @@ def _running_controller() -> CanaryController:
     return ctrl
 
 
-def test_cumulative_50_student_cap_withdrawal_never_reopens_51st_slot_and_synthetic_excluded():
+def test_cumulative_5000_student_cap_withdrawal_never_reopens_slot_and_synthetic_excluded():
+    assert MAX_CANARY_DISTINCT_STUDENTS == 5000
+
+    # Cap above 5,000 fails declaration validation.
+    over_cap = CanaryController(
+        model_id="aivo-tutor",
+        candidate_deployment_id="dep-omniedu-9b-01",
+        candidate_artifact_digest=ARTIFACT,
+        rollback_deployment_id="dep-qwen35-control-01",
+        hosted_fallback_route="hosted://aivo-approved-authored-fallback",
+        cohort=(TENANT_A,),
+        max_distinct_students=5001,
+    )
+    assert any("max-distinct-students-out-of-range" in i for i in over_cap.declaration_issues())
+
     ctrl = _running_controller()
 
-    # 50 synthetic preflight accounts do NOT consume live slots.
-    for i in range(50):
+    # Synthetic preflight accounts do NOT consume live slots.
+    for i in range(100):
         assert (
-            ctrl.admit(TENANT_A, student_boundary=_student_hash(9000 + i), synthetic_account=True)
+            ctrl.admit(TENANT_A, student_boundary=_student_hash(90000 + i), synthetic_account=True)
             == "canary"
         )
     assert ctrl.to_dict()["cumulativeExposedStudents"] == 0
-    assert ctrl.to_dict()["syntheticPreflightCount"] == 50
+    assert ctrl.to_dict()["syntheticPreflightCount"] == 100
 
     # Raw non-opaque identifiers (email/UUID) are rejected back to baseline.
     assert ctrl.admit(TENANT_A, student_boundary="student@school.edu") == "baseline"
     assert ctrl.admit(TENANT_OUTSIDE, student_boundary=_student_hash(1)) == "baseline"
 
-    # Admit 50 distinct live students concurrently (80 threads competing).
-    student_hashes = [_student_hash(i) for i in range(80)]
+    # Admit 5,000 distinct live students concurrently (5,050 competing requests).
+    student_hashes = [_student_hash(i) for i in range(5050)]
     with ThreadPoolExecutor(max_workers=16) as pool:
         results = list(
             pool.map(lambda s: ctrl.admit(TENANT_A, student_boundary=s), student_hashes)
         )
-    assert results.count("canary") == 50
-    assert results.count("baseline") == 30
+    assert results.count("canary") == 5000
+    assert results.count("baseline") == 50
 
     admitted_list = [s for s, r in zip(student_hashes, results, strict=True) if r == "canary"]
     rejected_list = [s for s, r in zip(student_hashes, results, strict=True) if r == "baseline"]
@@ -125,22 +139,23 @@ def test_cumulative_50_student_cap_withdrawal_never_reopens_51st_slot_and_synthe
     # Already-admitted student stays sticky across retries/devices.
     assert ctrl.admit(TENANT_A, student_boundary=admitted_list[0]) == "canary"
 
-    # Withdraw 3 students -> they return to baseline AND do NOT open a 51st slot!
+    # Withdraw 3 students -> they return to baseline AND do NOT open a 5,001st slot!
     for withdrawn in admitted_list[:3]:
         assert ctrl.withdraw_student(withdrawn) is True
         assert ctrl.admit(TENANT_A, student_boundary=withdrawn) == "baseline"
 
     state = ctrl.to_dict()
-    assert state["activeStudentCount"] == 47
+    assert state["maxDistinctStudents"] == 5000
+    assert state["activeStudentCount"] == 4997
     assert state["withdrawnStudentCount"] == 3
-    assert state["cumulativeExposedStudents"] == 50
+    assert state["cumulativeExposedStudents"] == 5000
     assert state["distinctStudentCapReached"] is True
     # Raw hashes NEVER leak into serialized controller state.
     raw_json = json.dumps(state)
     assert admitted_list[0] not in raw_json
     assert TENANT_A not in raw_json
 
-    # 51st distinct student still gets baseline.
+    # 5,001st distinct student still gets baseline.
     assert ctrl.admit(TENANT_A, student_boundary=rejected_list[0]) == "baseline"
 
     # Restart persistence preserves exact active/withdrawn roster and blocks tampering.
