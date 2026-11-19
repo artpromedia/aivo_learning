@@ -69,6 +69,25 @@ test("native keeps school work accessible and honors the selected 96dp minimum",
   await act(async () => fireEvent.press(view.getByTestId("today-work")));
   expect(input.onNavigate).toHaveBeenCalledWith("/learner/work");
 });
+test("native picture-first Today opens Help and Break without expanding More", async () => {
+  const input = props();
+  const openUrl = jest.spyOn(ReactNative.Linking, "openURL").mockResolvedValue(undefined);
+  try {
+    const view = render(<TodayTasks {...input} minimumTarget={96} pictureFirst />);
+    const help = view.getByTestId("today-help-direct");
+    const takeBreak = view.getByTestId("today-break");
+    expect(StyleSheet.flatten(help.props.style).minHeight).toBe(96);
+    expect(StyleSheet.flatten(takeBreak.props.style).minHeight).toBe(96);
+    expect(view.queryByTestId("today-work")).toBeNull();
+    await act(async () => fireEvent.press(help));
+    expect(openUrl).toHaveBeenCalledWith("https://help.aivolearning.com");
+    await act(async () => fireEvent.press(takeBreak));
+    expect(input.onNavigate).toHaveBeenCalledWith("/learner/calm");
+    expect(input.onActivate).not.toHaveBeenCalled();
+  } finally {
+    openUrl.mockRestore();
+  }
+});
 test("native empty/error recovery and cached state never offer an unverified offline start", async () => {
   const input = props();
   const view = render(<TodayTasks {...input} vm={{ ...todayFixture, primary: null, additional: [] }} />);

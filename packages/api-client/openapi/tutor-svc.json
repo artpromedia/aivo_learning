@@ -4754,6 +4754,139 @@
         }
       }
     },
+    "/api/tutor/k-lessons/{sessionId}/steps/{stepId}/support-evidence": {
+      "post": {
+        "operationId": "reportKStepSupportEvidence",
+        "tags": [
+          "KLessons"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "taskVersion",
+                  "requested",
+                  "applied",
+                  "used",
+                  "unavailable",
+                  "unresolvedCount"
+                ],
+                "properties": {
+                  "taskVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "requested": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "extra_time",
+                        "large_text",
+                        "aac",
+                        "switch_scan"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "maxItems": 4
+                  },
+                  "applied": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "extra_time",
+                        "large_text",
+                        "aac",
+                        "switch_scan"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "maxItems": 4
+                  },
+                  "used": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "extra_time",
+                        "large_text",
+                        "aac",
+                        "switch_scan"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "maxItems": 4
+                  },
+                  "unavailable": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "extra_time",
+                        "large_text",
+                        "aac",
+                        "switch_scan"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "maxItems": 4
+                  },
+                  "unresolvedCount": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "sessionId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "stepId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "recorded"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/tutor/k-lessons/{sessionId}/steps/{stepId}/answer": {
       "post": {
         "parameters": [

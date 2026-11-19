@@ -6,6 +6,7 @@ import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { domainLevelForMode, domainSurfaceVariant, type DomainSurfaceVariant } from "@aivo/lesson-shell/client";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import type { DomainTaskCtx } from "./index";
+import type { ReadAloudScope } from "@/lib/lesson-shell/read-aloud";
 import { WorkbenchFrame } from "../../stage/kit/WorkbenchFrame";
 import { controlStyle, registerSurface, targetStyle } from "../../stage/kit/kitStyles";
 
@@ -321,12 +322,14 @@ export function ChunkPager({
 
 export function HearButton({
   readAloud,
+  scope = "stimulus",
   text,
   label,
   register,
   testId,
 }: {
   readAloud?: DomainTaskCtx["readAloud"];
+  scope?: ReadAloudScope;
   text: string;
   label: string;
   register: AgeBand;
@@ -339,7 +342,7 @@ export function HearButton({
       data-testid={testId}
       data-register-target={register}
       style={{ ...targetStyle(register), ...controlStyle }}
-      onClick={() => readAloud(text)}
+      onClick={() => readAloud(text, { scope })}
     >
       {label}
     </button>

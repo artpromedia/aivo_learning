@@ -1080,8 +1080,17 @@ export interface LessonGoal {
   plannedSessions?: { low: number; high: number } | null;
 }
 
+export interface TodayLessonBinding {
+  taskOccurrenceId: string;
+  objectiveId: string | null;
+  graphSkillId: string | null;
+  lessonId: string;
+  commandId: string;
+}
+
 export interface PrepareLessonResponse {
   status: PrepareStatus;
+  todayBinding?: TodayLessonBinding;
   /**
    * A fresh lesson served although `resumeSessionId` was sent (client did not
    * opt into the `resume_unavailable` refusal): which session was asked for and why it

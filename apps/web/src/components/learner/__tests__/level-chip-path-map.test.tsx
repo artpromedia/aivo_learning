@@ -101,4 +101,16 @@ describe("PathMapView (FX02)", () => {
     render(<PathMapView tutorName="Nova" nodes={[]} caughtUp={false} status="unavailable" />);
     expect(document.querySelector('[data-testid="path-unavailable"]')).not.toBeNull();
   });
+  it("keeps the same skill ID separate across its subjects", () => {
+    render(<PathMapView tutorName="Sage" nodes={[]} caughtUp={false} status="ready" progress={{
+      partial: false, skills: [
+        { skillId: "claims", label: "Find a claim", subject: "reading", state: "demonstrated" },
+        { skillId: "claims", label: "Write a claim", subject: "writing", state: "emerging" },
+      ],
+    }} />);
+    const rows = document.querySelectorAll('[data-testid="learner-skill-progress"] li');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.textContent).toContain("Demonstrated");
+    expect(rows[1]?.textContent).toContain("Emerging");
+  });
 });

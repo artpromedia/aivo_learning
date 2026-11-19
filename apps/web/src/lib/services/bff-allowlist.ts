@@ -863,6 +863,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/tutor/k-lessons/:param/steps" },
     { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/answer" },
     { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/skip" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/support-evidence" },
     // RT D02 scoring (REAL, tutor-svc routes ebd6ff6e/30a1355e): pinned idempotent submit, recovery read, adult confirmation.
     { method: "GET", pattern: "/api/tutor/surface-submissions/:param" },
     { method: "POST", pattern: "/api/tutor/surface-submit" },

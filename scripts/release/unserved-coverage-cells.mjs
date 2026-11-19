@@ -78,7 +78,7 @@ export const SUBJECT_TUTOR = Object.freeze({
   social: "harmony",
   geography: "atlas",
   music: "cadence",
-  "physical-education": "tempo",
+  "physical-education": "vigor",
   "world-languages": "lingua",
   engineering: "forge",
   "executive-function": "compass",

@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TodayTasksVMSchema, type TodayTask, type TodayTarget } from "@aivo/tutor-surface-protocol";
-import { beginTodayRequest, createTodayLaunch, initialTodayState, missionToToday, reduceToday, resolveTodaySources, todayScopeKey, type TodayScope, type TodayState } from "@aivo/stage-runtime/learner/today";
+import { TodayTasksV2Schema, TodayTasksVMSchema, projectTodayTasksV2ToV1, type TodayTask, type TodayTarget, type TodayTargetV2, type TodayTasksV2VM } from "@aivo/tutor-surface-protocol";
+import { beginTodayRequest, canLaunchTodayTask, createTodayLaunch, initialTodayState, missionToToday, reduceToday, resolveTodaySources, todayScopeKey, type TodayScope, type TodayState } from "@aivo/stage-runtime/learner/today";
 import { choosePlanOption, fetchTodayPlan, startPlanItem } from "@/lib/api/adaptive-plan";
 import { getLearnerMission } from "@/lib/api/learner-home";
 import { getBaselineReadiness } from "@/lib/api";
@@ -10,7 +10,7 @@ import { todayCommandId } from "@/lib/today-command";
 import type { TodayHintCache } from "@/lib/today-cache";
 import { READ_TIMEOUT_MS } from "@/lib/api/wire/timeout";
 
-export function useTodayTasks(scope: TodayScope, labels: { lesson: string; browse: string; discovery: string; homework?: string }, navigate: (href: string, target: TodayTarget) => void, cache?: TodayHintCache) {
+export function useTodayTasks(scope: TodayScope, labels: { lesson: string; browse: string; discovery: string; homework?: string }, navigate: (href: string, target: TodayTarget | TodayTargetV2) => void, cache?: TodayHintCache) {
   const key = todayScopeKey(scope);
   const [state, setState] = useState(() => initialTodayState(scope));
   const current = useRef(state);
@@ -32,11 +32,16 @@ export function useTodayTasks(scope: TodayScope, labels: { lesson: string; brows
   const [choices, setChoices] = useState<Record<string, readonly { id: string; title: string }[]>>({});
   const publish = useCallback((next: TodayState) => { current.current = next; if (alive.current) setState(next); }, []);
   const launcher = useRef<{ key: string; launch: ReturnType<typeof createTodayLaunch> } | null>(null);
+  const canonicalPlan = useRef<TodayTasksV2VM | null>(null);
   if (launcher.current?.key !== key) {
-    launcher.current = { key, launch: createTodayLaunch({ commandId: todayCommandId,
+    launcher.current = { key, launch: createTodayLaunch({ commandId: todayCommandId, scope,
       navigate: (href, target) => nav.current(href, target),
-      record: async (planId, taskId, id) => { const result = await startPlanItem(planId, taskId, id); if (!result.ok) throw new Error(result.state); },
+      record: async (planId, taskId, id, occurrenceId) => {
+        const result = await startPlanItem(planId, taskId, id, occurrenceId);
+        if (!result.ok || (occurrenceId && result.data?.receipt.occurrenceId !== occurrenceId)) throw new Error("activation not confirmed");
+      },
       onSync: (pending) => { if (alive.current && current.current.scope === key) setSyncPending(pending); },
+      onRejected: (commandId) => { if (alive.current && current.current.scope === key) publish(reduceToday(current.current, { type: "ACTIVATION_REJECTED", commandId, reason: "stale" })); },
     }) };
   }
 
@@ -68,8 +73,24 @@ export function useTodayTasks(scope: TodayScope, labels: { lesson: string; brows
         setRefreshVisible(false);
         return;
       }
-      const parsed = plan.status === "fulfilled" ? TodayTasksVMSchema.safeParse(plan.value.data?.todayTasks) : null;
-      let planVM = parsed?.success ? parsed.data : null;
+      const payload = plan.status === "fulfilled" ? plan.value.data : null;
+      const offeredV2 = payload?.todayTasksV2 ?? (payload?.todayTasks?.schemaVersion === 2 ? payload.todayTasks : undefined);
+      const v2 = TodayTasksV2Schema.safeParse(offeredV2);
+      if (offeredV2 !== undefined && (!v2.success || v2.data.planId !== payload?.planId || v2.data.source !== "plan")) {
+        canonicalPlan.current = null;
+        setWorkAttention(false);
+        publish(reduceToday(current.current, { type: "SOURCE_FAILED", requestId: request.requestId!, reason: "unavailable" }));
+        setRefreshVisible(false);
+        return;
+      }
+      const parsed = TodayTasksVMSchema.safeParse(payload?.todayTasksV1 ?? payload?.todayTasks);
+      let planVM = v2.success ? projectTodayTasksV2ToV1(v2.data) : parsed.success ? parsed.data : null;
+      if (v2.success && planVM) {
+        const blocked = new Set([v2.data.primary, ...v2.data.additional].filter((task) => task && !canLaunchTodayTask(task, v2.data.discovery) && task.target.kind !== "choice").map((task) => task!.id));
+        const protect = (task: TodayTask): TodayTask => blocked.has(task.id) && (task.state === "ready" || task.state === "in-progress")
+          ? { ...task, state: "unavailable" } : task;
+        planVM = { ...planVM, primary: planVM.primary && protect(planVM.primary), additional: planVM.additional.map(protect) };
+      }
       if (plan.status === "fulfilled" && planVM) {
         if (planVM.source !== "plan" || planVM.planId !== plan.value.data?.planId) planVM = null;
         else if (plan.value.state === "partial" && planVM.availability === "live") planVM = { ...planVM, availability: "partial" };
@@ -77,18 +98,21 @@ export function useTodayTasks(scope: TodayScope, labels: { lesson: string; brows
           primary: planVM.primary?.target.kind === "resume" ? planVM.primary : null, additional: [], civilDay: null, civilDayEndsAt: null, timeZone: null };
       }
       if (planVM?.civilDayEndsAt && Date.parse(planVM.civilDayEndsAt) <= Date.now()) planVM = null;
+      canonicalPlan.current = planVM && v2.success ? v2.data : null;
       setWorkAttention(!!planVM && plan.status === "fulfilled" && plan.value.data?.workStatus === "attention");
       let missionVM = null;
       if (mission.status === "fulfilled" && mission.value.status === "success" && mission.value.data?.mission) {
         try { missionVM = missionToToday(mission.value.data.mission, new Date().toISOString(), labelRef.current); } catch { /* Invalid wire data is not an empty mission. */ }
       }
       if (missionVM) void cacheRef.current?.write(scope, missionVM);
-      const discovery: TodayTask | null = readiness.status === "fulfilled" && readiness.value.status === "success" && learnerDiscoveryReady(readiness.value.data)
+      const discovery: TodayTask | null = !v2.success && readiness.status === "fulfilled" && readiness.value.status === "success" && learnerDiscoveryReady(readiness.value.data)
         ? { id: "discovery", title: labelRef.current.discovery, target: { kind: "discovery" }, state: "ready" } : null;
       let vm = resolveTodaySources({ plan: planVM, mission: missionVM, discovery,
-        discoveryAsOf: readiness.status === "fulfilled" && readiness.value.status === "success" ? readiness.value.data?.evaluatedAt : undefined });
+        discoveryAsOf: readiness.status === "fulfilled" && readiness.value.status === "success" ? readiness.value.data?.evaluatedAt : undefined,
+        dayComplete: v2.success && v2.data.dayCompleteConfirmed });
+      if (v2.success && planVM) vm = planVM;
       if (!vm && cached.status === "fulfilled") vm = cached.value;
-      if (vm?.availability === "live" && (readiness.status === "rejected" || readiness.value.status !== "success")) vm = { ...vm, availability: "partial" };
+      if (!v2.success && vm?.availability === "live" && (readiness.status === "rejected" || readiness.value.status !== "success")) vm = { ...vm, availability: "partial" };
       if (vm) {
         const selected = [vm.primary, ...vm.additional].find((task) => task?.id === current.current.selectedTaskId);
         if (!discovery && selected && (selected.state === "ready" || selected.state === "in-progress")) vm = { ...vm, primary: selected,
@@ -100,6 +124,8 @@ export function useTodayTasks(scope: TodayScope, labels: { lesson: string; brows
     });
   }, [key, publish]);
   useEffect(() => {
+    const accountLauncher = launcher.current?.launch;
+    canonicalPlan.current = null;
     alive.current = true;
     choiceCommands.current.clear();
     choosing.current = false;
@@ -107,14 +133,19 @@ export function useTodayTasks(scope: TodayScope, labels: { lesson: string; brows
     setWorkAttention(false);
     setSyncPending(false);
     reload();
-    return () => { alive.current = false; abort.current?.abort(); timers.current.forEach(clearTimeout); current.current = reduceToday(current.current, { type: "ACCOUNT_CHANGED" }); };
+    return () => { alive.current = false; accountLauncher?.cancel(); abort.current?.abort(); timers.current.forEach(clearTimeout); current.current = reduceToday(current.current, { type: "ACCOUNT_CHANGED" }); };
   }, [reload]);
   const visible = state.scope === key ? state : initialTodayState(scope);
   const activate = (task: TodayTask) => {
     const vm = current.current.vm;
     if (!vm || current.current.scope !== key || current.current.commandId) return;
     if (vm.civilDayEndsAt && Date.parse(vm.civilDayEndsAt) <= Date.now()) { reload(); return; }
-    const commandId = launcher.current!.launch.activate(task, vm);
+    const visibleTask = [vm.primary, ...vm.additional].find((candidate) => candidate?.id === task.id);
+    if (!visibleTask || (visibleTask.state !== "ready" && visibleTask.state !== "in-progress")) return;
+    const plan = canonicalPlan.current;
+    const selected = vm.source === "plan" && plan?.planId === vm.planId
+      ? [plan.primary, ...plan.additional].find((candidate) => candidate?.id === task.id) : null;
+    const commandId = launcher.current!.launch.activate(selected ?? visibleTask, selected && plan ? { ...plan, availability: vm.availability } : vm);
     if (commandId) publish(reduceToday(current.current, { type: "TASK_ACTIVATED", taskId: task.id, commandId }));
     else if (vm.availability !== "cached" && vm.availability !== "unavailable") publish({ ...current.current, failure: "unavailable" });
     return commandId;

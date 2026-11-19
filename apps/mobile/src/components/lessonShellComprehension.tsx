@@ -257,7 +257,7 @@ export function TaskSupports({ ctx, taskRef, supports, readText, lang, t }: {
       setPending(null);
     }
     if (isReadSupport(x)) {
-      ctx.readAloud?.(readText, lang ? { lang } : undefined);
+      ctx.readAloud?.(readText, { ...(lang ? { lang } : {}), scope: "stimulus" });
       return;
     }
     if (!outcome || outcome.kind !== "served") {

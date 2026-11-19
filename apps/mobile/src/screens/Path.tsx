@@ -8,6 +8,8 @@ import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { buildPathTrail } from "@/lib/levels/pathTrail";
+import { listLearnerPathProgress } from "@/lib/api/adaptive-learning";
+import { LearnerSkillProgress } from "@mobile/components/LearnerSkillProgress";
 import { MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { UnitNotice, UnitTitle } from "@mobile/components/mobile-learner-auth-b";
 
@@ -17,12 +19,17 @@ import { UnitNotice, UnitTitle } from "@mobile/components/mobile-learner-auth-b"
  * says so; an unknown level renders the empty state, never a guessed node.
  */
 export function Path() {
-  const t = useTranslations("learner.progress");
   useApp();
   const intent = useRouteIntent("path");
   const tutorId = String(intent?.params?.tutorId ?? intent?.params?.id ?? "");
   const learnerId = useSessionUserId();
+  return <ScopedPath key={JSON.stringify([learnerId, tutorId])} learnerId={learnerId} tutorId={tutorId} />;
+}
+
+function ScopedPath({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
+  const t = useTranslations("learner.progress");
   const levels = useData<TutorLevel[]>(() => api.getLearnerLevels(learnerId), [learnerId], []);
+  const progress = useData(() => listLearnerPathProgress(learnerId, tutorId), [learnerId, tutorId], { skills: [], partial: false });
   const tutorName = getTutorShell(tutorId)?.name ?? tutorId;
   const level = levels.status === "success" ? (levels.data ?? []).find((l) => l.tutorSlug === tutorId) : undefined;
   const nodes = level ? buildPathTrail(level.deliveryBand, level.gradeBand) : [];
@@ -30,6 +37,8 @@ export function Path() {
     <MobileThemeProvider tone="learner">
       <ScrollView testID="path-map" style={s.screen} contentContainerStyle={s.content}>
         <UnitTitle title={t("pathTitle", { tutor: tutorName })} />
+        {progress.status === "success" && progress.data && <LearnerSkillProgress {...progress.data} />}
+        {progress.status === "error" && <LearnerSkillProgress skills={[]} partial />}
         {levels.status === "loading" ? <MobileState kind="loading" testID="path-loading" /> : null}
         {levels.status === "error" ? (
           <View testID="path-unavailable"><MobileState kind="unavailable" reason={t("pathUnavailable")} onRetry={levels.reload} /></View>

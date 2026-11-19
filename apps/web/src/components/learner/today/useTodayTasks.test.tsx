@@ -8,6 +8,7 @@ import { getLearnerMission } from "@/lib/api/learner-home";
 import { getBaselineReadiness } from "@/lib/api";
 import { TodayTasks } from "../stage/TodayTasks";
 import { todayFixture } from "../stage/today.fixture";
+import { FIXTURE_TWO_SAME_TUTOR_TASKS } from "@aivo/tutor-surface-protocol";
 
 vi.mock("@/lib/api/adaptive-plan", () => ({ fetchTodayPlan: vi.fn(), startPlanItem: vi.fn(), choosePlanOption: vi.fn() }));
 vi.mock("@/lib/api/learner-home", () => ({ getLearnerMission: vi.fn() }));
@@ -25,6 +26,29 @@ beforeEach(() => {
   vi.mocked(getBaselineReadiness).mockResolvedValue({ status: "success", data: { canStart: false } } as Awaited<ReturnType<typeof getBaselineReadiness>>);
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); });
+
+it("starts only the selected V2 occurrence for two tasks with the same tutor", async () => {
+  const source = FIXTURE_TWO_SAME_TUTOR_TASKS;
+  const { sessionId: _session, completionId: _completion, ...second } = source.additional[0]!;
+  const selected = { ...second, target: { kind: "targeted" as const, tutorId: "nova", graphSkillId: second.graphSkillId! }, state: "ready" as const };
+  const fixture = { ...source, additional: [selected] };
+  vi.setSystemTime(new Date(fixture.asOf));
+  vi.mocked(fetchTodayPlan).mockResolvedValue({ ...plan, data: { ...plan.data!, planId: fixture.planId!, todayTasksV2: fixture } });
+  const receipt = { id: "op", kind: "plan.item.start", actor: "learner", at: fixture.asOf, occurrenceId: selected.occurrenceId };
+  vi.mocked(startPlanItem).mockResolvedValue({ ok: true, receipt, data: { receipt } });
+  const navigate = vi.fn();
+  const { result } = renderHook(() => useTodayTasks(scope, labels, navigate));
+  await waitFor(() => expect(result.current.vm?.planId).toBe(fixture.planId));
+  const task = result.current.vm!.additional.find((entry) => entry.id === selected.id)!;
+  act(() => { result.current.activate(task); result.current.activate(task); });
+  await waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
+  expect(startPlanItem).toHaveBeenCalledTimes(1);
+  expect(startPlanItem).toHaveBeenCalledWith(fixture.planId, selected.id, expect.any(String), selected.occurrenceId);
+  const url = new URL(navigate.mock.calls[0]![0], "https://aivo.local");
+  expect(url.searchParams.get("taskOccurrenceId")).toBe(selected.occurrenceId);
+  expect(url.searchParams.get("objectiveId")).toBe(selected.objectiveId);
+  expect(url.searchParams.get("commandId")).toBe(vi.mocked(startPlanItem).mock.calls[0]![2]);
+});
 
 describe("mounted autonomous Today", () => {
   it("uses the readiness server timestamp when Discovery is the only live source", async () => {

@@ -28,6 +28,8 @@ import { KStageNative } from "@mobile/components/kindergarten";
 import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { CompletionCeremony } from "@mobile/components/learner-stage/MasteryCeremony";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
+import { readTodayStageTarget } from "@/lib/lesson-shell/today-launch";
+import { stepReadAloud } from "@/lib/lesson-shell/read-aloud";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
@@ -288,6 +290,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     mode: sessionMode,
     holidayPlanItemId,
     resumeSessionId,
+    todayTarget: readTodayStageTarget(intent?.query, { learnerId: learnerId ?? "", tenantId: currentUser?.tenantId }),
     objectiveGraphSkillId: graphSkillId,
     entrySource,
     assignmentId,
@@ -516,7 +519,8 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     const step = session.step;
     // A reading construct (task-support readAloud: "not_permitted") is never read to the learner.
     if (!step || !readAloudPermitted(step)) return;
-    session.readAloud(step.readAloud ?? (session.renderProfile?.simplifiedCopy ? step.simplePrompt ?? step.prompt : step.prompt));
+    const audio = stepReadAloud(step, session.renderProfile?.simplifiedCopy || step.presentation?.simplifiedText ? step.simplePrompt ?? step.prompt : step.prompt);
+    if (audio) session.readAloud(audio.text, { scope: audio.scope });
   }, [session]);
 
   // "Say it again" (D1 repeat): replays THIS step, prompt first and then its
@@ -525,14 +529,11 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const repeatStep = React.useCallback(() => {
     const step = session.step;
     if (!step || !readAloudPermitted(step)) return;
-    const promptText = session.renderProfile?.simplifiedCopy
+    const promptText = session.renderProfile?.simplifiedCopy || step.presentation?.simplifiedText
       ? step.simplePrompt ?? step.prompt
       : step.prompt;
-    const parts = [promptText, step.readAloud].filter(
-      (part, i, all): part is string => !!part && all.indexOf(part) === i,
-    );
-    if (parts.length === 0) return;
-    session.readAloud(parts.join(". "));
+    const audio = stepReadAloud(step, promptText, true);
+    if (audio) session.readAloud(audio.text, { scope: audio.scope });
   }, [session]);
 
   // Emergency help (D1/D8): never gated, never asks why. The analytics event
@@ -1611,7 +1612,8 @@ export function TutorStage({ tutorId }: { tutorId?: string }) {
     !(intent?.params?.intakeId ?? intent?.query?.intakeId) &&
     !intent?.query?.holidayItem &&
     !intent?.query?.resume &&
-    !intent?.query?.graphSkillId;
+    !intent?.query?.graphSkillId &&
+    !readTodayStageTarget(intent?.query, { learnerId: learnerId ?? "", tenantId: currentUser?.tenantId });
   const [eligible, setEligible] = React.useState<boolean | null>(plainLesson && learnerId ? null : false);
   React.useEffect(() => {
     if (!plainLesson || !learnerId) {

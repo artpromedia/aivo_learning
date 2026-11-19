@@ -1,11 +1,12 @@
 import * as React from "react";
-import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Alert, Linking, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { TodayTask } from "@aivo/tutor-surface-protocol";
 import type { StageBand } from "../../../../../packages/stage-ui/src/learner-stage-types";
 import { todayCompletedTasks, todayDayDisposition } from "@aivo/stage-runtime/learner/today";
 import type { TodayTasksProps } from "@/lib/today-task-props";
+import { HELP_HREF } from "@/lib/help";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { RADIUS, FONT } from "@mobile/theme";
 import { TodayTutorArt } from "./TodayTutorArt";
@@ -17,6 +18,8 @@ import { StageAction } from "./StageAction.native";
 const TODAY_AUDIO_STAGE = { sessionId: "today", problemId: "primary", revision: 0 };
 export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", band = "middle", reducedMotion = true, secondary, onNavigate }: Omit<TodayTasksProps, "secondary"> & { secondary?: React.ReactNode; onNavigate: (path: string) => void; band?: StageBand; reducedMotion?: boolean }) {
   const t = useTranslations("todayTasks");
+  const stageT = useTranslations("learnerStage");
+  const statesT = useTranslations("common.states");
   const { locale } = useLocale();
   const [more, setMore] = React.useState(false);
   const [retryShown, setRetryShown] = React.useState(false);
@@ -44,7 +47,15 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   </View> : <StageAction actionId={`today-start-${task.id}`} label={`${label(task)}: ${task.title}`} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} preferences={preferences} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
   const text = { color: palette.ink, fontFamily: FONT.body, fontSize: T.type.control, lineHeight: T.type.controlLine };
   const panel = { backgroundColor: palette.card, borderColor: theme === "high-contrast" ? palette.ink : `${palette.ink}2e`, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 && !compact ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
-  const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{button({ testID: "today-work" }, t("work"), () => onNavigate("/learner/work"))}{button({ testID: "today-calm" }, t("calm"), () => onNavigate("/learner/calm"))}</View>;
+  const work = button({ testID: "today-work" }, t("work"), () => onNavigate("/learner/work"));
+  const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{work}{button({ testID: "today-calm" }, t("calm"), () => onNavigate("/learner/calm"))}</View>;
+  const openHelp = async () => {
+    try {
+      await Linking.openURL(HELP_HREF);
+    } catch {
+      Alert.alert(stageT("help"), statesT("errorTitle"));
+    }
+  };
   return <ScrollView testID="today-tasks" accessibilityLabel={t("title")} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", gap: T.geometry.gap,
     padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
     <View style={{ minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: T.geometry.gap }}>
@@ -77,14 +88,18 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     {failure && primary ? button({ testID: "today-recover" }, t("retry"), onRefresh) : null}
     {syncPending && <View style={{ gap: T.geometry.gap }}><Text style={text} accessibilityLiveRegion="polite">{t("sync")}</Text>{button({ testID: "today-sync" }, t("retry"), onRetrySync)}</View>}
     <View style={{ flexDirection: compact ? "row" : "column", gap: T.geometry.gap }}>
-      {width >= 768 || pictureFirst ? <View testID={pictureFirst ? "today-support" : undefined} style={{ flex: compact ? 2 : undefined }}>{nav}</View> : null}
+      {pictureFirst ? <View testID="today-support" style={{ flex: compact ? 2 : undefined, flexDirection: width >= 768 ? "row" : "column", gap: T.geometry.gap }}>
+        <StageAction actionId="today-break" label={t("calm")} minimumTarget={Math.max(minimumTarget, 64)} preferences={preferences} onPress={() => onNavigate("/learner/calm")}>{t("calm")}</StageAction>
+        <StageAction actionId="today-help-direct" label={stageT("help")} minimumTarget={Math.max(minimumTarget, 64)} preferences={preferences} onPress={openHelp}>{stageT("help")}</StageAction>
+      </View> : width >= 768 ? <View style={{ flex: compact ? 2 : undefined }}>{nav}</View> : null}
       <View style={{ flex: compact ? 1 : undefined }}>{button({ testID: "today-more" }, t("more"), () => setMore((value) => !value), false, false, more)}</View>
     </View>
     {more && <View accessibilityLabel={t("more")} style={{ gap: T.geometry.gap }}>
       {pictureFirst && primary && <Text style={text}>{primary.title}</Text>}
-      {width < 768 && !pictureFirst ? nav : null}
+      {pictureFirst ? work : width < 768 ? nav : null}
       {visibleAdditional.slice(pictureFirst ? 0 : 2).map((task) => <View key={task.id} style={panel}><Text style={text}>{task.title}</Text>{action(task)}</View>)}
       {button({ testID: "today-browse" }, t("browse"), () => onNavigate("/learner/stages"))}
+      {!pictureFirst && button({ testID: "today-help" }, stageT("help"), openHelp)}
       {secondary}
     </View>}
   </ScrollView>;

@@ -227,6 +227,7 @@ describe("SessionReview", () => {
       ok({
         sessionId: "s-42",
         summary: summaryFixture({ scored: true, independent: { solo: 3, supported: 1 } }),
+        skillProgress: [{ skillId: "math-fractions", subject: "math", label: "Compare fractions", state: "reviewed" }],
         createdAt: "2026-08-01T15:30:00.000Z",
       }),
     );
@@ -238,6 +239,9 @@ describe("SessionReview", () => {
     expect(screen.getByText("18")).toBeTruthy();
     expect(screen.getByText("3")).toBeTruthy();
     expect(screen.getByText("3 of 4 answered on your own")).toBeTruthy();
+    expect(screen.getByText("Compare fractions")).toBeTruthy();
+    expect(screen.getByText("Reviewed")).toBeTruthy();
+    expect(screen.queryByText("Demonstrated")).toBeNull();
     expect(screen.queryByText("41% → 63%")).toBeNull();
     expect(screen.queryByText("Ada finished “Comparing fractions” with Nova")).toBeNull();
     expect(screen.getByTestId("learner-session-review-back")).toBeTruthy();

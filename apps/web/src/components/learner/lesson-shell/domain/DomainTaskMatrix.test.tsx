@@ -238,14 +238,14 @@ describe("domain presentation matrix", () => {
     expect(byTestId(view.container, "sage-word-0")).toBeTruthy();
     expect(view.container.querySelector("textarea")).toBeNull();
     await click(byTestId(view.container, "sage-hear-word"));
-    expect(readAloud).toHaveBeenCalledWith("cat");
+    expect(readAloud).toHaveBeenCalledWith("cat", { scope: "stimulus" });
     await click(byTestId(view.container, "domain-type-instead"));
     const textbox = view.container.querySelector("textarea")!;
     expect(textbox).toBeTruthy();
     await click(byTestId(view.container, "sage-word-0"));
     expect((textbox as HTMLTextAreaElement).value).toBe("cat");
     await click(byTestId(view.container, "sage-hear-my-choice"));
-    expect(readAloud).toHaveBeenLastCalledWith("cat");
+    expect(readAloud).toHaveBeenLastCalledWith("cat", { scope: "choices" });
     await click([...view.container.querySelectorAll("button")].at(-1)!);
     expect((onRespond.mock.calls[0][0] as { answers: Record<string, string> }).answers.text).toBe("cat");
     view.unmount();

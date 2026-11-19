@@ -7,6 +7,7 @@ import * as React from "react";
 import { View, StyleSheet } from "react-native";
 import type { AnswerResponse, ClientStep as Step, TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell/client";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
+import type { ReadAloudOptions } from "@/lib/lesson-shell/read-aloud";
 import { isAnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import {
   SageSurface, EchoCommSurface, PixelCodeSurface, MuseProcessSurface,
@@ -46,7 +47,7 @@ export interface DomainTaskCtx {
   /** Resolves with the shared hook's outcome for receipt-rendering surfaces. */
   onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => void | Promise<unknown>;
   /** Access support: the lesson's TTS (never lowers independence). */
-  readAloud?: (text: string, opts?: { lang?: string }) => void;
+  readAloud?: (text: string, opts?: ReadAloudOptions) => void;
   task?: TaskSupportCtx;
   submissionPending?: boolean;
   reducedMotion?: boolean;

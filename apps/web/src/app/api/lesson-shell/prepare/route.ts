@@ -18,7 +18,7 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
-import { ExactResumeUnavailable, isTutorKey, prepareShellSession } from "@/server/services/lesson-shell/store";
+import { ExactResumeUnavailable, isTutorKey, prepareShellSession, TodayObjectiveUnconfirmed } from "@/server/services/lesson-shell/store";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -30,6 +30,9 @@ const Body = z.object({
   mode: z.enum(["lesson", "homework"]).optional(),
   resumeSessionId: z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/).optional(),
   taskOccurrenceId: z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/).optional(),
+  todayCommandId: z.string().uuid().optional(),
+  todayLessonId: z.string().min(1).max(200).optional(),
+  todayObjectiveId: z.string().min(1).max(200).optional(),
   startFresh: z.boolean().optional(),
   // Objective-pinning entries learning-svc validates and binds (teacher
   // assignment, confirmed homework intake, holiday-plan item, resolved
@@ -78,12 +81,19 @@ export async function POST(req: Request) {
         mode: body.mode === "homework" ? "homework" : "lesson",
         resumeSessionId: body.resumeSessionId,
         taskOccurrenceId: body.taskOccurrenceId,
+        todayCommandId: body.todayCommandId,
+        todayLessonId: body.todayLessonId,
+        todayObjectiveId: body.todayObjectiveId,
+        objectiveGraphSkillId: body.objectiveGraphSkillId,
         startFresh: body.startFresh,
         intakeId: body.intakeId,
-        pinnedEntryFields: PINNED_ENTRY_FIELDS.filter((f) => body[f] !== undefined),
+        pinnedEntryFields: PINNED_ENTRY_FIELDS.filter((f) => body[f] !== undefined && !(f === "objectiveGraphSkillId" && body.todayCommandId)),
       });
       return ok(response);
     } catch (error) {
+      if (error instanceof TodayObjectiveUnconfirmed) {
+        return fail("objective_unconfirmed", "This lesson doesn't match the selected Today task.", 409);
+      }
       if (error instanceof ExactResumeUnavailable) {
         return NextResponse.json({ error: "resume_unavailable", code: "resume_unavailable", resumeUnavailable: error.resumeUnavailable }, { status: 409 });
       }

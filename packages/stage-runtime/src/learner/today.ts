@@ -197,14 +197,14 @@ export function reduceToday(state: TodayState, event: TodayEvent): TodayState {
 export function createTodayLaunch(options: {
   scope?: TodayScope;
   commandId: () => string;
-  navigate: (href: string, target: TodayTarget) => void;
-  record: (planId: string, taskId: string, commandId: string) => Promise<unknown>;
+  navigate: (href: string, target: TodayTarget | TodayTargetV2) => void;
+  record: (planId: string, taskId: string, commandId: string, occurrenceId?: string) => Promise<unknown>;
   onSync?: (pending: boolean) => void;
+  onRejected?: (commandId: string) => void;
 }) {
-  let command: { id: string; planId: string; taskId: string; occurrenceId?: string } | null = null;
+  let command: { id: string; planId: string; taskId: string } | null = null;
   let locked = false;
   let cancelledGeneration = 0;
-  const attemptCounts = new Map<string, number>();
 
   const sync = async () => {
     if (!command) return;
@@ -226,41 +226,71 @@ export function createTodayLaunch(options: {
       if (locked || !canLaunchTodayTask(task, discovery) || vm.availability === "cached" || vm.availability === "unavailable") {
         return false;
       }
-      const href = todayTargetHrefV2(task.target);
+      let href = todayTargetHrefV2(task.target);
       if (!href) return false;
       locked = true;
       const occurrenceId = "occurrenceId" in task ? task.occurrenceId : undefined;
+      const exactLesson = (task.target.kind === "lesson" || task.target.kind === "targeted") && !!occurrenceId && !!options.scope;
       const id =
         occurrenceId && options.scope
-          ? (() => {
-              const nextOrdinal = (attemptCounts.get(occurrenceId) ?? 0) + 1;
-              attemptCounts.set(occurrenceId, nextOrdinal);
-              return deriveTaskActivationCommandId({
+          ? deriveTaskActivationCommandId({
                 tenantId: options.scope.tenantId,
                 learnerId: options.scope.learnerId,
                 occurrenceId,
-                attemptOrdinal: nextOrdinal,
-              });
-            })()
+                attemptOrdinal: 1,
+              })
           : options.commandId();
+      if (href.startsWith("/learner/stage/")) {
+        const [path, search] = href.split("?");
+        const query = new URLSearchParams(search);
+        if (exactLesson && "occurrenceId" in task) {
+          const objectiveId = query.get("objectiveId");
+          if (task.objectiveId && objectiveId && objectiveId !== task.objectiveId) {
+            locked = false;
+            return false;
+          }
+          const graphSkillId = query.get("graphSkillId");
+          const resume = query.get("resume");
+          if ((graphSkillId && task.graphSkillId && graphSkillId !== task.graphSkillId) ||
+              (resume && task.sessionId && resume !== task.sessionId)) {
+            locked = false;
+            return false;
+          }
+          if (task.sessionId) query.set("resume", task.sessionId);
+          if (task.objectiveId) query.set("objectiveId", task.objectiveId);
+          if (task.graphSkillId) query.set("graphSkillId", task.graphSkillId);
+          if (options.scope) {
+            query.set("taskOccurrenceId", task.occurrenceId);
+            query.set("commandId", id);
+          }
+        }
+        const suffix = query.toString();
+        href = suffix ? `${path}?${suffix}` : path!;
+      }
+      if (exactLesson && occurrenceId && vm.planId && href.startsWith("/learner/stage/")) {
+        const gen = cancelledGeneration;
+        options.onSync?.(true);
+        void options.record(vm.planId, task.id, id, occurrenceId).then(() => {
+          if (gen !== cancelledGeneration) return;
+          command = null;
+          options.navigate(href, task.target);
+          options.onSync?.(false);
+        }).catch(() => {
+          if (gen !== cancelledGeneration) return;
+          command = null;
+          locked = false;
+          options.onSync?.(false);
+          options.onRejected?.(id);
+        });
+        return id;
+      }
       if (vm.planId && task.target.kind !== "discovery") {
-        command = { id, planId: vm.planId, taskId: task.id, occurrenceId };
+        command = { id, planId: vm.planId, taskId: task.id };
       }
       try {
-        const navTarget: TodayTarget =
-          task.target.kind === "discovery"
-            ? { kind: "discovery" }
-            : task.target.kind === "lesson"
-              ? task.target.lessonId
-                ? { kind: "lesson", tutorId: task.target.tutorId, lessonId: task.target.lessonId }
-                : { kind: "lesson", tutorId: task.target.tutorId }
-              : task.target.kind === "enrichment"
-                ? task.target.tutorId
-                  ? { kind: "lesson", tutorId: task.target.tutorId }
-                  : { kind: "browse" }
-                : task.target;
-        options.navigate(href, navTarget);
+        options.navigate(href, task.target);
       } catch {
+        command = null;
         locked = false;
         return false;
       }
@@ -272,7 +302,6 @@ export function createTodayLaunch(options: {
       cancelledGeneration += 1;
       command = null;
       locked = false;
-      attemptCounts.clear();
       options.onSync?.(false);
     },
   };

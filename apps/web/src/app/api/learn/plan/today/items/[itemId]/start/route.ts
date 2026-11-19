@@ -7,6 +7,9 @@
  */
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
+import { deriveTaskActivationCommandId } from "@aivo/tutor-surface-protocol";
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
+import { serviceBaseUrl } from "@/lib/services/registry";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
@@ -30,7 +33,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
       return fail("FORBIDDEN", "The Today Plan is a learner surface", 403);
     }
     const { itemId } = await params;
-    let body: { planId?: string; clientOpId?: string };
+    let body: { planId?: string; clientOpId?: string; taskOccurrenceId?: string };
     try {
       body = (await req.json()) as typeof body;
     } catch {
@@ -103,6 +106,45 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
     }
 
     const occurrenceId = targetItem.occurrenceId ?? null;
+    if (body.taskOccurrenceId !== undefined) {
+      if (!occurrenceId || body.taskOccurrenceId !== occurrenceId ||
+          body.clientOpId !== deriveTaskActivationCommandId({ tenantId: auth.actor.tenantId, learnerId: auth.actor.id, occurrenceId })) {
+        return fail("STALE_PLAN", "That task has changed. Go back to Today and choose it again.", 409);
+      }
+      const [occ] = await db.select().from(s.webAdaptiveTaskOccurrences).where(and(
+        eq(s.webAdaptiveTaskOccurrences.id, occurrenceId),
+        eq(s.webAdaptiveTaskOccurrences.tenantId, auth.actor.tenantId),
+        eq(s.webAdaptiveTaskOccurrences.learnerId, auth.actor.id),
+        eq(s.webAdaptiveTaskOccurrences.planId, plan.id),
+      )).limit(1);
+      if (!occ || (occ.targetKind !== "lesson" && occ.targetKind !== "targeted") ||
+          !["ready", "in-progress"].includes(occ.state)) {
+        return fail("STALE_PLAN", "That task has changed. Go back to Today and choose it again.", 409);
+      }
+      const base = serviceBaseUrl("learning");
+      if (base) {
+        const token = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
+        if (!token) return fail("UNAVAILABLE", "The lesson cannot start right now. Try again.", 503);
+        const bridged = await fetch(`${base}/api/learning/lesson-shell/internal/today-occurrences`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-service-token": token, "x-internal-service": "web-bff" },
+          body: JSON.stringify({
+            id: occ.id, tenantId: occ.tenantId, learnerId: occ.learnerId, planId: occ.planId,
+            civilDay: occ.civilDay, timeZone: occ.timeZone, slotKey: occ.slotKey, category: occ.category,
+            targetKind: occ.targetKind, tutorSlug: occ.tutorSlug, objectiveId: occ.objectiveId,
+            graphSkillId: occ.graphSkillId, contentVersion: occ.contentVersion, evidenceMode: occ.evidenceMode,
+          }),
+          signal: AbortSignal.timeout(3000),
+        }).catch(() => null);
+        // The endpoint is additive. Old services can still prepare without a binding.
+        if (!bridged || (!bridged.ok && bridged.status !== 404)) {
+          return fail("UNAVAILABLE", "The lesson cannot start right now. Go back to Today and try again.", 503);
+        }
+      }
+      return ok({ receipt: {
+        id: body.clientOpId, kind: "plan.item.start", actor: "learner", at: now.toISOString(), occurrenceId,
+      } });
+    }
     if (occurrenceId && targetItem.sourceType !== "calm") {
       await db
         .update(s.webAdaptiveTaskOccurrences)

@@ -35,7 +35,7 @@ export function useCaptureState(capture: StageCaptureController) {
 }
 
 /** Speaker/replay control that sits beside the instruction it reads (same focus/order position in every state). */
-export function StageAudioButton({ audio, stage, guidance, minimumTarget, context }: { audio: StageAudioController; stage: StageIdentity | null; guidance: AudioGuidance | null; minimumTarget?: number; context?: Omit<AudioPlayContext, "explicit"> }) {
+export function StageAudioButton({ audio, stage, guidance, minimumTarget, context, onRequest }: { audio: StageAudioController; stage: StageIdentity | null; guidance: AudioGuidance | null; minimumTarget?: number; context?: Omit<AudioPlayContext, "explicit">; onRequest?: (text: string) => void }) {
   const t = useTranslations("stageAudio");
   const state = useAudioState(audio);
   const mine = !!guidance && state.cueId === guidance.cueId;
@@ -45,7 +45,7 @@ export function StageAudioButton({ audio, stage, guidance, minimumTarget, contex
   const label = restricted ? t("restricted") : active ? t("stop") : guidance.a11yLabel;
   return <span className={styles.audio} data-testid="stage-audio" data-status={mine ? state.status : "idle"}>
     <StageAction actionId="stage-audio-replay" label={label} disabled={restricted} selected={active} minimumTarget={minimumTarget}
-      onPress={() => { if (active) audio.stop(); else audio.play(stage, guidance, { ...context, explicit: true }); }}>
+      onPress={() => { if (active) audio.stop(); else if (!restricted) { onRequest?.(guidance.segment.captionText); audio.play(stage, guidance, { ...context, explicit: true }); } }}>
       {active ? <Square aria-hidden className="size-5" /> : <Volume2 aria-hidden className="size-5" />}
     </StageAction>
   </span>;
