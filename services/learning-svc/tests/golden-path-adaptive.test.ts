@@ -116,25 +116,10 @@ async function boot() {
   // assertion. The test owns a clean cache for ITS cells only (gradeTarget
   // 4): test files run in parallel processes against the same database, and
   // lesson-source-provenance.test.ts owns the gradeTarget-3 cells.
-  const { eq, inArray, and } = await import("drizzle-orm");
+  const { eq } = await import("drizzle-orm");
   await db
     .delete(dbmod.generatedLessonScripts)
     .where(eq(dbmod.generatedLessonScripts.gradeTarget, "4"));
-  // Outbox hygiene: drainAdaptiveOutboxOnce claims the OLDEST due rows
-  // table-wide (batchSize 25, ordered by next_attempt_at). Undelivered rows
-  // accumulated by previous local runs would fill the batch and starve THIS
-  // run's signal rows, failing the delivery assertions for environmental
-  // reasons. The drain semantics are correct in production (a resident
-  // worker loops until the backlog clears); the test drains exactly once,
-  // so it owns a clean backlog the same way it owns clean script cells.
-  await db
-    .delete(dbmod.adaptiveEventOutbox)
-    .where(
-      and(
-        eq(dbmod.adaptiveEventOutbox.sourceService, "learning-svc"),
-        inArray(dbmod.adaptiveEventOutbox.status, ["pending", "failed", "delivering"]),
-      ),
-    );
   const { buildApp } = await import("../src/index.js");
   app = await buildApp();
   stubFetch();
@@ -289,43 +274,28 @@ test("the promise, end to end: leveled generation → skill walk → upward evid
   const { deliverLearningOutboxRow } = await import(
     "../src/services/mastery-signal-emitter.js"
   );
-  // The drain is a REAL fleet worker: one pass claims a bounded batch (25)
-  // of the oldest due rows for the whole service — not this learner's. Test
-  // files run in parallel against this database and rows survive a run, so a
-  // single pass can be consumed entirely by other learners and never reach
-  // ours. Asserting on a global `delivered >= 3` hid that: the count was
-  // satisfied by strangers' rows while this learner's stayed pending, and
-  // `candidatePayloads[last]` then read a DIFFERENT learner's profile.
-  // Drain until THIS learner's rows are delivered, and assert on them.
+  // Drain THIS learner's signal rows by their idempotency keys, as every other
+  // suite drains its own. Test files run in parallel against this database,
+  // and an unscoped pass is a fleet worker: it claims the oldest due rows for
+  // the whole service, so it took other suites' rows mid-assertion, and their
+  // backlog could starve ours (docs/curriculum/k12-7/open-items.md L18).
   const { inArray } = await import("drizzle-orm");
   const signalIds = signalRows.map((r: { id: string }) => r.id);
-  const statusOfSignalRows = async (): Promise<string[]> =>
-    (
-      await db
-        .select({ status: dbmod.adaptiveEventOutbox.status })
-        .from(dbmod.adaptiveEventOutbox)
-        .where(inArray(dbmod.adaptiveEventOutbox.id, signalIds))
-    ).map((r: { status: string }) => r.status);
-
-  const MAX_PASSES = 20; // 20 × 25-row batches ≫ any plausible backlog
-  let passes = 0;
-  let statuses = await statusOfSignalRows();
-  while (!statuses.every((s) => s === "delivered")) {
-    assert.ok(
-      passes < MAX_PASSES,
-      `this learner's signal rows never drained after ${passes} passes: ${statuses.join(",")}`,
-    );
-    const stats = await dbmod.drainAdaptiveOutboxOnce(db, {
-      sourceService: "learning-svc",
-      deliver: deliverLearningOutboxRow,
-    });
-    assert.ok(
-      stats.claimed > 0,
-      `drain stalled with this learner's rows undelivered: ${statuses.join(",")}`,
-    );
-    passes += 1;
-    statuses = await statusOfSignalRows();
-  }
+  const stats = await dbmod.drainAdaptiveOutboxOnce(db, {
+    sourceService: "learning-svc",
+    idempotencyKeys: signalRows.map((r: { idempotencyKey: string }) => r.idempotencyKey),
+    deliver: deliverLearningOutboxRow,
+  });
+  const statuses = (
+    await db
+      .select({ status: dbmod.adaptiveEventOutbox.status })
+      .from(dbmod.adaptiveEventOutbox)
+      .where(inArray(dbmod.adaptiveEventOutbox.id, signalIds))
+  ).map((r: { status: string }) => r.status);
+  assert.ok(
+    statuses.every((s: string) => s === "delivered"),
+    `one scoped pass delivers this learner's signal rows: ${statuses.join(",")} ${JSON.stringify(stats)}`,
+  );
 
   // Only THIS learner's payloads are evidence about this learner.
   const mine = candidatePayloads.filter((p) => p.learnerId === fam.learnerId);

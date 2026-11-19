@@ -1030,9 +1030,25 @@ test("B11-9 simultaneous online lesson-shell finish and offline package reconnec
     assert.equal(milestones, 1, "exactly 1 lesson_completed milestone across both racing sessions");
 
     // Completion reconciler must NOT backfill suppressed outbox rows for the losing session.
-    const recStats = await reconcileCompletedSessionsOnce(db, log, { windowHours: 1 });
-    assert.equal(recStats.enqueuedObservations, 0);
-    assert.equal(recStats.enqueuedSignals, 0);
+    // It scans every session completed in the window, other suites' included
+    // (they share this database), so its global counters are not about this
+    // race: assert on the signal and observation keys of these two sessions.
+    const backfillKeys = [onlineSessionId, offlineSessionId].flatMap((id) => [
+      `mastery-signals:${id}`,
+      `mastery-observations:${id}:${fam.learnerId}`,
+    ]);
+    const presentBackfillKeys = async () =>
+      (
+        await db
+          .select({ key: dbm.adaptiveEventOutbox.idempotencyKey })
+          .from(dbm.adaptiveEventOutbox)
+          .where(orm.inArray(dbm.adaptiveEventOutbox.idempotencyKey, backfillKeys))
+      )
+        .map((r: { key: string }) => r.key)
+        .sort();
+    const beforeReconcile = await presentBackfillKeys();
+    await reconcileCompletedSessionsOnce(db, log, { windowHours: 1 });
+    assert.deepEqual(await presentBackfillKeys(), beforeReconcile, "no signal or observation backfill for either racing session");
   } finally {
     if (prevOfflineFlag === undefined) delete process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES;
     else process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES = prevOfflineFlag;
