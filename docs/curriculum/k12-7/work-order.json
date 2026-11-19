@@ -4,11 +4,11 @@
  "handoffJoined": true,
  "totals": {
   "objectives": 4428,
-  "reviewedPlannerComplete": 754,
+  "reviewedPlannerComplete": 1288,
   "structuralComplete": 769,
-  "partialLoop": 130,
-  "mappingOnly": 3544,
-  "remaining": 3674,
+  "partialLoop": 116,
+  "mappingOnly": 3024,
+  "remaining": 3140,
   "adultCountedSeparately": 24
  },
  "scope": {
@@ -24,7 +24,7 @@
    "counts": {
     "reviewedPlannerComplete": {
      "baseline": 683,
-     "now": 754
+     "now": 1288
     },
     "structuralComplete": {
      "baseline": 698,
@@ -32,11 +32,11 @@
     },
     "partialLoop": {
      "baseline": 133,
-     "now": 130
+     "now": 116
     },
     "mappingOnly": {
      "baseline": 3612,
-     "now": 3544
+     "now": 3024
     }
    }
   },
@@ -46,17 +46,17 @@
   "joined": true,
   "byStatus": {
    "qualified_scored_teaching": 0,
-   "scored_teaching_unqualified": 566,
+   "scored_teaching_unqualified": 1095,
    "observed_or_rubric": 206,
-   "review_pending": 6,
+   "review_pending": 5,
    "policy_held": 0,
-   "unscored_practice": 61,
-   "missing_content": 3589
+   "unscored_practice": 35,
+   "missing_content": 3087
   },
   "byAccess": {
-   "all_declared_levels_bound": 719,
-   "inaccessible_response_method": 35,
-   "not_applicable": 3674
+   "all_declared_levels_bound": 1254,
+   "inaccessible_response_method": 34,
+   "not_applicable": 3140
   },
   "byRoute": {
    "prek_observation": {
@@ -66,14 +66,14 @@
     "executedJourneys": 0
    },
    "k_lesson_session": {
-    "inInventory": 353,
-    "eligibleToServe": 341,
+    "inInventory": 356,
+    "eligibleToServe": 344,
     "withLocalRouteReceipt": 11,
     "executedJourneys": 0
    },
    "tutor_agent_plan": {
-    "inInventory": 754,
-    "eligibleToServe": 754,
+    "inInventory": 1288,
+    "eligibleToServe": 1288,
     "withLocalRouteReceipt": 18,
     "executedJourneys": 0
    },
@@ -87,10 +87,10 @@
   "withPlannerAudit": 59,
   "withDelayedForm": 7,
   "workByType": {
-   "content": 3700,
-   "review": 572,
+   "content": 3166,
+   "review": 1100,
    "runtime": 1,
-   "device": 772
+   "device": 1301
   },
   "studioPracticeWrappers": {
    "ownerAttested": 126,
@@ -205,19 +205,19 @@
    "subject": "art",
    "grade": "1",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 16,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 0
   },
   {
    "subject": "art",
    "grade": "2",
    "objectives": 17,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 17,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 17
+   "mappingOnly": 0
   },
   {
    "subject": "art",
@@ -376,28 +376,28 @@
    "subject": "engineering",
    "grade": "K",
    "objectives": 6,
-   "reviewedPlannerComplete": 5,
+   "reviewedPlannerComplete": 6,
    "structuralComplete": 6,
-   "partialLoop": 1,
+   "partialLoop": 0,
    "mappingOnly": 0
   },
   {
    "subject": "engineering",
    "grade": "1",
    "objectives": 6,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 6,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 6
+   "mappingOnly": 0
   },
   {
    "subject": "engineering",
    "grade": "2",
    "objectives": 6,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 6,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 6
+   "mappingOnly": 0
   },
   {
    "subject": "engineering",
@@ -511,19 +511,19 @@
    "subject": "executive-function",
    "grade": "1",
    "objectives": 14,
-   "reviewedPlannerComplete": 1,
+   "reviewedPlannerComplete": 14,
    "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 13
+   "mappingOnly": 0
   },
   {
    "subject": "executive-function",
    "grade": "2",
    "objectives": 14,
-   "reviewedPlannerComplete": 1,
+   "reviewedPlannerComplete": 14,
    "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 13
+   "mappingOnly": 0
   },
   {
    "subject": "executive-function",
@@ -637,19 +637,19 @@
    "subject": "geography",
    "grade": "1",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 18,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 0
   },
   {
    "subject": "geography",
    "grade": "2",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 18,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 0
   },
   {
    "subject": "geography",
@@ -763,19 +763,19 @@
    "subject": "life",
    "grade": "1",
    "objectives": 21,
-   "reviewedPlannerComplete": 1,
+   "reviewedPlannerComplete": 21,
    "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 20
+   "mappingOnly": 0
   },
   {
    "subject": "life",
    "grade": "2",
    "objectives": 21,
-   "reviewedPlannerComplete": 1,
+   "reviewedPlannerComplete": 21,
    "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 20
+   "mappingOnly": 0
   },
   {
    "subject": "life",
@@ -880,28 +880,28 @@
    "subject": "math",
    "grade": "K",
    "objectives": 25,
-   "reviewedPlannerComplete": 24,
+   "reviewedPlannerComplete": 25,
    "structuralComplete": 25,
-   "partialLoop": 1,
+   "partialLoop": 0,
    "mappingOnly": 0
   },
   {
    "subject": "math",
    "grade": "1",
    "objectives": 24,
-   "reviewedPlannerComplete": 6,
+   "reviewedPlannerComplete": 24,
    "structuralComplete": 6,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 0
   },
   {
    "subject": "math",
    "grade": "2",
    "objectives": 28,
-   "reviewedPlannerComplete": 5,
+   "reviewedPlannerComplete": 28,
    "structuralComplete": 5,
    "partialLoop": 0,
-   "mappingOnly": 23
+   "mappingOnly": 0
   },
   {
    "subject": "math",
@@ -1006,19 +1006,19 @@
    "subject": "music",
    "grade": "1",
    "objectives": 17,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 17,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 17
+   "mappingOnly": 0
   },
   {
    "subject": "music",
    "grade": "2",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 18,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 0
   },
   {
    "subject": "music",
@@ -1132,19 +1132,19 @@
    "subject": "physical-education",
    "grade": "1",
    "objectives": 16,
-   "reviewedPlannerComplete": 1,
+   "reviewedPlannerComplete": 16,
    "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 0
   },
   {
    "subject": "physical-education",
    "grade": "2",
    "objectives": 15,
-   "reviewedPlannerComplete": 1,
+   "reviewedPlannerComplete": 15,
    "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 14
+   "mappingOnly": 0
   },
   {
    "subject": "physical-education",
@@ -1258,19 +1258,19 @@
    "subject": "reading",
    "grade": "1",
    "objectives": 48,
-   "reviewedPlannerComplete": 7,
+   "reviewedPlannerComplete": 48,
    "structuralComplete": 7,
-   "partialLoop": 1,
-   "mappingOnly": 40
+   "partialLoop": 0,
+   "mappingOnly": 0
   },
   {
    "subject": "reading",
    "grade": "2",
    "objectives": 40,
-   "reviewedPlannerComplete": 7,
+   "reviewedPlannerComplete": 40,
    "structuralComplete": 7,
    "partialLoop": 0,
-   "mappingOnly": 33
+   "mappingOnly": 0
   },
   {
    "subject": "reading",
@@ -1366,19 +1366,19 @@
    "subject": "science",
    "grade": "1",
    "objectives": 13,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 13,
    "structuralComplete": 0,
-   "partialLoop": 4,
-   "mappingOnly": 9
+   "partialLoop": 0,
+   "mappingOnly": 0
   },
   {
    "subject": "science",
    "grade": "2",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 15,
    "structuralComplete": 1,
-   "partialLoop": 4,
-   "mappingOnly": 11
+   "partialLoop": 0,
+   "mappingOnly": 0
   },
   {
    "subject": "science",
@@ -1456,28 +1456,28 @@
    "subject": "social",
    "grade": "K",
    "objectives": 15,
-   "reviewedPlannerComplete": 14,
+   "reviewedPlannerComplete": 15,
    "structuralComplete": 15,
-   "partialLoop": 1,
+   "partialLoop": 0,
    "mappingOnly": 0
   },
   {
    "subject": "social",
    "grade": "1",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 15,
    "structuralComplete": 1,
-   "partialLoop": 1,
-   "mappingOnly": 14
+   "partialLoop": 0,
+   "mappingOnly": 0
   },
   {
    "subject": "social",
    "grade": "2",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 15,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 0
   },
   {
    "subject": "social",
@@ -1591,19 +1591,19 @@
    "subject": "social-studies",
    "grade": "1",
    "objectives": 14,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 14,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 14
+   "mappingOnly": 0
   },
   {
    "subject": "social-studies",
    "grade": "2",
    "objectives": 14,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 14,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 14
+   "mappingOnly": 0
   },
   {
    "subject": "social-studies",
@@ -1717,19 +1717,19 @@
    "subject": "speech",
    "grade": "1",
    "objectives": 21,
-   "reviewedPlannerComplete": 1,
+   "reviewedPlannerComplete": 21,
    "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 20
+   "mappingOnly": 0
   },
   {
    "subject": "speech",
    "grade": "2",
    "objectives": 21,
-   "reviewedPlannerComplete": 1,
+   "reviewedPlannerComplete": 21,
    "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 20
+   "mappingOnly": 0
   },
   {
    "subject": "speech",
@@ -1843,19 +1843,19 @@
    "subject": "world-languages",
    "grade": "1",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 16,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 0
   },
   {
    "subject": "world-languages",
    "grade": "2",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
+   "reviewedPlannerComplete": 16,
    "structuralComplete": 0,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 0
   },
   {
    "subject": "world-languages",
@@ -1969,19 +1969,19 @@
    "subject": "writing",
    "grade": "1",
    "objectives": 28,
-   "reviewedPlannerComplete": 4,
+   "reviewedPlannerComplete": 28,
    "structuralComplete": 4,
-   "partialLoop": 1,
-   "mappingOnly": 23
+   "partialLoop": 0,
+   "mappingOnly": 0
   },
   {
    "subject": "writing",
    "grade": "2",
    "objectives": 25,
-   "reviewedPlannerComplete": 2,
+   "reviewedPlannerComplete": 25,
    "structuralComplete": 2,
    "partialLoop": 0,
-   "mappingOnly": 23
+   "mappingOnly": 0
   },
   {
    "subject": "writing",
@@ -2120,12 +2120,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 16,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 3,
-    "missing_content": 13
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -2152,12 +2152,12 @@
    "objectivesAnchored": 17,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 17,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 1,
-    "missing_content": 16
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -3091,12 +3091,12 @@
    "objectivesAnchored": 6,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 6,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 1,
-    "missing_content": 5
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -3123,12 +3123,12 @@
    "objectivesAnchored": 6,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 6,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 6
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -3531,12 +3531,12 @@
    "objectivesAnchored": 14,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 14,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 13
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -3563,12 +3563,12 @@
    "objectivesAnchored": 14,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 14,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 13
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -3971,12 +3971,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 18,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 2,
-    "missing_content": 16
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4003,12 +4003,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 18,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 3,
-    "missing_content": 15
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4411,12 +4411,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 21,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 20
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4443,12 +4443,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 21,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 20
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4851,12 +4851,12 @@
    "objectivesAnchored": 24,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 6,
+    "scored_teaching_unqualified": 24,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 1,
-    "missing_content": 17
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4883,12 +4883,12 @@
    "objectivesAnchored": 28,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 5,
+    "scored_teaching_unqualified": 28,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 2,
-    "missing_content": 21
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5310,12 +5310,12 @@
    "objectivesAnchored": 17,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 17,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 1,
-    "missing_content": 16
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5342,12 +5342,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 18,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 2,
-    "missing_content": 16
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5750,12 +5750,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 16,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5782,12 +5782,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 15,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 14
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -6190,14 +6190,14 @@
    "objectivesAnchored": 48,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 7,
+    "scored_teaching_unqualified": 48,
     "observed_or_rubric": 0,
-    "review_pending": 1,
+    "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 40
+    "missing_content": 0
    },
-   "accessGaps": 7,
+   "accessGaps": 6,
    "withDelayedForm": 1,
    "withLocalRouteReceipt": 2,
    "executedJourneys": 0,
@@ -6222,12 +6222,12 @@
    "objectivesAnchored": 40,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 7,
+    "scored_teaching_unqualified": 40,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 33
+    "missing_content": 0
    },
    "accessGaps": 7,
    "withDelayedForm": 0,
@@ -6659,12 +6659,12 @@
    "objectivesAnchored": 13,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 13,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 3,
-    "missing_content": 10
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -6691,12 +6691,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 15,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 1,
-    "missing_content": 13
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7145,12 +7145,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 15,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 1,
-    "missing_content": 13
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7177,12 +7177,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 15,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 2,
-    "missing_content": 13
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7585,12 +7585,12 @@
    "objectivesAnchored": 14,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 14,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 14
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7617,12 +7617,12 @@
    "objectivesAnchored": 14,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 14,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 14
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8025,12 +8025,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 21,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 20
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8057,12 +8057,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 21,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 20
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8465,12 +8465,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 16,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 2,
-    "missing_content": 14
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8497,12 +8497,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 16,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 1,
-    "missing_content": 15
+    "unscored_practice": 0,
+    "missing_content": 0
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8905,12 +8905,12 @@
    "objectivesAnchored": 28,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 4,
+    "scored_teaching_unqualified": 28,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 24
+    "missing_content": 0
    },
    "accessGaps": 4,
    "withDelayedForm": 0,
@@ -8937,12 +8937,12 @@
    "objectivesAnchored": 25,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 2,
+    "scored_teaching_unqualified": 25,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 23
+    "missing_content": 0
    },
    "accessGaps": 2,
    "withDelayedForm": 0,
@@ -9323,10 +9323,307 @@
    }
   },
   "after": {
-   "reviewedPlannerComplete": 754,
+   "reviewedPlannerComplete": 1288,
    "structuralComplete": 769
   },
   "newlyComplete": [
+   {
+    "id": "u.art.aivo.art-history-culture.1.match-art-purpose",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.art-history-culture.1.spot-same-different",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.color.1.mix-all-secondaries",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.color.1.paint-warm-cool",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.composition.1.ground-sky-line",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.composition.1.space-items-apart",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.creative-process.1.fix-not-abandon",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.creative-process.1.sketch-two-ideas",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.critique.1.list-before-liking",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.critique.1.start-with-i-see",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.elements-principles.1.repeat-simple-pattern",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.elements-principles.1.sort-shape-families",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.elements-principles.1.vary-line-weight",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.media-making.1.build-standing-sculpture",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.media-making.1.stamp-repeat-prints",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.media-making.1.vary-mark-pressure",
+    "subject": "art",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.art-history-culture.2.find-community-art",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.art-history-culture.2.make-after-learning",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.color.2.order-color-wheel",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.color.2.split-mood-zones",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.color.2.step-tints-shades",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.composition.2.choose-page-orientation",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.composition.2.overlap-for-depth",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.creative-process.2.improve-one-thing",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.creative-process.2.plan-then-build",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.critique.2.describe-then-opinion",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.critique.2.offer-kind-specifics",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.elements-principles.2.complete-symmetry-half",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.elements-principles.2.draw-implied-texture",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.elements-principles.2.overlap-two-shapes",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.media-making.2.pinch-even-pot",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.media-making.2.resist-wax-wash",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.media-making.2.weave-paper-strips",
+    "subject": "art",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
    {
     "id": "u.art.aivo.color.4.match-target-color",
     "subject": "art",
@@ -9454,6 +9751,132 @@
     ]
    },
    {
+    "id": "u.engineering.ngss.k-2-ets1-2",
+    "subject": "engineering",
+    "grade": "K",
+    "from": "partial_loop",
+    "packs": [
+     "stem-engineering-k-gap-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.simple-machines.1.lever-lift-books",
+    "subject": "engineering",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.simple-machines.1.ramp-beats-lifting",
+    "subject": "engineering",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.simple-machines.1.roll-on-rollers",
+    "subject": "engineering",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.structures.1.fold-standing-paper",
+    "subject": "engineering",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.structures.1.pass-shake-test",
+    "subject": "engineering",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.structures.1.triangle-vs-square",
+    "subject": "engineering",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.simple-machines.2.compare-ramp-steepness",
+    "subject": "engineering",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.simple-machines.2.find-best-pivot",
+    "subject": "engineering",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.simple-machines.2.raise-with-pulley",
+    "subject": "engineering",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.structures.2.fold-paper-bridge",
+    "subject": "engineering",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.structures.2.test-base-width",
+    "subject": "engineering",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.engineering.aivo.structures.2.tube-column-book",
+    "subject": "engineering",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "stem-engineering-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.flexible-thinking.1.follow-changed-rule",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.executive-function.aivo.flexible-thinking.1.try-second-way",
     "subject": "executive-function",
     "grade": "1",
@@ -9463,12 +9886,561 @@
     ]
    },
    {
+    "id": "u.executive-function.aivo.organization.1.two-folder-sort",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.organization.1.two-minute-desk-reset",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.planning.1.follow-four-step-plan",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.planning.1.pick-task-materials",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.self-monitoring.1.find-one-error",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.self-monitoring.1.midtask-thumb-check",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.task-initiation.1.ready-checklist-start",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.task-initiation.1.restart-after-break",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.time-awareness.1.minute-or-ten",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.time-awareness.1.sort-day-parts",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.working-memory.1.collect-three-items",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.working-memory.1.two-steps-no-pictures",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.flexible-thinking.2.handle-plan-change",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.flexible-thinking.2.name-two-solutions",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.organization.2.check-leaving-list",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.organization.2.two-sided-folder",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.planning.2.sequence-and-fix-steps",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.planning.2.show-task-goal",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.self-monitoring.2.rate-and-give-reason",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.self-monitoring.2.three-point-edit",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.executive-function.aivo.task-initiation.2.first-small-step",
     "subject": "executive-function",
     "grade": "2",
     "from": "mapping_only",
     "packs": [
      "executive-function-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.task-initiation.2.start-unprompted",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.time-awareness.2.finish-in-countdown",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.time-awareness.2.read-time-left",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.working-memory.2.hold-through-distractor",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.working-memory.2.rehearse-three-steps",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.environment-society.1.do-conservation-action",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.environment-society.1.match-nature-materials",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.environment-society.1.show-weather-choices",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.human-systems.1.explain-towns-near-water",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.human-systems.1.match-transport-trip",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.human-systems.1.sort-goods-services",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.physical-systems.1.match-season-changes",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.physical-systems.1.name-basic-landforms",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.physical-systems.1.observe-water-flow",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.places-regions.1.compare-city-farm",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.places-regions.1.describe-own-place",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.places-regions.1.locate-town-state",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.uses-of-geography.1.compare-then-now-photos",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.uses-of-geography.1.plan-playground-route",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.uses-of-geography.1.site-class-item",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.world-in-spatial-terms.1.find-symbol-key",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.world-in-spatial-terms.1.make-simple-map",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.world-in-spatial-terms.1.use-left-right",
+    "subject": "geography",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.environment-society.2.find-resources-in-objects",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.environment-society.2.plan-class-saving",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.environment-society.2.spot-land-changes",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.human-systems.2.compare-culture-traditions",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.human-systems.2.explain-town-location",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.human-systems.2.trace-product-journey",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.physical-systems.2.demo-erosion-model",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.physical-systems.2.match-habitat-needs",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.physical-systems.2.sequence-water-cycle",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.places-regions.2.compare-two-communities",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.places-regions.2.name-continents-oceans",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.places-regions.2.sort-community-types",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.uses-of-geography.2.ask-place-history",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.uses-of-geography.2.sequence-place-changes",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.uses-of-geography.2.test-shorter-route",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.world-in-spatial-terms.2.locate-grid-square",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.world-in-spatial-terms.2.trace-neighborhood-route",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.world-in-spatial-terms.2.use-cardinal-directions",
+    "subject": "geography",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "geography-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9508,6 +10480,177 @@
     ]
    },
    {
+    "id": "u.life.aivo.community-access.1.find-places-map",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.community-access.1.read-community-symbols",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.community-access.1.walk-school-route",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.daily-living.1.brush-teeth-timer",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.daily-living.1.dress-in-order",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.daily-living.1.tidy-labeled-space",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.digital-life.1.ask-before-tapping",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.digital-life.1.device-time-schedule",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.digital-life.1.operate-touch-device",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.everyday-sequencing.1.find-missing-step",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.everyday-sequencing.1.half-day-schedule",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.everyday-sequencing.1.sequence-five-cards",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.money.1.count-pennies-twenty",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.money.1.match-coin-values",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.money.1.trade-single-coin",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.safety.1.cross-street-steps",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.safety.1.find-safe-helpers",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.safety.1.show-identification-info",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.self-advocacy.1.ask-peer-for-turn",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.life.aivo.self-advocacy.1.report-a-problem",
     "subject": "life",
     "grade": "1",
@@ -9517,12 +10660,201 @@
     ]
    },
    {
+    "id": "u.life.aivo.self-advocacy.1.show-preference-reason",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.community-access.2.cross-with-signal",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.community-access.2.find-signs-building",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.community-access.2.request-at-counter",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.daily-living.2.choose-weather-clothing",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.daily-living.2.fasten-shoes-independently",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.daily-living.2.make-cold-snack",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.digital-life.2.login-logout",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.digital-life.2.sort-private-public",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.digital-life.2.use-learning-app",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.everyday-sequencing.2.build-routine-steps",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.everyday-sequencing.2.fix-scrambled-routine",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.everyday-sequencing.2.full-day-schedule",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.money.2.compare-two-prices",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.life.aivo.money.2.count-mixed-coins",
     "subject": "life",
     "grade": "2",
     "from": "mapping_only",
     "packs": [
      "life-skills-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.money.2.exact-coins-purchase",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.safety.2.know-emergency-number",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.safety.2.playground-rules",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.safety.2.practice-911-call",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.self-advocacy.2.ask-when-unclear",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.self-advocacy.2.decline-unwanted-help",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.self-advocacy.2.name-own-strengths",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9589,6 +10921,24 @@
     ]
    },
    {
+    "id": "u.math.ccss.k-oa-a-5",
+    "subject": "math",
+    "grade": "K",
+    "from": "partial_loop",
+    "packs": [
+     "math-k-gap-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-g-a-1",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.math.ccss.1-g-a-2",
     "subject": "math",
     "grade": "1",
@@ -9598,12 +10948,57 @@
     ]
    },
    {
+    "id": "u.math.ccss.1-g-a-3",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-md-a-1",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-md-a-2",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.math.ccss.1-md-b-3",
     "subject": "math",
     "grade": "1",
     "from": "partial_loop",
     "packs": [
      "math-1-fall-2026@2.1.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-md-c-4",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-nbt-a-1",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9625,12 +11020,57 @@
     ]
    },
    {
+    "id": "u.math.ccss.1-nbt-b-2b",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-nbt-b-2c",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-nbt-b-3",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.math.ccss.1-nbt-c-4",
     "subject": "math",
     "grade": "1",
     "from": "partial_loop",
     "packs": [
      "math-1-fall-2026@2.1.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-nbt-c-5",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-nbt-c-6",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9643,12 +11083,93 @@
     ]
    },
    {
+    "id": "u.math.ccss.1-oa-a-2",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-oa-b-3",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-oa-b-4",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-oa-c-5",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-oa-c-6",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-oa-d-7",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.1-oa-d-8",
+    "subject": "math",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "math-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.math.ccss.2-g-a-1",
     "subject": "math",
     "grade": "2",
     "from": "partial_loop",
     "packs": [
      "math-2-fall-2026@2.1.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-g-a-2",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-g-a-3",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9661,12 +11182,138 @@
     ]
    },
    {
+    "id": "u.math.ccss.2-md-a-2",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-md-a-3",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-md-a-4",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-md-b-5",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-md-b-6",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-md-c-7",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-md-c-8",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-md-d-10",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-md-d-9",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.math.ccss.2-nbt-a-1",
     "subject": "math",
     "grade": "2",
     "from": "partial_loop",
     "packs": [
      "math-2-fall-2026@2.1.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-nbt-a-1a",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-nbt-a-1b",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-nbt-a-2",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-nbt-a-3",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-nbt-a-4",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9679,12 +11326,390 @@
     ]
    },
    {
+    "id": "u.math.ccss.2-nbt-b-6",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-nbt-b-7",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-nbt-b-8",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-nbt-b-9",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-oa-a-1",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.math.ccss.2-oa-b-2",
     "subject": "math",
     "grade": "2",
     "from": "partial_loop",
     "packs": [
      "math-2-fall-2026@2.1.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-oa-c-3",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.math.ccss.2-oa-c-4",
+    "subject": "math",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "math-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.composition.1.answer-pattern-improv",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.composition.1.compose-rhythm-cards",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.dynamics-expression.1.legato-staccato-movement",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.dynamics-expression.1.make-crescendo-decrescendo",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.dynamics-expression.1.use-forte-piano",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.listening.1.describe-with-cards",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.listening.1.move-to-sections",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.listening.1.voices-or-instruments",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.notation.1.play-from-icons",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.notation.1.read-stick-notation",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.notation.1.write-heard-rhythms",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.pitch-melody.1.echo-three-note-patterns",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.pitch-melody.1.match-a-pitch",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.pitch-melody.1.steps-versus-leaps",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.rhythm-meter.1.beat-versus-rhythm",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.rhythm-meter.1.clap-quarter-eighth",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.rhythm-meter.1.hold-group-beat",
+    "subject": "music",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "music-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.composition.2.new-lyrics-known-tune",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.composition.2.pentatonic-improv",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.composition.2.two-section-rhythm",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.dynamics-expression.2.four-dynamic-levels",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.dynamics-expression.2.match-mood-choices",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.dynamics-expression.2.perform-articulations",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.listening.2.describe-musical-changes",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.listening.2.hear-ab-aba",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.listening.2.hear-instrument-families",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.notation.2.place-notes-staff",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.notation.2.read-rests-half-notes",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.notation.2.read-sol-mi-la",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.pitch-melody.2.label-melodic-direction",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.pitch-melody.2.pentatonic-melodies",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.pitch-melody.2.play-by-ear-simple",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.rhythm-meter.2.feel-twos-threes",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.rhythm-meter.2.perform-with-rests",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.rhythm-meter.2.play-longer-values",
+    "subject": "music",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "music-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9706,6 +11731,24 @@
     ]
    },
    {
+    "id": "u.physical-education.aivo.fitness.1.mark-body-signals",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.fitness.1.pick-muscle-work",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.physical-education.aivo.mental-emotional-health.1.chart-feelings-movement",
     "subject": "physical-education",
     "grade": "1",
@@ -9715,12 +11758,255 @@
     ]
    },
    {
+    "id": "u.physical-education.aivo.mental-emotional-health.1.use-calm-space",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.motor-skills.1.jump-land-control",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.motor-skills.1.kick-stationary-ball",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.motor-skills.1.underhand-throw-opposition",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.movement-concepts.1.choose-follow-pathways",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.movement-concepts.1.match-tempo-travel",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.movement-concepts.1.strong-light-force",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.nutrition.1.mark-tasting-chart",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.nutrition.1.match-food-jobs",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.personal-social-responsibility.1.change-after-cue",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.personal-social-responsibility.1.rotate-without-reminders",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.safety.1.prep-sun-water",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.safety.1.stop-look-listen",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.physical-education.aivo.fitness.2.sort-fitness-helpers",
     "subject": "physical-education",
     "grade": "2",
     "from": "mapping_only",
     "packs": [
      "pe-health-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.fitness.2.track-active-week",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.mental-emotional-health.2.pick-calming-strategy",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.mental-emotional-health.2.sort-easy-stressful",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.motor-skills.2.catch-hands-only",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.motor-skills.2.dribble-in-place",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.motor-skills.2.patterned-travel-beat",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.movement-concepts.2.combine-concept-sequence",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.movement-concepts.2.mirror-match-partner",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.nutrition.2.build-balanced-plate",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.nutrition.2.show-hunger-fullness",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.personal-social-responsibility.2.friendly-game-ending",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.personal-social-responsibility.2.share-partner-task",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.safety.2.check-report-hazards",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.safety.2.show-water-rules",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9769,12 +12055,165 @@
     ]
    },
    {
+    "id": "u.reading.ccss.l-1-4",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-4a",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-4b",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-4c",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-5",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-5a",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-5b",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-5c",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-5d",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-1-6",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-1",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-1a",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-2",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-2a",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.reading.ccss.rf-1-2b",
     "subject": "reading",
     "grade": "1",
     "from": "mapping_only",
     "packs": [
      "ela-1-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-2c",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-2d",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-3a",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9796,12 +12235,49 @@
     ]
    },
    {
+    "id": "u.reading.ccss.rf-1-3d",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-3e",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-3f",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-3g",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.reading.ccss.rf-1-4",
     "subject": "reading",
     "grade": "1",
     "from": "mapping_only",
     "packs": [
-     "ela-1-foundations-fall-2026@1.0.0"
+     "ela-1-foundations-fall-2026@1.0.0",
+     "ela-g1-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9811,6 +12287,267 @@
     "from": "mapping_only",
     "packs": [
      "ela-1-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-4b",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-4c",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-1",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-10",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-2",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-3",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-4",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-5",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-6",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-7",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-8",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-1-9",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-1-1",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-1-10",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-1-3",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-1-4",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-1-5",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-1-6",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-1-7",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-1-9",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-2-4b",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-2-4c",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-2-4d",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-2-4e",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-2-5",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-2-5a",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-2-5b",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-2-6",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-2-3",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9832,6 +12569,222 @@
     ]
    },
    {
+    "id": "u.reading.ccss.rf-2-3c",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-2-3d",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-2-3e",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-2-3f",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-2-4a",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-2-4c",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-1",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-10",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-3",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-4",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-5",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-6",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-7",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-8",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.ri-2-9",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-1",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-10",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-2",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-3",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-4",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-5",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-6",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-7",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rl-2-9",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.reading.ccss.l-7-5a",
     "subject": "reading",
     "grade": "7",
@@ -9847,6 +12800,258 @@
     "from": "mapping_only",
     "packs": [
      "ela-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.1.chart-change-over-time",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.1.measure-nonstandard-units",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.1.model-a-real-thing",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.1.sort-testable-questions",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ess1-1",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ess1-2",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ls1-1",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ls1-2",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ls3-1",
+    "subject": "science",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ps4-1",
+    "subject": "science",
+    "grade": "1",
+    "from": "partial_loop",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ps4-2",
+    "subject": "science",
+    "grade": "1",
+    "from": "partial_loop",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ps4-3",
+    "subject": "science",
+    "grade": "1",
+    "from": "partial_loop",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.1-ps4-4",
+    "subject": "science",
+    "grade": "1",
+    "from": "partial_loop",
+    "packs": [
+     "science-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.2.claim-with-one-support",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.2.compare-model-to-real",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.2.keep-science-notebook",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.2.measure-in-centimeters",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ess1-1",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ess2-1",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ess2-2",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ess2-3",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ls2-1",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ls2-2",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ls4-1",
+    "subject": "science",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ps1-1",
+    "subject": "science",
+    "grade": "2",
+    "from": "partial_loop",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ps1-2",
+    "subject": "science",
+    "grade": "2",
+    "from": "partial_loop",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ps1-3",
+    "subject": "science",
+    "grade": "2",
+    "from": "partial_loop",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.ngss.2-ps1-4",
+    "subject": "science",
+    "grade": "2",
+    "from": "partial_loop",
+    "packs": [
+     "science-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -9874,6 +13079,285 @@
     "from": "partial_loop",
     "packs": [
      "science-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-awareness.k.five-feeling-checkin",
+    "subject": "social",
+    "grade": "K",
+    "from": "partial_loop",
+    "packs": [
+     "sel-k-gap-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.1.invite-lone-peer",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.1.split-partner-task",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.1.words-not-grabbing",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.1.explain-class-rule",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.1.name-problem-first",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.1.predict-two-outcomes",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-awareness.1.body-outline-feelings",
+    "subject": "social",
+    "grade": "1",
+    "from": "partial_loop",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-awareness.1.choose-strength-card",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-awareness.1.wider-feeling-words",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.1.daily-goal-card",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.1.ten-minute-work-block",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.1.three-step-calming",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.social-awareness.1.decode-common-gestures",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.social-awareness.1.predict-character-feeling",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.social-awareness.1.spot-peer-wants",
+    "subject": "social",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.2.carry-group-role",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.2.dispute-script",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.2.specific-compliment",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.2.accident-or-on-purpose",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.2.size-the-problem",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.2.stop-think-choose",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-awareness.2.feeling-when-frame",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-awareness.2.rate-feeling-size",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-awareness.2.strengths-chart",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.2.match-strategy-to-size",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.2.return-after-break",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.2.week-goal-steps",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.social-awareness.2.match-helpers-problems",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.social-awareness.2.retell-other-view",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.social-awareness.2.same-event-different-feelings",
+    "subject": "social",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "sel-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -10003,6 +13487,258 @@
     ]
    },
    {
+    "id": "u.social-studies.aivo.civics.1.helpers-solve-problems",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.civics.1.match-rule-reasons",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.civics.1.sort-setting-rules",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.economics.1.goods-services-sort",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.economics.1.producer-consumer-tag",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.economics.1.spend-three-tokens",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.geography-in-social-studies.1.hot-cold-places-sort",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.geography-in-social-studies.1.map-key-symbols",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.geography-in-social-studies.1.my-places-map",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.history.1.biography-story-strip",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.history.1.personal-timeline-three",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.history.1.school-then-now",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.personal-finance.1.needs-first-shopping",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.personal-finance.1.save-toward-goal",
+    "subject": "social-studies",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.civics.2.class-civic-project",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.civics.2.fair-solution-script",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.civics.2.match-government-services",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.economics.2.barter-vs-money",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.economics.2.farm-to-table-sequence",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.economics.2.jobs-earn-income",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.geography-in-social-studies.2.community-types-sort",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.geography-in-social-studies.2.grid-map-directions",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.geography-in-social-studies.2.nested-maps-locate",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.history.2.local-landmark-story",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.history.2.task-across-time",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.history.2.three-generation-timeline",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.personal-finance.2.cheaper-choice",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.personal-finance.2.ten-day-savings-chart",
+    "subject": "social-studies",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.social-studies.c3.d4-4-6-8",
     "subject": "social-studies",
     "grade": "6",
@@ -10030,6 +13766,33 @@
     ]
    },
    {
+    "id": "u.speech.aivo.aac.1.answer-with-device",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.aac.1.comment-not-just-request",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.aac.1.navigate-to-folders",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.speech.aivo.articulation-phonology.1.produce-s-z-l",
     "subject": "speech",
     "grade": "1",
@@ -10039,12 +13802,345 @@
     ]
    },
    {
+    "id": "u.speech.aivo.articulation-phonology.1.produce-sh-ch-j",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.articulation-phonology.1.say-blends-whole",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.1.easy-onset-sentences",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.1.find-tension-spots",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.1.light-contact-sounds",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.voice.1.gentle-throat-clear",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.voice.1.hold-inside-voice",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.voice.1.track-own-shouting",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-1",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-1a",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-1b",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-1c",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-2",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-3",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-4",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-5",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-1-6",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.aac.2.core-plus-fringe",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.aac.2.repair-misunderstood",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.aac.2.share-daily-news",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.articulation-phonology.2.produce-r-words",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.articulation-phonology.2.produce-th-words",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.articulation-phonology.2.targets-in-sentences",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.2.chart-easy-hard-talks",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.2.ease-out-of-stuck",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.2.stretch-in-reading",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.voice.2.belly-breath-speaking",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.speech.aivo.voice.2.hum-into-words",
     "subject": "speech",
     "grade": "2",
     "from": "mapping_only",
     "packs": [
      "speech-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.voice.2.rate-daily-voice",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-1",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-1a",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-1b",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-1c",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-2",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-3",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-4",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-5",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-2-6",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -10129,6 +14225,294 @@
     ]
    },
    {
+    "id": "u.world-languages.aivo.connections-comparisons-communities.1.number-words-math",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.connections-comparisons-communities.1.sort-cognate-pairs",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.culture.1.act-greeting-custom",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.culture.1.sort-culture-products",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpersonal-communication.1.ask-answer-names",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpersonal-communication.1.respond-yes-no",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpretive-listening.1.act-out-story-words",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpretive-listening.1.match-spoken-words",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpretive-reading.1.match-written-words",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpretive-reading.1.recognize-name-labels",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-speaking.1.name-show-tell",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-speaking.1.recite-memorized-lines",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-writing.1.greeting-card-name",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-writing.1.label-picture-words",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.scripts-writing-systems.1.match-symbols-sounds",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.scripts-writing-systems.1.trace-letters-strokes",
+    "subject": "world-languages",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.connections-comparisons-communities.2.find-new-sounds",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.connections-comparisons-communities.2.teach-culture-game",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.culture.2.holiday-symbols-identify",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.culture.2.practice-polite-customs",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpersonal-communication.2.exchange-age-feelings",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpersonal-communication.2.request-object-politely",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpretive-listening.2.choose-matching-picture",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpretive-listening.2.follow-two-step-directions",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpretive-reading.2.match-sentences-pictures",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpretive-reading.2.read-labels-captions",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-speaking.2.calendar-weather-report",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-speaking.2.present-family-drawing",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-writing.2.all-about-me-frame",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-writing.2.caption-own-drawings",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.scripts-writing-systems.2.copy-words-model",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.scripts-writing-systems.2.identify-special-marks",
+    "subject": "world-languages",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.world-languages.aivo.presentational-speaking.6.narrate-picture-sequence",
     "subject": "world-languages",
     "grade": "6",
@@ -10192,6 +14576,150 @@
     ]
    },
    {
+    "id": "u.writing.aivo.handwriting-transcription.1.fix-wrong-letter",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.aivo.handwriting-transcription.1.print-letters-memory",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.aivo.handwriting-transcription.1.space-between-words",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.aivo.handwriting-transcription.1.type-short-words",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1",
+    "subject": "writing",
+    "grade": "1",
+    "from": "partial_loop",
+    "packs": [
+     "ela-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1a",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1b",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1c",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1d",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1e",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1f",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1g",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1h",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1i",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-1j",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-2",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.writing.ccss.l-1-2a",
     "subject": "writing",
     "grade": "1",
@@ -10210,12 +14738,57 @@
     ]
    },
    {
+    "id": "u.writing.ccss.l-1-2c",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-2d",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-1-2e",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.writing.ccss.w-1-1",
     "subject": "writing",
     "grade": "1",
     "from": "mapping_only",
     "packs": [
      "writing-1-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-1-2",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-1-3",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -10228,6 +14801,132 @@
     ]
    },
    {
+    "id": "u.writing.ccss.w-1-6",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-1-7",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-1-8",
+    "subject": "writing",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g1-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.aivo.handwriting-transcription.2.timed-legible-copy",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.aivo.handwriting-transcription.2.type-full-sentence",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.aivo.handwriting-transcription.2.write-dictated-sentences",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-1",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-1a",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-1b",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-1c",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-1d",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-1e",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-1f",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-2",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.writing.ccss.l-2-2a",
     "subject": "writing",
     "grade": "2",
@@ -10237,12 +14936,120 @@
     ]
    },
    {
+    "id": "u.writing.ccss.l-2-2b",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-2c",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-2d",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-2e",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-3",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-2-3a",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.writing.ccss.w-2-1",
     "subject": "writing",
     "grade": "2",
     "from": "mapping_only",
     "packs": [
      "writing-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-2-2",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-2-3",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-2-5",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-2-6",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-2-7",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-2-8",
+    "subject": "writing",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "writing-g2-lessons-fall-2026@1.0.0"
     ]
    },
    {
@@ -10281,6 +15088,20 @@
    "removed": []
   },
   "changedCells": [
+   {
+    "subject": "art",
+    "grade": "1",
+    "objectives": 16,
+    "before": 0,
+    "after": 16
+   },
+   {
+    "subject": "art",
+    "grade": "2",
+    "objectives": 17,
+    "before": 0,
+    "after": 17
+   },
    {
     "subject": "art",
     "grade": "4",
@@ -10352,18 +15173,53 @@
     "after": 18
    },
    {
+    "subject": "engineering",
+    "grade": "K",
+    "objectives": 6,
+    "before": 5,
+    "after": 6
+   },
+   {
+    "subject": "engineering",
+    "grade": "1",
+    "objectives": 6,
+    "before": 0,
+    "after": 6
+   },
+   {
+    "subject": "engineering",
+    "grade": "2",
+    "objectives": 6,
+    "before": 0,
+    "after": 6
+   },
+   {
     "subject": "executive-function",
     "grade": "1",
     "objectives": 14,
     "before": 0,
-    "after": 1
+    "after": 14
    },
    {
     "subject": "executive-function",
     "grade": "2",
     "objectives": 14,
     "before": 0,
-    "after": 1
+    "after": 14
+   },
+   {
+    "subject": "geography",
+    "grade": "1",
+    "objectives": 18,
+    "before": 0,
+    "after": 18
+   },
+   {
+    "subject": "geography",
+    "grade": "2",
+    "objectives": 18,
+    "before": 0,
+    "after": 18
    },
    {
     "subject": "geography",
@@ -10398,14 +15254,14 @@
     "grade": "1",
     "objectives": 21,
     "before": 0,
-    "after": 1
+    "after": 21
    },
    {
     "subject": "life",
     "grade": "2",
     "objectives": 21,
     "before": 0,
-    "after": 1
+    "after": 21
    },
    {
     "subject": "life",
@@ -10458,17 +15314,38 @@
    },
    {
     "subject": "math",
+    "grade": "K",
+    "objectives": 25,
+    "before": 24,
+    "after": 25
+   },
+   {
+    "subject": "math",
     "grade": "1",
     "objectives": 24,
     "before": 0,
-    "after": 6
+    "after": 24
    },
    {
     "subject": "math",
     "grade": "2",
     "objectives": 28,
     "before": 0,
-    "after": 5
+    "after": 28
+   },
+   {
+    "subject": "music",
+    "grade": "1",
+    "objectives": 17,
+    "before": 0,
+    "after": 17
+   },
+   {
+    "subject": "music",
+    "grade": "2",
+    "objectives": 18,
+    "before": 0,
+    "after": 18
    },
    {
     "subject": "music",
@@ -10489,14 +15366,14 @@
     "grade": "1",
     "objectives": 16,
     "before": 0,
-    "after": 1
+    "after": 16
    },
    {
     "subject": "physical-education",
     "grade": "2",
     "objectives": 15,
     "before": 0,
-    "after": 1
+    "after": 15
    },
    {
     "subject": "physical-education",
@@ -10538,14 +15415,14 @@
     "grade": "1",
     "objectives": 48,
     "before": 2,
-    "after": 7
+    "after": 48
    },
    {
     "subject": "reading",
     "grade": "2",
     "objectives": 40,
     "before": 5,
-    "after": 7
+    "after": 40
    },
    {
     "subject": "reading",
@@ -10560,6 +15437,20 @@
     "objectives": 29,
     "before": 0,
     "after": 1
+   },
+   {
+    "subject": "science",
+    "grade": "1",
+    "objectives": 13,
+    "before": 0,
+    "after": 13
+   },
+   {
+    "subject": "science",
+    "grade": "2",
+    "objectives": 15,
+    "before": 0,
+    "after": 15
    },
    {
     "subject": "science",
@@ -10581,6 +15472,27 @@
     "objectives": 4,
     "before": 0,
     "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "K",
+    "objectives": 15,
+    "before": 14,
+    "after": 15
+   },
+   {
+    "subject": "social",
+    "grade": "1",
+    "objectives": 15,
+    "before": 0,
+    "after": 15
+   },
+   {
+    "subject": "social",
+    "grade": "2",
+    "objectives": 15,
+    "before": 0,
+    "after": 15
    },
    {
     "subject": "social",
@@ -10654,6 +15566,20 @@
    },
    {
     "subject": "social-studies",
+    "grade": "1",
+    "objectives": 14,
+    "before": 0,
+    "after": 14
+   },
+   {
+    "subject": "social-studies",
+    "grade": "2",
+    "objectives": 14,
+    "before": 0,
+    "after": 14
+   },
+   {
+    "subject": "social-studies",
     "grade": "6",
     "objectives": 87,
     "before": 0,
@@ -10678,14 +15604,14 @@
     "grade": "1",
     "objectives": 21,
     "before": 0,
-    "after": 1
+    "after": 21
    },
    {
     "subject": "speech",
     "grade": "2",
     "objectives": 21,
     "before": 0,
-    "after": 1
+    "after": 21
    },
    {
     "subject": "speech",
@@ -10752,6 +15678,20 @@
    },
    {
     "subject": "world-languages",
+    "grade": "1",
+    "objectives": 16,
+    "before": 0,
+    "after": 16
+   },
+   {
+    "subject": "world-languages",
+    "grade": "2",
+    "objectives": 16,
+    "before": 0,
+    "after": 16
+   },
+   {
+    "subject": "world-languages",
     "grade": "6",
     "objectives": 16,
     "before": 0,
@@ -10804,14 +15744,14 @@
     "grade": "1",
     "objectives": 28,
     "before": 0,
-    "after": 4
+    "after": 28
    },
    {
     "subject": "writing",
     "grade": "2",
     "objectives": 25,
     "before": 0,
-    "after": 2
+    "after": 25
    },
    {
     "subject": "writing",
@@ -10841,8 +15781,8 @@
    "subject": "art",
    "file": "work-order/art.json",
    "rows": 235,
-   "remaining": 200,
-   "sha256": "51f068a89a94443254d737e05ec794ce72f605164b0d5c53752b6f359f1c1372"
+   "remaining": 167,
+   "sha256": "7f37ded9e49467cdb2901163141ea115c60e0a2f2a03c7c294814bea3409ba77"
   },
   {
    "subject": "coding",
@@ -10855,99 +15795,99 @@
    "subject": "engineering",
    "file": "work-order/engineering.json",
    "rows": 116,
-   "remaining": 98,
-   "sha256": "1abc5f9746f240aae79505c83f279279213b33cad9995a3397e84fa38e91453a"
+   "remaining": 85,
+   "sha256": "7a8d75ccd912d41381d87a3e8b425ce8072089ad0b6f03756afb57fc6f61b14c"
   },
   {
    "subject": "executive-function",
    "file": "work-order/executive-function.json",
    "rows": 196,
-   "remaining": 155,
-   "sha256": "c44f8d822b1e6840e4d59ef7da6d83866c7e7e9cb7b5594b4c73bcc33a9f11df"
+   "remaining": 129,
+   "sha256": "9033e7ecf1c21e54bd4d2b8f9a1f8b24d05929dc3a411ab8461feade6408d070"
   },
   {
    "subject": "geography",
    "file": "work-order/geography.json",
    "rows": 252,
-   "remaining": 207,
-   "sha256": "36adce164bdbd65c6821a155420ee81a68c7a461f742b438b59d9a290387c11b"
+   "remaining": 171,
+   "sha256": "d7ae63d3ad11dce81530640289bae6af849ab4a8ee590040324392542abb1c15"
   },
   {
    "subject": "life",
    "file": "work-order/life.json",
    "rows": 292,
-   "remaining": 248,
-   "sha256": "7d20842114f19fff10ef8c30412c70b29c4b38e12a096e94e586b96e9f797ada"
+   "remaining": 208,
+   "sha256": "f90f5bc8bca77aa0f9db4671cc9de56638dcbb7b86a99bf0cd3bdde996684989"
   },
   {
    "subject": "math",
    "file": "work-order/math.json",
    "rows": 549,
-   "remaining": 477,
-   "sha256": "48dc0b97185089bb153f0e58af79a6f30e14ae350d1da5e644c975ce34b170b8"
+   "remaining": 435,
+   "sha256": "99e9fd77fb5f760c1e4f5685b05fb8f7098c29816fc3f432db539601a38a1419"
   },
   {
    "subject": "music",
    "file": "work-order/music.json",
    "rows": 234,
-   "remaining": 197,
-   "sha256": "2fb05fb0a307ea2f0ff5c56e26dc43786e6612482da64865558e8c14bb581b14"
+   "remaining": 162,
+   "sha256": "81af79d9fedf3fc020a47a0631e0923c84529a11a477dbb56888f0b2c13db304"
   },
   {
    "subject": "physical-education",
    "file": "work-order/physical-education.json",
    "rows": 208,
-   "remaining": 171,
-   "sha256": "b73dadf071c9cfc31812af6771dffe9d82b50cc6d6648508d6522807d6791f89"
+   "remaining": 142,
+   "sha256": "9d8f498d4a1d5caf2c168de29df83186cfc0cce9b32065c3727b12865dcbc0f7"
   },
   {
    "subject": "reading",
    "file": "work-order/reading.json",
    "rows": 397,
-   "remaining": 312,
-   "sha256": "b028ff690056dffdafa1b68656e05af63590566597b96d17d9bd18774d2d9460"
+   "remaining": 238,
+   "sha256": "96cee96ac5ce9641662610b65c65fa69f89b24a591d7ac9dbbc6af573df304fe"
   },
   {
    "subject": "science",
    "file": "work-order/science.json",
    "rows": 257,
-   "remaining": 215,
-   "sha256": "72fac97869c054b475b5eecc1f87ca015367320cd6cb54157296d36b6337f71f"
+   "remaining": 187,
+   "sha256": "c933dd01b3b5e983bb870f8f6befd4fb9285dd9ec985390eac370cd7fb7da701"
   },
   {
    "subject": "social",
    "file": "work-order/social.json",
    "rows": 210,
-   "remaining": 172,
-   "sha256": "67735dc1520cba8c46e6a783e433c0c8cdc97dca621a12f473a408de578c0a1d"
+   "remaining": 141,
+   "sha256": "9082b73ecabd66fbd9a73244831b9453eea4da3dd38ce2890a9d3b439a20ad85"
   },
   {
    "subject": "social-studies",
    "file": "work-order/social-studies.json",
    "rows": 483,
-   "remaining": 385,
-   "sha256": "0fa45273cbd6a7bc54c845eb667718debd64a7b786a6141aa61496a1e3f0e546"
+   "remaining": 357,
+   "sha256": "8ec6b83ffd8933be860b9201eab2e552915a61fdfc462dc93e86bcf12cdd32fb"
   },
   {
    "subject": "speech",
    "file": "work-order/speech.json",
    "rows": 250,
-   "remaining": 198,
-   "sha256": "77b8a38bc7301ebfef126a1ade664d0df876879c99e4e25dd68c38ed7fde48ae"
+   "remaining": 158,
+   "sha256": "acabd274a5ebf671e32093825e6d63d348a8429c8630d7692c421b111ee16cf7"
   },
   {
    "subject": "world-languages",
    "file": "work-order/world-languages.json",
    "rows": 209,
-   "remaining": 182,
-   "sha256": "70ece9fe6d48df4413df9d3ddce594075e1fbc188e7e9e56ce160ec7b9744d44"
+   "remaining": 150,
+   "sha256": "edbdbcf79e95e4c4a2ebc45459511b893d3d80985bf01339a6cdb138871b1a08"
   },
   {
    "subject": "writing",
    "file": "work-order/writing.json",
    "rows": 408,
-   "remaining": 360,
-   "sha256": "8359ceee9fec9e17bd77c4185b4848d2105ed4374a09cd38e1367bc4dd3e761a"
+   "remaining": 313,
+   "sha256": "dee98bae26242cbfbefb6a640da3b94c2268c2e32e4ca19f47d7438c662a3b97"
   }
  ]
 }

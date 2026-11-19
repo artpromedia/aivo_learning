@@ -4120,7 +4120,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.number-words-math",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -4132,8 +4147,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -4142,15 +4156,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -4158,15 +4188,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -4177,17 +4213,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -4197,22 +4262,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -4250,7 +4326,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.sort-cognate-pairs",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -4262,8 +4353,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -4272,15 +4362,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -4288,15 +4394,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -4307,17 +4419,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -4327,22 +4468,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -4380,7 +4532,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.act-greeting-custom",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -4392,8 +4559,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -4402,15 +4568,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -4418,15 +4600,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -4437,17 +4625,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -4457,22 +4674,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -4510,7 +4738,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.sort-culture-products",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -4522,8 +4765,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -4532,15 +4774,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -4548,15 +4806,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -4567,17 +4831,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -4587,22 +4880,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -4640,7 +4944,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.ask-answer-names",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -4652,8 +4971,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -4662,15 +4980,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -4678,15 +5012,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -4697,17 +5037,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -4717,22 +5086,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -4770,7 +5150,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.respond-yes-no",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -4782,8 +5177,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -4792,15 +5186,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -4808,15 +5218,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -4827,17 +5243,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -4847,22 +5292,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -4900,7 +5356,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.act-out-story-words",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -4912,8 +5383,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -4922,15 +5392,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -4938,15 +5424,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -4957,17 +5449,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -4977,22 +5498,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -5030,7 +5562,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.match-spoken-words",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -5042,8 +5589,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -5052,15 +5598,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -5068,15 +5630,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -5087,17 +5655,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -5107,22 +5704,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -5160,7 +5768,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.match-written-words",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -5172,8 +5795,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -5182,15 +5804,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -5198,15 +5836,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -5217,17 +5861,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -5237,22 +5910,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -5290,7 +5974,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.recognize-name-labels",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -5302,8 +6001,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -5312,15 +6010,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -5328,15 +6042,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -5347,17 +6067,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -5367,22 +6116,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -5420,7 +6180,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.name-show-tell",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -5432,8 +6207,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -5442,15 +6216,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -5458,15 +6248,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -5477,17 +6273,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -5497,22 +6322,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -5550,7 +6386,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.recite-memorized-lines",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -5562,8 +6413,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -5572,15 +6422,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -5588,15 +6454,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -5607,17 +6479,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -5627,22 +6528,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -5680,7 +6592,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.greeting-card-name",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -5692,8 +6619,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -5702,15 +6628,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -5718,15 +6660,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -5737,17 +6685,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      },
      {
       "route": "lesson_shell_prepare",
@@ -5786,22 +6763,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "unscored_practice",
-   "statusReason": "only a studio practice lesson reaches the skill: it is intentionally unscored and records no skill-graph evidence",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "author a scored lesson with a real check for the skill (the studio practice lesson's own header names this as its replacement)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -5839,7 +6827,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.label-picture-words",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -5851,8 +6854,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -5861,15 +6863,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -5877,15 +6895,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -5896,17 +6920,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -5916,22 +6969,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -5969,7 +7033,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.match-symbols-sounds",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -5981,8 +7060,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -5991,15 +7069,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6007,15 +7101,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -6026,17 +7126,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      },
      {
       "route": "lesson_shell_prepare",
@@ -6075,22 +7204,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "unscored_practice",
-   "statusReason": "only a studio practice lesson reaches the skill: it is intentionally unscored and records no skill-graph evidence",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "author a scored lesson with a real check for the skill (the studio practice lesson's own header names this as its replacement)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -6126,7 +7266,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.1.trace-letters-strokes",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6138,8 +7293,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6148,15 +7302,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6164,15 +7334,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -6183,17 +7359,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6203,22 +7408,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -6256,7 +7472,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.find-new-sounds",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6268,8 +7499,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6278,15 +7508,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6294,15 +7540,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -6313,17 +7565,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6333,22 +7614,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -6386,7 +7678,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.teach-culture-game",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6398,8 +7705,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6408,15 +7714,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6424,15 +7746,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -6443,17 +7771,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6463,22 +7820,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -6516,7 +7884,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.holiday-symbols-identify",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6528,8 +7911,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6538,15 +7920,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6554,15 +7952,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -6573,17 +7977,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6593,22 +8026,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -6646,7 +8090,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.practice-polite-customs",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6658,8 +8117,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6668,15 +8126,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6684,15 +8158,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -6703,17 +8183,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6723,22 +8232,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -6776,7 +8296,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.exchange-age-feelings",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6788,8 +8323,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6798,15 +8332,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6814,15 +8364,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -6833,17 +8389,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6853,22 +8438,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -6906,7 +8502,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.request-object-politely",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6918,8 +8529,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6928,15 +8538,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6944,15 +8570,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -6963,17 +8595,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6983,22 +8644,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7036,7 +8708,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.choose-matching-picture",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7048,8 +8735,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7058,15 +8744,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7074,15 +8776,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -7093,17 +8801,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7113,22 +8850,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7166,7 +8914,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.follow-two-step-directions",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7178,8 +8941,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7188,15 +8950,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7204,15 +8982,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -7223,17 +9007,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7243,22 +9056,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7296,7 +9120,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.match-sentences-pictures",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7308,8 +9147,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7318,15 +9156,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7334,15 +9188,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -7353,17 +9213,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      },
      {
       "route": "lesson_shell_prepare",
@@ -7402,22 +9291,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "unscored_practice",
-   "statusReason": "only a studio practice lesson reaches the skill: it is intentionally unscored and records no skill-graph evidence",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "author a scored lesson with a real check for the skill (the studio practice lesson's own header names this as its replacement)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7455,7 +9355,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.read-labels-captions",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7467,8 +9382,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7477,15 +9391,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7493,15 +9423,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -7512,17 +9448,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7532,22 +9497,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7585,7 +9561,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.calendar-weather-report",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7597,8 +9588,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7607,15 +9597,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7623,15 +9629,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -7642,17 +9654,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7662,22 +9703,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7715,7 +9767,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.present-family-drawing",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7727,8 +9794,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7737,15 +9803,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7753,15 +9835,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -7772,17 +9860,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7792,22 +9909,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7845,7 +9973,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.all-about-me-frame",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7857,8 +10000,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7867,15 +10009,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7883,15 +10041,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -7902,17 +10066,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7922,22 +10115,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7975,7 +10179,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.caption-own-drawings",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7987,8 +10206,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7997,15 +10215,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8013,15 +10247,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -8032,17 +10272,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8052,22 +10321,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8105,7 +10385,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.copy-words-model",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8117,8 +10412,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8127,15 +10421,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8143,15 +10453,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -8162,17 +10478,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8182,22 +10527,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8235,7 +10591,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.world-languages.2.identify-special-marks",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8247,8 +10618,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8257,15 +10627,31 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8273,15 +10659,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "world-languages-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner",
    "course": {
     "kind": "grade",
@@ -8292,17 +10684,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "world-languages-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8312,22 +10733,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "world-languages-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },

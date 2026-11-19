@@ -49,7 +49,9 @@ export const historyTutor: TutorDefinition = defineTutor({
     // band indicators the sequence teaches at grade 1 (D2.Eco.1, D2.Geo.1,
     // D2.His.1) and grade 2 (D2.Civ.1, D2.His.2).
     "social-studies-1-fall-2026",
+    "social-studies-g1-lessons-fall-2026",
     "social-studies-2-fall-2026",
+    "social-studies-g2-lessons-fall-2026",
     "history-3-5-fall-2026",
     "social-studies-6-8-fall-2026",
     "social-studies-6-8-loops-fall-2026",

@@ -6740,7 +6740,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.answer-pattern-improv",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6752,8 +6768,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6762,16 +6777,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6779,15 +6810,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -6798,17 +6835,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6818,22 +6884,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -6871,7 +6948,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.compose-rhythm-cards",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -6883,8 +6976,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -6893,16 +6985,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -6910,15 +7018,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -6929,17 +7043,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -6949,22 +7092,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7002,7 +7156,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.legato-staccato-movement",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7014,8 +7184,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7024,16 +7193,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7041,15 +7226,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -7060,17 +7251,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7080,22 +7300,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7134,7 +7365,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.make-crescendo-decrescendo",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7146,8 +7393,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7156,16 +7402,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7173,15 +7435,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -7192,17 +7460,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7212,22 +7509,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7265,7 +7573,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.use-forte-piano",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7277,8 +7601,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7287,16 +7610,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7304,15 +7643,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -7323,17 +7668,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7343,22 +7717,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7397,7 +7782,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.describe-with-cards",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7409,8 +7810,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7419,16 +7819,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7436,15 +7852,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -7455,17 +7877,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7475,22 +7926,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7529,7 +7991,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.move-to-sections",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7541,8 +8019,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7551,16 +8028,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7568,15 +8061,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -7587,17 +8086,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      },
      {
       "route": "lesson_shell_prepare",
@@ -7636,22 +8164,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "unscored_practice",
-   "statusReason": "only a studio practice lesson reaches the skill: it is intentionally unscored and records no skill-graph evidence",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "author a scored lesson with a real check for the skill (the studio practice lesson's own header names this as its replacement)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7689,7 +8228,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.voices-or-instruments",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7701,8 +8256,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7711,16 +8265,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7728,15 +8298,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -7747,17 +8323,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7767,22 +8372,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7821,7 +8437,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.play-from-icons",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7833,8 +8465,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7843,16 +8474,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7860,15 +8507,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -7879,17 +8532,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -7899,22 +8581,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -7953,7 +8646,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.read-stick-notation",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -7965,8 +8674,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -7975,16 +8683,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -7992,15 +8716,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -8011,17 +8741,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8031,22 +8790,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8084,7 +8854,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.write-heard-rhythms",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8096,8 +8882,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8106,16 +8891,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8123,15 +8924,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -8142,17 +8949,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8162,22 +8998,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8215,7 +9062,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.echo-three-note-patterns",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8227,8 +9090,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8237,16 +9099,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8254,15 +9132,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -8273,17 +9157,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8293,22 +9206,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8346,7 +9270,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.match-a-pitch",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8358,8 +9298,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8368,16 +9307,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8385,15 +9340,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -8404,17 +9365,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8424,22 +9414,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8477,7 +9478,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.steps-versus-leaps",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8489,8 +9506,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8499,16 +9515,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8516,15 +9548,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -8535,17 +9573,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8555,22 +9622,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8609,7 +9687,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.beat-versus-rhythm",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8621,8 +9715,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8631,16 +9724,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8648,15 +9757,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -8667,17 +9782,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8687,22 +9831,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8740,7 +9895,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.clap-quarter-eighth",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8752,8 +9923,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8762,16 +9932,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8779,15 +9965,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -8798,17 +9990,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8818,22 +10039,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8872,7 +10104,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "aivo.music.1.hold-group-beat",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8884,8 +10132,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8894,16 +10141,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8911,15 +10174,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g1-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -8930,17 +10199,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g1-lessons-fall-2026",
+        "gradeLabel": "1",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8950,22 +10248,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g1-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9004,7 +10313,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.new-lyrics-known-tune",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9016,8 +10341,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9026,16 +10350,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9043,15 +10383,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -9062,17 +10408,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      },
      {
       "route": "lesson_shell_prepare",
@@ -9111,22 +10486,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "unscored_practice",
-   "statusReason": "only a studio practice lesson reaches the skill: it is intentionally unscored and records no skill-graph evidence",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "author a scored lesson with a real check for the skill (the studio practice lesson's own header names this as its replacement)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9165,7 +10551,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.pentatonic-improv",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9177,8 +10579,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9187,16 +10588,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9204,15 +10621,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -9223,17 +10646,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9243,22 +10695,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9297,7 +10760,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.two-section-rhythm",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9309,8 +10788,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9319,16 +10797,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9336,15 +10830,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -9355,17 +10855,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9375,22 +10904,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9428,7 +10968,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.four-dynamic-levels",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9440,8 +10996,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9450,16 +11005,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9467,15 +11038,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -9486,17 +11063,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9506,22 +11112,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9560,7 +11177,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.match-mood-choices",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9572,8 +11205,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9582,16 +11214,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9599,15 +11247,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -9618,17 +11272,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9638,22 +11321,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9692,7 +11386,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.perform-articulations",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9704,8 +11414,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9714,16 +11423,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9731,15 +11456,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -9750,17 +11481,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9770,22 +11530,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9824,7 +11595,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.describe-musical-changes",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9836,8 +11623,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9846,16 +11632,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9863,15 +11665,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -9882,17 +11690,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9902,22 +11739,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9955,7 +11803,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.hear-ab-aba",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9967,8 +11831,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9977,16 +11840,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9994,15 +11873,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -10013,17 +11898,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10033,22 +11947,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10087,7 +12012,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.hear-instrument-families",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10099,8 +12040,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10109,16 +12049,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10126,15 +12082,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -10145,17 +12107,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10165,22 +12156,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10218,7 +12220,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.place-notes-staff",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10230,8 +12248,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10240,16 +12257,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10257,15 +12290,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -10276,17 +12315,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      },
      {
       "route": "lesson_shell_prepare",
@@ -10325,22 +12393,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "unscored_practice",
-   "statusReason": "only a studio practice lesson reaches the skill: it is intentionally unscored and records no skill-graph evidence",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "author a scored lesson with a real check for the skill (the studio practice lesson's own header names this as its replacement)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10380,7 +12459,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.read-rests-half-notes",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10392,8 +12487,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10402,16 +12496,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10419,15 +12529,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -10438,17 +12554,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10458,22 +12603,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10512,7 +12668,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.read-sol-mi-la",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10524,8 +12696,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10534,16 +12705,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10551,15 +12738,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -10570,17 +12763,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10590,22 +12812,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10643,7 +12876,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.label-melodic-direction",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10655,8 +12904,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10665,16 +12913,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10682,15 +12946,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -10701,17 +12971,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10721,22 +13020,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10775,7 +13085,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.pentatonic-melodies",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10787,8 +13113,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10797,16 +13122,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10814,15 +13155,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -10833,17 +13180,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10853,22 +13229,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10906,7 +13293,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.play-by-ear-simple",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10918,8 +13321,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10928,16 +13330,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10945,15 +13363,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -10964,17 +13388,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10984,22 +13437,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -11037,7 +13501,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.feel-twos-threes",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -11049,8 +13529,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -11059,16 +13538,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -11076,15 +13571,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -11095,17 +13596,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -11115,22 +13645,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -11168,7 +13709,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.perform-with-rests",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -11180,8 +13737,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -11190,16 +13746,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -11207,15 +13779,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -11226,17 +13804,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -11246,22 +13853,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -11300,7 +13918,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "aivo.music.2.play-longer-values",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -11312,8 +13946,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -11322,16 +13955,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -11339,15 +13988,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g2-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-music (subject specialist) with cadence renderer owner",
    "course": {
     "kind": "grade",
@@ -11358,17 +14013,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "music-g2-lessons-fall-2026",
+        "gradeLabel": "2",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -11378,22 +14062,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "music-g2-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },

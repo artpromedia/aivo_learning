@@ -45,6 +45,9 @@ export const selTutor: TutorDefinition = defineTutor({
     "sel-k2-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "sel-k-lessons-fall-2026",
+    "sel-k-gap-fall-2026",
+    "sel-g1-lessons-fall-2026",
+    "sel-g2-lessons-fall-2026",
     "sel-3-5-fall-2026",
     "sel-3-5-depth-fall-2026",
     "sel-6-8-fall-2026",

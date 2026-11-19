@@ -182,6 +182,41 @@ import { lifeSkills912DepthFall2026 } from "./life-skills-9-12-depth-fall-2026.j
 import { sel912DepthFall2026 } from "./sel-9-12-depth-fall-2026.js";
 import { speech912DepthFall2026 } from "./speech-9-12-depth-fall-2026.js";
 import { worldLanguages912DepthFall2026 } from "./world-languages-9-12-depth-fall-2026.js";
+// K12-9 Wave 1: generated Kindergarten gap-closure & Grades 1–2 skill-lesson packs
+// (scripts/curriculum/k12-9-wave1-lesson-packs.mjs).
+import { mathKGapFall2026 } from "./math-k-gap-fall-2026.js";
+import { selKGapFall2026 } from "./sel-k-gap-fall-2026.js";
+import { stemEngineeringKGapFall2026 } from "./stem-engineering-k-gap-fall-2026.js";
+import { creativeArtsG1LessonsFall2026 } from "./creative-arts-g1-lessons-fall-2026.js";
+import { creativeArtsG2LessonsFall2026 } from "./creative-arts-g2-lessons-fall-2026.js";
+import { elaG1LessonsFall2026 } from "./ela-g1-lessons-fall-2026.js";
+import { elaG2LessonsFall2026 } from "./ela-g2-lessons-fall-2026.js";
+import { executiveFunctionG1LessonsFall2026 } from "./executive-function-g1-lessons-fall-2026.js";
+import { executiveFunctionG2LessonsFall2026 } from "./executive-function-g2-lessons-fall-2026.js";
+import { geographyG1LessonsFall2026 } from "./geography-g1-lessons-fall-2026.js";
+import { geographyG2LessonsFall2026 } from "./geography-g2-lessons-fall-2026.js";
+import { lifeSkillsG1LessonsFall2026 } from "./life-skills-g1-lessons-fall-2026.js";
+import { lifeSkillsG2LessonsFall2026 } from "./life-skills-g2-lessons-fall-2026.js";
+import { mathG1LessonsFall2026 } from "./math-g1-lessons-fall-2026.js";
+import { mathG2LessonsFall2026 } from "./math-g2-lessons-fall-2026.js";
+import { musicG1LessonsFall2026 } from "./music-g1-lessons-fall-2026.js";
+import { musicG2LessonsFall2026 } from "./music-g2-lessons-fall-2026.js";
+import { peHealthG1LessonsFall2026 } from "./pe-health-g1-lessons-fall-2026.js";
+import { peHealthG2LessonsFall2026 } from "./pe-health-g2-lessons-fall-2026.js";
+import { scienceG1LessonsFall2026 } from "./science-g1-lessons-fall-2026.js";
+import { scienceG2LessonsFall2026 } from "./science-g2-lessons-fall-2026.js";
+import { selG1LessonsFall2026 } from "./sel-g1-lessons-fall-2026.js";
+import { selG2LessonsFall2026 } from "./sel-g2-lessons-fall-2026.js";
+import { socialStudiesG1LessonsFall2026 } from "./social-studies-g1-lessons-fall-2026.js";
+import { socialStudiesG2LessonsFall2026 } from "./social-studies-g2-lessons-fall-2026.js";
+import { speechG1LessonsFall2026 } from "./speech-g1-lessons-fall-2026.js";
+import { speechG2LessonsFall2026 } from "./speech-g2-lessons-fall-2026.js";
+import { stemEngineeringG1LessonsFall2026 } from "./stem-engineering-g1-lessons-fall-2026.js";
+import { stemEngineeringG2LessonsFall2026 } from "./stem-engineering-g2-lessons-fall-2026.js";
+import { worldLanguagesG1LessonsFall2026 } from "./world-languages-g1-lessons-fall-2026.js";
+import { worldLanguagesG2LessonsFall2026 } from "./world-languages-g2-lessons-fall-2026.js";
+import { writingG1LessonsFall2026 } from "./writing-g1-lessons-fall-2026.js";
+import { writingG2LessonsFall2026 } from "./writing-g2-lessons-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -354,6 +389,40 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [sel912DepthFall2026.id]: sel912DepthFall2026,
   [speech912DepthFall2026.id]: speech912DepthFall2026,
   [worldLanguages912DepthFall2026.id]: worldLanguages912DepthFall2026,
+  // K12-9 Wave 1: Kindergarten gap-closure & Grades 1–2 skill-lesson packs
+  [mathKGapFall2026.id]: mathKGapFall2026,
+  [selKGapFall2026.id]: selKGapFall2026,
+  [stemEngineeringKGapFall2026.id]: stemEngineeringKGapFall2026,
+  [creativeArtsG1LessonsFall2026.id]: creativeArtsG1LessonsFall2026,
+  [creativeArtsG2LessonsFall2026.id]: creativeArtsG2LessonsFall2026,
+  [elaG1LessonsFall2026.id]: elaG1LessonsFall2026,
+  [elaG2LessonsFall2026.id]: elaG2LessonsFall2026,
+  [executiveFunctionG1LessonsFall2026.id]: executiveFunctionG1LessonsFall2026,
+  [executiveFunctionG2LessonsFall2026.id]: executiveFunctionG2LessonsFall2026,
+  [geographyG1LessonsFall2026.id]: geographyG1LessonsFall2026,
+  [geographyG2LessonsFall2026.id]: geographyG2LessonsFall2026,
+  [lifeSkillsG1LessonsFall2026.id]: lifeSkillsG1LessonsFall2026,
+  [lifeSkillsG2LessonsFall2026.id]: lifeSkillsG2LessonsFall2026,
+  [mathG1LessonsFall2026.id]: mathG1LessonsFall2026,
+  [mathG2LessonsFall2026.id]: mathG2LessonsFall2026,
+  [musicG1LessonsFall2026.id]: musicG1LessonsFall2026,
+  [musicG2LessonsFall2026.id]: musicG2LessonsFall2026,
+  [peHealthG1LessonsFall2026.id]: peHealthG1LessonsFall2026,
+  [peHealthG2LessonsFall2026.id]: peHealthG2LessonsFall2026,
+  [scienceG1LessonsFall2026.id]: scienceG1LessonsFall2026,
+  [scienceG2LessonsFall2026.id]: scienceG2LessonsFall2026,
+  [selG1LessonsFall2026.id]: selG1LessonsFall2026,
+  [selG2LessonsFall2026.id]: selG2LessonsFall2026,
+  [socialStudiesG1LessonsFall2026.id]: socialStudiesG1LessonsFall2026,
+  [socialStudiesG2LessonsFall2026.id]: socialStudiesG2LessonsFall2026,
+  [speechG1LessonsFall2026.id]: speechG1LessonsFall2026,
+  [speechG2LessonsFall2026.id]: speechG2LessonsFall2026,
+  [stemEngineeringG1LessonsFall2026.id]: stemEngineeringG1LessonsFall2026,
+  [stemEngineeringG2LessonsFall2026.id]: stemEngineeringG2LessonsFall2026,
+  [worldLanguagesG1LessonsFall2026.id]: worldLanguagesG1LessonsFall2026,
+  [worldLanguagesG2LessonsFall2026.id]: worldLanguagesG2LessonsFall2026,
+  [writingG1LessonsFall2026.id]: writingG1LessonsFall2026,
+  [writingG2LessonsFall2026.id]: writingG2LessonsFall2026,
 };
 
 

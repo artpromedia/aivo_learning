@@ -57,7 +57,11 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "executive-function-k-lessons-fall-2026",
     // K12-8: grades 1–2 loops for life skills and executive function.
     "life-skills-1-2-fall-2026",
+    "life-skills-g1-lessons-fall-2026",
+    "life-skills-g2-lessons-fall-2026",
     "executive-function-1-2-fall-2026",
+    "executive-function-g1-lessons-fall-2026",
+    "executive-function-g2-lessons-fall-2026",
     "life-skills-6-plus-fall-2026",
     "life-skills-6-8-loops-fall-2026",
     "executive-function-6-8-fall-2026",

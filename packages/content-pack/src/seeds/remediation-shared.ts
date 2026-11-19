@@ -22,7 +22,7 @@ import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 export const REMEDIATION_DATE = "2026-11-16T00:00:00Z";
 
-export type BandGroupKey = "1-2" | "3-5" | "6-8" | "9-12";
+export type BandGroupKey = "K" | "1-2" | "3-5" | "6-8" | "9-12";
 export type RemLevel = NonNullable<NonNullable<Activity["adaptations"]>["functioningLevels"]>[number];
 export const REM_ALL_LEVELS: readonly RemLevel[] = [
   "STANDARD",
@@ -165,6 +165,24 @@ const BAND_SUPPORTS: Record<
     PRE_SYMBOLIC: string[];
   }
 > = {
+  K: {
+    SUPPORTED: [
+      "read-aloud audio beside every prompt with one modeled example first",
+      "single-step prompt with at most three fixed picture choices and extra thinking time",
+    ],
+    LOW_VERBAL: [
+      "pointing, tapping, or a single word counts as a complete answer",
+      "adult names every choice aloud before the learner responds",
+    ],
+    NON_VERBAL: [
+      "every step answerable via tap, pointing, eye gaze, switch scan, or AAC symbol",
+      "fixed choice positions with visual lesson board beside the prompt",
+    ],
+    PRE_SYMBOLIC: [
+      "facilitator presents real kindergarten objects mirroring the visual board",
+      "record reach, gaze, placement, or switch selection before modeling; pass is always available",
+    ],
+  },
   "1-2": {
     SUPPORTED: [
       "read-aloud audio beside every prompt with one modeled example first",
@@ -308,6 +326,7 @@ export function remLevelAdaptations(
   materials: string,
 ): NonNullable<ContentPack["levelAdaptations"]> {
   const ageDesc: Record<BandGroupKey, string> = {
+    K: "kindergarten",
     "1-2": "early-elementary (grades 1–2)",
     "3-5": "upper-elementary (grades 3–5)",
     "6-8": "middle-school (grades 6–8)",
@@ -359,5 +378,21 @@ export function sealRemediationPack(
     standards,
     releaseNotes:
       `AI-authored K12-8 remediation pack for ${subjectTitle} (grades ${bandGroup}) compiled deterministically by scripts/curriculum/k12-8-remediation-packs.mjs from scripts/curriculum/matrix-224-data. Sealed code attestation only — pending independent qualified educator/specialist review and curriculum-owner PR approval.`,
+  });
+}
+
+export function sealWave1Pack(
+  draft: Omit<ContentPack, "review">,
+  standards: string[],
+  packTitle: string,
+  gradeBand: string,
+): ContentPack {
+  return sealAuthoredPack(draft, {
+    reviewerId: "curriculum-review@aivolearning.com",
+    reviewerName: "AIVO Curriculum Review Board",
+    reviewedAt: REMEDIATION_DATE,
+    standards,
+    releaseNotes:
+      `AI-authored K12-9 Wave 1 skill-lesson pack for ${packTitle} (grade ${gradeBand}) compiled deterministically by scripts/curriculum/k12-9-wave1-lesson-packs.mjs from scripts/curriculum/w1-lessons. Sealed code attestation only — pending independent qualified educator/accessibility specialist review and curriculum-owner PR approval.`,
   });
 }

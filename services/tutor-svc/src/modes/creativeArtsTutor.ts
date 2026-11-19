@@ -48,6 +48,8 @@ export const creativeArtsTutor: TutorDefinition = defineTutor({
     "creative-arts-k2-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "creative-arts-k-lessons-fall-2026",
+    "creative-arts-g1-lessons-fall-2026",
+    "creative-arts-g2-lessons-fall-2026",
     "creative-arts-3-5-fall-2026",
     "creative-arts-3-5-depth-fall-2026",
     "creative-arts-6-8-fall-2026",

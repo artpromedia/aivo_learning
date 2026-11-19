@@ -1,0 +1,130 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  SEEDED_PACKS,
+  validateAuthoredPackFloor,
+  validateContentPack,
+} from "../../../packages/content-pack/dist/index.js";
+import {
+  packDescriptorFor,
+  shardNameFor,
+} from "../k12-9-wave1-lesson-packs.mjs";
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const MANIFEST = JSON.parse(
+  readFileSync(join(REPO_ROOT, "scripts/curriculum/w1-lessons/manifest.json"), "utf8"),
+);
+const VERIFY_NOW = new Date("2026-11-16T23:59:59Z");
+const RECOGNITION_SUBJECTS = new Set([
+  "writing",
+  "speech",
+  "pe_health",
+  "world_languages",
+  "creative_arts",
+  "music",
+  "sel",
+]);
+
+test("K12-9 Wave 1: all 33 exact-grade packs are registered, pass structural + floor gates, and carry honest pending-review provenance", () => {
+  const expectedPacks = new Map();
+  for (const entry of MANIFEST) {
+    const desc = packDescriptorFor(entry);
+    if (!expectedPacks.has(desc.packId)) expectedPacks.set(desc.packId, { desc, entries: [] });
+    expectedPacks.get(desc.packId).entries.push(entry);
+  }
+  assert.equal(expectedPacks.size, 33, "3 K-gap packs + 15 Grade 1 + 15 Grade 2 = 33 packs");
+
+  let totalSkills = 0;
+  let totalActivities = 0;
+  for (const [packId, { desc, entries }] of expectedPacks) {
+    const pack = SEEDED_PACKS[packId];
+    assert.ok(pack, `missing Wave 1 pack in SEEDED_PACKS: ${packId}`);
+    assert.equal(pack.gradeBand, desc.gradeBand, `${packId} must carry exact gradeBand`);
+    assert.equal(pack.subject, desc.packSubject, `${packId} subject`);
+    assert.deepEqual(validateContentPack(pack), [], `${packId}: validateContentPack must return 0 issues`);
+    assert.deepEqual(
+      validateAuthoredPackFloor(pack, { now: VERIFY_NOW }),
+      [],
+      `${packId}: validateAuthoredPackFloor must return 0 issues`,
+    );
+
+    // Honest R9 review provenance: never fabricates owner-attested stamp.
+    assert.doesNotMatch(
+      String(pack.review?.releaseNotes ?? ""),
+      /owner-attested/i,
+      `${packId}: must not claim owner-attested before human review`,
+    );
+    assert.match(
+      String(pack.review?.releaseNotes ?? ""),
+      /pending independent qualified educator/i,
+      `${packId}: must state pending human educator review`,
+    );
+
+    // Every skill in manifest is taught across all 7 instructional phases.
+    const phasesBySkill = new Map();
+    const keyCounts = new Map();
+    for (const act of pack.activities) {
+      if (!phasesBySkill.has(act.skillId)) phasesBySkill.set(act.skillId, new Set());
+      phasesBySkill.get(act.skillId).add(act.phase);
+
+      // R14: NON_VERBAL always supports selection + aac_symbol + switch_scan.
+      const nv = act.adaptations?.variants?.NON_VERBAL;
+      assert.ok(nv, `${act.id}: missing NON_VERBAL variant`);
+      assert.equal(nv.responseMode, "selection", `${act.id}: NON_VERBAL responseMode`);
+      assert.ok(nv.responseModes?.includes("aac_symbol"), `${act.id}: NON_VERBAL must include aac_symbol`);
+      assert.ok(nv.responseModes?.includes("switch_scan"), `${act.id}: NON_VERBAL must include switch_scan`);
+
+      // R12: performance/writing/speaking/motor/SLP/SEL scored items carry recognition evidenceClaim.
+      if (
+        RECOGNITION_SUBJECTS.has(pack.subject) &&
+        ["independent_practice", "formative_check", "transfer", "summative"].includes(act.phase)
+      ) {
+        assert.equal(
+          act.evidenceClaim?.demand,
+          "recognition",
+          `${act.id}: must declare honest recognition evidenceClaim`,
+        );
+      }
+
+      if (act.type === "multiple_choice" || act.type === "tap") {
+        const idx = (act.choices ?? []).findIndex((c) => c.correct);
+        assert.ok(idx >= 0, `${act.id}: must have a correct choice`);
+        keyCounts.set(idx, (keyCounts.get(idx) ?? 0) + 1);
+      }
+    }
+
+    assert.ok(keyCounts.size >= 3, `${packId}: correct choice indices must vary across 0, 1, and 2`);
+    for (const entry of entries) {
+      const phases = phasesBySkill.get(entry.originalSkillId);
+      assert.ok(phases, `${packId}: missing skill ${entry.originalSkillId}`);
+      for (const req of [
+        "instruction",
+        "guided_practice",
+        "independent_practice",
+        "formative_check",
+        "reteach",
+        "transfer",
+        "summative",
+      ]) {
+        assert.ok(phases.has(req), `${packId} ${entry.originalSkillId}: missing phase ${req}`);
+      }
+    }
+
+    // R15: speech sorting uses interactive drag_drop.
+    if (pack.subject === "speech") {
+      const dragDrops = pack.activities.filter((a) => a.type === "drag_drop");
+      assert.equal(dragDrops.length, entries.length, `${packId}: every speech skill has a drag_drop bin-sort`);
+    }
+
+    totalSkills += entries.length;
+    totalActivities += pack.activities.length;
+  }
+
+  assert.equal(totalSkills, 532, "532 unique skills closing all 534 Wave 1 objectives");
+  assert.equal(totalActivities, 4304, "4,304 authored Wave 1 activities");
+  const shards = new Set(MANIFEST.map(shardNameFor));
+  assert.equal(shards.size, 17);
+});

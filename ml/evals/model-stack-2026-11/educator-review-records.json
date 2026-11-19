@@ -815,7 +815,7 @@
       "recordId": "REV-EVAL-rights-cleared-training-queue",
       "artifactKind": "model_stack_eval_artifact",
       "path": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
-      "sha256": "b987c32bda4cf22eadd88ece0e63c7d3b3ae851595887b9b6b1df34f82c6a60a",
+      "sha256": "96d6c8a91ef86f1613fc691b3d08fa44474e49cf1d136598bd0c9fef2127b37a",
       "requiredSpecialistCredential": "Curriculum & Psychometrics Lead + Subject Specialists + Special Education/AT Specialist",
       "status": "pending_human_review",
       "reviewerName": "",

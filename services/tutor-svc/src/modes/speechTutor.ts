@@ -51,6 +51,8 @@ export const speechTutor: TutorDefinition = defineTutor({
     "speech-k-fall-2026",
     "speech-k-lessons-fall-2026",
     "speech-1-2-fall-2026",
+    "speech-g1-lessons-fall-2026",
+    "speech-g2-lessons-fall-2026",
     "speech-3-fall-2026",
     "speech-3-5-depth-fall-2026",
     "speech-6-fall-2026",

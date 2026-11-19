@@ -46,6 +46,9 @@ export const stemEngineeringTutor: TutorDefinition = defineTutor({
     "stem-engineering-k-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "stem-engineering-k-lessons-fall-2026",
+    "stem-engineering-k-gap-fall-2026",
+    "stem-engineering-g1-lessons-fall-2026",
+    "stem-engineering-g2-lessons-fall-2026",
     "stem-engineering-3-5-fall-2026",
     "stem-engineering-6-8-fall-2026",
     "stem-engineering-9-12-fall-2026",
