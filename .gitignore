@@ -110,6 +110,9 @@ migrations-audit/
 # per-run dev dist dirs its stack removes on stop (left behind if it is killed).
 .next-public-enquiry/
 .next-public-enquiry-*/
+# The learning-loop stage spec's dev dist dir (e2e/tests/learning-loop/
+# learner-stage-v1.e2e.spec.ts); a local run of the lane leaves it behind.
+.next-learner-stage-v1-e2e/
 
 # Downloaded CI evidence (JUnit, hierarchies, screenshots, logcat) pulled for
 # failure classification. Screenshots may show seeded learner names/emails —

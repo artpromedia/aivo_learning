@@ -226,6 +226,22 @@ describe("TodayGate — support presentation decides the composition", () => {
     expect(has("plan-list")).toBe(false);
   });
 
+  it("REGRESSION: a plan payload with no items list falls back to the home instead of throwing", async () => {
+    // The plan read is cast from the wire, not validated, so `items` can be
+    // absent: a Today-tasks-only payload carries `todayTasks` and nothing
+    // else. While the stage flag is still resolving, this gate is the one
+    // that is mounted. Pre-fix it read `plan.items.length`, threw a
+    // TypeError during render, and the learner landed on the app-wide error
+    // screen (learning-loop E2E, runs 44458464830 and 44549782589).
+    fetchTodayPlan.mockResolvedValue({
+      state: "live",
+      data: { planId: null, todayTasks: { schemaVersion: 1, source: "plan", planId: null, primary: null, additional: [], availability: "live" } },
+    });
+    await render();
+    expect(has("home-v2")).toBe(true);
+    expect(has("plan-list")).toBe(false);
+  });
+
   it("REGRESSION: a rejected plan read falls back to the home, never a permanent skeleton", async () => {
     fetchTodayPlan.mockRejectedValue(new Error("boom"));
     await render();

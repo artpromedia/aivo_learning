@@ -169,8 +169,12 @@ function LegacyTodayGate({
   }
 
   const plan = envelope.data;
+  // The plan read is cast from the wire, not validated, so `items` is checked
+  // rather than trusted: a payload without a list is not a servable plan, and
+  // it takes the same fallback as an empty one instead of throwing in render.
   const planIsServable =
     plan != null &&
+    Array.isArray(plan.items) &&
     plan.items.length > 0 &&
     (envelope.state === "live" || envelope.state === "partial" || envelope.state === "degraded");
 
