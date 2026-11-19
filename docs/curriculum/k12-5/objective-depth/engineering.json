@@ -6641,7 +6641,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -6652,10 +6655,16 @@
    "teaching": {
     "reviewedPhasesAnywhere": [
      "instruction",
-     "independent_practice"
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-6-8-fall-2026"
+     "stem-engineering-6-8-fall-2026",
+     "stem-engineering-g6-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -6695,14 +6704,65 @@
        "freeForm": 0,
        "activities": 2
       }
+     },
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.predict-bulb-brightness",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.6.spot-electrical-hazards",
@@ -6725,7 +6785,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -6736,10 +6799,16 @@
    "teaching": {
     "reviewedPhasesAnywhere": [
      "instruction",
-     "formative_check"
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-6-8-fall-2026"
+     "stem-engineering-6-8-fall-2026",
+     "stem-engineering-g6-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -6780,14 +6849,65 @@
        "freeForm": 0,
        "activities": 2
       }
+     },
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.spot-electrical-hazards",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.6.use-multimeter",
@@ -6810,7 +6930,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -6821,13 +6944,16 @@
    "teaching": {
     "reviewedPhasesAnywhere": [
      "instruction",
+     "guided_practice",
      "independent_practice",
      "formative_check",
      "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-6-8-fall-2026"
+     "stem-engineering-6-8-fall-2026",
+     "stem-engineering-g6-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -6873,14 +6999,65 @@
        "freeForm": 0,
        "activities": 5
       }
+     },
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.use-multimeter",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.ngss.ms-ets1-1",
@@ -6912,7 +7089,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7016,7 +7196,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7026,10 +7209,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
-     "independent_practice"
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-6-8-fall-2026"
+     "stem-engineering-6-8-fall-2026",
+     "stem-engineering-g6-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -7067,14 +7257,65 @@
        "freeForm": 0,
        "activities": 1
       }
+     },
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "ngss.ms-ets1-4.data-model",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.6.compare-ideal-actual",
@@ -7098,7 +7339,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7107,16 +7351,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g6-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.compare-ideal-actual",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.6.compute-ramp-efficiency",
@@ -7139,7 +7445,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7148,16 +7457,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g6-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.compute-ramp-efficiency",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.6.predict-gear-train",
@@ -7180,7 +7551,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7189,16 +7563,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g6-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.predict-gear-train",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.6.build-cantilever",
@@ -7221,7 +7657,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7230,16 +7669,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g6-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.build-cantilever",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.6.label-tension-compression",
@@ -7262,7 +7763,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7271,16 +7775,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g6-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.label-tension-compression",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.6.predict-tipping-point",
@@ -7303,7 +7869,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7312,16 +7881,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g6-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "aivo.engineering.6.predict-tipping-point",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.ngss.ms-ets1-2",
@@ -7355,7 +7986,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7368,10 +8002,14 @@
      "instruction",
      "guided_practice",
      "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-6-8-fall-2026"
+     "stem-engineering-6-8-fall-2026",
+     "stem-engineering-g6-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -7415,14 +8053,65 @@
        "freeForm": 0,
        "activities": 4
       }
+     },
+     {
+      "packId": "stem-engineering-g6-lessons-fall-2026",
+      "source": "default:stem-engineering-g6-lessons-fall-2026",
+      "skillId": "ngss.ms-ets1-2.constraint-screen",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.ngss.ms-ets1-3",
@@ -7445,7 +8134,10 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7454,16 +8146,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "ngss.ms-ets1-3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.7.build-voltage-divider",
@@ -7486,25 +8240,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.build-voltage-divider",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.7.dim-with-resistance",
@@ -7528,9 +8347,12 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
@@ -7538,14 +8360,73 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-6-8-fall-2026"
+     "stem-engineering-6-8-fall-2026",
+     "stem-engineering-g7-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.dim-with-resistance",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
      {
       "packId": "stem-engineering-6-8-fall-2026",
       "source": "default:stem-engineering-6-8-fall-2026",
@@ -7586,10 +8467,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.7.verify-ohms-law",
@@ -7612,25 +8491,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.verify-ohms-law",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.7.analyze-bicycle-gears",
@@ -7653,25 +8597,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.analyze-bicycle-gears",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.7.chain-three-machines",
@@ -7694,25 +8703,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.chain-three-machines",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.7.measure-torque-arm",
@@ -7736,25 +8810,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.measure-torque-arm",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.7.compare-column-sections",
@@ -7778,25 +8917,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.compare-column-sections",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.7.raise-strength-ratio",
@@ -7819,25 +9023,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.raise-strength-ratio",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.7.survive-shake-table",
@@ -7861,25 +9130,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g7-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g7-lessons-fall-2026",
+      "source": "default:stem-engineering-g7-lessons-fall-2026",
+      "skillId": "aivo.engineering.7.survive-shake-table",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "7",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.8.build-sensor-circuit",
@@ -7903,9 +9237,12 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
@@ -7913,14 +9250,73 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
-     "transfer"
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-6-8-fall-2026"
+     "stem-engineering-6-8-fall-2026",
+     "stem-engineering-g8-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.build-sensor-circuit",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
      {
       "packId": "stem-engineering-6-8-fall-2026",
       "source": "default:stem-engineering-6-8-fall-2026",
@@ -7961,10 +9357,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.8.compute-equivalent-resistance",
@@ -7988,25 +9382,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g8-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.compute-equivalent-resistance",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.8.size-led-resistor",
@@ -8030,9 +9489,12 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
@@ -8040,16 +9502,73 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
+     "independent_practice",
      "formative_check",
      "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
-     "stem-engineering-6-8-fall-2026"
+     "stem-engineering-6-8-fall-2026",
+     "stem-engineering-g8-lessons-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.size-led-resistor",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     },
      {
       "packId": "stem-engineering-6-8-fall-2026",
       "source": "default:stem-engineering-6-8-fall-2026",
@@ -8093,10 +9612,8 @@
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.8.judge-machine-designs",
@@ -8120,25 +9637,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g8-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.judge-machine-designs",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.8.multiply-stage-advantage",
@@ -8162,25 +9744,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g8-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.multiply-stage-advantage",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.simple-machines.8.spec-predict-verify",
@@ -8204,25 +9851,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g8-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.spec-predict-verify",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.8.meet-three-constraints",
@@ -8246,25 +9958,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g8-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.meet-three-constraints",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.8.sketch-beam-forces",
@@ -8288,25 +10065,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g8-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.sketch-beam-forces",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.structures.8.trace-load-path",
@@ -8330,25 +10172,90 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "stem-engineering-6-8-fall-2026"
+    "stem-engineering-g8-lessons-fall-2026",
+    "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "stem-engineering-g8-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "stem-engineering-g8-lessons-fall-2026",
+      "source": "default:stem-engineering-g8-lessons-fall-2026",
+      "skillId": "aivo.engineering.8.trace-load-path",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "8",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.engineering.aivo.circuits.9.breadboard-from-schematic",

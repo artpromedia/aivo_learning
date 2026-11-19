@@ -59,6 +59,9 @@ export const mathTutor: TutorDefinition = defineTutor({
     "math-5-fall-2026",
     "math-g5-lessons-fall-2026",
     "math-6-8-fall-2026",
+    "math-g6-lessons-fall-2026",
+    "math-g7-lessons-fall-2026",
+    "math-g8-lessons-fall-2026",
     "math-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when

@@ -54,6 +54,9 @@ export const stemEngineeringTutor: TutorDefinition = defineTutor({
     "stem-engineering-g4-lessons-fall-2026",
     "stem-engineering-g5-lessons-fall-2026",
     "stem-engineering-6-8-fall-2026",
+    "stem-engineering-g6-lessons-fall-2026",
+    "stem-engineering-g7-lessons-fall-2026",
+    "stem-engineering-g8-lessons-fall-2026",
     "stem-engineering-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
