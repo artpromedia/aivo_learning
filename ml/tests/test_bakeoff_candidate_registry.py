@@ -54,8 +54,8 @@ def test_committed_registry_validates_clean():
     report = validate_registry(REGISTRY)
     assert report["valid"], report
     assert report["rejectedCandidates"] == []
-    # 4 bake-off records (CC-29 pairs) + 4 serving-track records (CC-38).
-    assert len(report["records"]) == 8
+    # 4 bake-off records (CC-29 pairs), 4 CC-38 records, and the OmniEdu challenger.
+    assert len(report["records"]) == 9
     # The evidence path is repo-relative, never a host directory.
     assert report["registryDir"] == "ml/acquisition-candidates"
 
@@ -65,8 +65,8 @@ def test_committed_records_are_paired_across_stages():
     assert issues == []
     for slug, record in records.items():
         if record.get("pairedCandidate") is None:
-            # CC-38 serving-track records (ADR 0024): post-trained checkpoints
-            # registered for inference, not one half of a base/instruct pair.
+            # Serving-track checkpoints and challengers are not one half
+            # of a base/instruct pair.
             assert record["servingIntent"]["familyId"] in SERVING_FAMILIES, slug
             continue
         paired = records[record["pairedCandidate"]]
@@ -242,7 +242,8 @@ def test_committed_snapshot_listings_classify_into_the_runtime_file_set():
     assert classify_runtime_file("model.safetensors-00001-of-00004.safetensors") == "weight"
     assert classify_runtime_file("weights-00001-of-00004.safetensors") == "unexpected"
     assert classify_runtime_file("model.safetensors-1-of-4.safetensors") == "unexpected"
-    assert classify_runtime_file("chat_template.jinja") == "unexpected"  # CC-10 decision, kept
+    assert classify_runtime_file("chat_template.jinja") == "tokenizer"
+    assert classify_runtime_file("custom_template.jinja") == "unexpected"
 
 
 # ── Closed allowlists ─────────────────────────────────────────────────

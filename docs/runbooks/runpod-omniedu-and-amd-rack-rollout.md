@@ -48,6 +48,23 @@ python3 -m pytest -q ml/tests/test_model_stack_runpod_and_amd.py ml/tests/test_d
 
 Requires authorized operator credentials (`HF_TOKEN`, RunPod network volume access, receipt signing key) and **4 distinct human reviewers** for training promotion:
 
+The OmniEdu 9B secure-intake record is
+[`ml/acquisition-candidates/omni-edu-9b.json`](../../ml/acquisition-candidates/omni-edu-9b.json),
+pinned to `7fda599d16f5c7aff770e2869450684c8e4d72f0`. Registration records
+intent only; it does not create a signed snapshot or authorize training or serving.
+
+**Signing hold (2026-11-19):** streaming acquisition run `44608172696` uploaded
+the weights, but did not produce the secure-intake signed snapshot or offline
+load evidence. It also skipped the publisher's only `chat_template.jinja`;
+the acquired `tokenizer_config.json` has no embedded `chat_template`. Do not
+treat that tokenizer-config digest as proof that the publisher template was
+acquired. The corrected acquisition/runtime policy now preserves the exact
+`chat_template.jinja` filename, excludes training-result sidecars, and reports
+the digest of the actual template source. It does not allow arbitrary Jinja
+files, rename publisher files, or modify existing approvals. Acquire a fresh
+signed snapshot with this code and verify its bytes and offline load before
+signing. A passing active-key preflight alone does not clear this hold.
+
 ```bash
 # [MUTATING — LIVE HF + RUNPOD STORAGE] 1. Acquire BF16 safetensors snapshots (never GGUF as training base)
 python3 ml/scripts/acquire_base_model.py acquire \

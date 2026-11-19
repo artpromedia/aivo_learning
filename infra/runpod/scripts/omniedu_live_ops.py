@@ -224,6 +224,32 @@ def _validate_config_json_bytes(raw: bytes, max_json_bytes: int) -> list[str]:
     return issues
 
 
+_CHAT_TEMPLATE_FILES = ("chat_template.jinja", "chat_template.json", "tokenizer_config.json")
+
+
+def _chat_template_source(metadata: dict[str, bytes], max_bytes: int) -> str | None:
+    for name in _CHAT_TEMPLATE_FILES:
+        raw = metadata.get(name)
+        if raw is None:
+            continue
+        if len(raw) > max_bytes:
+            raise ValueError(f"chat-template-metadata-exceeds-max-bytes:{name}")
+        try:
+            text = raw.decode("utf-8")
+            if name == "chat_template.jinja":
+                if not text.strip():
+                    raise ValueError(f"chat-template-empty:{name}")
+                return name
+            payload = json.loads(text)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"chat-template-metadata-unparseable:{name}") from exc
+        if not isinstance(payload, dict):
+            raise ValueError(f"chat-template-metadata-not-an-object:{name}")
+        if payload.get("chat_template"):
+            return name
+    return None
+
+
 def _finalize_scan_summary(
     *,
     manifest: list[dict[str, Any]],
@@ -231,6 +257,7 @@ def _finalize_scan_summary(
     issues: list[str],
     policy: AcquisitionPolicy,
     artifact_format: str,
+    chat_template_path: str | None,
 ) -> dict[str, Any]:
     total_bytes = sum(int(e["bytes"]) for e in manifest)
     if len(manifest) > policy.max_file_count:
@@ -265,7 +292,7 @@ def _finalize_scan_summary(
         if tokenizer_entries
         else None
     )
-    chat_template_sha = by_path.get("tokenizer_config.json") or by_path.get("chat_template.json")
+    chat_template_sha = by_path.get(chat_template_path) if chat_template_path else None
     processor_sha = by_path.get("preprocessor_config.json") or by_path.get("processor_config.json")
     license_sha = next(
         (v for k, v in by_path.items() if k.upper().startswith("LICENSE")),
@@ -320,6 +347,7 @@ def scan_local_snapshot_dir(
     issues: list[str] = []
     skipped_files: list[str] = []
     manifest: list[dict[str, Any]] = []
+    template_metadata: dict[str, bytes] = {}
 
     for path in sorted(p for p in snapshot_dir.rglob("*") if p.is_file()):
         rel = path.relative_to(snapshot_dir).as_posix()
@@ -338,15 +366,24 @@ def scan_local_snapshot_dir(
         digest = _sha256_file(path)
         manifest.append({"path": rel, "bytes": size, "sha256": digest})
 
+        if rel in _CHAT_TEMPLATE_FILES:
+            with path.open("rb") as source:
+                template_metadata[rel] = source.read(policy.max_json_bytes + 1)
         if rel == "config.json":
             issues.extend(_validate_config_json_bytes(path.read_bytes(), policy.max_json_bytes))
 
+    chat_template_path = None
+    try:
+        chat_template_path = _chat_template_source(template_metadata, policy.max_json_bytes)
+    except ValueError as exc:
+        issues.append(str(exc))
     return _finalize_scan_summary(
         manifest=manifest,
         skipped_files=skipped_files,
         issues=issues,
         policy=policy,
         artifact_format=artifact_format,
+        chat_template_path=chat_template_path,
     )
 
 
@@ -548,9 +585,17 @@ def acquire_and_stream_to_s3(
         }
 
     def _prefetch(rel_name: str) -> bytes:
+        def _read() -> bytes:
+            content = bytearray()
+            for chunk in open_stream(rel_name):
+                if len(content) + len(chunk) > policy.max_json_bytes:
+                    raise ValueError(f"metadata-exceeds-max-bytes:{rel_name}")
+                content.extend(chunk)
+            return bytes(content)
+
         return _call_with_retries(
             rel_name,
-            lambda: b"".join(open_stream(rel_name)),
+            _read,
             retries=retries,
             base_delay_seconds=policy.retry_base_delay_seconds,
         )
@@ -575,8 +620,22 @@ def acquire_and_stream_to_s3(
 
     for item in allowed:
         rel_name = str(item["path"])
-        if rel_name.endswith(WEIGHT_INDEX_SUFFIX):
+        if rel_name.endswith(WEIGHT_INDEX_SUFFIX) or rel_name in _CHAT_TEMPLATE_FILES:
             buffered_small[rel_name] = _prefetch(rel_name)
+
+    try:
+        chat_template_path = _chat_template_source(buffered_small, policy.max_json_bytes)
+    except ValueError as exc:
+        return {
+            "valid": False,
+            "issues": [str(exc)],
+            "policyDigest": policy.digest(),
+            "fileCount": 0,
+            "skippedFiles": skipped_files,
+            "totalBytes": 0,
+            "uploadedObjects": 0,
+            "fileManifest": [],
+        }
 
     try:
         snapshot_object_key = _snapshot_object_key(
@@ -669,6 +728,7 @@ def acquire_and_stream_to_s3(
         issues=[],
         policy=policy,
         artifact_format=artifact_format,
+        chat_template_path=chat_template_path,
     )
     summary["uploadedObjects"] = uploaded
     summary["snapshotObjectKey"] = snapshot_object_key

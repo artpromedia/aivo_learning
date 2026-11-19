@@ -1,0 +1,284 @@
+{
+  "specVersion": 2,
+  "candidateSlug": "omni-edu-9b",
+  "modelRef": "hf:lhpku20010120/Omni-Edu-9B",
+  "provider": "huggingface",
+  "revision": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
+  "displayName": "OmniEdu 9B (post-trained, routine tutor challenger)",
+  "architectureFamily": "qwen3_5",
+  "modelType": "multimodal_conditional_generation",
+  "trainingStage": "post_trained",
+  "evaluationTrack": "post_trained_suitability",
+  "parameterCountM": null,
+  "contextLength": null,
+  "tokenizerRef": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "metadata_unverified",
+  "metadataVerified": false,
+  "pairedCandidate": null,
+  "notes": [
+    "Intent-only registration. No snapshot, signed approval, training admission, or serving qualification is asserted. The separate model-stack candidate remains trainingAllowed=false with no learner-serving aliases.",
+    "POST-TRAINED educational checkpoint. The pinned upstream model card identifies Qwen/Qwen3.5-9B-Base as its base; this is not a base-stage comparator and inherits no approvals from that model.",
+    "The immutable revision matches acquisition workflow run 44608172696. Its streaming upload report is evidence of transfer, not the signed acquisition snapshot required by the human approval ladder.",
+    "Upstream metadata declares Apache-2.0. Legal review must examine the frozen LICENSE, NOTICE, and model card; the declaration is not an approval.",
+    "The publisher's chat template lives only in chat_template.jinja. The updated acquisition/runtime policy preserves that exact filename; arbitrary Jinja files remain excluded. The earlier streaming upload omitted it and must not be reused as a complete review snapshot. tokenizer_config.json contains no embedded chat_template, so its file digest does not prove template acquisition.",
+    "A genuine signed snapshot and offline byte/load verification are still required. Each human decision must bind to that snapshot's identity and measured weights digest; security, legal, educational, and release reviewers must be distinct and may not approve their own acquisition."
+  ],
+  "revisionProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/lhpku20010120/Omni-Edu-9B/revision/7fda599d16f5c7aff770e2869450684c8e4d72f0",
+    "resolvedAt": "2026-11-19",
+    "method": "Exact revision API response verified against the successful streaming acquisition report",
+    "note": "The API returned this full commit SHA. This pins identity only and does not attest to safety, license approval, or educational quality."
+  },
+  "upstreamDeclaredLicense": "apache-2.0",
+  "upstreamGated": false,
+  "architectureFamilyProvenance": {
+    "resolvedFrom": "https://huggingface.co/lhpku20010120/Omni-Edu-9B/resolve/7fda599d16f5c7aff770e2869450684c8e4d72f0/config.json",
+    "resolvedAt": "2026-11-19",
+    "declaredModelType": "qwen3_5",
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "note": "Read from pinned config.json; SHA-256 017d47371f51fd9fb9e5c9fac53e818a9f21054f1575762136e83ff8a29400af matches the streaming acquisition report."
+  },
+  "servingIntent": {
+    "familyId": "aivo-tutor",
+    "pool": "default-tutoring",
+    "precision": "bf16",
+    "role": "routine-tutor-challenger-evaluation-only",
+    "identityKind": "approved_stock"
+  },
+  "upstreamWeightFormat": "bf16",
+  "upstreamWeightFormatProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/lhpku20010120/Omni-Edu-9B/revision/7fda599d16f5c7aff770e2869450684c8e4d72f0",
+    "resolvedAt": "2026-11-19",
+    "note": "The pinned API reports 9,409,813,744 BF16 parameters in one model.safetensors file. This is upstream metadata, not offline load verification."
+  },
+  "upstreamRecheck": {
+    "recheckVersion": "1.0.0",
+    "recheckedAtUtc": "2026-11-19T22:56:27Z",
+    "pinnedRevision": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
+    "headCommitAtRecheck": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
+    "pinnedRevisionIsHead": true,
+    "gated": false,
+    "upstreamDeclaredLicense": "apache-2.0",
+    "upstreamLicenseLink": null,
+    "safetensorsParameterTotal": 9409813744,
+    "safetensorsParameters": {
+      "BF16": 9409813744
+    },
+    "weightsDownloaded": false,
+    "fileManifestPinned": [
+      {
+        "path": ".gitattributes",
+        "byteSize": 1570,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "52373fe24473b1aa44333d318f578ae6bf04b49b",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "LICENSE",
+        "byteSize": 11343,
+        "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "1d5180a42f1c3383ba7c7bd0a50f0837ef0168df",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "NOTICE",
+        "byteSize": 524,
+        "sha256": "8e0754966c1d998afb119cfe60e66c85e9e9b2cf9920549b915ca482911934a9",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "7fd8b026baa80f3df06d83597daadbb9f2b5ca99",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "README.md",
+        "byteSize": 11194,
+        "sha256": "c2bd207696123a16112547dad87ec44d66762041063e254198cb67c7a5dee090",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "6c84ee5d46e532609f328079f2323bc5d7a96182",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "all_results.json",
+        "byteSize": 204,
+        "sha256": "53a728c7e11d28403952df888c3cc39d7a3017cad0f2cb1111d36387ab959b71",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "a117d22a7faf6dc39e26144b4eab0f05bbec2260",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "chat_template.jinja",
+        "byteSize": 7756,
+        "sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "a585dec894e63da457d9440ec6aa7caa16d20860",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "config.json",
+        "byteSize": 2922,
+        "sha256": "017d47371f51fd9fb9e5c9fac53e818a9f21054f1575762136e83ff8a29400af",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "20870275b61c211d470f116ee6d6225a23f7cbdf",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "generation_config.json",
+        "byteSize": 163,
+        "sha256": "387c1eac8643dd3ec2cffd5d644dda9db9ef6bd57b4d90e727c263230aafe6fa",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "918c49e7f6d2a31324ecd574cb432b26f3c44732",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model.safetensors",
+        "byteSize": 18819722392,
+        "sha256": "2740672b4b820e045c7af782cde9935836631fef5c3c7649751d375cf5560bcc",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "a83e15e9cd4afb7d98a21f27573650d8e8a5629c",
+        "lfsSize": 18819722392,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "processor_config.json",
+        "byteSize": 1301,
+        "sha256": "bea20de99600980eaa9022d59bc460ae8ff16e00c9655ff279c56b5390533beb",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "331fb318bde7ed7a2626237a262ec7fcd7591b45",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer.json",
+        "byteSize": 19989343,
+        "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "67741b04f23bfdb46501f748ce27865ec82eccfb",
+        "lfsSize": 19989343,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "byteSize": 1166,
+        "sha256": "b0130c1a11528a8a2d6a079d51a38ca357d4100e97ee3d4c02da034771e85430",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "aeb7593d501d68475dd8091372c6d633a7a2c63f",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "train_results.json",
+        "byteSize": 204,
+        "sha256": "53a728c7e11d28403952df888c3cc39d7a3017cad0f2cb1111d36387ab959b71",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "a117d22a7faf6dc39e26144b4eab0f05bbec2260",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "trainer_log.jsonl",
+        "byteSize": 68065,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "f9559d7d1631094f48395f0d692513c0968954cd",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "trainer_state.json",
+        "byteSize": 61378,
+        "sha256": "3b595059149772efc3ef37729beab6b60aff31b63d60556742da9da7817339cc",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "f06f8bb74a9ad47dbc6c60083203716e1bae43a6",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "training_loss.png",
+        "byteSize": 43828,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "ed8c9c693755e9ade23edde32dbaca01f108a380",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      }
+    ],
+    "pinnedManifestDigest": "sha256:7cabafdaced923ec5088822eff73c995ba58084e3994b3b67dbb10f7fe800e4b",
+    "weightFilesDigestPinned": true,
+    "config": {
+      "available": true,
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "modelType": "qwen3_5",
+      "transformersVersionDeclared": "5.2.0",
+      "dtype": "bfloat16",
+      "maxPositionEmbeddings": 262144,
+      "numHiddenLayers": 32,
+      "hiddenSize": 4096,
+      "numAttentionHeads": 16,
+      "numKeyValueHeads": 4,
+      "vocabSize": 248320,
+      "ropeType": "default",
+      "ropeFactor": null,
+      "ropeOriginalMaxPositionEmbeddings": null,
+      "visionConfigPresent": true,
+      "visionModelType": "qwen3_5",
+      "quantizationConfig": null
+    },
+    "tokenizer": {
+      "tokenizerClass": "TokenizersBackend",
+      "tokenizerClassReviewed": true,
+      "modelMaxLength": 262144,
+      "chatTemplateLocation": "chat_template.jinja",
+      "chatTemplateFileAcquirableUnderPolicy": true,
+      "chatTemplateIdenticalInBothLocations": null,
+      "mistralNativeTokenizerPresent": false
+    },
+    "safetensorsIndex": {
+      "available": false
+    },
+    "license": {
+      "licenseFile": {
+        "path": "LICENSE",
+        "byteSize": 11343,
+        "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+        "normalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "canonicalNormalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "canonicalUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+        "matchesCanonicalApache2": true,
+        "copyrightLine": "Copyright 2026 Alibaba Cloud"
+      },
+      "noticeFile": {
+        "path": "NOTICE",
+        "sha256": "8e0754966c1d998afb119cfe60e66c85e9e9b2cf9920549b915ca482911934a9"
+      },
+      "modelCardFrontMatter": {
+        "license": "apache-2.0",
+        "base_model": "Qwen/Qwen3.5-9B-Base",
+        "library_name": "transformers"
+      },
+      "modelCardDeclaresExtraGatedDescription": false,
+      "modelCardLicenseStatements": [
+        "The model weights and accompanying model card in this repository are released under the **Apache License 2.0**. See [LICENSE](./LICENSE) for the full terms and [NOTICE](./NOTICE) for attribution and modification notices.",
+        "Commercial use is permitted, including self-hosting, providing paid tutoring services, modifying or fine-tuning the model for different curricula, and redistributing the model or derivatives, subject to the Apache License 2.0 terms. The Omn"
+      ],
+      "licenseRoleSatisfiedBy": "LICENSE-file",
+      "modelCardSha256": "c2bd207696123a16112547dad87ec44d66762041063e254198cb67c7a5dee090"
+    },
+    "driftFindings": [],
+    "issues": [],
+    "status": "PASS"
+  }
+}

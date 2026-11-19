@@ -484,7 +484,8 @@ def test_zero_disk_streaming_multipart_upload_and_abort_on_error():
     assert ("zwm555gmyp", "k/broken.safetensors") not in s3.objects
 
 
-def test_acquire_and_stream_to_s3_parity_and_preupload_fail_closed(tmp_path):
+@pytest.mark.parametrize("standalone_template", [False, True])
+def test_acquire_and_stream_to_s3_parity_and_preupload_fail_closed(tmp_path, standalone_template):
     files = {
         "config.json": b'{"model_type":"qwen3_5"}',
         "tokenizer_config.json": b'{"chat_template":"..."}',
@@ -494,6 +495,10 @@ def test_acquire_and_stream_to_s3_parity_and_preupload_fail_closed(tmp_path):
         "configuration.json": b'{"ignored":true}',
         ".gitattributes": b"*.safetensors filter=lfs\n",
     }
+    if standalone_template:
+        files["tokenizer_config.json"] = b'{"tokenizer_class":"TokenizersBackend"}'
+        files["chat_template.jinja"] = b"{{ messages[0]['content'] }}"
+        files["trainer_state.json"] = b'{"training_only":true}'
     snap = tmp_path / "parity_snap"
     snap.mkdir()
     for name, raw in files.items():
@@ -512,9 +517,20 @@ def test_acquire_and_stream_to_s3_parity_and_preupload_fail_closed(tmp_path):
         max_retries=0,
     )
     assert stream_scan["valid"] is True
-    assert stream_scan["uploadedObjects"] == 5
+    assert stream_scan["uploadedObjects"] == (6 if standalone_template else 5)
     assert stream_scan["primaryWeightObject"] == "model.safetensors"
-    assert set(stream_scan["skippedFiles"]) == {".gitattributes", "configuration.json"}
+    expected_skipped = {".gitattributes", "configuration.json"}
+    if standalone_template:
+        expected_skipped.add("trainer_state.json")
+        import hashlib
+
+        template = files["chat_template.jinja"]
+        assert (
+            s3.objects[("zwm555gmyp", f"snapshots/omni-edu-9b/{'b' * 40}/chat_template.jinja")]
+            == template
+        )
+        assert stream_scan["chatTemplateDigest"] == "sha256:" + hashlib.sha256(template).hexdigest()
+    assert set(stream_scan["skippedFiles"]) == expected_skipped
     assert stream_scan["weightsDigest"] == local_scan["weightsDigest"]
     assert stream_scan["tokenizerDigest"] == local_scan["tokenizerDigest"]
     assert stream_scan["chatTemplateDigest"] == local_scan["chatTemplateDigest"]
@@ -558,6 +574,72 @@ def test_acquire_and_stream_to_s3_parity_and_preupload_fail_closed(tmp_path):
     assert bad_cfg["valid"] is False
     assert any("remote-code-key-forbidden-in-config.json" in i for i in bad_cfg["issues"])
     assert s3_bad_cfg.objects == {}
+
+
+def test_tokenizer_config_without_template_does_not_claim_a_template_digest(tmp_path):
+    files = {
+        "config.json": b'{"model_type":"qwen3_5"}',
+        "tokenizer_config.json": b'{"tokenizer_class":"TokenizersBackend"}',
+        "model.safetensors": b"synthetic weights",
+    }
+    for name, raw in files.items():
+        (tmp_path / name).write_bytes(raw)
+    local = omniedu_live_ops.scan_local_snapshot_dir(tmp_path)
+    streamed = omniedu_live_ops.acquire_and_stream_to_s3(
+        listed_files=[{"path": name, "size": len(raw)} for name, raw in files.items()],
+        open_stream=lambda name: [files[name]],
+        s3=_FakeS3(),
+        bucket="test-bucket",
+        s3_prefix="snapshots/test",
+        max_retries=0,
+    )
+    assert local["chatTemplateDigest"] is None
+    assert streamed["chatTemplateDigest"] is None
+
+
+@pytest.mark.parametrize("template", [b" \n", b"\xff"])
+def test_invalid_standalone_template_is_refused_before_upload(tmp_path, template):
+    files = {
+        "config.json": b'{"model_type":"qwen3_5"}',
+        "chat_template.jinja": template,
+        "model.safetensors": b"synthetic weights",
+    }
+    for name, raw in files.items():
+        (tmp_path / name).write_bytes(raw)
+    s3 = _FakeS3()
+    local = omniedu_live_ops.scan_local_snapshot_dir(tmp_path)
+    streamed = omniedu_live_ops.acquire_and_stream_to_s3(
+        listed_files=[{"path": name, "size": len(raw)} for name, raw in files.items()],
+        open_stream=lambda name: [files[name]],
+        s3=s3,
+        bucket="test-bucket",
+        s3_prefix="snapshots/test",
+        max_retries=0,
+    )
+    assert local["valid"] is False
+    assert streamed["valid"] is False
+    assert any("chat-template-" in issue for issue in streamed["issues"])
+    assert s3.objects == {}
+
+
+def test_template_prefetch_stops_at_the_metadata_size_limit(monkeypatch):
+    policy = omniedu_live_ops._policy_for_format("safetensors")
+    policy.max_json_bytes = 32
+    monkeypatch.setattr(omniedu_live_ops, "_policy_for_format", lambda _: policy)
+    s3 = _FakeS3()
+    with pytest.raises(ValueError, match=r"metadata-exceeds-max-bytes:chat_template\.jinja"):
+        omniedu_live_ops.acquire_and_stream_to_s3(
+            listed_files=[
+                {"path": "chat_template.jinja", "size": None},
+                {"path": "model.safetensors", "size": 1},
+            ],
+            open_stream=lambda _: [b"x" * 17, b"x" * 16],
+            s3=s3,
+            bucket="test-bucket",
+            s3_prefix="snapshots/test",
+            max_retries=0,
+        )
+    assert s3.objects == {}
 
 
 def test_prefetch_and_upload_retry_transient_stream_failures(monkeypatch):
