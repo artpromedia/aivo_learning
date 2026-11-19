@@ -66,6 +66,17 @@ afterEach(() => {
 });
 
 describe("KStageClient", () => {
+  it("shows the unavailable notice for an unrecognized authored support", async () => {
+    const first = step("first", { supports: ["Unrecognized support"] });
+    api.openKLesson.mockResolvedValue({ status: "success", data: session([first]) });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" />);
+    await flush();
+    expect(r.container.textContent).toContain("This support isn't ready here");
+    expect(api.reportKStepSupportEvidence).toHaveBeenCalledWith("sess-1", first.stepId, first.taskVersion, {
+      requested: [], applied: [], used: [], unavailable: [], unresolvedCount: 1,
+    });
+  });
+
   it("applies the adult support floor and reports the rendered step's available and unavailable supports", async () => {
     const first = step("first");
     api.openKLesson.mockResolvedValue({ status: "success", data: session([first], {

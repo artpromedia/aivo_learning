@@ -115,7 +115,7 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
         <View style={s.say} testID="k-prompt">
           <Text style={[s.sayText, largeText && s.sayTextLarge]}>{step.prompt}</Text>
           {supports.applied.includes("extra_time") ? <Text style={s.noteText}>{t("supportUntimed")}</Text> : null}
-          {supports.unavailable.length || unavailableRequiredCount ? <Text style={s.noteText} accessibilityLiveRegion="polite">{t("supportUnavailable")}</Text> : null}
+          {supports.unavailable.length > 0 || supports.unresolvedCount > 0 ? <Text style={s.noteText} accessibilityLiveRegion="polite">{t("supportUnavailable")}</Text> : null}
           {step.readAloudSuppressed ? (
             <View style={[s.warn, { marginTop: 8 }]} testID="k-read-aloud-held">
               <Text style={s.noteText}>{t("readAloudHeld")}</Text>

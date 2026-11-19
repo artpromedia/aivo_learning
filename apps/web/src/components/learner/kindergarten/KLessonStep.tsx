@@ -122,7 +122,7 @@ export function KLessonStep(props: KLessonStepProps) {
         <div className={cn("flex-1 rounded-3xl bg-[#FFFCF4] p-4 leading-snug", largeText ? "text-3xl" : "text-xl")} data-testid="k-prompt">
           <p>{step.prompt}</p>
           {supports.applied.includes("extra_time") ? <p className="mt-2 text-base">{t("supportUntimed")}</p> : null}
-          {supports.unavailable.length || unavailableRequiredCount ? <p className="mt-2 text-base" role="status">{t("supportUnavailable")}</p> : null}
+          {supports.unavailable.length > 0 || supports.unresolvedCount > 0 ? <p className="mt-2 text-base" role="status">{t("supportUnavailable")}</p> : null}
           {step.readAloudSuppressed ? (
             <p className="mt-2 rounded-xl bg-amber-100 p-2 text-base" data-testid="k-read-aloud-held">{t("readAloudHeld")}</p>
           ) : promptHasPhonemes ? (
