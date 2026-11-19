@@ -140,7 +140,17 @@ const SPANISH: SupportedWorldLanguage = {
       proficiencyClaim: "none",
       graphStatus: "reviewed",
     },
-    "3-5": { status: "authored", packIds: ["world-languages-3-5-fall-2026"], proficiencyClaim: "none", graphStatus: "reviewed" },
+    "3-5": {
+      status: "authored",
+      packIds: [
+        "world-languages-3-5-fall-2026",
+        "world-languages-g3-lessons-fall-2026",
+        "world-languages-g4-lessons-fall-2026",
+        "world-languages-g5-lessons-fall-2026",
+      ],
+      proficiencyClaim: "none",
+      graphStatus: "reviewed",
+    },
     "6-8": {
       status: "authored",
       packIds: ["world-languages-novice-low-fall-2026", "world-languages-6-8-fall-2026"],

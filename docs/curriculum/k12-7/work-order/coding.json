@@ -8080,7 +8080,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.depth.3.ap.09",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8092,8 +8106,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8102,14 +8115,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8117,15 +8146,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -8143,17 +8178,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8163,22 +8227,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8635,7 +8710,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ap-12",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8647,8 +8736,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8657,14 +8745,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8672,15 +8776,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -8698,17 +8808,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8718,22 +8857,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8781,7 +8931,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ap-13",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8793,8 +8957,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8803,14 +8966,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8818,15 +8997,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -8844,17 +9029,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -8864,22 +9078,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -8927,7 +9152,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ap-14",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8939,8 +9178,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8949,14 +9187,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -8964,15 +9218,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -8990,17 +9250,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9010,22 +9299,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9072,7 +9372,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.depth.3.ap.15",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": [
      "pixel.fix-the-bug-square.v1"
     ]
@@ -9086,8 +9400,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9096,14 +9409,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9111,15 +9440,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "partial_loop",
+   "classification": "complete",
    "structuralComplete": true,
-   "remaining": true,
-   "missing": [
-    "teaching exists (template only) but no runtime-bound pack at grade 3 carries the skill"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -9137,17 +9472,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "teaching exists (template only) but no runtime-bound pack at grade 3 carries the skill",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      },
      {
       "route": "lesson_shell_prepare",
@@ -9182,23 +9546,26 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
    "status": "scored_teaching_unqualified",
-   "statusReason": "an authored lesson-shell lesson binds the skill and records graph evidence; still owed: a content review of record for the lesson; no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
-    {
-     "type": "content",
-     "reason": "teaching exists (template only) but no runtime-bound pack at grade 3 carries the skill"
-    },
     {
      "type": "review",
      "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
@@ -9252,7 +9619,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ap-16",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9264,8 +9645,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9274,14 +9654,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9289,15 +9685,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -9315,17 +9717,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9335,22 +9766,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9398,7 +9840,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ap-17",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9410,8 +9866,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9420,14 +9875,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9435,15 +9906,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -9461,17 +9938,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9481,22 +9987,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9543,7 +10060,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-cs-01",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9555,8 +10086,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9565,14 +10095,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9580,15 +10126,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -9606,17 +10158,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9626,22 +10207,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9689,7 +10281,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-cs-02",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9701,8 +10307,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9711,14 +10316,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9726,15 +10347,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -9752,17 +10379,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9772,22 +10428,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9835,7 +10502,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-cs-03",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9847,8 +10528,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9857,14 +10537,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -9872,15 +10568,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -9898,17 +10600,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -9918,22 +10649,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -9991,7 +10733,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-da-06.claim",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10003,8 +10759,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10013,14 +10768,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10028,15 +10799,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -10055,17 +10832,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10075,22 +10881,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10137,7 +10954,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-da-07",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10149,8 +10980,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10159,14 +10989,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10174,15 +11020,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -10200,17 +11052,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10220,22 +11101,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10282,7 +11174,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ic-18",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10294,8 +11200,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10304,14 +11209,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10319,15 +11240,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -10345,17 +11272,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10365,22 +11321,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10428,7 +11395,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ic-19",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10440,8 +11421,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10450,14 +11430,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10465,15 +11461,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -10491,17 +11493,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10511,22 +11542,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10574,7 +11616,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ic-20",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10586,8 +11642,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10596,14 +11651,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10611,15 +11682,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -10637,17 +11714,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10657,22 +11763,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10719,7 +11836,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ic-21",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10731,8 +11862,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10741,14 +11871,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10756,15 +11902,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -10782,17 +11934,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10802,22 +11983,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -10864,7 +12056,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ni-04",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -10876,8 +12082,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -10886,14 +12091,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -10901,15 +12122,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -10927,17 +12154,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -10947,22 +12203,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -11010,7 +12277,21 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+      "gradeLabel": "3",
+      "exactGrade": true,
+      "skillId": "csta.1b-ni-05",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -11022,8 +12303,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -11032,14 +12312,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -11047,15 +12343,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g3-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
    "course": {
     "kind": "grade_band",
@@ -11073,17 +12375,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "coding-g3-lessons-fall-2026",
+        "gradeLabel": "3",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -11093,22 +12424,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "coding-g3-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },

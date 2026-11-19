@@ -53,6 +53,7 @@ export const codingTutor: TutorDefinition = defineTutor({
     "coding-2-fall-2026",
     "coding-2-depth-fall-2026",
     "coding-3-5-fall-2026",
+    "coding-g3-lessons-fall-2026",
     "coding-6-8-fall-2026",
     "coding-9-12-fall-2026",
   ],

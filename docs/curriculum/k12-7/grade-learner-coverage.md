@@ -80,9 +80,9 @@ Objectives can belong to multiple course pathways; do not sum course counts into
 | 11 | 0 | 275 | 260 | 1 | 14 |
 | 12 | 0 | 172 | 162 | 1 | 9 |
 | 2 | 0 | 283 | 0 | 0 | 283 |
-| 3 | 0 | 424 | 384 | 2 | 38 |
-| 4 | 0 | 317 | 293 | 0 | 24 |
-| 5 | 0 | 315 | 294 | 0 | 21 |
+| 3 | 0 | 424 | 0 | 0 | 424 |
+| 4 | 0 | 317 | 0 | 0 | 317 |
+| 5 | 0 | 315 | 0 | 0 | 315 |
 | 6 | 0 | 458 | 436 | 1 | 21 |
 | 7 | 0 | 291 | 274 | 0 | 17 |
 | 8 | 0 | 281 | 265 | 0 | 16 |
@@ -94,29 +94,29 @@ Objectives can belong to multiple course pathways; do not sum course counts into
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| art | 0 | 235 | 165 | 0 | 70 |
-| coding | 0 | 132 | 93 | 1 | 38 |
-| engineering | 0 | 116 | 82 | 0 | 34 |
-| executive-function | 0 | 196 | 129 | 0 | 67 |
-| geography | 0 | 252 | 170 | 0 | 82 |
-| life | 0 | 292 | 208 | 0 | 84 |
-| math | 0 | 549 | 405 | 4 | 140 |
-| music | 0 | 234 | 158 | 0 | 76 |
-| physical-education | 0 | 208 | 141 | 0 | 67 |
-| reading | 0 | 397 | 237 | 0 | 160 |
-| science | 0 | 257 | 185 | 0 | 72 |
-| social-studies | 0 | 483 | 355 | 0 | 128 |
-| social | 0 | 210 | 140 | 0 | 70 |
-| speech | 0 | 250 | 157 | 0 | 93 |
-| world-languages | 0 | 209 | 149 | 0 | 60 |
-| writing | 0 | 408 | 313 | 0 | 95 |
+| art | 0 | 235 | 116 | 0 | 119 |
+| coding | 0 | 132 | 76 | 1 | 55 |
+| engineering | 0 | 116 | 55 | 0 | 61 |
+| executive-function | 0 | 196 | 90 | 0 | 106 |
+| geography | 0 | 252 | 119 | 0 | 133 |
+| life | 0 | 292 | 148 | 0 | 144 |
+| math | 0 | 549 | 317 | 2 | 230 |
+| music | 0 | 234 | 101 | 0 | 133 |
+| physical-education | 0 | 208 | 96 | 0 | 112 |
+| reading | 0 | 397 | 136 | 0 | 261 |
+| science | 0 | 257 | 135 | 0 | 122 |
+| social-studies | 0 | 483 | 241 | 0 | 242 |
+| social | 0 | 210 | 98 | 0 | 112 |
+| speech | 0 | 250 | 101 | 0 | 149 |
+| world-languages | 0 | 209 | 105 | 0 | 104 |
+| writing | 0 | 408 | 182 | 0 | 226 |
 
 ### By course
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Not course-specific | 0 | 3510 | 2301 | 2 | 1207 |
-| Course assignment unresolved | 0 | 894 | 764 | 1 | 129 |
+| Not course-specific | 0 | 3510 | 1422 | 0 | 2088 |
+| Course assignment unresolved | 0 | 894 | 672 | 1 | 221 |
 | AP Statistics | 0 | 12 | 11 | 1 | 0 |
 | Calculus | 0 | 12 | 11 | 1 | 0 |
 
