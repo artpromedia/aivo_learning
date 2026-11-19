@@ -288,7 +288,7 @@ export function TaskSupports({
       setPending(null);
     }
     if (isReadSupport(s)) {
-      ctx.readAloud?.(readText, lang ? { lang } : undefined);
+      ctx.readAloud?.(readText, { ...(lang ? { lang } : {}), scope: "stimulus" });
       return;
     }
     if (!outcome || outcome.kind !== "served") {

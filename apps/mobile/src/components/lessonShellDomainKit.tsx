@@ -7,6 +7,7 @@ import { registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/p
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import type { DomainTaskCtx } from "./lessonShellDomain";
+import type { ReadAloudOptions, ReadAloudScope } from "@/lib/lesson-shell/read-aloud";
 import { KitNativeButton, KitNativeFrame } from "./stage/kit/kitNativeUi";
 
 const RegisterContext = React.createContext<AgeBand>("g35");
@@ -265,11 +266,13 @@ export function ChunkPager({
 
 export function HearButton({
   readAloud,
+  scope = "stimulus",
   text,
   label,
   testID,
 }: {
-  readAloud?: (text: string, opts?: { lang?: string }) => void;
+  readAloud?: (text: string, opts?: ReadAloudOptions) => void;
+  scope?: ReadAloudScope;
   text: string;
   label: string;
   testID?: string;
@@ -278,8 +281,8 @@ export function HearButton({
   if (!readAloud) return null;
   const target = NATIVE_TOKENS.register[register].target;
   return (
-    <ScanTarget asChild onActivate={() => readAloud(text)} label={label}>
-      <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={() => readAloud(text)} style={{ minHeight: target, minWidth: target, justifyContent: "center" }}>
+    <ScanTarget asChild onActivate={() => readAloud(text, { scope })} label={label}>
+      <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={() => readAloud(text, { scope })} style={{ minHeight: target, minWidth: target, justifyContent: "center" }}>
         <DomainText>{label}</DomainText>
       </Pressable>
     </ScanTarget>

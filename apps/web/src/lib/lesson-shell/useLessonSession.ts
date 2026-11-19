@@ -113,6 +113,8 @@ import {
 import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { matchesTodayPrepare, type TodayStageTarget } from "@/lib/lesson-shell/today-launch";
+import { stepReadAloud, type ReadAloudOptions } from "@/lib/lesson-shell/read-aloud";
+import { readAloudPermitted } from "@/lib/comprehension-language/contract";
 import { clearTeachingPlanSourceForAgent, publishTeachingPlanSource } from "@/lib/lesson-shell/teachingPlan";
 import {
   isStaleTaskBinding,
@@ -575,7 +577,8 @@ export interface LessonSessionActions {
    * wire step only says whether one exists (`hasAnotherWay`).
    */
   anotherWay: () => Promise<StuckSupport | null>;
-  readAloud: (text: string, opts?: { lang?: string }) => void;
+  readAloud: (text: string, opts?: ReadAloudOptions) => void;
+  recordReadAloud: (scope: NonNullable<ReadAloudOptions["scope"]>) => void;
   startBreak: () => Promise<void>;
   endBreak: () => Promise<void>;
   exitAndSave: () => Promise<SaveForReturn>;
@@ -1238,10 +1241,10 @@ export function useLessonSession(options: {
    * as its own state, never as a silent resume of a different session.
    */
   resumeSessionId?: string;
+  todayTarget?: TodayStageTarget | null;
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
-  todayTarget?: TodayStageTarget | null;
    * Absence means best-effort only, never fabricated success either way.
    */
   queueExplainerEvent?: (sessionId: string, body: ExplainerEventBody) => Promise<unknown>;
@@ -1328,19 +1331,16 @@ export function useLessonSession(options: {
     objectiveGraphSkillId,
     openTopic,
     resumeSessionId: initialResumeSessionId,
+    todayTarget,
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
-    todayTarget,
     engagementLifecycleStore,
     engagementLifecycleMaxEvents,
     engagementLifecycleIsAccountActive,
     engagementAccountId,
     engagementTenantId,
   } = options;
-  const defaultPendingAttemptStore = React.useMemo(
-    () => createLocalStoragePendingAttemptStore(undefined, learnerId),
-    [learnerId],
   const hasTodayTarget = Boolean(todayTarget);
   const targetInvalid = todayTarget?.invalid;
   const requestedLessonId = todayTarget?.lessonId;
@@ -1348,6 +1348,9 @@ export function useLessonSession(options: {
   const requestedGraphSkillId = todayTarget?.graphSkillId;
   const taskOccurrenceId = todayTarget?.taskOccurrenceId;
   const activationCommandId = todayTarget?.commandId;
+  const defaultPendingAttemptStore = React.useMemo(
+    () => createLocalStoragePendingAttemptStore(undefined, learnerId),
+    [learnerId],
   );
   const injectedOnline = connectivity ? connectivity.online : undefined;
 
@@ -1986,13 +1989,13 @@ export function useLessonSession(options: {
       ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
       ...(entrySource ? { entrySource, assignmentId, assignmentVersion, intakeId } : {}),
       ...(objectiveGraphSkillId ? { objectiveGraphSkillId } : {}),
-      ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
-      clientCapabilities: detectClientCapabilities(),
-      // This client starts a `placement_deferred` serve like `ready` (below),
       ...(taskOccurrenceId ? { taskOccurrenceId } : {}),
       ...(activationCommandId ? { todayCommandId: activationCommandId } : {}),
       ...(requestedLessonId ? { todayLessonId: requestedLessonId } : {}),
       ...(requestedObjectiveId ? { todayObjectiveId: requestedObjectiveId } : {}),
+      ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
+      clientCapabilities: detectClientCapabilities(),
+      // This client starts a `placement_deferred` serve like `ready` (below),
       // so it opts into the status; an older build never sees it.
       acceptsStatuses: [...OPT_IN_PREPARE_STATUSES],
       ...startOptsRef.current,
@@ -2029,9 +2032,6 @@ export function useLessonSession(options: {
         return;
       }
       const data = result.data;
-      // Keep the registry-seeded skin when prepare carries no identity.
-      setTutor((prev) => data.tutor ?? prev);
-      setStateContext(data.stateContext ?? null);
       if (hasTodayTarget && !matchesTodayPrepare(data, {
         lessonId: requestedLessonId, objectiveId: requestedObjectiveId, graphSkillId: requestedGraphSkillId,
         taskOccurrenceId, commandId: activationCommandId,
@@ -2041,6 +2041,9 @@ export function useLessonSession(options: {
         setErrorCode("objective_unconfirmed");
         return;
       }
+      // Keep the registry-seeded skin when prepare carries no identity.
+      setTutor((prev) => data.tutor ?? prev);
+      setStateContext(data.stateContext ?? null);
       setSupports(data.supports ?? null);
       if (data.status === "resume") {
         setResume(data.resume ?? null);
@@ -2280,11 +2283,11 @@ export function useLessonSession(options: {
   // TTS path. The simplified wording follows the same rule as the visible
   // prompt: a reading re-presentation speaks the simplePrompt it shows.
   React.useEffect(() => {
-    if (!step || !speak || status !== "inStep" || stageOwnsAudio?.()) return;
+    if (!step || !speak || status !== "inStep" || stageOwnsAudio?.() || !readAloudPermitted(step)) return;
     if (!renderProfile?.readAloudAuto && !step.presentation?.autoReadAloud) return;
     const simplified = renderProfile?.simplifiedCopy || step.presentation?.simplifiedText;
-    const text = step.readAloud ?? (simplified ? step.simplePrompt ?? step.prompt : step.prompt);
-    if (text) speak(text);
+    const audio = stepReadAloud(step, simplified ? step.simplePrompt ?? step.prompt : step.prompt, false, true);
+    if (audio) speak(audio.text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step?.id, step?.presentation?.autoReadAloud, status]);
 
@@ -2993,18 +2996,24 @@ export function useLessonSession(options: {
     }
   }, [engagement.meaningfulInteraction, online, sessionId, step]);
 
+  const recordReadAloud = React.useCallback((scope: NonNullable<ReadAloudOptions["scope"]>) => {
+    if (sessionId && step?.id && readAloudPermitted(step)) {
+      void sendLessonShellEventDurable(sessionId, {
+        eventType: "read_aloud_requested",
+        stepId: step.id,
+        payload: { scope },
+        clientEventId: eid(),
+      }, learnerId);
+    }
+  }, [learnerId, sessionId, step]);
+
   const readAloud = React.useCallback(
-    (text: string, opts?: { lang?: string }) => {
-      speak?.(text, opts);
-      if (sessionId) {
-        void sendLessonShellEventDurable(sessionId, {
-          eventType: "read_aloud_requested",
-          stepId: step?.id,
-          clientEventId: eid(),
-        }, learnerId);
-      }
+    (text: string, opts?: ReadAloudOptions) => {
+      if (!speak || !text.trim() || !readAloudPermitted(step)) return;
+      speak(text, opts?.lang ? { lang: opts.lang } : undefined);
+      if (opts?.scope) recordReadAloud(opts.scope);
     },
-    [learnerId, sessionId, speak, step?.id],
+    [recordReadAloud, speak, step],
   );
 
   const sendBreak = React.useCallback(async (kind: "break_started" | "break_ended") => {
@@ -3434,6 +3443,7 @@ export function useLessonSession(options: {
     stuck,
     anotherWay,
     readAloud,
+    recordReadAloud,
     requestTaskSupport,
     saveTaskDraft,
     startBreak,

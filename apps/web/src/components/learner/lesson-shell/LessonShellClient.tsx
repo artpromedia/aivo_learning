@@ -42,6 +42,7 @@ import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import type { TodayStageTarget } from "@/lib/lesson-shell/today-launch";
+import { stepReadAloud } from "@/lib/lesson-shell/read-aloud";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { getLearnerInterests, usableInterestTheme } from "@/lib/api/learner-interests";
@@ -89,7 +90,7 @@ import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonPanel } from "./WhyLessonPanel";
 import { goalObjectiveRole } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
-import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
+import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
 import { ExpandedExplanation } from "./explainer/ExpandedExplanation";
 import { AccessBarrierNotice, RequiredSupportsStrip } from "./RequiredSupportsStrip";
@@ -189,8 +190,8 @@ export interface LessonShellClientProps {
   graphSkillId?: string;
   /** Launcher deep link (`?resume=`): resume exactly this session; the server validates it. */
   resumeSessionId?: string;
-  intakeId?: string;
   todayTarget?: TodayStageTarget | null;
+  intakeId?: string;
   /**
    * D01 §1: mount the infrastructure diagnostic (session / attempt /
    * receipt / outbox identifiers). The SERVER page decides this from the
@@ -215,8 +216,8 @@ export function LessonShellClient({
   openTopic,
   graphSkillId,
   resumeSessionId,
-  intakeId,
   todayTarget,
+  intakeId,
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
   learnerStageV1 = false,
@@ -947,7 +948,6 @@ export function LessonShellClient({
   const rp = view.renderProfile;
   const largeText = !!rp?.largeText;
   const promptText = stepPromptText(step, rp);
-  const readText = stepReadAloudText(step, rp);
   // Pictures lead from the accommodation flag OR an applied visual
   // re-presentation (agent switch_modality, spec §2). The swap is instant
   // by design: no crossfade needed, reduced-motion-safe by construction.
@@ -1000,8 +1000,10 @@ export function LessonShellClient({
   // (its own reconnect resend of the work a self-retrying renderer holds
   // as unverified) — the renderer locks its own send until it lands.
   const attemptPending = view.attemptSync?.phase === "pending";
-  const readAloudWithSweep = (text: string) => {
-    view.readAloud(text);
+  const readAloudWithSweep = (repeat = false) => {
+    const audio = stepReadAloud(step, promptText, repeat);
+    if (!audio) return;
+    view.readAloud(audio.text, { scope: audio.scope });
     // Learner stage v1 owns read-aloud highlighting from confirmed engine events; the timed sweep is legacy-only.
     if (!view.stagePresentation?.eligible) startSweep(promptText.split(/\s+/).filter(Boolean).length);
   };
@@ -1010,11 +1012,7 @@ export function LessonShellClient({
    * script when the two differ, as one utterance so the two never talk over
    * each other. It repeats what is on screen; it never adds anything new.
    */
-  const repeatStep = () => {
-    const parts = [promptText, readText].filter((part, i, all) => !!part && all.indexOf(part) === i);
-    if (parts.length === 0) return;
-    readAloudWithSweep(parts.join(". "));
-  };
+  const repeatStep = () => readAloudWithSweep(true);
   // The show-me rung is only honest when the step has a determinable answer.
   // Kind-based: answer keys never reach the wire (A06), and the server's
   // nextStuckSupport decides what the rung actually says.
@@ -1201,7 +1199,7 @@ export function LessonShellClient({
             stageLabel={t(`stages.${step.stage}`)}
             largeText={largeText}
             autoRead={readAloudPermitted(step) && (!!rp?.readAloudAuto || !!step.presentation?.autoReadAloud)}
-            onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep(readText) : undefined}
+            onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep() : undefined}
             readingWord={readingWord}
           />
         </div>
@@ -1269,7 +1267,7 @@ export function LessonShellClient({
             onHearModel={step.micSeed ? () => {
               modelSpeechStartedRef.current = true;
               const target = speechTargetOf(step, view.targetLanguage);
-              view.readAloud(step.micSeed!, target ? { lang: target.lang } : undefined);
+              view.readAloud(step.micSeed!, { scope: "stimulus", lang: target?.lang });
             } : undefined}
             soundCue={sound.cue}
             speak={(text, opts) => view.readAloud(text, opts)}
@@ -1592,7 +1590,7 @@ export function LessonShellClient({
         hintsTotal={step.hintCount ?? 0}
         supportPending={view.supportPending}
         supportNotice={supportOpen ? view.supportNotice : null}
-        onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep(readText) : undefined}
+        onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep() : undefined}
         onAnotherWay={() => void view.anotherWay()}
         onHint={() => void view.stuck()}
         onAskTutor={() => {

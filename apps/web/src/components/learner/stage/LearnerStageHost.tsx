@@ -12,6 +12,7 @@ import { ExtensionSlots } from "./LearnerStageWorkspace";
 import { ScaffoldCoach } from "./ScaffoldCoach";
 import styles from "./LearnerStageHost.module.css";
 import { readAloudPermitted } from "@/lib/comprehension-language/contract";
+import { stageReadAloudScope } from "@/lib/lesson-shell/read-aloud";
 import { getStageSpeechCapabilities, type StageSpeechCapabilities } from "@/lib/api/stage-speech";
 import { resolveCapturePolicy, stageAudioGuidance } from "@aivo/stage-runtime/learner";
 import { CompanionGuidance } from "./CompanionGuidance";
@@ -53,6 +54,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const snapshot = presentation?.eligible && supported ? presentation.state.snapshot : null;
   const ref = snapshot?.ref ?? null;
   const permitted = readAloudPermitted(authority.step);
+  const recordStageRead = (text: string) => authority.recordReadAloud?.(stageReadAloudScope(authority.step, text));
   const autoRead = !!authority.renderProfile?.readAloudAuto || !!authority.step?.presentation?.autoReadAloud;
   const guidance = React.useMemo(() => snapshot ? stageAudioGuidance(snapshot, { permitted, autoRead, label: (text) => ta("listenTo", { text }) }) : [], [snapshot, permitted, autoRead, ta]);
   const playContext = React.useMemo(() => ({ quiet: frame.preferences.quiet || !!authority.renderProfile?.lowStimulation, assistive: !!authority.renderProfile?.switchScan }), [frame.preferences.quiet, authority.renderProfile?.lowStimulation, authority.renderProfile?.switchScan]);
@@ -61,7 +63,11 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   React.useEffect(() => {
     media.audio.reset(ref);
     media.capture.reset(ref);
-    if (ref && guidance[0] && !presentation?.state.interactions.length) media.audio.play(ref, guidance[0], { explicit: false, ...playContext });
+    const first = guidance[0];
+    if (ref && first && !presentation?.state.interactions.length &&
+        (authority.step?.readAloudScope !== "directions_only" || stageReadAloudScope(authority.step, first.segment.captionText) === "directions")) {
+      media.audio.play(ref, first, { explicit: false, ...playContext });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one automatic read per served problem revision
   }, [refKey, media]);
   const speechStep = snapshot?.workspace.kind === "speech";
@@ -86,7 +92,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const alternatives = snapshot?.workspace.kind === "speech" ? <StageSpeechAlternatives key={refKey} stage={snapshot.ref} surfaceId={snapshot.workspace.surfaceId} locale={snapshot.locale} draft={state.draft} consented={consented} disabled={pending || next} minimumTarget={frame.minimumTarget} onDraft={presentation.updateDraft} dictatedRef={dictated} /> : null;
   const submitDraft = () => presentation.submit(state.draft?.kind === "text" && dictated.current !== null && state.draft.value.trim() === dictated.current.trim() ? "voice" : "type");
   const companion = snapshot ? <CompanionGuidance text={state.outcome ? ta("guidanceAfter") : state.phase === "paused" ? ta("guidancePaused") : ta("guidance")} allowedActions={snapshot.allowedActions}
-    onRepeat={permitted && guidance[0] ? () => { media.audio.play(snapshot.ref, guidance[0], { explicit: true, ...playContext }); } : undefined}
+    onRepeat={permitted && guidance[0] ? () => { recordStageRead(guidance[0].segment.captionText); media.audio.play(snapshot.ref, guidance[0], { explicit: true, ...playContext }); } : undefined}
     onShow={() => frame.onEvent({ type: "HELP_REQUESTED", actionId: "companion-show" })}
     onBreak={() => { media.audio.stop(); media.capture.cancel(); void authority.startBreak(); }}
     minimumTarget={frame.minimumTarget} status={<StageAudioStatus audio={media.audio} />} /> : null;
@@ -95,9 +101,9 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const scaffold = !!state.originalView || state.announcementId?.startsWith("original-view:") || state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
   return <LearnerStageFrame {...frame} slots={{ ...frame.slots,
     prompt: snapshot && promptText ? <StageCaption audio={media.audio} text={promptText} cueId={guidance.length === 1 ? guidance[0].cueId : null} /> : frame.slots.prompt,
-    promptAudio: <StageAudioButton audio={media.audio} stage={ref} guidance={guidance[0] ?? null} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} context={playContext} />,
+    promptAudio: <StageAudioButton audio={media.audio} stage={ref} guidance={guidance[0] ?? null} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} context={playContext} onRequest={recordStageRead} />,
     workspace: <>{frame.slots.workspace}{capture}{alternatives}</>,
-    coach: scaffold || (!pending && !state.interactions.length && (companion || frame.slots.coach || coach)) ? <>{scaffold && <ScaffoldCoach presentation={presentation} onReplay={(cue) => { if (ref) media.audio.play(ref, { cueId: cue.id, segment: { id: cue.id, locale: cue.lang, text: cue.text, captionText: cue.text, source: "tts" }, availability: permitted ? "manual" : "restricted", a11yLabel: cue.text.slice(0, 300) }, { ...playContext, explicit: true }); }} reducedMotion={frame.preferences.reducedMotion} early={frame.preferences.band === "early"} />}{!pending && !state.interactions.length && <>{companion}{frame.slots.coach}{coach}</>}</> : null,
+    coach: scaffold || (!pending && !state.interactions.length && (companion || frame.slots.coach || coach)) ? <>{scaffold && <ScaffoldCoach presentation={presentation} onReplay={(cue) => { if (ref && permitted) { recordStageRead(cue.text); media.audio.play(ref, { cueId: cue.id, segment: { id: cue.id, locale: cue.lang, text: cue.text, captionText: cue.text, source: "tts" }, availability: "manual", a11yLabel: cue.text.slice(0, 300) }, { ...playContext, explicit: true }); } }} reducedMotion={frame.preferences.reducedMotion} early={frame.preferences.band === "early"} />}{!pending && !state.interactions.length && <>{companion}{frame.slots.coach}{coach}</>}</> : null,
     actions: <><div className={styles.tools}>{frame.slots.actions}</div>{snapshot?.allowedActions.includes("help") && <StageAction actionId="stage-help" label={ts("help")} disabled={pending || !authority.online || state.phase === "walkthrough"} onPress={() => presentation.requestSupport()}>{ts("help")}</StageAction>}<StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={state.phase === "walkthrough" || (!next && (!ready || !authority.online))} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : submitDraft}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
   }} />;
 }

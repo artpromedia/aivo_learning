@@ -26,6 +26,7 @@ import {
 import type { SpatialScene, WorkspaceDraft } from "@aivo/stage-runtime/learner";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
+import type { ReadAloudOptions } from "@/lib/lesson-shell/read-aloud";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./comprehension";
 import { DomainCapabilityNote, DomainEvidenceLine, useDomainSubmit } from "./honesty";
 import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
@@ -57,7 +58,7 @@ export interface DomainTaskCtx {
    *  surfaces that render the server receipt. */
   onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => void | Promise<unknown>;
   /** Access support: speak text with the lesson's TTS (never lowers independence). */
-  readAloud?: (text: string, opts?: { lang?: string }) => void;
+  readAloud?: (text: string, opts?: ReadAloudOptions) => void;
   task?: TaskSupportCtx;
   /** Reduced-motion rendering (switch/keyboard always work). */
   reducedMotion?: boolean;
