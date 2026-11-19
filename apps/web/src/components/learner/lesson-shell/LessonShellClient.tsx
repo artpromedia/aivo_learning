@@ -41,6 +41,7 @@ import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
+import type { TodayStageTarget } from "@/lib/lesson-shell/today-launch";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { getLearnerInterests, usableInterestTheme } from "@/lib/api/learner-interests";
@@ -189,6 +190,7 @@ export interface LessonShellClientProps {
   /** Launcher deep link (`?resume=`): resume exactly this session; the server validates it. */
   resumeSessionId?: string;
   intakeId?: string;
+  todayTarget?: TodayStageTarget | null;
   /**
    * D01 §1: mount the infrastructure diagnostic (session / attempt /
    * receipt / outbox identifiers). The SERVER page decides this from the
@@ -214,6 +216,7 @@ export function LessonShellClient({
   graphSkillId,
   resumeSessionId,
   intakeId,
+  todayTarget,
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
   learnerStageV1 = false,
@@ -258,7 +261,7 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",
@@ -744,7 +747,7 @@ export function LessonShellClient({
             </p>
             <button
               type="button"
-              onClick={() => resolverErrorAction === "retry" ? view.start() : router.push("/learner/stages")}
+              onClick={() => resolverErrorAction === "retry" ? view.start() : router.push(todayTarget ? "/learner" : "/learner/stages")}
               className="mt-4 rounded-input bg-violet-700 px-5 py-3 font-bold text-white"
             >
               {resolverErrorAction === "retry" ? t("session.resolverRetry") : t("session.errorBack")}

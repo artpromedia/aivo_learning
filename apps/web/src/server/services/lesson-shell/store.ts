@@ -43,11 +43,13 @@ import {
   type Lesson,
   type LessonShellState,
   type PrepareLessonResponse,
+  type TodayLessonBinding,
   type RenderProfile,
   type ResumeUnavailable,
   type Step,
   type TutorAdaptationProfile,
 } from "@aivo/lesson-shell/server";
+import { deriveTaskActivationCommandId } from "@aivo/tutor-surface-protocol";
 import {
   ALL_TUTOR_KEYS,
   FREE_WEEKLY_SECONDS,
@@ -84,6 +86,7 @@ export interface ShellSessionData {
   lessonVersion: number;
   composer: { name: string; version: string };
   selectionRationale: string;
+  todayBinding?: TodayLessonBinding;
   /** Pre-lesson explainer (ADR 0017) — additive; absent = feature off. */
   explainer?: import("./explainer").LocalExplainerData;
 }
@@ -454,12 +457,18 @@ export class ExactResumeUnavailable extends Error {
   }
 }
 
+export class TodayObjectiveUnconfirmed extends Error {}
+
 export interface PrepareInput {
   learnerId: string;
   tutorSlug: TutorKey;
   mode: "lesson" | "homework";
   resumeSessionId?: string;
   taskOccurrenceId?: string;
+  todayCommandId?: string;
+  todayLessonId?: string;
+  todayObjectiveId?: string;
+  objectiveGraphSkillId?: string;
   startFresh?: boolean;
   /** Durable local homework intake id when running in the web-local topology (HWI-02). */
   intakeId?: string;
@@ -633,6 +642,27 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     }
   }
 
+  let todayOccurrence: typeof s.webAdaptiveTaskOccurrences.$inferSelect | undefined;
+  if (input.todayCommandId) {
+    const occurrenceId = input.taskOccurrenceId;
+    if (!occurrenceId || input.todayCommandId !== deriveTaskActivationCommandId({ tenantId, learnerId, occurrenceId })) {
+      throw new TodayObjectiveUnconfirmed();
+    }
+    [todayOccurrence] = await db.select().from(s.webAdaptiveTaskOccurrences).where(and(
+      eq(s.webAdaptiveTaskOccurrences.id, occurrenceId),
+      eq(s.webAdaptiveTaskOccurrences.tenantId, tenantId),
+      eq(s.webAdaptiveTaskOccurrences.learnerId, learnerId),
+    )).limit(1);
+    if (!todayOccurrence || todayOccurrence.tutorSlug !== tutorSlug ||
+        !["ready", "in-progress"].includes(todayOccurrence.state) ||
+        (input.todayObjectiveId && input.todayObjectiveId !== todayOccurrence.objectiveId) ||
+        (input.objectiveGraphSkillId && input.objectiveGraphSkillId !== todayOccurrence.graphSkillId) ||
+        (input.resumeSessionId && input.resumeSessionId !== todayOccurrence.launchedSessionId)) {
+      throw new TodayObjectiveUnconfirmed();
+    }
+    if (todayOccurrence.launchedSessionId) input = { ...input, resumeSessionId: todayOccurrence.launchedSessionId };
+  }
+
   // Gate 6 — resume: an in-flight shell session for (learner, tutor, mode) within 7 days.
   const candidates = await db
     .select()
@@ -664,6 +694,9 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
           if (!locked || !data || locked.tenantId !== tenantId || locked.learnerId !== learnerId ||
             locked.tutorSlug !== tutorSlug || locked.mode !== mode || locked.status !== "in_progress" ||
             !canResumeExact(data, now)) return null;
+          if (todayOccurrence && (data.todayBinding?.taskOccurrenceId !== todayOccurrence.id ||
+              data.todayBinding?.commandId !== input.todayCommandId ||
+              (input.todayLessonId && data.todayBinding?.lessonId !== input.todayLessonId))) return null;
           const next: ShellSessionData = { ...data, state: resumeShell(data.state, now) };
           await saveShell(tx, row.id, next, { status: "in_progress" });
           return next;
@@ -672,6 +705,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     if (row && resumed) {
       await logShellEvent(db, {
         sessionId: row.id,
+        ...(resumed.todayBinding ? { todayBinding: resumed.todayBinding } : {}),
         tenantId,
         learnerId,
         tutorSlug,
@@ -706,7 +740,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       : requested.mode !== mode ? "different_mode" : requested.status === "completed" ? "completed"
       : requested.status !== "in_progress" ? "ended" : "expired";
     throw new ExactResumeUnavailable({ requestedSessionId: input.resumeSessionId, reason, recovery: { action: "start_fresh" } });
-  } else if (resumable && !input.startFresh) {
+  } else if (resumable && !input.startFresh && !todayOccurrence) {
     const data = shellOf(resumable)!;
     return state("resume", {
       resume: {
@@ -716,7 +750,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         savedAt: data.state.pausedAt ?? data.state.clockAt,
       },
     });
-  } else if (resumable && input.startFresh) {
+  } else if (resumable && input.startFresh && !todayOccurrence) {
     await db
       .update(s.webLessonShellSessions)
       .set({ status: "abandoned", updatedAt: now })
@@ -771,7 +805,9 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
 
   // Resolve bound Today taskOccurrenceId (explicitly passed OR an activated Today occurrence for this tutor).
   let resolvedOccurrenceId: string | null = null;
-  if (input.taskOccurrenceId) {
+  if (todayOccurrence) {
+    resolvedOccurrenceId = todayOccurrence.id;
+  } else if (input.taskOccurrenceId) {
     const [occRow] = await db
       .select({ id: s.webAdaptiveTaskOccurrences.id })
       .from(s.webAdaptiveTaskOccurrences)
@@ -823,11 +859,17 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     const recentTemplateIds = recent
       .map((r) => shellOf(r)?.templateId)
       .filter((id): id is string => typeof id === "string");
+    const target = todayOccurrence?.graphSkillId ?? todayOccurrence?.objectiveId;
     selection = selectLesson({
       tutorSlug,
       adaptation,
       mode,
       recentTemplateIds,
+      ...(target ? { objective: {
+        targetSkill: { id: target, title: target, standardCode: target, gradeBand: gradeLevel },
+        bridgeSkills: [],
+        targetStatus: "validated" as const,
+      } } : {}),
       // B23/C2 grade guard (web in-process parity): band selection may only
       // serve content from the learner's band group.
       gradeContext: { targetGrade: adaptation.targetGradeLevel ?? adaptation.gradeLevel, deliveryLevel: null },
@@ -855,7 +897,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       template: selection.template,
       adaptation,
       mode,
-      learnerRationale: selection.context.learnerRationale,
+      learnerRationale: todayOccurrence ? "This is the lesson you picked from Today." : selection.context.learnerRationale,
       ...(localHomeworkTaskText
         ? {
             homeworkTaskText: localHomeworkTaskText,
@@ -872,6 +914,19 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
 
   const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
   const shellState = initShellState({ now, mode, masteryStart });
+  let todayBinding: TodayLessonBinding | undefined;
+  if (todayOccurrence && input.todayCommandId) {
+    const servedIds = new Set([...(selection.template.graphSkillIds ?? []), selection.template.skillCode, composed.templateId]);
+    if ((todayOccurrence.objectiveId && !servedIds.has(todayOccurrence.objectiveId)) ||
+        (todayOccurrence.graphSkillId && !servedIds.has(todayOccurrence.graphSkillId)) ||
+        (input.todayLessonId && input.todayLessonId !== composed.templateId)) {
+      throw new TodayObjectiveUnconfirmed();
+    }
+    todayBinding = {
+      taskOccurrenceId: todayOccurrence.id, objectiveId: todayOccurrence.objectiveId,
+      graphSkillId: todayOccurrence.graphSkillId, lessonId: composed.templateId, commandId: input.todayCommandId,
+    };
+  }
 
   const sessionData: ShellSessionData & {
     intakeId?: string | null;
@@ -883,6 +938,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     renderProfile: adaptation.renderProfile,
     adaptation,
     templateId: composed.templateId,
+    ...(todayBinding ? { todayBinding } : {}),
     lessonVersion: composed.lessonVersion,
     composer: composed.composer,
     selectionRationale: selection.context.rationale,
@@ -902,39 +958,47 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     if (explainer) sessionData.explainer = explainer;
   }
 
-  const [session] = await db
-    .insert(s.webLessonShellSessions)
-    .values({
-      tenantId,
-      learnerId,
-      tutorSlug,
-      tutorSku,
-      subject: identity.subject,
-      mode,
-      status: "in_progress",
-      taskOccurrenceId: resolvedOccurrenceId,
-      sessionData: sessionData as unknown as Record<string, unknown>,
-      startedAt: now,
-    })
-    .returning();
-
-  if (resolvedOccurrenceId) {
-    await db
-      .update(s.webAdaptiveTaskOccurrences)
-      .set({
-        state: "in-progress",
-        launchedSessionId: session.id,
+  const session = await db.transaction(async (tx) => {
+    if (todayBinding) {
+      const [locked] = await tx.select().from(s.webAdaptiveTaskOccurrences)
+        .where(eq(s.webAdaptiveTaskOccurrences.id, todayBinding.taskOccurrenceId)).for("update");
+      if (!locked || locked.state !== "ready" || locked.launchedSessionId) throw new TodayObjectiveUnconfirmed();
+    }
+    const [created] = await tx
+      .insert(s.webLessonShellSessions)
+      .values({
+        tenantId,
+        learnerId,
+        tutorSlug,
+        tutorSku,
+        subject: identity.subject,
+        mode,
+        status: "in_progress",
+        taskOccurrenceId: resolvedOccurrenceId,
+        sessionData: sessionData as unknown as Record<string, unknown>,
         startedAt: now,
-        updatedAt: now,
       })
-      .where(
-        and(
-          eq(s.webAdaptiveTaskOccurrences.tenantId, tenantId),
-          eq(s.webAdaptiveTaskOccurrences.learnerId, learnerId),
-          eq(s.webAdaptiveTaskOccurrences.id, resolvedOccurrenceId),
-        ),
-      );
-  }
+      .returning();
+
+    if (resolvedOccurrenceId) {
+      await tx
+        .update(s.webAdaptiveTaskOccurrences)
+        .set({
+          state: "in-progress",
+          launchedSessionId: created.id,
+          startedAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(s.webAdaptiveTaskOccurrences.tenantId, tenantId),
+            eq(s.webAdaptiveTaskOccurrences.learnerId, learnerId),
+            eq(s.webAdaptiveTaskOccurrences.id, resolvedOccurrenceId),
+          ),
+        );
+    }
+    return created;
+  });
 
   await logShellEvent(db, {
     sessionId: session.id,
@@ -964,6 +1028,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const freshExplainer = sessionData.explainer ? localExplainerDescriptor(sessionData.explainer) : null;
   return state("ready", {
     sessionId: session.id,
+    ...(todayBinding ? { todayBinding } : {}),
     learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES,
     planVersion: shellState.adaptive?.planVersion ?? 0,
     lesson: projectLessonForClient(composed.lesson, adaptation.renderProfile),

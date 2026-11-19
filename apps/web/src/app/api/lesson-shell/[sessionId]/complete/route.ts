@@ -290,7 +290,9 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
           and(
             eq(s.webAdaptiveTaskOccurrences.tenantId, row.tenantId),
             eq(s.webAdaptiveTaskOccurrences.learnerId, row.learnerId),
-            taskOccurrenceId
+            shellData.todayBinding
+              ? and(eq(s.webAdaptiveTaskOccurrences.id, shellData.todayBinding.taskOccurrenceId), eq(s.webAdaptiveTaskOccurrences.launchedSessionId, sessionId))
+              : taskOccurrenceId
               ? or(
                   eq(s.webAdaptiveTaskOccurrences.id, taskOccurrenceId),
                   eq(s.webAdaptiveTaskOccurrences.launchedSessionId, sessionId),

@@ -28,6 +28,7 @@ import { KStageNative } from "@mobile/components/kindergarten";
 import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { CompletionCeremony } from "@mobile/components/learner-stage/MasteryCeremony";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
+import { readTodayStageTarget } from "@/lib/lesson-shell/today-launch";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
@@ -289,6 +290,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     holidayPlanItemId,
     resumeSessionId,
     objectiveGraphSkillId: graphSkillId,
+    todayTarget: readTodayStageTarget(intent?.query, { learnerId: learnerId ?? "", tenantId: currentUser?.tenantId }),
     entrySource,
     assignmentId,
     assignmentVersion,
@@ -1611,7 +1613,8 @@ export function TutorStage({ tutorId }: { tutorId?: string }) {
     !(intent?.params?.intakeId ?? intent?.query?.intakeId) &&
     !intent?.query?.holidayItem &&
     !intent?.query?.resume &&
-    !intent?.query?.graphSkillId;
+    !intent?.query?.graphSkillId &&
+    !readTodayStageTarget(intent?.query, { learnerId: learnerId ?? "", tenantId: currentUser?.tenantId });
   const [eligible, setEligible] = React.useState<boolean | null>(plainLesson && learnerId ? null : false);
   React.useEffect(() => {
     if (!plainLesson || !learnerId) {

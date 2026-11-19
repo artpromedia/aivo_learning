@@ -112,6 +112,7 @@ import {
 } from "@/lib/lesson-shell/readiness";
 import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
+import { matchesTodayPrepare, type TodayStageTarget } from "@/lib/lesson-shell/today-launch";
 import { clearTeachingPlanSourceForAgent, publishTeachingPlanSource } from "@/lib/lesson-shell/teachingPlan";
 import {
   isStaleTaskBinding,
@@ -1240,6 +1241,7 @@ export function useLessonSession(options: {
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
+  todayTarget?: TodayStageTarget | null;
    * Absence means best-effort only, never fabricated success either way.
    */
   queueExplainerEvent?: (sessionId: string, body: ExplainerEventBody) => Promise<unknown>;
@@ -1329,6 +1331,7 @@ export function useLessonSession(options: {
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
+    todayTarget,
     engagementLifecycleStore,
     engagementLifecycleMaxEvents,
     engagementLifecycleIsAccountActive,
@@ -1338,6 +1341,13 @@ export function useLessonSession(options: {
   const defaultPendingAttemptStore = React.useMemo(
     () => createLocalStoragePendingAttemptStore(undefined, learnerId),
     [learnerId],
+  const hasTodayTarget = Boolean(todayTarget);
+  const targetInvalid = todayTarget?.invalid;
+  const requestedLessonId = todayTarget?.lessonId;
+  const requestedObjectiveId = todayTarget?.objectiveId;
+  const requestedGraphSkillId = todayTarget?.graphSkillId;
+  const taskOccurrenceId = todayTarget?.taskOccurrenceId;
+  const activationCommandId = todayTarget?.commandId;
   );
   const injectedOnline = connectivity ? connectivity.online : undefined;
 
@@ -1962,7 +1972,14 @@ export function useLessonSession(options: {
     // assignmentVersion) clears the changed/withdrawn banner.
     setEntryError(null);
 
-    const prepareFresh = () => prepareLessonShell({
+    if (targetInvalid) {
+      setSessionId(null);
+      setStatus("error");
+      setErrorCode("objective_unconfirmed");
+      return;
+    }
+
+    const prepareFresh = (resumeSessionId = startOptsRef.current.resumeSessionId ?? (hasTodayTarget ? initialResumeSessionId : undefined)) => prepareLessonShell({
       learnerId,
       tutorSlug,
       mode,
@@ -1972,10 +1989,15 @@ export function useLessonSession(options: {
       ...(openTopic ? { openTopic: { subjectText: openTopic } } : {}),
       clientCapabilities: detectClientCapabilities(),
       // This client starts a `placement_deferred` serve like `ready` (below),
+      ...(taskOccurrenceId ? { taskOccurrenceId } : {}),
+      ...(activationCommandId ? { todayCommandId: activationCommandId } : {}),
+      ...(requestedLessonId ? { todayLessonId: requestedLessonId } : {}),
+      ...(requestedObjectiveId ? { todayObjectiveId: requestedObjectiveId } : {}),
       // so it opts into the status; an older build never sees it.
       acceptsStatuses: [...OPT_IN_PREPARE_STATUSES],
       ...startOptsRef.current,
-    }).then((result) => {
+      ...(resumeSessionId ? { resumeSessionId } : {}),
+    }, resumeSessionId ? undefined : activationCommandId).then((result) => {
       if (cancelled) return;
       startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
@@ -2010,6 +2032,15 @@ export function useLessonSession(options: {
       // Keep the registry-seeded skin when prepare carries no identity.
       setTutor((prev) => data.tutor ?? prev);
       setStateContext(data.stateContext ?? null);
+      if (hasTodayTarget && !matchesTodayPrepare(data, {
+        lessonId: requestedLessonId, objectiveId: requestedObjectiveId, graphSkillId: requestedGraphSkillId,
+        taskOccurrenceId, commandId: activationCommandId,
+      }, resumeSessionId)) {
+        setSessionId(null);
+        setStatus("error");
+        setErrorCode("objective_unconfirmed");
+        return;
+      }
       setSupports(data.supports ?? null);
       if (data.status === "resume") {
         setResume(data.resume ?? null);
@@ -2210,7 +2241,7 @@ export function useLessonSession(options: {
     // holiday-plan item — is the learner choosing what to do next: it
     // prepares, and any pending finished lesson is set aside (it keeps
     // replaying in the background), never re-entered over their choice.
-    const explicitLaunch = explicitStartRef.current || Boolean(holidayPlanItemId);
+    const explicitLaunch = explicitStartRef.current || Boolean(holidayPlanItemId) || hasTodayTarget;
     explicitStartRef.current = false;
     if (!pendingLookup) {
       void prepareFresh();
@@ -2240,7 +2271,7 @@ export function useLessonSession(options: {
     return () => {
       cancelled = true;
     };
-  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId, openTopic, initialResumeSessionId]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId, openTopic, initialResumeSessionId, hasTodayTarget, targetInvalid, requestedLessonId, requestedObjectiveId, requestedGraphSkillId, taskOccurrenceId, activationCommandId]);
 
   // Auto read-aloud accommodation: speak each new step's prompt. This ONE
   // effect is also the auditory switch_modality mechanic (spec §2): an

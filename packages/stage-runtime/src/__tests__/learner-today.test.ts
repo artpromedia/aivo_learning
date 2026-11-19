@@ -75,6 +75,14 @@ describe("request identity and launch commands", () => {
     expect(launch.activate({ ...resume, state: "completed" }, base)).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
   });
+  it("resumes the saved session without binding the resume card as a new lesson", () => {
+    const navigate = vi.fn();
+    const record = vi.fn(async () => {});
+    const launch = createTodayLaunch({ commandId: () => "command", scope, navigate, record });
+    launch.activate({ ...resume, occurrenceId: "resume-card", objectiveId: "skill", sessionId: "run", category: "selected" }, base);
+    expect(navigate).toHaveBeenCalledWith("/learner/stage/nova?resume=run", resume.target);
+    expect(record).toHaveBeenCalledWith("plan", resume.id, expect.any(String));
+  });
 });
 
 describe("approved scoped cache hydration", () => {
@@ -156,4 +164,3 @@ describe("approved scoped cache hydration", () => {
     })).toBe("pending_evidence");
   });
 });
-

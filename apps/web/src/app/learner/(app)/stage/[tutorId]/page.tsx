@@ -6,6 +6,7 @@ import { getDb } from "@/server/db/client";
 import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
 import { isWebTenantFlagEnabled, resolveWebTenantFlags } from "@/server/services/tenant-flags";
 import { canSeeInfrastructureDiagnostics } from "@/lib/lesson-shell/attemptSync";
+import { readTodayStageTarget } from "@/lib/lesson-shell/today-launch";
 import { LearnerStageHost } from "@/components/learner/stage/LearnerStageHost";
 import { KStageClient } from "@/components/learner/kindergarten/KStageClient";
 import { KStageSwitch } from "@/components/learner/kindergarten/KStageSwitch";
@@ -31,12 +32,14 @@ export default async function TutorStagePage({
   searchParams,
 }: {
   params: Promise<{ tutorId: string }>;
-  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string; graphSkillId?: string; resume?: string }>;
+  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string; graphSkillId?: string; resume?: string; lessonId?: string; objectiveId?: string; taskOccurrenceId?: string; commandId?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { tutorId } = await params;
-  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic, graphSkillId, resume } = await searchParams;
+  const query = await searchParams;
+  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic, graphSkillId, resume } = query;
+  const todayTarget = readTodayStageTarget(query, { learnerId: user.id, tenantId: user.tenantId });
   // ADR-003 §1 / AIVO-P1-14: real microphone capture on speak steps requires
   // BOTH the org flag AND a recorded per-learner speech-capture consent — the
   // general onboarding consent does not cover recording a child's voice.
@@ -60,7 +63,7 @@ export default async function TutorStagePage({
     role: user.role,
     impersonatorRole: session?.impersonator?.role ?? null,
   });
-  const resumeSessionId = typeof resume === "string" && RESUME_ID.test(resume) ? resume : undefined;
+  const resumeSessionId = todayTarget && !todayTarget.invalid ? resume : typeof resume === "string" && RESUME_ID.test(resume) ? resume : undefined;
   const openTopic = typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined;
   const targetGraphSkillId = typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined;
   const lessonShell = (
@@ -91,6 +94,7 @@ export default async function TutorStagePage({
       // The launcher's "keep going" deep link. Shape-checked here; the SERVER
       // decides whether it is this learner's resumable session for this tutor.
       resumeSessionId={resumeSessionId}
+      todayTarget={todayTarget}
     />
   );
   // K2: only a plain lesson launch asks the K switch; homework mode, any
@@ -99,7 +103,7 @@ export default async function TutorStagePage({
   // (O3) stay on the lesson shell, which teaches what the link names.
   const parsedAssignmentVersion =
     assignmentVersion && Number.isInteger(Number(assignmentVersion)) ? Number(assignmentVersion) : undefined;
-  const plainLesson = isPlainLessonEntry({
+  const plainLesson = !todayTarget && isPlainLessonEntry({
     mode,
     holidayItem,
     intakeId,

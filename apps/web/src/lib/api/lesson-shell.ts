@@ -77,6 +77,7 @@ export async function jsonCall<T>(
   method?: string,
   refTag = "LESSON",
   expectedStatus?: number | "classify",
+  idempotencyKey?: string,
 ): Promise<Result<T>> {
   const resolvedMethod = method ?? (body === undefined ? "GET" : "POST");
   const init: RequestInit = {
@@ -85,6 +86,7 @@ export async function jsonCall<T>(
       accept: "application/json",
       ...(body === undefined ? {} : { "content-type": "application/json" }),
       ...authHeaders(),
+      ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   };
@@ -168,8 +170,8 @@ export function typedServiceRefusalCode(details: unknown): string | null {
  * lesson. Under `SERVICE_UNCONFIGURED` the mirror is the authority and its
  * answer stands, 404 included.
  */
-export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify"): Promise<Result<T>> {
-  const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method, "LESSON", expectedStatus);
+export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify", idempotencyKey?: string): Promise<Result<T>> {
+  const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method, "LESSON", expectedStatus, idempotencyKey);
   if (viaSvc.status === "success") return viaSvc;
   // A 502/503 that carries learning-svc's own TYPED refusal (e.g.
   // profile_temporarily_unavailable, lesson_generation_unavailable) is the
@@ -336,6 +338,10 @@ export function prepareLessonShell(input: {
   assignmentId?: string;
   assignmentVersion?: number;
   intakeId?: string;
+  taskOccurrenceId?: string;
+  todayCommandId?: string;
+  todayLessonId?: string;
+  todayObjectiveId?: string;
   /** IX01 §6: the intake's resolved skill; the server re-validates it (422 unknown_graph_skill). */
   objectiveGraphSkillId?: string;
   /** IX01 §6: a learner-presented open topic; practice only, kill-switched server-side. */
@@ -343,8 +349,8 @@ export function prepareLessonShell(input: {
   clientCapabilities?: ClientCapabilities;
   /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
   acceptsStatuses?: PrepareAcceptStatus[];
-}): Promise<Result<PrepareLessonResponse>> {
-  return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
+}, idempotencyKey?: string): Promise<Result<PrepareLessonResponse>> {
+  return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input, undefined, undefined, idempotencyKey);
 }
 
 export interface AdaptLessonResponse {
