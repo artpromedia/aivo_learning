@@ -217,6 +217,54 @@ import { worldLanguagesG1LessonsFall2026 } from "./world-languages-g1-lessons-fa
 import { worldLanguagesG2LessonsFall2026 } from "./world-languages-g2-lessons-fall-2026.js";
 import { writingG1LessonsFall2026 } from "./writing-g1-lessons-fall-2026.js";
 import { writingG2LessonsFall2026 } from "./writing-g2-lessons-fall-2026.js";
+// K12-9 Wave 2: generated Grades 3–5 skill-lesson packs
+// (scripts/curriculum/k12-9-wave2-lesson-packs.mjs).
+import { codingG3LessonsFall2026 } from "./coding-g3-lessons-fall-2026.js";
+import { creativeArtsG3LessonsFall2026 } from "./creative-arts-g3-lessons-fall-2026.js";
+import { creativeArtsG4LessonsFall2026 } from "./creative-arts-g4-lessons-fall-2026.js";
+import { creativeArtsG5LessonsFall2026 } from "./creative-arts-g5-lessons-fall-2026.js";
+import { elaG3LessonsFall2026 } from "./ela-g3-lessons-fall-2026.js";
+import { elaG4LessonsFall2026 } from "./ela-g4-lessons-fall-2026.js";
+import { elaG5LessonsFall2026 } from "./ela-g5-lessons-fall-2026.js";
+import { executiveFunctionG3LessonsFall2026 } from "./executive-function-g3-lessons-fall-2026.js";
+import { executiveFunctionG4LessonsFall2026 } from "./executive-function-g4-lessons-fall-2026.js";
+import { executiveFunctionG5LessonsFall2026 } from "./executive-function-g5-lessons-fall-2026.js";
+import { geographyG3LessonsFall2026 } from "./geography-g3-lessons-fall-2026.js";
+import { geographyG4LessonsFall2026 } from "./geography-g4-lessons-fall-2026.js";
+import { geographyG5LessonsFall2026 } from "./geography-g5-lessons-fall-2026.js";
+import { lifeSkillsG3LessonsFall2026 } from "./life-skills-g3-lessons-fall-2026.js";
+import { lifeSkillsG4LessonsFall2026 } from "./life-skills-g4-lessons-fall-2026.js";
+import { lifeSkillsG5LessonsFall2026 } from "./life-skills-g5-lessons-fall-2026.js";
+import { mathG3LessonsFall2026 } from "./math-g3-lessons-fall-2026.js";
+import { mathG4LessonsFall2026 } from "./math-g4-lessons-fall-2026.js";
+import { mathG5LessonsFall2026 } from "./math-g5-lessons-fall-2026.js";
+import { musicG3LessonsFall2026 } from "./music-g3-lessons-fall-2026.js";
+import { musicG4LessonsFall2026 } from "./music-g4-lessons-fall-2026.js";
+import { musicG5LessonsFall2026 } from "./music-g5-lessons-fall-2026.js";
+import { peHealthG3LessonsFall2026 } from "./pe-health-g3-lessons-fall-2026.js";
+import { peHealthG4LessonsFall2026 } from "./pe-health-g4-lessons-fall-2026.js";
+import { peHealthG5LessonsFall2026 } from "./pe-health-g5-lessons-fall-2026.js";
+import { scienceG3LessonsFall2026 } from "./science-g3-lessons-fall-2026.js";
+import { scienceG4LessonsFall2026 } from "./science-g4-lessons-fall-2026.js";
+import { scienceG5LessonsFall2026 } from "./science-g5-lessons-fall-2026.js";
+import { selG3LessonsFall2026 } from "./sel-g3-lessons-fall-2026.js";
+import { selG4LessonsFall2026 } from "./sel-g4-lessons-fall-2026.js";
+import { selG5LessonsFall2026 } from "./sel-g5-lessons-fall-2026.js";
+import { socialStudiesG3LessonsFall2026 } from "./social-studies-g3-lessons-fall-2026.js";
+import { socialStudiesG4LessonsFall2026 } from "./social-studies-g4-lessons-fall-2026.js";
+import { socialStudiesG5LessonsFall2026 } from "./social-studies-g5-lessons-fall-2026.js";
+import { speechG3LessonsFall2026 } from "./speech-g3-lessons-fall-2026.js";
+import { speechG4LessonsFall2026 } from "./speech-g4-lessons-fall-2026.js";
+import { speechG5LessonsFall2026 } from "./speech-g5-lessons-fall-2026.js";
+import { stemEngineeringG3LessonsFall2026 } from "./stem-engineering-g3-lessons-fall-2026.js";
+import { stemEngineeringG4LessonsFall2026 } from "./stem-engineering-g4-lessons-fall-2026.js";
+import { stemEngineeringG5LessonsFall2026 } from "./stem-engineering-g5-lessons-fall-2026.js";
+import { worldLanguagesG3LessonsFall2026 } from "./world-languages-g3-lessons-fall-2026.js";
+import { worldLanguagesG4LessonsFall2026 } from "./world-languages-g4-lessons-fall-2026.js";
+import { worldLanguagesG5LessonsFall2026 } from "./world-languages-g5-lessons-fall-2026.js";
+import { writingG3LessonsFall2026 } from "./writing-g3-lessons-fall-2026.js";
+import { writingG4LessonsFall2026 } from "./writing-g4-lessons-fall-2026.js";
+import { writingG5LessonsFall2026 } from "./writing-g5-lessons-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -423,6 +471,53 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [worldLanguagesG2LessonsFall2026.id]: worldLanguagesG2LessonsFall2026,
   [writingG1LessonsFall2026.id]: writingG1LessonsFall2026,
   [writingG2LessonsFall2026.id]: writingG2LessonsFall2026,
+  // K12-9 Wave 2: Grades 3–5 skill-lesson packs
+  [codingG3LessonsFall2026.id]: codingG3LessonsFall2026,
+  [creativeArtsG3LessonsFall2026.id]: creativeArtsG3LessonsFall2026,
+  [creativeArtsG4LessonsFall2026.id]: creativeArtsG4LessonsFall2026,
+  [creativeArtsG5LessonsFall2026.id]: creativeArtsG5LessonsFall2026,
+  [elaG3LessonsFall2026.id]: elaG3LessonsFall2026,
+  [elaG4LessonsFall2026.id]: elaG4LessonsFall2026,
+  [elaG5LessonsFall2026.id]: elaG5LessonsFall2026,
+  [executiveFunctionG3LessonsFall2026.id]: executiveFunctionG3LessonsFall2026,
+  [executiveFunctionG4LessonsFall2026.id]: executiveFunctionG4LessonsFall2026,
+  [executiveFunctionG5LessonsFall2026.id]: executiveFunctionG5LessonsFall2026,
+  [geographyG3LessonsFall2026.id]: geographyG3LessonsFall2026,
+  [geographyG4LessonsFall2026.id]: geographyG4LessonsFall2026,
+  [geographyG5LessonsFall2026.id]: geographyG5LessonsFall2026,
+  [lifeSkillsG3LessonsFall2026.id]: lifeSkillsG3LessonsFall2026,
+  [lifeSkillsG4LessonsFall2026.id]: lifeSkillsG4LessonsFall2026,
+  [lifeSkillsG5LessonsFall2026.id]: lifeSkillsG5LessonsFall2026,
+  [mathG3LessonsFall2026.id]: mathG3LessonsFall2026,
+  [mathG4LessonsFall2026.id]: mathG4LessonsFall2026,
+  [mathG5LessonsFall2026.id]: mathG5LessonsFall2026,
+  [musicG3LessonsFall2026.id]: musicG3LessonsFall2026,
+  [musicG4LessonsFall2026.id]: musicG4LessonsFall2026,
+  [musicG5LessonsFall2026.id]: musicG5LessonsFall2026,
+  [peHealthG3LessonsFall2026.id]: peHealthG3LessonsFall2026,
+  [peHealthG4LessonsFall2026.id]: peHealthG4LessonsFall2026,
+  [peHealthG5LessonsFall2026.id]: peHealthG5LessonsFall2026,
+  [scienceG3LessonsFall2026.id]: scienceG3LessonsFall2026,
+  [scienceG4LessonsFall2026.id]: scienceG4LessonsFall2026,
+  [scienceG5LessonsFall2026.id]: scienceG5LessonsFall2026,
+  [selG3LessonsFall2026.id]: selG3LessonsFall2026,
+  [selG4LessonsFall2026.id]: selG4LessonsFall2026,
+  [selG5LessonsFall2026.id]: selG5LessonsFall2026,
+  [socialStudiesG3LessonsFall2026.id]: socialStudiesG3LessonsFall2026,
+  [socialStudiesG4LessonsFall2026.id]: socialStudiesG4LessonsFall2026,
+  [socialStudiesG5LessonsFall2026.id]: socialStudiesG5LessonsFall2026,
+  [speechG3LessonsFall2026.id]: speechG3LessonsFall2026,
+  [speechG4LessonsFall2026.id]: speechG4LessonsFall2026,
+  [speechG5LessonsFall2026.id]: speechG5LessonsFall2026,
+  [stemEngineeringG3LessonsFall2026.id]: stemEngineeringG3LessonsFall2026,
+  [stemEngineeringG4LessonsFall2026.id]: stemEngineeringG4LessonsFall2026,
+  [stemEngineeringG5LessonsFall2026.id]: stemEngineeringG5LessonsFall2026,
+  [worldLanguagesG3LessonsFall2026.id]: worldLanguagesG3LessonsFall2026,
+  [worldLanguagesG4LessonsFall2026.id]: worldLanguagesG4LessonsFall2026,
+  [worldLanguagesG5LessonsFall2026.id]: worldLanguagesG5LessonsFall2026,
+  [writingG3LessonsFall2026.id]: writingG3LessonsFall2026,
+  [writingG4LessonsFall2026.id]: writingG4LessonsFall2026,
+  [writingG5LessonsFall2026.id]: writingG5LessonsFall2026,
 };
 
 

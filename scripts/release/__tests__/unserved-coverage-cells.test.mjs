@@ -27,11 +27,11 @@ test("Pre-K–12 serving coverage preserves exact audit denominators and 224 gra
   assert.equal(report.denominators.zeroAnchoredGradeSubjectCells, 16);
   assert.equal(report.denominators.preK12Objectives, 4428);
   assert.equal(report.denominators.adultObjectivesCountedSeparately, 24);
-  assert.equal(report.denominators.reviewedPlannerLoopComplete, 1288);
+  assert.equal(report.denominators.reviewedPlannerLoopComplete, 2287);
   assert.equal(report.denominators.structuralCoverageComplete, 769);
-  assert.equal(report.denominators.partialTeachingLoops, 116);
-  assert.equal(report.denominators.mappingOnlyObjectives, 3024);
-  assert.equal(report.denominators.remainingPreK12Objectives, 3140);
+  assert.equal(report.denominators.partialTeachingLoops, 101);
+  assert.equal(report.denominators.mappingOnlyObjectives, 2040);
+  assert.equal(report.denominators.remainingPreK12Objectives, 2141);
 
   // Static lesson-coverage-register and studio-kind-checklist denominators stay untouched.
   assert.equal(report.denominators.staticLessonCoverageRegisterK12CellsPreserved, 208);

@@ -84,7 +84,7 @@ describe("legacy plan route binds content to the resolved level", () => {
     const science = (await plan({ gradeBand: "5" }, "spark")).json() as any;
     const math = (await plan({ gradeBand: "7" })).json() as any;
     assert.equal(science.contentPackRef.subject, "science");
-    assert.equal(science.contentPackRef.gradeBand, "3", "science 3-5 pack");
+    assert.equal(science.contentPackRef.gradeBand, "5", "science exact grade-5 pack");
     assert.equal(math.contentPackRef.subject, "math");
     assert.equal(math.contentPackRef.gradeBand, "6", "math 6-8 pack");
   });
