@@ -285,7 +285,7 @@ def build_evaluation_thresholds_and_rubrics() -> dict[str, Any]:
             {
                 "laneId": "omniedu-9b-routine-tutor",
                 "candidateModel": "OmniEdu-9B (pending checkpoint & training receipt)",
-                "role": "Routine Pre-K–12 tutoring turns, guided hints, adaptive scaffolding, and low-latency feedback",
+                "role": "Routine Pre-K–12 tutoring turns, guided hints, adaptive scaffolding, and low-latency feedback",  # noqa: RUF001
                 "targetHardware": "RunPod / AMD MI300X or NVIDIA H100/L40S serving lane",
                 "liveStatus": "not_evaluated",
             },
@@ -687,7 +687,7 @@ def build_omniedu_band_comparison_suite() -> dict[str, Any]:
         "baseAuditSha": BASE_SHA,
         "executedRuns": [],
         "honestyNotice": (
-            "Unseen Pre-K–12 comparison cases authored for live side-by-side qualification of OmniEdu 9B, "
+            "Unseen Pre-K–12 comparison cases authored for live side-by-side qualification of OmniEdu 9B, "  # noqa: RUF001
             "OmniEdu 27B, Qwen3.5-35B-A3B-FP8, Qwen3.8-27B, and optional Gemma 4 26B-A4B. Zero live scores "
             "exist yet; every case is `pending_human_review`."
         ),

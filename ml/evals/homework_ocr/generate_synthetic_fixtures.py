@@ -22,6 +22,7 @@ import io
 import json
 import sys
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
 OUT_DIR = Path(__file__).resolve().parent / "fixtures-model-stack-2026-11"

@@ -42,12 +42,14 @@ def test_generators_drift_checks_pass():
         [sys.executable, str(OCR_DIR / "generate_synthetic_fixtures.py"), "--check"],
         capture_output=True,
         text=True,
+        check=False,
     )
     assert r1.returncode == 0, r1.stderr + r1.stdout
     r2 = subprocess.run(
         [sys.executable, str(REPO_ROOT / "ml" / "scripts" / "build_model_stack_eval_fixtures.py"), "--check"],
         capture_output=True,
         text=True,
+        check=False,
     )
     assert r2.returncode == 0, r2.stderr + r2.stdout
 
@@ -109,6 +111,7 @@ def test_homework_ocr_dual_metric_scorer_and_refusal_to_fabricate(tmp_path):
         ],
         capture_output=True,
         text=True,
+        check=False,
     )
     assert missing_proc.returncode == 2
 
@@ -200,7 +203,7 @@ def test_predeclared_thresholds_comparison_journeys_access_and_adversarial_suite
     thresholds = json.loads((EVAL_DIR / "evaluation-thresholds-and-rubrics.json").read_text(encoding="utf-8"))
     assert thresholds["preDeclaredBeforeLiveRuns"] is True
     assert thresholds["executedRuns"] == []
-    lane_ids = {l["laneId"] for l in thresholds["candidateLanes"]}
+    lane_ids = {lane["laneId"] for lane in thresholds["candidateLanes"]}
     assert {
         "omniedu-9b-routine-tutor",
         "omniedu-27b-deeper-teaching",
