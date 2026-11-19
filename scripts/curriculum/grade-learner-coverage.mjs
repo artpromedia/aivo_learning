@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { normalizeSkillId } from "./k12-7-delivery.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const docs = "docs/curriculum/k12-7";
@@ -86,7 +87,83 @@ function objectiveStatus(row) {
   }
 }
 
-export function buildLedger({ workOrder, rows, sequence, serving, baseline }) {
+function gradesInBand(band) {
+  const [first, last = first] = band.split("-").map((grade) => grade === "PRE_K" ? "PreK" : grade);
+  const from = grades.indexOf(first);
+  const to = grades.indexOf(last);
+  if (from < 0 || to < from) throw new Error(`Unknown studio grade band: ${band}`);
+  return grades.slice(from, to + 1);
+}
+
+function studioLedger(checklist, shell, rows, objectiveRows) {
+  const pairs = keyed(checklist.rows, (row) => `${row.tutor}:${row.model_kind}`);
+  const offers = new Map([...pairs.keys()].map((key) => [key, []]));
+  const byContent = new Map();
+  for (const row of rows) {
+    for (const path of row.delivery.paths) {
+      if (path.route !== "lesson_shell_prepare") continue;
+      for (const item of path.inventory) {
+        const entries = byContent.get(item.id) ?? [];
+        entries.push({ row, item, path });
+        byContent.set(item.id, entries);
+      }
+    }
+  }
+  function add({ tutor, kind, skillId, contentId, version, gradeBand, role }) {
+    const key = `${tutor}:${kind}`;
+    if (!pairs.has(key)) throw new Error(`Unregistered studio: ${key}`);
+    const band = gradesInBand(gradeBand);
+    const matches = skillId === null ? [] : (byContent.get(contentId) ?? []).filter(({ row }) =>
+      row.tutor === tutor && row.skills.some((skill) => normalizeSkillId(skill.id) === normalizeSkillId(skillId)));
+    offers.get(key).push({
+      skillId, contentId, version, gradeBand, eligibleGrades: band.map(displayGrade), role,
+      releaseMode: role === "practice" ? "studio_practice_unscored" : "authored_only",
+      learnerPath: { web: `/learner/stage/${tutor}`, native: "TutorStage" },
+      matches: matches.map(({ row, item, path }) => ({
+        subject: row.subject, objectiveId: row.id, pathAdvertised: path.eligibleToServe,
+        contentGateOpen: item.gateOpenInCommittedConfig ?? null,
+        cellIds: objectiveRows.get(row.id).cellIds.filter((cellId) => band.includes(cellId.slice(cellId.lastIndexOf(":") + 1))),
+      })).sort((a, b) => a.objectiveId.localeCompare(b.objectiveId)),
+    });
+  }
+  for (const entry of shell.STUDIO_PRACTICE_MANIFEST) {
+    add({ ...entry, contentId: shell.studioPracticeTemplateId(entry), version: shell.STUDIO_PRACTICE_VERSION, role: "practice" });
+  }
+  for (const template of shell.getAllTemplates()) {
+    const tutor = template.tutorSlug;
+    if (tutor === "homework") continue;
+    const adaptation = {
+      learnerTenantId: "coverage", tutorSlug: tutor, subject: "x", gradeLevel: null, targetGradeLevel: null,
+      currentAbilityLevel: "on_grade", difficultyBand: "on_grade", masteryBySkill: {}, confidenceBySkill: {},
+      strengths: [], needs: [], accommodations: [], preferredScaffolds: [], pacing: "moderate", renderProfile: {},
+      provenance: { model: { name: "coverage", version: "1" }, brainStateVersion: null, baselineAssessmentId: null, baselineCompletedAt: null, informantAssessments: [] },
+    };
+    const targets = [null, ...(template.graphSkillIds ?? []).flatMap((skillId) => [{ skillId, role: "target" }, { skillId, role: "bridge" }])];
+    for (const objective of targets) {
+      const { lesson, teachingAttachment } = shell.composeLesson({ template, adaptation, mode: "lesson", objective });
+      if (teachingAttachment.status !== "attached" || teachingAttachment.path !== "segment") continue;
+      const segment = lesson.steps.find((step) => step.id === teachingAttachment.stepId)?.teaching;
+      if (!segment || shell.TEACHING_STUDIOS[segment.domain].tutor !== tutor) throw new Error(`Studio origin mismatch: ${template.id}`);
+      if (!template.gradeBand) throw new Error(`Missing studio grade band: ${template.id}`);
+      add({ tutor, kind: segment.model.kind, skillId: objective?.skillId ?? null, role: objective?.role ?? "template",
+        contentId: template.id, version: template.version, gradeBand: template.gradeBand });
+    }
+  }
+  return sort(pairs.keys()).map((id) => {
+    const row = pairs.get(id);
+    const sources = offers.get(id);
+    if (!sources.length) throw new Error(`No source for studio: ${id}`);
+    return {
+      id, tutor: row.tutor, kind: row.model_kind,
+      rendererDispatch: row.renderer_dispatch, backendEvidence: row.authored_prepare,
+      priorJourneyStatus: { web: row.web_journey, native: row.native_journey },
+      status: "untested", journeyEvidenceByPlatform: Object.fromEntries(platforms.map((platform) => [platform, null])),
+      sources,
+    };
+  });
+}
+
+export function buildLedger({ workOrder, rows, sequence, serving, baseline, checklist, shell }) {
   const subjects = sort(workOrder.shards.map((shard) => shard.subject));
   const sourceCells = keyed(serving.cells, (cell) => cell.cellId);
   const scopeCells = keyed(workOrder.cells, (cell) => `${cell.subject}:${cell.grade}`);
@@ -162,7 +239,7 @@ export function buildLedger({ workOrder, rows, sequence, serving, baseline }) {
     runtimeDefaults: serving.effectiveRuntimeConfiguration,
     backlogReconciliation: { csvSha256: backlogSha256, ...reconcileBacklog(baseline, rows) },
     adultObjectivesCountedSeparately: workOrder.totals.adultCountedSeparately,
-    platformRows, objectives,
+    platformRows, objectives, studios: studioLedger(checklist, shell, rows, objectiveRows),
   };
 }
 
@@ -185,14 +262,14 @@ function table(title, groups) {
 }
 
 function summary(ledger) {
-  const { platformRows, objectives, backlogReconciliation: backlog } = ledger;
+  const { platformRows, objectives, studios, backlogReconciliation: backlog } = ledger;
   const ids = (list) => list.length ? list.map((id) => `\`${id}\``).join(", ") : "none";
   const tutorMismatches = [...group(platformRows.filter((row) => row.tutor !== row.releaseInventoryTutor),
     (row) => [`${row.subject}: work order \`${row.tutor}\`, release inventory \`${row.releaseInventoryTutor}\``])]
     .map(([mismatch, rows]) => `- ${mismatch} (${rows.length} platform rows; live resolution unverified).`);
   return [
     "# Grade learner experience coverage", "",
-    "Generated by `node scripts/curriculum/grade-learner-coverage.mjs`; add `--check` to verify drift.",
+    "After building the workspace lesson-shell package, run `node scripts/curriculum/grade-learner-coverage.mjs`; add `--check` to verify drift.",
     `Audit reference: \`${ledger.auditReference}\`; implementation base: \`${ledger.implementationBase}\`.`, "",
     "Static source/registry inventory only; no authenticated live serving comparison, executed journey, or learner evidence recorded.",
     "Expected learner-visible states and advertised inputs are not observations. Practice or observation does not pass scored teaching.",
@@ -216,15 +293,19 @@ function summary(ledger) {
       ? [course.traditional, course.integrated].filter(Boolean).length
         ? [course.traditional, course.integrated].filter(Boolean) : ["Course assignment unresolved"]
       : ["Not course-specific"])),
+    "## Studio registry coverage", "",
+    "Each row is a tutor–kind pair. Links use specific template/skill/grade intersections; no subject or platform inherits a pass from a registry, compose or prepare test. Unlinked sources remain unverified against the objective roster.", "",
+    table("By tutor", group(studios, (row) => [row.tutor])),
+    table("By prior backend evidence", group(studios, (row) => [row.backendEvidence])),
   ].join("\n");
 }
 
-function jsonText({ objectives, platformRows, ...metadata }) {
+function jsonText({ objectives, platformRows, studios, ...metadata }) {
   const lines = (rows) => rows.map((row) => `    ${JSON.stringify(row)}`).join(",\n");
-  return `${JSON.stringify(metadata, null, 2).slice(0, -2)},\n  "platformRows": [\n${lines(platformRows)}\n  ],\n  "objectives": [\n${lines(objectives)}\n  ]\n}\n`;
+  return `${JSON.stringify(metadata, null, 2).slice(0, -2)},\n  "platformRows": [\n${lines(platformRows)}\n  ],\n  "objectives": [\n${lines(objectives)}\n  ],\n  "studios": [\n${lines(studios)}\n  ]\n}\n`;
 }
 
-function main(args) {
+async function main(args) {
   const read = (path) => readFileSync(resolve(root, path), "utf8");
   const json = (path) => JSON.parse(read(path));
   const workOrderPath = `${docs}/work-order.json`;
@@ -252,6 +333,8 @@ function main(args) {
   const ledger = buildLedger({
     workOrder, rows, baseline, sequence: json(`${docs}/band-sequence.json`),
     serving: json("docs/release/unserved-coverage-cells.generated.json"),
+    checklist: json("docs/teaching-studios/studio-kind-checklist.json"),
+    shell: await import("../../packages/lesson-shell/dist/index.js"),
   });
   for (const [name, value] of [["generated.json", jsonText(ledger)], ["md", summary(ledger)]]) {
     const path = `${docs}/grade-learner-coverage.${name}`;
@@ -259,7 +342,7 @@ function main(args) {
       if (read(path) !== value) throw new Error(`Coverage ledger drift: ${path}`);
     } else writeFileSync(resolve(root, path), value);
   }
-  console.log(`${check ? "Verified" : "Generated"} ${ledger.platformRows.length} platform rows and ${rows.length} distinct objective rows.`);
+  console.log(`${check ? "Verified" : "Generated"} ${ledger.platformRows.length} platform rows, ${rows.length} distinct objective rows and ${ledger.studios.length} tutor-kind rows.`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));
