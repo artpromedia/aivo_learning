@@ -67,6 +67,29 @@ python3 ml/scripts/model_stack_intake.py validate-all --require-pinned
 python3 infra/runpod/scripts/validate_model_stack_runpod.py --check --require-executable-pins
 ```
 
+### Governed GitHub Actions Dispatch (Secrets Stay Strictly in GitHub Actions)
+
+Once `.github/workflows/runpod-omniedu-operations.yml` is on `main`, operators can drive RunPod preflight, pinned HF → RunPod S3 acquisition (`zwm555gmyp`), pod lifecycle planning/creation, and bakeoff preflight via `workflow_dispatch` without pasting any keys into chat or Git:
+
+```bash
+# [READ-ONLY] Validate manifests + observe RunPod volumes & A100 availability (zero spend)
+gh workflow run runpod-omniedu-operations.yml --ref main -f operation=preflight
+
+# [READ-ONLY] Dry-run acquisition plan for a pinned 40-hex HF commit SHA
+gh workflow run runpod-omniedu-operations.yml --ref main \
+  -f operation=acquire-snapshot -f candidate=omni-edu-9b -f hf_revision=<40_HEX_SHA> -f apply=false
+
+# [MUTATING — LIVE HF + RUNPOD S3 UPLOAD] Download, policy-scan, SHA-256 digest & upload to zwm555gmyp
+gh workflow run runpod-omniedu-operations.yml --ref main \
+  -f operation=acquire-snapshot -f candidate=omni-edu-9b -f hf_revision=<40_HEX_SHA> -f apply=true
+
+# [READ-ONLY] Preview RunPod pod lifecycle plan or bakeoff readiness blockers
+gh workflow run runpod-omniedu-operations.yml --ref main \
+  -f operation=pod-lifecycle -f pod_manifest=aivo-omniedu-9b-tutor-a -f pod_action=plan
+gh workflow run runpod-omniedu-operations.yml --ref main \
+  -f operation=bakeoff-preflight -f candidate=omni-edu-9b -f hardware_profile=runpod-a100-pcie-80gb-vllm-cuda
+```
+
 ---
 
 ## 4. Phase 3 — RunPod 5,000-Student Pilot Deployment, Rehearsal, Activation & Rollback (Mutating)
