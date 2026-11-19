@@ -45,6 +45,7 @@ import json
 import math
 import os
 import re
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -58,6 +59,9 @@ INCIDENT_KIND = "educator-incident-review/1"
 
 #: Hard ceiling on the named cohort. A canary is tiny by definition.
 MAX_COHORT_TENANTS = 10
+#: Hard cumulative cap on distinct exposed live students for the RunPod pilot.
+#: Withdrawn students stop further access and NEVER reopen a 5,001st slot.
+MAX_CANARY_DISTINCT_STUDENTS = 5000
 
 #: Sustained-shadow floors: below these, no shadow campaign — whatever its
 #: own predeclared target said — counts as "sustained".
@@ -543,12 +547,22 @@ class CanaryController:
     cohort: tuple[str, ...]
     plan: ComparisonPlan = field(default_factory=ComparisonPlan)
     max_cohort_size: int = 5
+    max_distinct_students: int = MAX_CANARY_DISTINCT_STUDENTS
     state: str = "declared"
     halt_triggers: tuple[str, ...] = ()
     history: list[dict[str, Any]] = field(default_factory=list)
     #: Called with the REDACTED incident record on every halt (ids,
     #: triggers and counts only). Wire the educator review queue here.
     educator_review_hook: Callable[[dict[str, Any]], None] | None = None
+    #: Internal opaque-hash student exposure sets (never serialized raw in to_dict()).
+    _admitted_students: set[str] = field(default_factory=set, repr=False, compare=False)
+    _withdrawn_students: set[str] = field(default_factory=set, repr=False, compare=False)
+    _synthetic_preflight_accounts: set[str] = field(
+        default_factory=set, repr=False, compare=False
+    )
+    _admission_lock: threading.Lock = field(
+        default_factory=threading.Lock, repr=False, compare=False
+    )
 
     # ── declaration validity (structural, before any approval) ───────
 
@@ -571,6 +585,16 @@ class CanaryController:
             issues.append(
                 "hosted-fallback-required: the hosted fallback stays available until a "
                 "separately approved retirement decision"
+            )
+        if (
+            not isinstance(self.max_distinct_students, int)
+            or isinstance(self.max_distinct_students, bool)
+            or self.max_distinct_students < 1
+            or self.max_distinct_students > MAX_CANARY_DISTINCT_STUDENTS
+        ):
+            issues.append(
+                f"max-distinct-students-out-of-range:{self.max_distinct_students}:"
+                f"1..{MAX_CANARY_DISTINCT_STUDENTS}"
             )
         issues.extend(validate_cohort(self.cohort, self.max_cohort_size))
         issues.extend(self.plan.validate())
@@ -626,6 +650,7 @@ class CanaryController:
             "issues": list(issues),
             "cohortDigest": cohort_digest(self.cohort),
             "cohortSize": len(set(self.cohort)),
+            "maxDistinctStudents": self.max_distinct_students,
             "plan": self.plan.to_dict(),
             "shadowEvidence": shadow_evidence.to_dict() if shadow_evidence else None,
             "approvalPayloadSha256": (
@@ -640,15 +665,147 @@ class CanaryController:
         self.state = "running"
         return (True, [])
 
-    # ── routing (allowlist only; never percentage, never widening) ───
+    # ── routing (allowlist + atomic cumulative distinct-student cap) ─
 
-    def admit(self, tenant_boundary: str) -> str:
+    def admit(
+        self,
+        tenant_boundary: str,
+        *,
+        student_boundary: str | None = None,
+        synthetic_account: bool = False,
+    ) -> str:
         """``canary`` only for a running canary AND an exact allowlist
         member; everyone else — and everything after a halt — is
-        ``baseline``."""
-        if self.state != "running":
+        ``baseline``.
+
+        When ``student_boundary`` (an opaque 16..64 hex hash) is supplied:
+          - Admission is atomic across concurrent callers and sticky across
+            devices, retries, and restarts.
+          - Cumulative exposed live students (active + withdrawn) never exceed
+            ``max_distinct_students`` (default 5,000); a withdrawal stops further
+            access without opening a 5,001st slot.
+          - Synthetic preflight accounts (``synthetic_account=True``) are
+            tracked separately and NEVER count toward the live cohort cap.
+          - Admission NEVER depends on grade, Discovery result, response
+            method, or academic level.
+        """
+        if self.state != "running" or tenant_boundary not in self.cohort:
             return "baseline"
-        return "canary" if tenant_boundary in self.cohort else "baseline"
+        if student_boundary is None:
+            return "canary"
+        if not isinstance(student_boundary, str) or not _TENANT_BOUNDARY_RE.match(
+            student_boundary
+        ):
+            return "baseline"
+        with self._admission_lock:
+            if synthetic_account:
+                self._synthetic_preflight_accounts.add(student_boundary)
+                return "canary"
+            if student_boundary in self._withdrawn_students:
+                return "baseline"
+            if student_boundary in self._admitted_students:
+                return "canary"
+            cumulative = len(self._admitted_students | self._withdrawn_students)
+            if cumulative >= self.max_distinct_students:
+                return "baseline"
+            self._admitted_students.add(student_boundary)
+            return "canary"
+
+    def withdraw_student(self, student_boundary: str) -> bool:
+        """Withdraw an exposed student from the live pilot cohort.
+
+        Withdrawal stops all further canary access for that student and NEVER
+        reopens their slot for a 5,001st distinct student.
+        """
+        if not isinstance(student_boundary, str) or not _TENANT_BOUNDARY_RE.match(
+            student_boundary
+        ):
+            return False
+        with self._admission_lock:
+            was_active = student_boundary in self._admitted_students
+            if not was_active and student_boundary not in self._withdrawn_students:
+                return False
+            self._admitted_students.discard(student_boundary)
+            self._withdrawn_students.add(student_boundary)
+            self.history.append(
+                {
+                    "action": "withdraw-student",
+                    "at": _now(),
+                    "activeStudentCount": len(self._admitted_students),
+                    "withdrawnStudentCount": len(self._withdrawn_students),
+                    "cumulativeExposedStudents": len(
+                        self._admitted_students | self._withdrawn_students
+                    ),
+                }
+            )
+            return True
+
+    def _roster_digest(self) -> str:
+        return "sha256:" + _canonical_sha256(
+            {
+                "active": sorted(self._admitted_students),
+                "withdrawn": sorted(self._withdrawn_students),
+            }
+        )
+
+    def export_roster_checkpoint(self) -> dict[str, Any]:
+        """Export opaque-hash cumulative roster state for restart persistence."""
+        with self._admission_lock:
+            return {
+                "kind": "canary-roster-checkpoint/1",
+                "modelId": self.model_id,
+                "candidateDeploymentId": self.candidate_deployment_id,
+                "candidateArtifactDigest": self.candidate_artifact_digest,
+                "maxDistinctStudents": self.max_distinct_students,
+                "activeStudentHashes": sorted(self._admitted_students),
+                "withdrawnStudentHashes": sorted(self._withdrawn_students),
+                "syntheticPreflightHashes": sorted(self._synthetic_preflight_accounts),
+                "rosterDigest": self._roster_digest(),
+            }
+
+    def restore_roster_checkpoint(self, checkpoint: Mapping[str, Any]) -> list[str]:
+        """Restore cumulative roster state after restart; fails closed on binding/digest drift."""
+        issues: list[str] = []
+        if checkpoint.get("kind") != "canary-roster-checkpoint/1":
+            issues.append(f"roster-checkpoint-kind-invalid:{checkpoint.get('kind')!r}")
+        if checkpoint.get("modelId") != self.model_id:
+            issues.append("roster-checkpoint-model-mismatch")
+        if checkpoint.get("candidateDeploymentId") != self.candidate_deployment_id:
+            issues.append("roster-checkpoint-deployment-mismatch")
+        if checkpoint.get("candidateArtifactDigest") != self.candidate_artifact_digest:
+            issues.append("roster-checkpoint-artifact-digest-mismatch")
+
+        active = checkpoint.get("activeStudentHashes")
+        withdrawn = checkpoint.get("withdrawnStudentHashes")
+        synthetic = checkpoint.get("syntheticPreflightHashes", [])
+        if not isinstance(active, list) or not isinstance(withdrawn, list) or not isinstance(synthetic, list):
+            issues.append("roster-checkpoint-lists-invalid")
+            return issues
+
+        for entry in (*active, *withdrawn, *synthetic):
+            if not isinstance(entry, str) or not _TENANT_BOUNDARY_RE.match(entry):
+                issues.append("roster-checkpoint-entry-not-opaque")
+                break
+        active_set = set(active)
+        withdrawn_set = set(withdrawn)
+        if active_set & withdrawn_set:
+            issues.append("roster-checkpoint-student-both-active-and-withdrawn")
+        if len(active_set | withdrawn_set) > self.max_distinct_students:
+            issues.append("roster-checkpoint-exceeds-max-distinct-students")
+
+        expected_digest = "sha256:" + _canonical_sha256(
+            {"active": sorted(active_set), "withdrawn": sorted(withdrawn_set)}
+        )
+        if checkpoint.get("rosterDigest") != expected_digest:
+            issues.append("roster-checkpoint-digest-mismatch")
+
+        if issues:
+            return issues
+        with self._admission_lock:
+            self._admitted_students = active_set
+            self._withdrawn_students = withdrawn_set
+            self._synthetic_preflight_accounts = set(synthetic)
+        return []
 
     # ── widening (a NEW signed approval, never automatic) ────────────
 
@@ -755,6 +912,12 @@ class CanaryController:
     # ── serialization ────────────────────────────────────────────────
 
     def to_dict(self) -> dict[str, Any]:
+        with self._admission_lock:
+            cumulative = len(self._admitted_students | self._withdrawn_students)
+            active_count = len(self._admitted_students)
+            withdrawn_count = len(self._withdrawn_students)
+            synthetic_count = len(self._synthetic_preflight_accounts)
+            r_digest = self._roster_digest()
         return {
             "modelId": self.model_id,
             "candidateDeploymentId": self.candidate_deployment_id,
@@ -763,6 +926,13 @@ class CanaryController:
             "hostedFallbackRoute": self.hosted_fallback_route,
             "cohortDigest": cohort_digest(self.cohort),
             "cohortSize": len(set(self.cohort)),
+            "maxDistinctStudents": self.max_distinct_students,
+            "activeStudentCount": active_count,
+            "withdrawnStudentCount": withdrawn_count,
+            "cumulativeExposedStudents": cumulative,
+            "distinctStudentCapReached": cumulative >= self.max_distinct_students,
+            "syntheticPreflightCount": synthetic_count,
+            "rosterDigest": r_digest,
             "plan": self.plan.to_dict(),
             "maxCohortSize": self.max_cohort_size,
             "state": self.state,

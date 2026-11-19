@@ -1,0 +1,93 @@
+{
+  "$comment": "Model-Stack 2026-11 separate budgeted RunPod training window Pod (never overlaps live inference GPUs; terminated at end of bounded campaign or idle ceiling). Uses BF16 safetensors adaptation base only (never GGUF), aivo-model-training-rw principal, checkpoint-staging network volume + authoritative S3 object store. Remains unexecutable until modelSnapshotDigest/snapshotObjectKey and volume resourceId are pinned after 4-reviewer approved_for_adaptation ladder.",
+  "name": "aivo-omniedu-training-window-a100",
+  "workload": "training",
+  "cloudType": "SECURE_CLOUD",
+  "gpuProfile": "a100-sxm-80gb",
+  "gpuCount": 1,
+  "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
+  "imageDigest": "sha256:1b69c7afa48f8318a2c5dc6b5c447efb569b984ebd135dff5b9794676742756c",
+  "modelSnapshotDigest": null,
+  "snapshotObjectKey": null,
+  "adapterDigests": [],
+  "region": "us",
+  "dataCenterIds": [
+    "US-KS-2"
+  ],
+  "costCeilingUsdPerHour": 2.5,
+  "maxReplicas": 1,
+  "replicaIndex": 0,
+  "containerDiskGb": 80,
+  "volumeGb": 150,
+  "volumeMountPath": "/workspace",
+  "volumeReadOnly": false,
+  "volumeKind": "network-volume",
+  "interruptible": false,
+  "ports": [],
+  "portPolicies": [],
+  "spendControls": {
+    "maxRunHours": 8,
+    "idleShutdownMinutes": 30,
+    "hardStopAtCeiling": true,
+    "maxTotalSpendUsd": 24
+  },
+  "principal": "aivo-model-training-rw",
+  "secretRefs": [
+    {
+      "envVar": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+      "secretName": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY"
+    },
+    {
+      "envVar": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+      "secretName": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY"
+    },
+    {
+      "envVar": "AIVO_TRAINING_RECEIPT_KEY_V4",
+      "secretName": "AIVO_TRAINING_RECEIPT_KEY_V4"
+    },
+    {
+      "envVar": "AIVO_TRAINING_RECEIPT_KEY_V3",
+      "secretName": "AIVO_TRAINING_RECEIPT_KEY_V3"
+    },
+    {
+      "envVar": "AIVO_GHCR_READ_TOKEN",
+      "secretName": "AIVO_GHCR_READ_TOKEN"
+    }
+  ],
+  "env": {
+    "AIVO_REPLICA_NAME": "aivo-omniedu-training-window-a100",
+    "AIVO_WORKLOAD": "training",
+    "AIVO_POOL": "default-tutoring",
+    "AIVO_HARDWARE_PROFILE": "runpod-a100-sxm-80gb-vllm-cuda",
+    "AIVO_SEPARATE_COMPUTE_FROM_SERVING": "1",
+    "AIVO_TRUST_REMOTE_CODE": "0",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "AIVO_CHECKPOINT_DIR": "/workspace/checkpoints",
+    "AIVO_OBJECT_STORE_BUCKET": "zwm555gmyp",
+    "AIVO_OBJECT_STORE_ENDPOINT_HOST": "s3api-us-ks-2.runpod.io"
+  },
+  "storageBindings": [
+    {
+      "purpose": "checkpoint-staging",
+      "kind": "runpod-network-volume",
+      "resourceId": null,
+      "dataCenterId": "US-KS-2",
+      "capacityGb": 150,
+      "mountPath": "/workspace",
+      "accessMode": "rw",
+      "principal": "aivo-model-training-rw"
+    },
+    {
+      "purpose": "authoritative-artifacts",
+      "kind": "s3-object-store",
+      "resourceId": "zwm555gmyp",
+      "dataCenterId": "US-KS-2",
+      "capacityGb": null,
+      "mountPath": null,
+      "accessMode": "rw",
+      "principal": "aivo-model-training-rw"
+    }
+  ],
+  "idempotencyKey": "aivo-omniedu-training-window-a100-v1"
+}

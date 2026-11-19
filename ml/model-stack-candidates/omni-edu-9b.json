@@ -1,0 +1,111 @@
+{
+  "schema": "aivo.model-stack-candidate/1",
+  "candidateSlug": "omni-edu-9b",
+  "modelRef": "hf:lhpku20010120/Omni-Edu-9B",
+  "role": "routine_tutor_challenger",
+  "admissionClass": "challenger_pending_acquisition",
+  "sourceRevision": null,
+  "targetRoleAlias": "omniedu-9b-routine-tutor",
+  "targetCanonicalPool": "default-tutoring",
+  "targetCanonicalModelId": "aivo-tutor",
+  "trainingAllowed": false,
+  "trainingAdmissionNote": "Pending live HF acquisition, offline safetensors verification, and 4-reviewer ladder to approved_for_adaptation. Only the BF16 safetensors checkpoint may become an adaptation base; GGUF is inference-only.",
+  "learnerServingAliases": [],
+  "weightLicenseRecord": {
+    "licenseId": "unverified_pending_acquisition",
+    "licenseTextDigest": null,
+    "noticeDigest": null,
+    "reviewed": false,
+    "reviewRef": null
+  },
+  "trainingDataRightsRecord": {
+    "separateFromWeightLicense": true,
+    "dataRightsPlanSection2_5Enforced": true,
+    "rightsQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "learnerInteractionsEligibleForGenerativeSft": false
+  },
+  "chatConfiguration": {
+    "defaultThinkingMode": "non_thinking",
+    "allowedThinkingModes": ["non_thinking"],
+    "usePublisherChatTemplateAndProcessor": true,
+    "reasoningParser": ""
+  },
+  "modalities": {
+    "textInput": true,
+    "imageInput": true,
+    "textOutput": true,
+    "audioOutput": false,
+    "speechRoute": "separate_owned_asr_tts"
+  },
+  "artifacts": [
+    {
+      "artifactId": "omni-edu-9b-bf16-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "primary_bf16_first",
+      "trainingAdaptationEligible": true,
+      "supportsVision": true,
+      "contextLimit": 32768,
+      "hardwareProfileIds": [
+        "runpod-a100-pcie-80gb-vllm-cuda",
+        "runpod-a100-sxm-80gb-vllm-cuda",
+        "runpod-h100-pcie-80gb-vllm-cuda",
+        "runpod-h100-sxm-80gb-vllm-cuda",
+        "amd-ryzen-ai-max-395-128gb-vllm-rocm",
+        "amd-mi300x-192gb-vllm-rocm",
+        "amd-custom-rocm-host"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "vllm-v0.32.0-pending-pin"
+    },
+    {
+      "artifactId": "omni-edu-9b-fp8-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "fp8",
+      "comparisonPriority": "separate_quantized_artifact_requires_bf16_parity",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "contextLimit": 32768,
+      "hardwareProfileIds": [
+        "runpod-h100-pcie-80gb-vllm-cuda",
+        "runpod-h100-sxm-80gb-vllm-cuda",
+        "amd-ryzen-ai-max-395-128gb-vllm-rocm",
+        "amd-mi300x-192gb-vllm-rocm"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "vllm-v0.32.0-pending-pin"
+    },
+    {
+      "artifactId": "omni-edu-9b-gguf-q8_0",
+      "artifactFormat": "gguf",
+      "precision": "gguf_q8_0",
+      "comparisonPriority": "amd_llamacpp_hip_inference_only",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "languageWeightsScale": "9b",
+      "visionProjectorScale": "9b",
+      "visionProjectorFilename": "mmproj-omni-edu-9b-f16.gguf",
+      "contextLimit": 32768,
+      "hardwareProfileIds": [
+        "amd-ryzen-ai-max-395-128gb-llamacpp-hip"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "llama.cpp-hip-pending-pin"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "aivo.model-stack-candidate/1",
+  "candidateSlug": "qwen3.5-35b-a3b-fp8-control",
+  "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+  "role": "current_tutor_control",
+  "admissionClass": "approved_control",
+  "sourceRevision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+  "cc29CandidatePath": "ml/acquisition-candidates/qwen3.5-35b-a3b-fp8.json",
+  "cc29SnapshotPath": "ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json",
+  "historicalScorecardPath": "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/sc-aivo-tutor-edu-eval-serving-0001.json",
+  "trainingAllowed": true,
+  "learnerServingAliases": ["aivo-tutor"],
+  "servingCeilingRef": "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py#aivo-tutor",
+  "weightLicenseRecord": {
+    "licenseId": "Apache-2.0",
+    "licenseTextDigest": "sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660",
+    "noticeDigest": null,
+    "reviewed": true,
+    "reviewRef": "ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json#approvals[1]"
+  },
+  "trainingDataRightsRecord": {
+    "separateFromWeightLicense": true,
+    "dataRightsPlanSection2_5Enforced": true,
+    "rightsQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "learnerInteractionsEligibleForGenerativeSft": false
+  },
+  "chatConfiguration": {
+    "defaultThinkingMode": "non_thinking",
+    "allowedThinkingModes": ["non_thinking", "thinking"],
+    "usePublisherChatTemplateAndProcessor": true,
+    "reasoningParser": "qwen3"
+  },
+  "modalities": {
+    "textInput": true,
+    "imageInput": true,
+    "textOutput": true,
+    "audioOutput": false,
+    "speechRoute": "separate_owned_asr_tts"
+  },
+  "artifacts": [
+    {
+      "artifactId": "qwen3.5-35b-a3b-fp8-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "fp8",
+      "trainingAdaptationEligible": true,
+      "supportsVision": true,
+      "contextLimit": 32768,
+      "hardwareProfileIds": [
+        "runpod-a100-pcie-80gb-vllm-cuda",
+        "runpod-a100-sxm-80gb-vllm-cuda",
+        "runpod-h100-pcie-80gb-vllm-cuda",
+        "runpod-h100-sxm-80gb-vllm-cuda",
+        "amd-ryzen-ai-max-395-128gb-vllm-rocm",
+        "amd-mi300x-192gb-vllm-rocm"
+      ],
+      "weightsDigest": "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08",
+      "tokenizerDigest": "sha256:2dcea6345cea85ef0c42f59d915b8eb4f638b69072e284e9e957222abae37765",
+      "chatTemplateDigest": "sha256:316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+      "processorDigest": "sha256:27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": "sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd",
+      "runtimeBuild": "vllm-v0.32.0-aivo-ali-inference"
+    }
+  ]
+}

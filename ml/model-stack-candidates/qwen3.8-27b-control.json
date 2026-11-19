@@ -1,0 +1,64 @@
+{
+  "schema": "aivo.model-stack-candidate/1",
+  "candidateSlug": "qwen3.8-27b-control",
+  "modelRef": "hf:Qwen/Qwen3.8-27B",
+  "role": "current_reasoner_same_base_control",
+  "admissionClass": "approved_control",
+  "sourceRevision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+  "cc29CandidatePath": "ml/acquisition-candidates/qwen3.8-27b.json",
+  "cc29SnapshotPath": "ml/approvals/qwen3.8-27b/00-snapshot.json",
+  "trainingAllowed": true,
+  "learnerServingAliases": ["aivo-reasoner"],
+  "servingCeilingRef": "services/model-serving-svc/src/model_serving_svc/serving_ceiling.py#aivo-reasoner",
+  "weightLicenseRecord": {
+    "licenseId": "Apache-2.0",
+    "licenseTextDigest": "sha256:959a1bdded57a046acd9b06579744f3ffca9b425ecaf3d5df3a12c5458c33c4b",
+    "noticeDigest": null,
+    "reviewed": true,
+    "reviewRef": "ml/approvals/qwen3.8-27b/00-snapshot.json#approvals[1]"
+  },
+  "trainingDataRightsRecord": {
+    "separateFromWeightLicense": true,
+    "dataRightsPlanSection2_5Enforced": true,
+    "rightsQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "learnerInteractionsEligibleForGenerativeSft": false
+  },
+  "chatConfiguration": {
+    "defaultThinkingMode": "thinking",
+    "allowedThinkingModes": ["non_thinking", "thinking"],
+    "usePublisherChatTemplateAndProcessor": true,
+    "reasoningParser": "qwen3"
+  },
+  "modalities": {
+    "textInput": true,
+    "imageInput": true,
+    "textOutput": true,
+    "audioOutput": false,
+    "speechRoute": "separate_owned_asr_tts"
+  },
+  "artifacts": [
+    {
+      "artifactId": "qwen3.8-27b-bf16-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "trainingAdaptationEligible": true,
+      "supportsVision": true,
+      "contextLimit": 65536,
+      "hardwareProfileIds": [
+        "runpod-a100-pcie-80gb-vllm-cuda",
+        "runpod-a100-sxm-80gb-vllm-cuda",
+        "runpod-h100-pcie-80gb-vllm-cuda",
+        "runpod-h100-sxm-80gb-vllm-cuda",
+        "amd-ryzen-ai-max-395-128gb-vllm-rocm",
+        "amd-mi300x-192gb-vllm-rocm"
+      ],
+      "weightsDigest": "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1",
+      "tokenizerDigest": "sha256:1cf28277f0f60a0ea706e51f61beb5929e16f445aba74d67a2ac54fe7e3d82db",
+      "chatTemplateDigest": "sha256:b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27",
+      "processorDigest": "sha256:27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": "sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd",
+      "runtimeBuild": "vllm-v0.32.0-aivo-ali-inference"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "aivo.model-stack-candidate/1",
+  "candidateSlug": "gemma-4-26b-a4b-it",
+  "modelRef": "hf:google/gemma-4-26B-A4B-it",
+  "role": "optional_visual_latency_comparison",
+  "admissionClass": "eval_only",
+  "sourceRevision": null,
+  "targetRoleAlias": "gemma-4-26b-a4b-optional",
+  "targetCanonicalPool": null,
+  "targetCanonicalModelId": null,
+  "trainingAllowed": false,
+  "inferenceOnlyNote": "Optional visual/latency comparison lane only. Takes text + images and outputs text; speech uses separate owned ASR/TTS route. Never a training adaptation base and never binds learner-serving aliases without separate legal and qualification approval.",
+  "learnerServingAliases": [],
+  "weightLicenseRecord": {
+    "licenseId": "gemma-terms-of-use-pending-legal-review",
+    "licenseTextDigest": null,
+    "noticeDigest": null,
+    "reviewed": false,
+    "reviewRef": null
+  },
+  "trainingDataRightsRecord": {
+    "separateFromWeightLicense": true,
+    "dataRightsPlanSection2_5Enforced": true,
+    "rightsQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "learnerInteractionsEligibleForGenerativeSft": false
+  },
+  "chatConfiguration": {
+    "defaultThinkingMode": "non_thinking",
+    "allowedThinkingModes": ["non_thinking"],
+    "usePublisherChatTemplateAndProcessor": true,
+    "reasoningParser": ""
+  },
+  "modalities": {
+    "textInput": true,
+    "imageInput": true,
+    "textOutput": true,
+    "audioOutput": false,
+    "speechRoute": "separate_owned_asr_tts"
+  },
+  "artifacts": [
+    {
+      "artifactId": "gemma-4-26b-a4b-it-bf16-safetensors",
+      "artifactFormat": "safetensors",
+      "precision": "bf16",
+      "comparisonPriority": "optional_visual_latency_eval_only",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "contextLimit": 32768,
+      "hardwareProfileIds": [
+        "runpod-a100-pcie-80gb-vllm-cuda",
+        "runpod-h100-pcie-80gb-vllm-cuda",
+        "amd-ryzen-ai-max-395-128gb-vllm-rocm",
+        "amd-mi300x-192gb-vllm-rocm"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "vllm-gemma-inference-only-pending-pin"
+    },
+    {
+      "artifactId": "gemma-4-26b-a4b-it-gguf-q8_0",
+      "artifactFormat": "gguf",
+      "precision": "gguf_q8_0",
+      "comparisonPriority": "optional_amd_llamacpp_eval_only",
+      "trainingAdaptationEligible": false,
+      "supportsVision": true,
+      "languageWeightsScale": "26b-a4b",
+      "visionProjectorScale": "26b-a4b",
+      "visionProjectorFilename": "mmproj-gemma-4-26b-a4b-f16.gguf",
+      "contextLimit": 32768,
+      "hardwareProfileIds": [
+        "amd-ryzen-ai-max-395-128gb-llamacpp-hip"
+      ],
+      "weightsDigest": null,
+      "tokenizerDigest": null,
+      "chatTemplateDigest": null,
+      "processorDigest": null,
+      "visionProjectorDigest": null,
+      "runtimeImageDigest": null,
+      "runtimeBuild": "llama.cpp-hip-pending-pin"
+    }
+  ]
+}

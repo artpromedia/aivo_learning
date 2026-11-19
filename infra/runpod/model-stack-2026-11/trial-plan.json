@@ -1,0 +1,76 @@
+{
+  "schema": "aivo.runpod-trial-plan/1",
+  "title": "5,000-Student Open Pre-K–12 RunPod Pilot Plan (Zero Owned AMD Units)",
+  "status": "HOLD_PENDING_LIVE_GATES",
+  "ownedAmdUnitsRequired": 0,
+  "amdRackInventoryRef": "infra/amd-rack/inventory.v1.json",
+  "cohortControls": {
+    "maxDistinctExposedStudents": 5000,
+    "withdrawalReopensSlot": false,
+    "syntheticPreflightAccountsCountTowardCap": false,
+    "admissionDependsOnGradeOrLevel": false,
+    "canaryControllerRef": "services/model-serving-svc/src/model_serving_svc/canary.py"
+  },
+  "servingArchitecture": {
+    "routineTutorRole": {
+      "roleAlias": "omniedu-9b-routine-tutor",
+      "canonicalPool": "default-tutoring",
+      "canonicalModelId": "aivo-tutor",
+      "candidateManifest": "ml/model-stack-candidates/omni-edu-9b.json",
+      "rollbackControlManifest": "ml/model-stack-candidates/qwen3.5-35b-a3b-fp8-control.json",
+      "runpodManifests": [
+        "infra/runpod/model-stack-2026-11/aivo-omniedu-9b-tutor-a.json",
+        "infra/runpod/model-stack-2026-11/aivo-omniedu-9b-tutor-b.json"
+      ],
+      "failureDomains": ["US-KS-2", "US-TX-3"],
+      "warmReplicasMinimum": 2
+    },
+    "deeperTeachingRole": {
+      "roleAlias": "omniedu-27b-deeper-teaching",
+      "canonicalPool": "advanced-reasoning",
+      "canonicalModelId": "aivo-reasoner",
+      "candidateManifest": "ml/model-stack-candidates/omni-edu-27b.json",
+      "rollbackControlManifest": "ml/model-stack-candidates/qwen3.8-27b-control.json",
+      "runpodManifests": [
+        "infra/runpod/model-stack-2026-11/aivo-omniedu-27b-reasoner-a.json",
+        "infra/runpod/model-stack-2026-11/aivo-omniedu-27b-reasoner-b.json"
+      ],
+      "failureDomains": ["US-KS-2", "US-TX-3"],
+      "warmReplicasMinimum": 2
+    },
+    "optionalVisualLatencyLane": {
+      "roleAlias": "gemma-4-26b-a4b-optional",
+      "evalOnly": true,
+      "candidateManifest": "ml/model-stack-candidates/gemma-4-26b-a4b-it.json",
+      "runpodManifest": "infra/runpod/model-stack-2026-11/aivo-gemma-4-26b-eval-only-a100.json"
+    }
+  },
+  "separateTrainingProgram": {
+    "runpodManifest": "infra/runpod/model-stack-2026-11/aivo-omniedu-training-window-a100.json",
+    "overlapsLiveInferenceGpu": false,
+    "rightsClearedQueueRef": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
+    "retainedLastKnownGoodChampionRequired": true
+  },
+  "capacityAndSloTargets": {
+    "provisionalServingHeadroomFraction": 0.25,
+    "queueWaitP95Seconds": 1.0,
+    "firstSafeLearnerResultP95Seconds": 3.0,
+    "shortTutorResponseP95Seconds": 8.0,
+    "shortTutorResponseP99Seconds": 15.0
+  },
+  "operatorGatesRequiredBeforeEnrollmentOpens": [
+    "672/672 independent web (224), iOS (224), and Android (224) learner journeys PASSED",
+    "44/44 educator-review-records.json entries human-approved (currently 0/44)",
+    "Live HF weight acquisition + SHA-256 snapshot pinning for omni-edu-9b and omni-edu-27b",
+    "Signed bakeoff & serving qualification runs (0 PII leakage, curriculum_grounding clean, per-grade OmniEdu turns)",
+    "Sustained shadow (>= 1,000 synthetic/shadow samples over >= 7 days, 0 isolation violations)",
+    "Synthetic rehearsal sized for up to 5,000-student pilot load including synchronized class-start burst and replica failover",
+    "Signed operator pilot authorization with explicit spend cap, stop date, consent verification, and rollback target"
+  ],
+  "liveExecutionStatus": {
+    "runpodPodsProvisioned": 0,
+    "signedBakeoffRuns": 0,
+    "enrolledLiveStudents": 0,
+    "enrollmentGateOpen": false
+  }
+}
