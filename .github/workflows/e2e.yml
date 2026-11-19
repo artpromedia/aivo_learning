@@ -619,9 +619,14 @@ jobs:
         run: pnpm e2e:learning-loop
 
       # What a failed browser assertion leaves behind: the page snapshot
-      # Playwright writes (error-context.md) and each test's web-startup log.
+      # Playwright writes (error-context.md) and, for the stage spec, the web
+      # server log and the page's own errors (web.log, page-errors.txt).
       # Run 44458464830 failed on `today-tasks` never appearing and kept
-      # neither, so what the page was showing could not be read afterwards.
+      # none of it, so what the page was showing could not be read afterwards.
+      # Only the payload screenshots are taken from the output directory: the
+      # stage spec also keeps its scratch web database and the run's signing
+      # keypair under learning-loop/output/learner-stage-v1, and neither is
+      # evidence.
       - name: Upload the lane's Playwright output (evidence, always)
         if: always()
         uses: actions/upload-artifact@v4
@@ -629,7 +634,7 @@ jobs:
           name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}-learning-loop
           path: |
             e2e/test-results/learning-loop
-            e2e/learning-loop/output
+            e2e/learning-loop/output/*.png
           retention-days: 14
           if-no-files-found: ignore
 

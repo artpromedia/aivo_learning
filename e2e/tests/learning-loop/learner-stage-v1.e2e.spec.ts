@@ -1,7 +1,7 @@
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { startBaselineStack, seedTenant, seedUser, seedLearner, seedPremiumPlan, type BaselineStack, INTERNAL_SERVICE_TOKEN } from "../../utils/baseline-stack/client";
 import { mintTokenCookie } from "../../utils/session";
@@ -20,6 +20,7 @@ let learnerId: string;
 let userId: string;
 let sessionId: string;
 let logs = "";
+let pageErrors: string[] = [];
 
 async function post(url: string, body: unknown, bearer = token, internal = false): Promise<any> {
   const response = await fetch(url, { method: "POST", headers: { ...(internal ? { "x-service-token": INTERNAL_SERVICE_TOKEN } : { authorization: `Bearer ${bearer}` }), "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -118,7 +119,21 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
     });
     await new Promise<void>((resolve) => identity.listen(0, "127.0.0.1", resolve));
   });
-  test.afterEach(async ({}, info) => { await info.attach("web-startup", { body: logs, contentType: "text/plain" }); await stopWeb(); });
+  test.beforeEach(async ({ page }) => {
+    pageErrors = [];
+    page.on("pageerror", (error) => { pageErrors.push(error.stack ?? String(error)); });
+    page.on("console", (message) => { if (message.type() === "error") pageErrors.push(`console.error: ${message.text()}`); });
+  });
+  test.afterEach(async ({}, info) => {
+    await info.attach("web-startup", { body: logs, contentType: "text/plain" });
+    // The list reporter prints only the first lines of a body attachment and keeps nothing, so a
+    // failure writes what the page and the web server reported next to error-context.md.
+    if (info.status !== info.expectedStatus) {
+      writeFileSync(info.outputPath("web.log"), logs);
+      writeFileSync(info.outputPath("page-errors.txt"), pageErrors.join("\n\n").slice(-64_000) || "no page error or console error was recorded\n");
+    }
+    await stopWeb();
+  });
   test.afterAll(async () => { await stopWeb(); identity?.close(); if (stack) await stack.stop(); });
 
   for (const kill of [false, true]) {
@@ -146,6 +161,10 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
       primary: { id: sessionId, title: fixture.lessonTitle, state: "in-progress", target: { kind: "resume", tutorId: "nova", sessionId } }, additional: [], availability: "live" };
     // Today is web-local; its projection references this real service session.
     await page.route("**/api/learn/plan/today", (route) => route.fulfill({ json: { status: "success", data: { state: "live", data: { planId: null, todayTasks }, asOf } } }));
+    // Off unless set. E2E_HOLD_STAGE_CONFIG_MS holds the stage flag read back, so the legacy home is the
+    // one mounted when the plan and the learner profile land: the order behind the `today-tasks`
+    // failures on main (runs 44458464830 and 44549782589), which otherwise depends on timing.
+    if (process.env.E2E_HOLD_STAGE_CONFIG_MS) await page.route("**/api/learner/stage-config", async (route) => { await new Promise((resolve) => setTimeout(resolve, Number(process.env.E2E_HOLD_STAGE_CONFIG_MS))); await route.continue(); });
     await page.goto(`${origin}/learner`);
     await expect(page.getByTestId("today-tasks")).toBeVisible({ timeout: 120_000 });
     const prepare = page.waitForResponse((response) => response.request().method() === "POST" && /lesson-shell\/prepare$/.test(new URL(response.url()).pathname));
