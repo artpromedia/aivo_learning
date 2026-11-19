@@ -26,6 +26,10 @@ import { join } from "node:path";
 import { signJWT } from "@aivo/security";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { writeFixture } from "./helpers/handoff-fixtures.js";
+import {
+  acquireContentReviewReadLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 function ffmpegWithFlite(): boolean {
@@ -42,6 +46,7 @@ let db: any;
 let closeDb: any;
 let mediaDir = "";
 let storage: any;
+let reviewLock: ContentReviewLockHandle | undefined;
 
 const ENV = {
   AIVO_FEATURE_LESSON_EXPLAINERS: "true",
@@ -152,6 +157,7 @@ async function walkTo(fam: Family, sessionId: string, targetId: string) {
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewReadLock();
   Object.assign(process.env, ENV);
   const { initKeys } = await import("@aivo/security");
   await initKeys();
@@ -173,12 +179,16 @@ before(async () => {
 });
 after(async () => {
   if (SKIP) return;
-  for (const k of Object.keys(ENV)) delete process.env[k];
-  delete process.env.AIVO_EXPLAINER_RENDER_DAILY_CAP;
-  delete process.env.AIVO_EXPLAINER_RENDER_QUEUE_MAX;
-  await app?.close?.();
-  if (db && closeDb) await closeDb(db);
-  if (mediaDir) rmSync(mediaDir, { recursive: true, force: true });
+  try {
+    for (const k of Object.keys(ENV)) delete process.env[k];
+    delete process.env.AIVO_EXPLAINER_RENDER_DAILY_CAP;
+    delete process.env.AIVO_EXPLAINER_RENDER_QUEUE_MAX;
+    await app?.close?.();
+    if (db && closeDb) await closeDb(db);
+    if (mediaDir) rmSync(mediaDir, { recursive: true, force: true });
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 test("P22/P23/P28: a quick explainer renders through the worker and is delivered by the ranged, authorized media route", { skip: SKIP || NO_FFMPEG }, async () => {

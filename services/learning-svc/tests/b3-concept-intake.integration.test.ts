@@ -19,12 +19,17 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import {
+  acquireContentReviewReadLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 
 let app: any;
 let db: any;
 let closeDb: any;
+let reviewLock: ContentReviewLockHandle | undefined;
 
 async function boot() {
   const { initKeys } = await import("@aivo/security");
@@ -61,8 +66,20 @@ async function resolve(fam: any, payload: unknown) {
   return { status: res.statusCode, body: res.json() };
 }
 
-before(async () => { if (SKIP) return; await boot(); });
-after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
+before(async () => {
+  if (SKIP) return;
+  reviewLock = await acquireContentReviewReadLock();
+  await boot();
+});
+after(async () => {
+  if (SKIP) return;
+  try {
+    await app?.close?.();
+    if (db && closeDb) await closeDb(db);
+  } finally {
+    await reviewLock?.release();
+  }
+});
 
 test("resolved: plant and animal cells in Spark, with honest content and entry-check status", { skip: SKIP }, async () => {
   const fam = await seedFamily();

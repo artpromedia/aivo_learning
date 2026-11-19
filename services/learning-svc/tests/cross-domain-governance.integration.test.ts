@@ -19,6 +19,10 @@ import { CROSS_DOMAIN_RELATIONS, type CrossDomainRelation } from "@aivo/pedagogy
 import type { Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { setRelationCatalogueForTests } from "../src/services/content-review/cross-domain-items.js";
+import {
+  acquireContentReviewLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 const GATE = "AIVO_FEATURE_CROSS_DOMAIN_SUPPORT";
@@ -27,6 +31,7 @@ const EXPLAINER_FLAG = "AIVO_FEATURE_LESSON_EXPLAINERS";
 let app: any;
 let db: any;
 let closeDb: any;
+let reviewLock: ContentReviewLockHandle | undefined;
 const saved: Record<string, string | undefined> = {};
 
 // T3: what this suite wrote, so `after` deletes it again and a database an
@@ -246,6 +251,7 @@ const plan = async (prep: any) => (await storedRow(prep.body.sessionId)).quality
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewLock();
   for (const k of [GATE, EXPLAINER_FLAG]) saved[k] = process.env[k];
   process.env[GATE] = "true";
   delete process.env[EXPLAINER_FLAG];
@@ -253,14 +259,18 @@ before(async () => {
 });
 after(async () => {
   if (SKIP) return;
-  for (const [k, v] of Object.entries(saved)) {
-    if (v === undefined) delete process.env[k];
-    else process.env[k] = v;
+  try {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    setRelationCatalogueForTests(null);
+    await app?.close?.();
+    if (db) await cleanup();
+    if (db && closeDb) await closeDb(db);
+  } finally {
+    await reviewLock?.release();
   }
-  setRelationCatalogueForTests(null);
-  await app?.close?.();
-  if (db) await cleanup();
-  if (db && closeDb) await closeDb(db);
 });
 
 test("consent is required and fail-closed: no record, or a later decline, means no other-subject evidence is used", { skip: SKIP }, async () => {

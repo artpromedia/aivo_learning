@@ -39,6 +39,10 @@ test("BH-04: sharing is private by default on every schema that offers it", () =
 // Route + drain cases (real Postgres).
 // ---------------------------------------------------------------------------
 
+// buildApp starts the real outbox-drain cron unless NODE_ENV=test (or under
+// node --test); keep it off so background drains cannot intercept stubComms.
+process.env.NODE_ENV = "test";
+
 const SKIP = dbSuiteSkip();
 let app: any, db: any, closeDb: any, dbmod: any, orm: any;
 const realFetch = globalThis.fetch;

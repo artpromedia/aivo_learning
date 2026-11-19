@@ -30,6 +30,10 @@ import type { AddressInfo } from "node:net";
 import { signJWT } from "@aivo/security";
 import { correctAnswerFor, isScoredKind, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import {
+  acquireContentReviewReadLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 process.env.AIVO_FEATURE_CO_LEARNING_COACH = "true";
@@ -42,6 +46,7 @@ let drizzle: any;
 let supportStub: http.Server;
 let supportCalls: Array<Record<string, unknown>> = [];
 let supportUrl = "";
+let reviewLock: ContentReviewLockHandle | undefined;
 
 async function boot() {
   const { initKeys } = await import("@aivo/security");
@@ -198,13 +203,18 @@ const childAsks = (fam: Family, lessonSessionId: string, key = `ask-${Math.rando
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewReadLock();
   await boot();
 });
 after(async () => {
   if (SKIP) return;
-  await app?.close?.();
-  supportStub?.close();
-  if (db && closeDb) await closeDb(db);
+  try {
+    await app?.close?.();
+    supportStub?.close();
+    if (db && closeDb) await closeDb(db);
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 test("A03 pairing: intended child only, single-use, bounded, expiring, no takeover", { skip: SKIP }, async () => {

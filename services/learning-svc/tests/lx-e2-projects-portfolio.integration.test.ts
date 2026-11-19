@@ -25,6 +25,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import {
+  acquireContentReviewReadLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 process.env.AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO = "true";
@@ -39,6 +43,7 @@ let onPut: ((key: string) => Promise<void>) | null = null;
 let signJWT: any;
 let s: any;
 let drizzle: any;
+let reviewLock: ContentReviewLockHandle | undefined;
 
 const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from("synthetic-png-body")]);
@@ -47,6 +52,7 @@ const SERVICE_TOKEN = "aivo-internal-dev-token";
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewReadLock();
   const security = await import("@aivo/security");
   await security.initKeys();
   signJWT = security.signJWT;
@@ -80,9 +86,13 @@ before(async () => {
 
 after(async () => {
   if (SKIP) return;
-  await app?.close?.();
-  await teardown?.();
-  if (mediaDir) await rm(mediaDir, { recursive: true, force: true });
+  try {
+    await app?.close?.();
+    await teardown?.();
+    if (mediaDir) await rm(mediaDir, { recursive: true, force: true });
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 async function seed() {
