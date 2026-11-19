@@ -245,6 +245,7 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
     assert.ok(typeof r.body.skill?.skillId === "string" && r.body.skill.skillId.length > 0);
     assert.ok(Array.isArray(r.body.steps) && r.body.steps.length >= 5, `${r.body.steps.length} steps`);
     assert.equal(r.body.firstStepId, r.body.steps[0].stepId);
+    assert.deepEqual(r.body.supportProfile, { required: [], unavailableRequiredCount: 0 });
     // No key, ever.
     assert.doesNotMatch(JSON.stringify(r.body.steps), KEY_RE);
     for (const s of r.body.steps) {
@@ -291,6 +292,31 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
     asG3Learner();
     const foreign = await call("GET", `/api/tutor/k-lessons/${sessionId}/steps`);
     assert.equal(foreign.status, 403);
+  });
+
+  it("persists client-declared support evidence for the served step only", async () => {
+    asKLearner();
+    const opened = await call("POST", "/api/tutor/k-lessons/open", { learnerId: h.kLearnerId, tutorKey: "nova" });
+    assert.equal(opened.status, 200, opened.raw);
+    const { sessionId, steps: [step] } = opened.body;
+    const path = `/api/tutor/k-lessons/${sessionId}/steps/${step.stepId}/support-evidence`;
+    const report = { taskVersion: step.taskVersion, requested: ["large_text", "aac"],
+      applied: ["large_text"], used: [], unavailable: ["aac"], unresolvedCount: 1 };
+    assert.equal((await call("POST", path, { ...report, used: ["aac"] })).status, 400);
+    assert.equal((await call("POST", path, { ...report, taskVersion: step.taskVersion + 1 })).status, 409);
+    asG3Learner();
+    assert.equal((await call("POST", path, report)).status, 403);
+    asKLearner();
+    const recorded = await call("POST", path, report);
+    assert.equal(recorded.status, 200, recorded.raw);
+    assert.deepEqual(recorded.body, { status: "recorded" });
+    const rows = await h.db.select().from(h.t.auditEvents).where(and(
+      eq(h.t.auditEvents.resourceId, sessionId), eq(h.t.auditEvents.eventType, "TUTOR_K_SUPPORT_REPORTED"),
+    ));
+    assert.equal(rows.length, 1);
+    assert.deepEqual(rows[0].details, {
+      callerRole: "LEARNER", learnerId: h.kLearnerId, stepId: step.stepId, verification: "client_declared", ...report,
+    });
   });
 
   it("resolves the authored variant per functioning level (pure projection over the K lessons pack)", () => {

@@ -28,6 +28,7 @@ import type {
   submissionFor,
 } from "@/components/learner/kindergarten/kModel";
 import { viaService, viaServiceWrite } from "./wire/transport";
+import type { KSupportEvidence, KSupportProfile } from "@/lib/lesson-shell/k-supports";
 
 export const K_LESSON_CONTRACT = "k-lesson/1" as const;
 
@@ -60,6 +61,7 @@ export interface KLessonSession {
   skill: { skillId: string; title: string };
   firstStepId: string | null;
   steps: KStep[];
+  supportProfile?: KSupportProfile;
 }
 
 export interface KLessonCompletion {
@@ -167,6 +169,18 @@ export async function getKLessonSteps(sessionId: ID): Promise<Result<KLessonSess
     `/api/tutor/k-lessons/${enc(sessionId)}/steps`,
     (w) => w,
     () => unavailable<KLessonSession>(),
+  );
+}
+
+export async function reportKStepSupportEvidence(
+  sessionId: ID, stepId: string, taskVersion: number, evidence: KSupportEvidence,
+): Promise<Result<{ status: "recorded" }>> {
+  return viaServiceWrite<{ status: "recorded" }, { status: "recorded" }>(
+    "tutor",
+    `/api/tutor/k-lessons/${enc(sessionId)}/steps/${enc(stepId)}/support-evidence`,
+    { method: "POST", body: { taskVersion, ...evidence } },
+    (wire) => wire,
+    () => unavailable<{ status: "recorded" }>(),
   );
 }
 

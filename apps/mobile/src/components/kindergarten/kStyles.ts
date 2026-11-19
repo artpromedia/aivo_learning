@@ -18,6 +18,7 @@ export const kStyles = StyleSheet.create({
   avatarText: { color: C.white, fontWeight: "800", fontSize: 22 },
   say: { flex: 1, backgroundColor: early.card, borderRadius: early.radius, padding: 14 },
   sayText: { fontSize: 20, lineHeight: 27, color: early.text },
+  sayTextLarge: { fontSize: 28, lineHeight: 36 },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
   choice: { minWidth: K_TARGET + 16, minHeight: K_TARGET + 16, borderRadius: early.radius, borderWidth: 3, borderColor: early.surface, backgroundColor: C.white, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   choiceOn: { borderColor: K_PRIMARY, backgroundColor: C.primaryWash },

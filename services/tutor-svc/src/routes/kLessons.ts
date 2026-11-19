@@ -37,6 +37,7 @@ import type { ContentPack } from "@aivo/content-pack";
 import { getSeededPack } from "@aivo/content-pack";
 import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import type { TutorLearningPlanV2 } from "@aivo/aivo-intelligence-contracts";
+import { supportKeyForToken } from "@aivo/pedagogy";
 import { refusalForLookup } from "../lib/instructional-context.js";
 import {
   canonicalSubjectForTutor,
@@ -340,6 +341,21 @@ function stepsResponse(loaded: LoadedKLesson, extra: Record<string, unknown> = {
     steps,
     ...extra,
   };
+}
+
+const K_SUPPORTS = ["extra_time", "large_text", "aac", "switch_scan"] as const;
+const K_SUPPORT_SET_SCHEMA = { type: "array", items: { type: "string", enum: K_SUPPORTS }, uniqueItems: true, maxItems: K_SUPPORTS.length };
+function kSupportProfile(required: readonly string[]) {
+  const supports = new Set<string>();
+  const unimplemented = new Set<string>();
+  for (const label of required) {
+    const key = supportKeyForToken(label);
+    if (key === "extended_time") supports.add("extra_time");
+    else if (key === "switch_access") supports.add("switch_scan");
+    else if (key === "large_text" || key === "aac") supports.add(key);
+    else unimplemented.add(key ?? label);
+  }
+  return { required: [...supports], unavailableRequiredCount: unimplemented.size };
 }
 
 /* --------------------------- body parsing ---------------------------- */
@@ -671,6 +687,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       deliveryLevel: resolved.level,
       deliveryLevelSource,
       planningBand,
+      requiredAccommodations: governingLookup.status === "approved" ? governingLookup.requiredAccommodations : [],
       isService: isServiceCaller(request),
       access,
     };
@@ -944,7 +961,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
         ...(ignoredOverrides.length > 0 ? { ignoredClientOverrides: ignoredOverrides } : {}),
       },
     });
-    return stepsResponse(loaded);
+    return stepsResponse(loaded, { supportProfile: kSupportProfile(resolved.requiredAccommodations) });
   });
 
   async function closeUnplannedSession(sessionId: string): Promise<void> {
@@ -984,7 +1001,52 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const { sessionId } = request.params as { sessionId: string };
     const loaded = await openLesson(request, reply, sessionId);
     if (!loaded) return;
-    return stepsResponse(loaded);
+    const lookup = await lookupGoverningProfile(db, { tenantId: loaded.session.tenantId, learnerId: loaded.session.learnerId });
+    const refusal = refusalForLookup(lookup);
+    if (refusal) return reply.code(refusal.status).send(refusal.body);
+    return stepsResponse(loaded, { supportProfile: kSupportProfile(lookup.status === "approved" ? lookup.requiredAccommodations : []) });
+  });
+
+  app.post<{
+    Params: { sessionId: string; stepId: string };
+    Body: { taskVersion: number; requested: string[]; applied: string[]; used: string[]; unavailable: string[]; unresolvedCount: number };
+  }>("/api/tutor/k-lessons/:sessionId/steps/:stepId/support-evidence", {
+    schema: {
+      tags: ["KLessons"],
+      operationId: "reportKStepSupportEvidence",
+      params: {
+        type: "object", required: ["sessionId", "stepId"],
+        properties: { sessionId: { type: "string" }, stepId: { type: "string" } },
+      },
+      body: {
+        type: "object", additionalProperties: false,
+        required: ["taskVersion", "requested", "applied", "used", "unavailable", "unresolvedCount"],
+        properties: {
+          taskVersion: { type: "integer", minimum: 1 },
+          requested: K_SUPPORT_SET_SCHEMA, applied: K_SUPPORT_SET_SCHEMA, used: K_SUPPORT_SET_SCHEMA, unavailable: K_SUPPORT_SET_SCHEMA,
+          unresolvedCount: { type: "integer", minimum: 0 },
+        },
+      },
+      response: { 200: { type: "object", required: ["status"], properties: { status: { const: "recorded" } } } },
+    },
+  }, async (request, reply) => {
+    const { sessionId, stepId } = request.params;
+    const { taskVersion, requested, applied, used, unavailable, unresolvedCount } = request.body;
+    const loaded = await openLesson(request, reply, sessionId);
+    if (!loaded) return;
+    if (!loaded.projection.byId.has(stepId)) return reply.code(404).send({ error: "step not found in this lesson" });
+    if (taskVersion !== loaded.plan.planVersion) return reply.code(409).send({ error: "SURFACE_TASK_CHANGED" });
+    if (requested.some((key) => applied.includes(key) === unavailable.includes(key)) ||
+        [...applied, ...unavailable].some((key) => !requested.includes(key)) ||
+        used.some((key) => !applied.includes(key))) {
+      return reply.code(400).send({ error: "invalid_support_evidence" });
+    }
+    await emitTutorAudit({
+      db, request, eventType: "TUTOR_K_SUPPORT_REPORTED", strict: true,
+      tenantId: loaded.session.tenantId, learnerId: loaded.session.learnerId, sessionId,
+      details: { stepId, taskVersion, requested, applied, used, unavailable, unresolvedCount, verification: "client_declared" },
+    });
+    return { status: "recorded" };
   });
 
   // ── POST /api/tutor/k-lessons/:sessionId/steps/:stepId/answer ────────

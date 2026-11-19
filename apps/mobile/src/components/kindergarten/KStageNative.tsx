@@ -19,6 +19,7 @@ import {
   getKLessonReceipt,
   getKLessonSteps,
   openKLesson,
+  reportKStepSupportEvidence,
   skipKStep,
   toKResult,
   type KLessonSession,
@@ -75,6 +76,13 @@ export function KStageNative({
   const tLesson = useTranslations("learner.lesson");
   const tutorLabel = tutorKey.charAt(0).toUpperCase() + tutorKey.slice(1);
   const [phase, setPhase] = React.useState<Phase>({ kind: "loading" });
+  const supportSessionId = phase.kind === "lesson" ? phase.session.sessionId : null;
+  const supportStep = phase.kind === "lesson" ? phase.session.steps.find((step) => step.stepId === phase.stepId) : undefined;
+  const reportSupport = React.useCallback((evidence: Parameters<typeof reportKStepSupportEvidence>[3]) => {
+    if (supportSessionId && supportStep && (evidence.requested.length || evidence.unresolvedCount)) {
+      void reportKStepSupportEvidence(supportSessionId, supportStep.stepId, supportStep.taskVersion, evidence);
+    }
+  }, [supportSessionId, supportStep]);
   const [voiceState, setVoiceState] = React.useState<KVoiceState | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [attempt, setAttempt] = React.useState(0);
@@ -265,6 +273,9 @@ export function KStageNative({
         step={step}
         tutorName={session.tutorName}
         voiceState={voiceState}
+        requiredSupports={session.supportProfile?.required}
+        unavailableRequiredCount={session.supportProfile?.unavailableRequiredCount}
+        onSupportEvidence={reportSupport}
         onSubmit={onSubmit}
         onContinue={(next) => void onContinue(next)}
         onSkip={(id) => void onSkip(id)}

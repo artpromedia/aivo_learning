@@ -1215,6 +1215,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tutor/k-lessons/{sessionId}/steps/{stepId}/support-evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportKStepSupportEvidence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tutor/k-lessons/{sessionId}/steps/{stepId}/answer": {
         parameters: {
             query?: never;
@@ -5230,6 +5246,43 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    reportKStepSupportEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+                stepId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    taskVersion: number;
+                    requested: ("extra_time" | "large_text" | "aac" | "switch_scan")[];
+                    applied: ("extra_time" | "large_text" | "aac" | "switch_scan")[];
+                    used: ("extra_time" | "large_text" | "aac" | "switch_scan")[];
+                    unavailable: ("extra_time" | "large_text" | "aac" | "switch_scan")[];
+                    unresolvedCount: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {unknown} */
+                        status: "recorded";
                     };
                 };
             };

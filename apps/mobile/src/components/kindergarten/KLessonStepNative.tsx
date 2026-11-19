@@ -2,6 +2,7 @@ import * as React from "react";
 import { Pressable, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
+import { resolveKSupports, type KSupportCapability, type KSupportEvidence } from "@/lib/lesson-shell/k-supports";
 import {
   EMPTY_WORK,
   addTouch,
@@ -39,16 +40,23 @@ export interface KLessonStepNativeProps {
   onHelp?: () => void;
   voiceCapture?: (onChoice: (choiceId: string) => void) => React.ReactNode;
   inkSurface?: (onStrokesChange: (strokes: number) => void) => React.ReactNode;
+  requiredSupports?: readonly KSupportCapability[];
+  unavailableRequiredCount?: number;
+  onSupportEvidence?: (evidence: KSupportEvidence) => void;
 }
 
 export function KLessonStepNative(props: KLessonStepNativeProps) {
-  const { step, tutorName, onSubmit, onContinue, onSkip, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface } = props;
+  const { step, tutorName, onSubmit, onContinue, onSkip, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface, requiredSupports, onSupportEvidence } = props;
   const t = useTranslations("learner.kindergarten");
   const [work, setWork] = React.useState<KWorkState>(EMPTY_WORK);
   const [heldItem, setHeldItem] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [outcome, setOutcome] = React.useState<{ feedback: KFeedback; nextStepId: string | null } | null>(null);
   const [notice, setNotice] = React.useState<"taskChanged" | "submitFailed" | null>(null);
+  const { unavailableRequiredCount } = props;
+  const supports = React.useMemo(() => resolveKSupports(step.supports, requiredSupports, {}, unavailableRequiredCount), [step.supports, requiredSupports, unavailableRequiredCount]);
+  const largeText = supports.applied.includes("large_text");
+  React.useEffect(() => { onSupportEvidence?.(supports); }, [supports, onSupportEvidence]);
 
   React.useEffect(() => {
     setWork(EMPTY_WORK);
@@ -105,7 +113,9 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
           <Text style={s.avatarText}>{tutorName.slice(0, 1)}</Text>
         </View>
         <View style={s.say} testID="k-prompt">
-          <Text style={s.sayText}>{step.prompt}</Text>
+          <Text style={[s.sayText, largeText && s.sayTextLarge]}>{step.prompt}</Text>
+          {supports.applied.includes("extra_time") ? <Text style={s.noteText}>{t("supportUntimed")}</Text> : null}
+          {supports.unavailable.length || unavailableRequiredCount ? <Text style={s.noteText} accessibilityLiveRegion="polite">{t("supportUnavailable")}</Text> : null}
           {step.readAloudSuppressed ? (
             <View style={[s.warn, { marginTop: 8 }]} testID="k-read-aloud-held">
               <Text style={s.noteText}>{t("readAloudHeld")}</Text>

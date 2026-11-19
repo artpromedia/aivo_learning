@@ -10,6 +10,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { StageRoadmap } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
+import { resolveKSupports, type KSupportCapability, type KSupportEvidence } from "@/lib/lesson-shell/k-supports";
 import {
   EMPTY_WORK,
   K_STAGES,
@@ -45,18 +46,25 @@ export interface KLessonStepProps {
   voiceCapture?: (onChoice: (choiceId: string) => void) => React.ReactNode;
   /** The ink surface for draw items; reports its stroke count. */
   inkSurface?: (onStrokesChange: (strokes: number) => void) => React.ReactNode;
+  requiredSupports?: readonly KSupportCapability[];
+  unavailableRequiredCount?: number;
+  onSupportEvidence?: (evidence: KSupportEvidence) => void;
 }
 
 const BIG = "min-h-[72px] min-w-[72px] rounded-3xl border-[3px] px-4 text-2xl font-extrabold focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2";
 
 export function KLessonStep(props: KLessonStepProps) {
-  const { step, tutorName, onSubmit, onContinue, onSkip, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface } = props;
+  const { step, tutorName, onSubmit, onContinue, onSkip, onTaskChanged, onSpeak, onHelp, voiceCapture, inkSurface, requiredSupports, onSupportEvidence } = props;
   const t = useTranslations("learner.kindergarten");
   const [work, setWork] = React.useState<KWorkState>(EMPTY_WORK);
   const [heldItem, setHeldItem] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [outcome, setOutcome] = React.useState<{ feedback: KFeedback; nextStepId: string | null } | null>(null);
   const [notice, setNotice] = React.useState<"taskChanged" | "submitFailed" | null>(null);
+  const { unavailableRequiredCount } = props;
+  const supports = React.useMemo(() => resolveKSupports(step.supports, requiredSupports, {}, unavailableRequiredCount), [step.supports, requiredSupports, unavailableRequiredCount]);
+  const largeText = supports.applied.includes("large_text");
+  React.useEffect(() => { onSupportEvidence?.(supports); }, [supports, onSupportEvidence]);
 
   React.useEffect(() => {
     setWork(EMPTY_WORK);
@@ -111,8 +119,10 @@ export function KLessonStep(props: KLessonStepProps) {
         <span aria-hidden className="grid h-14 w-14 flex-none place-items-center rounded-full bg-blue-500 text-xl font-extrabold text-white">
           {tutorName.slice(0, 1)}
         </span>
-        <div className="flex-1 rounded-3xl bg-[#FFFCF4] p-4 text-xl leading-snug" data-testid="k-prompt">
+        <div className={cn("flex-1 rounded-3xl bg-[#FFFCF4] p-4 leading-snug", largeText ? "text-3xl" : "text-xl")} data-testid="k-prompt">
           <p>{step.prompt}</p>
+          {supports.applied.includes("extra_time") ? <p className="mt-2 text-base">{t("supportUntimed")}</p> : null}
+          {supports.unavailable.length || unavailableRequiredCount ? <p className="mt-2 text-base" role="status">{t("supportUnavailable")}</p> : null}
           {step.readAloudSuppressed ? (
             <p className="mt-2 rounded-xl bg-amber-100 p-2 text-base" data-testid="k-read-aloud-held">{t("readAloudHeld")}</p>
           ) : promptHasPhonemes ? (

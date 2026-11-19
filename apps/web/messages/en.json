@@ -9948,6 +9948,8 @@
       },
       "hearAgain": "Hear it again",
       "readAloudHeld": "This one is about reading the letters yourself, so I won't read it out loud.",
+      "supportUntimed": "Take your time. There is no timer.",
+      "supportUnavailable": "This support isn't ready here. Ask a grown-up for another way to take part.",
       "helpMe": "Help me",
       "check": "Check",
       "done": "Done",
