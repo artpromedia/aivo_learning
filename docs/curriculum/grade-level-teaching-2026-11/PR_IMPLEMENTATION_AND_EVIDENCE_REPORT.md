@@ -133,7 +133,11 @@ Every command below was executed directly on the final state of branch `feat/gra
 | `node scripts/release/unserved-coverage-cells.mjs --check` | `0` | `unserved-coverage-cells.generated.json is current`. |
 | `pnpm -s release:adaptive-scope:test && pnpm -s release:adaptive-scope:check` | `0` | **64/64 PASS**; `adaptive learning scope: 4428 objectives; structural 698, reviewed planner 683, journeys 0; sequence rows out_of_scope 0, blocked 2, mapped 1, authored 9, provisionally_usable 1, qualified 0 — fresh`. |
 | `node scripts/release/lesson-coverage-report.mjs --check` | `0` | **PASS** (`cellsPerPlatform: 208`, `registeredSubjectTemplates: 60`, `cellsWithAuthoredTemplate: 72`, `servingSupported: 0`, `journeysExecuted: 0`). |
-| `node --test scripts/release/__tests__/production-certificate.test.mjs` | `1` *(pre-existing baseline)* | **Pre-existing baseline failure on `main`** (`a8358717` bumped `scripts/ci/candidate-evidence-policy.json#L504-L505` minCases to `4` for `tests/g4-objective-packs-and-isolation.integration.test.ts` and `tests/g7-scratch-pad-handwriting-recourse.integration.test.ts` while the synthetic test fixture in `production-certificate.test.mjs` supplies `3` and `2`, emitting `db-certification:db-certification-below-floor`). Neither file was touched by this branch and release policy was intentionally NOT weakened. |
+| `node --test scripts/curriculum/__tests__/matrix-224-quality.test.mjs scripts/curriculum/__tests__/backend-handoff-vectors.test.mjs scripts/curriculum/__tests__/k12-7-delivery.test.mjs scripts/curriculum/__tests__/k12-7-tooling.test.mjs scripts/curriculum/__tests__/grade-learner-coverage.test.mjs scripts/release/__tests__/unserved-coverage-cells.test.mjs scripts/release/__tests__/teaching-scope-registry.test.mjs scripts/release/__tests__/teaching-scope-eval.test.mjs scripts/release/__tests__/production-certificate.test.mjs` | `0` | **383/383 PASS** (`0` fail, `0` skipped) after integrating base fix `833e4c68` (`candidate-evidence-policy.json` G4/G7 floors) plus both companion branches. |
+| `node scripts/curriculum/grade-learner-coverage.mjs --check && node scripts/release/teaching-scope-registry.mjs --check` | `0` | Verified `672` platform rows, `4,428` distinct objective rows, `168` tutor-kind rows, and `1,792` teaching-scope registry rows (`served: 0, evaluated-limited: 3, held: 24, missing: 1,765`). |
+| `pnpm --filter @aivo/aivo-intelligence-contracts test && pnpm --filter @aivo/pedagogy test && pnpm --filter @aivo/stage-runtime test` | `0` | `@aivo/aivo-intelligence-contracts`: **1,046/1,046 PASS** · `@aivo/pedagogy`: **225/225 PASS** · `@aivo/stage-runtime`: **208/208 PASS**. |
+| `pnpm --filter @aivo/tutor-svc typecheck && pnpm --filter @aivo/tutor-svc exec tsx --test tests/teaching-contract-agent.test.ts tests/k-lessons-route.test.ts` | `0` | `tsc --noEmit` **0 errors**; **40/40 PASS**. |
+| `pnpm --filter @aivo/web exec vitest run src/lib/lesson-shell/k-supports.test.ts src/lib/lesson-shell/read-aloud.test.ts src/lib/lesson-shell/today-launch.test.ts src/server/__tests__/today-exact-prepare.test.ts` | `0` | **4 test files, 17/17 PASS**. |
 | Live PostgreSQL DB suites (`k12-7-science-bridge.integration.test.ts`, `scored-lessons.integration.test.ts`) & Web/iOS/Android journeys | *not executed* | No PostgreSQL daemon, live deployment, or physical Web/iOS/Android devices exist inside this ephemeral build VM; marked explicitly as `not_executed` in `integration-evidence.md` and `224-cell-reproducible-cases.json`. |
 
 ---
@@ -145,9 +149,8 @@ Every command below was executed directly on the final state of branch `feat/gra
 3. **W2 §5.5 Design-Approved Copy (`packages/lesson-shell/src/templates/pixel.ts#L242`)**: Preserved untouched pending explicit product/curriculum review of W2 §5.5 copy constraints.
 4. **Human Specialist Reviews (`0` recorded)**: All 6 `scored-lesson/v1` lessons, `bundle.science.ecosystems.matter-energy`, 3 fixed `nova-band` templates, and 224 review packets await qualified educator and specialist sign-off against their SHA-256 digests (`sped_specialist`, `speech_language_pathologist`, `qualified_target_language_speaker_educator`, `adapted_pe_specialist`, `early_childhood_specialist`, and certified subject teachers).
 5. **Remaining 3,745 Work-Order Objectives**: Open backlog remains explicitly open; each of the 224 authored exemplar rows establishes 1 inspectable teacher-level sequence only.
-6. **Kindergarten Client Wiring (`1,689` support strings → `9` canonical controls)**: Frontend and mobile teams must implement the 5 client/audio canonical controls (`772` strings) and render the 4 server/adult/realia buckets (`917` strings) cleanly.
+6. **Kindergarten Client Wiring (`1,689` support strings → `9` canonical controls)**: Governed K step-support plumbing landed via the integrated learner-experience branch; full coverage across all 1,689 strings still awaits client/adult wiring verification against real K sessions.
 7. **Live Client/Service & Localization Receipts**: Integration, Web, iOS, and Android owners must execute the 224 cases in `224-cell-reproducible-cases.json` on real staging/production-candidate clients against Postgres-backed `services/learning-svc` and record signed per-platform, per-locale (`en-US`, `es-US`, etc.) receipts.
-8. **Pre-Existing Release Certificate Fixture Drift**: Release-engineering owner should reconcile `scripts/release/__tests__/production-certificate.test.mjs` synthetic fixture counts against `scripts/ci/candidate-evidence-policy.json#L504-L505` in a dedicated release-policy PR.
 
 ---
 
@@ -160,4 +163,14 @@ Every command below was executed directly on the final state of branch `feat/gra
   - Zero existing template IDs or skill IDs were removed or renamed; `getTemplateById` continues resolving all legacy band templates (`nova.right-angles.v1`, `nova.balance-equations.v1`, `nova.linear-functions.v1`) and historical sessions cleanly (`V09`).
   - Zero attested graphs under `packages/skill-graphs` were mutated.
 - **Clean Additive Rollback**:
-  - Reverting the branch commit(s) restores `main` (`f5f38e83f8e7eff35950f8ea088f9ed0c96948f7`) with zero database schema migrations to roll back and zero loss of prior learner progress or archived session records.
+  - Reverting the branch commit(s) restores `main` with zero database schema migrations to roll back and zero loss of prior learner progress or archived session records.
+
+---
+
+## 7. Integrated Companion Branches
+
+Both companion engineering branches were merged cleanly into `feat/grade-curriculum-224-matrix-and-assessment` with all derived manifests (`work-order*`, `lesson-coverage-register.json`, `adaptive-learning-scope-matrix.json`, `unserved-coverage-cells.generated.json`, `teaching-scope-registry.generated.json`, `teaching-scope-matrix.generated.csv`, `grade-learner-coverage.{generated.json,md}`, and `docs/curriculum/grade-level-teaching-2026-11/*`) regenerated in topological order and verified via `--check`:
+
+1. **Runtime & Teaching-Contract Branch (`35af881b`, merged at `8132c205`)**: Adds `teaching-contract/1` across `@aivo/aivo-intelligence-contracts`, `@aivo/pedagogy`, `services/ai-svc`, and `services/tutor-svc`; adds fresh-vs-cached serving receipts in `services/learning-svc`; adds local synthetic objective-pack flow receipts (G1 reading & G3 math), `teaching-scope-registry.mjs`, `teaching-scope-eval.mjs`, and `833e4c68` (fixing the G4/G7 DB certification floor drift in `candidate-evidence-policy.json`).
+2. **Learner-Experience & Coverage Branch (`1e0ca5a7`, merged at `c12003d8`)**: Adds exact Today occurrence binding (`TodayLessonBinding`), scoped read-aloud tracking, governed Kindergarten step supports, direct native Help/Break controls, learner skill evidence on Web/iOS/Android, `grade-learner-coverage.mjs`, and the `physical-education -> vigor` tutor fix in `unserved-coverage-cells.mjs`.
+
