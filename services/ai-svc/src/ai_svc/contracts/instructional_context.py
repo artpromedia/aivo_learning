@@ -111,6 +111,12 @@ _LEGACY_SUBJECT_ALIASES: dict[str, str] = {
     "stem_engineering": "engineering",
     "creative_arts": "art",
     "mathematics": "math",
+    # The stored Sage umbrella label (vocabulary.ts LEGACY_SUBJECT_ALIASES).
+    # `resolve_discovery_subject` still reads it as the ELA umbrella first;
+    # this entry keeps `_canonicalize_subject` identical to the TypeScript
+    # `canonicalizeSubject`, which the teaching-contract twin depends on.
+    "reading & writing": "reading",
+    "reading and writing": "reading",
 }
 
 _ELA_UMBRELLA_SPELLINGS: frozenset[str] = frozenset({

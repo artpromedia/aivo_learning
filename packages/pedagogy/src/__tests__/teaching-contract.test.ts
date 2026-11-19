@@ -202,6 +202,11 @@ const CASES: Array<{ id: string; description: string; contract: TeachingContract
     contract: ok(build({ storedGrade: "7", placements: { reading: "4", writing: "6" } }, "writing", { tutorKey: "sage" })),
   },
   {
+    id: "g7-sage-umbrella-label-requested",
+    description: "The stored Sage umbrella label \"reading & writing\" is a legacy alias for reading: a request-sourced contract both languages must accept.",
+    contract: ok(build({ storedGrade: "7", placements: { reading: "4", writing: "6" } }, "reading & writing", { tutorKey: "sage" })),
+  },
+  {
     id: "g8-compass-life",
     description: "Compass teaching life skills.",
     contract: ok(build({ storedGrade: "8" }, "life", { tutorKey: "compass" })),

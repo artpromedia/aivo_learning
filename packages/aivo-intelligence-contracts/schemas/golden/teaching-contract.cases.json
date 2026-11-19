@@ -648,6 +648,90 @@
       }
     },
     {
+      "id": "g7-sage-umbrella-label-requested",
+      "description": "The stored Sage umbrella label \"reading & writing\" is a legacy alias for reading: a request-sourced contract both languages must accept.",
+      "contract": {
+        "contractVersion": "teaching-contract/1",
+        "links": {
+          "instructionalContextFingerprint": "sha256:651c702b515fe43c53629a95234344b2924a68971e7eb538c9cbafcea5629b36",
+          "lessonInstructionContractDigest": null
+        },
+        "subject": {
+          "id": "reading",
+          "requested": "reading & writing",
+          "source": "request",
+          "tutorKey": "sage"
+        },
+        "grade": {
+          "enrolled": "7",
+          "enrolledSource": "governed_revision",
+          "delivery": "4",
+          "deliverySource": "ela_evidenced_minimum",
+          "readingDemand": "4",
+          "presentation": "7"
+        },
+        "course": null,
+        "objective": {
+          "kind": "none",
+          "targetObjectiveId": null,
+          "standardCode": null,
+          "framework": null,
+          "jurisdiction": null,
+          "packId": null,
+          "packVersion": null,
+          "sourceDigest": null,
+          "prerequisiteId": null,
+          "returnToTargetId": null,
+          "individualizedAuthority": null
+        },
+        "placement": {
+          "state": "measured",
+          "independentBand": "4",
+          "supportedBand": "4",
+          "sufficiency": "sufficient",
+          "assessedAt": "2026-11-19T09:00:00Z"
+        },
+        "priorResponse": null,
+        "language": {
+          "requestedInstruction": null,
+          "actualInstruction": "en",
+          "requestedResponse": null,
+          "actualResponse": "en",
+          "fallbackReason": null,
+          "englishProficiency": null
+        },
+        "communication": {
+          "method": null,
+          "allowedResponseModes": [
+            "touch"
+          ]
+        },
+        "plan": {
+          "status": "approved",
+          "revisionId": "6f1d3c2b-8a4e-4b7f-9c0d-1e2f3a4b5c6d",
+          "profileVersion": 4,
+          "resolvedAt": "2026-11-19T09:00:00Z",
+          "maxAgeSeconds": 300
+        },
+        "supports": {
+          "required": [],
+          "unmappedRequired": [],
+          "floor": {
+            "maxChoices": 4,
+            "languageComplexity": "4",
+            "examplesRequired": 1,
+            "scaffold": "light"
+          },
+          "fingerprint": "sha256:8a8f0425ff07572eacce43aceb94df0ed4ea1d92b7687254ac9c48b177c835cf"
+        },
+        "scoring": {
+          "mode": "unavailable",
+          "reason": "objective_unbound"
+        },
+        "digest": "sha256:cb655a568f81f698608c23c4fdd329b9ea41acb443621516c2e306c89c360bf5"
+      }
+    },
+    {
       "id": "g8-compass-life",
       "description": "Compass teaching life skills.",
       "contract": {

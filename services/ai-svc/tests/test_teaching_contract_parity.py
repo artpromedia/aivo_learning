@@ -106,4 +106,23 @@ def test_cache_scope_ignores_learner_identifying_fields() -> None:
 
 def test_cache_scope_separates_grade_subject_objective_and_supports() -> None:
     scopes = {c["id"]: tc.cache_scope(c["contract"]) for c in CASES}
+    # One pair is the SAME effective policy reached through two spellings of
+    # the subject ("reading" and the stored umbrella label "reading &
+    # writing"): how a subject was spelled never fragments the cache.
+    spelled = scopes.pop("g7-sage-umbrella-label-requested")
+    assert spelled == scopes["g7-sage-reading-level-4"]
+    # Every other case differs in grade, subject, objective, language or supports.
     assert len(set(scopes.values())) == len(scopes)
+
+
+def test_the_stored_sage_umbrella_label_resolves_as_typescript_resolves_it() -> None:
+    """vocabulary.ts maps "reading & writing" to reading. A contract built from
+    that label is request-sourced; the twin must accept it, not reject the turn."""
+    contract = next(c["contract"] for c in CASES if c["id"] == "g7-sage-umbrella-label-requested")
+    assert contract["subject"] == {
+        "id": "reading",
+        "requested": "reading & writing",
+        "source": "request",
+        "tutorKey": "sage",
+    }
+    assert tc.teaching_contract_issues(contract) == []
