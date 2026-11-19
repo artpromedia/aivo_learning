@@ -47,20 +47,30 @@ import {
   writeReceipt,
   type Harness,
 } from "./helpers/k12-7-harness.js";
+import {
+  acquireContentReviewReadLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 const TEST_FILE = "services/learning-svc/tests/k12-7-readiness-prepare-parity.integration.test.ts";
 const SHELL_STAGES = ["ready", "learn", "guided", "practice", "show", "reflect"];
 
 let h: Harness;
+let reviewLock: ContentReviewLockHandle | undefined;
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewReadLock();
   h = await bootHarness();
 });
 after(async () => {
   if (SKIP) return;
-  await h.close();
+  try {
+    await h?.close();
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 const BANDS = [

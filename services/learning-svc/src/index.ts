@@ -77,14 +77,6 @@ const logger = createLogger("learning-svc");
 const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 10);
 
 /**
- * The outbox drain's scheduled-job name. Replicas serialise on the
- * scheduler's leader lock for this name, so anything else that acts as a
- * drain worker (a suite that drains with its own delivery stub) takes the
- * same lock to keep this worker off the rows it is about to deliver.
- */
-export const LEARNING_OUTBOX_DRAIN_JOB = "learning-outbox-drain";
-
-/**
  * Build the configured Fastify app without binding to a port. Exposed
  * so the api-client OpenAPI dump (`scripts/dump-openapi.mjs`) can mount
  * the same route surface and call `app.swagger()` without starting
@@ -175,10 +167,18 @@ export async function buildApp() {
   // FIXTURE_AUTH_TOKEN set, outside production).
   registerTestHelperRoutes(app, db);
 
+  // Background sweepers and fleet-safe crons must not run inside test worker
+  // processes (`NODE_ENV=test` or `node --test`'s `NODE_TEST_CONTEXT`): during
+  // concurrent DB certification runs against a shared Postgres database,
+  // per-suite `buildApp()` timers would otherwise drain outbox rows, claim
+  // unfinished sessions, or hit another suite's stubbed `globalThis.fetch`.
+  const inTestProcess =
+    process.env.NODE_ENV === "test" || Boolean(process.env.NODE_TEST_CONTEXT);
+
   // Usage-ledger sweeper: expire overdue reservations and abandon stale
   // sessions so a closed laptop can't hold reserved minutes against a Free
   // learner's weekly pool for the rest of the week.
-  if (db) {
+  if (db && !inTestProcess) {
     const sweep = () =>
       sweepExpiredUsage(db).catch((err: unknown) =>
         learningRouteLog.logger.warn({ err }, "usage-ledger sweep failed"),
@@ -193,11 +193,11 @@ export async function buildApp() {
   // auth, response inspection, bounded retry, dead-letter — fleet-safe via
   // the shared advisory-lock scheduler. The outbox row is written in the
   // completion path; this worker is the only sender.
-  if (db && process.env.NODE_ENV !== "test") {
+  if (db && !inTestProcess) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const dbAny = db as any;
     const outboxHandle = startSafeCron({
-      jobName: LEARNING_OUTBOX_DRAIN_JOB,
+      jobName: "learning-outbox-drain",
       periodMs: 60 * 1000,
       tickIntervalMs: 30 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),

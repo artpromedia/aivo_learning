@@ -32,6 +32,10 @@ import { correctAnswerFor, type Lesson, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { setCrossDomainRelationsForTests } from "../src/services/cross-domain-support.js";
 import { applyTransferTrial, parseTransferTrial } from "../../recommendation-svc/src/routes/internal-transfer-trials.js";
+import {
+  acquireContentReviewReadLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 const GATE = "AIVO_FEATURE_CROSS_DOMAIN_SUPPORT";
@@ -40,6 +44,7 @@ const EXPLAINER_FLAG = "AIVO_FEATURE_LESSON_EXPLAINERS";
 let app: any;
 let db: any;
 let closeDb: any;
+let reviewLock: ContentReviewLockHandle | undefined;
 const saved: Record<string, string | undefined> = {};
 
 async function boot() {
@@ -200,6 +205,7 @@ async function completeLesson(fam: Family, sessionId: string) {
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewReadLock();
   for (const k of [GATE, EXPLAINER_FLAG]) saved[k] = process.env[k];
   process.env[GATE] = "true";
   delete process.env[EXPLAINER_FLAG];
@@ -207,13 +213,17 @@ before(async () => {
 });
 after(async () => {
   if (SKIP) return;
-  for (const [k, v] of Object.entries(saved)) {
-    if (v === undefined) delete process.env[k];
-    else process.env[k] = v;
+  try {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    setCrossDomainRelationsForTests(null);
+    await app?.close?.();
+    if (db && closeDb) await closeDb(db);
+  } finally {
+    await reviewLock?.release();
   }
-  setCrossDomainRelationsForTests(null);
-  await app?.close?.();
-  if (db && closeDb) await closeDb(db);
 });
 
 test("same math target, different reading evidence: construct-safe access support differs, the math lesson does not", { skip: SKIP }, async () => {

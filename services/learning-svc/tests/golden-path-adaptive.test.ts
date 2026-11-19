@@ -22,7 +22,6 @@ import { signJWT } from "@aivo/security";
 import { correctAnswerFor, type Step } from "@aivo/lesson-shell";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
-import { whileLeadingOutboxDrain } from "./helpers/outbox-drain-lead.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
@@ -221,20 +220,8 @@ after(async () => {
   if (db && closeDb) await closeDb(db);
 });
 
-// The whole promise runs while this file holds the outbox drain's leader lock.
-// A drain worker in another test process claims the oldest due rows
-// table-wide, and after the hygiene delete in `boot()` this learner's are the
-// oldest. A signal row it claims is `delivering` (then `failed`) in a process
-// whose fetch this file did not stub, so the pass below claims nothing and the
-// payload is never captured here. CI run 44378065788 failed exactly so:
-// "drain stalled with this learner's rows undelivered:
-// delivered,delivered,delivering".
 test("the promise, end to end: leveled generation → skill walk → upward evidence", { skip: SKIP }, async () => {
   const fam = await seedCanonicalLearner();
-  await whileLeadingOutboxDrain(db, () => thePromise(fam));
-});
-
-async function thePromise(fam: Family): Promise<void> {
 
   // ---- Session 1: grade-4 objectives, grade-2 language, graph skill -------
   const s1 = await playStrongSession(fam);
@@ -371,4 +358,4 @@ async function thePromise(fam: Family): Promise<void> {
     (last.signals as any[]).some((s) => s.metadata?.kind === "snapshot"),
     "snapshot peers must ride along for single-skill lessons",
   );
-}
+});

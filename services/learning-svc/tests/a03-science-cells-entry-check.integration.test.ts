@@ -22,6 +22,10 @@ import { randomUUID } from "node:crypto";
 import { signJWT } from "@aivo/security";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { scienceCellsConstructState, SCIENCE_CELLS_ITEMS_PER_CONSTRUCT } from "../src/services/entry-check/science-cells.js";
+import {
+  acquireContentReviewReadLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 const CONCEPT = "science.cells.plant-animal";
@@ -29,6 +33,7 @@ const CONCEPT = "science.cells.plant-animal";
 let app: any;
 let db: any;
 let closeDb: any;
+let reviewLock: ContentReviewLockHandle | undefined;
 
 async function boot() {
   const { initKeys } = await import("@aivo/security");
@@ -58,8 +63,20 @@ async function call(fam: any, method: string, path: string, body?: any) {
 
 const base = (fam: any) => `/api/learning/learners/${fam.learnerId}/entry-check`;
 
-before(async () => { if (SKIP) return; await boot(); });
-after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
+before(async () => {
+  if (SKIP) return;
+  reviewLock = await acquireContentReviewReadLock();
+  await boot();
+});
+after(async () => {
+  if (SKIP) return;
+  try {
+    await app?.close?.();
+    if (db && closeDb) await closeDb(db);
+  } finally {
+    await reviewLock?.release();
+  }
+});
 
 test("science: domain-wide is unavailable; the cells concept check is offered and concept-scoped", { skip: SKIP }, async () => {
   const fam = await seedFamily();

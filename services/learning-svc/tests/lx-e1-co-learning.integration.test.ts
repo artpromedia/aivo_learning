@@ -30,7 +30,10 @@ import type { AddressInfo } from "node:net";
 import { signJWT } from "@aivo/security";
 import { correctAnswerFor, isScoredKind, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
-import { acquireContentReviewLock, type ContentReviewLockHandle } from "./helpers/content-review-lock.js";
+import {
+  acquireContentReviewReadLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 process.env.AIVO_FEATURE_CO_LEARNING_COACH = "true";
@@ -43,6 +46,7 @@ let drizzle: any;
 let supportStub: http.Server;
 let supportCalls: Array<Record<string, unknown>> = [];
 let supportUrl = "";
+let reviewLock: ContentReviewLockHandle | undefined;
 
 async function boot() {
   const { initKeys } = await import("@aivo/security");
@@ -197,15 +201,9 @@ async function mathLesson(fam: Family): Promise<string> {
 const childAsks = (fam: Family, lessonSessionId: string, key = `ask-${Math.random()}`, mode = "paired_device") =>
   call(fam.learnerToken, "POST", "/api/learning/co-learning/sessions", { clientRequestId: key, lessonSessionId, mode });
 
-// This suite asserts that the concept bundle and follow-up templates are still
-// drafts, which is platform-wide state: lx-content-reviews approves
-// `science.observe-and-sort` under this lock. CI run 44429920127 (attempt 2)
-// read `reviewed` here while that suite held it.
-let reviewLock: ContentReviewLockHandle | undefined;
-
 before(async () => {
   if (SKIP) return;
-  reviewLock = await acquireContentReviewLock();
+  reviewLock = await acquireContentReviewReadLock();
   await boot();
 });
 after(async () => {
