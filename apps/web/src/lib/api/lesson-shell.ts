@@ -26,6 +26,7 @@ import type {
   ClientStep,
 } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
+import type { LearnerSkillProgress } from "@/lib/lesson-shell/skill-progress";
 import { LearnerRecognitionProjectionSchema, type LearnerRecognitionProjection } from "@aivo/tutor-surface-protocol";
 // Type-only import (erased at runtime): the closed profile-state vocabulary
 // lives beside the readiness adapters so pure modules and tests can share
@@ -908,9 +909,14 @@ export function listLessonShellSummaries(
  * Both routes return { sessionId, summary, createdAt } and 404 when no
  * summary exists, the caller renders an honest not-found, never a stand-in.
  */
-export function getLessonShellSummary(
-  sessionId: string,
-): Promise<Result<{ sessionId: string; summary: SessionSummary; createdAt: string }>> {
+export interface LessonShellSummaryRow {
+  sessionId: string;
+  summary: SessionSummary;
+  createdAt: string;
+  skillProgress?: LearnerSkillProgress[];
+}
+
+export function getLessonShellSummary(sessionId: string): Promise<Result<LessonShellSummaryRow>> {
   const id = encodeURIComponent(sessionId);
   return dual(`/api/learning/lesson-shell/${id}/summary`, `/api/lesson-shell/${id}/summary`);
 }

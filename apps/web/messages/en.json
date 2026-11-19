@@ -6207,6 +6207,15 @@
       "levelUpBody": "Level {from} → level {to}. Keep going!",
       "pathTitle": "{tutor}: your path",
       "pathUnavailable": "Your path can't load right now. Try again soon.",
+      "skillsTitle": "Skills you've worked on",
+      "skillsEmpty": "No skill evidence is recorded here yet.",
+      "skillsPartial": "Some skill evidence couldn’t be shown.",
+      "skillsState": {
+        "practised": "Practised",
+        "emerging": "Emerging",
+        "reviewed": "Reviewed",
+        "demonstrated": "Demonstrated"
+      },
       "pathEmpty": "{tutor} will show your path after your first lesson.",
       "pathNode": "Level {band}",
       "pathBack": "Back to tutors",

@@ -451,7 +451,23 @@ test("G3 learner-register Path read: active learner ('me', users.id, learners.id
     assert.equal(states.get("ccss-math.4.NBT.A.1"), "needs_different_tool");
     assert.equal(states.get("ccss-math.6.RP.A.3"), "mastered_independent");
     assert.equal(states.get("ccss-math.3.G.A.2"), "mastered_with_support");
+    const progress = new Map(res.body.skills.map((t: any) => [t.skillId, t.learnerProgress]));
+    assert.equal(progress.get("ccss-math.4.NBT.A.1"), null);
+    assert.equal(progress.get("ccss-math.6.RP.A.3"), "demonstrated");
+    assert.equal(progress.get("ccss-math.3.G.A.2"), "emerging");
   }
+
+  const skillId = "ccss-ela.4.W.1";
+  await db.insert(adaptiveMasteryEvidence).values([
+    { tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: randomUUID(), subjectKey: "writing", skillId,
+      supportLevel: 1, attempted: 4, correct: 1, outcome: "emerging", createdAt: at(9) },
+    { tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: randomUUID(), subjectKey: "reading", skillId,
+      supportLevel: 0, attempted: 20, correct: 20, outcome: "mastered_independent", createdAt: at(10) },
+  ]);
+  const writing = await get(app, "/api/learning/learners/me/adaptive/domains/sage/skills?subject=writing", learnerToken);
+  assert.equal(writing.status, 200, JSON.stringify(writing.body));
+  assert.equal(writing.body.subject, "writing");
+  assert.equal(writing.body.skills.find((tile: any) => tile.skillId === skillId)?.learnerProgress, "emerging");
 
   // Learner-register state filter aliases work directly
   const filtered = await get(app, `/api/learning/learners/me/adaptive/domains/nova/skills?state=building_foundation,needs_different_tool`, learnerToken);
@@ -467,4 +483,3 @@ test("G3 learner-register Path read: active learner ('me', users.id, learners.id
   assert.equal(emptyDomain.body.state, "empty");
   assert.equal(emptyDomain.body.reason, "no_evidence_recorded");
 });
-

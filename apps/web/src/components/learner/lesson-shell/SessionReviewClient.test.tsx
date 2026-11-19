@@ -115,6 +115,20 @@ describe("SessionReviewClient", () => {
     expect(host!.querySelector('[data-testid="session-review-independent"]')).toBeNull();
   });
 
+  it("shows only evidence-backed skill states, not a mastery claim based on stars", async () => {
+    mockGetSummary.mockResolvedValue({
+      status: "success",
+      data: { sessionId: "session-42", summary: { ...summary, stars: 99 },
+        skillProgress: [{ skillId: "math-fractions", subject: "math", label: "Comparing fractions", state: "practised" }] },
+    });
+    renderStrict();
+    await settle();
+    const progress = host!.querySelector('[data-testid="learner-skill-progress"]');
+    expect(progress?.textContent).toContain("Comparing fractions");
+    expect(progress?.textContent).toContain("Practised");
+    expect(progress?.textContent).not.toContain("Demonstrated");
+  });
+
   it("makes neither scoring claim for a legacy summary without scored", async () => {
     mockGetSummary.mockResolvedValue({ status: "success", data: { sessionId: "session-42", summary } });
     renderStrict();

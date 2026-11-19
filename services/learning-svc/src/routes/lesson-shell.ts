@@ -305,6 +305,8 @@ import {
 } from "../services/learner-completion-projection.js";
 import { deriveCompletionId, deriveTaskActivationCommandId } from "@aivo/tutor-surface-protocol";
 import { canonicalSubjectKey } from "@aivo/scoring";
+import { getSkillCatalogue } from "../services/skill-catalogue.js";
+import { learnerSkillState } from "../services/learner-skill-progress.js";
 import {
   applyRequiredSupportFloor,
   buildLessonInstructionContract,
@@ -8797,7 +8799,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // therapist gentle roll-up; district aggregate-safe (no learner name).
     const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
     const self = access.relationship === "self";
-    return { sessionId, summary: summaryForReader(projectSummaryForAudience(row.summary, audience), self), createdAt: row.createdAt, audience };
+    const summary = summaryForReader(projectSummaryForAudience(row.summary, audience), self);
+    if (!self) return { sessionId, summary, createdAt: row.createdAt, audience };
+
+    const [session] = await db.select({ subject: lessonSessions.subject })
+      .from(lessonSessions).where(and(eq(lessonSessions.id, sessionId), eq(lessonSessions.tenantId, access.tenantId),
+        eq(lessonSessions.learnerId, row.learnerId), eq(lessonSessions.status, "COMPLETED"))).limit(1);
+    const subject = session?.subject && canonicalSubjectKey(session.subject);
+    const evidence = subject ? await db.select().from(adaptiveMasteryEvidence).where(and(
+      eq(adaptiveMasteryEvidence.tenantId, access.tenantId), eq(adaptiveMasteryEvidence.learnerId, row.learnerId),
+      eq(adaptiveMasteryEvidence.lessonSessionId, sessionId), eq(adaptiveMasteryEvidence.subjectKey, subject),
+    )).orderBy(desc(adaptiveMasteryEvidence.createdAt), desc(adaptiveMasteryEvidence.id)) : [];
+    const catalogue = getSkillCatalogue();
+    const progress = new Map();
+    for (const item of evidence) {
+      const state = learnerSkillState(item);
+      if (!state || progress.has(item.skillId)) continue;
+      progress.set(item.skillId, { skillId: item.skillId, subject, label: catalogue.get(item.skillId)?.label ?? null, state });
+    }
+    return { sessionId, summary, createdAt: row.createdAt, audience, skillProgress: [...progress.values()] };
   });
 
   app.get("/api/learning/lesson-shell/summaries/:learnerId", {

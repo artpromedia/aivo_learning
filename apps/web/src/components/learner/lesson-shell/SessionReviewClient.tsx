@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SessionSummary } from "@aivo/lesson-shell/client";
 import { Button } from "@/components/primitives/Button";
-import { getLessonShellSummary } from "@/lib/api/lesson-shell";
+import { getLessonShellSummary, type LessonShellSummaryRow } from "@/lib/api/lesson-shell";
+import { LearnerSkillProgress } from "@/components/learner/LearnerSkillProgress";
 
 type ReviewState =
   | { kind: "loading"; sessionId: string }
-  | { kind: "success"; sessionId: string; summary: SessionSummary }
+  | ({ kind: "success" } & LessonShellSummaryRow)
   | { kind: "error"; sessionId: string; code: string };
 
 const NOT_FOUND_CODES = new Set(["NOT_FOUND", "SVC_404"]);
@@ -27,8 +27,8 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
     setState({ kind: "loading", sessionId });
     void getLessonShellSummary(sessionId).then((result) => {
       if (!active) return;
-      if (result.status === "success" && result.data?.summary) {
-        setState({ kind: "success", sessionId, summary: result.data.summary });
+      if (result.status === "success" && result.data?.summary && result.data.sessionId === sessionId) {
+        setState({ kind: "success", ...result.data });
       } else {
         setState({
           kind: "error",
@@ -139,6 +139,7 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
             <p className="mt-2 text-sm font-semibold text-muted">{t("completeUnscoredBody")}</p>
           </div>
         ) : null}
+        <LearnerSkillProgress skills={current.skillProgress ?? []} partial={current.skillProgress === undefined} />
       </article>
     </section>
   );

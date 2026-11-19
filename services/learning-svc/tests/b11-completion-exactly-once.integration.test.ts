@@ -376,6 +376,9 @@ test("B11-1 graded completion persists evidence once; one mastery_observations a
   assert.equal(e1.milestones, 1);
   assert.equal(e1.completedEvents, 1);
   assert.ok(e1.evidenceRows > 0, "mastery evidence rows written");
+  const review = await L(fam.learnerToken, "GET", `/api/learning/lesson-shell/${sessionId}/summary`);
+  assert.equal(review.status, 200, review.raw);
+  assert.ok(review.body.skillProgress.some((skill: any) => skill.skillId === primaryGraphSkill && skill.subject === "math"));
   assert.equal(e1.evidenceDuplicateSkills, 0);
   assert.equal(e1.observations.length, 1, "exactly ONE learning.mastery_observations row per completion");
   assert.equal(e1.observations[0].idempotencyKey, `mastery-observations:${sessionId}:${fam.learnerId}`);

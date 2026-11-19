@@ -8,9 +8,9 @@ import { deriveTaskActivationCommandId } from "@aivo/tutor-surface-protocol";
 let cookie: string;
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: (key: string) => key === "aivo_session" ? { value: cookie } : undefined }), headers: async () => ({ get: () => null }) }));
 vi.mock("../services/adaptive-plan/discoveryReadiness", async (original) => {
-  const module = await original<typeof import("../services/adaptive-plan/discoveryReadiness")>();
-  return { ...module, resolveDiscoveryForToday: async (...args: Parameters<typeof module.resolveDiscoveryForToday>) =>
-    ({ ...await module.resolveDiscoveryForToday(...args), activeLearningPermitted: true }) };
+  const readiness = await original<typeof import("../services/adaptive-plan/discoveryReadiness")>();
+  return { ...readiness, resolveDiscoveryForToday: async (...args: Parameters<typeof readiness.resolveDiscoveryForToday>) =>
+    ({ ...await readiness.resolveDiscoveryForToday(...args), activeLearningPermitted: true }) };
 });
 const learnerId = "today-exact-learner";
 let actor: { id: string; tenantId: string; role: "learner" };
@@ -117,6 +117,39 @@ describe("Today exact destinations through the authenticated prepare seam", () =
     expect((await readOccurrence(taskOccurrenceId)).completionId).toBe(settlement.completionId);
     expect(await readOccurrence(first.occurrenceId)).toMatchObject({ state: "ready", launchedSessionId: null, completionId: null });
   }, 30_000);
+
+  it("reads per-skill review using the authenticated learner, exact session and subject", async () => {
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const { GET: summary } = await import("../../app/api/lesson-shell/[sessionId]/summary/route");
+    const { GET: skills } = await import("../../app/api/learn/retention/skills/route");
+    const db = await getDb();
+    const sessionId = randomUUID();
+    const scope = { tenantId: actor.tenantId, learnerId, sessionId, tutorSlug: "nova", subject: "math" };
+    await db.insert(s.webLessonShellSummaries).values({
+      ...scope, skillCode: "fractions", summary: { learnerId, governedEvidenceOutcome: "participation_only" },
+    });
+    const review = { ...scope, stepJson: {}, scheduledFor: new Date(), policyVersion: "fixture" };
+    const responded = { outcome: "almost", respondedAt: new Date() };
+    await db.insert(s.webRetentionChecks).values([
+      { ...review, ...responded, stepId: "reviewed", skillCode: "compare-fractions" },
+      { ...review, stepId: "pending", skillCode: "pending" },
+      { ...review, ...responded, stepId: "other-subject", subject: "reading", skillCode: "reading" },
+      { ...review, ...responded, stepId: "other-run", sessionId: randomUUID(), skillCode: "area" },
+      { ...review, ...responded, stepId: "other-learner", learnerId: "someone-else", skillCode: "geometry" },
+    ]);
+    const result = await summary(new Request("http://localhost/summary"), { params: Promise.resolve({ sessionId }) });
+    expect(result.status).toBe(200);
+    expect((await result.json()).data.skillProgress).toEqual([
+      { subject: "math", skillId: "compare-fractions", label: null, state: "reviewed" },
+      { subject: "math", skillId: "fractions", label: null, state: "practised" },
+    ]);
+    const path = await skills(new Request(`http://localhost/skills?tutor=nova&learnerId=${learnerId}`));
+    expect(path.status).toBe(200);
+    expect((await path.json()).data.map((skill: { skillId: string }) => skill.skillId)).toEqual(["area", "compare-fractions", "reading"]);
+    expect((await skills(new Request("http://localhost/skills?tutor=nova&learnerId=someone-else"))).status).toBe(404);
+  });
+
   it("does not turn calm launch bookkeeping into completion", async () => {
     const { getDb } = await import("../db/client");
     const { readTodayPlan } = await import("../services/adaptive-plan/composer");

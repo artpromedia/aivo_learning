@@ -55,6 +55,8 @@ import {
 } from "../services/adaptive-domain-view.js";
 import { deriveSkillEvidenceState } from "../services/skill-evidence-state.js";
 import { getSkillCatalogue } from "../services/skill-catalogue.js";
+import { learnerSkillState } from "../services/learner-skill-progress.js";
+import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import {
   decodeEvidenceCursor,
   encodeCursor,
@@ -920,10 +922,14 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     if (catalogue.state === "unavailable" && needsCatalogue(query.filters)) {
       return reply.code(503).send({ error: "skill_catalogue_unavailable", code: "skill_catalogue_unavailable", retryable: false });
     }
+    const requestedSubject = query.filters.subject?.length === 1 ? query.filters.subject[0] : undefined;
+    const scopedSubject = isSelf && requestedSubject && (TUTOR_SUBJECTS[tutorSlug] as readonly string[]).includes(requestedSubject)
+      ? requestedSubject : undefined;
     let inputs: DomainInputs;
     try {
       inputs = await loadDomainInputs(access, learnerId, tutorSlug, new Date(), {
         learnerGradeLevel: await learnerGradeLevelOf(learnerId),
+        scopedSubject,
       });
     } catch (err) {
       learningRouteLog.logger.warn({ err, learnerId, tutorSlug }, "domain skills read failed");
@@ -935,10 +941,12 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     const { items, nextCursor, matched, groups } = paged.value;
 
     const sourceBySkill = new Map<string, string>();
+    const progressBySkill = new Map<string, ReturnType<typeof learnerSkillState>>();
     if (isSelf) {
       for (const r of inputs.masteryRows) {
         if (!sourceBySkill.has(r.skillId)) {
           sourceBySkill.set(r.skillId, r.sourceSurface ?? "lesson_evidence");
+          progressBySkill.set(r.skillId, learnerSkillState(r));
         }
       }
     }
@@ -956,6 +964,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
           subject: t.subject,
           subDomain: t.subDomain,
           state: mapLearnerState(t.state),
+          learnerProgress: progressBySkill.get(t.skillId) ?? null,
           source: sourceBySkill.get(t.skillId) ?? (t.lastAt ? "lesson_evidence" : "skill_catalogue"),
           independentItems: t.independentItems,
           supportedItems: t.supportedItems,
@@ -1532,11 +1541,12 @@ export function createDomainInputLoaders(db: any) {
     learnerId: string,
     tutorKey: TutorKey,
     now: Date,
-    opts: { revision?: any; learnerGradeLevel?: string | null } = {},
+    opts: { revision?: any; learnerGradeLevel?: string | null; scopedSubject?: string } = {},
   ): Promise<DomainInputs> {
     const shell = getTutorShell(tutorKey)!;
     const sku = TUTOR_KEY_TO_SKU[tutorKey];
-    const subjectKey = canonicalSubjectKey(shell.subject) ?? shell.subject;
+    const subject = opts.scopedSubject ?? shell.subject;
+    const subjectKey = canonicalSubjectKey(subject) ?? subject;
     const [sessions, plans, mastery] = await Promise.all([
       db
         .select({
@@ -1651,8 +1661,8 @@ export function createDomainInputLoaders(db: any) {
     }
     return {
       tutorSlug: tutorKey,
-      subject: shell.subject,
-      subjectKey: canonicalSubjectKey(shell.subject),
+      subject,
+      subjectKey: canonicalSubjectKey(subject),
       scoringMode: shell.scoringMode,
       latestPlan: plans[0] ? planRow(plans[0]) : null,
       masteryRows: (mastery as any[]).map(masteryRow),

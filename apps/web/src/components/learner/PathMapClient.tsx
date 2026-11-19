@@ -11,7 +11,10 @@ import { useTranslations } from "next-intl";
 import { getTutorShell } from "@aivo/lesson-shell/client";
 import { getThemePack } from "@aivo/stage-engine";
 import * as api from "@/lib/api";
+import { listLearnerPathProgress } from "@/lib/api/adaptive-learning";
 import type { Result } from "@/lib/contracts/types";
+import type { LearnerSkillProgress as Skill } from "@/lib/lesson-shell/skill-progress";
+import { LearnerSkillProgress } from "./LearnerSkillProgress";
 import { buildPathTrail, type PathNode } from "@/lib/levels/pathTrail";
 import { cn } from "@/lib/cn";
 
@@ -21,12 +24,14 @@ export function PathMapView({
   caughtUp,
   themeKey,
   status,
+  progress,
 }: {
   tutorName: string;
   nodes: PathNode[];
   caughtUp: boolean;
   themeKey?: string;
   status: "loading" | "ready" | "unavailable";
+  progress?: { skills: Skill[]; partial: boolean };
 }) {
   const t = useTranslations("learner.progress");
   const pack = getThemePack(themeKey);
@@ -38,6 +43,7 @@ export function PathMapView({
       </h1>
       <p className="mt-2 max-w-prose text-sm text-muted">{t("purpose")}</p>
       </header>
+      {progress && <LearnerSkillProgress {...progress} />}
       {status === "unavailable" ? (
         <p role="status" data-testid="path-unavailable" className="mt-4 rounded-lg border border-subtle bg-card p-5 text-sm font-semibold text-muted">{t("pathUnavailable")}</p>
       ) : status === "loading" ? (
@@ -78,13 +84,25 @@ export function PathMapView({
 }
 
 export function PathMapClient({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
+  return <ScopedPathMap key={JSON.stringify([learnerId, tutorId])} learnerId={learnerId} tutorId={tutorId} />;
+}
+
+function ScopedPathMap({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
   const shell = getTutorShell(tutorId);
   const [levels, setLevels] = React.useState<Result<api.TutorLevel[]> | null>(null);
+  const [progress, setProgress] = React.useState<{ skills: Skill[]; partial: boolean }>();
   React.useEffect(() => {
     let live = true;
     void api.getLearnerLevels(learnerId).then((r) => live && setLevels(r));
     return () => { live = false; };
   }, [learnerId]);
+  React.useEffect(() => {
+    let live = true;
+    void listLearnerPathProgress(learnerId, tutorId).then((result) => {
+      if (live) setProgress(result.status === "success" && result.data ? result.data : { skills: [], partial: true });
+    }, () => { if (live) setProgress({ skills: [], partial: true }); });
+    return () => { live = false; };
+  }, [learnerId, tutorId]);
   const level = levels?.status === "success" ? (levels.data ?? []).find((l: api.TutorLevel) => l.tutorSlug === tutorId) : undefined;
   const status = levels === null ? "loading" : levels.status === "success" ? "ready" : "unavailable";
   return (
@@ -93,6 +111,7 @@ export function PathMapClient({ learnerId, tutorId }: { learnerId: string; tutor
       nodes={level ? buildPathTrail(level.deliveryBand, level.gradeBand) : []}
       caughtUp={Boolean(level?.caughtUp)}
       status={status}
+      progress={progress}
     />
   );
 }
