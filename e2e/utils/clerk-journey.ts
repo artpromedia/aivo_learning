@@ -2,6 +2,13 @@ import { expect, test, type APIRequestContext, type BrowserContext, type Page } 
 
 import { armClerkTestingToken, clerkTestingConfigured } from "./clerk-testing-token";
 import { assertPasswordlessInstancePolicy } from "./clerk-instance-preflight";
+import {
+  classifyCodeSend,
+  describeCodeSendRefusal,
+  describeMissingStartField,
+  isClerkSignInCreate,
+  type ClerkSignInAnswer,
+} from "./clerk-entry-diagnosis";
 // OTP timeout budgets (red-team §A): the shared, dependency-free ladder in
 // utils/otp-budget.ts — re-exported so journeys import ONE module. The
 // module-load assert lives there; the per-journey enforcement is below.
@@ -502,6 +509,7 @@ async function submitTestOtp(
   page: Page,
   inputTestId: string,
   resend?: () => Promise<void>,
+  lastSignIn?: () => ClerkSignInAnswer | null,
 ): Promise<void> {
   const codeInput = page.getByTestId(inputTestId);
   const RATE_COPY = /try again in a few minutes|too many|couldn't send/i;
@@ -533,6 +541,15 @@ async function submitTestOtp(
                 : ". Provision CLERK_SECRET_KEY (+ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) so the journeys run under a Clerk testing token (__clerk_testing_token skips bot detection — utils/clerk-testing-token.ts), or relax bot protection for the development instance in the Clerk dashboard"
             }.`,
         );
+      }
+      // Clerk refused THIS identifier (Deploy — Staging run 44560008297, J13
+      // retry: three 403s for a user AIVO's deactivation reconcile had locked).
+      // The app shows the same "try again in a few minutes" alert for that as
+      // for the quota below, so read Clerk's own answer before believing the
+      // copy: a refusal is named at once instead of slept through twice.
+      const answer = lastSignIn?.() ?? null;
+      if (answer && classifyCodeSend(answer) === "refused") {
+        throw new Error(describeCodeSendRefusal(answer));
       }
       // Shared-dev-instance quota: the entry screen keeps its "couldn't send
       // a code / try again in a few minutes" alert and the verify screen never
@@ -590,7 +607,7 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
   // (utils/clerk-testing-token.ts) — Turnstile must never wedge the card.
   await armClerkTestingToken(page);
   await page.goto("/signin");
-  await page.locator(UNIFIED_START_EMAIL_INPUT).fill(email);
+  await fillUnifiedStartEmail(page, email);
   await page.getByTestId("auth-clerk-email-method").click();
   await page.waitForURL(/\/signin\/email/);
   // The hand-off contract: the entry screen opens with the address the user
@@ -604,14 +621,67 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
   const requestCode = async () => {
     await page.locator('button[type="submit"]').first().click();
   };
-  return captureExchange(
-    page,
-    async () => {
-      await requestCode();
-      await submitTestOtp(page, "auth-clerk-code-input", requestCode);
-    },
-    OTP_EXCHANGE_BUDGET_MS,
-  );
+  const signIn = watchSignInCreate(page);
+  try {
+    return await captureExchange(
+      page,
+      async () => {
+        await requestCode();
+        await submitTestOtp(page, "auth-clerk-code-input", requestCode, signIn.last);
+      },
+      OTP_EXCHANGE_BUDGET_MS,
+    );
+  } finally {
+    signIn.stop();
+  }
+}
+
+/**
+ * Remember Clerk's last answer to a sign-in create, so a code send that never
+ * reaches the verify screen can be named for what Clerk said rather than for
+ * the alert copy. Best-effort: an unread body leaves the code null, and
+ * nothing observed leaves the driver's own reading in place.
+ */
+function watchSignInCreate(page: Page): { last: () => ClerkSignInAnswer | null; stop: () => void } {
+  let last: ClerkSignInAnswer | null = null;
+  const onResponse = (response: import("@playwright/test").Response) => {
+    if (!isClerkSignInCreate(response.request().method(), response.url())) return;
+    const answer: ClerkSignInAnswer = { status: response.status(), code: null };
+    last = answer;
+    if (answer.status < 400) return;
+    void response
+      .json()
+      .then((body: unknown) => {
+        const code = (body as { errors?: Array<{ code?: unknown }> } | null)?.errors?.[0]?.code;
+        // Only annotate the answer it belongs to; a later create replaces `last`.
+        if (typeof code === "string" && last === answer) answer.code = code;
+      })
+      .catch(() => {});
+  };
+  page.on("response", onResponse);
+  return { last: () => last, stop: () => page.off("response", onResponse) };
+}
+
+/**
+ * Type the address into the unified start, bounded. A bare `fill` waits for
+ * the field until the TEST times out, and the timeout then kills the journey's
+ * own `finally` cleanup too: Deploy — Staging run 44560008297 left the J13
+ * fixture deactivated that way for four minutes, long enough for the
+ * deactivation reconcile to lock its Clerk user. Fail within the entry budget
+ * and say what the page is showing instead.
+ */
+async function fillUnifiedStartEmail(page: Page, email: string): Promise<void> {
+  const field = page.locator(UNIFIED_START_EMAIL_INPUT);
+  try {
+    await field.waitFor({ state: "visible", timeout: METHOD_ENTRY_BUDGET_MS });
+  } catch {
+    const lifecycleCard = await page
+      .getByTestId("auth-lifecycle-card")
+      .isVisible()
+      .catch(() => false);
+    throw new Error(describeMissingStartField({ url: page.url(), lifecycleCard }, METHOD_ENTRY_BUDGET_MS));
+  }
+  await field.fill(email, { timeout: METHOD_ENTRY_BUDGET_MS });
 }
 
 /**
@@ -700,14 +770,19 @@ export async function signInWithClerkSmsCode(page: Page, phone: string): Promise
   const requestCode = async () => {
     await page.getByTestId("auth-clerk-phone-submit").click();
   };
-  return captureExchange(
-    page,
-    async () => {
-      await requestCode();
-      await submitTestOtp(page, "auth-clerk-sms-input", requestCode);
-    },
-    OTP_EXCHANGE_BUDGET_MS,
-  );
+  const signIn = watchSignInCreate(page);
+  try {
+    return await captureExchange(
+      page,
+      async () => {
+        await requestCode();
+        await submitTestOtp(page, "auth-clerk-sms-input", requestCode, signIn.last);
+      },
+      OTP_EXCHANGE_BUDGET_MS,
+    );
+  } finally {
+    signIn.stop();
+  }
 }
 
 /**

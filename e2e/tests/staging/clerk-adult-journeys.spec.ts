@@ -682,6 +682,11 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
 
       // Phase B: deactivate, drop every session, sign in again.
       await seedCohort(api, { kind: "deactivate", email });
+      // Leave the app BEFORE clearing cookies. clerk-js on a live page writes
+      // its session cookies back, and a Clerk session that survives the clear
+      // makes /signin resolve it at once: the lifecycle card is up before the
+      // driver can type an address (run 44560008297, first attempt).
+      await page.goto("about:blank");
       await context.clearCookies();
       const exchange = await signInWithClerkEmailCode(page, email);
 
