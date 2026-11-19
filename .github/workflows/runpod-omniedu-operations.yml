@@ -184,6 +184,7 @@ jobs:
           AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY }}
           AIVO_TRAINING_OBJECT_STORE_SECRET_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_SECRET_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_XET: "1"
           CANDIDATE: ${{ inputs.candidate }}
           HF_REVISION: ${{ inputs.hf_revision }}
           ARTIFACT_FORMAT: ${{ inputs.artifact_format }}
