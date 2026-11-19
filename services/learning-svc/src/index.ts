@@ -77,13 +77,6 @@ const logger = createLogger("learning-svc");
 const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 10);
 
 /**
- * Build the configured Fastify app without binding to a port. Exposed
- * so the api-client OpenAPI dump (`scripts/dump-openapi.mjs`) can mount
- * the same route surface and call `app.swagger()` without starting
- * background work or listening on a socket.
- */
-
-/**
  * The outbox drain's scheduled-job name. Replicas serialise on the
  * scheduler's leader lock for this name, so anything else that acts as a
  * drain worker (a suite that drains with its own delivery stub) takes the
@@ -91,6 +84,12 @@ const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 1
  */
 export const LEARNING_OUTBOX_DRAIN_JOB = "learning-outbox-drain";
 
+/**
+ * Build the configured Fastify app without binding to a port. Exposed
+ * so the api-client OpenAPI dump (`scripts/dump-openapi.mjs`) can mount
+ * the same route surface and call `app.swagger()` without starting
+ * background work or listening on a socket.
+ */
 export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = Fastify({ logger: false });
