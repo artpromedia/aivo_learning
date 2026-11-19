@@ -39,20 +39,20 @@ leases:
   # manifestAdoptionChain). The converge stamps createdAt when it starts, so
   # the whole seed-preflight cap counts. Both device jobs now wait for every
   # shard lane (P06), and the shard caps come from the measured plan:
-  #   seed-preflight 65 → android-build 50 → android-e2e 176 (longest
-  #   shard) → ios-e2e 213 (longest shard) = 504 min, + 45 min runner
-  #   queueing = 549 min.
-  # 600 covers that. It leaves 51 min for the plan to grow before planning
+  #   seed-preflight 65 → android-build 50 → android-e2e 201 (longest
+  #   shard, incl. 40m preflight lease wait) → ios-e2e 238 (longest shard,
+  #   incl. 40m preflight lease wait) = 554 min, + 45 min runner queueing
+  #   = 599 min.
+  # 660 covers that. It leaves 61 min for the plan to grow before planning
   # fails closed (the planner refuses a chain the TTL cannot cover). A unit
   # test pins this value to e2e-plan.mjs RUN_LEASE_TTL_MINUTES. Adoption is
   # also bound to this run's owner, so the longer window never lets another
   # run or attempt adopt the manifest. The exclusive mutable-identity leases
   # below keep their own, shorter window.
-  # Raised from 540 when the iOS timing baseline was refreshed from run
-  # 43282471920: the lesson walk had grown from 641 s to 1155 s on the iOS
-  # simulator, its cap from 1200 s to 1600 s, and the longest iOS shard from
-  # 193 to 213 min, which put the chain at 549 min.
-  ttlMinutes: 600
+  # Raised from 600 after exact-release 44235859801 raised lane preflight
+  # --lease-wait-seconds from 900 s to 2400 s (+25 min per platform stage)
+  # so a shard outlasts a concurrent PR shard's ~31m lease hold.
+  ttlMinutes: 660
   # Single-use tokens are leased per-suite with a short TTL — never stored as
   # long-lived repository secrets (run #110/#111's MAESTRO_INVITE_TOKEN rot).
   # 90m, not 30m: the device job mints BEFORE the APK build (~19m) and the

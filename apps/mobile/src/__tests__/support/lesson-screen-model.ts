@@ -17,7 +17,7 @@ export type Step =
   | { kind: "speak" }
   | { kind: "scene" }
   | { kind: "move" }
-  | { kind: "band" }
+  | { kind: "band"; target?: number }
   /** BalanceAlgebraNative: Check stays disabled until `units` ones are removed */
   | { kind: "balance"; units: number }
   | { kind: "studio"; beats: number; reteachBeats: number; task: "fraction" | "scene"; correct?: number }
@@ -62,6 +62,8 @@ export class LessonScreen implements Screen {
   private pending: (() => void) | null = null;
   private revealed = false;
   private settled = false;
+  private topOvershoot = false;
+  private scrolledToTop = false;
   private opts: ModelOptions;
 
   constructor(opts: ModelOptions) {
@@ -77,6 +79,8 @@ export class LessonScreen implements Screen {
     this.phase = phase ?? (step?.kind === "studio" ? "model" : "ask");
     this.revealed = false;
     this.settled = false;
+    this.topOvershoot = false;
+    this.scrolledToTop = false;
   }
   private later(ms: number, then: () => void, now: number) {
     this.pendingUntil = now + ms;
@@ -122,7 +126,7 @@ export class LessonScreen implements Screen {
     if (this.supportSheet) return [{ id: "lesson-support-sheet", y: 0 }];
     if (this.pending || !this.step) return [{ id: "lesson-root-completing", y: 0 }];
     out.push({ id: "lesson-root-step", y: 0 });
-    if (this.opts.docked) out.push({ id: "lesson-support-fab-slot", y: SLOT_Y });
+    if (this.opts.docked) out.push({ id: "lesson-phone-column", y: 74 }, { id: "lesson-support-fab-slot", y: SLOT_Y });
     const push = (e: Element | null) => { if (e) out.push(e); };
     const step = this.step;
     const lastFeedback = this.index === this.opts.steps.length - 1;
@@ -158,8 +162,13 @@ export class LessonScreen implements Screen {
         break;
       case "band":
         if (this.phase === "ask" || this.phase === "retry") {
-          out.push({ id: "band-adjuster-fracline-increment", y: 250 });
-          push(this.ending("band-check"));
+          if (!this.scrolledToTop) {
+            out.push({ id: "band-adjuster-fracline-increment", y: this.topOvershoot ? -21 : 250 });
+            if (this.topOvershoot) out.push({ id: "band-check", enabled: true, y: 25 });
+            else push(this.ending("band-check"));
+          } else {
+            out.push({ id: "band-status", y: 650 });
+          }
           if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
         } else {
           out.push({ id: "feedback-ok", y: 420 });
@@ -232,11 +241,26 @@ export class LessonScreen implements Screen {
   }
 
   scroll(direction: "UP" | "DOWN") {
-    if (direction === "DOWN") this.revealed = true;
+    if (direction === "DOWN") {
+      this.revealed = true;
+      this.scrolledToTop = false;
+    } else {
+      this.topOvershoot = false;
+      if (this.phase === "retry") this.revealed = true;
+      if (this.opts.docked && this.step?.kind === "band" && this.phase === "retry") this.settled = true;
+    }
   }
-  swipe() {
+  swipe(_now?: number, direction: "UP" | "DOWN" = "DOWN") {
+    if (direction === "UP") {
+      this.topOvershoot = false;
+      return;
+    }
+    if (this.opts.docked && this.step?.kind === "band" && this.phase === "retry" && this.settled) {
+      this.topOvershoot = true;
+    }
     this.settled = true;
     this.revealed = true;
+    this.scrolledToTop = false;
   }
 
   tap(element: Element, now: number) {
@@ -244,8 +268,10 @@ export class LessonScreen implements Screen {
     const id = element.id ?? "";
     if (this.opts.dead?.includes(id)) { this.wasted.push(id); return; }
     if (element.enabled === false) { this.wasted.push(id); return; }
-    // iOS phone: a tap on a control under the docked bar lands on Support.
+    // iOS phone: a tap on a control under the docked bar lands on Support; a
+    // tap in the status bar (y < 20) triggers UIKit scrollsToTop (44235859801).
     if (this.opts.docked && (element.y ?? 0) > SLOT_Y) { this.supportSheet = true; return; }
+    if (this.opts.docked && (element.y ?? 0) < 20) { this.scrolledToTop = true; this.topOvershoot = false; this.settled = false; return; }
     const step = this.step;
     if (!step || this.pending) { this.wasted.push(id); return; }
     const latency = this.opts.latencyMs ?? 1200;
@@ -265,8 +291,9 @@ export class LessonScreen implements Screen {
     if (step.kind === "band" && (this.phase === "ask" || this.phase === "retry")) {
       if (id === "band-adjuster-fracline-increment") { this.increments += 1; return; }
       if (id === "band-check") {
-        const right = this.increments >= 1;
-        return this.later(latency, () => this.enter(right ? "feedback" : "retry"), now);
+        this.attempts += 1;
+        const right = this.increments >= (step.target ?? 1);
+        return this.later(latency, () => this.enter(right || this.attempts > 1 ? "feedback" : "retry"), now);
       }
     }
     if (step.kind === "balance" && (this.phase === "ask" || this.phase === "retry")) {

@@ -1696,7 +1696,7 @@ function ReviewView({
                     />
 
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: SPACE.md }}>
-                      <Text style={[s.fieldLabel, { marginTop: 0, marginBottom: 0 }]}>{t("review.objectives")}</Text>
+                      <Text style={[s.fieldLabel, { marginTop: 0, marginBottom: 0 }]} testID={`unit-objectives-heading-${index + 1}`}>{t("review.objectives")}</Text>
                       <Pressable
                         accessibilityRole="button"
                         disabled={!editable}

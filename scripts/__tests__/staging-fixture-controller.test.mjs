@@ -53,7 +53,7 @@ import {
   CURRICULUM_FIXTURE_FILENAME,
   CURRICULUM_DOCUMENT_DELETE_LIMIT,
 } from "../ops/staging-fixture-controller-core.mts";
-import { buildFixturesApi, buildLiveApi, describeUpstreamError, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
+import { buildFixturesApi, buildLiveApi, describeUpstreamError, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY, learnerOperationKey } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
 import { controllerEnv, resolveFamily } from "../ci/fixture-family.mjs";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, FIXTURE_ALIASES, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
@@ -2565,6 +2565,7 @@ function fakeTransport(script, { signal } = {}) {
         method: init?.method ?? "GET",
         body: init?.body ?? null,
         requestId: new Headers(init?.headers).get("x-request-id"),
+        idempotencyKey: new Headers(init?.headers).get("idempotency-key"),
       });
       const step = script[Math.min(i++, script.length - 1)];
       now += 150;
@@ -2892,6 +2893,38 @@ test("reads the controller used to send with a bare fetch now recover a 429 too 
   assert.equal(t2.sent.length, 2);
   assert.ok(t2.logs.every((l) => !l.includes("raw-invite-token")), "the invite token never reaches a log line");
   assert.match(t2.logs[0], /GET \/api\/bff\/identity\/api\/auth\/invite\/:id/);
+});
+
+test("an add-learner save carries the operation reference the BFF requires (428 IDEMPOTENCY_KEY_REQUIRED without one)", async () => {
+  // The validator this must satisfy, read from the route so the two cannot drift.
+  const route = readFileSync(path.resolve(HERE, "../../apps/web/src/app/api/parent/learners/route.ts"), "utf8");
+  const validator = "/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/";
+  assert.ok(
+    route.includes(`if (!${validator}.test(idemKey)) return fail("IDEMPOTENCY_KEY_REQUIRED"`),
+    "POST /api/parent/learners still refuses a save without a well-formed Idempotency-Key",
+  );
+  const wellFormed = /^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/;
+
+  const created = () => json200({ status: "success", data: { id: "l-1", firstName: "Alpha" } }, 201);
+  const t = fakeTransport([created(), created()]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+  await api.family.createLearner(PARENT_SESSION, { firstName: "Alpha", gradeBand: "g35" });
+  await api.family.createLearner(PARENT_SESSION, { firstName: "Beta", gradeBand: "k2" });
+  assert.equal(t.sent.length, 2);
+  for (const s of t.sent) {
+    assert.equal(s.method, "POST");
+    assert.ok(s.url.endsWith("/api/parent/learners"));
+    assert.match(s.idempotencyKey ?? "", wellFormed, "the save carries a well-formed operation reference");
+  }
+  assert.notEqual(t.sent[0].idempotencyKey, t.sent[1].idempotencyKey, "one reference per attempt, never reused across saves");
+  assert.match(learnerOperationKey(), wellFormed);
+
+  // The older self-contained provisioner posts to the same route.
+  const provisioner = readFileSync(path.resolve(HERE, "../ops/provision-staging-e2e-fixtures.mts"), "utf8");
+  assert.ok(
+    /\/api\/parent\/learners`,[\s\S]{0,400}"idempotency-key": learnerOperationKey\(\)/.test(provisioner),
+    "provision-staging-e2e-fixtures.mts sends the operation reference too",
+  );
 });
 
 test("writes replay a 429 only with declared idempotency or the pre-handler limiter signature", async () => {
@@ -3735,6 +3768,38 @@ test("the roster's display grade-band dialect satisfies state.converged — same
     (await native(session)).map((l) => ({
       ...l,
       gradeBand: String(l.firstName).startsWith("Alpha") ? "6-8" : (DISPLAY[l.gradeBand] ?? l.gradeBand),
+    }));
+  const drifted = await runController(...opts("converge", api, { env }));
+  assert.equal(pcOf(drifted, "state.converged").status, "fail");
+  assert.match(pcOf(drifted, "state.converged").detail, /roster/);
+});
+
+test("a freshly created k2 learner reads band \"K\" on the roster and still satisfies state.converged (run 44320983324)", async () => {
+  // Why the wire says "K": the k2 token is stored at the band's lowest grade,
+  // and the roster DTO returns a digit-less grade verbatim. Both read from
+  // source, so this test fails if either stops being true.
+  const grades = readFileSync(path.resolve(HERE, "../../packages/grade-placement/src/grades.ts"), "utf8");
+  assert.ok(grades.includes('k2: ["K", "1", "2"],'), "K is the lowest grade of the k2 band");
+  const placement = readFileSync(path.resolve(HERE, "../../packages/grade-placement/src/placement.ts"), "utf8");
+  assert.ok(placement.includes("GRADES_IN_LEGACY_BAND[gradeInput.band][0]"), "a band token resolves to the band's lowest grade");
+  const dto = readFileSync(path.resolve(HERE, "../../apps/web/src/server/services/family/learner-dto.ts"), "utf8");
+  assert.ok(/export function gradeBand\(grade: string\): string \{\n\s+const n = Number\(.*\);\n\s+if \(!n\) return grade;/.test(dto), "the roster DTO returns a digit-less grade verbatim");
+
+  const { api, env } = await convergedFixture();
+  const native = api.family.listLearners.bind(api.family);
+  // The split ios family on its first converge: k2 learners read "K", g35 learners read "3-5".
+  const FRESH = { g35: "3-5", k2: "K" };
+  api.family.listLearners = async (session) =>
+    (await native(session)).map((l) => ({ ...l, gradeBand: FRESH[l.gradeBand] ?? l.gradeBand }));
+  const result = await runController(...opts("converge", api, { env }));
+  assert.equal(pcOf(result, "state.converged").status, "pass", "Kindergarten is in the K-2 band, not a divergence");
+  assert.deepEqual(result.blockingFailures, []);
+
+  // "K" is laundered only INTO k2: a g35 learner that reads "K" is real drift.
+  api.family.listLearners = async (session) =>
+    (await native(session)).map((l) => ({
+      ...l,
+      gradeBand: String(l.firstName).startsWith("Alpha") ? "K" : (FRESH[l.gradeBand] ?? l.gradeBand),
     }));
   const drifted = await runController(...opts("converge", api, { env }));
   assert.equal(pcOf(drifted, "state.converged").status, "fail");

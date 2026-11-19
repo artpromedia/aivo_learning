@@ -691,7 +691,13 @@ test("the iOS nightly no longer fits the old 2 × 3300 s plan — and the new pl
   const measured = selectedFlows.reduce((s: number, f: string) => s + planSeconds("ios", f), 0);
   assert.ok(measured > 2 * 3300, `measured iOS suite ${measured}s must exceed the old two-shard capacity`);
   const shards = shardsOf(scheduled, "ios");
+  assert.ok(MAX_SHARDS.ios <= 5, `MAX_SHARDS.ios (${MAX_SHARDS.ios}) must fit 5 concurrent hosted macOS runners without queueing a 6th shard`);
   assert.ok(shards.length > 2 && shards.length <= MAX_SHARDS.ios, `iOS shards: ${shards.length}`);
+  for (const platform of ["android", "ios"] as const) {
+    const platShards = shardsOf(scheduled, platform);
+    const maxBudget = Math.max(...platShards.map((s) => s.budgetSeconds));
+    assert.equal(platShards[0].budgetSeconds, maxBudget, `${platform}: shard 1 must be the critical-path shard`);
+  }
 });
 
 test("at planned durations every scheduled flow STARTS — even after one worst-placed hung infrastructure attempt", () => {
@@ -1140,10 +1146,11 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   const families = (mode: string, android: string, ios: string, devices: string) =>
     decideFamilies({ IN_FAMILIES: mode, VAR_FAMILIES: "", RUN_ANDROID: android, RUN_IOS: ios, DEVICE_MATRIX: devices });
   const SHARED_ALL = { ios_family: "shared", android_device_family: "shared", ios_device_family: "shared", separate_families: "false" };
+  const SPLIT_ALL = { ios_family: "ios", android_device_family: "android-dev", ios_device_family: "ios-dev", separate_families: "true" };
   assert.deepEqual(families("shared", "true", "true", "true"), SHARED_ALL);
-  assert.deepEqual(families("default", "true", "true", "true"), SHARED_ALL, "the default is the shared family");
-  assert.deepEqual(families("", "true", "true", "true"), SHARED_ALL, "an event with no input (schedule, pull_request) is shared unless the variable says otherwise");
-  assert.deepEqual(families("split", "true", "true", "true"), { ios_family: "ios", android_device_family: "android-dev", ios_device_family: "ios-dev", separate_families: "true" });
+  assert.deepEqual(families("default", "true", "true", "true"), SPLIT_ALL, "the default is split families so platform shards and device lanes overlap safely");
+  assert.deepEqual(families("", "true", "true", "true"), SPLIT_ALL, "an event with no input (schedule, pull_request) uses split families unless the variable says otherwise");
+  assert.deepEqual(families("split", "true", "true", "true"), SPLIT_ALL);
   assert.deepEqual(families("split", "true", "true", "false"), { ios_family: "ios", android_device_family: "none", ios_device_family: "none", separate_families: "true" });
   // One platform alone: its shards keep the family they always used; its device lanes still get their own.
   assert.deepEqual(families("split", "false", "true", "true"), { ios_family: "shared", android_device_family: "none", ios_device_family: "ios-dev", separate_families: "true" });
@@ -1151,10 +1158,11 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   assert.deepEqual(families("split", "true", "false", "false"), { ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
   assert.deepEqual(families("shared", "true", "true", "false"), { ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
   assert.match(families("parallel", "true", "true", "true").error, /Unknown fixture family mode/);
-  // The repository variable is the default's value; an explicit input wins over it.
+  // The repository variable overrides the default; an explicit input wins over it.
   const both = { RUN_ANDROID: "true", RUN_IOS: "true", DEVICE_MATRIX: "true" };
-  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "default", VAR_FAMILIES: "split" }).ios_family, "ios");
-  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "", VAR_FAMILIES: "split" }).ios_family, "ios");
+  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "default", VAR_FAMILIES: "shared" }).ios_family, "shared");
+  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "", VAR_FAMILIES: "shared" }).ios_family, "shared");
+  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "split", VAR_FAMILIES: "shared" }).ios_family, "ios");
   assert.equal(decideFamilies({ ...both, IN_FAMILIES: "shared", VAR_FAMILIES: "split" }).ios_family, "shared");
   assert.match(decideFamilies({ ...both, IN_FAMILIES: "default", VAR_FAMILIES: "yes" }).error, /Unknown fixture family mode/);
 
@@ -1315,11 +1323,17 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 504 min .*= 549 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 533 min .*= 578 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
   assert.throws(() => assertRunLeaseCoversAdoptions(chainOf(iosOnly, "workflow_dispatch"), 300), /ios-device-e2e adopts/);
+  // Every lane preflight --lease-wait-seconds in mobile-e2e.yml (all non-seed
+  // waits) must match PREFLIGHT_LEASE_WAIT_SECONDS so shard/device caps and
+  // the actual controller wait never drift apart (exact-release 44235859801).
+  const wf = readFileSync(new URL("../../../../.github/workflows/mobile-e2e.yml", import.meta.url), "utf8");
+  const waits = [...wf.matchAll(/--lease-wait-seconds\s+(\d+)/g)].map((m) => Number(m[1]));
+  assert.deepEqual(waits, [1800, ...Array(4).fill(PREFLIGHT_LEASE_WAIT_SECONDS)]);
 });
 
 test("manifestAdoptionChain: each adopter's worst-case entry follows the needs graph", () => {
@@ -1398,7 +1412,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 504 min, ios-device-e2e ≤ 504 min; latest \+ 45 min queueing = 549 min ≤ run lease 600 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 533 min, ios-device-e2e ≤ 533 min; latest \+ 45 min queueing = 578 min ≤ run lease 660 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });

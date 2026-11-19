@@ -2224,12 +2224,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
    * while the contract speaks AddLearner tokens (k2, g35). Same fact, two
    * spellings — normalize before comparison/projection; an unrecognized
    * band passes through verbatim so genuine drift still diverges.
+   *
+   * "K" is the K-2 band too. A learner created with the `k2` token is stored
+   * at the band's lowest grade (GRADES_IN_LEGACY_BAND.k2[0] in
+   * @aivo/grade-placement, stored spelling "K"), and learner-dto gradeBand()
+   * returns a grade with no digit verbatim, so a freshly created k2 learner
+   * reads "K" on the roster. Learners created before that rule read "K-2".
    */
   const normalizeGradeBandDialect = (band: string | undefined): string | undefined => {
     if (band === undefined) return undefined;
     const map: Record<string, string> = {
       "pre-k": "preK",
       "prek": "preK",
+      "k": "k2",
       "k-2": "k2",
       "k2": "k2",
       "3-5": "g35",

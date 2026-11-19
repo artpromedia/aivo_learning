@@ -84,6 +84,7 @@ tags:
       id: "weekly-plans-toggle"
     direction: DOWN
     timeout: 30000
+    centerElement: true
 - tapOn:
     id: "weekly-plans-toggle"
 - extendedWaitUntil:
@@ -98,7 +99,8 @@ tags:
     element:
       id: "weekly-plans-add"
     direction: DOWN
-    timeout: 20000
+    timeout: 25000
+    centerElement: true
 - tapOn:
     id: "weekly-plans-add"
 - extendedWaitUntil:
@@ -112,7 +114,8 @@ tags:
     element:
       id: "weekly-plan-composer-save"
     direction: DOWN
-    timeout: 15000
+    timeout: 25000
+    centerElement: true
 - tapOn:
     id: "weekly-plan-composer-save"
 - extendedWaitUntil:
@@ -122,7 +125,8 @@ tags:
     element:
       id: "weekly-plan-composer-cancel"
     direction: DOWN
-    timeout: 15000
+    timeout: 25000
+    centerElement: true
 - tapOn:
     id: "weekly-plan-composer-cancel"
 - extendedWaitUntil:
@@ -133,13 +137,14 @@ tags:
     element:
       id: "weekly-plans-add"
     direction: DOWN
-    timeout: 15000
+    timeout: 20000
 # Closing the panel takes the add control with it.
 - scrollUntilVisible:
     element:
       id: "weekly-plans-toggle"
     direction: UP
-    timeout: 20000
+    timeout: 25000
+    centerElement: true
 - tapOn:
     id: "weekly-plans-toggle"
 - extendedWaitUntil:

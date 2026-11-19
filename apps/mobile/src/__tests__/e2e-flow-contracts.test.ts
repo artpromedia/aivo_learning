@@ -687,3 +687,27 @@ test("each teacher-curriculum flow opens only its own adopted draft", () => {
   }
   assert.ok(!readdirSync(FLOWS).some((f) => readFlow(f).includes("${MAESTRO_CURRICULUM_VERSION_ID}")), "the shared draft name is retired");
 });
+
+test("teacher-curriculum flows dismiss the multiline objective keyboard cross-platform and use scrollUntilVisible instead of fixed swipes (exact-release 44235859801)", () => {
+  const syllabus = readFileSync(join(MOBILE, "src/screens/TeacherSyllabus.tsx"), "utf8");
+  assert.match(syllabus, /testID=\{`unit-objectives-heading-\$\{index \+ 1\}`\}/, "unit objectives heading must carry a non-input testID above objective-text-1-1");
+  for (const flow of JOURNEY_GROUPS["teacher-curriculum"].flows) {
+    const commands = commandsOf(readFlow(`${flow}.yaml`));
+    assert.doesNotMatch(commands, /-\s*swipe:/, `${flow}: must use scrollUntilVisible rather than fixed-count swipes`);
+    assert.match(commands, /platform:\s*Android[\s\S]*?-\s*hideKeyboard/, `${flow}: Android dismisses keyboard via hideKeyboard`);
+    assert.match(commands, /platform:\s*iOS[\s\S]*?id:\s*"unit-objectives-heading-1"/, `${flow}: iOS dismisses multiline keyboard via unit-objectives-heading-1`);
+  }
+});
+
+test("parent-curriculum-sources-plans centres weekly-plans tap targets above the fixed bottom tab bar (exact-release 44235859801)", () => {
+  const reveals = revealsOf(readFlow("parent-curriculum-sources-plans.yaml"));
+  for (const id of ["weekly-plans-toggle", "weekly-plans-add", "weekly-plan-composer-save", "weekly-plan-composer-cancel"]) {
+    const matching = reveals.filter((r) => r.id === id);
+    assert.ok(matching.length > 0, `parent-curriculum-sources-plans: must reveal ${id}`);
+  }
+  // Every tapped control in the weekly-plans sequence must be centred clear of #nav-tab-iep-review (X = 50% at bottom: 0).
+  assert.equal(reveals.filter((r) => r.id === "weekly-plans-add" && r.center).length, 1);
+  assert.ok(reveals.filter((r) => r.id === "weekly-plans-toggle").every((r) => r.center));
+  assert.ok(reveals.filter((r) => r.id === "weekly-plan-composer-save").every((r) => r.center));
+  assert.ok(reveals.filter((r) => r.id === "weekly-plan-composer-cancel").every((r) => r.center));
+});

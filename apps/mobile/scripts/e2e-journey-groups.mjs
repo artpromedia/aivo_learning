@@ -96,10 +96,11 @@ export const JOURNEY_GROUPS = {
     // the device-local active learner (AppContext setActiveLearnerId) and
     // reads each child's data. Neither opens learner two's lesson run — only
     // deeplink-multichild-pin-handoff consumes lesson_run.beta.
-    readOnlyFlows: ["android-back-navigation", "parent-learner-switch", "session-review"],
+    readOnlyFlows: ["android-back-navigation", "offline-resume", "parent-learner-switch", "session-review"],
     reads: [LOCALE_DOMAIN],
     flows: [
       "android-back-navigation",
+      "offline-resume",
       "parent-learner-switch",
       "deeplink-back-restores-context",
       "deeplink-held-through-relaunch",
@@ -188,7 +189,7 @@ export const JOURNEY_GROUPS = {
     flows: ["entry-check-rhythm"],
   },
   "learner-work": {
-    // Learner alpha's lesson/homework/quiz progress — plus tenant.entitlements
+    // Learner alpha's lesson/stage progress — plus tenant.entitlements
     // (see the billing group note: the tutor cards these flows drive render
     // from the tenant-scoped entitlement projection billing flows mutate).
     mutates: ["learner.alpha.progress", "learner.alpha.focus", "tenant.entitlements"],
@@ -202,13 +203,26 @@ export const JOURNEY_GROUPS = {
       "learner-lesson-complete-recovery",
       "learner-lesson-lock",
       "lesson-explainer-preview",
+    ],
+  },
+  "learner-deeplinks": {
+    // Read-only deep links into learner alpha's homework, quiz and core-tutor
+    // stage chrome: homework flows assert homework-session-problems without
+    // submitting; quiz flows assert quiz-take-root without tapping submit; and
+    // deeplink-stage-homework-mode opens static core tutor "nova" and asserts
+    // only the always-present lesson-exit header control. None of them write
+    // learner.alpha.progress or learner.alpha.focus, and none render the
+    // tenant-entitlement tutor catalog, so keeping them out of learner-work
+    // takes ~17–19 minutes off the critical-path billing+learner-work shard.
+    mutates: [],
+    reads: [LOCALE_DOMAIN],
+    flows: [
       "deeplink-homework-assignment",
       "deeplink-homework-assignment-scheme",
       "deeplink-learner-quiz-cold",
       "deeplink-learner-quiz-cold-scheme",
       "deeplink-learner-quiz-warm",
       "deeplink-stage-homework-mode",
-      "offline-resume",
     ],
   },
   "role-journeys": {
@@ -237,9 +251,11 @@ export const JOURNEY_GROUPS = {
     // the others type — and orderFlows sorts by guard slack, never by a pinned
     // order, so per-flow drafts are what make the group order-independent
     // (e2e-flow-contracts: no two flows of a group read one consumed id).
+    // Because its fixture state (teacher.primary + teacher.curriculum.version)
+    // is disjoint from parent.primary, it can co-locate with another main unit
+    // instead of stranding a dedicated macOS runner for 22 minutes.
     mutates: ["teacher.curriculum.version"],
     reads: [],
-    dedicatedShard: true,
     flows: [
       "teacher-curriculum-dirty-publish-blocked",
       "teacher-curriculum-revision-publish",

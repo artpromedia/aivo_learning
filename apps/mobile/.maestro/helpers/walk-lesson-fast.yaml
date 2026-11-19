@@ -123,6 +123,7 @@ appId: com.aivo.mobile
                       retryTapIfNoChange: false
                   - evalScript: '${output.lwActed = true}'
                   - evalScript: '${output.lwStall = -1}'
+                  - evalScript: '${output.lwChoice = 0}'
       - runFlow:
           when:
             true: '${output.lwDocked != "yes" && output.lwPick == 0}'

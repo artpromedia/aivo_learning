@@ -158,9 +158,9 @@ on:
       # Android shards and the device lanes wait for every shard; `split` =
       # the iOS shards and the device lanes get families of their own and
       # start as soon as their build is ready. `default` follows the
-      # repository variable MOBILE_E2E_FIXTURE_FAMILIES (shared when unset).
+      # repository variable MOBILE_E2E_FIXTURE_FAMILIES (split when unset).
       fixture_families:
-        description: "Account families: default = the MOBILE_E2E_FIXTURE_FAMILIES variable; shared = lanes take turns; split = iOS shards and device lanes get their own families and run side by side"
+        description: "Account families: default = MOBILE_E2E_FIXTURE_FAMILIES (split when unset); shared = lanes take turns; split = iOS shards and device lanes get their own families and run side by side"
         type: choice
         options: [default, shared, split]
         default: default
@@ -422,7 +422,7 @@ jobs:
         run: |
           set -euo pipefail
           mode="${IN_FAMILIES:-default}"
-          if [ "$mode" = "default" ] || [ -z "$mode" ]; then mode="${VAR_FAMILIES:-shared}"; fi
+          if [ "$mode" = "default" ] || [ -z "$mode" ]; then mode="${VAR_FAMILIES:-split}"; fi
           case "$mode" in
             shared|split) ;;
             *) echo "::error title=Unknown fixture family mode::MOBILE_E2E_FIXTURE_FAMILIES / fixture_families must be shared or split (got a different value)."; exit 1 ;;
@@ -1931,7 +1931,7 @@ jobs:
             --lane "android-shard${SHARD_ID}" \
             --release-sha "$RELEASE_SHA" \
             ${SCOPE[@]+"${SCOPE[@]}"} \
-            --lease-wait-seconds 900 \
+            --lease-wait-seconds 2400 \
             --only "$PREFLIGHT_ALIASES" \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
@@ -2869,7 +2869,7 @@ jobs:
             --lane "android-device-${{ matrix.device.label }}" \
             --release-sha "$RELEASE_SHA" \
             --lease-shared-resources "$SHARED" \
-            --lease-wait-seconds 900 \
+            --lease-wait-seconds 2400 \
             --only parent.primary \
             --manifest-out "$RUNNER_TEMP/device-reader-lease-manifest.json" \
             --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl"
@@ -3298,10 +3298,72 @@ jobs:
         if: steps.binary-cache.outputs.cache-hit != 'true'
         run: npm ci
 
+      - name: Cache CocoaPods downloads
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: mobile-e2e-ios-pods-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json', 'apps/mobile/app.config.js') }}
+          restore-keys: |
+            mobile-e2e-ios-pods-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Cache native iOS compiler objects (ccache)
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: mobile-e2e-ios-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json', 'apps/mobile/app.config.js', 'apps/mobile/plugins/**') }}-${{ github.sha }}
+          restore-keys: |
+            mobile-e2e-ios-ccache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/app.json', 'apps/mobile/app.config.js', 'apps/mobile/plugins/**') }}-
+            mobile-e2e-ios-ccache-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Configure ccache for React Native + Xcode 16
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          if ! command -v ccache >/dev/null 2>&1; then
+            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install ccache || true
+          fi
+          CCACHE_BIN="$(command -v ccache || true)"
+          if [ -z "$CCACHE_BIN" ]; then
+            echo "::notice title=ccache unavailable::Proceeding with uncached clang compilation."
+            exit 0
+          fi
+          mkdir -p "$HOME/.ccache"
+          # Xcode 16 strips user-defined build settings (CCACHE_BINARY) from
+          # CompileC task environments (react-native#55381); pin cache_dir +
+          # base_dir in ccache.conf and resolve CCACHE_BINARY inside both
+          # launcher wrappers so TS/JS-only rebuilds reuse compiled Pods/ObjC++.
+          # shellcheck disable=SC2016  # ${…} below are JS template literals inside node -e — they must NOT shell-expand
+          CCACHE_BIN="$CCACHE_BIN" CACHE_DIR="$HOME/.ccache" WORKSPACE_DIR="$GITHUB_WORKSPACE" node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const rnDir = path.dirname(require.resolve("react-native/package.json"));
+            const xcodeDir = path.join(rnDir, "scripts", "xcode");
+            const conf = path.join(xcodeDir, "ccache.conf");
+            if (fs.existsSync(conf)) {
+              const extra = `\ncache_dir = ${process.env.CACHE_DIR}\nmax_size = 3.0G\nbase_dir = ${process.env.WORKSPACE_DIR}\n`;
+              const existing = fs.readFileSync(conf, "utf8");
+              if (!existing.includes("cache_dir =")) fs.writeFileSync(conf, existing + extra);
+            }
+            for (const name of ["ccache-clang.sh", "ccache-clang++.sh"]) {
+              const file = path.join(xcodeDir, name);
+              if (!fs.existsSync(file)) continue;
+              const src = fs.readFileSync(file, "utf8");
+              if (src.includes("if [ -z \"${CCACHE_BINARY:-}\" ]")) continue;
+              const inject = `if [ -z "\${CCACHE_BINARY:-}" ]; then CCACHE_BINARY=${JSON.stringify(process.env.CCACHE_BIN)}; fi\nexec `;
+              fs.writeFileSync(file, src.replace(/\nexec /, `\n${inject}`));
+            }
+          '
+          "$CCACHE_BIN" --dir "$HOME/.ccache" -z || true
+
       # Generates ios/ AND runs `pod install` (CocoaPods ships on the macOS
-      # runner image).
+      # runner image). USE_CCACHE=1 activates Expo's Podfile ccache_enabled?
+      # hook so react_native_post_install wires ccache across Pods + app targets.
       - name: Generate the native iOS project (expo prebuild)
         if: steps.binary-cache.outputs.cache-hit != 'true'
+        env:
+          USE_CCACHE: "1"
         run: npx expo prebuild --platform ios
 
       - name: Build for the iOS simulator (ad-hoc signed — Keychain needs the entitlement)
@@ -3320,6 +3382,9 @@ jobs:
             CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES \
             DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
             build
+          if command -v ccache >/dev/null 2>&1; then
+            ccache --dir "$HOME/.ccache" -s || true
+          fi
 
       # Factual build identity for the certification manifest (WS6), read
       # from the built product's own Info.plist — never invented.
@@ -3848,7 +3913,7 @@ jobs:
             --lane "ios-shard${SHARD_ID}" \
             --release-sha "$RELEASE_SHA" \
             ${SCOPE[@]+"${SCOPE[@]}"} \
-            --lease-wait-seconds 900 \
+            --lease-wait-seconds 2400 \
             --only "$PREFLIGHT_ALIASES" \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
@@ -4778,7 +4843,7 @@ jobs:
             --lane "ios-device-${{ matrix.device.label }}" \
             --release-sha "$RELEASE_SHA" \
             --lease-shared-resources "$SHARED" \
-            --lease-wait-seconds 900 \
+            --lease-wait-seconds 2400 \
             --only parent.primary \
             --manifest-out "$RUNNER_TEMP/device-reader-lease-manifest.json" \
             --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl"

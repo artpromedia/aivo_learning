@@ -5,10 +5,12 @@
  *
  * The seed job converges the family every lane used to share with inline
  * steps, as before. When the plan puts some lanes on families of their own
- * (scripts/ci/fixture-family.mjs), this script does the same for each of
- * them, one after another:
+ * (scripts/ci/fixture-family.mjs), this script converges all separate families
+ * concurrently (each family lives in its own tenant, directory, and lease key
+ * space):
  *
- *   1. resolve the family's accounts and mask them,
+ *   1. resolve every family's accounts upfront and mask them before any child
+ *      process starts,
  *   2. select the fixture aliases the family's lanes read (the same
  *      flow-derived selection the shared converge uses),
  *   3. run the controller's `converge` AS the family: it registers and seeds
@@ -40,7 +42,7 @@
  *   the parent secrets fixture-family.mjs reads, RUNNER_TEMP, GITHUB_RUN_ID,
  *   GITHUB_RUN_ATTEMPT.
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -252,15 +254,210 @@ export function cleanupFamily({ family, platform, flows }, { env, run, log }) {
   }
 }
 
-function runNode(label, args, { env, cwd, inherit = false }) {
-  const res = spawnSync(process.execPath, args, {
-    cwd,
-    env,
-    encoding: "utf8",
-    stdio: inherit ? ["ignore", "inherit", "inherit"] : ["ignore", "pipe", "inherit"],
-    maxBuffer: 64 * 1024 * 1024,
+function flushChildOutput(family, text, log) {
+  if (!text) return;
+  for (const line of String(text).replace(/\r\n/g, "\n").split("\n")) {
+    if (!line) continue;
+    if (line.startsWith("::")) log(line);
+    else log(`[${family}] ${line}`);
+  }
+}
+
+/**
+ * Converge multiple separate families concurrently. Every family's accounts are
+ * resolved and masked synchronously before the first child process starts, and
+ * each family writes only to its own $RUNNER_TEMP/fixture-family-<name>/
+ * directory, tenant, and FIXTURE_FAMILY lease key space.
+ */
+export async function seedFamiliesParallel(families, { env, run, log, tempDir }) {
+  const resolvedByFamily = new Map();
+  for (const item of families) {
+    const resolved = resolveFamily(item.family, env);
+    if (!resolved.ok) throw new Error(resolved.error);
+    resolvedByFamily.set(item.family, resolved);
+  }
+  for (const { family } of families) {
+    const resolved = resolvedByFamily.get(family);
+    for (const account of Object.values(resolved.accounts)) {
+      log(`::add-mask::${account.email}`);
+      log(`::add-mask::${account.password}`);
+    }
+  }
+  for (const { family } of families) {
+    const resolved = resolvedByFamily.get(family);
+    for (const [role, account] of Object.entries(resolved.accounts)) {
+      log(`Fixture family ${family}: ${role.toLowerCase()} resolved from ${account.source} (value not logged).`);
+    }
+  }
+
+  const settled = await Promise.allSettled(
+    families.map(async ({ family, platform, flows }) => {
+      const resolved = resolvedByFamily.get(family);
+      const dir = path.join(tempDir, `fixture-family-${family}`);
+      mkdirSync(dir, { recursive: true });
+      const manifestPath = path.join(dir, "journey-fixture-manifest.json");
+      const secretsPath = path.join(tempDir, `fixture-family-${family}-secrets.env`);
+      const base = childBase(env);
+
+      const flowArgs =
+        platform === "android"
+          ? ["--platforms", " android", "--android-flows", flows, "--ios-flows", ""]
+          : ["--platforms", " ios", "--android-flows", "", "--ios-flows", flows];
+      const aliases = await run(
+        "select aliases",
+        [...NODE_TS, "scripts/e2e-fixture-aliases.mts", "--suite", env.SUITE ?? "", ...flowArgs],
+        { env: base, cwd: path.join(ROOT, "apps/mobile") },
+      );
+      const only = aliases.status === 0 ? aliases.stdout.trim().split("\n").pop().trim() : "";
+      if (!only) throw new Error(`the fixture aliases of the ${family} family could not be selected`);
+      log(`Fixture family ${family}: selected aliases ${only}`);
+
+      const required = await run(
+        "list required fixtures",
+        ["apps/mobile/scripts/maestro-fixture-manifest.mjs", "--suite", env.SUITE ?? "", "--platform", platform, "--flows", flows, "--json"],
+        { env: base, cwd: ROOT },
+      );
+      let requiredFixtures = "";
+      try {
+        requiredFixtures = JSON.parse(required.stdout).required.join(" ");
+      } catch {
+        throw new Error(`the fixtures the ${family} family's flows read could not be listed`);
+      }
+
+      const asFamily = {
+        ...base,
+        ...controllerEnv(family, resolved.accounts),
+        MAESTRO_LEARNER_PIN: env.MAESTRO_LEARNER_PIN ?? "",
+        MAESTRO_CARE_TEAM_INVITE_EMAIL: env.MAESTRO_CARE_TEAM_INVITE_EMAIL ?? "",
+      };
+      const converge = await run(
+        "converge",
+        [
+          ...NODE_TS, "scripts/ops/staging-fixture-controller.mts", "converge",
+          "--base", env.FIXTURE_BASE ?? "",
+          "--namespace", `mobile-${env.GITHUB_RUN_ID}-${env.GITHUB_RUN_ATTEMPT}`,
+          "--platform", "shared",
+          "--only", only,
+          "--release-sha", env.RELEASE_SHA ?? "",
+          "--lease-wait-seconds", "1800",
+          "--manifest-out", manifestPath,
+          "--audit-log", path.join(dir, "journey-fixture-audit.jsonl"),
+          "--secrets-out", secretsPath,
+        ],
+        { env: { ...asFamily, FIXTURE_AUTH_TOKEN: env.FIXTURE_AUTH_TOKEN ?? "" }, cwd: ROOT, inherit: true },
+      );
+      const leased = existsSync(secretsPath) ? parseLeasedSecrets(readFileSync(secretsPath, "utf8")) : {};
+      for (const value of Object.values(leased)) log(`::add-mask::${value}`);
+      flushChildOutput(family, converge.output, log);
+      if (converge.status !== 0) throw new Error(`the ${family} family did not converge (controller exit ${converge.status})`);
+      if (!existsSync(manifestPath)) throw new Error(`the ${family} family's converge wrote no manifest`);
+
+      const health = await run("health", ["scripts/e2e/staging-fixture-health.mjs"], {
+        env: {
+          ...asFamily,
+          ...resolvedEnvOf(JSON.parse(readFileSync(manifestPath, "utf8"))),
+          ...leased,
+          REQUIRED_FIXTURES: requiredFixtures,
+          EXPO_PUBLIC_API_URL: env.EXPO_PUBLIC_API_URL ?? "",
+          MAESTRO_CLERK_EMAIL: env.MAESTRO_CLERK_EMAIL ?? "",
+          MAESTRO_CLERK_OTP: "424242",
+        },
+        cwd: ROOT,
+        inherit: true,
+      });
+      flushChildOutput(family, health.output, log);
+      if (health.status !== 0) throw new Error(`the ${family} family failed the semantic health check (exit ${health.status})`);
+      log(`Fixture family ${family}: converged and healthy for ${flows.split(" ").length} flow(s) on ${platform}.`);
+    }),
+  );
+
+  const failed = settled.find((item) => item.status === "rejected");
+  if (failed) throw failed.reason;
+}
+
+/** Best-effort concurrent release of whatever a failed or cancelled converge left leased. Never throws. */
+export async function cleanupFamiliesParallel(families, { env, run, log }) {
+  const resolvable = [];
+  for (const item of families) {
+    const resolved = resolveFamily(item.family, env);
+    if (!resolved.ok) {
+      log(`::notice title=Fixture family lease release best-effort::the ${item.family} family was never resolved; nothing to release.`);
+      continue;
+    }
+    resolvable.push({ ...item, resolved });
+  }
+  for (const { resolved } of resolvable) {
+    for (const account of Object.values(resolved.accounts)) {
+      log(`::add-mask::${account.email}`);
+      log(`::add-mask::${account.password}`);
+    }
+  }
+  await Promise.allSettled(
+    resolvable.map(async ({ family, platform, flows, resolved }) => {
+      try {
+        const base = childBase(env);
+        const flowArgs =
+          platform === "android"
+            ? ["--platforms", " android", "--android-flows", flows, "--ios-flows", ""]
+            : ["--platforms", " ios", "--android-flows", "", "--ios-flows", flows];
+        const aliases = await run(
+          "select aliases",
+          [...NODE_TS, "scripts/e2e-fixture-aliases.mts", "--suite", env.SUITE ?? "", ...flowArgs],
+          { env: base, cwd: path.join(ROOT, "apps/mobile") },
+        );
+        const only = aliases.status === 0 ? aliases.stdout.trim().split("\n").pop().trim() : "";
+        if (!only) {
+          log(`::notice title=Fixture family lease release best-effort::could not recompute the ${family} family's aliases.`);
+          return;
+        }
+        const out = await run(
+          "cleanup",
+          [
+            ...NODE_TS, "scripts/ops/staging-fixture-controller.mts", "cleanup",
+            "--base", env.FIXTURE_BASE ?? "",
+            "--namespace", `mobile-${env.GITHUB_RUN_ID}-${env.GITHUB_RUN_ATTEMPT}`,
+            "--platform", "shared",
+            "--only", only,
+            "--release-sha", env.RELEASE_SHA ?? "",
+            "--audit-log", path.join(env.RUNNER_TEMP ?? ".", `fixture-family-${family}-cleanup-audit.jsonl`),
+          ],
+          { env: { ...base, ...controllerEnv(family, resolved.accounts), FIXTURE_AUTH_TOKEN: env.FIXTURE_AUTH_TOKEN ?? "" }, cwd: ROOT, inherit: true },
+        );
+        flushChildOutput(family, out.output, log);
+        if (out.status !== 0) {
+          log(`::notice title=Fixture family lease release best-effort::the ${family} family's cleanup did not complete cleanly; the original failure is preserved.`);
+        }
+      } catch (error) {
+        log(`::notice title=Fixture family lease release best-effort::${error.message}`);
+      }
+    }),
+  );
+}
+
+function runNodeAsync(label, args, { env, cwd, inherit = false }) {
+  return new Promise((resolve, reject) => {
+    let stdout = "";
+    let combined = "";
+    const child = spawn(process.execPath, args, {
+      cwd,
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+      if (inherit) combined += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      if (inherit) combined += chunk;
+      else process.stderr.write(chunk);
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      resolve({ status: code ?? 1, stdout, output: combined });
+    });
   });
-  return { status: res.status ?? 1, stdout: res.stdout ?? "" };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -291,7 +488,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.log("::notice title=Fixture family lease release best-effort::FIXTURE_AUTH_TOKEN is unavailable; cleanup was skipped.");
       process.exit(0);
     }
-    for (const family of families) cleanupFamily(family, { env, run: runNode, log });
+    await cleanupFamiliesParallel(families, { env, run: runNodeAsync, log });
     process.exit(0);
   }
   for (const name of ["FIXTURE_AUTH_TOKEN", "FIXTURE_BASE", "RUNNER_TEMP", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "RELEASE_SHA", "SUITE"]) {
@@ -301,7 +498,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
   }
   try {
-    for (const family of families) seedFamily(family, { env, run: runNode, log, tempDir: env.RUNNER_TEMP });
+    await seedFamiliesParallel(families, { env, run: runNodeAsync, log, tempDir: env.RUNNER_TEMP });
   } catch (error) {
     console.log(`::error title=Fixture family not ready::${error.message} (no values are logged).`);
     process.exit(1);
