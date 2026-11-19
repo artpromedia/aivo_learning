@@ -359,6 +359,31 @@ describe("lesson templates", () => {
     expect(echo.draftable).toBe(false);
   });
 
+  it("course scope is planner metadata: tokens and ids are fixed, course names and the grade decision are for adults, nothing translates", () => {
+    const unit = extractLessonUnit(
+      {
+        ...NOVA_LESSON,
+        courseScope: {
+          courseNames: ["Algebra I", "Integrated Math I"],
+          pathways: ["traditional", "integrated"],
+          prerequisiteSkillIds: ["ccss-math.HSF.IF.B.4", "ccss-math.8.F.B.4"],
+          courseAssignmentStatus: "assigned_course_required",
+          gradeDecision: "Targets Algebra I or Integrated Math I when assigned; the grade band alone never implies enrollment.",
+        },
+      } as LessonTemplateSource,
+      OPTIONS,
+    );
+    for (const path of ["courseScope.pathways[0]", "courseScope.pathways[1]", "courseScope.prerequisiteSkillIds[0]", "courseScope.prerequisiteSkillIds[1]", "courseScope.courseAssignmentStatus"]) {
+      expect(fieldOf(unit, path), path).toMatchObject({ role: "fixed", reason: "identifier" });
+    }
+    for (const path of ["courseScope.courseNames[0]", "courseScope.courseNames[1]", "courseScope.gradeDecision"]) {
+      expect(fieldOf(unit, path), path).toMatchObject({ role: "out_of_scope", reason: "course_scope_metadata" });
+    }
+    expect(unit.fields.some((f) => f.role === "unclassified")).toBe(false);
+    // The learner-facing copy of the lesson is exactly what it was without the field.
+    expect(translatablePaths(unit)).toEqual(translatablePaths(nova));
+  });
+
   it("Lingua: the target language comes from speechTarget; target words are protected", () => {
     const lingua = extractLessonUnit(LINGUA_LESSON as LessonTemplateSource, OPTIONS);
     expect(lingua.scope).toBe("world_language");
