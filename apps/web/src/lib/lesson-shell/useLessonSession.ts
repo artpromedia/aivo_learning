@@ -113,7 +113,7 @@ import {
 import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { matchesTodayPrepare, type TodayStageTarget } from "@/lib/lesson-shell/today-launch";
-import { stepReadAloud, type ReadAloudOptions } from "@/lib/lesson-shell/read-aloud";
+import { stageReadAloudScope, stepReadAloud, type ReadAloudOptions } from "@/lib/lesson-shell/read-aloud";
 import { readAloudPermitted } from "@/lib/comprehension-language/contract";
 import { clearTeachingPlanSourceForAgent, publishTeachingPlanSource } from "@/lib/lesson-shell/teachingPlan";
 import {
@@ -3011,7 +3011,7 @@ export function useLessonSession(options: {
     (text: string, opts?: ReadAloudOptions) => {
       if (!speak || !text.trim() || !readAloudPermitted(step)) return;
       speak(text, opts?.lang ? { lang: opts.lang } : undefined);
-      if (opts?.scope) recordReadAloud(opts.scope);
+      recordReadAloud(opts?.scope ?? stageReadAloudScope(step, text));
     },
     [recordReadAloud, speak, step],
   );
