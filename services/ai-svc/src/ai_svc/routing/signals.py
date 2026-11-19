@@ -437,7 +437,25 @@ def for_agent_turn(
     is_synthetic: bool = False,
     allowed_actions: list[str] | None = None,
     allowed_tools: list[str] | None = None,
+    locale: str | None = None,
+    routing_level: str | None = None,
+    accommodations: list[str] | None = None,
+    access_plan: dict[str, Any] | None = None,
 ) -> RoutingContext:
+    """Routing context for one agent turn.
+
+    ``delivery_level`` is the level the validators gate text at.
+    ``routing_level`` is the level the pooled grade band is derived from (the
+    subject's delivery grade); it defaults to ``delivery_level``, which is all
+    a legacy caller has. ``locale``, ``accommodations`` and ``access_plan``
+    come from the turn's teaching contract, so the routed validation pipeline
+    applies the learner's language and required supports instead of nothing.
+
+    The routing subject stays the tutor's pooled subject: the policy and the
+    subject-ownership validator are written against that vocabulary. The
+    exact subject, grade and locale are recorded on the receipt instead
+    (``gates.teachingContract``).
+    """
     from ..agent.actions import ACTION_KINDS, ReplyValidationError, parse_agent_reply
 
     def validate_reply(text: str) -> tuple[Any, list[str]]:
@@ -467,8 +485,12 @@ def for_agent_turn(
         task_type=task,
         tutor_key=tutor_key if tutor_key in TUTOR_SUBJECT else None,
         subject=TUTOR_SUBJECT.get(tutor_key),
-        grade_band=normalize_grade_band(delivery_level),
+        grade_band=normalize_grade_band(routing_level or delivery_level),
         functioning_level=functioning_level,
+        locale=locale,
+        # Only a turn that carries required supports adds the accessibility
+        # stage; a legacy caller's turn is validated exactly as before.
+        accessibility_needs=bool(accommodations),
         latency_sensitive=model_tier == "decision",
         tool_use=tool_count > 0 or roundtrip > 0,
         structured_output=True,
@@ -479,6 +501,8 @@ def for_agent_turn(
         delivery_level=delivery_level,
         learner_ref=learner_id,
         session_id=session_id,
+        accommodations=list(accommodations) if accommodations else None,
+        access_plan=access_plan,
         response_validator=validate_reply,
         response_schema={"type": "object"},
         use_family_contract=False,

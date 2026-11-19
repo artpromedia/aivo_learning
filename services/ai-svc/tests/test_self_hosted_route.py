@@ -350,3 +350,97 @@ def test_is_terminal_refusal_classifies_only_guardrail_envelopes():
     assert not route.is_terminal_refusal({"state": "unavailable", "reasonCodes": ["kill-switch"]})
     assert not route.is_terminal_refusal({"state": "refused", "fallback": "hosted"})
     assert not route.is_terminal_refusal("not-an-envelope")
+
+
+# ── Signed serving ceiling: a policy refusal is not a plane failure ──────────
+#
+# model-serving-svc refuses a traffic class its signed ceiling forbids with
+# HTTP 503 {"unavailable": {"state": "unavailable", "reasonCodes":
+# ["serving-ceiling-refused:ceiling:<name>:traffic-data-class-forbidden:<class>"],
+# "fallback": "none"}}. The plane is healthy; only that REQUEST was refused.
+
+_CEILING_REFUSAL = {
+    "unavailable": {
+        "state": "unavailable",
+        "capabilityId": "model-serving.invoke.aivo-tutor",
+        "reasonCodes": [
+            "serving-ceiling-refused:ceiling:internal_eval:traffic-data-class-forbidden:real_learner"
+        ],
+        "fallback": "none",
+    }
+}
+
+
+@pytest.mark.asyncio
+async def test_a_ceiling_refusal_does_not_open_the_breaker_or_enter_the_slo_window(monkeypatch):
+    _configure(monkeypatch, models="aivo-tutor")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_RETRY_SECONDS", "60")
+    _stub_post(monkeypatch, _Resp(503, _CEILING_REFUSAL))
+
+    refused = await route.try_self_hosted(
+        "aivo-tutor", {"input": "x", "trafficDataClass": "real_learner"}
+    )
+
+    assert refused is None  # the caller applies operator fallback policy
+    assert route.take_fallback_reason_class() == "serving_ceiling_refused"
+    assert route.take_fallback_reason_class() is None  # read once
+    counters = route.routing_counters()
+    assert counters["attempted"] == 1 and counters["fell_back"] == 1
+
+    # A synthetic request the SAME ceiling permits is attempted straight
+    # away and served: the refusal above suppressed nothing.
+    _stub_post(
+        monkeypatch,
+        _Resp(200, {"output": {"text": "ok"}, "deploymentId": "dep_eval", "stage": "shadow"}),
+    )
+    served = await route.try_self_hosted(
+        "aivo-tutor", {"input": "x", "trafficDataClass": "synthetic"}
+    )
+
+    assert served is not None and served["deploymentId"] == "dep_eval"
+    counters = route.routing_counters()
+    assert counters["suppressed"] == 0 and counters["halted_skips"] == 0
+    assert counters["attempted"] == 2 and counters["served"] == 1
+    assert route.take_fallback_reason_class() is None
+    assert route.halt_status() == {}
+
+
+@pytest.mark.asyncio
+async def test_a_real_outage_still_opens_the_breaker(monkeypatch):
+    """The paired case: an availability failure keeps its breaker."""
+    _configure(monkeypatch, models="aivo-tutor")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_RETRY_SECONDS", "60")
+    _stub_post(
+        monkeypatch,
+        _Resp(503, {"unavailable": {"reasonCodes": ["runtime-unreachable:ConnectError"]}}),
+    )
+
+    assert await route.try_self_hosted("aivo-tutor", {"input": "x"}) is None
+    assert route.take_fallback_reason_class() is None
+
+    _stub_post(monkeypatch, _Resp(200, {"output": {"text": "ok"}, "deploymentId": "dep_1"}))
+    assert await route.try_self_hosted("aivo-tutor", {"input": "x"}) is None
+    assert route.routing_counters()["suppressed"] == 1
+
+
+@pytest.mark.asyncio
+async def test_many_ceiling_refusals_never_halt_the_model(monkeypatch):
+    _configure(monkeypatch, models="aivo-tutor")
+    _stub_post(monkeypatch, _Resp(503, _CEILING_REFUSAL))
+
+    for _ in range(40):
+        assert await route.try_self_hosted("aivo-tutor", {"trafficDataClass": "real_learner"}) is None
+
+    counters = route.routing_counters()
+    assert counters["attempted"] == 40 and counters["suppressed"] == 0
+    assert route.halt_status() == {}
+
+
+@pytest.mark.asyncio
+async def test_a_ceiling_refusal_is_never_reported_as_a_terminal_guardrail_refusal(monkeypatch):
+    """A guardrail refusal is the plane's answer to the learner; a ceiling
+    refusal is a routing fact. They stay distinguishable."""
+    assert route.is_terminal_refusal(_CEILING_REFUSAL["unavailable"]) is False
+    assert route.is_terminal_refusal(
+        {"state": "refused", "reasonCodes": ["grounding.unsupported-claim"], "fallback": "none"}
+    ) is True

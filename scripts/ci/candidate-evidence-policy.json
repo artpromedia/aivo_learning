@@ -501,8 +501,8 @@
                 "tests/generated-lessons-resilience.test.ts": 3,
                 "tests/project-media-hardening.test.ts": 4,
                 "tests/teacher-target-preview-coteacher.test.ts": 1,
-                "tests/g4-objective-packs-and-isolation.integration.test.ts": 4,
-                "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 4
+                "tests/g4-objective-packs-and-isolation.integration.test.ts": 3,
+                "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 2
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,
@@ -644,6 +644,7 @@
                 "tests/p2-session-binding.test.ts": 1,
                 "tests/p4-representation-generate.test.ts": 1,
                 "tests/pf-evidence-lifecycle.db.test.ts": 11,
+                "tests/teaching-contract-authority.integration.test.ts": 14,
                 "tests/tutor-gate-tenant-rows.test.ts": 4,
                 "tests/ws3-ops-fixtures.test.ts": 2,
                 "tests/ws3-tutor-ops-outcomes-audit.test.ts": 1

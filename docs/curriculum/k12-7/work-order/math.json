@@ -21265,6 +21265,11 @@
      "executedJourney": "none",
      "localRouteReceipts": [
       {
+       "path": "docs/adaptive-learning/fixtures/k12-7/g4-grade3-math-teach-respond-reteach-recheck.receipt.json",
+       "route": "lesson_shell_prepare",
+       "evidenceClass": "ci-local-synthetic"
+      },
+      {
        "path": "docs/adaptive-learning/fixtures/scored-lessons/approved-binds-nova.receipt.json",
        "route": "lesson_shell_prepare",
        "evidenceClass": "ci-local-synthetic"
@@ -21508,6 +21513,11 @@
     "served": {
      "executedJourney": "none",
      "localRouteReceipts": [
+      {
+       "path": "docs/adaptive-learning/fixtures/k12-7/g4-grade3-math-teach-respond-reteach-recheck.receipt.json",
+       "route": "lesson_shell_prepare",
+       "evidenceClass": "ci-local-synthetic"
+      },
       {
        "path": "docs/adaptive-learning/fixtures/scored-lessons/approved-binds-nova.receipt.json",
        "route": "lesson_shell_prepare",

@@ -43,8 +43,16 @@ def build_turn_prompts(
     locale: str | None = None,
     functioning_level: str = "STANDARD",
     delivery_level: str = "3",
+    teaching_block: str | None = None,
 ) -> tuple[str, str]:
-    """Return ``(system_prompt, user_prompt)`` for one agent turn."""
+    """Return ``(system_prompt, user_prompt)`` for one agent turn.
+
+    ``teaching_block`` is the mandatory block rendered from the turn's
+    validated ``teaching-contract/1`` (grade, subject, objective, language and
+    the required supports). It sits directly under the persona so no later
+    instruction can displace it, and ``delivery_level`` is the level the same
+    contract resolved — the ceiling stated here is the one the gate enforces.
+    """
     action_lines = [
         f"- {_ACTION_BRIEFS[a]}" for a in allowed_actions if a in _ACTION_BRIEFS
     ]
@@ -78,6 +86,7 @@ def build_turn_prompts(
     system = "\n".join(
         [
             persona_context.strip(),
+            *(["", teaching_block.strip()] if teaching_block and teaching_block.strip() else []),
             "",
             "You are acting as this learner's tutor AGENT for one decision turn.",
             "Decide the single best next move from the ALLOWED ACTIONS, or call a",

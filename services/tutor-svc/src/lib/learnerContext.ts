@@ -162,6 +162,12 @@ export function isScaffoldAllowedByEnv(env: NodeJS.ProcessEnv = process.env): bo
 
 export type DeliveryLevelSource =
   | "body"
+  /**
+   * The governed per-subject instructional context (the same band the plan
+   * is selected at). Agent open resolves this FIRST, so the session's
+   * delivery level and its planning band cannot disagree.
+   */
+  | "governed_subject_context"
   | "brain_flp"
   | "brain_alignment"
   | "grade_band"

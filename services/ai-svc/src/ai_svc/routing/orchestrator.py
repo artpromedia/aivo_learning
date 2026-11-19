@@ -34,7 +34,7 @@ from typing import Any
 
 from ..services.capacity_context import TASK_CAPACITY_CLASS
 from ..services.routing_receipts import emit_routing_receipt
-from ..services.self_hosted_route import try_self_hosted
+from ..services.self_hosted_route import take_fallback_reason_class, try_self_hosted
 from . import flags, metrics
 from .redaction import extract_text
 from .review_queue import enqueue_review
@@ -77,6 +77,10 @@ class RoutingContext:
     #: contract block is then NOT injected and ``response_validator`` /
     #: ``response_schema`` above are authoritative.
     use_family_contract: bool = True
+
+
+#: Closed reasons an ``unavailable`` attempt may carry in ``stage``.
+POLICY_REFUSAL_REASONS: frozenset[str] = frozenset({"serving_ceiling_refused"})
 
 
 @dataclass
@@ -133,7 +137,21 @@ class RoutedOutcome:
 
     def route_entries(self) -> list[dict[str, Any]]:
         """Entries for the gateway's attempted-chain receipt field."""
-        return [{"model": a.model, "outcome": f"dual_model_{a.outcome}"} for a in self.attempts]
+        # An owned attempt the plane's signed serving ceiling REFUSED says so
+        # on its route entry: the receipt of whatever is served next can
+        # never be read as that owned model having answered.
+        return [
+            {
+                "model": a.model,
+                "outcome": f"dual_model_{a.outcome}",
+                **(
+                    {"reason": a.stage}
+                    if a.outcome == "unavailable" and a.stage in POLICY_REFUSAL_REASONS
+                    else {}
+                ),
+            }
+            for a in self.attempts
+        ]
 
 
 def pool_for_model(model_id: str) -> str:
@@ -342,8 +360,12 @@ async def _run_routed(
             result = await call(model, payload, tenant_id=tenant_id)
             latency_ms = int((time.monotonic() - started) * 1000)
             if result is None:
+                # Why the plane did not serve, when it was a policy refusal
+                # of this request rather than an outage (closed vocabulary).
                 outcome.attempts.append(
-                    Attempt(model, pool, "unavailable", None, latency_ms, thinking)
+                    Attempt(
+                        model, pool, "unavailable", take_fallback_reason_class(), latency_ms, thinking
+                    )
                 )
                 last_stage = "unavailable"
                 break

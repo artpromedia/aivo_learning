@@ -37,7 +37,7 @@ import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import type { AccessPlan, LessonInstructionContract } from "@aivo/pedagogy";
-import { generateLessonContent } from "./content-generator.js";
+import { generateLessonContent, type GenerationServing } from "./content-generator.js";
 import {
   recordLessonGenerationFailure,
   recordLessonGenerationLatency,
@@ -260,12 +260,39 @@ export type ResolveLeveledOutcome =
        * or miss) so a cached row from before this gate chain existed still
        * gets an honest receipt rather than none at all. */
       groundingReceipt: GroundingReceipt;
+      /** How THIS serve got its content, and what generated the artifact. */
+      servingReceipt: LessonServingReceipt;
     }
   | {
       outcome: "failed";
       reason: LessonGenerationFailureReason;
       detail?: string;
     };
+
+/**
+ * How a generated lesson reached THIS serve.
+ *
+ * A model-produced artifact re-served from the cache and a fresh inference
+ * are different events and are counted apart: only `fresh_generation` with
+ * `freshOwnedInference` is a fresh inference on a gateway-attributed owned
+ * artifact. `generation` is the receipt of the call that PRODUCED the
+ * artifact (on a cache hit, the earlier call), or null when the artifact
+ * predates serving receipts — never reconstructed.
+ */
+export interface LessonServingReceipt {
+  origin: "fresh_generation" | "cached_artifact";
+  freshOwnedInference: boolean;
+  generation: GenerationServing | null;
+}
+
+/** The serving receipt stored with a generated script, if it has one. */
+export function storedGenerationServing(qualityLog: unknown): GenerationServing | null {
+  if (!qualityLog || typeof qualityLog !== "object") return null;
+  const stored = (qualityLog as { serving?: unknown }).serving;
+  if (!stored || typeof stored !== "object") return null;
+  const s = stored as Partial<GenerationServing>;
+  return s.mode === "aivo_self_hosted" || s.mode === "hosted_fallback" ? (stored as GenerationServing) : null;
+}
 
 /** Strip markdown fences some models wrap around JSON. */
 function extractJson(content: string): string {
@@ -750,6 +777,12 @@ export async function resolveLeveledTemplate(
           safetyGateResult: cached.safetyGateResult ?? null,
           generatedAt: cached.createdAt ?? new Date(),
           groundingReceipt,
+          // A cached artifact is never a fresh inference, whatever produced it.
+          servingReceipt: {
+            origin: "cached_artifact",
+            freshOwnedInference: false,
+            generation: storedGenerationServing(cached.qualityLog),
+          },
         };
       }
       log.warn(
@@ -858,7 +891,9 @@ export async function resolveLeveledTemplate(
       subjectKey: canonicalSubjectKey(cell.subject) ?? cell.subject,
       template,
       model: result.model,
-      qualityLog: { ...result.qualityGateLog, groundingReceipt },
+      // The serving receipt is stored with the artifact, so a later cache
+      // hit can still say what generated it.
+      qualityLog: { ...result.qualityGateLog, groundingReceipt, ...(result.serving ? { serving: result.serving } : {}) },
       safetyGateResult,
       contentHash,
       groundingKey,
@@ -881,6 +916,11 @@ export async function resolveLeveledTemplate(
       safetyGateResult,
       generatedAt: new Date(),
       groundingReceipt,
+      servingReceipt: {
+        origin: "fresh_generation",
+        freshOwnedInference: result.serving?.freshOwnedInference === true,
+        generation: result.serving ?? null,
+      },
     };
   } catch (err) {
     // Store/infra errors degrade to a typed failure, never a throw into the

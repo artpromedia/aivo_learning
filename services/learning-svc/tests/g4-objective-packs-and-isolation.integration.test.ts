@@ -26,12 +26,14 @@ import {
   sessionRow,
   storedShell,
   type Harness,
+  writeReceipt,
 } from "./helpers/k12-7-harness.js";
 import {
   acquireContentReviewLock,
   type ContentReviewLockHandle,
 } from "./helpers/content-review-lock.js";
 
+const TEST_FILE = "services/learning-svc/tests/g4-objective-packs-and-isolation.integration.test.ts";
 const SKIP = dbSuiteSkip();
 
 let h: Harness;
@@ -153,6 +155,7 @@ test("elementary benchmarks (3.NF.A.3a fraction_ops & 1.RF.4c phrase_reader) enf
       assert.ok(spec.skillId in sRow.masteryAfter, `scored mastery recorded for ${spec.skillId}`);
 
       // 4. Verify fresh post-help recheck form activates after repeated misses on the independent check.
+      const missTrace: Array<{ stepId: string; kind: string; isCheck: boolean; response: string; result: unknown; advance: unknown }> = [];
       const retrySession = await prepare(h, fam, {
         tutorSlug: spec.tutorSlug,
         objectiveGraphSkillId: spec.skillId,
@@ -174,6 +177,7 @@ test("elementary benchmarks (3.NF.A.3a fraction_ops & 1.RF.4c phrase_reader) enf
               hintsUsed: 1,
             });
             assert.equal(r.status, 200, r.raw.slice(0, 200));
+            missTrace.push({ stepId: curStep.id, kind: curStep.kind, isCheck: curStep.isCheck === true, response: "incorrect_choice_with_hint", result: r.body.result ?? null, advance: r.body.advance ?? null });
             if (r.body.advance) break;
           }
           break;
@@ -188,6 +192,7 @@ test("elementary benchmarks (3.NF.A.3a fraction_ops & 1.RF.4c phrase_reader) enf
           hintsUsed: 0,
         });
         assert.equal(ans.status, 200, ans.raw.slice(0, 200));
+        missTrace.push({ stepId: curStep.id, kind: curStep.kind, isCheck: curStep.isCheck === true, response: hasChoices ? "correct_choice" : "acknowledged", result: ans.body.result ?? null, advance: ans.body.advance ?? null });
         shellNow = await storedShell(h, retrySid);
       }
       const afterMissShell = await storedShell(h, retrySid);
@@ -196,6 +201,41 @@ test("elementary benchmarks (3.NF.A.3a fraction_ops & 1.RF.4c phrase_reader) enf
         stepIdsAfterMiss.some((id) => id.includes(postHelpCheck.id)),
         `fresh post-help check ${postHelpCheck.id} inserted into continuation (${stepIdsAfterMiss.join(", ")})`,
       );
+
+      // An anonymized trace of the flow just driven, for the qualification
+      // ledger: teach → independent response → completion with scored
+      // mastery, then a second session whose missed check is followed by a
+      // reteach and an unseen recheck. Written only under
+      // K12_7_WRITE_RECEIPTS=1; step ids, kinds and outcomes only — no
+      // prompt text, no learner response text, no identifiers.
+      const originalIds = new Set((revShell.lesson.steps as any[]).map((st) => st.id));
+      writeReceipt(`g4-grade${spec.grade}-${pack.subjectKey}-teach-respond-reteach-recheck`, "learning-svc", TEST_FILE, {
+        scope: { enrolledGrade: spec.grade, subject: pack.subjectKey, tutor: spec.tutorSlug, objective: spec.skillId, standardCode: pack.standardCode },
+        source: { kind: "objective_teaching_pack", packId: pack.packId, packVersion: pack.version, packDigest: pack.digest, review: "current-digest approvals by a subject teacher and an access specialist (synthetic reviewer rows)" },
+        served: { contentSource: "authored (deterministic, reviewed) — no model generated or selected this lesson", servedRole: revShell.servedRole, graphSkillIds: revShell.graphSkillIds, studio: revShell.servedContentPin.teaching?.kind ?? null },
+        gateBeforeReview: {
+          unreviewedPackServedAsTarget: unrevShell.templateId === pack.template.id,
+          staleDigestApprovalServedAsTarget: staleShell.templateId === pack.template.id,
+        },
+        sessionA_teachAndIndependentCheck: {
+          steps: answered.map((a) => ({ stepId: a.stepId, stage: a.stage, kind: a.kind, isCheck: a.isCheck, objectiveRole: a.objectiveRole, result: a.result, scoredAsPractice: a.practice !== null })),
+          completion: done.body.status,
+          masteryRecordedFor: Object.keys(sRow.masteryAfter ?? {}),
+        },
+        sessionB_missReteachRecheck: {
+          answers: missTrace,
+          continuationAfterMiss: (afterMissShell.lesson.steps as any[])
+            .filter((st) => !originalIds.has(st.id))
+            .map((st) => ({ stepId: st.id, stage: st.stage, kind: st.kind, isCheck: st.isCheck === true, purpose: st.purpose ?? null })),
+          freshRecheckInserted: stepIdsAfterMiss.some((id) => id.includes(postHelpCheck.id)),
+          freshRecheckDiffersFromIndependentCheck: indepCheck.prompt !== postHelpCheck.prompt,
+        },
+        notShown: [
+          "The fresh recheck is inserted and asserted, but this test does not go on to answer it.",
+          "The delayed review form exists on the pack; no route schedules or serves it.",
+          "No device rendered this lesson: these are service responses over synthetic rows.",
+        ],
+      });
     } finally {
       if (insertedIds.length > 0) {
         await h.db

@@ -60,6 +60,7 @@ Gateway authentication (CC-05 — workload identity):
 from __future__ import annotations
 
 import collections
+import contextvars
 import hashlib
 import json
 import logging
@@ -665,6 +666,36 @@ GUARDRAIL_REASON_PREFIXES: tuple[str, ...] = (
 )
 
 
+#: Reason-code prefixes for a POLICY refusal that depends on the request,
+#: not on the plane's health. The signed serving ceiling refuses a traffic
+#: class (``serving-ceiling-refused:ceiling:<name>:traffic-data-class-
+#: forbidden:real_learner``): the plane is healthy and would serve a request
+#: of a permitted class a moment later.
+#:
+#: Such a refusal must NOT open the model's breaker or enter its SLO window.
+#: It used to: one real-learner request the ceiling correctly refused
+#: suppressed the owned model for EVERY caller for the retry window, including
+#: the synthetic evaluation traffic the same ceiling permits — and enough of
+#: them halted the model. Whether the hosted fallback may then serve the
+#: request stays operator policy and is unchanged; what changes is that the
+#: receipt now names the refusal instead of recording a generic fallback.
+POLICY_REFUSAL_PREFIXES: tuple[str, ...] = ("serving-ceiling-refused:",)
+
+#: Closed reason class of the most recent fallback in this request context,
+#: for the caller's route entry. Read once with ``take_fallback_reason_class``.
+_last_fallback_class: contextvars.ContextVar[str | None] = contextvars.ContextVar(
+    "self_hosted_last_fallback_class", default=None
+)
+
+
+def take_fallback_reason_class() -> str | None:
+    """The closed reason class of the last ``try_self_hosted`` fallback in
+    this context (``serving_ceiling_refused`` or None), cleared on read."""
+    value = _last_fallback_class.get()
+    _last_fallback_class.set(None)
+    return value
+
+
 def is_terminal_refusal(envelope: Any) -> bool:
     """True when ``envelope`` (the gateway's ``unavailable`` block) is a
     guardrail decision the hosted cascade must never retry."""
@@ -740,6 +771,7 @@ async def try_self_hosted(
     """
     from .ai_kill_switch import ai_kill_switch_engaged
 
+    _last_fallback_class.set(None)
     if ai_kill_switch_engaged():
         return None
     if not should_try_self_hosted(model_id, tenant_id):
@@ -838,7 +870,10 @@ async def try_self_hosted(
             codes = resp.json().get("unavailable", {}).get("reasonCodes", [])
         except Exception:
             codes = []
-        request_scoped = any(str(code).startswith(("shared-capacity-", "capacity-context-", "admission:", "rate-", "quota-")) for code in codes)
+        policy_refused = any(str(code).startswith(POLICY_REFUSAL_PREFIXES) for code in codes)
+        request_scoped = policy_refused or any(str(code).startswith(("shared-capacity-", "capacity-context-", "admission:", "rate-", "quota-")) for code in codes)
+        if policy_refused:
+            _last_fallback_class.set("serving_ceiling_refused")
         _fall_back(f"unavailable:{','.join(str(c) for c in codes) or 'unspecified'}", plane_failure=not request_scoped)
         return None
     if resp.status_code != 200:

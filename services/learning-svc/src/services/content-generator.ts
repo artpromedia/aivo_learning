@@ -118,6 +118,18 @@ export async function generateLessonContent(params: {
    * English, so an English request stays byte-identical to today. ai-svc writes
    * the content in it ("Written entirely in …"). */
   responseLanguage?: string;
+  /**
+   * The learner's resolved `instructional-context/1`, for a LEARNER-BOUND
+   * generation. ai-svc has always declared this field; this client never
+   * sent it. Never pass it for a shared, cacheable cell: it pins a profile
+   * revision, and a cross-learner request carries no learner reference —
+   * those cells already send their learner-free access slice in
+   * `curriculumContext.accessConstraints`, which ai-svc now validates
+   * against as well as prompts from.
+   */
+  instructionalContext?: Record<string, unknown> | null;
+  /** The `teaching-contract/1` for a learner-bound generation. Same rule. */
+  teachingContract?: Record<string, unknown> | null;
   /** Optional caller abort signal (combined with AbortSignal.timeout). */
   signal?: AbortSignal;
   /** Optional per-call generation timeout override in milliseconds. */
@@ -130,6 +142,8 @@ export async function generateLessonContent(params: {
   qualityScore: number;
   qualityGatePassed: boolean;
   qualityGateLog: Record<string, unknown>;
+  /** What actually served the generation; null from an ai-svc build that predates it. */
+  serving: GenerationServing | null;
 }> {
   const timeoutMs = resolveTimeoutMs(
     params.timeoutMs,
@@ -153,6 +167,8 @@ export async function generateLessonContent(params: {
       ...(params.curriculumContext ? { curriculum_context: params.curriculumContext } : {}),
       ...(params.trafficDataClass ? { traffic_data_class: params.trafficDataClass } : {}),
       ...(params.responseLanguage ? { response_language: params.responseLanguage } : {}),
+      ...(params.instructionalContext ? { instructional_context: params.instructionalContext } : {}),
+      ...(params.teachingContract ? { teaching_contract: params.teachingContract } : {}),
     }),
   });
 
@@ -169,6 +185,57 @@ export async function generateLessonContent(params: {
     qualityScore: data.quality_score,
     qualityGatePassed: data.quality_gate_passed,
     qualityGateLog: data.quality_gate_log,
+    serving: parseGenerationServing(data.serving),
+  };
+}
+
+/**
+ * Serving provenance for one generation, as ai-svc attributed it. The
+ * `model` field of the response is an alias and proves nothing about
+ * ownership or release eligibility; this is what the gateway reported.
+ */
+export interface GenerationServing {
+  mode: "aivo_self_hosted" | "hosted_fallback";
+  deploymentId: string | null;
+  artifactDigest: string | null;
+  servingStage: string | null;
+  cacheHit: boolean;
+  /** A fresh inference on a gateway-attributed owned artifact. */
+  freshOwnedInference: boolean;
+  /** The ai-svc routing receipt, for joining evidence. */
+  receiptId: string | null;
+  promptVersion: string | null;
+  /** Model drafts produced and rejected before the accepted one. */
+  rejectedAttempts: number;
+  /** teaching_contract | instructional_context | lesson_instruction_contract | legacy_loose_field */
+  governance: string | null;
+  /** The scope the prompt and the checks both used (content-free). */
+  teaching: Record<string, unknown> | null;
+}
+
+/** Parse ai-svc's `serving` block; anything unrecognised is null, never guessed. */
+export function parseGenerationServing(raw: unknown): GenerationServing | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  if (r.mode !== "aivo_self_hosted" && r.mode !== "hosted_fallback") return null;
+  const owned = r.mode === "aivo_self_hosted";
+  const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
+  const artifactDigest = owned ? str(r.artifact_digest) : null;
+  const cacheHit = r.cache_hit === true;
+  return {
+    mode: r.mode,
+    // A hosted answer never carries owned deployment or artifact identity.
+    deploymentId: owned ? str(r.deployment_id) : null,
+    artifactDigest,
+    servingStage: owned ? str(r.serving_stage) : null,
+    cacheHit,
+    // Re-derived, not trusted: owned mode, an artifact identity, no cache.
+    freshOwnedInference: owned && artifactDigest !== null && !cacheHit && r.fresh_owned_inference === true,
+    receiptId: str(r.receipt_id),
+    promptVersion: str(r.prompt_version),
+    rejectedAttempts: typeof r.rejected_attempts === "number" && r.rejected_attempts > 0 ? Math.trunc(r.rejected_attempts) : 0,
+    governance: str(r.governance),
+    teaching: r.teaching && typeof r.teaching === "object" ? (r.teaching as Record<string, unknown>) : null,
   };
 }
 

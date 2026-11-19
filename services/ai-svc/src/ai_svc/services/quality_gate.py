@@ -6,6 +6,8 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from ai_svc.contracts.teaching_contract import normalize_exact_grade
+
 logger = logging.getLogger("ai-svc.quality_gate")
 
 UNSAFE_PATTERN_CATEGORIES: dict[str, list[str]] = {
@@ -97,14 +99,22 @@ def readability_grade(delivery_level: str | None) -> int:
     key = (delivery_level or "").strip().upper()
     if key in READABILITY_GRADE_MAP:
         return READABILITY_GRADE_MAP[key]
-    if key in ("K", "0"):
+    # ONE normalizer for every producer spelling (shared with routing and the
+    # teaching contract). `PreK`, `Pre-K`, `PK` and `PRE_K` are all Pre-K: a
+    # Pre-K learner stored as `PreK` used to fall through to the mid-band
+    # tier and was gated at a grade-4 ceiling instead of 0.5.
+    exact = normalize_exact_grade(delivery_level)
+    if exact == "PRE_K":
+        return READABILITY_GRADE_MAP["PRE_K"]
+    if exact == "K":
         return READABILITY_GRADE_MAP["KINDERGARTEN"]
-    if key.isdigit():
-        n = int(key)
-        if 1 <= n <= 5:
-            return n + 1  # grade 1 → FIRST(2) … grade 5 → FIFTH(6)
-        if n >= 6:
-            return READABILITY_GRADE_MAP["SIXTH_PLUS"]
+    if exact is not None:
+        n = int(exact)
+        # grade 1 → FIRST(2) … grade 5 → FIFTH(6); 6+ → SIXTH_PLUS
+        return n + 1 if n <= 5 else READABILITY_GRADE_MAP["SIXTH_PLUS"]
+    if key.isdigit() and int(key) >= 6:
+        # Out-of-range digits above 12 keep their legacy upper tier.
+        return READABILITY_GRADE_MAP["SIXTH_PLUS"]
     logger.warning(
         "quality_gate: unknown delivery_level %r; using mid-band readability tier",
         delivery_level,
@@ -123,7 +133,11 @@ def readability_ceiling(delivery_level: str | None) -> float:
     key = (delivery_level or "").strip().upper()
     # Canonical band digits 6..12 keep their REAL grade (a grade-11 delivery
     # level must not fail legitimate grade-11 prose); the legacy SIXTH_PLUS
-    # word-key keeps its middle-school ceiling.
+    # word-key keeps its middle-school ceiling. Spellings such as "Grade 11"
+    # resolve through the shared normalizer to the same ceiling as "11".
+    exact = normalize_exact_grade(delivery_level)
+    if exact is not None and exact.isdigit() and int(exact) >= 6:
+        return int(exact) + 1.5
     if key.isdigit() and int(key) >= 6:
         return min(int(key), 12) + 1.5
     return 8.5 if target_grade >= 7 else (target_grade - 1) + 1.5
