@@ -36,6 +36,9 @@ test("Pre-K–12 serving coverage preserves exact audit denominators and 224 gra
   // Static lesson-coverage-register and studio-kind-checklist denominators stay untouched.
   assert.equal(report.denominators.staticLessonCoverageRegisterK12CellsPreserved, 208);
   assert.equal(report.denominators.studioKindChecklistTotalPairsPreserved, 168);
+  const peCells = report.unservedCells.filter((cell) => cell.subject === "physical-education");
+  assert.ok(peCells.length > 0);
+  assert.ok(peCells.every((cell) => cell.tutor === "vigor"));
 });
 
 test("dual-domain tutors (Sage reading vs writing; Compass EF vs life) keep independent coverage and measurement scope", () => {

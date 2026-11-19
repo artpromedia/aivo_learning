@@ -7,7 +7,6 @@ Static source/registry inventory only; no authenticated live serving comparison,
 Expected learner-visible states and advertised inputs are not observations. Practice or observation does not pass scored teaching.
 For each grade, the objective pool includes relevant band standards; reviewed skill sequencing is separate from band membership.
 
-- physical-education: work order `vigor`, release inventory `tempo` (42 platform rows; live resolution unverified).
 
 ## Audit backlog reconciliation
 
