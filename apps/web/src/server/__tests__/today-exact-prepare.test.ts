@@ -34,6 +34,34 @@ beforeAll(async () => {
 }, 120_000);
 
 describe("Today exact destinations through the authenticated prepare seam", () => {
+  it("confirms a legacy template's normalized Today objective without inventing a graph ID", async () => {
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const db = await getDb();
+    const planId = randomUUID();
+    const taskOccurrenceId = randomUUID();
+    const todayObjectiveId = "4.MD.C.5";
+    const todayLessonId = "nova.right-angles.v1";
+    const todayCommandId = deriveTaskActivationCommandId({ tenantId: actor.tenantId, learnerId, occurrenceId: taskOccurrenceId });
+    await db.update(s.learners).set({ grade: "Grade 4" }).where(eq(s.learners.id, learnerId));
+    try {
+      await db.insert(s.webAdaptiveDailyPlans).values({
+        id: planId, tenantId: actor.tenantId, learnerId, planDate: "2026-01-01", itemsJson: [], policyVersion: "today-test",
+      });
+      await db.insert(s.webAdaptiveTaskOccurrences).values({
+        id: taskOccurrenceId, tenantId: actor.tenantId, learnerId, planId, civilDay: "2026-01-01",
+        slotKey: "legacy-math", itemId: "legacy-math", targetKind: "lesson", tutorSlug: "nova",
+        objectiveId: todayObjectiveId, graphSkillId: todayObjectiveId,
+      });
+      const response = await prepare({ taskOccurrenceId, todayCommandId, todayObjectiveId, todayLessonId });
+      const body = await response.json();
+      expect(response.status, JSON.stringify(body)).toBe(200);
+      expect(body.data.todayBinding).toMatchObject({ taskOccurrenceId, objectiveId: todayObjectiveId, lessonId: todayLessonId });
+    } finally {
+      await db.update(s.learners).set({ grade: "Grade 3" }).where(eq(s.learners.id, learnerId));
+    }
+  });
+
   it("starts only after exact prepare and completes only the selected same-tutor task", async () => {
     const { getDb } = await import("../db/client");
     const s = await import("../db/schema");

@@ -50,6 +50,7 @@ import {
   type TutorAdaptationProfile,
 } from "@aivo/lesson-shell/server";
 import { deriveTaskActivationCommandId } from "@aivo/tutor-surface-protocol";
+import { normalizeTodaySkillToken } from "../adaptive-plan/today-skill-token";
 import {
   ALL_TUTOR_KEYS,
   FREE_WEEKLY_SECONDS,
@@ -916,7 +917,11 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const shellState = initShellState({ now, mode, masteryStart });
   let todayBinding: TodayLessonBinding | undefined;
   if (todayOccurrence && input.todayCommandId) {
-    const servedIds = new Set([...(selection.template.graphSkillIds ?? []), selection.template.skillCode, composed.templateId]);
+    const servedIds = new Set([
+      ...(selection.template.graphSkillIds ?? []).map(normalizeTodaySkillToken),
+      normalizeTodaySkillToken(selection.template.skillCode),
+      composed.templateId,
+    ]);
     if ((todayOccurrence.objectiveId && !servedIds.has(todayOccurrence.objectiveId)) ||
         (todayOccurrence.graphSkillId && !servedIds.has(todayOccurrence.graphSkillId)) ||
         (input.todayLessonId && input.todayLessonId !== composed.templateId)) {

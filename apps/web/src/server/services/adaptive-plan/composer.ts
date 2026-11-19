@@ -2,7 +2,6 @@ import { allocateDayWorkload, civilDayWindow, validTimeZone } from "@aivo/aivo-i
 import { getTutorKeyForSubject, isSubjectId, type TutorKey } from "@aivo/billing-entitlements";
 import { readDayContext } from "./dayContext";
 import {
-  TodayIdSchema,
   TodayTasksV2Schema,
   TodayTasksVMSchema,
   deriveCompletionId,
@@ -19,6 +18,7 @@ import {
   type TodayTasksV2VM,
   type TodayTasksVM,
 } from "@aivo/tutor-surface-protocol";
+import { normalizeTodaySkillToken } from "./today-skill-token";
 /**
  * Day-One Adaptive Intelligence — web-local Today Plan composer + retention
  * scheduler (G1, G2, G5, G6, G8, G9).
@@ -693,16 +693,6 @@ interface SelectedTutorTarget {
   contentVersion: string;
   templateId: string | null;
   evidenceMode: "scored" | "practice_only" | "unscored";
-}
-
-export function normalizeTodaySkillToken(raw?: string | null): string | null {
-  if (!raw) return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (TodayIdSchema.safeParse(trimmed).success) return trimmed;
-  const head = trimmed.split(/\s+[—–-]\s+|\s+/)[0] ?? "";
-  const cleaned = head.replace(/[^A-Za-z0-9._:-]/g, "-").replace(/^-+|-+$/g, "");
-  return TodayIdSchema.safeParse(cleaned).success ? cleaned : null;
 }
 
 function selectConcreteTutorTarget(args: {
