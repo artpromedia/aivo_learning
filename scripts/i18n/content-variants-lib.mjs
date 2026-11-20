@@ -124,9 +124,11 @@ export async function collectEnglishUnits(root = REPO_ROOT, { dataDir } = {}) {
     units.set(domain, byId);
   }
   for (const [domain, markers] of markerLoad.markers) {
-    issues.push(...cv.checkMarkersAgainstUnits(markers, units.get(domain) ?? new Map()));
+    for (const issue of cv.checkMarkersAgainstUnits(markers, units.get(domain) ?? new Map())) issues.push(issue);
   }
-  issues.push(...cv.unclassifiedFields([...units.values()].flatMap((m) => [...m.values()])));
+  // A loop, not push(...list): a spread passes every element as a call
+  // argument, and the seeded packs now yield more issues than the stack holds.
+  for (const issue of cv.unclassifiedFields([...units.values()].flatMap((m) => [...m.values()]))) issues.push(issue);
   return { cv, units, issues, banks: banks.map((b) => ({ file: b.file, bankId: b.bank.bankId, version: b.bank.version })), dataDir: dir };
 }
 

@@ -85,7 +85,7 @@
     "i18n:audit": "node scripts/i18n-audit.mjs",
     "i18n:single-registry": "node scripts/check-locale-single-registry.mjs",
     "i18n:surface-copy": "node scripts/check-language-surface-copy.mjs",
-    "i18n:content-variants": "node scripts/i18n/content-variants-check.mjs",
+    "i18n:content-variants": "node --max-old-space-size=4096 scripts/i18n/content-variants-check.mjs",
     "i18n:content-variants:test": "node --test scripts/i18n/__tests__/content-variants-check.test.mjs",
     "i18n:content-translate": "node scripts/i18n/content-translate.mjs",
     "i18n:content-translate:test": "node --test scripts/i18n/__tests__/content-translate.test.mjs",

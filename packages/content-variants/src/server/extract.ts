@@ -515,7 +515,15 @@ export function extractPackUnit(pack: ContentPackSource, options: ExtractOptions
       const p = leaf.pattern;
       if (PACK_FIXED.has(p) || /^levelAdaptations\.[A-Z_]+\.responseModes\[\]$/.test(p)) return fixed("identifier");
       if (/^activities\[\]\.adaptations\.variants\.[A-Z_]+\.(responseMode|evidenceClaim\.demand)$/.test(p)) return fixed("identifier");
+      // The variant's full set of accepted response modalities: an enum list,
+      // like the singular `responseMode` above and `levelAdaptations` below.
+      if (/^activities\[\]\.adaptations\.variants\.[A-Z_]+\.responseModes\[\]$/.test(p)) return fixed("identifier");
       if (/^activities\[\]\.adaptations\.variants\.[A-Z_]+\.prompt$/.test(p)) return translatable();
+      // The passage, scenario or data table that every functioning-level
+      // variant keeps. In a literacy or world-language pack it is the text
+      // being studied, as a scene's evidence passage is; elsewhere it is
+      // learner-facing prose like the prompt.
+      if (p === "activities[].stimulus") return scoped ? learning("reading_passage") : translatable();
       if (/^activities\[\]\.adaptations\.variants\.[A-Z_]+\.(supports\[\]|evidenceClaim\.note)$/.test(p)) return outOfScope("facilitator_metadata");
       if (p === "activities[].title" || p === "activities[].prompt" || p === "assets[].alt" || p === "assets[].label") return translatable();
       if (p === "activities[].choices[].label") return ctx.literacy ? learning("literacy_answer_option") : translatable();
