@@ -38,6 +38,7 @@ envFrom:
       optional: false
 
 env:
+  NODE_OPTIONS: "--max-old-space-size=1024"
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
   PROJECT_MEDIA_S3_BUCKET: "aivo-prod-project-media"
   EXPLAINER_MEDIA_S3_BUCKET: "aivo-prod-explainer-media"
@@ -46,3 +47,18 @@ readinessProbe:
   httpGet:
     path: /ready
     port: http
+
+# The seeded lesson-pack registry (@aivo/content-pack) loads in full at boot.
+# After the K12-9 waves it holds about 430 MiB of heap, and this service idles
+# at 480-554 MiB heap and 625-735 MiB resident (measured from compiled output,
+# 2026-11-20). Node sizes its default heap from the container limit, so under
+# the shared default it stopped at about 256 MiB and the pod crash-looped with
+# "JavaScript heap out of memory" (Deploy - Staging run 44768998948).
+# The production limit (2Gi) already holds a 1024 MiB heap. The autoscaler
+# scales on memory as a share of the request (75% here), and extra replicas
+# cannot shrink a fixed registry, so the request must keep the idle footprint
+# well under that target: 735 MiB of 1280Mi is 57%. At the shared 512Mi request
+# the service would sit above target at idle and scale to maxReplicas (20).
+resources:
+  requests:
+    memory: "1280Mi"
