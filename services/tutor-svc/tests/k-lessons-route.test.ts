@@ -352,7 +352,10 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
           assert.ok(variant, `${served.activity.id} authored a ${level} variant`);
           assert.equal(served.step.prompt, variant!.prompt);
           assert.deepEqual(served.step.supports, variant!.supports);
-          assert.equal(served.responseMode, variant!.responseMode);
+          // A narration, video or audio step asks for no response, so it is
+          // served without a response mode whatever its variant authors.
+          const presentational = ["narration", "video", "audio"].includes(served.activity.type);
+          assert.equal(served.responseMode, presentational ? null : variant!.responseMode);
         }
         if (level === "PRE_SYMBOLIC") assert.match(served.step.prompt, /^Facilitator: /);
         if (served.activity.type === "tap" && (level === "NON_VERBAL" || level === "LOW_VERBAL")) {
