@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { normalizeSkillId } from "./k12-7-delivery.mjs";
@@ -474,9 +474,32 @@ function summary(ledger) {
   ].join("\n");
 }
 
-function jsonText({ objectives, platformRows, studios, ...metadata }) {
+const OBJECTIVE_SHARDS_DIR = "grade-learner-coverage-objectives";
+
+function shardObjectives(objectives) {
+  const bySubject = new Map();
+  for (const row of objectives) {
+    const list = bySubject.get(row.subject) ?? [];
+    list.push(row);
+    bySubject.set(row.subject, list);
+  }
+  const shardFiles = [];
+  const manifest = [];
+  for (const subject of sort(bySubject.keys())) {
+    const rows = bySubject.get(subject);
+    const lines = rows.map((row) => `    ${JSON.stringify(row)}`).join(",\n");
+    const content = `{\n  "schema": "aivo.grade-learner-coverage-objectives-shard/v1",\n  "subject": ${JSON.stringify(subject)},\n  "rows": [\n${lines}\n  ]\n}\n`;
+    const rel = `${OBJECTIVE_SHARDS_DIR}/${subject}.json`;
+    shardFiles.push({ path: `${docs}/${rel}`, content });
+    manifest.push({ subject, file: rel, rows: rows.length, sha256: sha256(content) });
+  }
+  return { shardFiles, manifest };
+}
+
+function jsonText({ objectives, platformRows, studios, ...metadata }, objectiveShards) {
   const lines = (rows) => rows.map((row) => `    ${JSON.stringify(row)}`).join(",\n");
-  return `${JSON.stringify(metadata, null, 2).slice(0, -2)},\n  "platformRows": [\n${lines(platformRows)}\n  ],\n  "objectives": [\n${lines(objectives)}\n  ],\n  "studios": [\n${lines(studios)}\n  ]\n}\n`;
+  const head = { ...metadata, objectiveCount: objectives.length, objectiveShards };
+  return `${JSON.stringify(head, null, 2).slice(0, -2)},\n  "platformRows": [\n${lines(platformRows)}\n  ],\n  "studios": [\n${lines(studios)}\n  ]\n}\n`;
 }
 
 async function main(args) {
@@ -524,13 +547,23 @@ async function main(args) {
       `Client certification gate failed: expected 224 verified passes per client (web/ios/android), got ${JSON.stringify(ledger.clientCertificationGate.byClient)}`,
     );
   }
-  for (const [name, value] of [["generated.json", jsonText(ledger)], ["md", summary(ledger)]]) {
-    const path = `${docs}/grade-learner-coverage.${name}`;
-    if (check) {
-      if (read(path) !== value) throw new Error(`Coverage ledger drift: ${path}`);
-    } else writeFileSync(resolve(root, path), value);
+  const { shardFiles, manifest: objectiveShards } = shardObjectives(ledger.objectives);
+  const outputs = [
+    { path: `${docs}/grade-learner-coverage.generated.json`, content: jsonText(ledger, objectiveShards) },
+    { path: `${docs}/grade-learner-coverage.md`, content: summary(ledger) },
+    ...shardFiles,
+  ];
+  if (!check) {
+    mkdirSync(resolve(root, `${docs}/${OBJECTIVE_SHARDS_DIR}`), { recursive: true });
   }
-  console.log(`${check ? "Verified" : "Generated"} ${ledger.platformRows.length} platform rows, ${rows.length} distinct objective rows and ${ledger.studios.length} tutor-kind rows.`);
+  for (const { path: relPath, content } of outputs) {
+    if (check) {
+      if (read(relPath) !== content) throw new Error(`Coverage ledger drift: ${relPath}`);
+    } else {
+      writeFileSync(resolve(root, relPath), content);
+    }
+  }
+  console.log(`${check ? "Verified" : "Generated"} ${ledger.platformRows.length} platform rows, ${rows.length} distinct objective rows (${objectiveShards.length} shards) and ${ledger.studios.length} tutor-kind rows.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));

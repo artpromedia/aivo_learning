@@ -16776,7 +16776,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16785,16 +16789,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.apply-training-principles",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.fitness.9.carry-out-plan-reflect",
@@ -16817,7 +16883,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16826,16 +16896,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.carry-out-plan-reflect",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.9.adjust-sleep-habit",
@@ -16856,7 +16988,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16865,16 +17001,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.adjust-sleep-habit",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.9.plan-stress-week",
@@ -16897,7 +17095,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16906,16 +17108,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.plan-stress-week",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.9.lifetime-activity-core",
@@ -16936,7 +17200,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16945,16 +17213,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.lifetime-activity-core",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.9.refine-with-feedback",
@@ -16977,7 +17307,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16986,16 +17320,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.refine-with-feedback",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.9.apply-biomechanics-cue",
@@ -17016,7 +17412,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -17025,16 +17425,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.apply-biomechanics-cue",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.9.structure-practice-session",
@@ -17057,7 +17519,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -17066,16 +17532,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.structure-practice-session",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.9.build-hydration-plan",
@@ -17096,7 +17624,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -17105,16 +17637,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.build-hydration-plan",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.9.review-week-nonjudgment",
@@ -17137,7 +17731,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -17146,16 +17744,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.review-week-nonjudgment",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.9.compete-with-composure",
@@ -17176,7 +17836,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -17185,16 +17849,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.compete-with-composure",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.9.mentor-newer-player",
@@ -17217,7 +17943,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -17226,16 +17956,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.mentor-newer-player",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.9.assess-activity-risks",
@@ -17256,7 +18048,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -17354,7 +18150,11 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -17363,16 +18163,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g9-lessons-fall-2026",
+      "source": "default:pe-health-g9-lessons-fall-2026",
+      "skillId": "aivo.physical-education.9.cpr-rate-depth",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.fitness.10.design-goal-sessions",
@@ -17395,25 +18257,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.design-goal-sessions",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.fitness.10.interpret-health-referenced",
@@ -17436,25 +18364,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.interpret-health-referenced",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.10.know-warning-signs",
@@ -17477,25 +18471,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.know-warning-signs",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.10.respond-peer-crisis",
@@ -17518,25 +18578,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.respond-peer-crisis",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.10.adapt-to-conditions",
@@ -17559,25 +18685,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.adapt-to-conditions",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.10.two-activity-competence",
@@ -17600,25 +18792,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.two-activity-competence",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.10.justify-match-plan",
@@ -17641,25 +18899,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.justify-match-plan",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.10.measure-correction-video",
@@ -17682,25 +19006,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.measure-correction-video",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.10.judge-diet-evidence",
@@ -17723,25 +19113,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.judge-diet-evidence",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.10.spot-harm-get-help",
@@ -17764,25 +19220,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.spot-harm-get-help",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.10.run-inclusive-session",
@@ -17805,9 +19327,13 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
@@ -17903,25 +19429,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.self-evaluate-conduct",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.10.apply-return-protocol",
@@ -17944,25 +19536,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.apply-return-protocol",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.10.first-aid-skill-checks",
@@ -17985,25 +19643,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g10-lessons-fall-2026",
+      "source": "default:pe-health-g10-lessons-fall-2026",
+      "skillId": "aivo.physical-education.10.first-aid-skill-checks",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.fitness.11.evaluate-fitness-claims",
@@ -18026,9 +19750,13 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
@@ -18124,25 +19852,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.plan-training-blocks",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.11.protect-recovery-time",
@@ -18165,25 +19959,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.protect-recovery-time",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.11.test-media-change",
@@ -18206,25 +20066,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.test-media-change",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.11.advanced-technique-performance",
@@ -18247,25 +20173,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.advanced-technique-performance",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.11.transfer-pattern-new",
@@ -18288,25 +20280,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.transfer-pattern-new",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.11.adapt-to-constraints",
@@ -18329,25 +20387,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.adapt-to-constraints",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.11.prioritize-training-focus",
@@ -18370,25 +20494,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.prioritize-training-focus",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.11.plan-budget-culture-week",
@@ -18411,25 +20601,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.plan-budget-culture-week",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.11.prepare-simple-meal",
@@ -18452,25 +20708,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.prepare-simple-meal",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.11.advocate-access-need",
@@ -18493,25 +20815,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.advocate-access-need",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.11.sustain-leadership-role",
@@ -18534,25 +20922,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.sustain-leadership-role",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.11.catch-overuse-signs",
@@ -18575,25 +21029,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.catch-overuse-signs",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.11.plan-outdoor-safety",
@@ -18616,25 +21136,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g11-lessons-fall-2026",
+      "source": "default:pe-health-g11-lessons-fall-2026",
+      "skillId": "aivo.physical-education.11.plan-outdoor-safety",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.fitness.12.counter-activity-barriers",
@@ -18657,9 +21243,13 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
@@ -18756,25 +21346,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.design-yearlong-wellness",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.12.build-wellbeing-plan",
@@ -18797,25 +21453,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.build-wellbeing-plan",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.mental-emotional-health.12.locate-adult-services",
@@ -18838,25 +21560,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.locate-adult-services",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.12.personal-skill-routine",
@@ -18879,25 +21667,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.personal-skill-routine",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.motor-skills.12.teach-skill-peer",
@@ -18920,25 +21774,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.teach-skill-peer",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.12.coach-officiate-game",
@@ -18961,25 +21881,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.coach-officiate-game",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.movement-concepts.12.decode-new-activity",
@@ -19002,25 +21988,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.decode-new-activity",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.12.design-adult-eating",
@@ -19043,25 +22095,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.design-adult-eating",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.nutrition.12.vet-information-sources",
@@ -19084,25 +22202,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.vet-information-sources",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.12.join-activity-community",
@@ -19125,25 +22309,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.join-activity-community",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.personal-social-responsibility.12.plan-activity-event",
@@ -19166,25 +22416,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.plan-activity-event",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.12.build-adult-safety-habits",
@@ -19207,25 +22523,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.build-adult-safety-habits",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.physical-education.aivo.safety.12.coordinate-bystander-response",
@@ -19249,25 +22631,91 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "pe-health-9-12-fall-2026"
+    "pe-health-g12-lessons-fall-2026",
+    "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "pe-health-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "pe-health-g12-lessons-fall-2026",
+      "source": "default:pe-health-g12-lessons-fall-2026",
+      "skillId": "aivo.physical-education.12.coordinate-bystander-response",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   }
  ]
 }

@@ -967,9 +967,17 @@ describe("Nova Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "math-g9-algebra-lessons-fall-2026",
+      "math-g9-functions-lessons-fall-2026",
+      "math-g9-geometry-stats-lessons-fall-2026",
+      "math-g11-lessons-fall-2026",
+      "math-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("nova", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1047,9 +1055,17 @@ describe("Sage Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      "ela-9-12-fall-2026",
+      "ela-g9-lessons-fall-2026",
+      "ela-g11-lessons-fall-2026",
+      "writing-9-12-fall-2026",
+      "writing-g9-lessons-fall-2026",
+      "writing-g11-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("sage", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1135,9 +1151,15 @@ describe("Spark Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "science-g9-lessons-fall-2026",
+      "stem-engineering-9-12-fall-2026",
+      "stem-engineering-g9-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("spark", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1215,9 +1237,14 @@ describe("Pixel Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "coding-g9-lessons-fall-2026",
+      "coding-g11-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("pixel", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1295,9 +1322,17 @@ describe("Harmony Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "sel-9-12-depth-fall-2026",
+      "sel-g9-lessons-fall-2026",
+      "sel-g10-lessons-fall-2026",
+      "sel-g11-lessons-fall-2026",
+      "sel-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("harmony", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "sel-9-12-depth-fall-2026"]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1375,9 +1410,16 @@ describe("Atlas Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "geography-g9-lessons-fall-2026",
+      "geography-g10-lessons-fall-2026",
+      "geography-g11-lessons-fall-2026",
+      "geography-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("atlas", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1455,9 +1497,16 @@ describe("Cadence Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "music-g9-lessons-fall-2026",
+      "music-g10-lessons-fall-2026",
+      "music-g11-lessons-fall-2026",
+      "music-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("cadence", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1535,9 +1584,16 @@ describe("Vigor Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "pe-health-g9-lessons-fall-2026",
+      "pe-health-g10-lessons-fall-2026",
+      "pe-health-g11-lessons-fall-2026",
+      "pe-health-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("vigor", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1615,9 +1671,17 @@ describe("Muse Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "creative-arts-9-12-depth-fall-2026",
+      "creative-arts-g9-lessons-fall-2026",
+      "creative-arts-g10-lessons-fall-2026",
+      "creative-arts-g11-lessons-fall-2026",
+      "creative-arts-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("muse", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "creative-arts-9-12-depth-fall-2026"]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1695,9 +1759,16 @@ describe("Chrono Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "social-studies-g9-lessons-fall-2026",
+      "social-studies-g10-lessons-fall-2026",
+      "social-studies-g11-lessons-fall-2026",
+      "social-studies-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("chrono", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1775,9 +1846,16 @@ describe("Forge Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "stem-engineering-g9-lessons-fall-2026",
+      "stem-engineering-g10-lessons-fall-2026",
+      "stem-engineering-g11-lessons-fall-2026",
+      "stem-engineering-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("forge", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1855,9 +1933,17 @@ describe("Lingua Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      ...packIds,
+      "world-languages-9-12-depth-fall-2026",
+      "world-languages-g9-lessons-fall-2026",
+      "world-languages-g10-lessons-fall-2026",
+      "world-languages-g11-lessons-fall-2026",
+      "world-languages-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("lingua", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "world-languages-9-12-depth-fall-2026"]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 
@@ -1935,13 +2021,22 @@ describe("Compass Grades 9–12", () => {
   const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
 
   it("resolves the registered packs in order for the declared grades", () => {
+    const registered = [
+      "life-skills-9-12-fall-2026",
+      "life-skills-9-12-depth-fall-2026",
+      "life-skills-g9-lessons-fall-2026",
+      "life-skills-g10-lessons-fall-2026",
+      "life-skills-g11-lessons-fall-2026",
+      "life-skills-g12-lessons-fall-2026",
+      "executive-function-9-12-fall-2026",
+      "executive-function-g9-lessons-fall-2026",
+      "executive-function-g10-lessons-fall-2026",
+      "executive-function-g11-lessons-fall-2026",
+      "executive-function-g12-lessons-fall-2026",
+    ];
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("compass", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [
-        "life-skills-9-12-fall-2026",
-        "life-skills-9-12-depth-fall-2026",
-        "executive-function-9-12-fall-2026",
-      ]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), expectedOrderForGrade(registered, grade));
     }
   });
 

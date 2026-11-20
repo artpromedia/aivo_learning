@@ -62,6 +62,10 @@ export const creativeArtsTutor: TutorDefinition = defineTutor({
     "creative-arts-g8-lessons-fall-2026",
     "creative-arts-9-12-fall-2026",
     "creative-arts-9-12-depth-fall-2026",
+    "creative-arts-g9-lessons-fall-2026",
+    "creative-arts-g10-lessons-fall-2026",
+    "creative-arts-g11-lessons-fall-2026",
+    "creative-arts-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

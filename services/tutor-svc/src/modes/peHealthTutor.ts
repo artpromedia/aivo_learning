@@ -59,6 +59,10 @@ export const peHealthTutor: TutorDefinition = defineTutor({
     "pe-health-g7-lessons-fall-2026",
     "pe-health-g8-lessons-fall-2026",
     "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

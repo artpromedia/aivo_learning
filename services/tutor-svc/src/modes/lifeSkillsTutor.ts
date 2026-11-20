@@ -81,7 +81,15 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "executive-function-g5-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
     "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

@@ -39,6 +39,7 @@ export const mathTutor: TutorDefinition = defineTutor({
     "ccss-math-1-8",
     "ccss-math-9-12",
     "k12w1-math-k-8",
+    "k12w2-math-9-12",
   ],
   defaultContentPackRefs: [
     // K12-5: the PRE_K-labelled pack leads for PreK learners; the K-2 packs
@@ -63,6 +64,11 @@ export const mathTutor: TutorDefinition = defineTutor({
     "math-g7-lessons-fall-2026",
     "math-g8-lessons-fall-2026",
     "math-9-12-fall-2026",
+    "math-g9-algebra-lessons-fall-2026",
+    "math-g9-functions-lessons-fall-2026",
+    "math-g9-geometry-stats-lessons-fall-2026",
+    "math-g11-lessons-fall-2026",
+    "math-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

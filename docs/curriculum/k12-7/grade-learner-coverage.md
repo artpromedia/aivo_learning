@@ -76,9 +76,9 @@ Objectives can belong to multiple course pathways; do not sum course counts into
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | 0 | 287 | 0 | 0 | 287 |
-| 10 | 0 | 158 | 149 | 0 | 9 |
-| 11 | 0 | 275 | 260 | 1 | 14 |
-| 12 | 0 | 172 | 162 | 1 | 9 |
+| 10 | 0 | 158 | 0 | 0 | 158 |
+| 11 | 0 | 275 | 0 | 0 | 275 |
+| 12 | 0 | 172 | 0 | 0 | 172 |
 | 2 | 0 | 283 | 0 | 0 | 283 |
 | 3 | 0 | 424 | 0 | 0 | 424 |
 | 4 | 0 | 317 | 0 | 0 | 317 |
@@ -86,7 +86,7 @@ Objectives can belong to multiple course pathways; do not sum course counts into
 | 6 | 0 | 458 | 0 | 0 | 458 |
 | 7 | 0 | 291 | 0 | 0 | 291 |
 | 8 | 0 | 281 | 0 | 0 | 281 |
-| 9 | 0 | 605 | 570 | 0 | 35 |
+| 9 | 0 | 605 | 0 | 0 | 605 |
 | K | 0 | 356 | 0 | 0 | 356 |
 | Pre-K | 0 | 206 | 0 | 0 | 206 |
 
@@ -94,31 +94,31 @@ Objectives can belong to multiple course pathways; do not sum course counts into
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| art | 0 | 235 | 65 | 0 | 170 |
-| coding | 0 | 132 | 56 | 0 | 76 |
-| engineering | 0 | 116 | 25 | 0 | 91 |
-| executive-function | 0 | 196 | 52 | 0 | 144 |
-| geography | 0 | 252 | 68 | 0 | 184 |
-| life | 0 | 292 | 88 | 0 | 204 |
-| math | 0 | 549 | 202 | 2 | 345 |
-| music | 0 | 234 | 52 | 0 | 182 |
-| physical-education | 0 | 208 | 52 | 0 | 156 |
-| reading | 0 | 397 | 52 | 0 | 345 |
-| science | 0 | 257 | 67 | 0 | 190 |
-| social-studies | 0 | 483 | 129 | 0 | 354 |
-| social | 0 | 210 | 56 | 0 | 154 |
-| speech | 0 | 250 | 48 | 0 | 202 |
-| world-languages | 0 | 209 | 60 | 0 | 149 |
-| writing | 0 | 408 | 69 | 0 | 339 |
+| art | 0 | 235 | 0 | 0 | 235 |
+| coding | 0 | 132 | 0 | 0 | 132 |
+| engineering | 0 | 116 | 0 | 0 | 116 |
+| executive-function | 0 | 196 | 0 | 0 | 196 |
+| geography | 0 | 252 | 0 | 0 | 252 |
+| life | 0 | 292 | 0 | 0 | 292 |
+| math | 0 | 549 | 0 | 0 | 549 |
+| music | 0 | 234 | 0 | 0 | 234 |
+| physical-education | 0 | 208 | 0 | 0 | 208 |
+| reading | 0 | 397 | 0 | 0 | 397 |
+| science | 0 | 257 | 0 | 0 | 257 |
+| social-studies | 0 | 483 | 0 | 0 | 483 |
+| social | 0 | 210 | 0 | 0 | 210 |
+| speech | 0 | 250 | 0 | 0 | 250 |
+| world-languages | 0 | 209 | 0 | 0 | 209 |
+| writing | 0 | 408 | 0 | 0 | 408 |
 
 ### By course
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Not course-specific | 0 | 3510 | 601 | 0 | 2909 |
-| Course assignment unresolved | 0 | 894 | 518 | 0 | 376 |
-| AP Statistics | 0 | 12 | 11 | 1 | 0 |
-| Calculus | 0 | 12 | 11 | 1 | 0 |
+| Not course-specific | 0 | 3510 | 0 | 0 | 3510 |
+| Course assignment unresolved | 0 | 894 | 0 | 0 | 894 |
+| AP Statistics | 0 | 12 | 0 | 0 | 12 |
+| Calculus | 0 | 12 | 0 | 0 | 12 |
 
 ## Studio registry coverage
 

@@ -166,7 +166,14 @@ const SPANISH: SupportedWorldLanguage = {
     },
     "9-12": {
       status: "authored",
-      packIds: ["world-languages-9-12-fall-2026", "world-languages-9-12-depth-fall-2026"],
+      packIds: [
+        "world-languages-9-12-fall-2026",
+        "world-languages-9-12-depth-fall-2026",
+        "world-languages-g9-lessons-fall-2026",
+        "world-languages-g10-lessons-fall-2026",
+        "world-languages-g11-lessons-fall-2026",
+        "world-languages-g12-lessons-fall-2026",
+      ],
       proficiencyClaim: "none",
       graphStatus: "reviewed",
     },

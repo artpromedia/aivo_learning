@@ -58,6 +58,10 @@ export const musicTutor: TutorDefinition = defineTutor({
     "music-g7-lessons-fall-2026",
     "music-g8-lessons-fall-2026",
     "music-9-12-fall-2026",
+    "music-g9-lessons-fall-2026",
+    "music-g10-lessons-fall-2026",
+    "music-g11-lessons-fall-2026",
+    "music-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

@@ -36,6 +36,7 @@ export const codingTutor: TutorDefinition = defineTutor({
     "csta-coding-3-12",
     "coding-k12-depth",
     "k12w2-coding-k-8",
+    "k12w2-coding-9-12",
   ],
   defaultContentPackRefs: [
     // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
@@ -57,6 +58,8 @@ export const codingTutor: TutorDefinition = defineTutor({
     "coding-6-8-fall-2026",
     "coding-g6-lessons-fall-2026",
     "coding-9-12-fall-2026",
+    "coding-g9-lessons-fall-2026",
+    "coding-g11-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
