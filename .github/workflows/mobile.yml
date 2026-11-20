@@ -195,8 +195,15 @@ jobs:
       # PRUNED auto-installed peers like react-native-nitro-modules, breaking
       # the Metro export below). BLOCKING — a red persona surface must not
       # merge or ship OTA.
+      # Memory: jest.config.cjs replaces a worker once its heap passes 1200 MB,
+      # but a single heavy file (the science, P4 and P7 workbench suites) adds
+      # about 1.1 GB on top of whatever the worker already holds, which leaves
+      # too little room under Node's default ~2 GB old-space on this runner.
+      # Same limit as the Typecheck step above.
       - name: Component + persona tests (jest-expo, blocking)
         run: npm run test:components
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
       # Localization gate. Every screen imports useTranslations, which made the
       # app LOOK localized while Billing, Care team, Caregiver home, the learner
