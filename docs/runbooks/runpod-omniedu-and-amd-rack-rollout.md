@@ -65,6 +65,17 @@ files, rename publisher files, or modify existing approvals. Acquire a fresh
 signed snapshot with this code and verify its bytes and offline load before
 signing. A passing active-key preflight alone does not clear this hold.
 
+The existing policy-scoped `model-intake-gpu-qualification.yml` workflow also
+supports `operation=acquire-snapshot` with `source_sha=<full main commit>`.
+This mode acquires only the pinned OmniEdu candidate and verifies its bytes
+and V4 signature. The authenticated GitHub triggering actor is recorded as
+`acquiredByOperator`; that person cannot review this snapshot under another
+identity. The key stays in CI. The `omniedu-signed-acquisition` artifact holds
+signed metadata, the receipt and verification reports, never weights or keys.
+It does not run GPU qualification, publish to RunPod, perform the full offline
+model load, approve any human rung, or authorize serving. The normal scheduled
+GPU qualification and supply-chain lanes are unchanged.
+
 ```bash
 # [MUTATING — LIVE HF + RUNPOD STORAGE] 1. Acquire BF16 safetensors snapshots (never GGUF as training base)
 python3 ml/scripts/acquire_base_model.py acquire \
