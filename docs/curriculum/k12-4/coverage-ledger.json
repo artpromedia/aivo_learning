@@ -17,8 +17,11 @@
             "math-prek-protocols-fall-2026",
             "math-k-fall-2026",
             "math-k-lessons-fall-2026",
+            "math-k-gap-fall-2026",
             "math-1-fall-2026",
-            "math-2-fall-2026"
+            "math-g1-lessons-fall-2026",
+            "math-2-fall-2026",
+            "math-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "math-prek-fall-2026",
@@ -33,14 +36,18 @@
           "packIds": [
             "math-k-fall-2026",
             "math-k-lessons-fall-2026",
+            "math-k-gap-fall-2026",
             "math-prek-fall-2026",
             "math-prek-protocols-fall-2026",
             "math-1-fall-2026",
-            "math-2-fall-2026"
+            "math-g1-lessons-fall-2026",
+            "math-2-fall-2026",
+            "math-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "math-k-fall-2026",
-            "math-k-lessons-fall-2026"
+            "math-k-lessons-fall-2026",
+            "math-k-gap-fall-2026"
           ],
           "starterPackIds": [
             "nova-math-k-starter"
@@ -50,14 +57,18 @@
           "gradeBand": "1",
           "packIds": [
             "math-1-fall-2026",
+            "math-g1-lessons-fall-2026",
             "math-prek-fall-2026",
             "math-prek-protocols-fall-2026",
             "math-k-fall-2026",
             "math-k-lessons-fall-2026",
-            "math-2-fall-2026"
+            "math-k-gap-fall-2026",
+            "math-2-fall-2026",
+            "math-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "math-1-fall-2026"
+            "math-1-fall-2026",
+            "math-g1-lessons-fall-2026"
           ],
           "starterPackIds": [
             "nova-math-k-starter"
@@ -67,14 +78,18 @@
           "gradeBand": "2",
           "packIds": [
             "math-2-fall-2026",
+            "math-g2-lessons-fall-2026",
             "math-prek-fall-2026",
             "math-prek-protocols-fall-2026",
             "math-k-fall-2026",
             "math-k-lessons-fall-2026",
-            "math-1-fall-2026"
+            "math-k-gap-fall-2026",
+            "math-1-fall-2026",
+            "math-g1-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "math-2-fall-2026"
+            "math-2-fall-2026",
+            "math-g2-lessons-fall-2026"
           ],
           "starterPackIds": [
             "nova-math-k-starter"
@@ -93,11 +108,15 @@
           "gradeBand": "3",
           "packIds": [
             "math-3-fall-2026",
+            "math-g3-lessons-fall-2026",
             "math-4-fall-2026",
-            "math-5-fall-2026"
+            "math-g4-lessons-fall-2026",
+            "math-5-fall-2026",
+            "math-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "math-3-fall-2026"
+            "math-3-fall-2026",
+            "math-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
@@ -105,11 +124,15 @@
           "gradeBand": "4",
           "packIds": [
             "math-4-fall-2026",
+            "math-g4-lessons-fall-2026",
             "math-3-fall-2026",
-            "math-5-fall-2026"
+            "math-g3-lessons-fall-2026",
+            "math-5-fall-2026",
+            "math-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "math-4-fall-2026"
+            "math-4-fall-2026",
+            "math-g4-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
@@ -117,11 +140,15 @@
           "gradeBand": "5",
           "packIds": [
             "math-5-fall-2026",
+            "math-g5-lessons-fall-2026",
             "math-3-fall-2026",
-            "math-4-fall-2026"
+            "math-g3-lessons-fall-2026",
+            "math-4-fall-2026",
+            "math-g4-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "math-5-fall-2026"
+            "math-5-fall-2026",
+            "math-g5-lessons-fall-2026"
           ],
           "starterPackIds": []
         }
@@ -137,27 +164,41 @@
         {
           "gradeBand": "6",
           "packIds": [
-            "math-6-8-fall-2026"
+            "math-6-8-fall-2026",
+            "math-g6-lessons-fall-2026",
+            "math-g7-lessons-fall-2026",
+            "math-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "math-6-8-fall-2026"
+            "math-6-8-fall-2026",
+            "math-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
-            "math-6-8-fall-2026"
+            "math-g7-lessons-fall-2026",
+            "math-6-8-fall-2026",
+            "math-g6-lessons-fall-2026",
+            "math-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "math-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
-            "math-6-8-fall-2026"
+            "math-g8-lessons-fall-2026",
+            "math-6-8-fall-2026",
+            "math-g6-lessons-fall-2026",
+            "math-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "math-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -172,17 +213,30 @@
         {
           "gradeBand": "9",
           "packIds": [
-            "math-9-12-fall-2026"
+            "math-9-12-fall-2026",
+            "math-g9-algebra-lessons-fall-2026",
+            "math-g9-functions-lessons-fall-2026",
+            "math-g9-geometry-stats-lessons-fall-2026",
+            "math-g11-lessons-fall-2026",
+            "math-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "math-9-12-fall-2026"
+            "math-9-12-fall-2026",
+            "math-g9-algebra-lessons-fall-2026",
+            "math-g9-functions-lessons-fall-2026",
+            "math-g9-geometry-stats-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
-            "math-9-12-fall-2026"
+            "math-9-12-fall-2026",
+            "math-g9-algebra-lessons-fall-2026",
+            "math-g9-functions-lessons-fall-2026",
+            "math-g9-geometry-stats-lessons-fall-2026",
+            "math-g11-lessons-fall-2026",
+            "math-g12-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -190,17 +244,31 @@
         {
           "gradeBand": "11",
           "packIds": [
-            "math-9-12-fall-2026"
+            "math-g11-lessons-fall-2026",
+            "math-9-12-fall-2026",
+            "math-g9-algebra-lessons-fall-2026",
+            "math-g9-functions-lessons-fall-2026",
+            "math-g9-geometry-stats-lessons-fall-2026",
+            "math-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "math-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
-            "math-9-12-fall-2026"
+            "math-g12-lessons-fall-2026",
+            "math-9-12-fall-2026",
+            "math-g9-algebra-lessons-fall-2026",
+            "math-g9-functions-lessons-fall-2026",
+            "math-g9-geometry-stats-lessons-fall-2026",
+            "math-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "math-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -223,12 +291,16 @@
             "ela-k-lessons-fall-2026",
             "ela-1-fall-2026",
             "ela-1-foundations-fall-2026",
+            "ela-g1-lessons-fall-2026",
             "ela-2-fall-2026",
             "ela-2-foundations-fall-2026",
+            "ela-g2-lessons-fall-2026",
             "writing-k-fall-2026",
             "writing-k-lessons-fall-2026",
             "writing-1-fall-2026",
-            "writing-2-fall-2026"
+            "writing-g1-lessons-fall-2026",
+            "writing-2-fall-2026",
+            "writing-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-prek-fall-2026",
@@ -253,10 +325,14 @@
             "writing-prek-protocols-fall-2026",
             "ela-1-fall-2026",
             "ela-1-foundations-fall-2026",
+            "ela-g1-lessons-fall-2026",
             "ela-2-fall-2026",
             "ela-2-foundations-fall-2026",
+            "ela-g2-lessons-fall-2026",
             "writing-1-fall-2026",
-            "writing-2-fall-2026"
+            "writing-g1-lessons-fall-2026",
+            "writing-2-fall-2026",
+            "writing-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-k-fall-2026",
@@ -273,7 +349,9 @@
           "packIds": [
             "ela-1-fall-2026",
             "ela-1-foundations-fall-2026",
+            "ela-g1-lessons-fall-2026",
             "writing-1-fall-2026",
+            "writing-g1-lessons-fall-2026",
             "ela-prek-fall-2026",
             "ela-prek-protocols-fall-2026",
             "writing-prek-fall-2026",
@@ -282,14 +360,18 @@
             "ela-k-lessons-fall-2026",
             "ela-2-fall-2026",
             "ela-2-foundations-fall-2026",
+            "ela-g2-lessons-fall-2026",
             "writing-k-fall-2026",
             "writing-k-lessons-fall-2026",
-            "writing-2-fall-2026"
+            "writing-2-fall-2026",
+            "writing-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-1-fall-2026",
             "ela-1-foundations-fall-2026",
-            "writing-1-fall-2026"
+            "ela-g1-lessons-fall-2026",
+            "writing-1-fall-2026",
+            "writing-g1-lessons-fall-2026"
           ],
           "starterPackIds": [
             "sage-ela-k-starter"
@@ -300,7 +382,9 @@
           "packIds": [
             "ela-2-fall-2026",
             "ela-2-foundations-fall-2026",
+            "ela-g2-lessons-fall-2026",
             "writing-2-fall-2026",
+            "writing-g2-lessons-fall-2026",
             "ela-prek-fall-2026",
             "ela-prek-protocols-fall-2026",
             "writing-prek-fall-2026",
@@ -309,14 +393,18 @@
             "ela-k-lessons-fall-2026",
             "ela-1-fall-2026",
             "ela-1-foundations-fall-2026",
+            "ela-g1-lessons-fall-2026",
             "writing-k-fall-2026",
             "writing-k-lessons-fall-2026",
-            "writing-1-fall-2026"
+            "writing-1-fall-2026",
+            "writing-g1-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-2-fall-2026",
             "ela-2-foundations-fall-2026",
-            "writing-2-fall-2026"
+            "ela-g2-lessons-fall-2026",
+            "writing-2-fall-2026",
+            "writing-g2-lessons-fall-2026"
           ],
           "starterPackIds": [
             "sage-ela-k-starter"
@@ -335,30 +423,56 @@
           "gradeBand": "3",
           "packIds": [
             "ela-3-5-fall-2026",
-            "writing-3-5-fall-2026"
+            "ela-g3-lessons-fall-2026",
+            "writing-3-5-fall-2026",
+            "writing-g3-lessons-fall-2026",
+            "ela-g4-lessons-fall-2026",
+            "ela-g5-lessons-fall-2026",
+            "writing-g4-lessons-fall-2026",
+            "writing-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-3-5-fall-2026",
-            "writing-3-5-fall-2026"
+            "ela-g3-lessons-fall-2026",
+            "writing-3-5-fall-2026",
+            "writing-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
+            "ela-g4-lessons-fall-2026",
+            "writing-g4-lessons-fall-2026",
             "ela-3-5-fall-2026",
-            "writing-3-5-fall-2026"
+            "ela-g3-lessons-fall-2026",
+            "ela-g5-lessons-fall-2026",
+            "writing-3-5-fall-2026",
+            "writing-g3-lessons-fall-2026",
+            "writing-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "ela-g4-lessons-fall-2026",
+            "writing-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
+            "ela-g5-lessons-fall-2026",
+            "writing-g5-lessons-fall-2026",
             "ela-3-5-fall-2026",
-            "writing-3-5-fall-2026"
+            "ela-g3-lessons-fall-2026",
+            "ela-g4-lessons-fall-2026",
+            "writing-3-5-fall-2026",
+            "writing-g3-lessons-fall-2026",
+            "writing-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "ela-g5-lessons-fall-2026",
+            "writing-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -375,37 +489,63 @@
           "packIds": [
             "ela-6-8-fall-2026",
             "ela-6-8-loops-fall-2026",
+            "ela-g6-lessons-fall-2026",
             "writing-6-8-fall-2026",
-            "writing-6-8-loops-fall-2026"
+            "writing-6-8-loops-fall-2026",
+            "writing-g6-lessons-fall-2026",
+            "ela-g7-lessons-fall-2026",
+            "ela-g8-lessons-fall-2026",
+            "writing-g7-lessons-fall-2026",
+            "writing-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-6-8-fall-2026",
             "ela-6-8-loops-fall-2026",
+            "ela-g6-lessons-fall-2026",
             "writing-6-8-fall-2026",
-            "writing-6-8-loops-fall-2026"
+            "writing-6-8-loops-fall-2026",
+            "writing-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "ela-g7-lessons-fall-2026",
+            "writing-g7-lessons-fall-2026",
             "ela-6-8-fall-2026",
             "ela-6-8-loops-fall-2026",
+            "ela-g6-lessons-fall-2026",
+            "ela-g8-lessons-fall-2026",
             "writing-6-8-fall-2026",
-            "writing-6-8-loops-fall-2026"
+            "writing-6-8-loops-fall-2026",
+            "writing-g6-lessons-fall-2026",
+            "writing-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "ela-g7-lessons-fall-2026",
+            "writing-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "ela-g8-lessons-fall-2026",
+            "writing-g8-lessons-fall-2026",
             "ela-6-8-fall-2026",
             "ela-6-8-loops-fall-2026",
+            "ela-g6-lessons-fall-2026",
+            "ela-g7-lessons-fall-2026",
             "writing-6-8-fall-2026",
-            "writing-6-8-loops-fall-2026"
+            "writing-6-8-loops-fall-2026",
+            "writing-g6-lessons-fall-2026",
+            "writing-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "ela-g8-lessons-fall-2026",
+            "writing-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -421,11 +561,17 @@
           "gradeBand": "9",
           "packIds": [
             "ela-9-12-fall-2026",
-            "writing-9-12-fall-2026"
+            "ela-g9-lessons-fall-2026",
+            "writing-9-12-fall-2026",
+            "writing-g9-lessons-fall-2026",
+            "ela-g11-lessons-fall-2026",
+            "writing-g11-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-9-12-fall-2026",
-            "writing-9-12-fall-2026"
+            "ela-g9-lessons-fall-2026",
+            "writing-9-12-fall-2026",
+            "writing-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
@@ -433,7 +579,11 @@
           "gradeBand": "10",
           "packIds": [
             "ela-9-12-fall-2026",
-            "writing-9-12-fall-2026"
+            "ela-g9-lessons-fall-2026",
+            "ela-g11-lessons-fall-2026",
+            "writing-9-12-fall-2026",
+            "writing-g9-lessons-fall-2026",
+            "writing-g11-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -441,17 +591,28 @@
         {
           "gradeBand": "11",
           "packIds": [
+            "ela-g11-lessons-fall-2026",
+            "writing-g11-lessons-fall-2026",
             "ela-9-12-fall-2026",
-            "writing-9-12-fall-2026"
+            "ela-g9-lessons-fall-2026",
+            "writing-9-12-fall-2026",
+            "writing-g9-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "ela-g11-lessons-fall-2026",
+            "writing-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
             "ela-9-12-fall-2026",
-            "writing-9-12-fall-2026"
+            "ela-g9-lessons-fall-2026",
+            "ela-g11-lessons-fall-2026",
+            "writing-9-12-fall-2026",
+            "writing-g9-lessons-fall-2026",
+            "writing-g11-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -472,7 +633,9 @@
             "science-prek-protocols-fall-2026",
             "science-k-fall-2026",
             "science-k2-fall-2026",
-            "science-k-lessons-fall-2026"
+            "science-k-lessons-fall-2026",
+            "science-g1-lessons-fall-2026",
+            "science-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "science-prek-fall-2026",
@@ -489,7 +652,9 @@
             "science-k2-fall-2026",
             "science-k-lessons-fall-2026",
             "science-prek-fall-2026",
-            "science-prek-protocols-fall-2026"
+            "science-prek-protocols-fall-2026",
+            "science-g1-lessons-fall-2026",
+            "science-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "science-k-fall-2026",
@@ -503,13 +668,17 @@
         {
           "gradeBand": "1",
           "packIds": [
+            "science-g1-lessons-fall-2026",
             "science-prek-fall-2026",
             "science-prek-protocols-fall-2026",
             "science-k-fall-2026",
             "science-k2-fall-2026",
-            "science-k-lessons-fall-2026"
+            "science-k-lessons-fall-2026",
+            "science-g2-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "science-g1-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "spark-science-k2-starter"
           ]
@@ -517,13 +686,17 @@
         {
           "gradeBand": "2",
           "packIds": [
+            "science-g2-lessons-fall-2026",
             "science-prek-fall-2026",
             "science-prek-protocols-fall-2026",
             "science-k-fall-2026",
             "science-k2-fall-2026",
-            "science-k-lessons-fall-2026"
+            "science-k-lessons-fall-2026",
+            "science-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "science-g2-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "spark-science-k2-starter"
           ]
@@ -540,27 +713,41 @@
         {
           "gradeBand": "3",
           "packIds": [
-            "science-3-5-fall-2026"
+            "science-3-5-fall-2026",
+            "science-g3-lessons-fall-2026",
+            "science-g4-lessons-fall-2026",
+            "science-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "science-3-5-fall-2026"
+            "science-3-5-fall-2026",
+            "science-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
-            "science-3-5-fall-2026"
+            "science-g4-lessons-fall-2026",
+            "science-3-5-fall-2026",
+            "science-g3-lessons-fall-2026",
+            "science-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "science-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
-            "science-3-5-fall-2026"
+            "science-g5-lessons-fall-2026",
+            "science-3-5-fall-2026",
+            "science-g3-lessons-fall-2026",
+            "science-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "science-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -576,30 +763,44 @@
           "gradeBand": "6",
           "packIds": [
             "science-6-8-fall-2026",
-            "science-6-8-loops-fall-2026"
+            "science-6-8-loops-fall-2026",
+            "science-g6-lessons-fall-2026",
+            "science-g7-lessons-fall-2026",
+            "science-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "science-6-8-fall-2026",
-            "science-6-8-loops-fall-2026"
+            "science-6-8-loops-fall-2026",
+            "science-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "science-g7-lessons-fall-2026",
             "science-6-8-fall-2026",
-            "science-6-8-loops-fall-2026"
+            "science-6-8-loops-fall-2026",
+            "science-g6-lessons-fall-2026",
+            "science-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "science-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "science-g8-lessons-fall-2026",
             "science-6-8-fall-2026",
-            "science-6-8-loops-fall-2026"
+            "science-6-8-loops-fall-2026",
+            "science-g6-lessons-fall-2026",
+            "science-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "science-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -614,17 +815,26 @@
         {
           "gradeBand": "9",
           "packIds": [
-            "science-9-12-fall-2026"
+            "science-9-12-fall-2026",
+            "science-g9-lessons-fall-2026",
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "science-9-12-fall-2026"
+            "science-9-12-fall-2026",
+            "science-g9-lessons-fall-2026",
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
-            "science-9-12-fall-2026"
+            "science-9-12-fall-2026",
+            "science-g9-lessons-fall-2026",
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -632,7 +842,10 @@
         {
           "gradeBand": "11",
           "packIds": [
-            "science-9-12-fall-2026"
+            "science-9-12-fall-2026",
+            "science-g9-lessons-fall-2026",
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -640,7 +853,10 @@
         {
           "gradeBand": "12",
           "packIds": [
-            "science-9-12-fall-2026"
+            "science-9-12-fall-2026",
+            "science-g9-lessons-fall-2026",
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -662,7 +878,9 @@
             "social-studies-k-fall-2026",
             "social-studies-k-lessons-fall-2026",
             "social-studies-1-fall-2026",
-            "social-studies-2-fall-2026"
+            "social-studies-g1-lessons-fall-2026",
+            "social-studies-2-fall-2026",
+            "social-studies-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "social-studies-prek-fall-2026",
@@ -680,7 +898,9 @@
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
             "social-studies-1-fall-2026",
-            "social-studies-2-fall-2026"
+            "social-studies-g1-lessons-fall-2026",
+            "social-studies-2-fall-2026",
+            "social-studies-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "social-studies-k-fall-2026",
@@ -694,14 +914,17 @@
           "gradeBand": "1",
           "packIds": [
             "social-studies-1-fall-2026",
+            "social-studies-g1-lessons-fall-2026",
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
             "social-studies-k-fall-2026",
             "social-studies-k-lessons-fall-2026",
-            "social-studies-2-fall-2026"
+            "social-studies-2-fall-2026",
+            "social-studies-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "social-studies-1-fall-2026"
+            "social-studies-1-fall-2026",
+            "social-studies-g1-lessons-fall-2026"
           ],
           "starterPackIds": [
             "chrono-history-k2-starter"
@@ -711,14 +934,17 @@
           "gradeBand": "2",
           "packIds": [
             "social-studies-2-fall-2026",
+            "social-studies-g2-lessons-fall-2026",
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
             "social-studies-k-fall-2026",
             "social-studies-k-lessons-fall-2026",
-            "social-studies-1-fall-2026"
+            "social-studies-1-fall-2026",
+            "social-studies-g1-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "social-studies-2-fall-2026"
+            "social-studies-2-fall-2026",
+            "social-studies-g2-lessons-fall-2026"
           ],
           "starterPackIds": [
             "chrono-history-k2-starter"
@@ -736,27 +962,41 @@
         {
           "gradeBand": "3",
           "packIds": [
-            "history-3-5-fall-2026"
+            "history-3-5-fall-2026",
+            "social-studies-g3-lessons-fall-2026",
+            "social-studies-g4-lessons-fall-2026",
+            "social-studies-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "history-3-5-fall-2026"
+            "history-3-5-fall-2026",
+            "social-studies-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
-            "history-3-5-fall-2026"
+            "social-studies-g4-lessons-fall-2026",
+            "history-3-5-fall-2026",
+            "social-studies-g3-lessons-fall-2026",
+            "social-studies-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
-            "history-3-5-fall-2026"
+            "social-studies-g5-lessons-fall-2026",
+            "history-3-5-fall-2026",
+            "social-studies-g3-lessons-fall-2026",
+            "social-studies-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -772,30 +1012,44 @@
           "gradeBand": "6",
           "packIds": [
             "social-studies-6-8-fall-2026",
-            "social-studies-6-8-loops-fall-2026"
+            "social-studies-6-8-loops-fall-2026",
+            "social-studies-g6-lessons-fall-2026",
+            "social-studies-g7-lessons-fall-2026",
+            "social-studies-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "social-studies-6-8-fall-2026",
-            "social-studies-6-8-loops-fall-2026"
+            "social-studies-6-8-loops-fall-2026",
+            "social-studies-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "social-studies-g7-lessons-fall-2026",
             "social-studies-6-8-fall-2026",
-            "social-studies-6-8-loops-fall-2026"
+            "social-studies-6-8-loops-fall-2026",
+            "social-studies-g6-lessons-fall-2026",
+            "social-studies-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "social-studies-g8-lessons-fall-2026",
             "social-studies-6-8-fall-2026",
-            "social-studies-6-8-loops-fall-2026"
+            "social-studies-6-8-loops-fall-2026",
+            "social-studies-g6-lessons-fall-2026",
+            "social-studies-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -810,35 +1064,58 @@
         {
           "gradeBand": "9",
           "packIds": [
-            "social-studies-9-12-fall-2026"
+            "social-studies-9-12-fall-2026",
+            "social-studies-g9-lessons-fall-2026",
+            "social-studies-g10-lessons-fall-2026",
+            "social-studies-g11-lessons-fall-2026",
+            "social-studies-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "social-studies-9-12-fall-2026"
+            "social-studies-9-12-fall-2026",
+            "social-studies-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
-            "social-studies-9-12-fall-2026"
+            "social-studies-g10-lessons-fall-2026",
+            "social-studies-9-12-fall-2026",
+            "social-studies-g9-lessons-fall-2026",
+            "social-studies-g11-lessons-fall-2026",
+            "social-studies-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
-            "social-studies-9-12-fall-2026"
+            "social-studies-g11-lessons-fall-2026",
+            "social-studies-9-12-fall-2026",
+            "social-studies-g9-lessons-fall-2026",
+            "social-studies-g10-lessons-fall-2026",
+            "social-studies-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
-            "social-studies-9-12-fall-2026"
+            "social-studies-g12-lessons-fall-2026",
+            "social-studies-9-12-fall-2026",
+            "social-studies-g9-lessons-fall-2026",
+            "social-studies-g10-lessons-fall-2026",
+            "social-studies-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -942,17 +1219,20 @@
         {
           "gradeBand": "3",
           "packIds": [
-            "coding-3-5-fall-2026"
+            "coding-3-5-fall-2026",
+            "coding-g3-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "coding-3-5-fall-2026"
+            "coding-3-5-fall-2026",
+            "coding-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
-            "coding-3-5-fall-2026"
+            "coding-3-5-fall-2026",
+            "coding-g3-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -960,7 +1240,8 @@
         {
           "gradeBand": "5",
           "packIds": [
-            "coding-3-5-fall-2026"
+            "coding-3-5-fall-2026",
+            "coding-g3-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -977,17 +1258,20 @@
         {
           "gradeBand": "6",
           "packIds": [
-            "coding-6-8-fall-2026"
+            "coding-6-8-fall-2026",
+            "coding-g6-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "coding-6-8-fall-2026"
+            "coding-6-8-fall-2026",
+            "coding-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
-            "coding-6-8-fall-2026"
+            "coding-6-8-fall-2026",
+            "coding-g6-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -995,7 +1279,8 @@
         {
           "gradeBand": "8",
           "packIds": [
-            "coding-6-8-fall-2026"
+            "coding-6-8-fall-2026",
+            "coding-g6-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -1012,17 +1297,22 @@
         {
           "gradeBand": "9",
           "packIds": [
-            "coding-9-12-fall-2026"
+            "coding-9-12-fall-2026",
+            "coding-g9-lessons-fall-2026",
+            "coding-g11-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "coding-9-12-fall-2026"
+            "coding-9-12-fall-2026",
+            "coding-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
-            "coding-9-12-fall-2026"
+            "coding-9-12-fall-2026",
+            "coding-g9-lessons-fall-2026",
+            "coding-g11-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -1030,15 +1320,21 @@
         {
           "gradeBand": "11",
           "packIds": [
-            "coding-9-12-fall-2026"
+            "coding-g11-lessons-fall-2026",
+            "coding-9-12-fall-2026",
+            "coding-g9-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "coding-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
-            "coding-9-12-fall-2026"
+            "coding-9-12-fall-2026",
+            "coding-g9-lessons-fall-2026",
+            "coding-g11-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -1060,7 +1356,9 @@
             "speech-early-fall-2026",
             "speech-k-fall-2026",
             "speech-k-lessons-fall-2026",
-            "speech-1-2-fall-2026"
+            "speech-1-2-fall-2026",
+            "speech-g1-lessons-fall-2026",
+            "speech-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "speech-prek-fall-2026",
@@ -1079,6 +1377,8 @@
             "speech-prek-fall-2026",
             "speech-prek-protocols-fall-2026",
             "speech-1-2-fall-2026",
+            "speech-g1-lessons-fall-2026",
+            "speech-g2-lessons-fall-2026",
             "speech-early-fall-2026"
           ],
           "exactPackIds": [
@@ -1093,14 +1393,17 @@
           "gradeBand": "1",
           "packIds": [
             "speech-1-2-fall-2026",
+            "speech-g1-lessons-fall-2026",
             "speech-prek-fall-2026",
             "speech-prek-protocols-fall-2026",
             "speech-k-fall-2026",
             "speech-k-lessons-fall-2026",
+            "speech-g2-lessons-fall-2026",
             "speech-early-fall-2026"
           ],
           "exactPackIds": [
-            "speech-1-2-fall-2026"
+            "speech-1-2-fall-2026",
+            "speech-g1-lessons-fall-2026"
           ],
           "starterPackIds": [
             "echo-speech-early-starter"
@@ -1109,14 +1412,18 @@
         {
           "gradeBand": "2",
           "packIds": [
+            "speech-g2-lessons-fall-2026",
             "speech-prek-fall-2026",
             "speech-prek-protocols-fall-2026",
             "speech-k-fall-2026",
             "speech-k-lessons-fall-2026",
             "speech-1-2-fall-2026",
+            "speech-g1-lessons-fall-2026",
             "speech-early-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "speech-g2-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "echo-speech-early-starter"
           ]
@@ -1134,30 +1441,44 @@
           "gradeBand": "3",
           "packIds": [
             "speech-3-fall-2026",
-            "speech-3-5-depth-fall-2026"
+            "speech-3-5-depth-fall-2026",
+            "speech-g3-lessons-fall-2026",
+            "speech-g4-lessons-fall-2026",
+            "speech-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
             "speech-3-fall-2026",
-            "speech-3-5-depth-fall-2026"
+            "speech-3-5-depth-fall-2026",
+            "speech-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
+            "speech-g4-lessons-fall-2026",
             "speech-3-fall-2026",
-            "speech-3-5-depth-fall-2026"
+            "speech-3-5-depth-fall-2026",
+            "speech-g3-lessons-fall-2026",
+            "speech-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "speech-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
+            "speech-g5-lessons-fall-2026",
             "speech-3-fall-2026",
-            "speech-3-5-depth-fall-2026"
+            "speech-3-5-depth-fall-2026",
+            "speech-g3-lessons-fall-2026",
+            "speech-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "speech-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1173,30 +1494,44 @@
           "gradeBand": "6",
           "packIds": [
             "speech-6-fall-2026",
-            "speech-6-8-depth-fall-2026"
+            "speech-6-8-depth-fall-2026",
+            "speech-g6-lessons-fall-2026",
+            "speech-g7-lessons-fall-2026",
+            "speech-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "speech-6-fall-2026",
-            "speech-6-8-depth-fall-2026"
+            "speech-6-8-depth-fall-2026",
+            "speech-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "speech-g7-lessons-fall-2026",
             "speech-6-fall-2026",
-            "speech-6-8-depth-fall-2026"
+            "speech-6-8-depth-fall-2026",
+            "speech-g6-lessons-fall-2026",
+            "speech-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "speech-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "speech-g8-lessons-fall-2026",
             "speech-6-fall-2026",
-            "speech-6-8-depth-fall-2026"
+            "speech-6-8-depth-fall-2026",
+            "speech-g6-lessons-fall-2026",
+            "speech-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "speech-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1212,39 +1547,67 @@
           "gradeBand": "9",
           "packIds": [
             "speech-9-fall-2026",
-            "speech-9-12-depth-fall-2026"
+            "speech-9-12-depth-fall-2026",
+            "speech-g9-lessons-fall-2026",
+            "speech-g10-lessons-fall-2026",
+            "speech-g11-lessons-fall-2026",
+            "speech-g12-lessons-fall-2026",
+            "ela-g11-lessons-fall-2026"
           ],
           "exactPackIds": [
             "speech-9-fall-2026",
-            "speech-9-12-depth-fall-2026"
+            "speech-9-12-depth-fall-2026",
+            "speech-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
+            "speech-g10-lessons-fall-2026",
             "speech-9-fall-2026",
-            "speech-9-12-depth-fall-2026"
+            "speech-9-12-depth-fall-2026",
+            "speech-g9-lessons-fall-2026",
+            "speech-g11-lessons-fall-2026",
+            "speech-g12-lessons-fall-2026",
+            "ela-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "speech-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
+            "speech-g11-lessons-fall-2026",
+            "ela-g11-lessons-fall-2026",
             "speech-9-fall-2026",
-            "speech-9-12-depth-fall-2026"
+            "speech-9-12-depth-fall-2026",
+            "speech-g9-lessons-fall-2026",
+            "speech-g10-lessons-fall-2026",
+            "speech-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "speech-g11-lessons-fall-2026",
+            "ela-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
+            "speech-g12-lessons-fall-2026",
             "speech-9-fall-2026",
-            "speech-9-12-depth-fall-2026"
+            "speech-9-12-depth-fall-2026",
+            "speech-g9-lessons-fall-2026",
+            "speech-g10-lessons-fall-2026",
+            "speech-g11-lessons-fall-2026",
+            "ela-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "speech-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1263,7 +1626,10 @@
             "sel-prek-protocols-fall-2026",
             "sel-k-fall-2026",
             "sel-k2-fall-2026",
-            "sel-k-lessons-fall-2026"
+            "sel-k-lessons-fall-2026",
+            "sel-k-gap-fall-2026",
+            "sel-g1-lessons-fall-2026",
+            "sel-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "sel-prek-fall-2026",
@@ -1279,13 +1645,17 @@
             "sel-k-fall-2026",
             "sel-k2-fall-2026",
             "sel-k-lessons-fall-2026",
+            "sel-k-gap-fall-2026",
             "sel-prek-fall-2026",
-            "sel-prek-protocols-fall-2026"
+            "sel-prek-protocols-fall-2026",
+            "sel-g1-lessons-fall-2026",
+            "sel-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "sel-k-fall-2026",
             "sel-k2-fall-2026",
-            "sel-k-lessons-fall-2026"
+            "sel-k-lessons-fall-2026",
+            "sel-k-gap-fall-2026"
           ],
           "starterPackIds": [
             "harmony-sel-k2-starter"
@@ -1294,13 +1664,18 @@
         {
           "gradeBand": "1",
           "packIds": [
+            "sel-g1-lessons-fall-2026",
             "sel-prek-fall-2026",
             "sel-prek-protocols-fall-2026",
             "sel-k-fall-2026",
             "sel-k2-fall-2026",
-            "sel-k-lessons-fall-2026"
+            "sel-k-lessons-fall-2026",
+            "sel-k-gap-fall-2026",
+            "sel-g2-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g1-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "harmony-sel-k2-starter"
           ]
@@ -1308,13 +1683,18 @@
         {
           "gradeBand": "2",
           "packIds": [
+            "sel-g2-lessons-fall-2026",
             "sel-prek-fall-2026",
             "sel-prek-protocols-fall-2026",
             "sel-k-fall-2026",
             "sel-k2-fall-2026",
-            "sel-k-lessons-fall-2026"
+            "sel-k-lessons-fall-2026",
+            "sel-k-gap-fall-2026",
+            "sel-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g2-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "harmony-sel-k2-starter"
           ]
@@ -1332,30 +1712,44 @@
           "gradeBand": "3",
           "packIds": [
             "sel-3-5-fall-2026",
-            "sel-3-5-depth-fall-2026"
+            "sel-3-5-depth-fall-2026",
+            "sel-g3-lessons-fall-2026",
+            "sel-g4-lessons-fall-2026",
+            "sel-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
             "sel-3-5-fall-2026",
-            "sel-3-5-depth-fall-2026"
+            "sel-3-5-depth-fall-2026",
+            "sel-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
+            "sel-g4-lessons-fall-2026",
             "sel-3-5-fall-2026",
-            "sel-3-5-depth-fall-2026"
+            "sel-3-5-depth-fall-2026",
+            "sel-g3-lessons-fall-2026",
+            "sel-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
+            "sel-g5-lessons-fall-2026",
             "sel-3-5-fall-2026",
-            "sel-3-5-depth-fall-2026"
+            "sel-3-5-depth-fall-2026",
+            "sel-g3-lessons-fall-2026",
+            "sel-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1371,30 +1765,44 @@
           "gradeBand": "6",
           "packIds": [
             "sel-6-8-fall-2026",
-            "sel-6-8-loops-fall-2026"
+            "sel-6-8-loops-fall-2026",
+            "sel-g6-lessons-fall-2026",
+            "sel-g7-lessons-fall-2026",
+            "sel-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "sel-6-8-fall-2026",
-            "sel-6-8-loops-fall-2026"
+            "sel-6-8-loops-fall-2026",
+            "sel-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "sel-g7-lessons-fall-2026",
             "sel-6-8-fall-2026",
-            "sel-6-8-loops-fall-2026"
+            "sel-6-8-loops-fall-2026",
+            "sel-g6-lessons-fall-2026",
+            "sel-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "sel-g8-lessons-fall-2026",
             "sel-6-8-fall-2026",
-            "sel-6-8-loops-fall-2026"
+            "sel-6-8-loops-fall-2026",
+            "sel-g6-lessons-fall-2026",
+            "sel-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1410,39 +1818,62 @@
           "gradeBand": "9",
           "packIds": [
             "sel-9-12-fall-2026",
-            "sel-9-12-depth-fall-2026"
+            "sel-9-12-depth-fall-2026",
+            "sel-g9-lessons-fall-2026",
+            "sel-g10-lessons-fall-2026",
+            "sel-g11-lessons-fall-2026",
+            "sel-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
             "sel-9-12-fall-2026",
-            "sel-9-12-depth-fall-2026"
+            "sel-9-12-depth-fall-2026",
+            "sel-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
+            "sel-g10-lessons-fall-2026",
             "sel-9-12-fall-2026",
-            "sel-9-12-depth-fall-2026"
+            "sel-9-12-depth-fall-2026",
+            "sel-g9-lessons-fall-2026",
+            "sel-g11-lessons-fall-2026",
+            "sel-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
+            "sel-g11-lessons-fall-2026",
             "sel-9-12-fall-2026",
-            "sel-9-12-depth-fall-2026"
+            "sel-9-12-depth-fall-2026",
+            "sel-g9-lessons-fall-2026",
+            "sel-g10-lessons-fall-2026",
+            "sel-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
+            "sel-g12-lessons-fall-2026",
             "sel-9-12-fall-2026",
-            "sel-9-12-depth-fall-2026"
+            "sel-9-12-depth-fall-2026",
+            "sel-g9-lessons-fall-2026",
+            "sel-g10-lessons-fall-2026",
+            "sel-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "sel-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1461,7 +1892,9 @@
             "geography-prek-protocols-fall-2026",
             "geography-k-fall-2026",
             "geography-k2-fall-2026",
-            "geography-k-lessons-fall-2026"
+            "geography-k-lessons-fall-2026",
+            "geography-g1-lessons-fall-2026",
+            "geography-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "geography-prek-fall-2026",
@@ -1478,7 +1911,9 @@
             "geography-k2-fall-2026",
             "geography-k-lessons-fall-2026",
             "geography-prek-fall-2026",
-            "geography-prek-protocols-fall-2026"
+            "geography-prek-protocols-fall-2026",
+            "geography-g1-lessons-fall-2026",
+            "geography-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "geography-k-fall-2026",
@@ -1492,13 +1927,17 @@
         {
           "gradeBand": "1",
           "packIds": [
+            "geography-g1-lessons-fall-2026",
             "geography-prek-fall-2026",
             "geography-prek-protocols-fall-2026",
             "geography-k-fall-2026",
             "geography-k2-fall-2026",
-            "geography-k-lessons-fall-2026"
+            "geography-k-lessons-fall-2026",
+            "geography-g2-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g1-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "atlas-geography-k2-starter"
           ]
@@ -1506,13 +1945,17 @@
         {
           "gradeBand": "2",
           "packIds": [
+            "geography-g2-lessons-fall-2026",
             "geography-prek-fall-2026",
             "geography-prek-protocols-fall-2026",
             "geography-k-fall-2026",
             "geography-k2-fall-2026",
-            "geography-k-lessons-fall-2026"
+            "geography-k-lessons-fall-2026",
+            "geography-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g2-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "atlas-geography-k2-starter"
           ]
@@ -1530,30 +1973,44 @@
           "gradeBand": "3",
           "packIds": [
             "geography-3-5-fall-2026",
-            "geography-3-5-depth-fall-2026"
+            "geography-3-5-depth-fall-2026",
+            "geography-g3-lessons-fall-2026",
+            "geography-g4-lessons-fall-2026",
+            "geography-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
             "geography-3-5-fall-2026",
-            "geography-3-5-depth-fall-2026"
+            "geography-3-5-depth-fall-2026",
+            "geography-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
+            "geography-g4-lessons-fall-2026",
             "geography-3-5-fall-2026",
-            "geography-3-5-depth-fall-2026"
+            "geography-3-5-depth-fall-2026",
+            "geography-g3-lessons-fall-2026",
+            "geography-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
+            "geography-g5-lessons-fall-2026",
             "geography-3-5-fall-2026",
-            "geography-3-5-depth-fall-2026"
+            "geography-3-5-depth-fall-2026",
+            "geography-g3-lessons-fall-2026",
+            "geography-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1569,30 +2026,44 @@
           "gradeBand": "6",
           "packIds": [
             "geography-6-8-fall-2026",
-            "geography-6-8-loops-fall-2026"
+            "geography-6-8-loops-fall-2026",
+            "geography-g6-lessons-fall-2026",
+            "geography-g7-lessons-fall-2026",
+            "geography-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "geography-6-8-fall-2026",
-            "geography-6-8-loops-fall-2026"
+            "geography-6-8-loops-fall-2026",
+            "geography-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "geography-g7-lessons-fall-2026",
             "geography-6-8-fall-2026",
-            "geography-6-8-loops-fall-2026"
+            "geography-6-8-loops-fall-2026",
+            "geography-g6-lessons-fall-2026",
+            "geography-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "geography-g8-lessons-fall-2026",
             "geography-6-8-fall-2026",
-            "geography-6-8-loops-fall-2026"
+            "geography-6-8-loops-fall-2026",
+            "geography-g6-lessons-fall-2026",
+            "geography-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1607,35 +2078,58 @@
         {
           "gradeBand": "9",
           "packIds": [
-            "geography-9-12-fall-2026"
+            "geography-9-12-fall-2026",
+            "geography-g9-lessons-fall-2026",
+            "geography-g10-lessons-fall-2026",
+            "geography-g11-lessons-fall-2026",
+            "geography-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "geography-9-12-fall-2026"
+            "geography-9-12-fall-2026",
+            "geography-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
-            "geography-9-12-fall-2026"
+            "geography-g10-lessons-fall-2026",
+            "geography-9-12-fall-2026",
+            "geography-g9-lessons-fall-2026",
+            "geography-g11-lessons-fall-2026",
+            "geography-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
-            "geography-9-12-fall-2026"
+            "geography-g11-lessons-fall-2026",
+            "geography-9-12-fall-2026",
+            "geography-g9-lessons-fall-2026",
+            "geography-g10-lessons-fall-2026",
+            "geography-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
-            "geography-9-12-fall-2026"
+            "geography-g12-lessons-fall-2026",
+            "geography-9-12-fall-2026",
+            "geography-g9-lessons-fall-2026",
+            "geography-g10-lessons-fall-2026",
+            "geography-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "geography-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1654,7 +2148,9 @@
             "music-prek-protocols-fall-2026",
             "music-k-fall-2026",
             "music-k2-fall-2026",
-            "music-k-lessons-fall-2026"
+            "music-k-lessons-fall-2026",
+            "music-g1-lessons-fall-2026",
+            "music-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "music-prek-fall-2026",
@@ -1671,7 +2167,9 @@
             "music-k2-fall-2026",
             "music-k-lessons-fall-2026",
             "music-prek-fall-2026",
-            "music-prek-protocols-fall-2026"
+            "music-prek-protocols-fall-2026",
+            "music-g1-lessons-fall-2026",
+            "music-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "music-k-fall-2026",
@@ -1685,13 +2183,17 @@
         {
           "gradeBand": "1",
           "packIds": [
+            "music-g1-lessons-fall-2026",
             "music-prek-fall-2026",
             "music-prek-protocols-fall-2026",
             "music-k-fall-2026",
             "music-k2-fall-2026",
-            "music-k-lessons-fall-2026"
+            "music-k-lessons-fall-2026",
+            "music-g2-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g1-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "cadence-music-k2-starter"
           ]
@@ -1699,13 +2201,17 @@
         {
           "gradeBand": "2",
           "packIds": [
+            "music-g2-lessons-fall-2026",
             "music-prek-fall-2026",
             "music-prek-protocols-fall-2026",
             "music-k-fall-2026",
             "music-k2-fall-2026",
-            "music-k-lessons-fall-2026"
+            "music-k-lessons-fall-2026",
+            "music-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g2-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "cadence-music-k2-starter"
           ]
@@ -1722,27 +2228,41 @@
         {
           "gradeBand": "3",
           "packIds": [
-            "music-3-5-fall-2026"
+            "music-3-5-fall-2026",
+            "music-g3-lessons-fall-2026",
+            "music-g4-lessons-fall-2026",
+            "music-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "music-3-5-fall-2026"
+            "music-3-5-fall-2026",
+            "music-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
-            "music-3-5-fall-2026"
+            "music-g4-lessons-fall-2026",
+            "music-3-5-fall-2026",
+            "music-g3-lessons-fall-2026",
+            "music-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
-            "music-3-5-fall-2026"
+            "music-g5-lessons-fall-2026",
+            "music-3-5-fall-2026",
+            "music-g3-lessons-fall-2026",
+            "music-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1758,30 +2278,44 @@
           "gradeBand": "6",
           "packIds": [
             "music-6-8-fall-2026",
-            "music-6-8-loops-fall-2026"
+            "music-6-8-loops-fall-2026",
+            "music-g6-lessons-fall-2026",
+            "music-g7-lessons-fall-2026",
+            "music-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "music-6-8-fall-2026",
-            "music-6-8-loops-fall-2026"
+            "music-6-8-loops-fall-2026",
+            "music-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "music-g7-lessons-fall-2026",
             "music-6-8-fall-2026",
-            "music-6-8-loops-fall-2026"
+            "music-6-8-loops-fall-2026",
+            "music-g6-lessons-fall-2026",
+            "music-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "music-g8-lessons-fall-2026",
             "music-6-8-fall-2026",
-            "music-6-8-loops-fall-2026"
+            "music-6-8-loops-fall-2026",
+            "music-g6-lessons-fall-2026",
+            "music-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1796,35 +2330,58 @@
         {
           "gradeBand": "9",
           "packIds": [
-            "music-9-12-fall-2026"
+            "music-9-12-fall-2026",
+            "music-g9-lessons-fall-2026",
+            "music-g10-lessons-fall-2026",
+            "music-g11-lessons-fall-2026",
+            "music-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "music-9-12-fall-2026"
+            "music-9-12-fall-2026",
+            "music-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
-            "music-9-12-fall-2026"
+            "music-g10-lessons-fall-2026",
+            "music-9-12-fall-2026",
+            "music-g9-lessons-fall-2026",
+            "music-g11-lessons-fall-2026",
+            "music-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
-            "music-9-12-fall-2026"
+            "music-g11-lessons-fall-2026",
+            "music-9-12-fall-2026",
+            "music-g9-lessons-fall-2026",
+            "music-g10-lessons-fall-2026",
+            "music-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
-            "music-9-12-fall-2026"
+            "music-g12-lessons-fall-2026",
+            "music-9-12-fall-2026",
+            "music-g9-lessons-fall-2026",
+            "music-g10-lessons-fall-2026",
+            "music-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "music-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1844,7 +2401,9 @@
             "pe-health-k-fall-2026",
             "pe-health-k2-fall-2026",
             "pe-health-k-lessons-fall-2026",
-            "pe-health-1-2-fall-2026"
+            "pe-health-1-2-fall-2026",
+            "pe-health-g1-lessons-fall-2026",
+            "pe-health-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "pe-health-prek-fall-2026",
@@ -1862,7 +2421,9 @@
             "pe-health-k-lessons-fall-2026",
             "pe-health-prek-fall-2026",
             "pe-health-prek-protocols-fall-2026",
-            "pe-health-1-2-fall-2026"
+            "pe-health-1-2-fall-2026",
+            "pe-health-g1-lessons-fall-2026",
+            "pe-health-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "pe-health-k-fall-2026",
@@ -1877,14 +2438,17 @@
           "gradeBand": "1",
           "packIds": [
             "pe-health-1-2-fall-2026",
+            "pe-health-g1-lessons-fall-2026",
             "pe-health-prek-fall-2026",
             "pe-health-prek-protocols-fall-2026",
             "pe-health-k-fall-2026",
             "pe-health-k2-fall-2026",
-            "pe-health-k-lessons-fall-2026"
+            "pe-health-k-lessons-fall-2026",
+            "pe-health-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "pe-health-1-2-fall-2026"
+            "pe-health-1-2-fall-2026",
+            "pe-health-g1-lessons-fall-2026"
           ],
           "starterPackIds": [
             "vigor-pe-health-k2-starter"
@@ -1893,14 +2457,18 @@
         {
           "gradeBand": "2",
           "packIds": [
+            "pe-health-g2-lessons-fall-2026",
             "pe-health-prek-fall-2026",
             "pe-health-prek-protocols-fall-2026",
             "pe-health-k-fall-2026",
             "pe-health-k2-fall-2026",
             "pe-health-k-lessons-fall-2026",
-            "pe-health-1-2-fall-2026"
+            "pe-health-1-2-fall-2026",
+            "pe-health-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "pe-health-g2-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "vigor-pe-health-k2-starter"
           ]
@@ -1918,30 +2486,44 @@
           "gradeBand": "3",
           "packIds": [
             "pe-health-3-5-fall-2026",
-            "pe-health-3-5-depth-fall-2026"
+            "pe-health-3-5-depth-fall-2026",
+            "pe-health-g3-lessons-fall-2026",
+            "pe-health-g4-lessons-fall-2026",
+            "pe-health-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
             "pe-health-3-5-fall-2026",
-            "pe-health-3-5-depth-fall-2026"
+            "pe-health-3-5-depth-fall-2026",
+            "pe-health-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
+            "pe-health-g4-lessons-fall-2026",
             "pe-health-3-5-fall-2026",
-            "pe-health-3-5-depth-fall-2026"
+            "pe-health-3-5-depth-fall-2026",
+            "pe-health-g3-lessons-fall-2026",
+            "pe-health-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "pe-health-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
+            "pe-health-g5-lessons-fall-2026",
             "pe-health-3-5-fall-2026",
-            "pe-health-3-5-depth-fall-2026"
+            "pe-health-3-5-depth-fall-2026",
+            "pe-health-g3-lessons-fall-2026",
+            "pe-health-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "pe-health-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1957,30 +2539,44 @@
           "gradeBand": "6",
           "packIds": [
             "pe-health-6-8-fall-2026",
-            "pe-health-6-8-loops-fall-2026"
+            "pe-health-6-8-loops-fall-2026",
+            "pe-health-g6-lessons-fall-2026",
+            "pe-health-g7-lessons-fall-2026",
+            "pe-health-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "pe-health-6-8-fall-2026",
-            "pe-health-6-8-loops-fall-2026"
+            "pe-health-6-8-loops-fall-2026",
+            "pe-health-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "pe-health-g7-lessons-fall-2026",
             "pe-health-6-8-fall-2026",
-            "pe-health-6-8-loops-fall-2026"
+            "pe-health-6-8-loops-fall-2026",
+            "pe-health-g6-lessons-fall-2026",
+            "pe-health-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "pe-health-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "pe-health-g8-lessons-fall-2026",
             "pe-health-6-8-fall-2026",
-            "pe-health-6-8-loops-fall-2026"
+            "pe-health-6-8-loops-fall-2026",
+            "pe-health-g6-lessons-fall-2026",
+            "pe-health-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "pe-health-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -1995,35 +2591,58 @@
         {
           "gradeBand": "9",
           "packIds": [
-            "pe-health-9-12-fall-2026"
+            "pe-health-9-12-fall-2026",
+            "pe-health-g9-lessons-fall-2026",
+            "pe-health-g10-lessons-fall-2026",
+            "pe-health-g11-lessons-fall-2026",
+            "pe-health-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "pe-health-9-12-fall-2026"
+            "pe-health-9-12-fall-2026",
+            "pe-health-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
-            "pe-health-9-12-fall-2026"
+            "pe-health-g10-lessons-fall-2026",
+            "pe-health-9-12-fall-2026",
+            "pe-health-g9-lessons-fall-2026",
+            "pe-health-g11-lessons-fall-2026",
+            "pe-health-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "pe-health-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
-            "pe-health-9-12-fall-2026"
+            "pe-health-g11-lessons-fall-2026",
+            "pe-health-9-12-fall-2026",
+            "pe-health-g9-lessons-fall-2026",
+            "pe-health-g10-lessons-fall-2026",
+            "pe-health-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "pe-health-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
-            "pe-health-9-12-fall-2026"
+            "pe-health-g12-lessons-fall-2026",
+            "pe-health-9-12-fall-2026",
+            "pe-health-g9-lessons-fall-2026",
+            "pe-health-g10-lessons-fall-2026",
+            "pe-health-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "pe-health-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2041,7 +2660,9 @@
             "world-languages-prek-fall-2026",
             "world-languages-prek-protocols-fall-2026",
             "world-languages-k-fall-2026",
-            "world-languages-k-lessons-fall-2026"
+            "world-languages-k-lessons-fall-2026",
+            "world-languages-g1-lessons-fall-2026",
+            "world-languages-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "world-languages-prek-fall-2026",
@@ -2055,7 +2676,9 @@
             "world-languages-k-fall-2026",
             "world-languages-k-lessons-fall-2026",
             "world-languages-prek-fall-2026",
-            "world-languages-prek-protocols-fall-2026"
+            "world-languages-prek-protocols-fall-2026",
+            "world-languages-g1-lessons-fall-2026",
+            "world-languages-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "world-languages-k-fall-2026",
@@ -2066,23 +2689,31 @@
         {
           "gradeBand": "1",
           "packIds": [
+            "world-languages-g1-lessons-fall-2026",
             "world-languages-prek-fall-2026",
             "world-languages-prek-protocols-fall-2026",
             "world-languages-k-fall-2026",
-            "world-languages-k-lessons-fall-2026"
+            "world-languages-k-lessons-fall-2026",
+            "world-languages-g2-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g1-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "2",
           "packIds": [
+            "world-languages-g2-lessons-fall-2026",
             "world-languages-prek-fall-2026",
             "world-languages-prek-protocols-fall-2026",
             "world-languages-k-fall-2026",
-            "world-languages-k-lessons-fall-2026"
+            "world-languages-k-lessons-fall-2026",
+            "world-languages-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g2-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2097,27 +2728,41 @@
         {
           "gradeBand": "3",
           "packIds": [
-            "world-languages-3-5-fall-2026"
+            "world-languages-3-5-fall-2026",
+            "world-languages-g3-lessons-fall-2026",
+            "world-languages-g4-lessons-fall-2026",
+            "world-languages-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "world-languages-3-5-fall-2026"
+            "world-languages-3-5-fall-2026",
+            "world-languages-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
-            "world-languages-3-5-fall-2026"
+            "world-languages-g4-lessons-fall-2026",
+            "world-languages-3-5-fall-2026",
+            "world-languages-g3-lessons-fall-2026",
+            "world-languages-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
-            "world-languages-3-5-fall-2026"
+            "world-languages-g5-lessons-fall-2026",
+            "world-languages-3-5-fall-2026",
+            "world-languages-g3-lessons-fall-2026",
+            "world-languages-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2133,11 +2778,15 @@
           "gradeBand": "6",
           "packIds": [
             "world-languages-novice-low-fall-2026",
-            "world-languages-6-8-fall-2026"
+            "world-languages-6-8-fall-2026",
+            "world-languages-g6-lessons-fall-2026",
+            "world-languages-g7-lessons-fall-2026",
+            "world-languages-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "world-languages-novice-low-fall-2026",
-            "world-languages-6-8-fall-2026"
+            "world-languages-6-8-fall-2026",
+            "world-languages-g6-lessons-fall-2026"
           ],
           "starterPackIds": [
             "lingua-world-languages-nl-starter"
@@ -2146,10 +2795,15 @@
         {
           "gradeBand": "7",
           "packIds": [
+            "world-languages-g7-lessons-fall-2026",
             "world-languages-novice-low-fall-2026",
-            "world-languages-6-8-fall-2026"
+            "world-languages-6-8-fall-2026",
+            "world-languages-g6-lessons-fall-2026",
+            "world-languages-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g7-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "lingua-world-languages-nl-starter"
           ]
@@ -2157,10 +2811,15 @@
         {
           "gradeBand": "8",
           "packIds": [
+            "world-languages-g8-lessons-fall-2026",
             "world-languages-novice-low-fall-2026",
-            "world-languages-6-8-fall-2026"
+            "world-languages-6-8-fall-2026",
+            "world-languages-g6-lessons-fall-2026",
+            "world-languages-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g8-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "lingua-world-languages-nl-starter"
           ]
@@ -2178,39 +2837,62 @@
           "gradeBand": "9",
           "packIds": [
             "world-languages-9-12-fall-2026",
-            "world-languages-9-12-depth-fall-2026"
+            "world-languages-9-12-depth-fall-2026",
+            "world-languages-g9-lessons-fall-2026",
+            "world-languages-g10-lessons-fall-2026",
+            "world-languages-g11-lessons-fall-2026",
+            "world-languages-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
             "world-languages-9-12-fall-2026",
-            "world-languages-9-12-depth-fall-2026"
+            "world-languages-9-12-depth-fall-2026",
+            "world-languages-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
+            "world-languages-g10-lessons-fall-2026",
             "world-languages-9-12-fall-2026",
-            "world-languages-9-12-depth-fall-2026"
+            "world-languages-9-12-depth-fall-2026",
+            "world-languages-g9-lessons-fall-2026",
+            "world-languages-g11-lessons-fall-2026",
+            "world-languages-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
+            "world-languages-g11-lessons-fall-2026",
             "world-languages-9-12-fall-2026",
-            "world-languages-9-12-depth-fall-2026"
+            "world-languages-9-12-depth-fall-2026",
+            "world-languages-g9-lessons-fall-2026",
+            "world-languages-g10-lessons-fall-2026",
+            "world-languages-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
+            "world-languages-g12-lessons-fall-2026",
             "world-languages-9-12-fall-2026",
-            "world-languages-9-12-depth-fall-2026"
+            "world-languages-9-12-depth-fall-2026",
+            "world-languages-g9-lessons-fall-2026",
+            "world-languages-g10-lessons-fall-2026",
+            "world-languages-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "world-languages-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2228,7 +2910,10 @@
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
             "stem-engineering-k-fall-2026",
-            "stem-engineering-k-lessons-fall-2026"
+            "stem-engineering-k-lessons-fall-2026",
+            "stem-engineering-k-gap-fall-2026",
+            "stem-engineering-g1-lessons-fall-2026",
+            "stem-engineering-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "stem-engineering-prek-fall-2026",
@@ -2241,35 +2926,49 @@
           "packIds": [
             "stem-engineering-k-fall-2026",
             "stem-engineering-k-lessons-fall-2026",
+            "stem-engineering-k-gap-fall-2026",
             "stem-engineering-prek-fall-2026",
-            "stem-engineering-prek-protocols-fall-2026"
+            "stem-engineering-prek-protocols-fall-2026",
+            "stem-engineering-g1-lessons-fall-2026",
+            "stem-engineering-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "stem-engineering-k-fall-2026",
-            "stem-engineering-k-lessons-fall-2026"
+            "stem-engineering-k-lessons-fall-2026",
+            "stem-engineering-k-gap-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "1",
           "packIds": [
+            "stem-engineering-g1-lessons-fall-2026",
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
             "stem-engineering-k-fall-2026",
-            "stem-engineering-k-lessons-fall-2026"
+            "stem-engineering-k-lessons-fall-2026",
+            "stem-engineering-k-gap-fall-2026",
+            "stem-engineering-g2-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g1-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "2",
           "packIds": [
+            "stem-engineering-g2-lessons-fall-2026",
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
             "stem-engineering-k-fall-2026",
-            "stem-engineering-k-lessons-fall-2026"
+            "stem-engineering-k-lessons-fall-2026",
+            "stem-engineering-k-gap-fall-2026",
+            "stem-engineering-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g2-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2284,10 +2983,14 @@
         {
           "gradeBand": "3",
           "packIds": [
-            "stem-engineering-3-5-fall-2026"
+            "stem-engineering-3-5-fall-2026",
+            "stem-engineering-g3-lessons-fall-2026",
+            "stem-engineering-g4-lessons-fall-2026",
+            "stem-engineering-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "stem-engineering-3-5-fall-2026"
+            "stem-engineering-3-5-fall-2026",
+            "stem-engineering-g3-lessons-fall-2026"
           ],
           "starterPackIds": [
             "forge-engineering-3-5-starter"
@@ -2296,9 +2999,14 @@
         {
           "gradeBand": "4",
           "packIds": [
-            "stem-engineering-3-5-fall-2026"
+            "stem-engineering-g4-lessons-fall-2026",
+            "stem-engineering-3-5-fall-2026",
+            "stem-engineering-g3-lessons-fall-2026",
+            "stem-engineering-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g4-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "forge-engineering-3-5-starter"
           ]
@@ -2306,9 +3014,14 @@
         {
           "gradeBand": "5",
           "packIds": [
-            "stem-engineering-3-5-fall-2026"
+            "stem-engineering-g5-lessons-fall-2026",
+            "stem-engineering-3-5-fall-2026",
+            "stem-engineering-g3-lessons-fall-2026",
+            "stem-engineering-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g5-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "forge-engineering-3-5-starter"
           ]
@@ -2325,27 +3038,41 @@
         {
           "gradeBand": "6",
           "packIds": [
-            "stem-engineering-6-8-fall-2026"
+            "stem-engineering-6-8-fall-2026",
+            "stem-engineering-g6-lessons-fall-2026",
+            "stem-engineering-g7-lessons-fall-2026",
+            "stem-engineering-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "stem-engineering-6-8-fall-2026"
+            "stem-engineering-6-8-fall-2026",
+            "stem-engineering-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
-            "stem-engineering-6-8-fall-2026"
+            "stem-engineering-g7-lessons-fall-2026",
+            "stem-engineering-6-8-fall-2026",
+            "stem-engineering-g6-lessons-fall-2026",
+            "stem-engineering-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
-            "stem-engineering-6-8-fall-2026"
+            "stem-engineering-g8-lessons-fall-2026",
+            "stem-engineering-6-8-fall-2026",
+            "stem-engineering-g6-lessons-fall-2026",
+            "stem-engineering-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2360,35 +3087,58 @@
         {
           "gradeBand": "9",
           "packIds": [
-            "stem-engineering-9-12-fall-2026"
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026",
+            "stem-engineering-g10-lessons-fall-2026",
+            "stem-engineering-g11-lessons-fall-2026",
+            "stem-engineering-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
-            "stem-engineering-9-12-fall-2026"
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
-            "stem-engineering-9-12-fall-2026"
+            "stem-engineering-g10-lessons-fall-2026",
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026",
+            "stem-engineering-g11-lessons-fall-2026",
+            "stem-engineering-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
-            "stem-engineering-9-12-fall-2026"
+            "stem-engineering-g11-lessons-fall-2026",
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026",
+            "stem-engineering-g10-lessons-fall-2026",
+            "stem-engineering-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
-            "stem-engineering-9-12-fall-2026"
+            "stem-engineering-g12-lessons-fall-2026",
+            "stem-engineering-9-12-fall-2026",
+            "stem-engineering-g9-lessons-fall-2026",
+            "stem-engineering-g10-lessons-fall-2026",
+            "stem-engineering-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "stem-engineering-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2412,7 +3162,11 @@
             "executive-function-k-fall-2026",
             "executive-function-k-lessons-fall-2026",
             "life-skills-1-2-fall-2026",
-            "executive-function-1-2-fall-2026"
+            "life-skills-g1-lessons-fall-2026",
+            "life-skills-g2-lessons-fall-2026",
+            "executive-function-1-2-fall-2026",
+            "executive-function-g1-lessons-fall-2026",
+            "executive-function-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "life-skills-prek-fall-2026",
@@ -2434,7 +3188,11 @@
             "executive-function-prek-fall-2026",
             "executive-function-prek-protocols-fall-2026",
             "life-skills-1-2-fall-2026",
-            "executive-function-1-2-fall-2026"
+            "life-skills-g1-lessons-fall-2026",
+            "life-skills-g2-lessons-fall-2026",
+            "executive-function-1-2-fall-2026",
+            "executive-function-g1-lessons-fall-2026",
+            "executive-function-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "life-skills-k-fall-2026",
@@ -2448,7 +3206,9 @@
           "gradeBand": "1",
           "packIds": [
             "life-skills-1-2-fall-2026",
+            "life-skills-g1-lessons-fall-2026",
             "executive-function-1-2-fall-2026",
+            "executive-function-g1-lessons-fall-2026",
             "life-skills-prek-fall-2026",
             "life-skills-prek-protocols-fall-2026",
             "executive-function-prek-fall-2026",
@@ -2456,17 +3216,23 @@
             "life-skills-k-fall-2026",
             "life-skills-k-lessons-fall-2026",
             "executive-function-k-fall-2026",
-            "executive-function-k-lessons-fall-2026"
+            "executive-function-k-lessons-fall-2026",
+            "life-skills-g2-lessons-fall-2026",
+            "executive-function-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "life-skills-1-2-fall-2026",
-            "executive-function-1-2-fall-2026"
+            "life-skills-g1-lessons-fall-2026",
+            "executive-function-1-2-fall-2026",
+            "executive-function-g1-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "2",
           "packIds": [
+            "life-skills-g2-lessons-fall-2026",
+            "executive-function-g2-lessons-fall-2026",
             "life-skills-prek-fall-2026",
             "life-skills-prek-protocols-fall-2026",
             "executive-function-prek-fall-2026",
@@ -2476,9 +3242,14 @@
             "executive-function-k-fall-2026",
             "executive-function-k-lessons-fall-2026",
             "life-skills-1-2-fall-2026",
-            "executive-function-1-2-fall-2026"
+            "life-skills-g1-lessons-fall-2026",
+            "executive-function-1-2-fall-2026",
+            "executive-function-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "life-skills-g2-lessons-fall-2026",
+            "executive-function-g2-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2494,30 +3265,56 @@
           "gradeBand": "3",
           "packIds": [
             "life-skills-3-5-fall-2026",
-            "executive-function-3-5-fall-2026"
+            "life-skills-g3-lessons-fall-2026",
+            "executive-function-3-5-fall-2026",
+            "executive-function-g3-lessons-fall-2026",
+            "life-skills-g4-lessons-fall-2026",
+            "life-skills-g5-lessons-fall-2026",
+            "executive-function-g4-lessons-fall-2026",
+            "executive-function-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
             "life-skills-3-5-fall-2026",
-            "executive-function-3-5-fall-2026"
+            "life-skills-g3-lessons-fall-2026",
+            "executive-function-3-5-fall-2026",
+            "executive-function-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
+            "life-skills-g4-lessons-fall-2026",
+            "executive-function-g4-lessons-fall-2026",
             "life-skills-3-5-fall-2026",
-            "executive-function-3-5-fall-2026"
+            "life-skills-g3-lessons-fall-2026",
+            "life-skills-g5-lessons-fall-2026",
+            "executive-function-3-5-fall-2026",
+            "executive-function-g3-lessons-fall-2026",
+            "executive-function-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "life-skills-g4-lessons-fall-2026",
+            "executive-function-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
+            "life-skills-g5-lessons-fall-2026",
+            "executive-function-g5-lessons-fall-2026",
             "life-skills-3-5-fall-2026",
-            "executive-function-3-5-fall-2026"
+            "life-skills-g3-lessons-fall-2026",
+            "life-skills-g4-lessons-fall-2026",
+            "executive-function-3-5-fall-2026",
+            "executive-function-g3-lessons-fall-2026",
+            "executive-function-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "life-skills-g5-lessons-fall-2026",
+            "executive-function-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2534,12 +3331,20 @@
           "packIds": [
             "life-skills-6-plus-fall-2026",
             "life-skills-6-8-loops-fall-2026",
-            "executive-function-6-8-fall-2026"
+            "life-skills-g6-lessons-fall-2026",
+            "executive-function-6-8-fall-2026",
+            "executive-function-g6-lessons-fall-2026",
+            "life-skills-g7-lessons-fall-2026",
+            "life-skills-g8-lessons-fall-2026",
+            "executive-function-g7-lessons-fall-2026",
+            "executive-function-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "life-skills-6-plus-fall-2026",
             "life-skills-6-8-loops-fall-2026",
-            "executive-function-6-8-fall-2026"
+            "life-skills-g6-lessons-fall-2026",
+            "executive-function-6-8-fall-2026",
+            "executive-function-g6-lessons-fall-2026"
           ],
           "starterPackIds": [
             "compass-life-skills-6-plus-starter"
@@ -2548,11 +3353,20 @@
         {
           "gradeBand": "7",
           "packIds": [
+            "life-skills-g7-lessons-fall-2026",
+            "executive-function-g7-lessons-fall-2026",
             "life-skills-6-plus-fall-2026",
             "life-skills-6-8-loops-fall-2026",
-            "executive-function-6-8-fall-2026"
+            "life-skills-g6-lessons-fall-2026",
+            "life-skills-g8-lessons-fall-2026",
+            "executive-function-6-8-fall-2026",
+            "executive-function-g6-lessons-fall-2026",
+            "executive-function-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "life-skills-g7-lessons-fall-2026",
+            "executive-function-g7-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "compass-life-skills-6-plus-starter"
           ]
@@ -2560,11 +3374,20 @@
         {
           "gradeBand": "8",
           "packIds": [
+            "life-skills-g8-lessons-fall-2026",
+            "executive-function-g8-lessons-fall-2026",
             "life-skills-6-plus-fall-2026",
             "life-skills-6-8-loops-fall-2026",
-            "executive-function-6-8-fall-2026"
+            "life-skills-g6-lessons-fall-2026",
+            "life-skills-g7-lessons-fall-2026",
+            "executive-function-6-8-fall-2026",
+            "executive-function-g6-lessons-fall-2026",
+            "executive-function-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "life-skills-g8-lessons-fall-2026",
+            "executive-function-g8-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "compass-life-skills-6-plus-starter"
           ]
@@ -2583,43 +3406,86 @@
           "packIds": [
             "life-skills-9-12-fall-2026",
             "life-skills-9-12-depth-fall-2026",
-            "executive-function-9-12-fall-2026"
+            "life-skills-g9-lessons-fall-2026",
+            "executive-function-9-12-fall-2026",
+            "executive-function-g9-lessons-fall-2026",
+            "life-skills-g10-lessons-fall-2026",
+            "life-skills-g11-lessons-fall-2026",
+            "life-skills-g12-lessons-fall-2026",
+            "executive-function-g10-lessons-fall-2026",
+            "executive-function-g11-lessons-fall-2026",
+            "executive-function-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
             "life-skills-9-12-fall-2026",
             "life-skills-9-12-depth-fall-2026",
-            "executive-function-9-12-fall-2026"
+            "life-skills-g9-lessons-fall-2026",
+            "executive-function-9-12-fall-2026",
+            "executive-function-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
+            "life-skills-g10-lessons-fall-2026",
+            "executive-function-g10-lessons-fall-2026",
             "life-skills-9-12-fall-2026",
             "life-skills-9-12-depth-fall-2026",
-            "executive-function-9-12-fall-2026"
+            "life-skills-g9-lessons-fall-2026",
+            "life-skills-g11-lessons-fall-2026",
+            "life-skills-g12-lessons-fall-2026",
+            "executive-function-9-12-fall-2026",
+            "executive-function-g9-lessons-fall-2026",
+            "executive-function-g11-lessons-fall-2026",
+            "executive-function-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "life-skills-g10-lessons-fall-2026",
+            "executive-function-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
+            "life-skills-g11-lessons-fall-2026",
+            "executive-function-g11-lessons-fall-2026",
             "life-skills-9-12-fall-2026",
             "life-skills-9-12-depth-fall-2026",
-            "executive-function-9-12-fall-2026"
+            "life-skills-g9-lessons-fall-2026",
+            "life-skills-g10-lessons-fall-2026",
+            "life-skills-g12-lessons-fall-2026",
+            "executive-function-9-12-fall-2026",
+            "executive-function-g9-lessons-fall-2026",
+            "executive-function-g10-lessons-fall-2026",
+            "executive-function-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "life-skills-g11-lessons-fall-2026",
+            "executive-function-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
+            "life-skills-g12-lessons-fall-2026",
+            "executive-function-g12-lessons-fall-2026",
             "life-skills-9-12-fall-2026",
             "life-skills-9-12-depth-fall-2026",
-            "executive-function-9-12-fall-2026"
+            "life-skills-g9-lessons-fall-2026",
+            "life-skills-g10-lessons-fall-2026",
+            "life-skills-g11-lessons-fall-2026",
+            "executive-function-9-12-fall-2026",
+            "executive-function-g9-lessons-fall-2026",
+            "executive-function-g10-lessons-fall-2026",
+            "executive-function-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "life-skills-g12-lessons-fall-2026",
+            "executive-function-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
@@ -2627,7 +3493,15 @@
           "packIds": [
             "life-skills-9-12-fall-2026",
             "life-skills-9-12-depth-fall-2026",
-            "executive-function-9-12-fall-2026"
+            "life-skills-g9-lessons-fall-2026",
+            "life-skills-g10-lessons-fall-2026",
+            "life-skills-g11-lessons-fall-2026",
+            "life-skills-g12-lessons-fall-2026",
+            "executive-function-9-12-fall-2026",
+            "executive-function-g9-lessons-fall-2026",
+            "executive-function-g10-lessons-fall-2026",
+            "executive-function-g11-lessons-fall-2026",
+            "executive-function-g12-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -2648,7 +3522,9 @@
             "creative-arts-prek-protocols-fall-2026",
             "creative-arts-k-fall-2026",
             "creative-arts-k2-fall-2026",
-            "creative-arts-k-lessons-fall-2026"
+            "creative-arts-k-lessons-fall-2026",
+            "creative-arts-g1-lessons-fall-2026",
+            "creative-arts-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "creative-arts-prek-fall-2026",
@@ -2665,7 +3541,9 @@
             "creative-arts-k2-fall-2026",
             "creative-arts-k-lessons-fall-2026",
             "creative-arts-prek-fall-2026",
-            "creative-arts-prek-protocols-fall-2026"
+            "creative-arts-prek-protocols-fall-2026",
+            "creative-arts-g1-lessons-fall-2026",
+            "creative-arts-g2-lessons-fall-2026"
           ],
           "exactPackIds": [
             "creative-arts-k-fall-2026",
@@ -2679,13 +3557,17 @@
         {
           "gradeBand": "1",
           "packIds": [
+            "creative-arts-g1-lessons-fall-2026",
             "creative-arts-prek-fall-2026",
             "creative-arts-prek-protocols-fall-2026",
             "creative-arts-k-fall-2026",
             "creative-arts-k2-fall-2026",
-            "creative-arts-k-lessons-fall-2026"
+            "creative-arts-k-lessons-fall-2026",
+            "creative-arts-g2-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g1-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "muse-creative-arts-k2-starter"
           ]
@@ -2693,13 +3575,17 @@
         {
           "gradeBand": "2",
           "packIds": [
+            "creative-arts-g2-lessons-fall-2026",
             "creative-arts-prek-fall-2026",
             "creative-arts-prek-protocols-fall-2026",
             "creative-arts-k-fall-2026",
             "creative-arts-k2-fall-2026",
-            "creative-arts-k-lessons-fall-2026"
+            "creative-arts-k-lessons-fall-2026",
+            "creative-arts-g1-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g2-lessons-fall-2026"
+          ],
           "starterPackIds": [
             "muse-creative-arts-k2-starter"
           ]
@@ -2717,30 +3603,44 @@
           "gradeBand": "3",
           "packIds": [
             "creative-arts-3-5-fall-2026",
-            "creative-arts-3-5-depth-fall-2026"
+            "creative-arts-3-5-depth-fall-2026",
+            "creative-arts-g3-lessons-fall-2026",
+            "creative-arts-g4-lessons-fall-2026",
+            "creative-arts-g5-lessons-fall-2026"
           ],
           "exactPackIds": [
             "creative-arts-3-5-fall-2026",
-            "creative-arts-3-5-depth-fall-2026"
+            "creative-arts-3-5-depth-fall-2026",
+            "creative-arts-g3-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "4",
           "packIds": [
+            "creative-arts-g4-lessons-fall-2026",
             "creative-arts-3-5-fall-2026",
-            "creative-arts-3-5-depth-fall-2026"
+            "creative-arts-3-5-depth-fall-2026",
+            "creative-arts-g3-lessons-fall-2026",
+            "creative-arts-g5-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g4-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "5",
           "packIds": [
+            "creative-arts-g5-lessons-fall-2026",
             "creative-arts-3-5-fall-2026",
-            "creative-arts-3-5-depth-fall-2026"
+            "creative-arts-3-5-depth-fall-2026",
+            "creative-arts-g3-lessons-fall-2026",
+            "creative-arts-g4-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g5-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2756,30 +3656,44 @@
           "gradeBand": "6",
           "packIds": [
             "creative-arts-6-8-fall-2026",
-            "creative-arts-6-8-loops-fall-2026"
+            "creative-arts-6-8-loops-fall-2026",
+            "creative-arts-g6-lessons-fall-2026",
+            "creative-arts-g7-lessons-fall-2026",
+            "creative-arts-g8-lessons-fall-2026"
           ],
           "exactPackIds": [
             "creative-arts-6-8-fall-2026",
-            "creative-arts-6-8-loops-fall-2026"
+            "creative-arts-6-8-loops-fall-2026",
+            "creative-arts-g6-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "7",
           "packIds": [
+            "creative-arts-g7-lessons-fall-2026",
             "creative-arts-6-8-fall-2026",
-            "creative-arts-6-8-loops-fall-2026"
+            "creative-arts-6-8-loops-fall-2026",
+            "creative-arts-g6-lessons-fall-2026",
+            "creative-arts-g8-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g7-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "8",
           "packIds": [
+            "creative-arts-g8-lessons-fall-2026",
             "creative-arts-6-8-fall-2026",
-            "creative-arts-6-8-loops-fall-2026"
+            "creative-arts-6-8-loops-fall-2026",
+            "creative-arts-g6-lessons-fall-2026",
+            "creative-arts-g7-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g8-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],
@@ -2795,39 +3709,62 @@
           "gradeBand": "9",
           "packIds": [
             "creative-arts-9-12-fall-2026",
-            "creative-arts-9-12-depth-fall-2026"
+            "creative-arts-9-12-depth-fall-2026",
+            "creative-arts-g9-lessons-fall-2026",
+            "creative-arts-g10-lessons-fall-2026",
+            "creative-arts-g11-lessons-fall-2026",
+            "creative-arts-g12-lessons-fall-2026"
           ],
           "exactPackIds": [
             "creative-arts-9-12-fall-2026",
-            "creative-arts-9-12-depth-fall-2026"
+            "creative-arts-9-12-depth-fall-2026",
+            "creative-arts-g9-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
         {
           "gradeBand": "10",
           "packIds": [
+            "creative-arts-g10-lessons-fall-2026",
             "creative-arts-9-12-fall-2026",
-            "creative-arts-9-12-depth-fall-2026"
+            "creative-arts-9-12-depth-fall-2026",
+            "creative-arts-g9-lessons-fall-2026",
+            "creative-arts-g11-lessons-fall-2026",
+            "creative-arts-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g10-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "11",
           "packIds": [
+            "creative-arts-g11-lessons-fall-2026",
             "creative-arts-9-12-fall-2026",
-            "creative-arts-9-12-depth-fall-2026"
+            "creative-arts-9-12-depth-fall-2026",
+            "creative-arts-g9-lessons-fall-2026",
+            "creative-arts-g10-lessons-fall-2026",
+            "creative-arts-g12-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g11-lessons-fall-2026"
+          ],
           "starterPackIds": []
         },
         {
           "gradeBand": "12",
           "packIds": [
+            "creative-arts-g12-lessons-fall-2026",
             "creative-arts-9-12-fall-2026",
-            "creative-arts-9-12-depth-fall-2026"
+            "creative-arts-9-12-depth-fall-2026",
+            "creative-arts-g9-lessons-fall-2026",
+            "creative-arts-g10-lessons-fall-2026",
+            "creative-arts-g11-lessons-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "creative-arts-g12-lessons-fall-2026"
+          ],
           "starterPackIds": []
         }
       ],

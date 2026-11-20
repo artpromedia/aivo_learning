@@ -41,6 +41,8 @@ export const elaTutor: TutorDefinition = defineTutor({
     "ccss-writing-9-12",
     "k12w1-reading-k-8",
     "k12w1-writing-k-8",
+    "k12w2-reading-9-12",
+    "k12w2-writing-9-12",
   ],
   defaultContentPackRefs: [
     // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
@@ -55,8 +57,10 @@ export const elaTutor: TutorDefinition = defineTutor({
     // derived objective is unchanged and an assigned foundations objective
     // falls through to the pack that teaches it.
     "ela-1-foundations-fall-2026",
+    "ela-g1-lessons-fall-2026",
     "ela-2-fall-2026",
     "ela-2-foundations-fall-2026",
+    "ela-g2-lessons-fall-2026",
     "writing-k-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "writing-k-lessons-fall-2026",
@@ -64,15 +68,33 @@ export const elaTutor: TutorDefinition = defineTutor({
     // grade's reading pack, so the objective-bound planner reaches them for a
     // writing objective and the reading pack still leads a derived one.
     "writing-1-fall-2026",
+    "writing-g1-lessons-fall-2026",
     "writing-2-fall-2026",
+    "writing-g2-lessons-fall-2026",
     "ela-3-5-fall-2026",
+    "ela-g3-lessons-fall-2026",
+    "ela-g4-lessons-fall-2026",
+    "ela-g5-lessons-fall-2026",
     "writing-3-5-fall-2026",
+    "writing-g3-lessons-fall-2026",
+    "writing-g4-lessons-fall-2026",
+    "writing-g5-lessons-fall-2026",
     "ela-6-8-fall-2026",
     "ela-6-8-loops-fall-2026",
+    "ela-g6-lessons-fall-2026",
+    "ela-g7-lessons-fall-2026",
+    "ela-g8-lessons-fall-2026",
     "writing-6-8-fall-2026",
     "writing-6-8-loops-fall-2026",
+    "writing-g6-lessons-fall-2026",
+    "writing-g7-lessons-fall-2026",
+    "writing-g8-lessons-fall-2026",
     "ela-9-12-fall-2026",
+    "ela-g9-lessons-fall-2026",
+    "ela-g11-lessons-fall-2026",
     "writing-9-12-fall-2026",
+    "writing-g9-lessons-fall-2026",
+    "writing-g11-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

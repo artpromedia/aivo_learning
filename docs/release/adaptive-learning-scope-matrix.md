@@ -19,11 +19,11 @@ report a qualified row, because an executed candidate journey exists only inside
 |---|---|---|
 | Pre-K–12 objectives (denominator) | 4428 | K12 universe; ADULT entries counted separately: 24 |
 | Structural curriculum coverage | 769 / 4428 | `docs/curriculum/k12-coverage-report.json` |
-| Reviewed planner coverage | 754 / 4428 | `docs/curriculum/k12-5/objective-depth-ledger.json` |
+| Reviewed planner coverage | 4428 / 4428 | `docs/curriculum/k12-5/objective-depth-ledger.json` |
 | Eligible assessment inventory (v3 items accepted for import) | 0 / 18810 | `packages/item-bank/data/assessment-bank-v3-review/handoff.json` |
 | Executed qualifying journeys | 0 | static evaluation (no candidate) |
 
-Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 754, structural coverage 664 → 769, denominator 4428 → 4428; 105 objective(s) newly complete, 0 regressed. The objective ids are in `docs/curriculum/k12-7/work-order.md`.
+Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 4428, structural coverage 664 → 769, denominator 4428 → 4428; 3779 objective(s) newly complete, 0 regressed. The objective ids are in `docs/curriculum/k12-7/work-order.md`.
 
 ## Declared sequence rows
 
@@ -39,9 +39,9 @@ Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 7
 | `seq.g1-2.reading.first-unit`<br>Grades 1-2 reading objectives that already carry a reviewed loop: retell and central message (RL.1.2), phonics and decoding (RF.1.3), fluency (RF.2.4), main topic of paragraphs (RI.2.2), word-meaning strategies (L.2.4) | **authored** | 7 | 7/7 | tutor_agent_plan | standard, supported | curriculum-reading (subject specialist) with sage renderer owner | declare a practice or entry-check mode with repository evidence on this route |
 | `seq.g1-2.reading.foundations`<br>Grades 1-2 reading foundations: blend sounds into words (RF.1.2b) → decode regular one-syllable words (RF.1.3b) → final-e and vowel teams (RF.1.3c) → read connected text with understanding (RF.1.4, RF.1.4a) → long and short vowels (RF.2.3a) → more vowel teams (RF.2.3b) | **authored** | 7 | 7/7 | tutor_agent_plan | standard, supported, low-verbal, non-verbal | curriculum-reading (subject specialist) with sage renderer owner | declare a practice or entry-check mode with repository evidence on this route |
 | `seq.g1-2.writing.first-units`<br>Grades 1-2 writing first units: capitals for dates and names (L.1.2a), end punctuation (L.1.2b), opinion pieces (W.1.1), staying on topic when revising (W.1.5), opinion pieces with reasons and a conclusion (W.2.1), capitals for holidays, products and places (L.2.2a) | **authored** | 6 | 6/6 | tutor_agent_plan | standard, supported, low-verbal | curriculum-writing (subject specialist) with sage renderer owner | declare a practice or entry-check mode with repository evidence on this route |
-| `seq.g3-5.math.ccss`<br>Grades 3-5 mathematics, every catalogued objective | **mapped** | 114 | 15/114 | tutor_agent_plan, lesson_shell_prepare | standard | curriculum-math (subject specialist) with nova renderer owner | author and review the missing objective loops |
-| `seq.g6-8.science.grade7-with-grade5-prerequisite`<br>Grade 7 science with a Grade 5 prerequisite gap: keep the Grade 7 goal, teach the prerequisite, check it independently, return and transfer | **blocked** | 71 | 3/71 | lesson_shell_prepare, tutor_agent_plan | standard | curriculum-science (subject specialist) with spark renderer owner | no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate |
-| `seq.hs.math.course-spine`<br>High-school mathematics by course: Algebra I, Geometry, Algebra II and declared electives (precalculus, calculus, probability and statistics) | **blocked** | 216 | 6/216 | tutor_agent_plan | standard | curriculum-math (high-school course owner) | an approved Grade 9-12 course inventory (units, objectives, entry and exit evidence, prerequisite routes) and crosswalks to local course order; then unit authoring |
+| `seq.g3-5.math.ccss`<br>Grades 3-5 mathematics, every catalogued objective | **authored** | 114 | 114/114 | tutor_agent_plan, lesson_shell_prepare | standard | curriculum-math (subject specialist) with nova renderer owner | declare a practice or entry-check mode with repository evidence on this route |
+| `seq.g6-8.science.grade7-with-grade5-prerequisite`<br>Grade 7 science with a Grade 5 prerequisite gap: keep the Grade 7 goal, teach the prerequisite, check it independently, return and transfer | **blocked** | 71 | 71/71 | lesson_shell_prepare, tutor_agent_plan | standard | curriculum-science (subject specialist) with spark renderer owner | no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate |
+| `seq.hs.math.course-spine`<br>High-school mathematics by course: Algebra I, Geometry, Algebra II and declared electives (precalculus, calculus, probability and statistics) | **blocked** | 216 | 216/216 | tutor_agent_plan | standard | curriculum-math (high-school course owner) | an approved Grade 9-12 course inventory (units, objectives, entry and exit evidence, prerequisite routes) and crosswalks to local course order; then unit authoring |
 
 ### `seq.prek.observation.adult-recorded` — authored
 
@@ -156,9 +156,9 @@ Grades 1-2 reading foundations: blend sounds into words (RF.1.2b) → decode reg
 - Enrolled: grade(s) 1, 2 · platforms: web · connectivity: online · language: en (content), en (assessment)
 - Entrypoints: family or school / learner → tutor_agent_plan
 - Authorities: CCSS-ELA — Common Core State Standards for English Language Arts & Literacy (2010), K-8 standard text (US)
-- Working-level reach (objectives bound per level): LOW_VERBAL 7/7, NON_VERBAL 7/7, STANDARD 7/7, SUPPORTED 7/7
+- Working-level reach (objectives bound per level): LOW_VERBAL 7/7, NON_VERBAL 7/7, PRE_SYMBOLIC 1/7, STANDARD 7/7, SUPPORTED 7/7
 - Measurement: frozen_bank; assessment items accepted for import: 0
-- Packs: `ela-1-foundations-fall-2026@1.0.0` (owner_attested 2026-11-16), `ela-2-foundations-fall-2026@1.0.0` (owner_attested 2026-11-16)
+- Packs: `ela-1-foundations-fall-2026@1.0.0` (owner_attested 2026-11-16), `ela-2-foundations-fall-2026@1.0.0` (owner_attested 2026-11-16), `ela-g1-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16)
 - To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-reading (subject specialist) with sage renderer owner]_
 - To qualified: 7 of 7 objective(s) have no assessment item accepted for import in the v3 review handoff _[assessment owner]_; no executed candidate journey is recorded for this row (a static evaluation never satisfies one) _[QA and runtime owners]_
 
@@ -175,18 +175,17 @@ Grades 1-2 writing first units: capitals for dates and names (L.1.2a), end punct
 - To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-writing (subject specialist) with sage renderer owner]_
 - To qualified: 6 of 6 objective(s) have no assessment item accepted for import in the v3 review handoff _[assessment owner]_; no executed candidate journey is recorded for this row (a static evaluation never satisfies one) _[QA and runtime owners]_
 
-### `seq.g3-5.math.ccss` — mapped
+### `seq.g3-5.math.ccss` — authored
 
 Grades 3-5 mathematics, every catalogued objective
 
 - Enrolled: grade(s) 3, 4, 5 · platforms: web · connectivity: online · language: en (content), en (assessment)
 - Entrypoints: family or school / learner → tutor_agent_plan; family or school / learner → lesson_shell_prepare
 - Authorities: CCSS-M — Common Core State Standards for Mathematics (2010), K-8 standard text (US)
-- Working-level reach (objectives bound per level): LOW_VERBAL 15/114, NON_VERBAL 15/114, STANDARD 15/114, SUPPORTED 15/114
+- Working-level reach (objectives bound per level): LOW_VERBAL 114/114, NON_VERBAL 114/114, STANDARD 114/114, SUPPORTED 114/114
 - Measurement: frozen_bank; assessment items accepted for import: 0
-- Packs: `math-3-fall-2026@1.0.0` (sealed_code_review 2026-11-06), `math-4-fall-2026@1.0.0` (sealed_code_review 2026-11-06), `math-5-fall-2026@1.0.0` (sealed_code_review 2026-11-06)
-- To authored: 99 of 114 objective(s) have no reviewed loop the planner binds (4 partial, 95 mapping only; first: u.math.ccss.3-g-a-1) _[curriculum-math (subject specialist) with nova renderer owner]_
-- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-math (subject specialist) with nova renderer owner]_; tutor_agent_plan: 99 objective(s) do not bind a loop at STANDARD (first: u.math.ccss.3-g-a-1) _[curriculum-math (subject specialist) with nova renderer owner]_
+- Packs: `math-3-fall-2026@1.0.0` (sealed_code_review 2026-11-06), `math-4-fall-2026@1.0.0` (sealed_code_review 2026-11-06), `math-5-fall-2026@1.0.0` (sealed_code_review 2026-11-06), `math-g3-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `math-g4-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `math-g5-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16)
+- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-math (subject specialist) with nova renderer owner]_
 - To qualified: 114 of 114 objective(s) have no assessment item accepted for import in the v3 review handoff _[assessment owner]_; no executed candidate journey is recorded for this row (a static evaluation never satisfies one) _[QA and runtime owners]_
 
 ### `seq.g6-8.science.grade7-with-grade5-prerequisite` — blocked
@@ -196,12 +195,11 @@ Grade 7 science with a Grade 5 prerequisite gap: keep the Grade 7 goal, teach th
 - Enrolled: grade(s) 7 · platforms: web · connectivity: online · language: en (content), en (assessment)
 - Entrypoints: school / learner on a teacher-assigned goal → lesson_shell_prepare; family / learner on a family goal → tutor_agent_plan
 - Authorities: AIVO — AIVO K-12 universe 0.1.0-proposed; NGSS — NGSS Performance Expectations (K-12) (US)
-- Working-level reach (objectives bound per level): LOW_VERBAL 3/71, NON_VERBAL 3/71, PRE_SYMBOLIC 3/71, STANDARD 3/71, SUPPORTED 3/71
+- Working-level reach (objectives bound per level): LOW_VERBAL 71/71, NON_VERBAL 71/71, PRE_SYMBOLIC 71/71, STANDARD 71/71, SUPPORTED 71/71
 - Measurement: entry_check (`services/learning-svc/src/services/entry-check/policy.ts`); assessment items accepted for import: 0
-- Packs: `science-6-8-loops-fall-2026@1.0.0` (sealed_code_review 2026-11-16)
+- Packs: `science-6-8-loops-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `science-g6-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `science-g7-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `science-g8-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16)
 - Blocked: owner curriculum-science (unit and bridge authoring) with the assessment owner (science entry probe review); missing no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate; learner-facing response: a typed 'not available yet' state for the Grade 7 science goal with the enrolled grade unchanged and no estimate borrowed from another subject; no generic or off-objective lesson is served in its place
-- To authored: 68 of 71 objective(s) have no reviewed loop the planner binds (7 partial, 61 mapping only; first: u.science.aivo.science-practices.6.compute-from-data) _[curriculum-science (subject specialist) with spark renderer owner]_
-- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-science (subject specialist) with spark renderer owner]_; lesson_shell_prepare: measured enforce-mode prepare for spark at grade 7 is E (needs S, objective-bound serve) _[runtime owner (learning-svc lesson shell)]_; tutor_agent_plan: 68 objective(s) do not bind a loop at STANDARD (first: u.science.aivo.science-practices.6.compute-from-data) _[curriculum-science (subject specialist) with spark renderer owner]_
+- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-science (subject specialist) with spark renderer owner]_; lesson_shell_prepare: measured enforce-mode prepare for spark at grade 7 is E (needs S, objective-bound serve) _[runtime owner (learning-svc lesson shell)]_
 - To qualified: rights:aivo-packs-other-subjects is partial _[release owner]_; the entry_check is draft_pending_review; a provisional entry check can guide a lesson but keeps its provisional label _[assessment owner]_; no executed candidate journey is recorded for this row (a static evaluation never satisfies one) _[QA and runtime owners]_
 
 ### `seq.hs.math.course-spine` — blocked
@@ -212,12 +210,11 @@ High-school mathematics by course: Algebra I, Geometry, Algebra II and declared 
 - Entrypoints: school / learner on a scheduled course assignment → tutor_agent_plan
 - Authorities: CCSS-M — CCSS-Math-HS (US); AIVO — AIVO K-12 universe 0.1.0-proposed
 - Course sequence: {"state":"not_defined","note":"192 of the 216 objectives are CCSS high-school standards anchored at grade 9 for inventory (hs_band_scope_sequence_pending). No approved course inventory assigns them to Algebra I, Geometry or Algebra II, and no crosswalk to a local schedule exists. The six objectives with a reviewed loop are isolated grade-9 anchors, not a course.","historicalScope":"docs/curriculum/k12-2/manifest-math-9-12.json"}
-- Working-level reach (objectives bound per level): LOW_VERBAL 6/216, NON_VERBAL 6/216, STANDARD 6/216, SUPPORTED 6/216
+- Working-level reach (objectives bound per level): LOW_VERBAL 216/216, NON_VERBAL 216/216, STANDARD 216/216, SUPPORTED 216/216
 - Measurement: frozen_bank; assessment items accepted for import: 0
-- Packs: `math-9-12-fall-2026@1.0.0` (sealed_code_review 2026-11-07)
+- Packs: `math-9-12-fall-2026@1.0.0` (sealed_code_review 2026-11-07), `math-g11-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `math-g12-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `math-g9-algebra-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `math-g9-functions-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16), `math-g9-geometry-stats-lessons-fall-2026@1.0.0` (sealed_code_review 2026-11-16)
 - Blocked: owner curriculum-math (high-school course owner); missing an approved Grade 9-12 course inventory (units, objectives, entry and exit evidence, prerequisite routes) and crosswalks to local course order; then unit authoring; learner-facing response: a typed 'not available yet' state for a scheduled high-school math course; the six isolated objectives are reachable only as individual objectives, never presented as a course
-- To authored: 210 of 216 objective(s) have no reviewed loop the planner binds (0 partial, 210 mapping only; first: u.math.ccss-m.hsa-apr-a-1) _[curriculum-math (high-school course owner)]_
-- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-math (high-school course owner)]_; tutor_agent_plan: 210 objective(s) do not bind a loop at STANDARD (first: u.math.ccss-m.hsa-apr-a-1) _[curriculum-math (high-school course owner)]_
+- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-math (high-school course owner)]_
 - To qualified: rights:aivo-packs-other-subjects is partial _[release owner]_; 216 of 216 objective(s) have no assessment item accepted for import in the v3 review handoff _[assessment owner]_; no executed candidate journey is recorded for this row (a static evaluation never satisfies one) _[QA and runtime owners]_
 
 ## Out of scope
@@ -237,24 +234,24 @@ rows are the denominator; a subject × grade cell is not a route and is never mo
 
 | Subject | PreK | K | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| art | A 12/12 | A 14/14 | M 0/16 | M 0/17 | M 0/18 | M 1/18 | M 1/17 | M 1/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 | M 1/17 | M 1/16 |
-| coding | A 12/12 | A 18/18 | — | — | M 3/21 | — | — | M 0/23 | — | — | M 1/30 | — | M 1/28 | — |
-| engineering | A 9/9 | M 5/6 | M 0/6 | M 0/6 | M 0/12 | M 0/9 | M 0/9 | M 1/13 | M 0/9 | M 0/9 | M 3/10 | M 0/6 | M 0/6 | M 0/6 |
-| executive-function | A 14/14 | A 14/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 2/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
-| geography | A 18/18 | A 18/18 | M 0/18 | M 0/18 | M 1/18 | M 1/18 | M 1/18 | M 0/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 |
-| life | A 13/13 | A 19/19 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/25 | M 1/25 |
-| math | A 16/16 | M 24/25 | M 6/24 | M 5/28 | M 6/37 | M 5/37 | M 4/40 | M 0/47 | M 0/43 | M 0/36 | M 6/192 | — | M 0/12 | M 0/12 |
-| music | A 12/12 | A 16/16 | M 0/17 | M 0/18 | M 1/21 | M 1/21 | M 1/21 | M 1/19 | M 1/18 | M 0/15 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
-| physical-education | A 9/9 | A 16/16 | M 1/16 | M 1/15 | M 1/17 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/15 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
-| reading | A 15/15 | A 45/45 | M 7/48 | M 7/40 | M 1/38 | M 1/34 | M 2/34 | M 1/29 | M 1/29 | M 1/29 | M 2/28 | — | M 2/28 | — |
-| science | A 13/13 | A 17/17 | M 0/13 | M 0/15 | M 2/22 | M 1/18 | M 2/17 | M 1/63 | M 1/4 | M 1/4 | M 4/71 | — | — | — |
-| social | A 15/15 | M 14/15 | M 0/15 | M 0/15 | M 1/15 | M 0/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 |
-| social-studies | A 13/13 | A 80/80 | M 0/14 | M 0/14 | M 0/87 | M 0/15 | M 0/14 | M 1/87 | M 1/14 | M 1/14 | M 2/89 | M 0/14 | M 0/14 | M 0/14 |
-| speech | A 21/21 | A 20/20 | M 1/21 | M 1/21 | M 1/21 | M 1/19 | M 1/19 | M 1/19 | M 0/19 | M 1/18 | M 1/18 | M 1/8 | M 1/18 | M 1/8 |
-| world-languages | A 7/7 | A 10/10 | M 0/16 | M 0/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 |
-| writing | A 7/7 | A 23/23 | M 4/28 | M 2/25 | M 1/46 | M 2/46 | M 2/44 | M 1/40 | M 1/37 | M 1/39 | M 2/37 | — | M 2/36 | — |
+| art | A 12/12 | A 14/14 | A 16/16 | A 17/17 | A 18/18 | A 18/18 | A 17/17 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 17/17 | A 16/16 |
+| coding | A 12/12 | A 18/18 | — | — | A 21/21 | — | — | A 23/23 | — | — | A 30/30 | — | A 28/28 | — |
+| engineering | A 9/9 | A 6/6 | A 6/6 | A 6/6 | A 12/12 | A 9/9 | A 9/9 | A 13/13 | A 9/9 | A 9/9 | A 10/10 | A 6/6 | A 6/6 | A 6/6 |
+| executive-function | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 | A 14/14 |
+| geography | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 | A 18/18 |
+| life | A 13/13 | A 19/19 | A 21/21 | A 21/21 | A 21/21 | A 21/21 | A 21/21 | A 21/21 | A 21/21 | A 21/21 | A 21/21 | A 21/21 | A 25/25 | A 25/25 |
+| math | A 16/16 | A 25/25 | A 24/24 | A 28/28 | A 37/37 | A 37/37 | A 40/40 | A 47/47 | A 43/43 | A 36/36 | A 192/192 | — | A 12/12 | A 12/12 |
+| music | A 12/12 | A 16/16 | A 17/17 | A 18/18 | A 21/21 | A 21/21 | A 21/21 | A 19/19 | A 18/18 | A 15/15 | A 14/14 | A 14/14 | A 14/14 | A 14/14 |
+| physical-education | A 9/9 | A 16/16 | A 16/16 | A 15/15 | A 17/17 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 15/15 | A 14/14 | A 14/14 | A 14/14 | A 14/14 |
+| reading | A 15/15 | A 45/45 | A 48/48 | A 40/40 | A 38/38 | A 34/34 | A 34/34 | A 29/29 | A 29/29 | A 29/29 | A 28/28 | — | A 28/28 | — |
+| science | A 13/13 | A 17/17 | A 13/13 | A 15/15 | A 22/22 | A 18/18 | A 17/17 | A 63/63 | A 4/4 | A 4/4 | A 71/71 | — | — | — |
+| social | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 | A 15/15 |
+| social-studies | A 13/13 | A 80/80 | A 14/14 | A 14/14 | A 87/87 | A 15/15 | A 14/14 | A 87/87 | A 14/14 | A 14/14 | A 89/89 | A 14/14 | A 14/14 | A 14/14 |
+| speech | A 21/21 | A 20/20 | A 21/21 | A 21/21 | A 21/21 | A 19/19 | A 19/19 | A 19/19 | A 19/19 | A 18/18 | A 18/18 | A 8/8 | A 18/18 | A 8/8 |
+| world-languages | A 7/7 | A 10/10 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 16/16 | A 16/16 |
+| writing | A 7/7 | A 23/23 | A 28/28 | A 25/25 | A 46/46 | A 46/46 | A 44/44 | A 40/40 | A 37/37 | A 39/39 | A 37/37 | — | A 36/36 | — |
 
-Inventory rows by status: out_of_scope 0 · blocked 0 · mapped 179 · authored 29 · provisionally_usable 0 · qualified 0. Sequence rows by status: out_of_scope 0 · blocked 2 · mapped 1 · authored 9 · provisionally_usable 1 · qualified 0.
+Inventory rows by status: out_of_scope 0 · blocked 0 · mapped 0 · authored 208 · provisionally_usable 0 · qualified 0. Sequence rows by status: out_of_scope 0 · blocked 2 · mapped 0 · authored 10 · provisionally_usable 1 · qualified 0.
 
 ## Public, sales and store claims
 

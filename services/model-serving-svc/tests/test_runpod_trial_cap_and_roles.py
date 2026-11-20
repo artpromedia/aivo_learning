@@ -120,15 +120,21 @@ def test_cumulative_5000_student_cap_withdrawal_never_reopens_slot_and_synthetic
     assert ctrl.to_dict()["cumulativeExposedStudents"] == 0
     assert ctrl.to_dict()["syntheticPreflightCount"] == 100
 
+    # Missing student_boundary or unauthenticated roster membership fails closed to baseline.
+    assert ctrl.admit(TENANT_A) == "baseline"
+    assert ctrl.admit(TENANT_A, student_boundary=_student_hash(1), roster_member=False) == "baseline"
     # Raw non-opaque identifiers (email/UUID) are rejected back to baseline.
-    assert ctrl.admit(TENANT_A, student_boundary="student@school.edu") == "baseline"
-    assert ctrl.admit(TENANT_OUTSIDE, student_boundary=_student_hash(1)) == "baseline"
+    assert ctrl.admit(TENANT_A, student_boundary="student@school.edu", roster_member=True) == "baseline"
+    assert ctrl.admit(TENANT_OUTSIDE, student_boundary=_student_hash(1), roster_member=True) == "baseline"
 
     # Admit 5,000 distinct live students concurrently (5,050 competing requests).
     student_hashes = [_student_hash(i) for i in range(5050)]
     with ThreadPoolExecutor(max_workers=16) as pool:
         results = list(
-            pool.map(lambda s: ctrl.admit(TENANT_A, student_boundary=s), student_hashes)
+            pool.map(
+                lambda s: ctrl.admit(TENANT_A, student_boundary=s, roster_member=True),
+                student_hashes,
+            )
         )
     assert results.count("canary") == 5000
     assert results.count("baseline") == 50
@@ -137,12 +143,12 @@ def test_cumulative_5000_student_cap_withdrawal_never_reopens_slot_and_synthetic
     rejected_list = [s for s, r in zip(student_hashes, results, strict=True) if r == "baseline"]
 
     # Already-admitted student stays sticky across retries/devices.
-    assert ctrl.admit(TENANT_A, student_boundary=admitted_list[0]) == "canary"
+    assert ctrl.admit(TENANT_A, student_boundary=admitted_list[0], roster_member=True) == "canary"
 
     # Withdraw 3 students -> they return to baseline AND do NOT open a 5,001st slot!
     for withdrawn in admitted_list[:3]:
         assert ctrl.withdraw_student(withdrawn) is True
-        assert ctrl.admit(TENANT_A, student_boundary=withdrawn) == "baseline"
+        assert ctrl.admit(TENANT_A, student_boundary=withdrawn, roster_member=True) == "baseline"
 
     state = ctrl.to_dict()
     assert state["maxDistinctStudents"] == 5000
@@ -156,15 +162,15 @@ def test_cumulative_5000_student_cap_withdrawal_never_reopens_slot_and_synthetic
     assert TENANT_A not in raw_json
 
     # 5,001st distinct student still gets baseline.
-    assert ctrl.admit(TENANT_A, student_boundary=rejected_list[0]) == "baseline"
+    assert ctrl.admit(TENANT_A, student_boundary=rejected_list[0], roster_member=True) == "baseline"
 
     # Restart persistence preserves exact active/withdrawn roster and blocks tampering.
     checkpoint = ctrl.export_roster_checkpoint()
     restarted = _running_controller()
     assert restarted.restore_roster_checkpoint(checkpoint) == []
-    assert restarted.admit(TENANT_A, student_boundary=admitted_list[0]) == "baseline"
-    assert restarted.admit(TENANT_A, student_boundary=admitted_list[5]) == "canary"
-    assert restarted.admit(TENANT_A, student_boundary=rejected_list[0]) == "baseline"
+    assert restarted.admit(TENANT_A, student_boundary=admitted_list[0], roster_member=True) == "baseline"
+    assert restarted.admit(TENANT_A, student_boundary=admitted_list[5], roster_member=True) == "canary"
+    assert restarted.admit(TENANT_A, student_boundary=rejected_list[0], roster_member=True) == "baseline"
 
     tampered = dict(checkpoint, activeStudentHashes=list(checkpoint["activeStudentHashes"])[:-1])
     assert any(

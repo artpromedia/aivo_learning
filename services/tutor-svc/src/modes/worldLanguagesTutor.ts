@@ -46,10 +46,22 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "world-languages-k-lessons-fall-2026",
     "world-languages-novice-low-fall-2026",
+    "world-languages-g1-lessons-fall-2026",
+    "world-languages-g2-lessons-fall-2026",
     "world-languages-3-5-fall-2026",
+    "world-languages-g3-lessons-fall-2026",
+    "world-languages-g4-lessons-fall-2026",
+    "world-languages-g5-lessons-fall-2026",
     "world-languages-6-8-fall-2026",
+    "world-languages-g6-lessons-fall-2026",
+    "world-languages-g7-lessons-fall-2026",
+    "world-languages-g8-lessons-fall-2026",
     "world-languages-9-12-fall-2026",
     "world-languages-9-12-depth-fall-2026",
+    "world-languages-g9-lessons-fall-2026",
+    "world-languages-g10-lessons-fall-2026",
+    "world-languages-g11-lessons-fall-2026",
+    "world-languages-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

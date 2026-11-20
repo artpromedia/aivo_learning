@@ -76,6 +76,7 @@
  * Runbook: scripts/ops/staging-fixture-controller.md
  * =============================================================================
  */
+import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, chmodSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -800,6 +801,15 @@ export function buildFixturesApi(
  *     hook, so a 429 CARRYING that limiter's headers proves nothing ran.
  *   - unsafe (the default): creating a learner, the best-effort audit post.
  */
+/**
+ * Operation reference for one add-learner save. Shape matches the BFF's
+ * validator in apps/web/src/app/api/parent/learners/route.ts
+ * (`^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$`); pinned by the controller tests.
+ */
+export function learnerOperationKey(): string {
+  return `fixture-learner.${randomUUID()}`;
+}
+
 const WRITE_REPLAY = {
   register: "sequential-idempotent", // a replay after success answers 409 EMAIL_TAKEN → "exists"
   signIn: "idempotent", // login / token: a new session or token, no fixture state
@@ -1076,7 +1086,18 @@ export function buildLiveApi(
         );
       },
       async createLearner(session, input) {
-        const r = await req("POST", "/api/parent/learners", { firstName: input.firstName, grade: input.gradeBand }, session);
+        // The BFF refuses an add-learner save without an operation reference
+        // (428 IDEMPOTENCY_KEY_REQUIRED): identity-svc dedupes the provisioning
+        // on it. One reference per attempt, as the product clients mint it
+        // (apps/web/src/lib/api/operation-key.ts). This write is never replayed
+        // (WRITE_REPLAY: unsafe), so one call is exactly one attempt.
+        const r = await req(
+          "POST",
+          "/api/parent/learners",
+          { firstName: input.firstName, grade: input.gradeBand },
+          session,
+          { "idempotency-key": learnerOperationKey() },
+        );
         const env = r.json as Envelope<{ id: string; firstName: string }> | null;
         if (env?.status !== "success" || !env.data?.id) {
           throw new Error(`learner creation failed: HTTP ${r.status} ${env?.error?.code ?? ""} ${env?.error?.message ?? ""}`.trim());

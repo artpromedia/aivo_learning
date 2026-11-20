@@ -64,6 +64,17 @@ test("not-run envelope with items is NOT servable — only live/partial/degraded
   assert.equal(isPlanServable(envelope("not-run", [baseItem])), false);
 });
 
+test("live response omitting items or carrying malformed items returns false instead of throwing TypeError (R18)", () => {
+  assert.equal(isPlanServable(undefined), false);
+  assert.equal(isPlanServable({ state: "live", data: {} } as never), false);
+  assert.equal(isPlanServable({ state: "live", data: { items: undefined } } as never), false);
+  assert.equal(isPlanServable({ state: "live", data: { items: null } } as never), false);
+  assert.equal(isPlanServable({ state: "live", data: { items: "not-a-list" } } as never), false);
+  assert.equal(isPlanServable({ state: "live", data: { items: {} } } as never), false);
+  assert.equal(isPlanServable({ state: "partial", data: { items: [null] } } as never), false);
+  assert.equal(isPlanServable({ state: "degraded", data: { items: ["bad"] } } as never), false);
+});
+
 test("planStatusKey: completed always wins, regardless of kind/required", () => {
   assert.equal(planStatusKey({ ...baseItem, itemState: "completed", required: true, kind: "review" }), "done");
 });

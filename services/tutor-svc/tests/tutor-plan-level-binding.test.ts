@@ -60,12 +60,12 @@ describe("legacy plan route binds content to the resolved level", () => {
     assert.equal(body.instructionalLevel.planningBandSource, "trusted_service_override");
   });
 
-  it("a band with no exact pack falls to its band GROUP, never to K: grade 7 → the 6-8 pack", async () => {
-    const res = await plan({ gradeBand: "7" });
+  it("a band with no exact pack falls to its band GROUP, never to K: grade 10 → the 9-12 pack", async () => {
+    const res = await plan({ gradeBand: "10" });
     assert.equal(res.statusCode, 200, res.body);
     const body = res.json() as any;
-    assert.equal(body.contentPackRef.gradeBand, "6");
-    assert.equal(body.contentPackRef.id, "math-6-8-fall-2026");
+    assert.equal(body.contentPackRef.gradeBand, "9");
+    assert.equal(body.contentPackRef.id, "math-9-12-fall-2026");
   });
 
   it("a caller-supplied pack from another subject is refused on the entry point", async () => {
@@ -84,8 +84,8 @@ describe("legacy plan route binds content to the resolved level", () => {
     const science = (await plan({ gradeBand: "5" }, "spark")).json() as any;
     const math = (await plan({ gradeBand: "7" })).json() as any;
     assert.equal(science.contentPackRef.subject, "science");
-    assert.equal(science.contentPackRef.gradeBand, "3", "science 3-5 pack");
+    assert.equal(science.contentPackRef.gradeBand, "5", "science exact grade-5 pack");
     assert.equal(math.contentPackRef.subject, "math");
-    assert.equal(math.contentPackRef.gradeBand, "6", "math 6-8 pack");
+    assert.equal(math.contentPackRef.gradeBand, "7", "math exact grade-7 pack");
   });
 });

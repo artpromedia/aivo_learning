@@ -52,6 +52,7 @@ export interface KStep {
   phase: KPhase;
   interaction: KInteraction;
   functioningLevel: KFunctioningLevel;
+  stimulus?: string;
   prompt: string;
   supports: string[];
   assets: KAsset[];
@@ -235,6 +236,9 @@ function resolveAssets(
 
 /** The authored variant's response mode, or the type's default. */
 export function responseModeOf(activity: Activity, level: KFunctioningLevel): ResponseMode | null {
+  if (activity.type === "narration" || activity.type === "video" || activity.type === "audio") {
+    return null;
+  }
   const variant = variantOf(activity, level);
   if (variant?.responseMode) return variant.responseMode;
   switch (activity.type) {
@@ -280,6 +284,12 @@ export function projectKStep(
     const suppressChoice = stepSuppressed || (isScoredPhase && inPhonicsOrPrint && isPrintTargetLabel(c.label));
     return suppressChoice ? { id: c.id, label: c.label, readAloudSuppressed: true } : { id: c.id, label: c.label };
   });
+  const basePromptText = variant?.prompt ?? activity.prompt;
+  const stimulusText = activity.stimulus?.trim();
+  const promptText =
+    stimulusText && stimulusText.length > 0 && !basePromptText.includes(stimulusText)
+      ? `${stimulusText}\n\n${basePromptText}`
+      : basePromptText;
   const step: KStep = {
     stepId,
     taskId: activity.id,
@@ -287,7 +297,8 @@ export function projectKStep(
     phase,
     interaction,
     functioningLevel: level,
-    prompt: variant?.prompt ?? activity.prompt,
+    ...(stimulusText ? { stimulus: stimulusText } : {}),
+    prompt: promptText,
     supports: [...(variant?.supports ?? pack.levelAdaptations?.[level]?.supports ?? [])],
     assets: resolveAssets(activity, pack, dropped),
     choices,

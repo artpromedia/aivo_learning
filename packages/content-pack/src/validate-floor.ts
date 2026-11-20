@@ -106,6 +106,7 @@ export const NON_VERBAL_RESPONSE_MODES: readonly ResponseMode[] = Object.freeze(
   "pointing",
   "aac_symbol",
   "eye_gaze",
+  "switch_scan",
   "gesture",
   "manipulation",
   "drawing",
@@ -538,21 +539,27 @@ function checkAdaptations(pack: ContentPack, issues: ContentPackIssue[]): void {
         });
         continue;
       }
-      const nonVerbalOk = NON_VERBAL_RESPONSE_MODES.includes(variant.responseMode);
-      if (level === "LOW_VERBAL") {
-        if (!nonVerbalOk && variant.responseMode !== "single_word") {
+      const modesToCheck: ResponseMode[] = [
+        variant.responseMode,
+        ...(Array.isArray(variant.responseModes) ? variant.responseModes : []),
+      ];
+      for (const mode of modesToCheck) {
+        const nonVerbalOk = NON_VERBAL_RESPONSE_MODES.includes(mode);
+        if (level === "LOW_VERBAL") {
+          if (!nonVerbalOk && mode !== "single_word") {
+            issues.push({
+              code: "incompatible_response_mode",
+              refId: activity.id,
+              detail: `Activity "${activity.id}" LOW_VERBAL variant uses responseMode "${mode}"; low-verbal learners need single_word or a non-verbal response mode (${NON_VERBAL_RESPONSE_MODES.join(", ")}).`,
+            });
+          }
+        } else if (!nonVerbalOk) {
           issues.push({
             code: "incompatible_response_mode",
             refId: activity.id,
-            detail: `Activity "${activity.id}" LOW_VERBAL variant uses responseMode "${variant.responseMode}"; low-verbal learners need single_word or a non-verbal response mode (${NON_VERBAL_RESPONSE_MODES.join(", ")}).`,
+            detail: `Activity "${activity.id}" ${level} variant uses responseMode "${mode}"; ${level} learners cannot use speech-dependent response modes — use one of: ${NON_VERBAL_RESPONSE_MODES.join(", ")}.`,
           });
         }
-      } else if (!nonVerbalOk) {
-        issues.push({
-          code: "incompatible_response_mode",
-          refId: activity.id,
-          detail: `Activity "${activity.id}" ${level} variant uses responseMode "${variant.responseMode}"; ${level} learners cannot use speech-dependent response modes — use one of: ${NON_VERBAL_RESPONSE_MODES.join(", ")}.`,
-        });
       }
     }
   }

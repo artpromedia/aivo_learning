@@ -37,6 +37,7 @@ export const historyTutor: TutorDefinition = defineTutor({
     "c3-social-studies-3-8",
     "c3-social-studies-9-12",
     "social-studies-k12-depth",
+    "k12w2-social-studies-9-12",
   ],
   defaultContentPackRefs: [
     // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
@@ -49,11 +50,23 @@ export const historyTutor: TutorDefinition = defineTutor({
     // band indicators the sequence teaches at grade 1 (D2.Eco.1, D2.Geo.1,
     // D2.His.1) and grade 2 (D2.Civ.1, D2.His.2).
     "social-studies-1-fall-2026",
+    "social-studies-g1-lessons-fall-2026",
     "social-studies-2-fall-2026",
+    "social-studies-g2-lessons-fall-2026",
     "history-3-5-fall-2026",
+    "social-studies-g3-lessons-fall-2026",
+    "social-studies-g4-lessons-fall-2026",
+    "social-studies-g5-lessons-fall-2026",
     "social-studies-6-8-fall-2026",
     "social-studies-6-8-loops-fall-2026",
+    "social-studies-g6-lessons-fall-2026",
+    "social-studies-g7-lessons-fall-2026",
+    "social-studies-g8-lessons-fall-2026",
     "social-studies-9-12-fall-2026",
+    "social-studies-g9-lessons-fall-2026",
+    "social-studies-g10-lessons-fall-2026",
+    "social-studies-g11-lessons-fall-2026",
+    "social-studies-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { normalizeSkillId } from "./k12-7-delivery.mjs";
 
@@ -233,14 +233,185 @@ export function buildLedger({ workOrder, rows, sequence, serving, baseline, chec
       };
     });
   }));
-  return {
+  const ledger = {
     schema: "aivo.grade-learner-coverage/v1", auditReference, implementationBase,
     evidenceClass: "source/registry", liveServingComparison: "not_run",
     runtimeDefaults: serving.effectiveRuntimeConfiguration,
     backlogReconciliation: { csvSha256: backlogSha256, ...reconcileBacklog(baseline, rows) },
     adultObjectivesCountedSeparately: workOrder.totals.adultCountedSeparately,
+    clientCertificationGate: buildClientCertificationGate(platformRows),
     platformRows, objectives, studios: studioLedger(checklist, shell, rows, objectiveRows),
   };
+  return ledger;
+}
+
+const REQUIRED_PASSED_STAGES = ["entry", "delivered", "completed"];
+const SHA40_RE = /^[0-9a-f]{40}$/;
+
+export function buildClientCertificationGate(platformRows) {
+  const byClient = {};
+  for (const platform of platforms) {
+    const clientRows = platformRows.filter((row) => row.platform === platform);
+    const passed = clientRows.filter((row) => row.status === "passed").length;
+    const unavailable = clientRows.filter((row) => row.status === "unavailable").length;
+    const held = clientRows.filter((row) => row.status === "held").length;
+    const untested = clientRows.filter((row) => row.status === "untested").length;
+    byClient[platform] = {
+      passed,
+      total: clientRows.length,
+      unavailable,
+      held,
+      untested,
+      ready: clientRows.length === 224 && passed === 224,
+    };
+  }
+  const totalPassed = platforms.reduce((sum, p) => sum + byClient[p].passed, 0);
+  return {
+    requiredPassedPerClient: 224,
+    requiredTotalPassed: 672,
+    totalPassed,
+    byClient,
+    allClientsCertified: platforms.every((p) => byClient[p].ready),
+  };
+}
+
+function collectReceiptFiles(dirPath) {
+  const out = [];
+  for (const entry of sort(readdirSync(dirPath))) {
+    const full = join(dirPath, entry);
+    const st = statSync(full);
+    if (st.isDirectory()) out.push(...collectReceiptFiles(full));
+    else if (entry.endsWith(".json")) out.push(full);
+  }
+  return out;
+}
+
+/**
+ * R10: Fail-closed ingestion of verified web/iOS/Android journey execution receipts.
+ * Joins strictly on (platform, cellId, deliveredObjective, taskId, completionReceiptId),
+ * refuses malformed/unmatched/duplicate receipts, and recomputes clientCertificationGate.
+ */
+export function ingestJourneyReceipts(ledger, receipts) {
+  if (!Array.isArray(receipts)) throw new Error("Journey receipts must be an array");
+  const cloned = structuredClone(ledger);
+  if (receipts.length === 0) {
+    cloned.clientCertificationGate = buildClientCertificationGate(cloned.platformRows);
+    return cloned;
+  }
+
+  const rowById = keyed(cloned.platformRows, (row) => row.id);
+  const objById = keyed(cloned.objectives, (row) => row.id);
+  const studioById = keyed(cloned.studios, (row) => row.id);
+  const seenRowIds = new Set();
+
+  for (let idx = 0; idx < receipts.length; idx++) {
+    const r = receipts[idx];
+    const tag = `receipt[${idx}]`;
+    if (!r || typeof r !== "object") throw new Error(`${tag}: receipt must be a JSON object`);
+    if (r.schema !== "aivo.client-journey-receipt/1") {
+      throw new Error(`${tag}: unsupported schema ${JSON.stringify(r.schema)}`);
+    }
+    if (!platforms.includes(r.platform)) {
+      throw new Error(`${tag}: invalid platform ${JSON.stringify(r.platform)}`);
+    }
+    if (typeof r.cellId !== "string" || !r.cellId.trim()) {
+      throw new Error(`${tag}: missing cellId`);
+    }
+    const rowId = `${r.cellId}:${r.platform}`;
+    const row = rowById.get(rowId);
+    if (!row) throw new Error(`${tag}: unknown platform row ${rowId}`);
+    if (seenRowIds.has(rowId)) throw new Error(`${tag}: duplicate receipt for ${rowId}`);
+    seenRowIds.add(rowId);
+
+    const outcome = r.outcome;
+    if (!["passed", "failed", "held", "unavailable"].includes(outcome)) {
+      throw new Error(`${tag}: invalid outcome ${JSON.stringify(outcome)}`);
+    }
+    for (const reqField of ["deliveredObjective", "taskId", "completionReceiptId", "environment", "evidenceLink"]) {
+      if (typeof r[reqField] !== "string" || !r[reqField].trim()) {
+        throw new Error(`${tag} (${rowId}): missing required field ${reqField}`);
+      }
+    }
+    if (typeof r.commit !== "string" || !SHA40_RE.test(r.commit)) {
+      throw new Error(`${tag} (${rowId}): commit must be a 40-hex SHA`);
+    }
+    if (!row.objectiveIds.includes(r.deliveredObjective)) {
+      throw new Error(
+        `${tag} (${rowId}): deliveredObjective ${r.deliveredObjective} is not in cell objective pool`,
+      );
+    }
+    const stagesReached = Array.isArray(r.stagesReached)
+      ? r.stagesReached.filter((s) => typeof s === "string" && s.trim().length > 0)
+      : [];
+    if (outcome === "passed") {
+      for (const stage of REQUIRED_PASSED_STAGES) {
+        if (!stagesReached.includes(stage)) {
+          throw new Error(`${tag} (${rowId}): passed receipt missing required stage "${stage}"`);
+        }
+      }
+    }
+
+    row.selectedObjective = typeof r.selectedObjective === "string" && r.selectedObjective.trim()
+      ? r.selectedObjective.trim()
+      : r.deliveredObjective;
+    row.deliveredObjective = r.deliveredObjective;
+    row.enrolledGrade = typeof r.enrolledGrade === "string" ? r.enrolledGrade : row.grade;
+    row.deliveryGrade = typeof r.deliveryGrade === "string" ? r.deliveryGrade : row.grade;
+    row.course = typeof r.course === "string" ? r.course : row.course;
+    row.contentId = typeof r.contentId === "string" ? r.contentId : row.contentId;
+    row.contentVersion = typeof r.contentVersion === "string" ? r.contentVersion : row.contentVersion;
+    row.teachingMode = typeof r.teachingMode === "string" ? r.teachingMode : row.teachingMode;
+    row.practiceMode = typeof r.practiceMode === "string" ? r.practiceMode : row.practiceMode;
+    row.stagesReached = stagesReached;
+    row.outcome = outcome;
+    row.commit = r.commit;
+    row.flags = r.flags ?? null;
+    row.environment = r.environment;
+    row.evidenceLink = r.evidenceLink;
+    row.taskId = r.taskId;
+    row.completionReceiptId = r.completionReceiptId;
+    row.status = outcome === "passed" ? "passed" : outcome === "unavailable" ? "unavailable" : "held";
+    row.learnerVisibleState =
+      outcome === "passed"
+        ? "verified_journey_completed"
+        : outcome === "unavailable"
+          ? "no_objective_content"
+          : "review_or_policy_required";
+
+    const obj = objById.get(r.deliveredObjective);
+    if (obj) {
+      obj.journeyEvidenceByPlatform[r.platform] = {
+        cellId: r.cellId,
+        taskId: r.taskId,
+        completionReceiptId: r.completionReceiptId,
+        outcome,
+        commit: r.commit,
+        evidenceLink: r.evidenceLink,
+      };
+      if (platforms.every((p) => obj.journeyEvidenceByPlatform[p]?.outcome === "passed")) {
+        obj.status = "passed";
+      }
+    }
+    if (typeof r.studioId === "string" && studioById.has(r.studioId)) {
+      const studio = studioById.get(r.studioId);
+      studio.journeyEvidenceByPlatform[r.platform] = {
+        cellId: r.cellId,
+        taskId: r.taskId,
+        completionReceiptId: r.completionReceiptId,
+        outcome,
+        commit: r.commit,
+        evidenceLink: r.evidenceLink,
+      };
+      if (platforms.every((p) => studio.journeyEvidenceByPlatform[p]?.outcome === "passed")) {
+        studio.status = "passed";
+      }
+    }
+  }
+
+  cloned.evidenceClass = "verified_live_receipts";
+  cloned.liveServingComparison = "verified_receipts_ingested";
+  cloned.clientCertificationGate = buildClientCertificationGate(cloned.platformRows);
+  return cloned;
 }
 
 function group(rows, keys) {
@@ -262,16 +433,19 @@ function table(title, groups) {
 }
 
 function summary(ledger) {
-  const { platformRows, objectives, studios, backlogReconciliation: backlog } = ledger;
+  const { platformRows, objectives, studios, backlogReconciliation: backlog, clientCertificationGate: gate } = ledger;
   const ids = (list) => list.length ? list.map((id) => `\`${id}\``).join(", ") : "none";
   const tutorMismatches = [...group(platformRows.filter((row) => row.tutor !== row.releaseInventoryTutor),
     (row) => [`${row.subject}: work order \`${row.tutor}\`, release inventory \`${row.releaseInventoryTutor}\``])]
     .map(([mismatch, rows]) => `- ${mismatch} (${rows.length} platform rows; live resolution unverified).`);
+  const evidenceBanner = ledger.liveServingComparison === "verified_receipts_ingested"
+    ? `Verified client journey receipts ingested (${gate.totalPassed}/${gate.requiredTotalPassed} passed across web/iOS/Android; allClientsCertified=${gate.allClientsCertified}).`
+    : "Static source/registry inventory only; no authenticated live serving comparison, executed journey, or learner evidence recorded.";
   return [
     "# Grade learner experience coverage", "",
-    "After building the workspace lesson-shell package, run `node scripts/curriculum/grade-learner-coverage.mjs`; add `--check` to verify drift.",
+    "After building the workspace lesson-shell package, run `node scripts/curriculum/grade-learner-coverage.mjs`; add `--check` to verify drift, or `--receipts-dir <dir> [--require-all-clients-certified]` to ingest verified web/iOS/Android journey receipts.",
     `Audit reference: \`${ledger.auditReference}\`; implementation base: \`${ledger.implementationBase}\`.`, "",
-    "Static source/registry inventory only; no authenticated live serving comparison, executed journey, or learner evidence recorded.",
+    evidenceBanner,
     "Expected learner-visible states and advertised inputs are not observations. Practice or observation does not pass scored teaching.",
     "For each grade, the objective pool includes relevant band standards; reviewed skill sequencing is separate from band membership.", "",
     ...tutorMismatches, "",
@@ -300,9 +474,32 @@ function summary(ledger) {
   ].join("\n");
 }
 
-function jsonText({ objectives, platformRows, studios, ...metadata }) {
+const OBJECTIVE_SHARDS_DIR = "grade-learner-coverage-objectives";
+
+function shardObjectives(objectives) {
+  const bySubject = new Map();
+  for (const row of objectives) {
+    const list = bySubject.get(row.subject) ?? [];
+    list.push(row);
+    bySubject.set(row.subject, list);
+  }
+  const shardFiles = [];
+  const manifest = [];
+  for (const subject of sort(bySubject.keys())) {
+    const rows = bySubject.get(subject);
+    const lines = rows.map((row) => `    ${JSON.stringify(row)}`).join(",\n");
+    const content = `{\n  "schema": "aivo.grade-learner-coverage-objectives-shard/v1",\n  "subject": ${JSON.stringify(subject)},\n  "rows": [\n${lines}\n  ]\n}\n`;
+    const rel = `${OBJECTIVE_SHARDS_DIR}/${subject}.json`;
+    shardFiles.push({ path: `${docs}/${rel}`, content });
+    manifest.push({ subject, file: rel, rows: rows.length, sha256: sha256(content) });
+  }
+  return { shardFiles, manifest };
+}
+
+function jsonText({ objectives, platformRows, studios, ...metadata }, objectiveShards) {
   const lines = (rows) => rows.map((row) => `    ${JSON.stringify(row)}`).join(",\n");
-  return `${JSON.stringify(metadata, null, 2).slice(0, -2)},\n  "platformRows": [\n${lines(platformRows)}\n  ],\n  "objectives": [\n${lines(objectives)}\n  ],\n  "studios": [\n${lines(studios)}\n  ]\n}\n`;
+  const head = { ...metadata, objectiveCount: objectives.length, objectiveShards };
+  return `${JSON.stringify(head, null, 2).slice(0, -2)},\n  "platformRows": [\n${lines(platformRows)}\n  ],\n  "studios": [\n${lines(studios)}\n  ]\n}\n`;
 }
 
 async function main(args) {
@@ -312,8 +509,12 @@ async function main(args) {
   const workOrder = json(workOrderPath);
   const baseline = json(`${docs}/baseline-bd1552a7.json`).entries;
   let check = false;
+  let receiptsDir = null;
+  let requireAllClientsCertified = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--check") check = true;
+    else if (args[i] === "--require-all-clients-certified") requireAllClientsCertified = true;
+    else if (args[i] === "--receipts-dir" && args[i + 1]) receiptsDir = resolve(args[++i]);
     else if (args[i] === "--backlog" && args[i + 1]) {
       const csv = readFileSync(args[++i], "utf8");
       const { addedIds, missingIds, changedIds } = reconcileBacklog(readBacklog(csv), baseline);
@@ -330,19 +531,39 @@ async function main(args) {
     }
     return shard.rows;
   });
-  const ledger = buildLedger({
+  let ledger = buildLedger({
     workOrder, rows, baseline, sequence: json(`${docs}/band-sequence.json`),
     serving: json("docs/release/unserved-coverage-cells.generated.json"),
     checklist: json("docs/teaching-studios/studio-kind-checklist.json"),
     shell: await import("../../packages/lesson-shell/dist/index.js"),
   });
-  for (const [name, value] of [["generated.json", jsonText(ledger)], ["md", summary(ledger)]]) {
-    const path = `${docs}/grade-learner-coverage.${name}`;
-    if (check) {
-      if (read(path) !== value) throw new Error(`Coverage ledger drift: ${path}`);
-    } else writeFileSync(resolve(root, path), value);
+  if (receiptsDir) {
+    const files = collectReceiptFiles(receiptsDir);
+    const receipts = files.map((file) => JSON.parse(readFileSync(file, "utf8")));
+    ledger = ingestJourneyReceipts(ledger, receipts);
   }
-  console.log(`${check ? "Verified" : "Generated"} ${ledger.platformRows.length} platform rows, ${rows.length} distinct objective rows and ${ledger.studios.length} tutor-kind rows.`);
+  if (requireAllClientsCertified && !ledger.clientCertificationGate.allClientsCertified) {
+    throw new Error(
+      `Client certification gate failed: expected 224 verified passes per client (web/ios/android), got ${JSON.stringify(ledger.clientCertificationGate.byClient)}`,
+    );
+  }
+  const { shardFiles, manifest: objectiveShards } = shardObjectives(ledger.objectives);
+  const outputs = [
+    { path: `${docs}/grade-learner-coverage.generated.json`, content: jsonText(ledger, objectiveShards) },
+    { path: `${docs}/grade-learner-coverage.md`, content: summary(ledger) },
+    ...shardFiles,
+  ];
+  if (!check) {
+    mkdirSync(resolve(root, `${docs}/${OBJECTIVE_SHARDS_DIR}`), { recursive: true });
+  }
+  for (const { path: relPath, content } of outputs) {
+    if (check) {
+      if (read(relPath) !== content) throw new Error(`Coverage ledger drift: ${relPath}`);
+    } else {
+      writeFileSync(resolve(root, relPath), content);
+    }
+  }
+  console.log(`${check ? "Verified" : "Generated"} ${ledger.platformRows.length} platform rows, ${rows.length} distinct objective rows (${objectiveShards.length} shards) and ${ledger.studios.length} tutor-kind rows.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));

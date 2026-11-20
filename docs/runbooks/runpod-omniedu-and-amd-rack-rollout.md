@@ -79,16 +79,16 @@ gh workflow run runpod-omniedu-operations.yml --ref main -f operation=preflight
 gh workflow run runpod-omniedu-operations.yml --ref main \
   -f operation=acquire-snapshot -f candidate=omni-edu-9b -f hf_revision=<40_HEX_SHA> -f apply=false
 
-# [MUTATING — LIVE HF + RUNPOD S3 UPLOAD] Download, policy-scan, SHA-256 digest & upload to zwm555gmyp
+# [MUTATING — LIVE HF + RUNPOD S3 UPLOAD] Stream, policy-scan, SHA-256 digest & upload to zwm555gmyp
 gh workflow run runpod-omniedu-operations.yml --ref main \
   -f operation=acquire-snapshot -f candidate=omni-edu-9b -f hf_revision=<40_HEX_SHA> -f apply=true
 
-# The report's snapshotObjectKey names an uploaded object: a single-file
-# Safetensors snapshot points to its weight file; sharded weights point to
-# their existing index. Incomplete or ambiguous layouts are refused before upload.
-# On apply, weights stream directly from HF HTTPS into RunPod S3 (64 MiB multipart,
-# SigV4 path addressing, zero local disk), and the workflow also frees unused runner
-# SDKs and guards >= 24 GiB available runner disk space before installing clients.
+# Snapshot storage is scoped by (slug, revision, artifact_format, precision, variant_digest)
+# so GGUF, single-file safetensors, sharded safetensors, and distinct precisions never collide.
+# Each apply run verifies both snapshotObjectKey (single weight file, shard index, or GGUF file)
+# and an immutable snapshot-manifest.json via post-upload head_object checks, streaming directly
+# from HF HTTPS into RunPod S3 (64 MiB multipart, SigV4 path addressing, zero local disk),
+# while the workflow frees unused runner SDKs and guards >= 24 GiB available disk space.
 
 # [READ-ONLY] Preview RunPod pod lifecycle plan or bakeoff readiness blockers
 gh workflow run runpod-omniedu-operations.yml --ref main \

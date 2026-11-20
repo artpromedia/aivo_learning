@@ -687,3 +687,84 @@ test("each teacher-curriculum flow opens only its own adopted draft", () => {
   }
   assert.ok(!readdirSync(FLOWS).some((f) => readFlow(f).includes("${MAESTRO_CURRICULUM_VERSION_ID}")), "the shared draft name is retired");
 });
+
+/**
+ * Exact-release 43906969965 & 44235859801: reconciled PR #451 + PR #457
+ * contracts for teacher-curriculum and parent-curriculum-sources-plans flows.
+ */
+type DirectedReveal = { id: string; direction: "UP" | "DOWN"; timeout: number; center: boolean };
+function directedRevealsOf(text: string): DirectedReveal[] {
+  const shape = /-\s*scrollUntilVisible:\s*\n\s+element:\s*\n\s+id:\s*"([^"]+)"\s*\n\s+direction:\s*(UP|DOWN)\s*\n\s+timeout:\s*(\d+)\s*\n(\s+centerElement:\s*true\s*\n)?/g;
+  return [...commandsOf(text).matchAll(shape)].map((m) => ({
+    id: m[1],
+    direction: m[2] as "UP" | "DOWN",
+    timeout: Number(m[3]),
+    center: Boolean(m[4]),
+  }));
+}
+function assertOverlaidTabBarShell(): void {
+  assert.match(readFileSync(join(MOBILE, "src", "components", "navchrome.tsx"), "utf8"), /tabbar:\s*\{\s*position: "absolute", left: 0, right: 0, bottom: 0/);
+  assert.match(readFileSync(join(MOBILE, "App.tsx"), "utf8"), /testID=\{`shell-body-\$\{role\}`\} contentContainerStyle=\{\{ padding: 18, paddingBottom: 120,/);
+}
+
+test("the teacher-curriculum flows reach both ends of the review editor by id, never by fixed swipes, and dismiss the multiline keyboard cross-platform", () => {
+  assertOverlaidTabBarShell();
+  const editor = readFileSync(join(MOBILE, "src", "screens", "TeacherSyllabus.tsx"), "utf8");
+  assert.match(editor, /testID=\{`unit-objectives-heading-\$\{index \+ 1\}`\}/, "unit objectives heading must carry a non-input testID above objective-text-1-1");
+  assert.match(editor, /testID="review-back"[\s\S]*testID="review-unsaved-banner"[\s\S]*testID="review-save"[\s\S]*testID="review-check"[\s\S]*testID="review-publish"/);
+
+  const END_OF_EDITOR = /^review-(?:save|check|publish)$/;
+  for (const name of JOURNEY_GROUPS["teacher-curriculum"].flows as string[]) {
+    const file = `${name}.yaml`;
+    const flow = readFlow(file);
+    const commands = commandsOf(flow);
+    assert.doesNotMatch(commands, /^\s*-\s*swipe:/m, `${file}: a fixed number of swipes stops short on a longer draft or a shorter screen`);
+    assert.match(commands, /platform:\s*Android[\s\S]*?-\s*hideKeyboard/, `${file}: Android dismisses keyboard via hideKeyboard`);
+    assert.match(commands, /platform:\s*iOS[\s\S]*?id:\s*"unit-objectives-heading-1"/, `${file}: iOS dismisses multiline keyboard via unit-objectives-heading-1`);
+    assert.equal(revealsOf(flow).length, directedRevealsOf(flow).length, `${file}: every reveal is by id, with a direction and a timeout`);
+    const reveals = directedRevealsOf(flow);
+    const down = reveals.filter((r) => END_OF_EDITOR.test(r.id));
+    assert.ok(down.length > 0, `${file}: must reveal the editor's closing controls`);
+    for (const r of down) {
+      assert.equal(r.direction, "DOWN", `${file}: ${r.id}`);
+      assert.ok(r.center, `${file}: ${r.id} must be centred, or its tap can land on the tab bar`);
+      assert.ok(r.timeout >= 60000, `${file}: ${r.id} needs time for the whole trip, has ${r.timeout} ms`);
+    }
+    const up = reveals.filter((r) => r.id === "review-back");
+    assert.ok(up.length > 0, `${file}: must return to the start of the editor by id`);
+    for (const r of up) {
+      assert.equal(r.direction, "UP", file);
+      assert.ok(!r.center, `${file}: the first control of the column can never be centred going up`);
+      assert.ok(r.timeout >= 60000, `${file}: review-back needs time for the whole trip, has ${r.timeout} ms`);
+    }
+    const lines = commands.split("\n");
+    for (const tap of tapsOf(flow).filter((t) => t.kind === "id" && END_OF_EDITOR.test(t.value))) {
+      const before = lines.slice(0, tap.line).join("\n");
+      const lastDown = Math.max(...["review-save", "review-check", "review-publish"].map((id) => before.lastIndexOf(`id: "${id}"\n    direction: DOWN`)));
+      assert.ok(lastDown >= 0, `${file}: ${tap.value} is tapped before the closing block was revealed`);
+      assert.doesNotMatch(before.slice(lastDown), /direction: UP/, `${file}: ${tap.value} is tapped after the flow scrolled back up`);
+    }
+  }
+});
+
+test("parent-curriculum-sources-plans centres every weekly-plans control it reveals and taps clear of the fixed bottom tab bar", () => {
+  assertOverlaidTabBarShell();
+  const parent = readFlow("parent-curriculum-sources-plans.yaml");
+  const tapped = new Set(tapsOf(parent).filter((t) => t.kind === "id").map((t) => t.value));
+  const revealedDown = directedRevealsOf(parent).filter((r) => r.direction === "DOWN" && tapped.has(r.id));
+  assert.deepEqual(
+    [...new Set(revealedDown.map((r) => r.id))].sort(),
+    ["weekly-plan-composer-cancel", "weekly-plan-composer-save", "weekly-plans-add", "weekly-plans-toggle"],
+  );
+  for (const r of revealedDown) {
+    assert.ok(r.center, `parent-curriculum-sources-plans: ${r.id} must be centred before its tap`);
+    assert.ok(r.timeout >= 30000, `parent-curriculum-sources-plans: ${r.id} has ${r.timeout} ms`);
+  }
+  const allReveals = revealsOf(parent);
+  for (const id of ["weekly-plans-toggle", "weekly-plans-add", "weekly-plan-composer-save", "weekly-plan-composer-cancel"]) {
+    const matching = allReveals.filter((r) => r.id === id);
+    assert.ok(matching.length > 0, `parent-curriculum-sources-plans: must reveal ${id}`);
+    assert.ok(matching.every((r) => r.center), `parent-curriculum-sources-plans: every reveal of ${id} is centred`);
+  }
+});
+

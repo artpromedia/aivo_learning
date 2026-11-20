@@ -280,7 +280,7 @@ describe("K12-5 PreK packs never become a non-PreK learner's default", () => {
     assert.ok(checked >= 20, `too few tutor/grade plans exercised (${checked})`);
   });
 
-  it("the generic plan route serves spark's K-2 pack, not its PRE_K pack, to a grade 1 learner", async () => {
+  it("the generic plan route serves spark's grade 1 pack, not its PRE_K pack, to a grade 1 learner", async () => {
     const app = Fastify({ logger: false });
     app.addHook("onRequest", async (req) => {
       (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
@@ -294,7 +294,7 @@ describe("K12-5 PreK packs never become a non-PreK learner's default", () => {
       });
       assert.equal(res.statusCode, 200, res.body);
       assert.equal(res.json().contentPackSource, "authored");
-      assert.equal(res.json().contentPackRef.gradeBand, "K");
+      assert.equal(res.json().contentPackRef.gradeBand, "1");
     } finally {
       await app.close();
     }

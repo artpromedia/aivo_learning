@@ -46,11 +46,23 @@ export const peHealthTutor: TutorDefinition = defineTutor({
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "pe-health-k-lessons-fall-2026",
     "pe-health-1-2-fall-2026",
+    "pe-health-g1-lessons-fall-2026",
+    "pe-health-g2-lessons-fall-2026",
     "pe-health-3-5-fall-2026",
     "pe-health-3-5-depth-fall-2026",
+    "pe-health-g3-lessons-fall-2026",
+    "pe-health-g4-lessons-fall-2026",
+    "pe-health-g5-lessons-fall-2026",
     "pe-health-6-8-fall-2026",
     "pe-health-6-8-loops-fall-2026",
+    "pe-health-g6-lessons-fall-2026",
+    "pe-health-g7-lessons-fall-2026",
+    "pe-health-g8-lessons-fall-2026",
     "pe-health-9-12-fall-2026",
+    "pe-health-g9-lessons-fall-2026",
+    "pe-health-g10-lessons-fall-2026",
+    "pe-health-g11-lessons-fall-2026",
+    "pe-health-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

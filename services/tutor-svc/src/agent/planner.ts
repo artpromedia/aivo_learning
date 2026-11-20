@@ -112,6 +112,7 @@ const RESPONSE_MODE_MAP: Record<ResponseMode, TutorResponseMethod> = {
   pointing: "pointing",
   aac_symbol: "aac_symbol",
   eye_gaze: "eye_gaze",
+  switch_scan: "switch_scan",
   gesture: "gesture",
   manipulation: "manipulation",
   drawing: "drawing",
@@ -120,11 +121,13 @@ const RESPONSE_MODE_MAP: Record<ResponseMode, TutorResponseMethod> = {
 /**
  * Access methods that can operate a SELECTION response (choosing among
  * shown options). They change how the learner selects, not what is
- * measured, so a selection item stays valid under any of them.
+ * measured, so a selection item stays valid under any of them — including
+ * AAC symbol selection and switch scanning.
  */
 const SELECTION_ACCESS_METHODS: readonly TutorResponseMethod[] = [
   "selection",
   "pointing",
+  "aac_symbol",
   "eye_gaze",
   "switch_scan",
   "partner_assisted",
@@ -140,6 +143,11 @@ function servesLevel(activity: Activity, level: TutorFunctioningLevel): boolean 
   return levels.length === 0 ? level === "STANDARD" : levels.includes(level);
 }
 
+function expandResponseMode(mode: ResponseMode): readonly TutorResponseMethod[] {
+  const mapped = RESPONSE_MODE_MAP[mode];
+  return mapped === "selection" ? SELECTION_ACCESS_METHODS : [mapped];
+}
+
 /**
  * The response methods an activity actually accepts at this level, from
  * its authored variant or its type. `null` = a presentational activity
@@ -149,12 +157,24 @@ export function activityResponseMethods(
   activity: Activity,
   level: TutorFunctioningLevel,
 ): TutorResponseMethod[] | null {
+  // Presentational activities ask for no scored response and must never
+  // block AAC-only, switch-only, or eye-gaze-only learners even if an
+  // authored variant carries a default responseMode field.
+  if (activity.type === "narration" || activity.type === "video" || activity.type === "audio") {
+    return null;
+  }
   const variant = activity.adaptations?.variants?.[level as never] as
-    | { responseMode?: ResponseMode }
+    | { responseMode?: ResponseMode; responseModes?: ResponseMode[] }
     | undefined;
+  if (Array.isArray(variant?.responseModes) && variant.responseModes.length > 0) {
+    const expanded = new Set<TutorResponseMethod>();
+    for (const mode of variant.responseModes) {
+      for (const method of expandResponseMode(mode)) expanded.add(method);
+    }
+    return [...expanded];
+  }
   if (variant?.responseMode) {
-    const mapped = RESPONSE_MODE_MAP[variant.responseMode];
-    return mapped === "selection" ? [...SELECTION_ACCESS_METHODS] : [mapped];
+    return [...expandResponseMode(variant.responseMode)];
   }
   switch (activity.type) {
     case "multiple_choice":
@@ -167,10 +187,6 @@ export function activityResponseMethods(
       return ["verbal", "single_word"];
     case "draw":
       return ["drawing"];
-    case "narration":
-    case "video":
-    case "audio":
-      return null;
   }
   return null;
 }

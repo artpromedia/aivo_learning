@@ -401,8 +401,8 @@ def test_amd_rack_0_to_8_units_lifecycle_failover_and_1m_formula():
     assert cap1_q["nMinusOneLocalServingRps"] == 0.0
     assert cap1_q["productionTwoFailureDomainEligible"] is False
 
-    # Add & qualify 2nd unit + dedicated training unit -> N-1 local RPS = 10.0 (after losing busiest 12.0),
-    # single rack still = 1 failure domain until a policy-permitted proven warm cloud replica exists.
+    # Add & qualify 2nd unit for a DIFFERENT role (deeper_teaching) + dedicated training unit.
+    # Because routine_tutor and deeper_teaching serve distinct models, neither covers the other's N-1!
     inv2 = add_unit(inv1_q, slot_id="slot-02", hardware=_sample_amd_hw(), paid_hardware_usd=2199.0)
     inv2_q = qualify_unit(
         inv2,
@@ -420,21 +420,75 @@ def test_amd_rack_0_to_8_units_lifecycle_failover_and_1m_formula():
         measured_successful_rps=None,
     )
     cap3_local_only = summarize_capacity(inv3_q, headroom_fraction=0.25)
-    assert cap3_local_only["nMinusOneLocalServingRps"] == 10.0
-    assert cap3_local_only["sustainableRpsAfterFailoverAndHeadroom"] == 7.5
+    assert cap3_local_only["grossLocalServingRps"] == 22.0
+    assert cap3_local_only["nMinusOneLocalServingRps"] == 0.0
+    assert cap3_local_only["perRoleCapacity"]["routine_tutor"]["nMinusOneLocalServingRps"] == 0.0
+    assert cap3_local_only["perRoleCapacity"]["deeper_teaching"]["nMinusOneLocalServingRps"] == 0.0
+    assert cap3_local_only["sustainableRpsAfterFailoverAndHeadroom"] == 0.0
     assert cap3_local_only["failureDomainsAvailable"] == 1
     assert cap3_local_only["productionTwoFailureDomainEligible"] is False
+    assert cap3_local_only["rollbackCapacityPreserved"] is False
+    assert cap3_local_only["separateTrainingAndEvaluationWindows"]["dedicatedTrainingUnits"] == 1
+    assert cap3_local_only["separateTrainingAndEvaluationWindows"]["evaluationUnits"] == 0
+    assert cap3_local_only["separateTrainingAndEvaluationWindows"]["separateBudgetedWindowRequired"] is True
 
-    # With a policy-permitted, proven warm cloud replica (second failure domain), 2-domain eligibility holds.
-    cap3_two_fd = summarize_capacity(
+    # Adding a 2nd routine_tutor unit yields N-1 local RPS ONLY for routine_tutor (min of its units),
+    # while deeper_teaching remains at 0.0 N-1 until it has its own second unit.
+    inv4 = add_unit(inv3_q, slot_id="slot-04", hardware=_sample_amd_hw(), paid_hardware_usd=2199.0)
+    inv4_q = qualify_unit(
+        inv4,
+        slot_id="slot-04",
+        role="routine_tutor",
+        qualification_receipt=_sample_amd_receipt(),
+        measured_successful_rps=11.0,
+    )
+    cap4_local = summarize_capacity(inv4_q, headroom_fraction=0.25)
+    assert cap4_local["perRoleCapacity"]["routine_tutor"]["nMinusOneLocalServingRps"] == 11.0
+    assert cap4_local["perRoleCapacity"]["deeper_teaching"]["nMinusOneLocalServingRps"] == 0.0
+    assert cap4_local["nMinusOneLocalServingRps"] == 11.0
+    assert cap4_local["sustainableRpsAfterFailoverAndHeadroom"] == 8.25
+
+    # Aggregate-only cloud RPS across 2 local roles is NOT sufficient for two-domain eligibility;
+    # and failover NEVER sums local + cloud (loss of either failure domain = min(local, cloud)).
+    cap3_aggregate_cloud = summarize_capacity(
         inv3_q,
         headroom_fraction=0.25,
         cloud_warm_replica_policy_permitted=True,
         cloud_warm_replica_proven_rps=10.0,
     )
-    assert cap3_two_fd["failureDomainsAvailable"] == 2
-    assert cap3_two_fd["productionTwoFailureDomainEligible"] is True
-    assert cap3_two_fd["sustainableRpsAfterFailoverAndHeadroom"] == 15.0
+    assert cap3_aggregate_cloud["failureDomainsAvailable"] == 2
+    assert cap3_aggregate_cloud["productionTwoFailureDomainEligible"] is False
+    assert "cloud-warm-rps-must-be-proven-per-model-role" in cap3_aggregate_cloud["capacityReviewTriggers"]
+    assert cap3_aggregate_cloud["lossOfLocalRackDomainRps"] == 10.0
+    assert cap3_aggregate_cloud["lossOfCloudDomainRps"] == 22.0
+    assert cap3_aggregate_cloud["worstFailureDomainLossRps"] == 10.0
+    assert cap3_aggregate_cloud["sustainableRpsAfterFailoverAndHeadroom"] == 7.5
+
+    # Per-role proven warm cloud replicas + warm_recovery unit satisfy two-domain & rollback preservation.
+    inv5 = add_unit(inv3_q, slot_id="slot-05", hardware=_sample_amd_hw(), paid_hardware_usd=2199.0)
+    inv5_q = qualify_unit(
+        inv5,
+        slot_id="slot-05",
+        role="warm_recovery",
+        qualification_receipt=_sample_amd_receipt(),
+        measured_successful_rps=None,
+    )
+    cap5_two_fd = summarize_capacity(
+        inv5_q,
+        headroom_fraction=0.25,
+        cloud_warm_replica_policy_permitted=True,
+        cloud_warm_replica_proven_rps_by_role={
+            "routine_tutor": 10.0,
+            "deeper_teaching": 8.0,
+        },
+    )
+    assert cap5_two_fd["failureDomainsAvailable"] == 2
+    assert cap5_two_fd["productionTwoFailureDomainEligible"] is True
+    assert cap5_two_fd["rollbackCapacityPreserved"] is True
+    # routine_tutor survives min(12, 10)=10; deeper_teaching survives min(10, 8)=8 -> total 18 * 0.75 = 13.5
+    assert cap5_two_fd["perRoleCapacity"]["routine_tutor"]["worstFailureDomainLossRps"] == 10.0
+    assert cap5_two_fd["perRoleCapacity"]["deeper_teaching"]["worstFailureDomainLossRps"] == 8.0
+    assert cap5_two_fd["sustainableRpsAfterFailoverAndHeadroom"] == 13.5
 
     # Single-unit removal cleanly restores slot-02 to reserved without disturbing slot-01 or slot-03.
     inv_after_rm = remove_unit(inv3_q, slot_id="slot-02")

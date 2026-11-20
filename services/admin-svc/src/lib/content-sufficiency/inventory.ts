@@ -270,14 +270,23 @@ async function readAssessmentBank(db: InventoryDb, q: QuarantineIndex | null): P
 
 /* ───────────────────────────── content packs ────────────────────────────── */
 
+interface PackVariant {
+  responseMode?: string;
+  responseModes?: string[];
+}
+
 interface PackActivity {
   id?: string;
   skillId?: string;
   type?: string;
   phase?: string;
   functioningLevels?: string[];
-  variants?: Record<string, { responseMode?: string }>;
-  adaptations?: Record<string, unknown>;
+  variants?: Record<string, PackVariant>;
+  adaptations?: {
+    functioningLevels?: string[];
+    variants?: Record<string, PackVariant>;
+    [key: string]: unknown;
+  };
 }
 
 interface PackJson {
@@ -291,8 +300,18 @@ interface PackJson {
 
 function activityModes(a: PackActivity): string[] {
   const modes = new Set<string>(ACTIVITY_TYPE_MODES[a.type ?? ""] ?? []);
-  for (const v of Object.values(a.variants ?? {})) {
-    if (v && typeof v.responseMode === "string") modes.add(v.responseMode);
+  const variantMaps = [a.variants, a.adaptations?.variants];
+  for (const map of variantMaps) {
+    if (!map || typeof map !== "object") continue;
+    for (const v of Object.values(map)) {
+      if (!v || typeof v !== "object") continue;
+      if (typeof v.responseMode === "string") modes.add(v.responseMode);
+      if (Array.isArray(v.responseModes)) {
+        for (const m of v.responseModes) {
+          if (typeof m === "string") modes.add(m);
+        }
+      }
+    }
   }
   return [...modes].sort();
 }
@@ -300,6 +319,7 @@ function activityModes(a: PackActivity): string[] {
 function activityAccommodations(a: PackActivity, pack: PackJson): string[] {
   const out = new Set<string>();
   for (const lvl of a.functioningLevels ?? []) out.add(String(lvl));
+  for (const lvl of a.adaptations?.functioningLevels ?? []) out.add(String(lvl));
   const adapt = { ...(((pack as { defaultAdaptations?: Record<string, unknown> }).defaultAdaptations) ?? {}), ...(a.adaptations ?? {}) };
   if (adapt.forceSubtitles === true) out.add("captions");
   if (adapt.reducedMotion === true) out.add("reduced_motion");

@@ -58,7 +58,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { displayNameFor } from "@aivo/identity-display";
-import type { SourceEnvelope } from "@aivo/adaptive-states";
+import { isTodayPlanServable, type SourceEnvelope } from "@aivo/adaptive-states";
 import type { TodayPlanApiVM } from "@/lib/api/adaptive-plan";
 import { fetchTodayPlan } from "@/lib/api/adaptive-plan";
 import { HomeSkeleton } from "@/components/home";
@@ -168,17 +168,11 @@ function LegacyTodayGate({
     );
   }
 
-  const plan = envelope.data;
-  // The plan read is cast from the wire, not validated, so `items` is checked
-  // rather than trusted: a payload without a list is not a servable plan, and
-  // it takes the same fallback as an empty one instead of throwing in render.
-  const planIsServable =
-    plan != null &&
-    Array.isArray(plan.items) &&
-    plan.items.length > 0 &&
-    (envelope.state === "live" || envelope.state === "partial" || envelope.state === "degraded");
-
-  if (!planIsServable) {
+  // The plan read is cast from the wire, not validated, so validate through
+  // the shared `@aivo/adaptive-states` guard used by both web and native: a
+  // payload without a valid `items` array is not servable and takes the safe
+  // fallback instead of throwing in render.
+  if (!isTodayPlanServable(envelope)) {
     // Honest fallback: the existing real-state home (its own loading/error/
     // empty handling included). No banner needed — nothing was promised.
     return (
@@ -188,6 +182,7 @@ function LegacyTodayGate({
       </>
     );
   }
+  const plan = envelope.data;
 
   return (
     <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page)" }}>

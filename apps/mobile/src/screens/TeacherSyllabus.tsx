@@ -1696,7 +1696,7 @@ function ReviewView({
                     />
 
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: SPACE.md }}>
-                      <Text style={[s.fieldLabel, { marginTop: 0, marginBottom: 0 }]}>{t("review.objectives")}</Text>
+                      <Text style={[s.fieldLabel, { marginTop: 0, marginBottom: 0 }]} testID={`unit-objectives-heading-${index + 1}`}>{t("review.objectives")}</Text>
                       <Pressable
                         accessibilityRole="button"
                         disabled={!editable}
@@ -1857,8 +1857,15 @@ function ReviewView({
                             style={s.sourceRow}
                             testID="objective-source-row"
                           >
-                            <Text style={s.sourceRowText}>{tm("seeSource")}</Text>
-                            <Text style={s.anchorText}>{obj.sourceAnchor.label}</Text>
+                            {/* Stacked, never side by side: the anchor label is the
+                                server's text and can fill the row by itself (a pasted
+                                syllabus anchors a goal to its whole unit heading). Beside
+                                it the label was left no width and wrapped one character
+                                per line, which made an empty row hundreds of points tall. */}
+                            <View style={s.sourceRowBody}>
+                              <Text style={s.sourceRowText}>{tm("seeSource")}</Text>
+                              <Text style={s.anchorText}>{obj.sourceAnchor.label}</Text>
+                            </View>
                             <Text style={s.sourceChevron}>{chevron}</Text>
                           </Pressable>
                         ) : null}
@@ -2503,7 +2510,8 @@ const s = StyleSheet.create({
   touch: { minHeight: TARGET.min, justifyContent: "center" },
   anchorText: { fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace", fontSize: 12, color: C.muted, letterSpacing: 0, writingDirection: "ltr" },
   sourceRow: { minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: SPACE.sm, marginTop: SPACE.md, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: SPACE.xs },
-  sourceRowText: { flex: 1, minWidth: 0, fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.primary },
+  sourceRowBody: { flex: 1, minWidth: 0, gap: 2 },
+  sourceRowText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.primary },
   sourceChevron: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.muted },
   actionPair: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
   actionCell: { flexGrow: 1, flexBasis: 140 },

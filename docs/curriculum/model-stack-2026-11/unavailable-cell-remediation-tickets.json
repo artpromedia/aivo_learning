@@ -51,7 +51,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -60,7 +59,7 @@
       "remediation": {
         "packId": "creative-arts-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "skillId": "aivo.art.10.revise-after-critique",
         "skillGraphRefs": [
           "k12w2-art-9-12"
@@ -109,7 +108,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -118,7 +116,7 @@
       "remediation": {
         "packId": "creative-arts-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "skillId": "aivo.art.11.sustain-inquiry-body",
         "skillGraphRefs": [
           "k12w2-art-9-12"
@@ -167,7 +165,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -176,7 +173,7 @@
       "remediation": {
         "packId": "creative-arts-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "skillId": "aivo.art.12.annotate-rejected-layouts",
         "skillGraphRefs": [
           "k12w2-art-9-12"
@@ -225,7 +222,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -234,7 +230,7 @@
       "remediation": {
         "packId": "creative-arts-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+        "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
         "skillId": "aivo.art.4.match-target-color",
         "skillGraphRefs": [
           "k12w2-art-k-8"
@@ -283,7 +279,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -292,7 +287,7 @@
       "remediation": {
         "packId": "creative-arts-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+        "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
         "skillId": "aivo.art.5.trace-exchange-styles",
         "skillGraphRefs": [
           "k12w2-art-k-8"
@@ -342,8 +337,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -352,7 +345,7 @@
       "remediation": {
         "packId": "creative-arts-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "skillId": "aivo.art.6.restate-received-critique",
         "skillGraphRefs": [
           "k12w2-art-k-8"
@@ -402,8 +395,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -412,7 +403,7 @@
       "remediation": {
         "packId": "creative-arts-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "skillId": "aivo.art.7.caption-each-piece",
         "skillGraphRefs": [
           "k12w2-art-k-8"
@@ -462,8 +453,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -472,7 +461,7 @@
       "remediation": {
         "packId": "creative-arts-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "skillId": "aivo.art.8.push-material-limits",
         "skillGraphRefs": [
           "k12w2-art-k-8"
@@ -521,7 +510,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -530,7 +518,7 @@
       "remediation": {
         "packId": "creative-arts-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "skillId": "aivo.art.9.observe-in-two-media",
         "skillGraphRefs": [
           "k12w2-art-9-12"
@@ -578,14 +566,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "executive-function-1-2-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
+        "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
         "skillId": "aivo.executive-function.1.try-second-way",
         "skillGraphRefs": [
           "k12w2-executive-function-k-8"
@@ -633,14 +620,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "executive-function-1-2-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
+        "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
         "skillId": "aivo.executive-function.2.first-small-step",
         "skillGraphRefs": [
           "k12w2-executive-function-k-8"
@@ -689,7 +675,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -698,7 +683,7 @@
       "remediation": {
         "packId": "geography-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+        "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
         "skillId": "aivo.geography.4.link-trees-erosion",
         "skillGraphRefs": [
           "k12w2-geography-k-8"
@@ -748,8 +733,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -758,7 +741,7 @@
       "remediation": {
         "packId": "geography-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+        "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
         "skillId": "aivo.geography.7.match-map-purpose",
         "skillGraphRefs": [
           "k12w2-geography-k-8"
@@ -808,8 +791,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -818,7 +799,7 @@
       "remediation": {
         "packId": "geography-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+        "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
         "skillId": "aivo.geography.8.model-monsoon-cycle",
         "skillGraphRefs": [
           "k12w2-geography-k-8"
@@ -867,7 +848,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -876,7 +856,7 @@
       "remediation": {
         "packId": "life-skills-1-2-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+        "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
         "skillId": "aivo.life.1.report-a-problem",
         "skillGraphRefs": [
           "k12w2-life-k-8"
@@ -925,7 +905,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -934,7 +913,7 @@
       "remediation": {
         "packId": "life-skills-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "skillId": "aivo.life.10.meals-within-budget",
         "skillGraphRefs": [
           "k12w2-life-9-12"
@@ -983,7 +962,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -992,7 +970,7 @@
       "remediation": {
         "packId": "life-skills-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "skillId": "aivo.life.11.link-work-to-goals",
         "skillGraphRefs": [
           "k12w2-life-9-12"
@@ -1041,7 +1019,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1050,7 +1027,7 @@
       "remediation": {
         "packId": "life-skills-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "skillId": "aivo.life.12.use-membership-independently",
         "skillGraphRefs": [
           "k12w2-life-9-12"
@@ -1099,7 +1076,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1108,7 +1084,7 @@
       "remediation": {
         "packId": "life-skills-1-2-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+        "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
         "skillId": "aivo.life.2.count-mixed-coins",
         "skillGraphRefs": [
           "k12w2-life-k-8"
@@ -1157,7 +1133,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1166,7 +1141,7 @@
       "remediation": {
         "packId": "life-skills-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "skillId": "aivo.life.6.email-a-teacher",
         "skillGraphRefs": [
           "k12w2-life-k-8"
@@ -1215,7 +1190,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1224,7 +1198,7 @@
       "remediation": {
         "packId": "life-skills-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "skillId": "aivo.life.7.research-two-jobs",
         "skillGraphRefs": [
           "k12w2-life-k-8"
@@ -1273,7 +1247,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1282,7 +1255,7 @@
       "remediation": {
         "packId": "life-skills-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "skillId": "aivo.life.8.cook-two-dish-meal",
         "skillGraphRefs": [
           "k12w2-life-k-8"
@@ -1331,7 +1304,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1340,7 +1312,7 @@
       "remediation": {
         "packId": "life-skills-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "skillId": "aivo.life.9.explain-iep-504",
         "skillGraphRefs": [
           "k12w2-life-9-12"
@@ -1390,8 +1362,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1400,7 +1370,7 @@
       "remediation": {
         "packId": "music-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
+        "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
         "skillId": "aivo.music.6.hear-basic-intervals",
         "skillGraphRefs": [
           "k12w2-music-k-8"
@@ -1450,8 +1420,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1460,7 +1428,7 @@
       "remediation": {
         "packId": "music-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
+        "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
         "skillId": "aivo.music.7.add-harmony-line",
         "skillGraphRefs": [
           "k12w2-music-k-8"
@@ -1508,14 +1476,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "pe-health-1-2-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+        "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
         "skillId": "aivo.physical-education.1.chart-feelings-movement",
         "skillGraphRefs": [
           "k12w2-physical-education-k-8"
@@ -1563,14 +1530,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "pe-health-1-2-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+        "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
         "skillId": "aivo.physical-education.2.sort-fitness-helpers",
         "skillGraphRefs": [
           "k12w2-physical-education-k-8"
@@ -1618,14 +1584,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "pe-health-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+        "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
         "skillId": "aivo.physical-education.4.plan-recovery-snack",
         "skillGraphRefs": [
           "k12w2-physical-education-k-8"
@@ -1673,14 +1638,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "pe-health-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+        "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
         "skillId": "aivo.physical-education.5.report-head-bumps",
         "skillGraphRefs": [
           "k12w2-physical-education-k-8"
@@ -1730,8 +1694,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1740,7 +1702,7 @@
       "remediation": {
         "packId": "pe-health-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "skillId": "aivo.physical-education.6.sustain-cooperative-rally",
         "skillGraphRefs": [
           "k12w2-physical-education-k-8"
@@ -1790,8 +1752,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1800,7 +1760,7 @@
       "remediation": {
         "packId": "pe-health-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "skillId": "aivo.physical-education.7.skills-under-pressure",
         "skillGraphRefs": [
           "k12w2-physical-education-k-8"
@@ -1850,8 +1810,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1860,7 +1818,7 @@
       "remediation": {
         "packId": "pe-health-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "skillId": "aivo.physical-education.8.walk-through-aed",
         "skillGraphRefs": [
           "k12w2-physical-education-k-8"
@@ -1910,8 +1868,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1920,7 +1876,7 @@
       "remediation": {
         "packId": "ela-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
+        "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
         "skillId": "ccss-ela.7.L.5a",
         "skillGraphRefs": [
           "k12w1-reading-k-8"
@@ -1970,8 +1926,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -1980,7 +1934,7 @@
       "remediation": {
         "packId": "ela-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
+        "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
         "skillId": "ccss-ela.8.L.5a",
         "skillGraphRefs": [
           "k12w1-reading-k-8"
@@ -2030,8 +1984,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2040,7 +1992,7 @@
       "remediation": {
         "packId": "science-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "skillId": "aivo.science.6.sort-evidence-from-opinion",
         "skillGraphRefs": [
           "k12w1-science-k-8"
@@ -2091,8 +2043,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "g4_pack_or_bundle_requires_current_digest_human_review_rows",
           "candidate_device_journey_certificate_not_executed"
@@ -2101,7 +2051,7 @@
       "remediation": {
         "packId": "science-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "skillId": "aivo.science.7.find-patterns-and-error",
         "skillGraphRefs": [
           "k12w1-science-k-8"
@@ -2151,8 +2101,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2161,7 +2109,7 @@
       "remediation": {
         "packId": "science-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "skillId": "aivo.science.8.compare-competing-models",
         "skillGraphRefs": [
           "k12w1-science-k-8"
@@ -2211,8 +2159,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2221,7 +2167,7 @@
       "remediation": {
         "packId": "social-studies-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "skillId": "c3.6.D4.Com.4",
         "skillGraphRefs": [
           "k12w1-social-studies-k-8"
@@ -2271,8 +2217,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2281,7 +2225,7 @@
       "remediation": {
         "packId": "social-studies-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "skillId": "aivo.social-studies.7.read-pay-stub",
         "skillGraphRefs": [
           "k12w1-social-studies-k-8"
@@ -2331,8 +2275,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2341,7 +2283,7 @@
       "remediation": {
         "packId": "social-studies-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "skillId": "aivo.social-studies.8.scam-red-flags",
         "skillGraphRefs": [
           "k12w1-social-studies-k-8"
@@ -2390,7 +2332,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2399,7 +2340,7 @@
       "remediation": {
         "packId": "sel-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+        "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "skillId": "aivo.social.10.situation-behavior-impact",
         "skillGraphRefs": [
           "k12w2-sel-9-12"
@@ -2448,7 +2389,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2457,7 +2397,7 @@
       "remediation": {
         "packId": "sel-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+        "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "skillId": "aivo.social.11.repair-after-error",
         "skillGraphRefs": [
           "k12w2-sel-9-12"
@@ -2506,7 +2446,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2515,7 +2454,7 @@
       "remediation": {
         "packId": "sel-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+        "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "skillId": "aivo.social.12.mentor-younger-student",
         "skillGraphRefs": [
           "k12w2-sel-9-12"
@@ -2563,14 +2502,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "sel-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
+        "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
         "skillId": "aivo.sel.3.split-assignment-dates",
         "skillGraphRefs": [
           "k12w1-sel-k-8"
@@ -2618,14 +2556,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "sel-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
+        "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
         "skillId": "aivo.sel.5.measurable-goal-track",
         "skillGraphRefs": [
           "k12w1-sel-k-8"
@@ -2675,8 +2612,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2685,7 +2620,7 @@
       "remediation": {
         "packId": "sel-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+        "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "skillId": "aivo.sel.6.check-before-sharing",
         "skillGraphRefs": [
           "k12w1-sel-k-8"
@@ -2735,7 +2670,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2744,7 +2678,7 @@
       "remediation": {
         "packId": "sel-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+        "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "skillId": "aivo.sel.7.spot-skew-and-delay",
         "skillGraphRefs": [
           "k12w1-sel-k-8"
@@ -2794,8 +2728,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2804,7 +2736,7 @@
       "remediation": {
         "packId": "sel-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+        "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "skillId": "aivo.sel.8.digital-footprint-audit",
         "skillGraphRefs": [
           "k12w1-sel-k-8"
@@ -2853,7 +2785,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2862,7 +2793,7 @@
       "remediation": {
         "packId": "sel-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+        "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "skillId": "aivo.social.9.semester-milestones",
         "skillGraphRefs": [
           "k12w2-sel-9-12"
@@ -2910,14 +2841,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "speech-1-2-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+        "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
         "skillId": "aivo.speech.1.produce-s-z-l",
         "skillGraphRefs": [
           "k12w2-speech-k-8"
@@ -2966,7 +2896,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -2975,7 +2904,7 @@
       "remediation": {
         "packId": "speech-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "skillId": "aivo.speech.10.compare-voice-states",
         "skillGraphRefs": [
           "k12w2-speech-9-12"
@@ -3024,7 +2953,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3033,7 +2961,7 @@
       "remediation": {
         "packId": "speech-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "skillId": "aivo.speech.11.self-practice-routine",
         "skillGraphRefs": [
           "k12w2-speech-9-12"
@@ -3082,7 +3010,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3091,7 +3018,7 @@
       "remediation": {
         "packId": "speech-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "skillId": "aivo.speech.12.independent-voice-routine",
         "skillGraphRefs": [
           "k12w2-speech-9-12"
@@ -3139,14 +3066,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "speech-1-2-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+        "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
         "skillId": "aivo.speech.2.hum-into-words",
         "skillGraphRefs": [
           "k12w2-speech-k-8"
@@ -3195,7 +3121,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3204,7 +3129,7 @@
       "remediation": {
         "packId": "speech-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "skillId": "ccss-ela.3.SL.1d",
         "skillGraphRefs": [
           "k12w2-speech-k-8"
@@ -3253,7 +3178,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3262,7 +3186,7 @@
       "remediation": {
         "packId": "speech-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "skillId": "ccss-ela.4.SL.3",
         "skillGraphRefs": [
           "k12w2-speech-k-8"
@@ -3311,7 +3235,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3320,7 +3243,7 @@
       "remediation": {
         "packId": "speech-3-5-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "skillId": "ccss-ela.5.SL.6",
         "skillGraphRefs": [
           "k12w2-speech-k-8"
@@ -3369,7 +3292,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3378,7 +3300,7 @@
       "remediation": {
         "packId": "speech-6-8-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+        "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
         "skillId": "aivo.speech.6.resist-time-pressure",
         "skillGraphRefs": [
           "k12w2-speech-k-8"
@@ -3427,7 +3349,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3436,7 +3357,7 @@
       "remediation": {
         "packId": "speech-6-8-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+        "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
         "skillId": "aivo.speech.8.chart-own-sample",
         "skillGraphRefs": [
           "k12w2-speech-k-8"
@@ -3485,7 +3406,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3494,7 +3414,7 @@
       "remediation": {
         "packId": "speech-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "skillId": "aivo.speech.9.organize-own-pages",
         "skillGraphRefs": [
           "k12w2-speech-9-12"
@@ -3543,7 +3463,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3552,7 +3471,7 @@
       "remediation": {
         "packId": "world-languages-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "skillId": "aivo.world-languages.10.extended-anecdote",
         "skillGraphRefs": [
           "k12w2-world-languages-9-12"
@@ -3601,7 +3520,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3610,7 +3528,7 @@
       "remediation": {
         "packId": "world-languages-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "skillId": "aivo.world-languages.11.transcribe-spoken-passages",
         "skillGraphRefs": [
           "k12w2-world-languages-9-12"
@@ -3659,7 +3577,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3668,7 +3585,7 @@
       "remediation": {
         "packId": "world-languages-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "skillId": "aivo.world-languages.12.persuasive-essay-rebuttal",
         "skillGraphRefs": [
           "k12w2-world-languages-9-12"
@@ -3716,14 +3633,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "world-languages-6-8-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "skillId": "aivo.world-languages.6.narrate-picture-sequence",
         "skillGraphRefs": [
           "k12w2-world-languages-k-8"
@@ -3771,14 +3687,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "world-languages-6-8-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "skillId": "aivo.world-languages.7.photo-essay-captions",
         "skillGraphRefs": [
           "k12w2-world-languages-k-8"
@@ -3826,14 +3741,13 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "candidate_device_journey_certificate_not_executed"
         ]
       },
       "remediation": {
         "packId": "world-languages-6-8-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "skillId": "aivo.world-languages.8.exchange-opinions-reasons",
         "skillGraphRefs": [
           "k12w2-world-languages-k-8"
@@ -3882,7 +3796,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3891,7 +3804,7 @@
       "remediation": {
         "packId": "world-languages-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "skillId": "aivo.world-languages.9.compare-time-expression",
         "skillGraphRefs": [
           "k12w2-world-languages-9-12"
@@ -3941,8 +3854,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -3951,7 +3862,7 @@
       "remediation": {
         "packId": "writing-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "skillId": "ccss-writing.6.W.3e",
         "skillGraphRefs": [
           "k12w1-writing-k-8"
@@ -4001,8 +3912,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -4011,7 +3920,7 @@
       "remediation": {
         "packId": "writing-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "skillId": "ccss-writing.7.W.4",
         "skillGraphRefs": [
           "k12w1-writing-k-8"
@@ -4061,8 +3970,6 @@
         "passedCount": 0,
         "unavailableCount": 0,
         "remainingBlockers": [
-          "mapping_only_missing_reviewed_teaching_loop",
-          "partial_loop_missing_authored_evidence_slot",
           "no_authored_lesson_shell_template_for_exact_domain_grade",
           "tutor_agent_plan_requires_sealed_image_scorecard",
           "candidate_device_journey_certificate_not_executed"
@@ -4071,7 +3978,7 @@
       "remediation": {
         "packId": "writing-6-8-loops-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "skillId": "ccss-writing.8.L.2b",
         "skillGraphRefs": [
           "k12w1-writing-k-8"

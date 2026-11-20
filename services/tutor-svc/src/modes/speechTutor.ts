@@ -44,6 +44,10 @@ export const speechTutor: TutorDefinition = defineTutor({
     "asha-speech-school-age",
     "asha-speech-9-12",
     "asha-speech-k-2",
+    // K12-9 Wave 4: u.speech.ccss-ela.sl-11-12-3 maps to ccss-ela.SL.11-12.3
+    // in ccss-ela-9-12 (authored in ela-g11-lessons-fall-2026); appending it
+    // after speech-g12 preserves speech-g9/10/11/12 lead order on derived plans.
+    "ccss-ela-9-12",
   ],
   defaultContentPackRefs: [
     "speech-prek-fall-2026",
@@ -51,12 +55,26 @@ export const speechTutor: TutorDefinition = defineTutor({
     "speech-k-fall-2026",
     "speech-k-lessons-fall-2026",
     "speech-1-2-fall-2026",
+    "speech-g1-lessons-fall-2026",
+    "speech-g2-lessons-fall-2026",
     "speech-3-fall-2026",
     "speech-3-5-depth-fall-2026",
+    "speech-g3-lessons-fall-2026",
+    "speech-g4-lessons-fall-2026",
+    "speech-g5-lessons-fall-2026",
     "speech-6-fall-2026",
     "speech-6-8-depth-fall-2026",
+    "speech-g6-lessons-fall-2026",
+    "speech-g7-lessons-fall-2026",
+    "speech-g8-lessons-fall-2026",
     "speech-9-fall-2026",
     "speech-9-12-depth-fall-2026",
+    "speech-g9-lessons-fall-2026",
+    "speech-g10-lessons-fall-2026",
+    "speech-g11-lessons-fall-2026",
+    "speech-g12-lessons-fall-2026",
+    // K12-9 Wave 4 cross-pack fallback for u.speech.ccss-ela.sl-11-12-3.
+    "ela-g11-lessons-fall-2026",
     "speech-early-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when

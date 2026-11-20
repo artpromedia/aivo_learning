@@ -39,6 +39,7 @@ export const mathTutor: TutorDefinition = defineTutor({
     "ccss-math-1-8",
     "ccss-math-9-12",
     "k12w1-math-k-8",
+    "k12w2-math-9-12",
   ],
   defaultContentPackRefs: [
     // K12-5: the PRE_K-labelled pack leads for PreK learners; the K-2 packs
@@ -47,13 +48,27 @@ export const mathTutor: TutorDefinition = defineTutor({
     "math-k-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "math-k-lessons-fall-2026",
+    "math-k-gap-fall-2026",
     "math-1-fall-2026",
+    "math-g1-lessons-fall-2026",
     "math-2-fall-2026",
+    "math-g2-lessons-fall-2026",
     "math-3-fall-2026",
+    "math-g3-lessons-fall-2026",
     "math-4-fall-2026",
+    "math-g4-lessons-fall-2026",
     "math-5-fall-2026",
+    "math-g5-lessons-fall-2026",
     "math-6-8-fall-2026",
+    "math-g6-lessons-fall-2026",
+    "math-g7-lessons-fall-2026",
+    "math-g8-lessons-fall-2026",
     "math-9-12-fall-2026",
+    "math-g9-algebra-lessons-fall-2026",
+    "math-g9-functions-lessons-fall-2026",
+    "math-g9-geometry-stats-lessons-fall-2026",
+    "math-g11-lessons-fall-2026",
+    "math-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

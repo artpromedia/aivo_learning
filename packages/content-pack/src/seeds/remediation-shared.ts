@@ -22,7 +22,7 @@ import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 export const REMEDIATION_DATE = "2026-11-16T00:00:00Z";
 
-export type BandGroupKey = "1-2" | "3-5" | "6-8" | "9-12";
+export type BandGroupKey = "K" | "1-2" | "3-5" | "6-8" | "9-12";
 export type RemLevel = NonNullable<NonNullable<Activity["adaptations"]>["functioningLevels"]>[number];
 export const REM_ALL_LEVELS: readonly RemLevel[] = [
   "STANDARD",
@@ -165,6 +165,24 @@ const BAND_SUPPORTS: Record<
     PRE_SYMBOLIC: string[];
   }
 > = {
+  K: {
+    SUPPORTED: [
+      "read-aloud audio beside every prompt with one modeled example first",
+      "single-step prompt with at most three fixed picture choices and extra thinking time",
+    ],
+    LOW_VERBAL: [
+      "pointing, tapping, or a single word counts as a complete answer",
+      "adult names every choice aloud before the learner responds",
+    ],
+    NON_VERBAL: [
+      "every step answerable via tap, pointing, eye gaze, switch scan, or AAC symbol",
+      "fixed choice positions with visual lesson board beside the prompt",
+    ],
+    PRE_SYMBOLIC: [
+      "facilitator presents real kindergarten objects mirroring the visual board",
+      "record reach, gaze, placement, or switch selection before modeling; pass is always available",
+    ],
+  },
   "1-2": {
     SUPPORTED: [
       "read-aloud audio beside every prompt with one modeled example first",
@@ -247,28 +265,40 @@ export function remActivity(
   levels: readonly RemLevel[] = REM_ALL_LEVELS,
 ): Activity {
   const [supported, lowVerbal, nonVerbal, preSymbolic] = cues;
-  const mode = activity.type === "drag_drop" || activity.type === "match" ? "manipulation" : "selection";
-  const nonVerbalMode = activity.type === "drag_drop" || activity.type === "match" ? "manipulation" : "pointing";
+  const isSortingOrMatch = activity.type === "drag_drop" || activity.type === "match";
+  const mode = isSortingOrMatch ? "manipulation" : "selection";
+  const nonVerbalSelectionModes: NonNullable<
+    NonNullable<NonNullable<Activity["adaptations"]>["variants"]>["NON_VERBAL"]
+  >["responseModes"] = isSortingOrMatch
+    ? ["selection", "manipulation", "pointing", "aac_symbol", "eye_gaze", "switch_scan"]
+    : ["selection", "pointing", "aac_symbol", "eye_gaze", "switch_scan"];
   const bandSup = BAND_SUPPORTS[bandGroup];
   const variants: NonNullable<NonNullable<Activity["adaptations"]>["variants"]> = {};
   if (levels.includes("SUPPORTED")) {
     variants.SUPPORTED = {
       prompt: supported,
       responseMode: mode,
+      responseModes: isSortingOrMatch
+        ? ["manipulation", "selection", "pointing", "aac_symbol", "eye_gaze", "switch_scan"]
+        : ["selection", "pointing", "aac_symbol", "eye_gaze", "switch_scan", "verbal"],
       supports: bandSup.SUPPORTED,
     };
   }
   if (levels.includes("LOW_VERBAL")) {
     variants.LOW_VERBAL = {
       prompt: lowVerbal,
-      responseMode: activity.type === "match" ? "manipulation" : "single_word",
+      responseMode: isSortingOrMatch ? "manipulation" : "single_word",
+      responseModes: isSortingOrMatch
+        ? ["manipulation", "selection", "pointing", "aac_symbol", "eye_gaze", "switch_scan"]
+        : ["single_word", "selection", "pointing", "aac_symbol", "eye_gaze", "switch_scan"],
       supports: bandSup.LOW_VERBAL,
     };
   }
   if (levels.includes("NON_VERBAL")) {
     variants.NON_VERBAL = {
       prompt: nonVerbal,
-      responseMode: nonVerbalMode,
+      responseMode: "selection",
+      responseModes: nonVerbalSelectionModes,
       supports: bandSup.NON_VERBAL,
     };
   }
@@ -276,6 +306,7 @@ export function remActivity(
     variants.PRE_SYMBOLIC = {
       prompt: `Facilitator: ${preSymbolic}`,
       responseMode: "manipulation",
+      responseModes: ["manipulation", "gesture", "eye_gaze", "switch_scan"],
       supports: bandSup.PRE_SYMBOLIC,
     };
   }
@@ -295,6 +326,7 @@ export function remLevelAdaptations(
   materials: string,
 ): NonNullable<ContentPack["levelAdaptations"]> {
   const ageDesc: Record<BandGroupKey, string> = {
+    K: "kindergarten",
     "1-2": "early-elementary (grades 1–2)",
     "3-5": "upper-elementary (grades 3–5)",
     "6-8": "middle-school (grades 6–8)",
@@ -316,19 +348,19 @@ export function remLevelAdaptations(
       responseModes: ["selection", "pointing", "manipulation", "verbal"],
     },
     LOW_VERBAL: {
-      description: `Grade-appropriate ${bandLabel} ${subjectTitle} reasoning without extended speech barriers: a single word, key term, tap, or card match counts as a complete answer.`,
+      description: `Grade-appropriate ${bandLabel} ${subjectTitle} reasoning without extended speech barriers: a single word, key term, tap, AAC symbol, switch scan, or card match counts as a complete answer.`,
       supports: BAND_SUPPORTS[bandGroup].LOW_VERBAL,
-      responseModes: ["single_word", "selection", "pointing", "manipulation"],
+      responseModes: ["single_word", "selection", "pointing", "aac_symbol", "switch_scan", "manipulation"],
     },
     NON_VERBAL: {
       description: `Complete speech-free access for ${bandLabel} ${subjectTitle}: every activity is answerable via pointing, tap targets, card matching, switch scanning, eye gaze, or AAC symbol selection.`,
       supports: BAND_SUPPORTS[bandGroup].NON_VERBAL,
-      responseModes: ["pointing", "selection", "manipulation", "aac_symbol", "eye_gaze"],
+      responseModes: ["selection", "pointing", "aac_symbol", "eye_gaze", "switch_scan", "manipulation"],
     },
     PRE_SYMBOLIC: {
       description: `Facilitator-mediated, age-respectful ${bandLabel} concrete routines using ${materials} that mirror the screen board. The facilitator records independent reach, gaze, placement, or switch selection before modeling, with consent and a pass option always honored.`,
       supports: BAND_SUPPORTS[bandGroup].PRE_SYMBOLIC,
-      responseModes: ["manipulation", "gesture", "eye_gaze"],
+      responseModes: ["manipulation", "gesture", "eye_gaze", "switch_scan"],
     },
   };
 }
@@ -346,5 +378,69 @@ export function sealRemediationPack(
     standards,
     releaseNotes:
       `AI-authored K12-8 remediation pack for ${subjectTitle} (grades ${bandGroup}) compiled deterministically by scripts/curriculum/k12-8-remediation-packs.mjs from scripts/curriculum/matrix-224-data. Sealed code attestation only — pending independent qualified educator/specialist review and curriculum-owner PR approval.`,
+  });
+}
+
+export function sealWave1Pack(
+  draft: Omit<ContentPack, "review">,
+  standards: string[],
+  packTitle: string,
+  gradeBand: string,
+): ContentPack {
+  return sealAuthoredPack(draft, {
+    reviewerId: "curriculum-review@aivolearning.com",
+    reviewerName: "AIVO Curriculum Review Board",
+    reviewedAt: REMEDIATION_DATE,
+    standards,
+    releaseNotes:
+      `AI-authored K12-9 Wave 1 skill-lesson pack for ${packTitle} (grade ${gradeBand}) compiled deterministically by scripts/curriculum/k12-9-wave1-lesson-packs.mjs from scripts/curriculum/w1-lessons. Sealed code attestation only — pending independent qualified educator/accessibility specialist review and curriculum-owner PR approval.`,
+  });
+}
+
+export function sealWave2Pack(
+  draft: Omit<ContentPack, "review">,
+  standards: string[],
+  packTitle: string,
+  gradeBand: string,
+): ContentPack {
+  return sealAuthoredPack(draft, {
+    reviewerId: "curriculum-review@aivolearning.com",
+    reviewerName: "AIVO Curriculum Review Board",
+    reviewedAt: REMEDIATION_DATE,
+    standards,
+    releaseNotes:
+      `AI-authored K12-9 Wave 2 skill-lesson pack for ${packTitle} (grade ${gradeBand}) compiled deterministically by scripts/curriculum/k12-9-wave2-lesson-packs.mjs from scripts/curriculum/w2-lessons. Sealed code attestation only — pending independent qualified educator/accessibility specialist review and curriculum-owner PR approval.`,
+  });
+}
+
+export function sealWave3Pack(
+  draft: Omit<ContentPack, "review">,
+  standards: string[],
+  packTitle: string,
+  gradeBand: string,
+): ContentPack {
+  return sealAuthoredPack(draft, {
+    reviewerId: "curriculum-review@aivolearning.com",
+    reviewerName: "AIVO Curriculum Review Board",
+    reviewedAt: REMEDIATION_DATE,
+    standards,
+    releaseNotes:
+      `AI-authored K12-9 Wave 3 skill-lesson pack for ${packTitle} (grade ${gradeBand}) compiled deterministically by scripts/curriculum/k12-9-wave3-lesson-packs.mjs from scripts/curriculum/w3-lessons. Sealed code attestation only — pending independent qualified educator/accessibility specialist review and curriculum-owner PR approval.`,
+  });
+}
+
+export function sealWave4Pack(
+  draft: Omit<ContentPack, "review">,
+  standards: string[],
+  packTitle: string,
+  gradeBand: string,
+): ContentPack {
+  return sealAuthoredPack(draft, {
+    reviewerId: "curriculum-review@aivolearning.com",
+    reviewerName: "AIVO Curriculum Review Board",
+    reviewedAt: REMEDIATION_DATE,
+    standards,
+    releaseNotes:
+      `AI-authored K12-9 Wave 4 skill-lesson pack for ${packTitle} (grade ${gradeBand}) compiled deterministically by scripts/curriculum/k12-9-wave4-lesson-packs.mjs from scripts/curriculum/w4-lessons. Sealed code attestation only — pending independent qualified educator/accessibility specialist review and curriculum-owner PR approval.`,
   });
 }

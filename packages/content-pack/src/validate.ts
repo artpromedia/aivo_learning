@@ -241,6 +241,8 @@ export function validateContentPack(pack: ContentPack): ContentPackIssue[] {
 
   checkDuplicatePrompts(pack.activities ?? [], issues);
   checkTemplateDistractors(pack.activities ?? [], issues);
+  checkAnswerRevealingChoices(pack.activities ?? [], issues);
+  checkVariantStimulusPreservation(pack.activities ?? [], issues);
   for (const activity of pack.activities ?? []) checkEvidenceClaim(activity, pack.subject, issues);
 
   return issues;
@@ -253,7 +255,14 @@ const INDEPENDENT_PHASES = new Set(["independent_practice", "transfer", "summati
 /** Claims an activity that supplies its own answer can honestly make. */
 const SUPPLIED_ANSWER_CLAIMS = new Set(["recognition", "reconstruction"]);
 /** Response modes that cannot carry a full sentence. */
-const NON_SENTENCE_MODES = new Set(["single_word", "selection", "pointing", "eye_gaze", "gesture"]);
+const NON_SENTENCE_MODES = new Set([
+  "single_word",
+  "selection",
+  "pointing",
+  "eye_gaze",
+  "switch_scan",
+  "gesture",
+]);
 /** Packs whose construct is language itself. */
 const LANGUAGE_TARGET_SUBJECTS = new Set(["ela", "writing", "world_languages"]);
 /**
@@ -407,6 +416,80 @@ function checkTemplateDistractors(activities: Activity[], issues: ContentPackIss
       });
     } else {
       distractorSets.set(key, activity.id);
+    }
+  }
+}
+
+/**
+ * R11: Answer-revealing choice-label rejection.
+ * Choices on scored selection items must present plausible learner-facing
+ * answers — never rubric verdicts, misconception labels, or truncated prose.
+ */
+const ANSWER_REVEALING_CHOICE_PATTERNS: readonly RegExp[] = [
+  /^(misconception draft|incomplete draft|guided step|guided slip|incomplete guided attempt|repeat the same habit|bypass the check|fresh-form slip|unverified shortcut|verifies transfer and fresh-form criteria)\s*:/i,
+  /^(relies on adult answer modeling|stops before adjusting for|ignores what changed|carries over earlier error)\b/i,
+];
+
+function checkAnswerRevealingChoices(activities: Activity[], issues: ContentPackIssue[]): void {
+  for (const activity of activities) {
+    if (activity.type !== "multiple_choice" && activity.type !== "tap") continue;
+    for (const choice of activity.choices ?? []) {
+      const label = (choice.label ?? "").trim();
+      if (!label) continue;
+      if (ANSWER_REVEALING_CHOICE_PATTERNS.some((re) => re.test(label))) {
+        issues.push({
+          code: "answer_revealing_choice_label",
+          refId: activity.id,
+          detail: `Activity "${activity.id}" choice "${choice.id}" contains an answer-revealing label ("${label.slice(0, 80)}"); rewrite as a neutral, plausible learner-facing answer.`,
+        });
+      }
+      if (label.endsWith("…")) {
+        issues.push({
+          code: "answer_revealing_choice_label",
+          refId: activity.id,
+          detail: `Activity "${activity.id}" choice "${choice.id}" ends with a truncation ellipsis ("…"); author the complete learner-facing choice text.`,
+        });
+      }
+    }
+  }
+}
+
+/**
+ * R13: Accessible variant stimulus preservation.
+ * Functioning-level variants may simplify directions or response demands,
+ * never silently truncate prompts with "…" or drop required passages /
+ * `[Source note: ...]` blocks needed to answer the item.
+ */
+function checkVariantStimulusPreservation(
+  activities: Activity[],
+  issues: ContentPackIssue[],
+): void {
+  const sourceNoteRe = /\[source note:/i;
+  for (const activity of activities) {
+    const variants = activity.adaptations?.variants;
+    if (!variants) continue;
+    const basePrompt = (activity.prompt ?? "").trim();
+    const baseHasSourceNote = sourceNoteRe.test(basePrompt);
+    const stimulusHasSourceNote = sourceNoteRe.test(activity.stimulus ?? "");
+    const baseEndsWithEllipsis = basePrompt.endsWith("…");
+
+    for (const [level, variant] of Object.entries(variants)) {
+      if (!variant || !nonEmpty(variant.prompt)) continue;
+      const vPrompt = variant.prompt.trim();
+      if (!baseEndsWithEllipsis && vPrompt.endsWith("…")) {
+        issues.push({
+          code: "variant_omits_stimulus",
+          refId: activity.id,
+          detail: `Activity "${activity.id}" ${level} variant truncates the prompt with "…"; preserve required passages/evidence in full (or in activity.stimulus) and simplify only directions.`,
+        });
+      }
+      if (baseHasSourceNote && !stimulusHasSourceNote && !sourceNoteRe.test(vPrompt)) {
+        issues.push({
+          code: "variant_omits_stimulus",
+          refId: activity.id,
+          detail: `Activity "${activity.id}" ${level} variant drops the required [Source note: ...] block from the base prompt; store it in activity.stimulus or retain it in the variant.`,
+        });
+      }
     }
   }
 }

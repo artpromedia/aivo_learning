@@ -36,6 +36,13 @@ export const scienceTutor: TutorDefinition = defineTutor({
     "ngss-science-3-8",
     "ngss-science-9-12",
     "k12w1-science-k-8",
+    "k12w2-science-9-12",
+    // K12-9 Wave 4: NGSS HS-ETS1-2 and HS-ETS1-3 are owned by Spark in the
+    // science universe but map to engineering-design graphs; keeping them after
+    // Spark's own science packs lets assigned HS-ETS objectives fall through
+    // cleanly while science-9-12-fall-2026 leads derived Grade 9–12 sessions.
+    "k12w2-engineering-9-12",
+    "ngss-engineering-design-6-12",
   ],
   // Sprint 05: science-k-fall-2026 is the REAL hand-authored pack (5
   // activities); the previous ref pointed at the 3-activity template stub.
@@ -47,10 +54,22 @@ export const scienceTutor: TutorDefinition = defineTutor({
     "science-k2-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "science-k-lessons-fall-2026",
+    "science-g1-lessons-fall-2026",
+    "science-g2-lessons-fall-2026",
     "science-3-5-fall-2026",
+    "science-g3-lessons-fall-2026",
+    "science-g4-lessons-fall-2026",
+    "science-g5-lessons-fall-2026",
     "science-6-8-fall-2026",
     "science-6-8-loops-fall-2026",
+    "science-g6-lessons-fall-2026",
+    "science-g7-lessons-fall-2026",
+    "science-g8-lessons-fall-2026",
     "science-9-12-fall-2026",
+    "science-g9-lessons-fall-2026",
+    // K12-9 Wave 4 cross-pack fallback for NGSS HS-ETS1-2 & HS-ETS1-3.
+    "stem-engineering-9-12-fall-2026",
+    "stem-engineering-g9-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
