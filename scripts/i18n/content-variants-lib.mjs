@@ -75,6 +75,9 @@ export function loadItemBanks(root = REPO_ROOT) {
   return [...byId.values()];
 }
 
+/** The last English-unit collection, keyed by its inputs (see collectEnglishUnits). */
+const englishUnitsCache = new Map();
+
 /** Every English unit, by domain, plus problems found while extracting. */
 export async function collectEnglishUnits(root = REPO_ROOT, { dataDir } = {}) {
   const cv = await importBuilt(root, DIST.variants);
@@ -90,6 +93,14 @@ export async function collectEnglishUnits(root = REPO_ROOT, { dataDir } = {}) {
   const markerLoad = cv.loadSourceMarkers(dir);
   issues.push(...policyLoad.issues, ...markerLoad.issues);
   const glossary = JSON.parse(readFileSync(join(root, "docs", "i18n", "translation-glossary.json"), "utf8"));
+
+  // The English units depend only on the built content (fixed for the life of
+  // the process) and on the policy, source markers and glossary. One pass keeps
+  // over 2 GB of field records for the seeded packs, so callers that check
+  // several data directories with the same three inputs share one result.
+  const cacheKey = JSON.stringify([root, policyLoad, [...markerLoad.markers], markerLoad.issues, glossary]);
+  const cached = englishUnitsCache.get(cacheKey);
+  if (cached) return { ...cached, cv, issues: [...cached.issues], dataDir: dir };
   const glossaryTerms = cv.glossaryTermsFrom(glossary);
   const options = (domain) => ({ glossaryTerms, policy: policyLoad.policy, markers: markerLoad.markers.get(domain) ?? null });
 
@@ -129,7 +140,10 @@ export async function collectEnglishUnits(root = REPO_ROOT, { dataDir } = {}) {
   // A loop, not push(...list): a spread passes every element as a call
   // argument, and the seeded packs now yield more issues than the stack holds.
   for (const issue of cv.unclassifiedFields([...units.values()].flatMap((m) => [...m.values()]))) issues.push(issue);
-  return { cv, units, issues, banks: banks.map((b) => ({ file: b.file, bankId: b.bank.bankId, version: b.bank.version })), dataDir: dir };
+  const result = { units, issues, banks: banks.map((b) => ({ file: b.file, bankId: b.bank.bankId, version: b.bank.version })) };
+  englishUnitsCache.clear(); // hold one result at a time: two would not fit a CI runner
+  englishUnitsCache.set(cacheKey, { ...result, issues: [...issues] });
+  return { ...result, cv, dataDir: dir };
 }
 
 /** Run the whole check. `writeStale` rewrites only statuses, never a reviewer. */

@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, describe, it } from "node:test";
+import { after, before as beforeAll, describe, it } from "node:test";
 import { REPO_ROOT, parseArgs, runContentTranslate } from "../content-translate-lib.mjs";
 import { collectEnglishUnits, importBuilt, runContentVariantsCheck } from "../content-variants-lib.mjs";
 
@@ -88,9 +88,30 @@ function allVariants(dataDir) {
   return cv.readAllLocales(dataDir).flatMap((d) => d.files.map((f) => f.parsed.file));
 }
 
-describe("--plan over the real content", async () => {
-  const result = await runContentTranslate({ options: options(["--plan"]) });
-  const { units } = await collectEnglishUnits(REPO_ROOT);
+// First, while this process has not loaded the content yet: the --plan child
+// holds a full copy of the English units, and a CI runner cannot fit two.
+describe("content translate CLI", () => {
+  it("CLI exits 0 on --plan, 1 on a refused --live (no configuration), 2 on a usage error", () => {
+    const script = join(REPO_ROOT, "scripts/i18n/content-translate.mjs");
+    const env = { ...process.env, AI_SVC_URL: "", INTERNAL_AI_TOKEN: "", AI_SVC_TOKEN: "" };
+    // --plan loads the English units; give it the heap the K-T1 gate script runs with.
+    const plan = spawnSync(process.execPath, ["--max-old-space-size=4096", script, "--plan"], { encoding: "utf8", env });
+    assert.equal(plan.status, 0, plan.stderr);
+    assert.match(plan.stdout, /queue: \d+ unit/);
+    const live = spawnSync(process.execPath, [script, "--live"], { encoding: "utf8", env });
+    assert.equal(live.status, 1);
+    assert.match(live.stderr, /refused/);
+    assert.equal(spawnSync(process.execPath, [script, "--nope"], { encoding: "utf8", env }).status, 2);
+  });
+});
+
+describe("--plan over the real content", () => {
+  let result;
+  let units;
+  beforeAll(async () => {
+    result = await runContentTranslate({ options: options(["--plan"]) });
+    ({ units } = await collectEnglishUnits(REPO_ROOT));
+  });
 
   it("skips lessons and scenes: their English review is not recorded", () => {
     assert.equal(result.ok, true);
@@ -115,10 +136,13 @@ describe("--plan over the real content", async () => {
   });
 });
 
-describe("a dry run into a copy of the data", async () => {
+describe("a dry run into a copy of the data", () => {
   const dataDir = dataCopy();
   const out1 = tempDir("kt2-out-");
-  const first = await runContentTranslate({ options: options(["--limit", "4", "--data-dir", dataDir, "--write", "--out", out1]) });
+  let first;
+  beforeAll(async () => {
+    first = await runContentTranslate({ options: options(["--limit", "4", "--data-dir", dataDir, "--write", "--out", out1]) });
+  });
 
   it("writes machine drafts that pass the K-T1 gate, with no reviewer", async () => {
     assert.equal(first.ok, true, JSON.stringify(first.reasons));
@@ -231,17 +255,5 @@ describe("refusals", () => {
     assert.match(parseArgs(["--limit", "0"]).error, /at least 1/);
     assert.match(parseArgs(["--live", "--dry-run"]).error, /cannot be combined/);
     assert.match(parseArgs(["--limit"]).error, /needs a value/);
-  });
-
-  it("CLI exits 0 on --plan, 1 on a refused --live (no configuration), 2 on a usage error", () => {
-    const script = join(REPO_ROOT, "scripts/i18n/content-translate.mjs");
-    const env = { ...process.env, AI_SVC_URL: "", INTERNAL_AI_TOKEN: "", AI_SVC_TOKEN: "" };
-    const plan = spawnSync(process.execPath, [script, "--plan"], { encoding: "utf8", env });
-    assert.equal(plan.status, 0, plan.stderr);
-    assert.match(plan.stdout, /queue: \d+ unit/);
-    const live = spawnSync(process.execPath, [script, "--live"], { encoding: "utf8", env });
-    assert.equal(live.status, 1);
-    assert.match(live.stderr, /refused/);
-    assert.equal(spawnSync(process.execPath, [script, "--nope"], { encoding: "utf8", env }).status, 2);
   });
 });

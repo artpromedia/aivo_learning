@@ -154,6 +154,25 @@ const HAS_LETTER = /\p{L}/u;
 
 // ─────────────────────────────── assembly ───────────────────────────────
 
+// The seeded packs yield over two million fields, most of them short
+// identifier-like values under a few hundred repeating field shapes. Sharing
+// the hash string, the context record and the empty span list between fields
+// that have the same one keeps an extraction's footprint down; no field's
+// content changes, and nothing mutates these after extraction.
+const SHARED_HASH_MAX_LENGTH = 64;
+const SHARED_HASH_MAX_ENTRIES = 50_000;
+const sharedHashes = new Map<string, string>();
+function sourceHashOf(value: string): string {
+  if (value.length > SHARED_HASH_MAX_LENGTH) return sourceHash(value);
+  let hash = sharedHashes.get(value);
+  if (hash === undefined) {
+    hash = sourceHash(value);
+    if (sharedHashes.size < SHARED_HASH_MAX_ENTRIES) sharedHashes.set(value, hash);
+  }
+  return hash;
+}
+const NO_SPANS: ProtectedSpan[] = [];
+
 function buildUnit(args: {
   domain: ContentDomain;
   unitId: string;
@@ -171,17 +190,26 @@ function buildUnit(args: {
   const ctx = { ...args.ctx };
   if (marker?.targetLanguage) ctx.targetLanguage = marker.targetLanguage;
 
+  const sharedContexts = new Map<string, FieldContext>();
+  const contextOf = (leaf: Leaf): FieldContext => {
+    const context: FieldContext = { key: leaf.key, pattern: leaf.pattern, ...(args.context?.(leaf) ?? {}) };
+    const id = JSON.stringify(context);
+    const shared = sharedContexts.get(id);
+    if (shared) return shared;
+    sharedContexts.set(id, context);
+    return context;
+  };
   const fields: UnitField[] = args.leaves.map((leaf) => {
     const c: Classification = HAS_LETTER.test(leaf.value) ? args.classify(leaf) : fixed("no_text");
     const field: UnitField = {
       path: leaf.path,
       source: leaf.value,
-      sourceHash: sourceHash(leaf.value),
+      sourceHash: sourceHashOf(leaf.value),
       role: c.role,
       audience: c.audience ?? "learner",
       targetLanguage: c.role === "learning_text" ? (c.lang ?? ctx.targetLanguage) : null,
-      protected: [],
-      context: { key: leaf.key, pattern: leaf.pattern, ...(args.context?.(leaf) ?? {}) },
+      protected: NO_SPANS,
+      context: contextOf(leaf),
     };
     if (c.reason) field.reason = c.reason;
     return field;

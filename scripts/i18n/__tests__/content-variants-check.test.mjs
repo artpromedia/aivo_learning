@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import { REPO_ROOT, importBuilt, loadItemBanks, runContentVariantsCheck } from "../content-variants-lib.mjs";
 import { readBankV3, writeBankV3 } from "../../curriculum/item-bank-v3.mjs";
 
@@ -32,8 +32,22 @@ function tempDir() {
 /** The v3 record fields the curriculum-branch validator allows (scripts/curriculum/k12-3-validate-bank.mjs). */
 const V3_ITEM_FIELDS = ["itemKey", "skillId", "evidenceStatement", "difficulty", "gradeBand", "subject", "provenance", "reviewer", "prompt", "choices", "answerKey", "response"];
 
-describe("content variants gate over the real content", async () => {
-  const result = await runContentVariantsCheck();
+// First, while this process has not loaded the content yet: the CLI child
+// holds a full copy of the English units, and a CI runner cannot fit two.
+describe("content variants CLI", () => {
+  it("CLI exits 0 and prints the summary", () => {
+    // The heap ceiling the `i18n:content-variants` package script runs it with.
+    const run = spawnSync(process.execPath, ["--max-old-space-size=4096", join(REPO_ROOT, "scripts/i18n/content-variants-check.mjs")], { encoding: "utf8" });
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /✓ content variants/);
+  });
+});
+
+describe("content variants gate over the real content", () => {
+  let result;
+  before(async () => {
+    result = await runContentVariantsCheck();
+  });
 
   it("passes with no errors: every English string is classified and the scaffold is valid", () => {
     assert.deepEqual(result.errors, []);
@@ -63,12 +77,6 @@ describe("content variants gate over the real content", async () => {
     assert.equal(echo.scope, "literacy");
     assert.equal(echo.fields.find((f) => f.path === "lesson.steps[#e4].micSeed").role, "learning_text");
     assert.equal(echo.fields.find((f) => f.path === "lesson.steps[#e4].mouthCue.sound").targetLanguage, "en");
-  });
-
-  it("CLI exits 0 and prints the summary", () => {
-    const run = spawnSync(process.execPath, [join(REPO_ROOT, "scripts/i18n/content-variants-check.mjs")], { encoding: "utf8" });
-    assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, /✓ content variants/);
   });
 });
 
