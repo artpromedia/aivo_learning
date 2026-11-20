@@ -11,7 +11,10 @@
  *
  * The SHA-256 implementation is a small, dependency-free TypeScript port of
  * FIPS 180-4 so the package stays runtime-neutral (no `node:crypto` import);
- * it is cross-checked against `node:crypto` in the package tests.
+ * it is cross-checked against `node:crypto` in the package tests. Where the
+ * runtime is Node, `sha256Hex` uses Node's native hash instead: the seed
+ * registry hashes every pack twice at load (seal, then the floor's digest
+ * check), over 100 MB of content, and the port took most of that load time.
  */
 import type { Asset, ContentPack, PackReview } from "./types.js";
 
@@ -32,8 +35,41 @@ function rotr(x: number, n: number): number {
   return (x >>> n) | (x << (32 - n));
 }
 
+interface NativeHash {
+  update(data: Uint8Array): NativeHash;
+  digest(encoding: "hex"): string;
+}
+interface NativeCrypto {
+  createHash(algorithm: "sha256"): NativeHash;
+}
+
+/**
+ * Node's `node:crypto`, reached through `process.getBuiltinModule` (Node
+ * 22.3+) so this file still has no `node:` import for a bundler or a
+ * non-Node runtime to resolve. Undefined anywhere it is not available.
+ */
+const nativeCrypto: NativeCrypto | undefined = (() => {
+  try {
+    const proc = (globalThis as { process?: { getBuiltinModule?: (id: string) => unknown } }).process;
+    const mod = proc?.getBuiltinModule?.("node:crypto") as Partial<NativeCrypto> | undefined;
+    return typeof mod?.createHash === "function" ? (mod as NativeCrypto) : undefined;
+  } catch {
+    return undefined;
+  }
+})();
+
 /** SHA-256 of a string (UTF-8 encoded) or raw bytes, as lowercase hex. */
 export function sha256Hex(input: string | Uint8Array): string {
+  const data = typeof input === "string" ? new TextEncoder().encode(input) : input;
+  if (nativeCrypto) return nativeCrypto.createHash("sha256").update(data).digest("hex");
+  return sha256HexPortable(data);
+}
+
+/**
+ * The dependency-free port. `sha256Hex` falls back to it where Node's native
+ * hash is unavailable; exported so the tests can check it on its own.
+ */
+export function sha256HexPortable(input: string | Uint8Array): string {
   const data = typeof input === "string" ? new TextEncoder().encode(input) : input;
 
   // Pad the message (FIPS 180-4 §5.1.1).

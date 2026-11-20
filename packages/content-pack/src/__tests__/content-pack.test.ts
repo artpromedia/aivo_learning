@@ -15,6 +15,7 @@ import {
   computeContentDigest,
   sealAuthoredPack,
   sha256Hex,
+  sha256HexPortable,
 } from "../digest.js";
 import { compareSemver, isSemverGreater, isValidSemver } from "../semver.js";
 import type { ContentPack, ContentPackIssue } from "../types.js";
@@ -399,6 +400,21 @@ describe("digest + canonical serialization", () => {
     // A >64-byte input exercises multi-block hashing.
     const long = "x".repeat(1000);
     expect(sha256Hex(long)).toBe(createHash("sha256").update(long).digest("hex"));
+  });
+
+  it("the dependency-free port matches node:crypto on strings and bytes", () => {
+    for (const sample of ["", "abc", "The quick brown fox jumps over the lazy dog", "π≠🍎"]) {
+      expect(sha256HexPortable(sample)).toBe(createHash("sha256").update(sample, "utf8").digest("hex"));
+    }
+    const bytes = new Uint8Array([0, 1, 2, 250, 251, 252]);
+    expect(sha256HexPortable(bytes)).toBe(createHash("sha256").update(bytes).digest("hex"));
+    // A >64-byte input exercises multi-block hashing.
+    const long = "x".repeat(1000);
+    expect(sha256HexPortable(long)).toBe(createHash("sha256").update(long).digest("hex"));
+  });
+
+  it("sha256Hex and the port agree on a lone surrogate and on an empty input", () => {
+    for (const sample of ["", "\ud800", "a\udc00b"]) expect(sha256Hex(sample)).toBe(sha256HexPortable(sample));
   });
 
   it("canonicalJson is key-order independent and drops undefined entries", () => {
