@@ -18,8 +18,10 @@
  */
 import { createHash } from "crypto";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
-import { canonicalProofOrder } from "@aivo/content-pack";
-import { isP4ActivityKind } from "@aivo/content-pack";
+// The client entry, not the package root: the root loads every seeded
+// curriculum pack (over 100 MB of source), and this module is re-exported from
+// the lesson-shell index, so a root import puts all of it in the web build.
+import { canonicalProofOrder, isP4ActivityKind } from "@aivo/content-pack/client";
 import { expandedSources, expandedZones, shortestCodePlan, type SceneResponse } from "@aivo/content-pack/scene-answer";
 import { projectSceneForClient, type SceneProjectionOptions } from "@aivo/content-pack/scene-client";
 import { correctChoiceIndexes, effectiveScaffolds, type RawAnswer } from "./score.js";
