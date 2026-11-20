@@ -246,31 +246,50 @@ describe("K12-7 tutor-agent path — fail-closed gate", { skip: SKIP }, () => {
 });
 
 describe("K12-7 case 2 — grade-7 science on the tutor-agent plan path", { skip: SKIP }, () => {
-  it("the exact case: a reviewed grade-7 science objective cannot be planned from reviewed content — typed refusal naming it, no plan", async () => {
+  it("the exact case: a reviewed grade-7 science objective is planned as requested from its reviewed pack; an objective no pack authors is refused by name — never a substitute", async () => {
+    // K12-9 Wave 3 authored this objective in science-g7-lessons-fall-2026.
+    // Until then no reviewed pack taught it and this case recorded the typed
+    // refusal; the refusal itself is kept below on an unauthored objective.
     const sessionId = await agentSession({ tutorKey: "spark", band: "7" });
     const objective = "ngss.MS-PS2-2.g7";
     const r = await call("POST", `/api/tutor/agent/session/${sessionId}/plan`, { objectiveSkillIds: [objective] });
-    assert.equal(r.status, 422, r.raw.slice(0, 400));
-    assert.equal(r.body.code, "no_usable_content");
-    assert.match(String(r.body.error), /ngss\.MS-PS2-2\.g7 lacks/, "the refusal names the objective and what is missing");
-    assert.equal((await planRows(sessionId)).length, 0, "no plan — never a substitute objective");
+    assert.equal(r.status, 200, r.raw.slice(0, 400));
+    const plan = r.body.plan as TutorLearningPlanV2;
+    assert.deepEqual(plan.objective.skillIds, [objective], "the requested objective is planned, not a substitute");
+    const packRef = plan.provenance.contentPackRefs[0]!;
+    assert.equal(packRef.packId, "science-g7-lessons-fall-2026");
+    assert.ok(packRef.contentDigest, "the plan pins the pack's content digest");
+    assert.equal(packRef.draftSupplement, undefined, "no draft content is cited");
+    assert.equal((await planRows(sessionId)).length, 1);
 
-    // With nothing requested, the planner now derives the remediated grade-7
-    // science loop from science-6-8-loops-fall-2026 while still refusing any
-    // unauthored grade-7 skill (like ngss.MS-PS2-2.g7 above) without substitution.
+    // An objective that no pack authors (this id is not a graph skill) is still
+    // refused with a typed error that names it, and no plan is written.
+    const unauthored = "ngss.MS-UNAUTHORED.g7";
+    const refusedSession = await agentSession({ tutorKey: "spark", band: "7" });
+    const u = await call("POST", `/api/tutor/agent/session/${refusedSession}/plan`, { objectiveSkillIds: [unauthored] });
+    assert.equal(u.status, 422, u.raw.slice(0, 400));
+    assert.equal(u.body.code, "no_usable_content");
+    assert.match(String(u.body.error), /ngss\.MS-UNAUTHORED\.g7 lacks/, "the refusal names the objective and what is missing");
+    assert.equal((await planRows(refusedSession)).length, 0, "no plan — never a substitute objective");
+
+    // With nothing requested, the planner derives one grade-7 science
+    // objective from the same pack.
     const derived = await agentSession({ tutorKey: "spark", band: "7" });
     const d = await call("POST", `/api/tutor/agent/session/${derived}/plan`, {});
     assert.equal(d.status, 200, d.raw.slice(0, 400));
     const derivedPlan = d.body.plan as TutorLearningPlanV2;
     assert.equal(derivedPlan.objective.skillIds.length, 1);
-    assert.equal(derivedPlan.provenance.contentPackRefs[0]?.packId, "science-6-8-loops-fall-2026");
+    assert.equal(derivedPlan.provenance.contentPackRefs[0]?.packId, "science-g7-lessons-fall-2026");
     assert.equal((await planRows(derived)).length, 1);
+    // The receipt keeps its name: it is this case's identifier in the K12-7
+    // evidence packet, whatever the case now observes.
     writeReceipt("case2-tutor-grade7-science-exact-case-unavailable", {
       band: "7",
       contentPolicy: "AIVO_DRAFT_TUTOR_CONTENT=deny (production's effective value)",
-      requestedObjective: { skillId: objective, http: r.status, code: r.body.code, error: r.body.error },
+      requestedObjective: { skillId: objective, http: r.status, skillIds: plan.objective.skillIds, packId: packRef.packId },
+      unauthoredObjective: { skillId: unauthored, http: u.status, code: u.body.code, error: u.body.error },
       derivedObjective: { http: d.status, skillIds: derivedPlan.objective.skillIds },
-      plansWritten: 1,
+      plansWritten: 2,
     });
   });
 
