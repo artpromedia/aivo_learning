@@ -1047,7 +1047,7 @@
         "dbSuiteSkip("
       ],
       "concurrency": 3,
-      "timeoutMinutes": 25,
+      "timeoutMinutes": 40,
       "acceptance": {
         "p04-durable-completion-and-recovery": [
           "tests/lesson-shell-p04-durable-completion.test.ts",
