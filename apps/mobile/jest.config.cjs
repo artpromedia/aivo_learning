@@ -19,6 +19,15 @@ const expoPreset = require("jest-expo/jest-preset");
 
 module.exports = {
   preset: "jest-expo",
+  // Memory bound for a long run. Each test file leaves some heap behind in the
+  // process that ran it, and with one worker jest runs every file in its own
+  // main process: measured here, that process passed 3 GB before the 319
+  // files were done, and the Mobile workflow died at the runner's 2 GB heap
+  // limit 800 s in (run 44825438935). Setting a limit makes jest always use
+  // worker processes (it never runs in band when one is set) and replace a
+  // worker once its heap is above the limit after a test file, so no process
+  // lives long enough to reach the heap limit.
+  workerIdleMemoryLimit: "1200MB",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   testMatch: [
     "<rootDir>/src/__tests__/components/**/*.test.tsx",
