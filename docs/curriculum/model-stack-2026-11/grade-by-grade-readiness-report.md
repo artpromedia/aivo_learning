@@ -4,7 +4,7 @@
 - **Candidate Branch**: `feat/model-stack-curriculum-inventory-evals`
 - **Matrix Scope**: 14 grades (Pre-K through 12) × 16 subjects = **224 grade–subject cells** (**672 platform rows** across `web`, `ios`, `android`)
 - **Objectives Reconciled**: **4428** Pre-K–12 objectives + **24** adult objectives counted separately
-- **Reviewed Planner Loops Complete**: **4428 / 4428** (up from 683 at audit baseline; **769** structurally complete; **0** remaining)
+- **Reviewed Planner Loops Complete**: **4428 / 4428** (up from 683 at audit baseline; **4428** structurally complete; **0** remaining)
 - **Platform Row Status**: **0 unavailable** (down from 210), **672 untested**, **0 passed** (honest — live web/iOS/Android client journeys await Devin/platform execution)
 
 ## Readiness by Developmental Band

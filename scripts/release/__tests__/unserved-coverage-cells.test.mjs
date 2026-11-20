@@ -28,7 +28,7 @@ test("Pre-K–12 serving coverage preserves exact audit denominators and 224 gra
   assert.equal(report.denominators.preK12Objectives, 4428);
   assert.equal(report.denominators.adultObjectivesCountedSeparately, 24);
   assert.equal(report.denominators.reviewedPlannerLoopComplete, 4428);
-  assert.equal(report.denominators.structuralCoverageComplete, 769);
+  assert.equal(report.denominators.structuralCoverageComplete, 4428);
   assert.equal(report.denominators.partialTeachingLoops, 0);
   assert.equal(report.denominators.mappingOnlyObjectives, 0);
   assert.equal(report.denominators.remainingPreK12Objectives, 0);

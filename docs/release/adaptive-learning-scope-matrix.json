@@ -366,7 +366,7 @@
   },
   "counts": {
    "structuralCurriculumCoverage": {
-    "complete": 769,
+    "complete": 4428,
     "of": 4428
    },
    "reviewedPlannerCoverage": {
@@ -452,7 +452,7 @@
   },
   "after": {
    "reviewedPlannerComplete": 4428,
-   "structuralComplete": 769
+   "structuralComplete": 4428
   },
   "denominator": {
    "before": 4428,
@@ -525,29 +525,29 @@
  ],
  "inputs": {
   "docs/release/adaptive-learning-scope.source.json": "57b92e20b328ef5874735e907aaef05a8f725b667f0810240c725c8ddddf56e7",
-  "docs/curriculum/k12-7/work-order.json": "fd3a3e37eac127b9d1488f02901891a783bd9aa659eb0cc224e163cc3c2a658a",
+  "docs/curriculum/k12-7/work-order.json": "50643b331c8e191719cd652fd0477463fa127bb4cb839098918aecdd01aec674",
   "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "020f6d9631af9daca8c1e65374510c5eb4daec136df9f25603da8cabb95d5aa1",
   "docs/release/adaptive-runtime-policy.json": "2f9e6a0ae76c95a019fd3b4198d337d85fa03f05397971b39a37b43f6e3f8b10",
   "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "14045615e03db070094258a653f97a6a9e499220f2ffbb5a9cf9277b5d1a2fb2",
   "docs/assessment/k12-7-placement-inventory.json": "c7ed81637b6004a85dc90c1cc94af3ab5f5250100b18aa98d7c94b1a440d2acf",
-  "docs/curriculum/k12-7/work-order/art.json": "0f4f6e760acb616c1a326451961f678aa5cb83bd5faee2c78f680ae5feac8306",
-  "docs/curriculum/k12-7/work-order/coding.json": "d470918b78b911a12d9ecc979c4da919be0c397f6871e6a946ee799d819ddd3f",
-  "docs/curriculum/k12-7/work-order/engineering.json": "4f63833e0e71a21d88bd0c3a019bcb94b3aef2cd8c4d6a9b6cffcf83ce49f4e9",
-  "docs/curriculum/k12-7/work-order/executive-function.json": "4a6f833ea72d25be6bcabe0a076efd6573834d479004a72792f643035d483c7b",
-  "docs/curriculum/k12-7/work-order/geography.json": "fdfeb19cdc612c9bf410ae370dfbdf8c7ef80682d5f34eb550d033a9720dcf0f",
-  "docs/curriculum/k12-7/work-order/life.json": "828820014df2c87a03677f04c23445cde80e3557a26572692f918c2fe14062a8",
-  "docs/curriculum/k12-7/work-order/math.json": "c869cf009cfe90d7de84525ade01ac7a5da4a93b49ce9194a4a937a7926adb95",
-  "docs/curriculum/k12-7/work-order/music.json": "5efe0470bd163641ed9edd3d989e0410ec07a9647256eee9a5ad0bd096d20af9",
-  "docs/curriculum/k12-7/work-order/physical-education.json": "8a7d5c10f84c77c620124c328b02069d0740f3bb62042f9f6690ae7c617f8d5f",
-  "docs/curriculum/k12-7/work-order/reading.json": "8840a49d2e90635e1621627275a853054d56debc604e0e2c120630bcb1cb6faa",
-  "docs/curriculum/k12-7/work-order/science.json": "f38477b5a44ec4344bc93cff59bedbe948cddcfc9884f3e20b3d9065e5483c12",
-  "docs/curriculum/k12-7/work-order/social.json": "e74516366106cc0527b27732a8f1ce437443b11ed7a4fdce99f073848451b9ec",
-  "docs/curriculum/k12-7/work-order/social-studies.json": "537d8bd13e48fde736116ce356c20c584bd15c66433686fb71b6068f6e0efaa9",
-  "docs/curriculum/k12-7/work-order/speech.json": "158c7aee37136d40beeec6bcb75e26633b345f9a2a77b233ce99c7fbb41bc1b3",
-  "docs/curriculum/k12-7/work-order/world-languages.json": "2c7ff47d455c50f1335848a59b9816b61354bcbb0d00b344f39f0413d140d972",
-  "docs/curriculum/k12-7/work-order/writing.json": "e5f152703f35172b43ce24c3c064b177dbd21587bf3de61e8eaca646d9894981",
+  "docs/curriculum/k12-7/work-order/art.json": "daf48c228e4e6ebf44e8f2b21172f6f1af23328749352091117647be62646a24",
+  "docs/curriculum/k12-7/work-order/coding.json": "dad1be77ce401d5fb8eef8340afec160424ac010c94b60ea17288b3c4a2e1e28",
+  "docs/curriculum/k12-7/work-order/engineering.json": "60a57e4d29bd952ec327953d1ced8b14c58e0b45bdf27688a394f4cb9c54c947",
+  "docs/curriculum/k12-7/work-order/executive-function.json": "3687df0f3200fcd7ebc72cde66ae66cdefcf7f011d37f4a1511a58c3e1a515f8",
+  "docs/curriculum/k12-7/work-order/geography.json": "a9aaa05f8c5900d949f18a6c4f0aae788e37fc4280bdd6fbf94ee0db9f7eacd7",
+  "docs/curriculum/k12-7/work-order/life.json": "bec80e44955f3960eee13c66bfe563578c0cd4196961faf07dd3210b2dc47691",
+  "docs/curriculum/k12-7/work-order/math.json": "f83c23bb41f33b608cdb599551cf7e0686edd72fea4b7e2b26a3f885087f157b",
+  "docs/curriculum/k12-7/work-order/music.json": "a56631a0cd5f3610e2b0a06220bee80885c866859c3b0cbf8d368078cb4bc34a",
+  "docs/curriculum/k12-7/work-order/physical-education.json": "b283b21c5580f0ac843cfafe33836d6f7ab2f9a77e3fa217f5f3435dadeebb46",
+  "docs/curriculum/k12-7/work-order/reading.json": "44c1c7ead875dc468fca2e111ad7df6c846b5eec1ec3d5b76f98ee3c03ed3e2c",
+  "docs/curriculum/k12-7/work-order/science.json": "f8d4982c32752900ef10f9ab6b1aa3d0e4d42bddd9e79bd8e25d5c42b6bc93da",
+  "docs/curriculum/k12-7/work-order/social.json": "d612186846556c5472464418bb8f74b2a50583103a2b0fe903ce05ca51e794e5",
+  "docs/curriculum/k12-7/work-order/social-studies.json": "2dc55611eb3fb3ad4eb7f132666897dc40eef94c9c154ca9cda53943de45fc98",
+  "docs/curriculum/k12-7/work-order/speech.json": "e58d685c563547374fd9d361c9e7dd58a3987f6eb544c8f323b804d81cdda354",
+  "docs/curriculum/k12-7/work-order/world-languages.json": "a87422624afc96664e5c16dac68f0f7c617e679fcd215ddf6646f49fa05bfc04",
+  "docs/curriculum/k12-7/work-order/writing.json": "c66e635cb6e8ce880120ed6c532fb2e868705d191b0a7316c040659d233615ad",
   "scripts/ci/db-certification-manifest.json#cited-suites": "73a785abcdd081c2ba4a201a437baf5b5ab4b8288bc5b3f7514ece178692a41b"
  },
  "rows": [
@@ -744,7 +744,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 0,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -819,7 +819,7 @@
    "counts": {
     "objectives": 17,
     "mapped": 17,
-    "structuralComplete": 0,
+    "structuralComplete": 17,
     "reviewedPlannerComplete": 17,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -894,7 +894,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 0,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -969,7 +969,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1054,7 +1054,7 @@
    "counts": {
     "objectives": 17,
     "mapped": 17,
-    "structuralComplete": 1,
+    "structuralComplete": 17,
     "reviewedPlannerComplete": 17,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1139,7 +1139,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1224,7 +1224,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1309,7 +1309,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1394,7 +1394,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1479,7 +1479,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1564,7 +1564,7 @@
    "counts": {
     "objectives": 17,
     "mapped": 17,
-    "structuralComplete": 1,
+    "structuralComplete": 17,
     "reviewedPlannerComplete": 17,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1649,7 +1649,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -1960,7 +1960,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 4,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2053,7 +2053,7 @@
    "counts": {
     "objectives": 23,
     "mapped": 23,
-    "structuralComplete": 0,
+    "structuralComplete": 23,
     "reviewedPlannerComplete": 23,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2131,7 +2131,7 @@
    "counts": {
     "objectives": 30,
     "mapped": 30,
-    "structuralComplete": 1,
+    "structuralComplete": 30,
     "reviewedPlannerComplete": 30,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2219,7 +2219,7 @@
    "counts": {
     "objectives": 28,
     "mapped": 28,
-    "structuralComplete": 1,
+    "structuralComplete": 28,
     "reviewedPlannerComplete": 28,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2497,7 +2497,7 @@
    "counts": {
     "objectives": 6,
     "mapped": 6,
-    "structuralComplete": 0,
+    "structuralComplete": 6,
     "reviewedPlannerComplete": 6,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2572,7 +2572,7 @@
    "counts": {
     "objectives": 6,
     "mapped": 6,
-    "structuralComplete": 0,
+    "structuralComplete": 6,
     "reviewedPlannerComplete": 6,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2652,7 +2652,7 @@
    "counts": {
     "objectives": 12,
     "mapped": 12,
-    "structuralComplete": 2,
+    "structuralComplete": 12,
     "reviewedPlannerComplete": 12,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2737,7 +2737,7 @@
    "counts": {
     "objectives": 9,
     "mapped": 9,
-    "structuralComplete": 0,
+    "structuralComplete": 9,
     "reviewedPlannerComplete": 9,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2812,7 +2812,7 @@
    "counts": {
     "objectives": 9,
     "mapped": 9,
-    "structuralComplete": 0,
+    "structuralComplete": 9,
     "reviewedPlannerComplete": 9,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2892,7 +2892,7 @@
    "counts": {
     "objectives": 13,
     "mapped": 13,
-    "structuralComplete": 1,
+    "structuralComplete": 13,
     "reviewedPlannerComplete": 13,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -2992,7 +2992,7 @@
    "counts": {
     "objectives": 9,
     "mapped": 9,
-    "structuralComplete": 0,
+    "structuralComplete": 9,
     "reviewedPlannerComplete": 9,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3067,7 +3067,7 @@
    "counts": {
     "objectives": 9,
     "mapped": 9,
-    "structuralComplete": 0,
+    "structuralComplete": 9,
     "reviewedPlannerComplete": 9,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3147,7 +3147,7 @@
    "counts": {
     "objectives": 10,
     "mapped": 10,
-    "structuralComplete": 3,
+    "structuralComplete": 10,
     "reviewedPlannerComplete": 10,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3237,7 +3237,7 @@
    "counts": {
     "objectives": 6,
     "mapped": 6,
-    "structuralComplete": 0,
+    "structuralComplete": 6,
     "reviewedPlannerComplete": 6,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3312,7 +3312,7 @@
    "counts": {
     "objectives": 6,
     "mapped": 6,
-    "structuralComplete": 0,
+    "structuralComplete": 6,
     "reviewedPlannerComplete": 6,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3387,7 +3387,7 @@
    "counts": {
     "objectives": 6,
     "mapped": 6,
-    "structuralComplete": 0,
+    "structuralComplete": 6,
     "reviewedPlannerComplete": 6,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3622,7 +3622,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3707,7 +3707,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3792,7 +3792,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3877,7 +3877,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -3962,7 +3962,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4047,7 +4047,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 2,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4132,7 +4132,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4217,7 +4217,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4302,7 +4302,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4387,7 +4387,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4472,7 +4472,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4557,7 +4557,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4802,7 +4802,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 0,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4877,7 +4877,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 0,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -4952,7 +4952,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5037,7 +5037,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5122,7 +5122,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5217,7 +5217,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 0,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5292,7 +5292,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5377,7 +5377,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5462,7 +5462,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5547,7 +5547,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5632,7 +5632,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5717,7 +5717,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -5962,7 +5962,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6047,7 +6047,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6132,7 +6132,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6217,7 +6217,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6302,7 +6302,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6387,7 +6387,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6472,7 +6472,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6557,7 +6557,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6642,7 +6642,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6727,7 +6727,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6812,7 +6812,7 @@
    "counts": {
     "objectives": 25,
     "mapped": 25,
-    "structuralComplete": 1,
+    "structuralComplete": 25,
     "reviewedPlannerComplete": 25,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -6897,7 +6897,7 @@
    "counts": {
     "objectives": 25,
     "mapped": 25,
-    "structuralComplete": 1,
+    "structuralComplete": 25,
     "reviewedPlannerComplete": 25,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7155,7 +7155,7 @@
    "counts": {
     "objectives": 24,
     "mapped": 24,
-    "structuralComplete": 6,
+    "structuralComplete": 24,
     "reviewedPlannerComplete": 24,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7244,7 +7244,7 @@
    "counts": {
     "objectives": 28,
     "mapped": 28,
-    "structuralComplete": 5,
+    "structuralComplete": 28,
     "reviewedPlannerComplete": 28,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7333,7 +7333,7 @@
    "counts": {
     "objectives": 37,
     "mapped": 37,
-    "structuralComplete": 7,
+    "structuralComplete": 37,
     "reviewedPlannerComplete": 37,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7422,7 +7422,7 @@
    "counts": {
     "objectives": 37,
     "mapped": 37,
-    "structuralComplete": 8,
+    "structuralComplete": 37,
     "reviewedPlannerComplete": 37,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7511,7 +7511,7 @@
    "counts": {
     "objectives": 40,
     "mapped": 40,
-    "structuralComplete": 4,
+    "structuralComplete": 40,
     "reviewedPlannerComplete": 40,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7600,7 +7600,7 @@
    "counts": {
     "objectives": 47,
     "mapped": 47,
-    "structuralComplete": 2,
+    "structuralComplete": 47,
     "reviewedPlannerComplete": 47,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7679,7 +7679,7 @@
    "counts": {
     "objectives": 43,
     "mapped": 43,
-    "structuralComplete": 0,
+    "structuralComplete": 43,
     "reviewedPlannerComplete": 43,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7758,7 +7758,7 @@
    "counts": {
     "objectives": 36,
     "mapped": 36,
-    "structuralComplete": 0,
+    "structuralComplete": 36,
     "reviewedPlannerComplete": 36,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7837,7 +7837,7 @@
    "counts": {
     "objectives": 192,
     "mapped": 192,
-    "structuralComplete": 6,
+    "structuralComplete": 192,
     "reviewedPlannerComplete": 192,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -7946,7 +7946,7 @@
    "counts": {
     "objectives": 12,
     "mapped": 12,
-    "structuralComplete": 0,
+    "structuralComplete": 12,
     "reviewedPlannerComplete": 12,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8020,7 +8020,7 @@
    "counts": {
     "objectives": 12,
     "mapped": 12,
-    "structuralComplete": 0,
+    "structuralComplete": 12,
     "reviewedPlannerComplete": 12,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8254,7 +8254,7 @@
    "counts": {
     "objectives": 17,
     "mapped": 17,
-    "structuralComplete": 0,
+    "structuralComplete": 17,
     "reviewedPlannerComplete": 17,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8329,7 +8329,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 0,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8404,7 +8404,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8489,7 +8489,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8574,7 +8574,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8659,7 +8659,7 @@
    "counts": {
     "objectives": 19,
     "mapped": 19,
-    "structuralComplete": 1,
+    "structuralComplete": 19,
     "reviewedPlannerComplete": 19,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8744,7 +8744,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8829,7 +8829,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 0,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8904,7 +8904,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -8989,7 +8989,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9074,7 +9074,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9159,7 +9159,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9404,7 +9404,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9489,7 +9489,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9574,7 +9574,7 @@
    "counts": {
     "objectives": 17,
     "mapped": 17,
-    "structuralComplete": 1,
+    "structuralComplete": 17,
     "reviewedPlannerComplete": 17,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9659,7 +9659,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9744,7 +9744,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9829,7 +9829,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9914,7 +9914,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -9999,7 +9999,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10084,7 +10084,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10169,7 +10169,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10254,7 +10254,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10339,7 +10339,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10599,7 +10599,7 @@
    "counts": {
     "objectives": 48,
     "mapped": 48,
-    "structuralComplete": 7,
+    "structuralComplete": 48,
     "reviewedPlannerComplete": 48,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10699,7 +10699,7 @@
    "counts": {
     "objectives": 40,
     "mapped": 40,
-    "structuralComplete": 7,
+    "structuralComplete": 40,
     "reviewedPlannerComplete": 40,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10799,7 +10799,7 @@
    "counts": {
     "objectives": 38,
     "mapped": 38,
-    "structuralComplete": 1,
+    "structuralComplete": 38,
     "reviewedPlannerComplete": 38,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10889,7 +10889,7 @@
    "counts": {
     "objectives": 34,
     "mapped": 34,
-    "structuralComplete": 1,
+    "structuralComplete": 34,
     "reviewedPlannerComplete": 34,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -10979,7 +10979,7 @@
    "counts": {
     "objectives": 34,
     "mapped": 34,
-    "structuralComplete": 2,
+    "structuralComplete": 34,
     "reviewedPlannerComplete": 34,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11069,7 +11069,7 @@
    "counts": {
     "objectives": 29,
     "mapped": 29,
-    "structuralComplete": 1,
+    "structuralComplete": 29,
     "reviewedPlannerComplete": 29,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11159,7 +11159,7 @@
    "counts": {
     "objectives": 29,
     "mapped": 29,
-    "structuralComplete": 1,
+    "structuralComplete": 29,
     "reviewedPlannerComplete": 29,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11249,7 +11249,7 @@
    "counts": {
     "objectives": 29,
     "mapped": 29,
-    "structuralComplete": 1,
+    "structuralComplete": 29,
     "reviewedPlannerComplete": 29,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11339,7 +11339,7 @@
    "counts": {
     "objectives": 28,
     "mapped": 28,
-    "structuralComplete": 2,
+    "structuralComplete": 28,
     "reviewedPlannerComplete": 28,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11429,7 +11429,7 @@
    "counts": {
     "objectives": 28,
     "mapped": 28,
-    "structuralComplete": 2,
+    "structuralComplete": 28,
     "reviewedPlannerComplete": 28,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11714,7 +11714,7 @@
    "counts": {
     "objectives": 13,
     "mapped": 13,
-    "structuralComplete": 0,
+    "structuralComplete": 13,
     "reviewedPlannerComplete": 13,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11799,7 +11799,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11884,7 +11884,7 @@
    "counts": {
     "objectives": 22,
     "mapped": 22,
-    "structuralComplete": 2,
+    "structuralComplete": 22,
     "reviewedPlannerComplete": 22,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -11979,7 +11979,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -12074,7 +12074,7 @@
    "counts": {
     "objectives": 17,
     "mapped": 17,
-    "structuralComplete": 2,
+    "structuralComplete": 17,
     "reviewedPlannerComplete": 17,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -12169,7 +12169,7 @@
    "counts": {
     "objectives": 63,
     "mapped": 63,
-    "structuralComplete": 1,
+    "structuralComplete": 63,
     "reviewedPlannerComplete": 63,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -12279,7 +12279,7 @@
    "counts": {
     "objectives": 4,
     "mapped": 4,
-    "structuralComplete": 1,
+    "structuralComplete": 4,
     "reviewedPlannerComplete": 4,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -12364,7 +12364,7 @@
    "counts": {
     "objectives": 4,
     "mapped": 4,
-    "structuralComplete": 1,
+    "structuralComplete": 4,
     "reviewedPlannerComplete": 4,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -12449,7 +12449,7 @@
    "counts": {
     "objectives": 71,
     "mapped": 71,
-    "structuralComplete": 4,
+    "structuralComplete": 71,
     "reviewedPlannerComplete": 71,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -12774,7 +12774,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -12854,7 +12854,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 0,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -12934,7 +12934,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13019,7 +13019,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 0,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13099,7 +13099,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13184,7 +13184,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13269,7 +13269,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13359,7 +13359,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13444,7 +13444,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13529,7 +13529,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13614,7 +13614,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13699,7 +13699,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 1,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -13977,7 +13977,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 0,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14051,7 +14051,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 0,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14130,7 +14130,7 @@
    "counts": {
     "objectives": 87,
     "mapped": 87,
-    "structuralComplete": 1,
+    "structuralComplete": 87,
     "reviewedPlannerComplete": 87,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14229,7 +14229,7 @@
    "counts": {
     "objectives": 15,
     "mapped": 15,
-    "structuralComplete": 0,
+    "structuralComplete": 15,
     "reviewedPlannerComplete": 15,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14303,7 +14303,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 0,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14382,7 +14382,7 @@
    "counts": {
     "objectives": 87,
     "mapped": 87,
-    "structuralComplete": 1,
+    "structuralComplete": 87,
     "reviewedPlannerComplete": 87,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14471,7 +14471,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14555,7 +14555,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 1,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14644,7 +14644,7 @@
    "counts": {
     "objectives": 89,
     "mapped": 89,
-    "structuralComplete": 2,
+    "structuralComplete": 89,
     "reviewedPlannerComplete": 89,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14733,7 +14733,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 0,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14807,7 +14807,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 0,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -14881,7 +14881,7 @@
    "counts": {
     "objectives": 14,
     "mapped": 14,
-    "structuralComplete": 0,
+    "structuralComplete": 14,
     "reviewedPlannerComplete": 14,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15125,7 +15125,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15215,7 +15215,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15305,7 +15305,7 @@
    "counts": {
     "objectives": 21,
     "mapped": 21,
-    "structuralComplete": 1,
+    "structuralComplete": 21,
     "reviewedPlannerComplete": 21,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15395,7 +15395,7 @@
    "counts": {
     "objectives": 19,
     "mapped": 19,
-    "structuralComplete": 1,
+    "structuralComplete": 19,
     "reviewedPlannerComplete": 19,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15485,7 +15485,7 @@
    "counts": {
     "objectives": 19,
     "mapped": 19,
-    "structuralComplete": 1,
+    "structuralComplete": 19,
     "reviewedPlannerComplete": 19,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15575,7 +15575,7 @@
    "counts": {
     "objectives": 19,
     "mapped": 19,
-    "structuralComplete": 1,
+    "structuralComplete": 19,
     "reviewedPlannerComplete": 19,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15665,7 +15665,7 @@
    "counts": {
     "objectives": 19,
     "mapped": 19,
-    "structuralComplete": 0,
+    "structuralComplete": 19,
     "reviewedPlannerComplete": 19,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15750,7 +15750,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15840,7 +15840,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -15930,7 +15930,7 @@
    "counts": {
     "objectives": 8,
     "mapped": 8,
-    "structuralComplete": 1,
+    "structuralComplete": 8,
     "reviewedPlannerComplete": 8,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16020,7 +16020,7 @@
    "counts": {
     "objectives": 18,
     "mapped": 18,
-    "structuralComplete": 1,
+    "structuralComplete": 18,
     "reviewedPlannerComplete": 18,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16120,7 +16120,7 @@
    "counts": {
     "objectives": 8,
     "mapped": 8,
-    "structuralComplete": 1,
+    "structuralComplete": 8,
     "reviewedPlannerComplete": 8,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16363,7 +16363,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 0,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16437,7 +16437,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 0,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16511,7 +16511,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16595,7 +16595,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16679,7 +16679,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16763,7 +16763,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16847,7 +16847,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -16931,7 +16931,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17015,7 +17015,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17099,7 +17099,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17183,7 +17183,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17267,7 +17267,7 @@
    "counts": {
     "objectives": 16,
     "mapped": 16,
-    "structuralComplete": 1,
+    "structuralComplete": 16,
     "reviewedPlannerComplete": 16,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17541,7 +17541,7 @@
    "counts": {
     "objectives": 28,
     "mapped": 28,
-    "structuralComplete": 4,
+    "structuralComplete": 28,
     "reviewedPlannerComplete": 28,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17651,7 +17651,7 @@
    "counts": {
     "objectives": 25,
     "mapped": 25,
-    "structuralComplete": 2,
+    "structuralComplete": 25,
     "reviewedPlannerComplete": 25,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17746,7 +17746,7 @@
    "counts": {
     "objectives": 46,
     "mapped": 46,
-    "structuralComplete": 1,
+    "structuralComplete": 46,
     "reviewedPlannerComplete": 46,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17841,7 +17841,7 @@
    "counts": {
     "objectives": 46,
     "mapped": 46,
-    "structuralComplete": 2,
+    "structuralComplete": 46,
     "reviewedPlannerComplete": 46,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -17936,7 +17936,7 @@
    "counts": {
     "objectives": 44,
     "mapped": 44,
-    "structuralComplete": 2,
+    "structuralComplete": 44,
     "reviewedPlannerComplete": 44,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -18026,7 +18026,7 @@
    "counts": {
     "objectives": 40,
     "mapped": 40,
-    "structuralComplete": 1,
+    "structuralComplete": 40,
     "reviewedPlannerComplete": 40,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -18116,7 +18116,7 @@
    "counts": {
     "objectives": 37,
     "mapped": 37,
-    "structuralComplete": 1,
+    "structuralComplete": 37,
     "reviewedPlannerComplete": 37,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -18206,7 +18206,7 @@
    "counts": {
     "objectives": 39,
     "mapped": 39,
-    "structuralComplete": 1,
+    "structuralComplete": 39,
     "reviewedPlannerComplete": 39,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -18296,7 +18296,7 @@
    "counts": {
     "objectives": 37,
     "mapped": 37,
-    "structuralComplete": 2,
+    "structuralComplete": 37,
     "reviewedPlannerComplete": 37,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -18391,7 +18391,7 @@
    "counts": {
     "objectives": 36,
     "mapped": 36,
-    "structuralComplete": 2,
+    "structuralComplete": 36,
     "reviewedPlannerComplete": 36,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -22167,7 +22167,7 @@
    "counts": {
     "objectives": 114,
     "mapped": 114,
-    "structuralComplete": 19,
+    "structuralComplete": 114,
     "reviewedPlannerComplete": 114,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -22421,7 +22421,7 @@
    "counts": {
     "objectives": 71,
     "mapped": 71,
-    "structuralComplete": 3,
+    "structuralComplete": 71,
     "reviewedPlannerComplete": 71,
     "partialLoop": 0,
     "mappingOnly": 0,
@@ -22810,7 +22810,7 @@
    "counts": {
     "objectives": 216,
     "mapped": 216,
-    "structuralComplete": 6,
+    "structuralComplete": 216,
     "reviewedPlannerComplete": 216,
     "partialLoop": 0,
     "mappingOnly": 0,

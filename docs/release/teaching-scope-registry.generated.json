@@ -2,9 +2,9 @@
   "schema": "aivo.teaching-scope-registry/1",
   "note": "Generated JOIN of committed artifacts (scripts/release/teaching-scope-registry.mjs). It measures nothing and qualifies nothing: every state is derived from ml/evals/coverage/supported-matrix.json, whose evidence is recorded per pooled grade band. An `evaluated_limited` row is band-pooled evidence, not a per-grade qualification; no row carries a per-grade sample count because none has been recorded.",
   "inputs": {
-    "workOrderSha256": "fd3a3e37eac127b9d1488f02901891a783bd9aa659eb0cc224e163cc3c2a658a",
+    "workOrderSha256": "50643b331c8e191719cd652fd0477463fa127bb4cb839098918aecdd01aec674",
     "workOrderScopeVersion": "2026-11-18.1",
-    "unservedCoverageCellsSha256": "30752e3cf600cf51abe7475506c59fce67ad9f027ef6f032c68f0478ad8b691e",
+    "unservedCoverageCellsSha256": "9b41acf7bc3d8ff9bbb3ed07ec0c2c568f3a8833f89af8ca5f9e2d2661ff9fdc",
     "supportedMatrixSha256": "b7ce1d1741349067a45c48041f67e978f0836607a62b43bda0a61792e0152ca1",
     "supportedMatrixVersion": "2026-10-25.1",
     "servingCeilingSha256": "f7bc730f1dc6b0161f752fdde96bebbe8bc2cef2675176d5e1701c40971fa2db"
@@ -362,7 +362,7 @@
       "objectives": {
         "anchored": 24,
         "reviewedPlannerComplete": 24,
-        "structuralComplete": 6,
+        "structuralComplete": 24,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -449,7 +449,7 @@
       "objectives": {
         "anchored": 28,
         "reviewedPlannerComplete": 28,
-        "structuralComplete": 5,
+        "structuralComplete": 28,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -536,7 +536,7 @@
       "objectives": {
         "anchored": 37,
         "reviewedPlannerComplete": 37,
-        "structuralComplete": 7,
+        "structuralComplete": 37,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -624,7 +624,7 @@
       "objectives": {
         "anchored": 37,
         "reviewedPlannerComplete": 37,
-        "structuralComplete": 8,
+        "structuralComplete": 37,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -712,7 +712,7 @@
       "objectives": {
         "anchored": 40,
         "reviewedPlannerComplete": 40,
-        "structuralComplete": 4,
+        "structuralComplete": 40,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -800,7 +800,7 @@
       "objectives": {
         "anchored": 47,
         "reviewedPlannerComplete": 47,
-        "structuralComplete": 2,
+        "structuralComplete": 47,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -887,7 +887,7 @@
       "objectives": {
         "anchored": 43,
         "reviewedPlannerComplete": 43,
-        "structuralComplete": 0,
+        "structuralComplete": 43,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -974,7 +974,7 @@
       "objectives": {
         "anchored": 36,
         "reviewedPlannerComplete": 36,
-        "structuralComplete": 0,
+        "structuralComplete": 36,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -1061,7 +1061,7 @@
       "objectives": {
         "anchored": 192,
         "reviewedPlannerComplete": 192,
-        "structuralComplete": 6,
+        "structuralComplete": 192,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -1233,7 +1233,7 @@
       "objectives": {
         "anchored": 12,
         "reviewedPlannerComplete": 12,
-        "structuralComplete": 0,
+        "structuralComplete": 12,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -1319,7 +1319,7 @@
       "objectives": {
         "anchored": 12,
         "reviewedPlannerComplete": 12,
-        "structuralComplete": 0,
+        "structuralComplete": 12,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/math.json",
@@ -1578,7 +1578,7 @@
       "objectives": {
         "anchored": 48,
         "reviewedPlannerComplete": 48,
-        "structuralComplete": 7,
+        "structuralComplete": 48,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -1665,7 +1665,7 @@
       "objectives": {
         "anchored": 40,
         "reviewedPlannerComplete": 40,
-        "structuralComplete": 7,
+        "structuralComplete": 40,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -1752,7 +1752,7 @@
       "objectives": {
         "anchored": 38,
         "reviewedPlannerComplete": 38,
-        "structuralComplete": 1,
+        "structuralComplete": 38,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -1839,7 +1839,7 @@
       "objectives": {
         "anchored": 34,
         "reviewedPlannerComplete": 34,
-        "structuralComplete": 1,
+        "structuralComplete": 34,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -1926,7 +1926,7 @@
       "objectives": {
         "anchored": 34,
         "reviewedPlannerComplete": 34,
-        "structuralComplete": 2,
+        "structuralComplete": 34,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -2013,7 +2013,7 @@
       "objectives": {
         "anchored": 29,
         "reviewedPlannerComplete": 29,
-        "structuralComplete": 1,
+        "structuralComplete": 29,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -2100,7 +2100,7 @@
       "objectives": {
         "anchored": 29,
         "reviewedPlannerComplete": 29,
-        "structuralComplete": 1,
+        "structuralComplete": 29,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -2187,7 +2187,7 @@
       "objectives": {
         "anchored": 29,
         "reviewedPlannerComplete": 29,
-        "structuralComplete": 1,
+        "structuralComplete": 29,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -2274,7 +2274,7 @@
       "objectives": {
         "anchored": 28,
         "reviewedPlannerComplete": 28,
-        "structuralComplete": 2,
+        "structuralComplete": 28,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -2446,7 +2446,7 @@
       "objectives": {
         "anchored": 28,
         "reviewedPlannerComplete": 28,
-        "structuralComplete": 2,
+        "structuralComplete": 28,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
@@ -2791,7 +2791,7 @@
       "objectives": {
         "anchored": 28,
         "reviewedPlannerComplete": 28,
-        "structuralComplete": 4,
+        "structuralComplete": 28,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -2878,7 +2878,7 @@
       "objectives": {
         "anchored": 25,
         "reviewedPlannerComplete": 25,
-        "structuralComplete": 2,
+        "structuralComplete": 25,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -2965,7 +2965,7 @@
       "objectives": {
         "anchored": 46,
         "reviewedPlannerComplete": 46,
-        "structuralComplete": 1,
+        "structuralComplete": 46,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -3052,7 +3052,7 @@
       "objectives": {
         "anchored": 46,
         "reviewedPlannerComplete": 46,
-        "structuralComplete": 2,
+        "structuralComplete": 46,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -3139,7 +3139,7 @@
       "objectives": {
         "anchored": 44,
         "reviewedPlannerComplete": 44,
-        "structuralComplete": 2,
+        "structuralComplete": 44,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -3226,7 +3226,7 @@
       "objectives": {
         "anchored": 40,
         "reviewedPlannerComplete": 40,
-        "structuralComplete": 1,
+        "structuralComplete": 40,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -3313,7 +3313,7 @@
       "objectives": {
         "anchored": 37,
         "reviewedPlannerComplete": 37,
-        "structuralComplete": 1,
+        "structuralComplete": 37,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -3400,7 +3400,7 @@
       "objectives": {
         "anchored": 39,
         "reviewedPlannerComplete": 39,
-        "structuralComplete": 1,
+        "structuralComplete": 39,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -3487,7 +3487,7 @@
       "objectives": {
         "anchored": 37,
         "reviewedPlannerComplete": 37,
-        "structuralComplete": 2,
+        "structuralComplete": 37,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -3659,7 +3659,7 @@
       "objectives": {
         "anchored": 36,
         "reviewedPlannerComplete": 36,
-        "structuralComplete": 2,
+        "structuralComplete": 36,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
@@ -4003,7 +4003,7 @@
       "objectives": {
         "anchored": 13,
         "reviewedPlannerComplete": 13,
-        "structuralComplete": 0,
+        "structuralComplete": 13,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -4089,7 +4089,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -4175,7 +4175,7 @@
       "objectives": {
         "anchored": 22,
         "reviewedPlannerComplete": 22,
-        "structuralComplete": 2,
+        "structuralComplete": 22,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -4261,7 +4261,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -4347,7 +4347,7 @@
       "objectives": {
         "anchored": 17,
         "reviewedPlannerComplete": 17,
-        "structuralComplete": 2,
+        "structuralComplete": 17,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -4433,7 +4433,7 @@
       "objectives": {
         "anchored": 63,
         "reviewedPlannerComplete": 63,
-        "structuralComplete": 1,
+        "structuralComplete": 63,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -4519,7 +4519,7 @@
       "objectives": {
         "anchored": 4,
         "reviewedPlannerComplete": 4,
-        "structuralComplete": 1,
+        "structuralComplete": 4,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -4605,7 +4605,7 @@
       "objectives": {
         "anchored": 4,
         "reviewedPlannerComplete": 4,
-        "structuralComplete": 1,
+        "structuralComplete": 4,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -4691,7 +4691,7 @@
       "objectives": {
         "anchored": 71,
         "reviewedPlannerComplete": 71,
-        "structuralComplete": 4,
+        "structuralComplete": 71,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
@@ -5207,7 +5207,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 0,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5293,7 +5293,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 0,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5379,7 +5379,7 @@
       "objectives": {
         "anchored": 87,
         "reviewedPlannerComplete": 87,
-        "structuralComplete": 1,
+        "structuralComplete": 87,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5465,7 +5465,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 0,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5551,7 +5551,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 0,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5637,7 +5637,7 @@
       "objectives": {
         "anchored": 87,
         "reviewedPlannerComplete": 87,
-        "structuralComplete": 1,
+        "structuralComplete": 87,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5723,7 +5723,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5809,7 +5809,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5895,7 +5895,7 @@
       "objectives": {
         "anchored": 89,
         "reviewedPlannerComplete": 89,
-        "structuralComplete": 2,
+        "structuralComplete": 89,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -5981,7 +5981,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 0,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -6067,7 +6067,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 0,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -6153,7 +6153,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 0,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
@@ -6583,7 +6583,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 4,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/coding.json",
@@ -6841,7 +6841,7 @@
       "objectives": {
         "anchored": 23,
         "reviewedPlannerComplete": 23,
-        "structuralComplete": 0,
+        "structuralComplete": 23,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/coding.json",
@@ -7099,7 +7099,7 @@
       "objectives": {
         "anchored": 30,
         "reviewedPlannerComplete": 30,
-        "structuralComplete": 1,
+        "structuralComplete": 30,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/coding.json",
@@ -7271,7 +7271,7 @@
       "objectives": {
         "anchored": 28,
         "reviewedPlannerComplete": 28,
-        "structuralComplete": 1,
+        "structuralComplete": 28,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/coding.json",
@@ -7615,7 +7615,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -7701,7 +7701,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -7787,7 +7787,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -7873,7 +7873,7 @@
       "objectives": {
         "anchored": 19,
         "reviewedPlannerComplete": 19,
-        "structuralComplete": 1,
+        "structuralComplete": 19,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -7959,7 +7959,7 @@
       "objectives": {
         "anchored": 19,
         "reviewedPlannerComplete": 19,
-        "structuralComplete": 1,
+        "structuralComplete": 19,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -8045,7 +8045,7 @@
       "objectives": {
         "anchored": 19,
         "reviewedPlannerComplete": 19,
-        "structuralComplete": 1,
+        "structuralComplete": 19,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -8131,7 +8131,7 @@
       "objectives": {
         "anchored": 19,
         "reviewedPlannerComplete": 19,
-        "structuralComplete": 0,
+        "structuralComplete": 19,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -8217,7 +8217,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -8303,7 +8303,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -8389,7 +8389,7 @@
       "objectives": {
         "anchored": 8,
         "reviewedPlannerComplete": 8,
-        "structuralComplete": 1,
+        "structuralComplete": 8,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -8475,7 +8475,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -8561,7 +8561,7 @@
       "objectives": {
         "anchored": 8,
         "reviewedPlannerComplete": 8,
-        "structuralComplete": 1,
+        "structuralComplete": 8,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
@@ -8819,7 +8819,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -8905,7 +8905,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 0,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -8991,7 +8991,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9077,7 +9077,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 0,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9163,7 +9163,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9249,7 +9249,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9335,7 +9335,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9421,7 +9421,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9507,7 +9507,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9593,7 +9593,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9679,7 +9679,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -9765,7 +9765,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
@@ -10023,7 +10023,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 0,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10109,7 +10109,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 0,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10195,7 +10195,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10281,7 +10281,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10367,7 +10367,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10453,7 +10453,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 0,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10539,7 +10539,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10625,7 +10625,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10711,7 +10711,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10797,7 +10797,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10883,7 +10883,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -10969,7 +10969,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
@@ -11227,7 +11227,7 @@
       "objectives": {
         "anchored": 17,
         "reviewedPlannerComplete": 17,
-        "structuralComplete": 0,
+        "structuralComplete": 17,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -11313,7 +11313,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 0,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -11399,7 +11399,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -11485,7 +11485,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -11571,7 +11571,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -11657,7 +11657,7 @@
       "objectives": {
         "anchored": 19,
         "reviewedPlannerComplete": 19,
-        "structuralComplete": 1,
+        "structuralComplete": 19,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -11743,7 +11743,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -11829,7 +11829,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 0,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -11915,7 +11915,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -12001,7 +12001,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -12087,7 +12087,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -12173,7 +12173,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
@@ -12431,7 +12431,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -12517,7 +12517,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -12603,7 +12603,7 @@
       "objectives": {
         "anchored": 17,
         "reviewedPlannerComplete": 17,
-        "structuralComplete": 1,
+        "structuralComplete": 17,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -12689,7 +12689,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -12775,7 +12775,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -12861,7 +12861,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -12947,7 +12947,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -13033,7 +13033,7 @@
       "objectives": {
         "anchored": 15,
         "reviewedPlannerComplete": 15,
-        "structuralComplete": 1,
+        "structuralComplete": 15,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -13119,7 +13119,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -13205,7 +13205,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -13291,7 +13291,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -13377,7 +13377,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
@@ -13635,7 +13635,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 0,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -13721,7 +13721,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 0,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -13807,7 +13807,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -13893,7 +13893,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -13979,7 +13979,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -14065,7 +14065,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -14151,7 +14151,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -14237,7 +14237,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -14323,7 +14323,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -14409,7 +14409,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -14495,7 +14495,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -14581,7 +14581,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
@@ -14839,7 +14839,7 @@
       "objectives": {
         "anchored": 6,
         "reviewedPlannerComplete": 6,
-        "structuralComplete": 0,
+        "structuralComplete": 6,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -14925,7 +14925,7 @@
       "objectives": {
         "anchored": 6,
         "reviewedPlannerComplete": 6,
-        "structuralComplete": 0,
+        "structuralComplete": 6,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15011,7 +15011,7 @@
       "objectives": {
         "anchored": 12,
         "reviewedPlannerComplete": 12,
-        "structuralComplete": 2,
+        "structuralComplete": 12,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15097,7 +15097,7 @@
       "objectives": {
         "anchored": 9,
         "reviewedPlannerComplete": 9,
-        "structuralComplete": 0,
+        "structuralComplete": 9,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15183,7 +15183,7 @@
       "objectives": {
         "anchored": 9,
         "reviewedPlannerComplete": 9,
-        "structuralComplete": 0,
+        "structuralComplete": 9,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15269,7 +15269,7 @@
       "objectives": {
         "anchored": 13,
         "reviewedPlannerComplete": 13,
-        "structuralComplete": 1,
+        "structuralComplete": 13,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15355,7 +15355,7 @@
       "objectives": {
         "anchored": 9,
         "reviewedPlannerComplete": 9,
-        "structuralComplete": 0,
+        "structuralComplete": 9,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15441,7 +15441,7 @@
       "objectives": {
         "anchored": 9,
         "reviewedPlannerComplete": 9,
-        "structuralComplete": 0,
+        "structuralComplete": 9,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15527,7 +15527,7 @@
       "objectives": {
         "anchored": 10,
         "reviewedPlannerComplete": 10,
-        "structuralComplete": 3,
+        "structuralComplete": 10,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15613,7 +15613,7 @@
       "objectives": {
         "anchored": 6,
         "reviewedPlannerComplete": 6,
-        "structuralComplete": 0,
+        "structuralComplete": 6,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15699,7 +15699,7 @@
       "objectives": {
         "anchored": 6,
         "reviewedPlannerComplete": 6,
-        "structuralComplete": 0,
+        "structuralComplete": 6,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -15785,7 +15785,7 @@
       "objectives": {
         "anchored": 6,
         "reviewedPlannerComplete": 6,
-        "structuralComplete": 0,
+        "structuralComplete": 6,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/engineering.json",
@@ -16043,7 +16043,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16129,7 +16129,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16215,7 +16215,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16301,7 +16301,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16387,7 +16387,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16473,7 +16473,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 2,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16559,7 +16559,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16645,7 +16645,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16731,7 +16731,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16817,7 +16817,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16903,7 +16903,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -16989,7 +16989,7 @@
       "objectives": {
         "anchored": 14,
         "reviewedPlannerComplete": 14,
-        "structuralComplete": 1,
+        "structuralComplete": 14,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
@@ -17247,7 +17247,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -17333,7 +17333,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -17419,7 +17419,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -17505,7 +17505,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -17591,7 +17591,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -17677,7 +17677,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -17763,7 +17763,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -17849,7 +17849,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -17935,7 +17935,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -18021,7 +18021,7 @@
       "objectives": {
         "anchored": 21,
         "reviewedPlannerComplete": 21,
-        "structuralComplete": 1,
+        "structuralComplete": 21,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -18107,7 +18107,7 @@
       "objectives": {
         "anchored": 25,
         "reviewedPlannerComplete": 25,
-        "structuralComplete": 1,
+        "structuralComplete": 25,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -18193,7 +18193,7 @@
       "objectives": {
         "anchored": 25,
         "reviewedPlannerComplete": 25,
-        "structuralComplete": 1,
+        "structuralComplete": 25,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
@@ -18451,7 +18451,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 0,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -18537,7 +18537,7 @@
       "objectives": {
         "anchored": 17,
         "reviewedPlannerComplete": 17,
-        "structuralComplete": 0,
+        "structuralComplete": 17,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -18623,7 +18623,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 0,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -18709,7 +18709,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -18795,7 +18795,7 @@
       "objectives": {
         "anchored": 17,
         "reviewedPlannerComplete": 17,
-        "structuralComplete": 1,
+        "structuralComplete": 17,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -18881,7 +18881,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -18967,7 +18967,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -19053,7 +19053,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -19139,7 +19139,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -19225,7 +19225,7 @@
       "objectives": {
         "anchored": 18,
         "reviewedPlannerComplete": 18,
-        "structuralComplete": 1,
+        "structuralComplete": 18,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -19311,7 +19311,7 @@
       "objectives": {
         "anchored": 17,
         "reviewedPlannerComplete": 17,
-        "structuralComplete": 1,
+        "structuralComplete": 17,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
@@ -19397,7 +19397,7 @@
       "objectives": {
         "anchored": 16,
         "reviewedPlannerComplete": 16,
-        "structuralComplete": 1,
+        "structuralComplete": 16,
         "partialLoop": 0,
         "mappingOnly": 0,
         "shard": "docs/curriculum/k12-7/work-order/art.json",

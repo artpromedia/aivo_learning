@@ -387,7 +387,11 @@
          "math-1-time-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -400,7 +404,11 @@
          "math-1-time-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -532,7 +540,11 @@
          "math-1-time-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -545,7 +557,11 @@
          "math-1-time-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1030,7 +1046,11 @@
          "math-1-geo-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1043,7 +1063,11 @@
          "math-1-geo-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1175,7 +1199,11 @@
          "math-1-geo-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1188,7 +1216,11 @@
          "math-1-geo-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1675,7 +1707,11 @@
          "math-2-meas-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1688,7 +1724,11 @@
          "math-2-meas-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1822,7 +1862,11 @@
          "math-2-meas-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1835,7 +1879,11 @@
          "math-2-meas-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2321,7 +2369,11 @@
          "math-2-geo-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2334,7 +2386,11 @@
          "math-2-geo-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2467,7 +2523,11 @@
          "math-2-geo-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2480,7 +2540,11 @@
          "math-2-geo-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },

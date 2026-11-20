@@ -141,29 +141,29 @@ All band standards:
 | Subject | Framework | Anchor | Band | Standards | At anchor | Later in band | Both | Unsequenced | Outside band | Complete | Partial | Mapping only |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | coding | CSTA | K | K–2 | 18 | 12 | 5 | 1 | 0 | 0 | 18 | 0 | 0 |
-| coding | CSTA | 3 | 3–5 | 21 | 18 | 2 | 1 | 0 | 0 | 3 | 1 | 17 |
-| coding | CSTA | 6 | 6–8 | 23 | 21 | 1 | 1 | 0 | 0 | 0 | 8 | 15 |
-| coding | CSTA | 9 | 9–12 | 30 | 29 | 1 | 0 | 0 | 0 | 1 | 0 | 29 |
-| coding | CSTA | 11 | 11–12 | 28 | 27 | 1 | 0 | 0 | 0 | 1 | 0 | 27 |
-| engineering | NGSS | K | K–2 | 3 | 1 | 0 | 2 | 0 | 0 | 2 | 1 | 0 |
-| engineering | NGSS | 3 | 3–5 | 3 | 1 | 0 | 2 | 0 | 0 | 0 | 3 | 0 |
-| engineering | NGSS | 6 | 6–8 | 4 | 1 | 1 | 2 | 0 | 0 | 1 | 2 | 1 |
-| engineering | NGSS | 9 | 9–12 | 4 | 1 | 3 | 0 | 0 | 0 | 3 | 0 | 1 |
-| math | CCSS-M | 9 | 9–12 | 192 | 178 | 7 | 7 | 0 | 0 | 6 | 0 | 186 |
-| reading | CCSS-ELA | 9 | 9–12 | 28 | 25 | 2 | 1 | 0 | 0 | 2 | 0 | 26 |
-| reading | CCSS-ELA | 11 | 9–12 | 28 | 26 | 1 | 1 | 0 | 0 | 2 | 0 | 26 |
+| coding | CSTA | 3 | 3–5 | 21 | 18 | 2 | 1 | 0 | 0 | 21 | 0 | 0 |
+| coding | CSTA | 6 | 6–8 | 23 | 21 | 1 | 1 | 0 | 0 | 23 | 0 | 0 |
+| coding | CSTA | 9 | 9–12 | 30 | 29 | 1 | 0 | 0 | 0 | 30 | 0 | 0 |
+| coding | CSTA | 11 | 11–12 | 28 | 27 | 1 | 0 | 0 | 0 | 28 | 0 | 0 |
+| engineering | NGSS | K | K–2 | 3 | 1 | 0 | 2 | 0 | 0 | 3 | 0 | 0 |
+| engineering | NGSS | 3 | 3–5 | 3 | 1 | 0 | 2 | 0 | 0 | 3 | 0 | 0 |
+| engineering | NGSS | 6 | 6–8 | 4 | 1 | 1 | 2 | 0 | 0 | 4 | 0 | 0 |
+| engineering | NGSS | 9 | 9–12 | 4 | 1 | 3 | 0 | 0 | 0 | 4 | 0 | 0 |
+| math | CCSS-M | 9 | 9–12 | 192 | 178 | 7 | 7 | 0 | 0 | 192 | 0 | 0 |
+| reading | CCSS-ELA | 9 | 9–12 | 28 | 25 | 2 | 1 | 0 | 0 | 28 | 0 | 0 |
+| reading | CCSS-ELA | 11 | 9–12 | 28 | 26 | 1 | 1 | 0 | 0 | 28 | 0 | 0 |
 | science | NGSS | K | K–2 | 3 | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 |
-| science | NGSS | 3 | 3–5 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
-| science | NGSS | 6 | 6–8 | 59 | 55 | 4 | 0 | 0 | 0 | 0 | 2 | 57 |
-| science | NGSS | 9 | 9–12 | 71 | 58 | 11 | 2 | 0 | 0 | 4 | 1 | 66 |
+| science | NGSS | 3 | 3–5 | 3 | 3 | 0 | 0 | 0 | 0 | 3 | 0 | 0 |
+| science | NGSS | 6 | 6–8 | 59 | 55 | 4 | 0 | 0 | 0 | 59 | 0 | 0 |
+| science | NGSS | 9 | 9–12 | 71 | 58 | 11 | 2 | 0 | 0 | 71 | 0 | 0 |
 | social-studies | C3 | K | K–2 | 63 | 57 | 5 | 1 | 0 | 0 | 63 | 0 | 0 |
-| social-studies | C3 | 3 | 3–5 | 72 | 66 | 4 | 2 | 0 | 0 | 0 | 7 | 65 |
-| social-studies | C3 | 6 | 6–8 | 73 | 69 | 0 | 4 | 0 | 0 | 1 | 7 | 65 |
-| social-studies | C3 | 9 | 9–12 | 75 | 66 | 3 | 6 | 0 | 0 | 2 | 0 | 73 |
-| speech | CCSS-ELA | 9 | 9–12 | 10 | 9 | 0 | 1 | 0 | 0 | 0 | 0 | 10 |
-| speech | CCSS-ELA | 11 | 9–12 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |
-| writing | CCSS-ELA | 9 | 9–12 | 37 | 35 | 0 | 2 | 0 | 0 | 2 | 0 | 35 |
-| writing | CCSS-ELA | 11 | 9–12 | 36 | 34 | 0 | 2 | 0 | 0 | 2 | 0 | 34 |
+| social-studies | C3 | 3 | 3–5 | 72 | 66 | 4 | 2 | 0 | 0 | 72 | 0 | 0 |
+| social-studies | C3 | 6 | 6–8 | 73 | 69 | 0 | 4 | 0 | 0 | 73 | 0 | 0 |
+| social-studies | C3 | 9 | 9–12 | 75 | 66 | 3 | 6 | 0 | 0 | 75 | 0 | 0 |
+| speech | CCSS-ELA | 9 | 9–12 | 10 | 9 | 0 | 1 | 0 | 0 | 10 | 0 | 0 |
+| speech | CCSS-ELA | 11 | 9–12 | 10 | 10 | 0 | 0 | 0 | 0 | 10 | 0 | 0 |
+| writing | CCSS-ELA | 9 | 9–12 | 37 | 35 | 0 | 2 | 0 | 0 | 37 | 0 | 0 |
+| writing | CCSS-ELA | 11 | 9–12 | 36 | 34 | 0 | 2 | 0 | 0 | 36 | 0 | 0 |
 
 `Outside band` counts standards with a covering skill graded outside the band the framework names; each is a
 graph review item, listed with `outsideBand` in `band-sequence.json`. `Unsequenced` standards have no covering

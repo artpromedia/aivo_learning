@@ -18,12 +18,12 @@ report a qualified row, because an executed candidate journey exists only inside
 | Count | Value | Source |
 |---|---|---|
 | Pre-K–12 objectives (denominator) | 4428 | K12 universe; ADULT entries counted separately: 24 |
-| Structural curriculum coverage | 769 / 4428 | `docs/curriculum/k12-coverage-report.json` |
+| Structural curriculum coverage | 4428 / 4428 | `docs/curriculum/k12-coverage-report.json` |
 | Reviewed planner coverage | 4428 / 4428 | `docs/curriculum/k12-5/objective-depth-ledger.json` |
 | Eligible assessment inventory (v3 items accepted for import) | 0 / 18810 | `packages/item-bank/data/assessment-bank-v3-review/handoff.json` |
 | Executed qualifying journeys | 0 | static evaluation (no candidate) |
 
-Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 4428, structural coverage 664 → 769, denominator 4428 → 4428; 3779 objective(s) newly complete, 0 regressed. The objective ids are in `docs/curriculum/k12-7/work-order.md`.
+Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 4428, structural coverage 664 → 4428, denominator 4428 → 4428; 3779 objective(s) newly complete, 0 regressed. The objective ids are in `docs/curriculum/k12-7/work-order.md`.
 
 ## Declared sequence rows
 

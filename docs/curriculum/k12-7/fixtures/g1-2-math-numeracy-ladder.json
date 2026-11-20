@@ -393,7 +393,11 @@
          "math-1-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -406,7 +410,11 @@
          "math-1-oa-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -541,7 +549,11 @@
          "math-1-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -554,7 +566,11 @@
          "math-1-oa-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1211,7 +1227,11 @@
          "math-1-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1224,7 +1244,11 @@
          "math-1-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1359,7 +1383,11 @@
          "math-1-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1372,7 +1400,11 @@
          "math-1-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2188,7 +2220,11 @@
          "math-1-add-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2201,7 +2237,11 @@
          "math-1-add-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2335,7 +2375,11 @@
          "math-1-add-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2348,7 +2392,11 @@
          "math-1-add-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3157,7 +3205,11 @@
          "math-2-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3170,7 +3222,11 @@
          "math-2-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3304,7 +3360,11 @@
          "math-2-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3317,7 +3377,11 @@
          "math-2-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3430,6 +3494,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "math-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "math-prek-fall-2026",
         "reason": "no_usable_content"
        },
@@ -3443,6 +3511,10 @@
        },
        {
         "packId": "math-k-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "math-k-gap-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -4147,7 +4219,11 @@
          "math-2-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4160,7 +4236,11 @@
          "math-2-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4294,7 +4374,11 @@
          "math-2-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4307,7 +4391,11 @@
          "math-2-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4418,6 +4506,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "math-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "math-prek-fall-2026",
         "reason": "no_usable_content"
        },
@@ -4431,6 +4523,10 @@
        },
        {
         "packId": "math-k-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "math-k-gap-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -5301,7 +5397,11 @@
          "math-2-addsub-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -5314,7 +5414,11 @@
          "math-2-addsub-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -5448,7 +5552,11 @@
          "math-2-addsub-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -5461,7 +5569,11 @@
          "math-2-addsub-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },

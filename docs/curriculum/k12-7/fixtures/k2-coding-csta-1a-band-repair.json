@@ -403,7 +403,11 @@
          "c1d-ap11-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -416,7 +420,11 @@
          "c1d-ap11-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1096,7 +1104,11 @@
          "c1d-ap12-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1109,7 +1121,11 @@
          "c1d-ap12-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2115,7 +2131,11 @@
          "c1d-da05-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2128,7 +2148,11 @@
          "c1d-da05-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2810,7 +2834,11 @@
          "c2d-ap13-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -2823,7 +2851,11 @@
          "c2d-ap13-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3339,7 +3371,11 @@
          "c2d-ap15-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3352,7 +3388,11 @@
          "c2d-ap15-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4218,7 +4258,11 @@
          "c2d-ni04-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4231,7 +4275,11 @@
          "c2d-ni04-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },

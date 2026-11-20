@@ -412,7 +412,11 @@
          "e1f-rf2b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -425,7 +429,11 @@
          "e1f-rf2b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -571,7 +579,11 @@
          "e1f-rf2b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -584,7 +596,11 @@
          "e1f-rf2b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -689,7 +705,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g1-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -725,6 +749,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-k-fall-2026",
         "reason": "no_usable_content"
        },
@@ -734,6 +762,10 @@
        },
        {
         "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g2-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -768,7 +800,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g1-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -1677,7 +1717,11 @@
          "e1f-rf3b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1690,7 +1734,11 @@
          "e1f-rf3b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1835,7 +1883,11 @@
          "e1f-rf3b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1848,7 +1900,11 @@
          "e1f-rf3b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1953,7 +2009,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g1-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -1989,6 +2053,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-k-fall-2026",
         "reason": "no_usable_content"
        },
@@ -1998,6 +2066,10 @@
        },
        {
         "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g2-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -2032,7 +2104,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g1-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -3104,7 +3184,11 @@
          "e1f-rf3c-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3117,7 +3201,11 @@
          "e1f-rf3c-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3262,7 +3350,11 @@
          "e1f-rf3c-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3275,7 +3367,11 @@
          "e1f-rf3c-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -3380,7 +3476,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g1-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -3416,6 +3520,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-k-fall-2026",
         "reason": "no_usable_content"
        },
@@ -3425,6 +3533,10 @@
        },
        {
         "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g2-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -4507,7 +4619,11 @@
          "e1f-rf4a-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4520,7 +4636,11 @@
          "e1f-rf4a-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4666,7 +4786,11 @@
          "e1f-rf4a-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4679,7 +4803,11 @@
          "e1f-rf4a-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -4784,7 +4912,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g1-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -4820,6 +4956,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-k-fall-2026",
         "reason": "no_usable_content"
        },
@@ -4829,6 +4969,10 @@
        },
        {
         "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g2-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -5579,7 +5723,11 @@
          "e2f-rf3a-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -5592,7 +5740,11 @@
          "e2f-rf3a-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -5737,7 +5889,11 @@
          "e2f-rf3a-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -5750,7 +5906,11 @@
          "e2f-rf3a-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -5855,7 +6015,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g2-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -5891,6 +6059,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-k-fall-2026",
         "reason": "no_usable_content"
        },
@@ -5900,6 +6072,10 @@
        },
        {
         "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g1-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -5913,9 +6089,17 @@
      "prerequisite": "ccss-ela.1.RF.2a",
      "prerequisiteGrade": "1",
      "bridge": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches ccss-ela.1.RF.2a for sage at 2/STANDARD",
+      "outcome": "planned",
+      "enrolledBand": "2",
+      "functioningLevel": "STANDARD",
+      "pack": {
+       "id": "ela-g1-lessons-fall-2026",
+       "version": "1.0.0",
+       "gradeLabel": "1",
+       "contentDigest": "919120e7c0dc18db2c6607a8a16729c858c7fc7b1a51aa9edbc55def36f72100",
+       "source": "default:ela-g1-lessons-fall-2026",
+       "draftContent": false
+      },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
@@ -5926,7 +6110,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g2-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -5960,22 +6152,145 @@
        {
         "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
+       }
+      ],
+      "objective": [
+       "ccss-ela.1.RF.2a"
+      ],
+      "opensWith": {
+       "phase": "prerequisite_check",
+       "role": "prerequisite_probe",
+       "skillId": "ccss-ela.1.RF.2a",
+       "activityRefs": [
+        "ela-g1-ccss-ela-1-rf-2a-check"
+       ]
+      },
+      "segments": [
+       {
+        "phase": "prerequisite_check",
+        "role": "prerequisite_probe",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-check"
+        ],
+        "responseMethodOptions": [
+         "selection"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-k-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "concept",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-instruction"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "text",
+         "verbal",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-k-lessons-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "context",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-instruction"
+        ],
+        "responseMethodOptions": [
+         "selection",
+         "text",
+         "verbal",
+         "manipulation",
+         "drawing"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "writing-1-fall-2026",
-        "reason": "no_usable_content"
+        "phase": "worked_example",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-guided"
+        ],
+        "responseMethodOptions": [
+         "selection"
+        ],
+        "rubricScored": false
        },
        {
-        "packId": "sage-ela-k-starter",
-        "reason": "no_usable_content"
+        "phase": "guided_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-guided"
+        ],
+        "responseMethodOptions": [
+         "selection"
+        ],
+        "rubricScored": false
+       },
+       {
+        "phase": "independent_practice",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-independent",
+         "ela-g1-ccss-ela-1-rf-2a-match"
+        ],
+        "responseMethodOptions": [
+         "selection"
+        ],
+        "rubricScored": false
+       },
+       {
+        "phase": "application",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-show"
+        ],
+        "responseMethodOptions": [
+         "selection"
+        ],
+        "rubricScored": true
+       },
+       {
+        "phase": "transfer",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "independent",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-transfer"
+        ],
+        "responseMethodOptions": [
+         "selection"
+        ],
+        "rubricScored": false
+       },
+       {
+        "phase": "reflection",
+        "role": "target",
+        "skillId": "ccss-ela.1.RF.2a",
+        "evidenceChannel": "supported",
+        "activityRefs": [
+         "ela-g1-ccss-ela-1-rf-2a-show"
+        ],
+        "responseMethodOptions": [
+         "selection"
+        ],
+        "rubricScored": true
        }
       ]
      },
@@ -6556,7 +6871,11 @@
          "e2f-rf3b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -6569,7 +6888,11 @@
          "e2f-rf3b-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -6714,7 +7037,11 @@
          "e2f-rf3b-inst-01"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -6727,7 +7054,11 @@
          "e2f-rf3b-inst-02"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -6832,7 +7163,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g2-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -6868,6 +7207,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g1-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-k-fall-2026",
         "reason": "no_usable_content"
        },
@@ -6877,6 +7220,10 @@
        },
        {
         "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g1-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -6911,7 +7258,15 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-g2-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-g2-lessons-fall-2026",
         "reason": "no_usable_content"
        },
        {

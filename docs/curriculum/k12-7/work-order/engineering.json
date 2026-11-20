@@ -3824,7 +3824,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -4059,7 +4059,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -4265,7 +4265,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -4473,7 +4473,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -4681,7 +4681,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -4889,7 +4889,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -5097,7 +5097,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -5305,7 +5305,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -5513,7 +5513,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -5721,7 +5721,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -5929,7 +5929,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -6137,7 +6137,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -6345,7 +6345,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -6580,7 +6580,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -6788,7 +6788,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -6999,7 +6999,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -7207,7 +7207,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -7415,7 +7415,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -7624,7 +7624,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -7832,7 +7832,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -8040,7 +8040,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -8528,7 +8528,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -9060,7 +9060,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -9268,7 +9268,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -9476,7 +9476,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -9684,7 +9684,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -9892,7 +9892,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -10100,7 +10100,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -10308,7 +10308,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -10517,7 +10517,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -10726,7 +10726,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -10934,7 +10934,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -11142,7 +11142,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -11351,7 +11351,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -11560,7 +11560,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -11768,7 +11768,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -11976,7 +11976,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -12185,7 +12185,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -12393,7 +12393,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -12602,7 +12602,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -12810,7 +12810,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -13018,7 +13018,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -13226,7 +13226,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -13435,7 +13435,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -13643,7 +13643,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -13851,7 +13851,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -14059,7 +14059,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -14267,7 +14267,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -14475,7 +14475,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -14940,7 +14940,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -15165,7 +15165,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -15402,7 +15402,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -15618,7 +15618,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -15827,7 +15827,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -16035,7 +16035,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -16243,7 +16243,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -16451,7 +16451,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -16660,7 +16660,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -16869,7 +16869,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -17077,7 +17077,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -17286,7 +17286,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -17495,7 +17495,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -17704,7 +17704,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -17913,7 +17913,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -18122,7 +18122,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -18331,7 +18331,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -18540,7 +18540,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -18749,7 +18749,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -18958,7 +18958,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -19167,7 +19167,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -19373,7 +19373,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -19581,7 +19581,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -19789,7 +19789,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -19995,7 +19995,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -20201,7 +20201,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -20409,7 +20409,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -20844,7 +20844,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -21499,7 +21499,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -21708,7 +21708,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -21917,7 +21917,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -22126,7 +22126,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -22335,7 +22335,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -22544,7 +22544,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -22752,7 +22752,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -22961,7 +22961,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -23170,7 +23170,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -23379,7 +23379,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -23588,7 +23588,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -23797,7 +23797,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -24006,7 +24006,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -24215,7 +24215,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -24424,7 +24424,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -24633,7 +24633,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -24841,7 +24841,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
@@ -25050,7 +25050,7 @@
     "draftPhases": []
    },
    "classification": "complete",
-   "structuralComplete": false,
+   "structuralComplete": true,
    "remaining": false,
    "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",

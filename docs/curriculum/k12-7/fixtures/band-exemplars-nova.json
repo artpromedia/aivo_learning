@@ -226,7 +226,11 @@
          "math-prek-orient"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "verbal",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -239,7 +243,11 @@
          "math-prek-subitize-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "verbal",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -370,7 +378,11 @@
          "math-prek-orient"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -383,7 +395,11 @@
          "math-prek-subitize-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -514,7 +530,11 @@
          "math-prek-orient"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -527,7 +547,11 @@
          "math-prek-subitize-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -859,7 +883,11 @@
          "math-k-ccss-math-k-cc-a-1-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "verbal",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -872,7 +900,11 @@
          "math-k-ccss-math-k-cc-a-1-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "verbal",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1008,7 +1040,11 @@
          "math-k-ccss-math-k-cc-a-1-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1021,7 +1057,11 @@
          "math-k-ccss-math-k-cc-a-1-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1157,7 +1197,11 @@
          "math-k-ccss-math-k-cc-a-1-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1170,7 +1214,11 @@
          "math-k-ccss-math-k-cc-a-1-instruction"
         ],
         "responseMethodOptions": [
-         "pointing"
+         "selection",
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1499,7 +1547,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "verbal",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1513,7 +1564,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "verbal",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1527,7 +1581,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "verbal",
+         "pointing",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1651,7 +1708,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1665,7 +1725,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1679,7 +1742,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "pointing",
+         "single_word",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1804,7 +1870,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1818,7 +1887,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
@@ -1832,7 +1904,10 @@
         ],
         "responseMethodOptions": [
          "selection",
-         "pointing"
+         "pointing",
+         "gesture",
+         "manipulation",
+         "drawing"
         ],
         "rubricScored": false
        },
