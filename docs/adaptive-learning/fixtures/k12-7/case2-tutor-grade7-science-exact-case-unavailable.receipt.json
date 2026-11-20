@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "tutor-svc",
   "producedBy": "services/tutor-svc/tests/k12-7-agent-plan-paths.test.ts",
-  "gitSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
+  "gitSha": "8a29a4b6f5b30f9d9768f038e8315534638f7c42",
   "workingTree": "clean",
-  "database": "PostgreSQL at localhost:5432/aivo_template — local, migrated from the repository journal, synthetic rows only",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_tutor_cert — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "AIVO_DRAFT_TUTOR_CONTENT": "deny",
     "AIVO_FEATURE_TUTOR_AGENTIC_MODE": null,
@@ -18,15 +18,24 @@
     "contentPolicy": "AIVO_DRAFT_TUTOR_CONTENT=deny (production's effective value)",
     "requestedObjective": {
       "skillId": "ngss.MS-PS2-2.g7",
+      "http": 200,
+      "skillIds": [
+        "ngss.MS-PS2-2.g7"
+      ],
+      "packId": "science-g7-lessons-fall-2026"
+    },
+    "unauthoredObjective": {
+      "skillId": "ngss.MS-UNAUTHORED.g7",
       "http": 422,
       "code": "no_usable_content",
-      "error": "content pack \"science-6-8-fall-2026@1.0.0\" cannot teach the requested objective at level STANDARD for this learner's response methods: ngss.MS-PS2-2.g7 lacks instruction, guided_practice, independent_practice, transfer, reflection (free-form or summative)"
+      "error": "content pack \"science-g7-lessons-fall-2026@1.0.0\" cannot teach the requested objective at level STANDARD for this learner's response methods: ngss.MS-UNAUTHORED.g7 lacks instruction, guided_practice, independent_practice, transfer, reflection (free-form or summative) | content pack \"science-6-8-fall-2026@1.0.0\" cannot teach the requested objective at level STANDARD for this learner's response methods: ngss.MS-UNAUTHORED.g7 lacks instruction, guided_practice, independent_practice, transfer, reflection (free-form or summative) | content pack \"science-6-8-loops-fall-2026@1.0.0\" cannot teach the requested objective at level STANDARD for this learner's response methods: ngss.MS-UNAUTHORED.g7 lacks instruction, guided_practice, independent_practice, transfer, reflection (free-form or summative) | content pack \"science-g6-lessons-fall-2026@1.0.0\" cannot teach the requested objective at level STANDARD for this learner's response methods: ngss.MS-UNAUTHORED.g7 lacks instruction, guided_practice, independent_practice, transfer, reflection (free-form or summative) | content pack \"science-g8-lessons-fall-2026@1.0.0\" cannot teach the requested objective at level STANDARD for this learner's response methods: ngss.MS-UNAUTHORED.g7 lacks instruction, guided_practice, independent_practice, transfer, reflection (free-form or summative)"
     },
     "derivedObjective": {
-      "http": 422,
-      "code": "no_usable_content",
-      "error": "content pack \"science-6-8-fall-2026@1.0.0\" has no skill with a complete instruction → guided → independent → transfer → reflection loop at level STANDARD for this learner's response methods"
+      "http": 200,
+      "skillIds": [
+        "aivo.science.7.argue-with-counterargument"
+      ]
     },
-    "plansWritten": 0
+    "plansWritten": 2
   }
 }

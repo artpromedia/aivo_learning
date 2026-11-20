@@ -525,7 +525,7 @@
  ],
  "inputs": {
   "docs/release/adaptive-learning-scope.source.json": "bf98f838d6a17ca70f4e9d184b0349af3762efca6f9b9dfa0ba7d9a01ea50454",
-  "docs/curriculum/k12-7/work-order.json": "8bf32a35d99023df5d942f0d7abe8d5bd84346a4d063fb8f5662f60a58531399",
+  "docs/curriculum/k12-7/work-order.json": "ad8b40b8f78c6cc4832b2ab2e62a011d53dc666f41c31c78b28379b2d814f27e",
   "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "020f6d9631af9daca8c1e65374510c5eb4daec136df9f25603da8cabb95d5aa1",
@@ -542,7 +542,7 @@
   "docs/curriculum/k12-7/work-order/music.json": "febde16099c925cddff98330198c4d7354d9c861d774771e369172bec9d4f7ce",
   "docs/curriculum/k12-7/work-order/physical-education.json": "7ee89a885601a80543573e65a26e79a28946f0b10bb01a54a71d7e2fc9e8ab19",
   "docs/curriculum/k12-7/work-order/reading.json": "11ae0a7072d7dcd24ceab8c06e16683039e125eb55f020e2e6750db4bc53c6a5",
-  "docs/curriculum/k12-7/work-order/science.json": "190fdc4511fda26afc3876afb0cfb56a98f5dd0d2faa2571c6fb3b591e9c6060",
+  "docs/curriculum/k12-7/work-order/science.json": "691f6f28fe66e01ad9a9a1c7f7ac9f9a5c551a007c7395e80f5f33b8ef6d0b37",
   "docs/curriculum/k12-7/work-order/social.json": "934ce75b4e798c1cce78cdebb8eb1281478a266f084c5b481da4bcf6718af9c6",
   "docs/curriculum/k12-7/work-order/social-studies.json": "e5933d729bcc2c28b94f0596e78d39a0edfe81e117d33efd0dd854a9a671f6a9",
   "docs/curriculum/k12-7/work-order/speech.json": "e565f717f09049c2f5d097d38beb41cb7e9402c6331d6080d7f2a5ab6d748a9c",

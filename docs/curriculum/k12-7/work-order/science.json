@@ -39629,6 +39629,11 @@
        "path": "docs/adaptive-learning/fixtures/k12-7/case2-grade7-science-exact-case-unavailable.receipt.json",
        "route": "lesson_shell_prepare",
        "evidenceClass": "ci-local-synthetic"
+      },
+      {
+       "path": "docs/adaptive-learning/fixtures/k12-7/case2-tutor-grade7-science-exact-case-unavailable.receipt.json",
+       "route": "tutor_agent_plan",
+       "evidenceClass": "ci-local-synthetic"
       }
      ],
      "plannerAudits": []

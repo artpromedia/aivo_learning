@@ -74,7 +74,7 @@
    "tutor_agent_plan": {
     "inInventory": 4428,
     "eligibleToServe": 4428,
-    "withLocalRouteReceipt": 18,
+    "withLocalRouteReceipt": 19,
     "executedJourneys": 0
    },
    "lesson_shell_prepare": {
@@ -44719,7 +44719,7 @@
    "file": "work-order/science.json",
    "rows": 257,
    "remaining": 0,
-   "sha256": "190fdc4511fda26afc3876afb0cfb56a98f5dd0d2faa2571c6fb3b591e9c6060"
+   "sha256": "691f6f28fe66e01ad9a9a1c7f7ac9f9a5c551a007c7395e80f5f33b8ef6d0b37"
   },
   {
    "subject": "social",
