@@ -64,6 +64,29 @@ const ALLOW_PATH_SUBSTRINGS = [
   "packages/learner-import/src/template.ts",
 ];
 
+// One pattern tag exempted in named files. Narrower than
+// ALLOW_PATH_SUBSTRINGS: every other pattern is still flagged in these files.
+const ALLOW_TAG_IN_FILES = [
+  // Two Grade 10-12 lessons walk through a practice tax form for a fictional
+  // filer who happens to share the admin demo persona's name. The name is
+  // lesson content (the stimulus says "Fictional Single Filer"), not a demo
+  // identity rendered by a product surface.
+  {
+    tag: "alex-rivera",
+    files: [
+      "packages/content-pack/src/seeds/life-skills-g10-lessons-fall-2026.ts",
+      "packages/content-pack/src/seeds/social-studies-g12-lessons-fall-2026.ts",
+    ],
+  },
+];
+
+function tagAllowedInFile(file, tag) {
+  const slashed = file.split(path.sep).join("/");
+  return ALLOW_TAG_IN_FILES.some(
+    (entry) => entry.tag === tag && entry.files.some((f) => slashed.endsWith(f)),
+  );
+}
+
 // Specific evidence excerpts (substring match against the line) to ignore
 // when emitted by a file inside scan scope. Use sparingly; comment why.
 const ALLOW_LINE_SUBSTRINGS = [
@@ -403,6 +426,7 @@ function scanFile(file, text) {
   const lineTags = new Map(); // lineNo -> Set<tag>
   for (const { re, msg, floor, tag } of PATTERNS) {
     re.lastIndex = 0;
+    if (tagAllowedInFile(file, tag)) continue;
     let m;
     while ((m = re.exec(text)) !== null) {
       const at = m.index;

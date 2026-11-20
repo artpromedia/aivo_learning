@@ -63,6 +63,27 @@ const ALLOW_PATH_SUBSTRINGS = [
 // (We allowlist nothing today; ShellPlaceholder is real placeholder copy.)
 const ALLOW_LOCALE_KEYS = new Set([]);
 
+// One phrase exempted under one path. Narrower than ALLOW_PATH_SUBSTRINGS:
+// every other banned phrase is still flagged in these files.
+const ALLOW_PHRASE_UNDER_PATH = [
+  // Seeded lesson packs teach art critique and project planning, where
+  // "work in progress" is subject vocabulary for a learner's unfinished piece
+  // (for example "work-in-progress artwork" in the Grade 9 creative-arts
+  // loops). It is lesson content, not a label admitting an unbuilt product
+  // surface. Placeholder lesson text is caught by k12-quality-check.mjs.
+  {
+    label: "vaporware label \"work in progress\"",
+    pathSubstring: "packages/content-pack/src/seeds/",
+  },
+];
+
+function phraseAllowedUnderPath(file, label) {
+  const slashed = file.split(path.sep).join("/");
+  return ALLOW_PHRASE_UNDER_PATH.some(
+    (entry) => entry.label === label && slashed.includes(entry.pathSubstring),
+  );
+}
+
 // Source patterns. The regex pool is intentionally narrow to avoid catching
 // legitimate copy (e.g., "the soon-to-launch feature" is not flagged unless
 // preceded by "coming "). Match is case-insensitive.
@@ -354,6 +375,7 @@ function scanRawText(file, text, severity) {
       // literals — not in identifier names or imports.
       const stringContext = new RegExp(`["'\`][^"\`]*(?:${re.source})|>\\s*[^<]*(?:${re.source})`, "i").test(line);
       if (!stringContext) continue;
+      if (phraseAllowedUnderPath(file, label)) continue;
       pushFinding(severity, file, i + 1, label, line);
       break; // one finding per line
     }
