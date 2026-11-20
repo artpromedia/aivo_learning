@@ -36,7 +36,7 @@ function rotr(x: number, n: number): number {
 }
 
 interface NativeHash {
-  update(data: Uint8Array): NativeHash;
+  update(data: string | Uint8Array, inputEncoding?: "utf8"): NativeHash;
   digest(encoding: "hex"): string;
 }
 interface NativeCrypto {
@@ -60,9 +60,11 @@ const nativeCrypto: NativeCrypto | undefined = (() => {
 
 /** SHA-256 of a string (UTF-8 encoded) or raw bytes, as lowercase hex. */
 export function sha256Hex(input: string | Uint8Array): string {
-  const data = typeof input === "string" ? new TextEncoder().encode(input) : input;
-  if (nativeCrypto) return nativeCrypto.createHash("sha256").update(data).digest("hex");
-  return sha256HexPortable(data);
+  // A string goes to the native hash as is: Node encodes it to UTF-8 as
+  // TextEncoder does (a lone surrogate becomes U+FFFD in both; the tests check
+  // that), without a second copy of a pack that can be megabytes long.
+  if (nativeCrypto) return nativeCrypto.createHash("sha256").update(input, "utf8").digest("hex");
+  return sha256HexPortable(input);
 }
 
 /**
@@ -146,14 +148,27 @@ export function canonicalJson(value: unknown): string {
   }
   if (typeof value === "string") return JSON.stringify(value);
   if (Array.isArray(value)) {
-    return `[${value.map((v) => canonicalJson(v)).join(",")}]`;
+    let out = "[";
+    for (let i = 0; i < value.length; i++) {
+      if (i > 0) out += ",";
+      out += canonicalJson(value[i]);
+    }
+    return `${out}]`;
   }
   if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, v]) => v !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`);
-    return `{${entries.join(",")}}`;
+    const record = value as Record<string, unknown>;
+    // The default sort orders strings by UTF-16 code unit, as `<` does.
+    const keys = Object.keys(record).sort();
+    let out = "{";
+    let first = true;
+    for (const key of keys) {
+      const entry = record[key];
+      if (entry === undefined) continue;
+      if (!first) out += ",";
+      first = false;
+      out += `${JSON.stringify(key)}:${canonicalJson(entry)}`;
+    }
+    return `${out}}`;
   }
   // Functions / symbols have no JSON representation.
   return "null";
