@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { WHOLE_LEARNER_GALLERY_FIXTURES } from "@aivo/content-pack";
+import { WHOLE_LEARNER_GALLERY_FIXTURES } from "@aivo/content-pack/gallery";
 import { renderWithIntl } from "@/test/render-with-intl";
 import LearningPatternsGallery from "../learning-patterns/LearningPatternsGallery";
 

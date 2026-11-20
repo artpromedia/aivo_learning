@@ -5,7 +5,7 @@ import { render } from "@testing-library/react";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import messages from "../../../../messages/en.json";
-import { DOMAIN_TASK_GALLERY_FIXTURES, P4_PATTERN_GALLERY_FIXTURES } from "@aivo/content-pack";
+import { DOMAIN_TASK_GALLERY_FIXTURES, P4_PATTERN_GALLERY_FIXTURES } from "@aivo/content-pack/gallery";
 import LearningPatternsGallery from "../learning-patterns/LearningPatternsGallery";
 
 vi.mock("next/navigation", () => ({

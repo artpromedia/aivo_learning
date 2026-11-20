@@ -39,7 +39,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { ClientStep, Lesson, RenderProfile, Step } from "@aivo/lesson-shell";
-import { BAND_SCENES } from "@aivo/content-pack";
+import { BAND_SCENES } from "@aivo/content-pack/scenes";
 import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
 import { sceneToStep } from "../../../../../../packages/lesson-shell/src/scene-steps.js";
 import { projectStepForClient } from "../../../../../../packages/lesson-shell/src/answer-key.js";

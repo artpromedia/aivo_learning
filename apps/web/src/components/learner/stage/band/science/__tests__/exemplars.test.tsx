@@ -3,11 +3,8 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  evaluateSceneAnswer,
-  P5_SCIENCE_SCENES,
-  type SceneResponse,
-} from "@aivo/content-pack";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { P5_SCIENCE_SCENES } from "@aivo/content-pack/scenes";
 import {
   correctSceneResponse,
   ELEMENTS,

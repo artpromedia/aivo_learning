@@ -18,7 +18,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { StageScene } from "./StageScene";
 

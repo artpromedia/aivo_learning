@@ -29,7 +29,7 @@
 import { describe, it, expect, beforeAll, vi } from "vitest";
 import os from "node:os";
 import path from "node:path";
-import { sceneKeyPaths } from "@aivo/content-pack";
+import { sceneKeyPaths } from "@aivo/content-pack/scene-client";
 import {
   correctAnswerFor,
   correctSceneResponse,
@@ -42,7 +42,8 @@ import {
   type LessonShellState,
   type Step,
 } from "@aivo/lesson-shell";
-import type { SceneResponse, SceneSpec } from "@aivo/content-pack";
+import type { SceneResponse } from "@aivo/content-pack/scene-answer";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 
 let currentCookie: string | undefined;
 vi.mock("next/headers", () => ({

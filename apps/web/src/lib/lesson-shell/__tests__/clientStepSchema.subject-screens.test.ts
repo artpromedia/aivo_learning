@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import * as scenes from "@aivo/content-pack/scenes";
-import { P5_SCIENCE_SCENES, sceneBandActivitySchema, type SceneSpec } from "@aivo/content-pack";
+import { P5_SCIENCE_SCENES } from "@aivo/content-pack/scenes";
+import { sceneBandActivitySchema, type SceneSpec } from "@aivo/content-pack/scene-spec";
 import { projectSceneForClient } from "@aivo/lesson-shell";
 import { clientStepSchema } from "../clientStepSchema";
 

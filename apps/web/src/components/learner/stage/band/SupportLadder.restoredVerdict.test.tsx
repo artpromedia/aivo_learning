@@ -18,7 +18,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { BAND_SCENES, projectSceneForClient, type SceneSpec } from "@aivo/content-pack";
+import { BAND_SCENES } from "@aivo/content-pack/scenes";
+import { projectSceneForClient } from "@aivo/content-pack/scene-client";
+import { type SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { BandActivity, type BandActivityProps, type BandSubmitResult } from "./index";
 

@@ -26,7 +26,10 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import fs from "node:fs";
 import path from "node:path";
-import { BAND_SCENES, evaluateSceneAnswer, projectSceneForClient, type SceneResponse, type SceneSpec } from "@aivo/content-pack";
+import { BAND_SCENES } from "@aivo/content-pack/scenes";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { projectSceneForClient } from "@aivo/content-pack/scene-client";
+import { type SceneSpec } from "@aivo/content-pack/scene-spec";
 import {
   RUNTIME_OWNED_SHELL_EVENT_TYPES,
   isClientShellEventType,

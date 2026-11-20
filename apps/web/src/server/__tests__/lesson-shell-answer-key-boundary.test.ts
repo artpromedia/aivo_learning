@@ -18,11 +18,11 @@
 import { describe, it, expect, beforeAll, vi } from "vitest";
 import os from "node:os";
 import path from "node:path";
-import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack";
-import { SCENE_SERVER_HELD_ANSWER_FIELDS, projectSceneForClient, sceneKeyPaths } from "@aivo/content-pack";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { SCENE_SERVER_HELD_ANSWER_FIELDS, projectSceneForClient, sceneKeyPaths } from "@aivo/content-pack/scene-client";
 import { stepCopyPaths } from "@aivo/lesson-shell";
 import { correctAnswerFor, correctSceneResponse, getTemplatesForTutor, revealFor, type ClientLesson, type ClientStep, type Lesson, type Step } from "@aivo/lesson-shell";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 
 let currentCookie: string | undefined;
 vi.mock("next/headers", () => ({

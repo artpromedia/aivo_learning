@@ -3,13 +3,10 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  evaluateSceneAnswer,
-  P5_SCIENCE_SCENES,
-  projectSceneForClient,
-  SCIENCE_GALLERY_FIXTURES,
-  type SceneResponse,
-} from "@aivo/content-pack";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { P5_SCIENCE_SCENES } from "@aivo/content-pack/scenes";
+import { projectSceneForClient } from "@aivo/content-pack/scene-client";
+import { SCIENCE_GALLERY_FIXTURES } from "@aivo/content-pack/gallery";
 import {
   correctSceneResponse,
   type SceneSpec,

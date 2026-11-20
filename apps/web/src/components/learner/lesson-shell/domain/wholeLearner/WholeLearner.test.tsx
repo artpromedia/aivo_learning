@@ -5,7 +5,7 @@ import { act } from "react";
 import { within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { WHOLE_LEARNER_GALLERY_FIXTURES } from "@aivo/content-pack";
+import { WHOLE_LEARNER_GALLERY_FIXTURES } from "@aivo/content-pack/gallery";
 import { WHOLE_LEARNER_VALUE_SCHEMAS, type ClientStep, type WholeLearnerSchema } from "@aivo/lesson-shell";
 import { renderWithIntl, type IntlRender } from "@/test/render-with-intl";
 import { DomainTaskPanel, type DomainTaskCtx } from "../index";

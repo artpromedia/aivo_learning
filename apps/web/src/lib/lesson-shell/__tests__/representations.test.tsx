@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseRepresentationOffers, parseRepresentationReceipt } from "@/lib/api/lesson-representations";
 import { matchesRepresentation, replaceCurrentStep, useRepresentations, type RepresentationScope } from "../representations";
 import type { ClientLesson, ClientStep } from "@aivo/lesson-shell";
-import { projectSceneForClient, sceneSpecSchema } from "@aivo/content-pack";
+import { projectSceneForClient } from "@aivo/content-pack/scene-client";
+import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 
 const api = vi.hoisted(() => ({ readRepresentationOffers: vi.fn(), requestRepresentationReceipt: vi.fn(), readRepresentationReceipt: vi.fn(), applyRepresentationReceipt: vi.fn() }));
 vi.mock("@/lib/api/lesson-representations", async (importOriginal) => ({ ...(await importOriginal()), ...api }));

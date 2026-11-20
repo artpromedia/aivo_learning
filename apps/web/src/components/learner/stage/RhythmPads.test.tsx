@@ -15,7 +15,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { STAGE_MOTION, STAGE_PAD_FREQS } from "@aivo/brand";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { RhythmPads } from "./RhythmPads";
 

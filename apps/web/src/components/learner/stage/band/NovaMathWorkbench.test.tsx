@@ -3,7 +3,9 @@ import * as React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { NOVA_EXEMPLARS, novaExemplarScene, evaluateSceneAnswer, createNovaDraft } from "@aivo/content-pack";
+import { NOVA_EXEMPLARS, novaExemplarScene } from "@aivo/content-pack/gallery";
+import { evaluateSceneAnswer } from "@aivo/content-pack/scene-answer";
+import { createNovaDraft } from "@aivo/content-pack/nova-math";
 import { NovaMathWorkbench } from "./NovaMathWorkbench";
 
 vi.mock("next-intl",()=>({useLocale:()=>"en",useTranslations:()=> (key:string,values?:Record<string,unknown>)=>key+(values?.index?` ${values.index}`:"")}));

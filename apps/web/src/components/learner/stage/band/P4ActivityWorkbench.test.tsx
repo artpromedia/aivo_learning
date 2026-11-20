@@ -3,7 +3,8 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { P4_PATTERN_GALLERY_FIXTURES, projectSceneForClient } from "@aivo/content-pack";
+import { P4_PATTERN_GALLERY_FIXTURES } from "@aivo/content-pack/gallery";
+import { projectSceneForClient } from "@aivo/content-pack/scene-client";
 import messages from "../../../../../messages/en.json";
 import { BandActivity } from "./index";
 

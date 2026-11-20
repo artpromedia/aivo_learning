@@ -11,7 +11,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { evaluateSceneAnswer, projectSceneForClient, type SceneResponse, type SceneSpec } from "@aivo/content-pack";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { projectSceneForClient } from "@aivo/content-pack/scene-client";
+import { type SceneSpec } from "@aivo/content-pack/scene-spec";
 import { getScoredLessonByKey, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { BandActivity, type BandSubmitResult } from "./index";
 

@@ -13,7 +13,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { projectSceneForClient, type ClientSceneSpec, type SceneSpec } from "@aivo/content-pack";
+import { projectSceneForClient, type ClientSceneSpec } from "@aivo/content-pack/scene-client";
+import { type SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { StageScene, type StageSceneProps } from "./StageScene";
 

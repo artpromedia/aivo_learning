@@ -2,7 +2,8 @@
 import * as React from "react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LITERACY_SCENES, projectSceneForClient } from "@aivo/content-pack";
+import { LITERACY_SCENES } from "@aivo/content-pack/scenes";
+import { projectSceneForClient } from "@aivo/content-pack/scene-client";
 import { Annotate, Listen, Reader, Soundbox } from "./Reading";
 import { Compose } from "./Compose";
 import { Organizer } from "./Organizer";

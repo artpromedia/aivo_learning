@@ -15,7 +15,8 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { STAGE_MOTION } from "@aivo/brand";
-import { evaluateSceneAnswer, type SceneResponse, type SceneSpec } from "@aivo/content-pack";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { type SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { CodeGrid } from "./CodeGrid";
 

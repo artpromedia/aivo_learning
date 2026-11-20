@@ -3,7 +3,7 @@ import * as React from "react";
 import { afterEach,describe,expect,it,vi } from "vitest";
 import { cleanup,fireEvent,render,screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { createP3Scene, P3_MODES } from "@aivo/content-pack";
+import { createP3Scene, P3_MODES } from "@aivo/content-pack/gallery";
 import { MathWorkbench } from "./MathWorkbench";
 import ar from "../../../../../messages/ar.json";
 import en from "../../../../../messages/en.json";
