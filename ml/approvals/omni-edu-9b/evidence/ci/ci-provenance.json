@@ -1,0 +1,10 @@
+{
+  "kind": "aivo.snapshot-acquisition-ci/1",
+  "operator": "artpromedia",
+  "runAttempt": "1",
+  "runId": "44835280885",
+  "snapshotSha256": "0d18147ec8d70b3796f8f8693f5fe42369b00797798e7f8175ec2d918a384bb3",
+  "sourceCommit": "495e3cf07f8dfa287a16701b81d779bd46a52747",
+  "workflowCommit": "4a447c0bc5c8bb25258e114d9c8f77bce95b5bc9",
+  "workflowRef": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/model-intake-gpu-qualification.yml@refs/heads/chore/omniedu-9b-signed-snapshot"
+}

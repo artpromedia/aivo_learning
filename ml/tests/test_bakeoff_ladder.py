@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -385,11 +386,12 @@ def test_committed_ladders_are_not_admitted_here_and_report_why(monkeypatch):
             ), slug
             assert admission.status == "HOLD"
     # Every committed ladder was inspected — the count is the truth on disk
-    # (ministral-3-8b-base-2512, qwen3.5-9b-base, and the three ADR 0024
-    # dual-model snapshots acquired in 33498a69), named on failure so the next
-    # acquisition updates this line instead of guessing.
+    # (ministral-3-8b-base-2512, qwen3.5-9b-base, the three ADR 0024
+    # dual-model snapshots acquired in 33498a69, and the V4-signed omni-edu-9b
+    # evaluation-only challenger), named on failure so the next acquisition
+    # updates this line instead of guessing.
     committed = sorted(slug for slug in records if load_snapshot_document(slug) is not None)
-    assert inspected == len(committed) == 5, committed
+    assert inspected == len(committed) == 6, committed
     # A wrong key never verifies a committed rung: every signature FAILS.
     monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "not-the-program-key")
     for slug in records:
@@ -417,6 +419,35 @@ def test_committed_ladders_are_not_admitted_here_and_report_why(monkeypatch):
 
 
 # ── CLI refusal paths ─────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("versions", [(4,), (3, 4)])
+def test_reviewer_cli_cleanup_names_loaded_keys_without_values(
+    tmp_path, monkeypatch, capsys, versions
+):
+    cli = runpy.run_path(str(ML_ROOT / "scripts" / "review_rung.py"))
+    rung_dir = tmp_path / "tiny"
+    rung_dir.mkdir()
+    (rung_dir / "00-snapshot.json").write_text(json.dumps({"approvalState": "metadata_unverified"}))
+    (rung_dir / "01-security.json").write_text(
+        json.dumps({"reviewKind": "security", "signature": {"test": True}})
+    )
+    monkeypatch.delenv("AIVO_TRAINING_RECEIPT_KEY_V1")
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V2", "")
+    values = [f"synthetic-cleanup-key-v{version}" for version in versions]
+    for version, value in zip(versions, values, strict=True):
+        monkeypatch.setenv(f"AIVO_TRAINING_RECEIPT_KEY_V{version}", value)
+    monkeypatch.setattr(
+        subprocess, "run", lambda argv, **kwargs: subprocess.CompletedProcess(argv, 0)
+    )
+
+    assert cli["main"](["--slug", "tiny", "--approvals-dir", str(tmp_path)]) == 0
+    output = capsys.readouterr().out
+    for version in versions:
+        assert f"unset AIVO_TRAINING_RECEIPT_KEY_V{version}" in output
+        assert f"Remove-Item Env:AIVO_TRAINING_RECEIPT_KEY_V{version}" in output
+    assert "AIVO_TRAINING_RECEIPT_KEY_V2" not in output
+    assert all(value not in output for value in values)
 
 
 def _cli(*args, key=True):

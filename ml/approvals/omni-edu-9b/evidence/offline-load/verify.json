@@ -1,0 +1,10 @@
+{
+  "command": "python ml/scripts/acquire_base_model.py verify --cache-dir <cache-root>/models/huggingface/lhpku20010120/Omni-Edu-9B/7fda599d16f5c7aff770e2869450684c8e4d72f0",
+  "fileManifestDigest": "sha256:b5332290d8df79b638a56dc9d1a816c9adce7e5d48d1a23be3e5122d0530e79d",
+  "result": {
+    "issues": [],
+    "verified": true
+  },
+  "snapshotId": "snap-90b7c1eaeecfd1f2",
+  "weightsDigest": "sha256:159b3afbf5fd34eec09a3d4520c1aa101956dbc63fa2f4d24de8d0db79415c0d"
+}

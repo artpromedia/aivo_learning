@@ -30,4 +30,5 @@ ml/evals/**/*.json text eol=lf
 # quietly renormalize those on the next commit and break their pinned digests.
 ml/tests/fixtures/** -text
 docs/aivo-model-program/evidence/** -text
+ml/approvals/omni-edu-9b/** -text
 infra/runpod/deployments/** -text

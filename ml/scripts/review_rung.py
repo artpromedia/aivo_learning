@@ -11,7 +11,8 @@ snapshot). Every refusal those tools make still applies.
 
 Usage:
   # each reviewer, in their own shell, with the ACTIVE key exported
-  # (AIVO_TRAINING_RECEIPT_KEY_V2 today; V1 is retired):
+  # (training-receipt activeVersion in ml/approvals/signing-policy.json;
+  # confirm with ml/scripts/check_signing_identity.py --context real):
   python ml/scripts/review_rung.py --slug qwen3.8-27b
   # optional: --reviewer you@example.com   (otherwise prompted)
   #           --editor "code --wait"       (otherwise notepad / $EDITOR)
@@ -183,9 +184,11 @@ def main(argv: list[str] | None = None) -> int:
     print("NEXT: commit both files, then clear your key:")
     print(f"  git add {record_path} {snapshot_path}")
     print(f'  git commit -m "chore(ml): sign {record["reviewKind"]} rung for {args.slug}"')
-    print(
-        "  unset AIVO_TRAINING_RECEIPT_KEY_V2   (bash)  /  Remove-Item Env:AIVO_TRAINING_RECEIPT_KEY_V2   (PowerShell)"
+    loaded = sorted(
+        k for k, v in os.environ.items() if k.startswith("AIVO_TRAINING_RECEIPT_KEY_V") and v
     )
+    for name in loaded or ["AIVO_TRAINING_RECEIPT_KEY_V<N>"]:
+        print(f"  unset {name}   (bash)  /  Remove-Item Env:{name}   (PowerShell)")
     return 0
 
 

@@ -1,7 +1,7 @@
 # RunPod OmniEdu Model-Stack & Incremental AMD AI GPU Server Rollout Runbook
 
 - **Scope**: Repository implementation, offline verification, RunPod 5,000-student pilot provisioning (0 owned AMD units), and incremental 0→8-unit AMD AI GPU server qualification & expansion.
-- **Strict Epistemic Honesty**: All live RunPod/GPU bakeoff runs, weight acquisitions for OmniEdu 9B/27B & Gemma-4, and AMD physical host qualifications are currently **UNEXECUTED** (`0` live runs, `0` physically installed AMD units, `0` live enrolled students). A CUDA receipt NEVER certifies an AMD host.
+- **Strict Epistemic Honesty**: OmniEdu 9B signed secure-intake acquisition and local offline loading are complete; human approval is not. Live RunPod/GPU bakeoff runs, weight acquisitions for OmniEdu 27B & Gemma-4, and AMD physical host qualifications remain **UNEXECUTED** (`0` live bakeoff runs, `0` physically installed AMD units, `0` live enrolled students). A CUDA receipt NEVER certifies an AMD host.
 
 ---
 
@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|---|
 | Current tutor control | `hf:Qwen/Qwen3.5-35B-A3B-FP8` (`9d1823d2...`) | `safetensors` (`fp8`) | `non_thinking` | Approved control (`aivo-tutor`, ceiling `internal_eval` / `shadow` / `synthetic`) | `aivo-educore` | Historical `sc-aivo-tutor-edu-eval-serving-0001` (12/14; grounding & PII failed) |
 | Current reasoner & same-base control | `hf:Qwen/Qwen3.8-27B` (`1d4bf0f2...`) | `safetensors` (`bf16`) | `thinking` | Approved control (`aivo-reasoner`, ceiling `adaptation_only` / `shadow` / `synthetic`) | `aivo-educore` | Adaptation-only (0 served runs) |
-| Routine tutor challenger | `hf:lhpku20010120/Omni-Edu-9B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `9b` `mmproj`, inference-only) | `non_thinking` | `challenger_pending_acquisition` (`reviewed: false`) | `qwen3.5-35b-a3b-fp8-baseline` | `0` (`UNEXECUTED`) |
+| Routine tutor challenger | `hf:lhpku20010120/Omni-Edu-9B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `9b` `mmproj`, inference-only) | `non_thinking` | BF16 intake snapshot signed; human review pending. Model-stack remains `challenger_pending_acquisition` (`reviewed: false`). | `qwen3.5-35b-a3b-fp8-baseline` | `0` (`UNEXECUTED`) |
 | Deeper-teaching challenger | `hf:lhpku20010120/Omni-Edu-27B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `27b` `mmproj`, inference-only) | `non_thinking` | `challenger_pending_acquisition` (`reviewed: false`) | `qwen3.8-27b-comparison` | `0` (`UNEXECUTED`) |
 | Optional visual/latency comparison | `hf:google/gemma-4-26B-A4B-it` | `safetensors` (`bf16`), `gguf` (`q8_0` + scale-matched `26b-a4b` `mmproj`) | `non_thinking` | `eval_only` (`trainingAllowed: false`, text+image → text, separate owned ASR/TTS) | N/A (`eval_only`) | `0` (`UNEXECUTED`) |
 
@@ -53,7 +53,28 @@ The OmniEdu 9B secure-intake record is
 pinned to `7fda599d16f5c7aff770e2869450684c8e4d72f0`. Registration records
 intent only; it does not create a signed snapshot or authorize training or serving.
 
-**Signing hold (2026-11-19):** streaming acquisition run `44608172696` uploaded
+**Snapshot signing complete (2026-11-20):**
+[`snap-90b7c1eaeecfd1f2`](../../ml/approvals/omni-edu-9b/00-snapshot.json)
+was acquired and signed with the policy-active V4 key in
+[CI run `44835280885`](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/44835280885).
+The [CI evidence](../../ml/approvals/omni-edu-9b/evidence/ci/) records the
+main-line acquiring commit, workflow commit, signed receipt, manifest, SBOM,
+successful signing preflight, byte verification and clean signature verification.
+The [local offline evidence](../../ml/approvals/omni-edu-9b/evidence/offline-load/)
+binds every downloaded file name, size and SHA-256 to that signed manifest;
+both socket-blocked loaders passed, including all 760 tensors and a full
+Transformers model load (`transformers 5.17.0`, `torch 2.8.0+cpu`).
+The HMAC was verified in CI, not on the unkeyed workstation.
+
+**Human approval remains held:** the snapshot is `metadata_unverified`.
+All four rung records are unsigned drafts, not decisions. Four distinct eligible
+reviewers must supply their own evidence-backed judgments; the acquiring
+operator `artpromedia` cannot review this snapshot, including under an alias.
+Educational and release review additionally await real model evaluation.
+Nothing here admits bakeoff, training or serving, changes a serving pin, or
+repairs the earlier RunPod upload.
+
+**Earlier upload remains incomplete:** streaming acquisition run `44608172696` uploaded
 the weights, but did not produce the secure-intake signed snapshot or offline
 load evidence. It also skipped the publisher's only `chat_template.jinja`;
 the acquired `tokenizer_config.json` has no embedded `chat_template`. Do not
@@ -61,9 +82,10 @@ treat that tokenizer-config digest as proof that the publisher template was
 acquired. The corrected acquisition/runtime policy now preserves the exact
 `chat_template.jinja` filename, excludes training-result sidecars, and reports
 the digest of the actual template source. It does not allow arbitrary Jinja
-files, rename publisher files, or modify existing approvals. Acquire a fresh
-signed snapshot with this code and verify its bytes and offline load before
-signing. A passing active-key preflight alone does not clear this hold.
+files, rename publisher files, or modify existing approvals. The new signed
+secure-intake snapshot includes the template; the earlier streaming copy must
+not be reused as a complete review snapshot. A passing active-key preflight
+alone is never acquisition or human approval evidence.
 
 The existing policy-scoped `model-intake-gpu-qualification.yml` workflow also
 supports `operation=acquire-snapshot` with `source_sha=<full main commit>`.
@@ -86,7 +108,7 @@ python3 ml/scripts/acquire_base_model.py acquire \
 
 # [READ-ONLY ON POD] 2. Offline byte-level SHA-256 verification + socket-blocked load check
 python3 ml/scripts/acquire_base_model.py verify --cache-dir /workspace/model-cache/...
-python3 ml/scripts/acquire_base_model.py verify-offline --cache-dir /workspace/model-cache/... --load-weights
+python3 ml/scripts/acquire_base_model.py verify-offline --cache-dir /workspace/model-cache/... --load-weights --full
 
 # [MUTATING — PIN REAL DIGESTS] 3. Update ml/model-stack-candidates/*.json and infra/runpod/model-stack-2026-11/*.json
 # with measured weightsDigest, tokenizerDigest, chatTemplateDigest, processorDigest, snapshotObjectKey, and volume resourceId,

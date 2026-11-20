@@ -1,0 +1,11 @@
+{
+  "decidedAt": "",
+  "fromState": "benchmark_qualified",
+  "rationale": "DRAFT - DO NOT SIGN YET: this is the final rung. Signing advances the snapshot to approved_for_adaptation, which admits it to governed QLoRA training (training_admission recomputes this ladder before any training work). It authorizes neither serving activation nor any change to the serving pins, and the model-stack record for omni-edu-9b keeps trainingAllowed=false until a separate, reviewed change.\n\nBefore signing, the release reviewer confirms: the three prior rungs are signed by three distinct humans, none of whom is the acquisition operator (artpromedia); verify-ladder reports no structural issue under the active keyring; the registry record ml/acquisition-candidates/omni-edu-9b.json and the snapshot agree on modelRef and revision; and the educational rung cites real committed bake-off evidence for these bytes.\n\nReviewer attestation: <the signer replaces this line with their own attestation>\n\nReviewer name: <signer fills>",
+  "reviewKind": "release",
+  "reviewer": "REVIEWER-SETS",
+  "signature": null,
+  "snapshotId": "snap-90b7c1eaeecfd1f2",
+  "toState": "approved_for_adaptation",
+  "weightsDigest": "sha256:159b3afbf5fd34eec09a3d4520c1aa101956dbc63fa2f4d24de8d0db79415c0d"
+}

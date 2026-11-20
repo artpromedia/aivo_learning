@@ -1,0 +1,54 @@
+{
+  "note": "structural PASS proves the bytes load with sockets disabled and no code executed; the transformers load of a REAL candidate must run on the Pod (BLOCKED_REAL_ENV where transformers is absent)",
+  "outcome": "PASS",
+  "snapshotDir": "<cache-root>/models/huggingface/lhpku20010120/Omni-Edu-9B/7fda599d16f5c7aff770e2869450684c8e4d72f0",
+  "structural": {
+    "details": {
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "modelType": "qwen3_5",
+      "shards": 1,
+      "tensorsLoaded": 760
+    },
+    "error": null,
+    "loader": "structural",
+    "networkProbe": "refused",
+    "outcome": "PASS",
+    "remoteCodeAllowed": false,
+    "socketsDisabled": true,
+    "steps": [
+      "network:refused",
+      "config:qwen3_5",
+      "tokenizer:tokenizers:14-tokens",
+      "weights:safetensors:760-tensors:1-shards",
+      "manifest:verified:10-files"
+    ],
+    "versions": {
+      "safetensors": "0.8.0",
+      "tokenizers": "0.23.2",
+      "torch": "2.8.0+cpu"
+    }
+  },
+  "transformers": {
+    "details": {
+      "modelType": "qwen3_5"
+    },
+    "error": null,
+    "loader": "transformers",
+    "networkProbe": "refused",
+    "outcome": "PASS",
+    "remoteCodeAllowed": false,
+    "socketsDisabled": true,
+    "steps": [
+      "network:refused",
+      "config:Qwen3_5Config",
+      "tokenizer:TokenizersBackend",
+      "weights:Qwen3_5Model"
+    ],
+    "versions": {
+      "torch": "2.8.0+cpu",
+      "transformers": "5.17.0"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "acquiredBy": "ml/src/aivo_ml/acquisition/service.py",
+  "candidateId": "omni-edu-9b",
+  "digests": {
+    "configDigest": "sha256:5937ed34d3a7f72e09a7376ad096972a18d9ecaa976ca46a35cd5858da61faa0",
+    "licenseDigest": "sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660",
+    "modelCardDigest": "sha256:d566a8c0188cb8fc9cae845d7f0076732b4e6e3c9b1c545a320f87b8eaa6fa1d",
+    "noticeDigest": "sha256:386f405d195ccba2a572b685ba33c93a8a18a7a46cc95711b4e6088f5c38851b",
+    "processorDigest": "sha256:85be4016e9446e10acea7db90e5dfc2cd24ba0d3745a223dc100e6e0bd835144",
+    "tokenizerDigest": "sha256:7f13cfa59a3d02320a6836178a884a467e392ee71a22dea8c6215497dd7eed77",
+    "weightsDigest": "sha256:159b3afbf5fd34eec09a3d4520c1aa101956dbc63fa2f4d24de8d0db79415c0d"
+  },
+  "files": [
+    {
+      "byteSize": 11343,
+      "path": "LICENSE",
+      "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+    },
+    {
+      "byteSize": 524,
+      "path": "NOTICE",
+      "sha256": "8e0754966c1d998afb119cfe60e66c85e9e9b2cf9920549b915ca482911934a9"
+    },
+    {
+      "byteSize": 11194,
+      "path": "README.md",
+      "sha256": "c2bd207696123a16112547dad87ec44d66762041063e254198cb67c7a5dee090"
+    },
+    {
+      "byteSize": 7756,
+      "path": "chat_template.jinja",
+      "sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+    },
+    {
+      "byteSize": 2922,
+      "path": "config.json",
+      "sha256": "017d47371f51fd9fb9e5c9fac53e818a9f21054f1575762136e83ff8a29400af"
+    },
+    {
+      "byteSize": 163,
+      "path": "generation_config.json",
+      "sha256": "387c1eac8643dd3ec2cffd5d644dda9db9ef6bd57b4d90e727c263230aafe6fa"
+    },
+    {
+      "byteSize": 18819722392,
+      "lfsOid": "2740672b4b820e045c7af782cde9935836631fef5c3c7649751d375cf5560bcc",
+      "path": "model.safetensors",
+      "sha256": "2740672b4b820e045c7af782cde9935836631fef5c3c7649751d375cf5560bcc"
+    },
+    {
+      "byteSize": 1301,
+      "path": "processor_config.json",
+      "sha256": "bea20de99600980eaa9022d59bc460ae8ff16e00c9655ff279c56b5390533beb"
+    },
+    {
+      "byteSize": 19989343,
+      "lfsOid": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+      "path": "tokenizer.json",
+      "sha256": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+    },
+    {
+      "byteSize": 1166,
+      "path": "tokenizer_config.json",
+      "sha256": "b0130c1a11528a8a2d6a079d51a38ca357d4100e97ee3d4c02da034771e85430"
+    }
+  ],
+  "finishedAt": "2026-11-20T23:23:12Z",
+  "issues": [
+    "not-acquired:not-allowlisted:.gitattributes",
+    "not-acquired:not-allowlisted:all_results.json",
+    "not-acquired:not-allowlisted:train_results.json",
+    "not-acquired:not-allowlisted:trainer_log.jsonl",
+    "not-acquired:not-allowlisted:trainer_state.json",
+    "not-acquired:not-allowlisted:training_loss.png"
+  ],
+  "outcome": "completed",
+  "policyDigest": "sha256:28128f58ea130af88b1cefe9449c92ccf817908d9bccbde992b707f37c16f558",
+  "provider": "huggingface",
+  "receiptId": "acq-591ea3f8eb76db47",
+  "repo": "lhpku20010120/Omni-Edu-9B",
+  "retries": [],
+  "revision": "7fda599d16f5c7aff770e2869450684c8e4d72f0",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 4,
+    "payloadSha256": "sha256:3de347677c99a2839741197354f6325814f4d50ccc8fc3507954a304866c0b63",
+    "signature": "31ee08dc36b971ae9f929d483ab82e132830655c067f2214aa7c3e5d5adef940",
+    "signedAt": "2026-11-20T23:24:30Z",
+    "signer": "ml/src/aivo_ml/acquisition/service.py"
+  },
+  "sourceUrls": [
+    "https://huggingface.co"
+  ],
+  "startedAt": "2026-11-20T23:17:39Z",
+  "unsignedAllowed": false
+}
