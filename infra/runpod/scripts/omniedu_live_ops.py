@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import hashlib
 import io
 import json
@@ -40,7 +41,7 @@ import time
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUNPOD_ROOT = REPO_ROOT / "infra" / "runpod"
@@ -297,6 +298,32 @@ def _validate_config_json_bytes(raw: bytes, max_json_bytes: int) -> list[str]:
     return issues
 
 
+_CHAT_TEMPLATE_FILES = ("chat_template.jinja", "chat_template.json", "tokenizer_config.json")
+
+
+def _chat_template_source(metadata: dict[str, bytes], max_bytes: int) -> str | None:
+    for name in _CHAT_TEMPLATE_FILES:
+        raw = metadata.get(name)
+        if raw is None:
+            continue
+        if len(raw) > max_bytes:
+            raise ValueError(f"chat-template-metadata-exceeds-max-bytes:{name}")
+        try:
+            text = raw.decode("utf-8")
+            if name == "chat_template.jinja":
+                if not text.strip():
+                    raise ValueError(f"chat-template-empty:{name}")
+                return name
+            payload = json.loads(text)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(f"chat-template-metadata-unparseable:{name}") from exc
+        if not isinstance(payload, dict):
+            raise ValueError(f"chat-template-metadata-not-an-object:{name}")
+        if payload.get("chat_template"):
+            return name
+    return None
+
+
 def _finalize_scan_summary(
     *,
     manifest: list[dict[str, Any]],
@@ -304,6 +331,7 @@ def _finalize_scan_summary(
     issues: list[str],
     policy: AcquisitionPolicy,
     artifact_format: str,
+    chat_template_path: str | None,
 ) -> dict[str, Any]:
     total_bytes = sum(int(e["bytes"]) for e in manifest)
     if len(manifest) > policy.max_file_count:
@@ -338,7 +366,7 @@ def _finalize_scan_summary(
         if tokenizer_entries
         else None
     )
-    chat_template_sha = by_path.get("tokenizer_config.json") or by_path.get("chat_template.json")
+    chat_template_sha = by_path.get(chat_template_path) if chat_template_path else None
     processor_sha = by_path.get("preprocessor_config.json") or by_path.get("processor_config.json")
     license_sha = next(
         (v for k, v in by_path.items() if k.upper().startswith("LICENSE")),
@@ -393,6 +421,7 @@ def scan_local_snapshot_dir(
     issues: list[str] = []
     skipped_files: list[str] = []
     manifest: list[dict[str, Any]] = []
+    template_metadata: dict[str, bytes] = {}
 
     for path in sorted(p for p in snapshot_dir.rglob("*") if p.is_file()):
         rel = path.relative_to(snapshot_dir).as_posix()
@@ -411,15 +440,24 @@ def scan_local_snapshot_dir(
         digest = _sha256_file(path)
         manifest.append({"path": rel, "bytes": size, "sha256": digest})
 
+        if rel in _CHAT_TEMPLATE_FILES:
+            with path.open("rb") as source:
+                template_metadata[rel] = source.read(policy.max_json_bytes + 1)
         if rel == "config.json":
             issues.extend(_validate_config_json_bytes(path.read_bytes(), policy.max_json_bytes))
 
+    chat_template_path = None
+    try:
+        chat_template_path = _chat_template_source(template_metadata, policy.max_json_bytes)
+    except ValueError as exc:
+        issues.append(str(exc))
     return _finalize_scan_summary(
         manifest=manifest,
         skipped_files=skipped_files,
         issues=issues,
         policy=policy,
         artifact_format=artifact_format,
+        chat_template_path=chat_template_path,
     )
 
 
@@ -526,6 +564,33 @@ def stream_to_s3_with_sha256(
     }
 
 
+_TransferResult = TypeVar("_TransferResult")
+
+
+def _call_with_retries(
+    label: str,
+    operation: Callable[[], _TransferResult],
+    *,
+    retries: int,
+    base_delay_seconds: float,
+) -> _TransferResult:
+    attempt = 0
+    while True:
+        try:
+            return operation()
+        except Exception as exc:
+            if attempt >= retries:
+                raise
+            attempt += 1
+            delay = min(base_delay_seconds * (2 ** (attempt - 1)), 15.0)
+            print(
+                f"[acquire] retry {attempt}/{retries} for {label} after {type(exc).__name__}: {exc}",
+                file=sys.stderr,
+                flush=True,
+            )
+            time.sleep(delay)
+
+
 def acquire_and_stream_to_s3(
     *,
     listed_files: list[dict[str, Any]],
@@ -609,10 +674,26 @@ def acquire_and_stream_to_s3(
             "fileManifest": [],
         }
 
+    def _prefetch(rel_name: str) -> bytes:
+        def _read() -> bytes:
+            content = bytearray()
+            for chunk in open_stream(rel_name):
+                if len(content) + len(chunk) > policy.max_json_bytes:
+                    raise ValueError(f"metadata-exceeds-max-bytes:{rel_name}")
+                content.extend(chunk)
+            return bytes(content)
+
+        return _call_with_retries(
+            rel_name,
+            _read,
+            retries=retries,
+            base_delay_seconds=policy.retry_base_delay_seconds,
+        )
+
     # Gate config.json and snapshot entrypoint/index layout BEFORE uploading any file to S3.
     buffered_small: dict[str, bytes] = {}
     if any(a["path"] == "config.json" for a in allowed):
-        cfg_raw = b"".join(open_stream("config.json"))
+        cfg_raw = _prefetch("config.json")
         cfg_issues = _validate_config_json_bytes(cfg_raw, policy.max_json_bytes)
         if cfg_issues:
             return {
@@ -629,8 +710,22 @@ def acquire_and_stream_to_s3(
 
     for item in allowed:
         rel_name = str(item["path"])
-        if rel_name.endswith(WEIGHT_INDEX_SUFFIX):
-            buffered_small[rel_name] = b"".join(open_stream(rel_name))
+        if rel_name.endswith(WEIGHT_INDEX_SUFFIX) or rel_name in _CHAT_TEMPLATE_FILES:
+            buffered_small[rel_name] = _prefetch(rel_name)
+
+    try:
+        chat_template_path = _chat_template_source(buffered_small, policy.max_json_bytes)
+    except ValueError as exc:
+        return {
+            "valid": False,
+            "issues": [str(exc)],
+            "policyDigest": policy.digest(),
+            "fileCount": 0,
+            "skippedFiles": skipped_files,
+            "totalBytes": 0,
+            "uploadedObjects": 0,
+            "fileManifest": [],
+        }
 
     variant_digest = _compute_variant_identity_digest(
         artifact_format=artifact_format,
@@ -670,6 +765,21 @@ def acquire_and_stream_to_s3(
         key=lambda a: (1 if _is_weight_path(a["path"], artifact_format) else 0, a["path"]),
     )
 
+    def _upload(entry: dict[str, Any]) -> dict[str, Any]:
+        rel = entry["path"]
+        # Reopen on each attempt; never reuse a partially consumed stream.
+        source_chunks: Iterable[bytes] = (
+            (buffered_small[rel],) if rel in buffered_small else open_stream(rel)
+        )
+        return stream_to_s3_with_sha256(
+            source_chunks,
+            s3,
+            bucket,
+            f"{effective_prefix}/{rel}",
+            part_size_bytes=part_size_bytes,
+            expected_bytes=entry["size"],
+        )
+
     manifest: list[dict[str, Any]] = []
     uploaded = 0
     for idx, entry in enumerate(ordered, start=1):
@@ -682,35 +792,12 @@ def acquire_and_stream_to_s3(
             file=sys.stderr,
             flush=True,
         )
-        last_exc: Exception | None = None
-        result: dict[str, Any] | None = None
-        for attempt in range(1, retries + 2):
-            try:
-                source_chunks: Iterable[bytes] = (
-                    (buffered_small[rel],) if rel in buffered_small else open_stream(rel)
-                )
-                result = stream_to_s3_with_sha256(
-                    source_chunks,
-                    s3,
-                    bucket,
-                    key,
-                    part_size_bytes=part_size_bytes,
-                    expected_bytes=expected,
-                )
-                break
-            except Exception as exc:
-                last_exc = exc
-                if attempt <= retries:
-                    delay = min(policy.retry_base_delay_seconds * (2 ** (attempt - 1)), 15.0)
-                    print(
-                        f"[acquire] retry {attempt}/{retries} for {rel} after {type(exc).__name__}: {exc}",
-                        file=sys.stderr,
-                        flush=True,
-                    )
-                    time.sleep(delay)
-        if result is None:
-            assert last_exc is not None
-            raise last_exc
+        result: dict[str, Any] = _call_with_retries(
+            rel,
+            functools.partial(_upload, entry),
+            retries=retries,
+            base_delay_seconds=policy.retry_base_delay_seconds,
+        )
 
         head = s3.head_object(Bucket=bucket, Key=key)
         remote_len = int(head.get("ContentLength", -1))
@@ -742,6 +829,7 @@ def acquire_and_stream_to_s3(
         issues=[],
         policy=policy,
         artifact_format=artifact_format,
+        chat_template_path=chat_template_path,
     )
 
     # Verify the reported snapshotObjectKey itself exists in S3 after upload.
@@ -933,6 +1021,7 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
         import requests  # type: ignore[import-untyped]
         from huggingface_hub import HfApi, hf_hub_url  # type: ignore[import-untyped]
         from huggingface_hub.hf_api import RepoFile  # type: ignore[import-untyped]
+        from huggingface_hub.utils import build_hf_headers  # type: ignore[import-untyped]
 
         s3 = _build_runpod_s3_client(args.endpoint_host, access_key, secret_key)
     except ImportError as exc:
@@ -970,9 +1059,8 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
                 }
             )
 
-    headers: dict[str, str] = {"Accept-Encoding": "identity"}
-    if hf_token:
-        headers["Authorization"] = f"Bearer {hf_token}"
+    headers = build_hf_headers(token=hf_token)
+    headers["Accept-Encoding"] = "identity"
 
     def _open_hf_stream(rel_path: str) -> Iterable[bytes]:
         url = hf_hub_url(repo_id=repo_id, filename=rel_path, revision=revision)

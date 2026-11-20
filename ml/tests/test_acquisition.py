@@ -3,6 +3,7 @@ no network, no real model bytes, no real learner content."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -166,18 +167,28 @@ def test_not_allowlisted_files_are_skipped_and_recorded_not_fatal(tmp_path):
     assert all(row["path"] != "training_args.yaml" for row in snapshot["fileManifest"])
 
 
-def test_modelscope_configuration_sidecar_is_excluded_and_recorded(tmp_path):
-    # CC-38 listing finding: Qwen3.5 repos ship a ModelScope configuration.json
-    # beside config.json; the runtime file set refuses it, so acquisition must too.
+@pytest.mark.parametrize(
+    "sidecar",
+    ["configuration.json", "all_results.json", "train_results.json", "trainer_state.json"],
+)
+def test_non_runtime_sidecar_is_excluded_and_recorded(tmp_path, sidecar):
     make_repo(
         tmp_path / "repos",
-        extra={"configuration.json": json.dumps({"framework": "pytorch"})},
+        extra={sidecar: json.dumps({"framework": "pytorch"})},
     )
     snapshot, receipt = run_acquire(tmp_path)
     assert receipt.outcome == "completed"
-    assert any("not-acquired:not-allowlisted:configuration.json" in n for n in receipt.issues)
-    assert all(row["path"] != "configuration.json" for row in snapshot["fileManifest"])
+    assert any(f"not-acquired:not-allowlisted:{sidecar}" in n for n in receipt.issues)
+    assert all(row["path"] != sidecar for row in snapshot["fileManifest"])
     assert any(row["path"] == "config.json" for row in snapshot["fileManifest"])
+
+
+def test_publisher_standalone_template_is_preserved_in_verified_snapshot(tmp_path):
+    template = "{{ messages[0]['content'] }}"
+    make_repo(tmp_path / "repos", extra={"chat_template.jinja": template})
+    snapshot, _ = run_acquire(tmp_path)
+    row = next(r for r in snapshot["fileManifest"] if r["path"] == "chat_template.jinja")
+    assert row["sha256"] == hashlib.sha256(template.encode()).hexdigest()
 
 
 def test_file_count_limit_is_enforced(tmp_path):

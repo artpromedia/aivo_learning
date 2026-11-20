@@ -243,7 +243,7 @@ def test_rewritten_manifest_that_reblesses_bytes_is_refused(tmp_path):
         "model.safetensors.zip",
         "modeling_custom.py",
         "libhelper.so",
-        "chat_template.jinja",
+        "custom_template.jinja",
         "adapter_model.safetensors",
         "notes.md.py",
     ],
@@ -681,7 +681,7 @@ def test_approval_without_keyring_is_unverifiable_and_refused(tmp_path, monkeypa
         ("adapter_model.safetensors", "unexpected"),
         ("sub/config.json", "unexpected"),
         ("README.md.py", "unexpected"),
-        ("chat_template.jinja", "unexpected"),
+        ("chat_template.jinja", "tokenizer"),
     ],
 )
 def test_classify_runtime_file(name, role):

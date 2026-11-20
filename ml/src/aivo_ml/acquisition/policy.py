@@ -70,23 +70,21 @@ DEFAULT_ALLOWED_FILE_PATTERNS: tuple[str, ...] = (
     "*.txt",
     "merges.txt",
     "vocab*",
+    "chat_template.jinja",
 )
-# CC-29 (recorded decision, not a knob): ``chat_template.jinja`` is NOT
-# acquirable. The CC-10 runtime file set refuses it (test-pinned), so a
-# snapshot carrying it would never pass the Pod startup gate. Post-trained
-# checkpoints whose template lives only in that file (mistralai's 2512
-# series; tokenizer_config.json carries no `chat_template` key) are served
-# through vLLM's mistral tokenizer mode over the acquired ``tekken.json``;
-# Qwen3.5 carries the identical template inside tokenizer_config.json. The
-# upstream recheck records where each candidate's template lives.
+# Stock loaders also read this exact standalone template name. OmniEdu
+# supplies no embedded equivalent; preserve the publisher bytes rather
+# than synthesizing a tokenizer config. Arbitrary *.jinja files stay excluded.
 
-#: CC-38 listing finding (recorded decision, not a knob): ModelScope ships a
-#: ``configuration.json`` sidecar beside config.json in Qwen3.5 repositories.
-#: It matches the ``*.json`` allowlist pattern but is NOT in the runtime
-#: accepted file set (RUNTIME_CONFIG_FILES), so the Pod startup gate would
-#: refuse a snapshot carrying it as unexpected-file. Excluded at acquisition
-#: — skipped and recorded like any not-allowlisted file, never fatal.
-RUNTIME_REFUSED_SIDECAR_FILES: tuple[str, ...] = ("configuration.json",)
+#: ModelScope configuration and training-result sidecars match *.json but
+#: are not runtime inputs. Skip and record them rather than acquiring files
+#: that the runtime's closed file set will refuse.
+RUNTIME_REFUSED_SIDECAR_FILES: tuple[str, ...] = (
+    "configuration.json",
+    "all_results.json",
+    "train_results.json",
+    "trainer_state.json",
+)
 
 #: SPDX identifiers a model card's YAML front matter may declare to satisfy
 #: the license role when the repository ships NO standalone LICENSE file
@@ -233,6 +231,7 @@ RUNTIME_TOKENIZER_FILES: tuple[str, ...] = (
     "merges.txt",
     "added_tokens.json",
     "chat_template.json",
+    "chat_template.jinja",
     "tekken.json",
 )
 #: License/notice/model-card text the mirror carries; never executed.
