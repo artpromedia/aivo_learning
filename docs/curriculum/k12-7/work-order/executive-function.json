@@ -6976,8 +6976,8 @@
      {
       "id": "executive-function-1-2-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7006,8 +7006,8 @@
         "version": "1.0.0",
         "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,
@@ -11351,8 +11351,8 @@
      {
       "id": "executive-function-1-2-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11381,8 +11381,8 @@
         "version": "1.0.0",
         "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,

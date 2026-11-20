@@ -10,8 +10,9 @@
  *   - Grade 7: aivo.science.7.find-patterns-and-error (Patterns, outliers, and error)
  *   - Grade 8: aivo.science.8.compare-competing-models (Two models, one phenomenon)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

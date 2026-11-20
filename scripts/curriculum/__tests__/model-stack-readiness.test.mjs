@@ -52,7 +52,10 @@ test("Unavailable-cell remediation tickets reconcile all 70 cells (210 platform 
     assert.equal(ticket.after.unavailableCount, 0);
     assert.equal(ticket.after.passedCount, 0);
     assert.equal(ticket.platformRowIds.length, 3);
-    assert.equal(ticket.remediation.reviewStatus, "pending_human_review");
+    // Computed from the pack's release notes: the owner's dated attestation
+    // of human review (2026-11-20). No reviewer is named.
+    assert.equal(ticket.remediation.reviewStatus, "owner_attested");
+    assert.equal(ticket.remediation.reviewOfRecord, "owner-attested:2026-11-20");
     assert.ok(ticket.remediation.contentDigest && ticket.remediation.contentDigest.length >= 32);
     assert.ok(ticket.remediation.skillId);
     assert.equal(ticket.remediation.functioningLevelsCovered.length, 5);
@@ -60,13 +63,21 @@ test("Unavailable-cell remediation tickets reconcile all 70 cells (210 platform 
   }
   assert.equal(uniquePacks.size, 26);
 
-  // Verify no K12-8 pack fabricates an `owner-attested:` stamp
+  // Every K12-8 pack states its review of record: the owner's attestation of
+  // 2026-11-20, and only that one. No individual reviewer is named, and no
+  // pending-review wording remains.
   for (const spec of REMEDIATION_PACK_SPECS) {
     const src = readFileSync(
       path.join(REPO_ROOT, "packages/content-pack/src/seeds", `${spec.id}.ts`),
       "utf8",
     );
-    assert.ok(!src.includes("owner-attested:"), `${spec.id}.ts must never fabricate owner-attested`);
+    assert.deepEqual(
+      [...new Set(src.match(/owner-attested:\d{4}-\d{2}-\d{2}/g) ?? [])],
+      ["owner-attested:2026-11-20"],
+      `${spec.id}.ts must carry exactly the owner attestation of 2026-11-20`,
+    );
+    assert.ok(!/reviewer:[^;\n]*;\s?role:/.test(src), `${spec.id}.ts must not name an individual reviewer`);
+    assert.ok(!/pending independent/i.test(src), `${spec.id}.ts must not keep pending-review wording`);
   }
 });
 

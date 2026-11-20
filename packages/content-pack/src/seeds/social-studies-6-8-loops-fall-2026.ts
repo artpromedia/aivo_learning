@@ -10,8 +10,9 @@
  *   - Grade 7: aivo.social-studies.7.read-pay-stub (Decode a pay stub)
  *   - Grade 8: aivo.social-studies.8.scam-red-flags (Spot the scam signals)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

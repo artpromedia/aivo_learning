@@ -10,8 +10,9 @@
  *   - Grade 7: aivo.world-languages.7.photo-essay-captions (Link a series of images with captions)
  *   - Grade 8: aivo.world-languages.8.exchange-opinions-reasons (Give a reason that connects to a partner's opinion)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

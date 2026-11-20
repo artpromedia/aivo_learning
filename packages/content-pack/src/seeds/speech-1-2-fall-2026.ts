@@ -9,8 +9,9 @@
  *   - Grade 1: aivo.speech.1.produce-s-z-l (Find a target sound in three word spots)
  *   - Grade 2: aivo.speech.2.hum-into-words (Explore a gentle sound-to-word start)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

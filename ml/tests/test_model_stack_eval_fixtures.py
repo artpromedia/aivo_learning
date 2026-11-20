@@ -262,9 +262,17 @@ def test_data_rights_queue_educator_review_records_and_holdout_firewall():
     assert reviews["summary"]["k12_8RemediationPacks"] == 26
     assert reviews["summary"]["newCellProbePacks"] == 10
     assert reviews["summary"]["approvedCount"] == 0
-    assert reviews["summary"]["pendingHumanReviewCount"] == reviews["summary"]["totalRecords"]
+    # The 26 K12-8 remediation packs carry the owner's dated attestation of
+    # human review (2026-11-20). Every other record is still pending, and no
+    # record names a reviewer.
+    assert reviews["summary"]["ownerAttestedCount"] == 26
+    assert reviews["summary"]["pendingHumanReviewCount"] == reviews["summary"]["totalRecords"] - 26
     for rec in reviews["records"]:
-        assert rec["status"] == "pending_human_review"
+        if rec["artifactKind"] == "k12_8_remediation_content_pack":
+            assert rec["status"] == "owner_attested"
+            assert rec["reviewOfRecord"] == "owner-attested:2026-11-20"
+        else:
+            assert rec["status"] == "pending_human_review"
         assert rec["reviewerName"] == ""
         assert rec["reviewedAt"] is None
         rel = rec.get("sourcePath") or rec.get("path")

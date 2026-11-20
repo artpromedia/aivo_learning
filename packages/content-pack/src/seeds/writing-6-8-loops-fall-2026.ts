@@ -10,8 +10,9 @@
  *   - Grade 7: ccss-writing.7.W.4 (Deliver reader-ready work on any task)
  *   - Grade 8: ccss-writing.8.L.2b (Trim quotations with honest dots)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

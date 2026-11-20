@@ -62675,8 +62675,8 @@
      {
       "id": "ela-6-8-loops-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -62705,8 +62705,8 @@
         "version": "1.0.0",
         "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,
@@ -68710,8 +68710,8 @@
      {
       "id": "ela-6-8-loops-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -68740,8 +68740,8 @@
         "version": "1.0.0",
         "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,

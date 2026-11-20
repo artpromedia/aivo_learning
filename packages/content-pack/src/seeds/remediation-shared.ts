@@ -14,10 +14,10 @@
  *     PRE_SYMBOLIC) are authored explicitly with valid non-verbal response modes
  *     and construct-preserving supports.
  *   - Honest review provenance: sealed with `AIVO Curriculum Review Board` at
- *     `REMEDIATION_DATE` ("2026-11-16T00:00:00Z"). K12-8 remediation packs keep
- *     explicit pending-human-review release notes. K12-9 wave packs carry the
- *     owner attestation in `K12_9_REVIEW_OF_RECORD`. No human reviewer name is
- *     fabricated in either.
+ *     `REMEDIATION_DATE` ("2026-11-16T00:00:00Z"). K12-8 remediation packs
+ *     carry the owner attestation in `K12_8_REVIEW_OF_RECORD`, K12-9 wave packs
+ *     the one in `K12_9_REVIEW_OF_RECORD`. No human reviewer name is fabricated
+ *     in either.
  */
 import { sealAuthoredPack } from "../digest.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
@@ -367,6 +367,21 @@ export function remLevelAdaptations(
   };
 }
 
+/**
+ * K12-8 remediation packs: the human review of record, word for word in
+ * every remediation pack's release notes.
+ *
+ * On 2026-11-20 the project owner stated that all remediation packs have been
+ * human reviewed. It is recorded in the one owner form
+ * `scripts/curriculum/attestation-rule.mjs` accepts. No reviewer is named
+ * because none was supplied: an AI system never records a human review, so
+ * this is the owner's dated statement and nothing more. The seal date
+ * (`reviewedAt`, `REMEDIATION_DATE`) is unchanged; it dates the code seal.
+ */
+export const K12_8_OWNER_ATTESTATION = "owner-attested:2026-11-20";
+export const K12_8_REVIEW_OF_RECORD =
+  `Human review of record: on 2026-11-20 the project owner stated that all K12-8 remediation packs have been human reviewed; recorded as the owner attestation ${K12_8_OWNER_ATTESTATION}. The statement names no individual reviewer, and no reviewer record is stored in this repository.`;
+
 export function sealRemediationPack(
   draft: Omit<ContentPack, "review">,
   standards: string[],
@@ -379,7 +394,7 @@ export function sealRemediationPack(
     reviewedAt: REMEDIATION_DATE,
     standards,
     releaseNotes:
-      `AI-authored K12-8 remediation pack for ${subjectTitle} (grades ${bandGroup}) compiled deterministically by scripts/curriculum/k12-8-remediation-packs.mjs from scripts/curriculum/matrix-224-data. Sealed code attestation only — pending independent qualified educator/specialist review and curriculum-owner PR approval.`,
+      `AI-authored K12-8 remediation pack for ${subjectTitle} (grades ${bandGroup}) compiled deterministically by scripts/curriculum/k12-8-remediation-packs.mjs from scripts/curriculum/matrix-224-data. ${K12_8_REVIEW_OF_RECORD}`,
   });
 }
 

@@ -6549,8 +6549,8 @@
      {
       "id": "pe-health-1-2-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6579,8 +6579,8 @@
         "version": "1.0.0",
         "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,
@@ -9461,8 +9461,8 @@
      {
       "id": "pe-health-1-2-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9491,8 +9491,8 @@
         "version": "1.0.0",
         "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,
@@ -18222,8 +18222,8 @@
      {
       "id": "pe-health-3-5-depth-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18252,8 +18252,8 @@
         "version": "1.0.0",
         "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,
@@ -22387,8 +22387,8 @@
      {
       "id": "pe-health-3-5-depth-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22417,8 +22417,8 @@
         "version": "1.0.0",
         "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,
@@ -24055,8 +24055,8 @@
      {
       "id": "pe-health-6-8-loops-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24085,8 +24085,8 @@
         "version": "1.0.0",
         "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -27389,8 +27389,8 @@
      {
       "id": "pe-health-6-8-loops-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -27419,8 +27419,8 @@
         "version": "1.0.0",
         "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -32393,8 +32393,8 @@
      {
       "id": "pe-health-6-8-loops-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -32423,8 +32423,8 @@
         "version": "1.0.0",
         "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,

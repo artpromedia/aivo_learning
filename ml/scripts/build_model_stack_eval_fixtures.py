@@ -13,7 +13,8 @@ Produces 8 structured JSON artifacts under ``ml/evals/model-stack-2026-11/``:
 
 Strict invariants enforced programmatically:
   - ZERO fabricated live model/GPU benchmark scores (``executedRuns: []``).
-  - ZERO fabricated human educator approvals (all new items ``pending_human_review``).
+  - ZERO fabricated human educator approvals (new items are ``pending_human_review``;
+    the K12-8 remediation packs carry the owner's dated attestation, no reviewer named).
   - ZERO private holdout markers or content fields in ``ml/evals/registry/holdouts/``.
   - ZERO real learner interactions, IEPs, recordings, or transcripts (DATA_RIGHTS_PLAN §2.5).
   - ZERO SHA-256 / normalized-prompt overlap between ``rights-cleared-training-queue.json``
@@ -1222,7 +1223,12 @@ def build_educator_review_records(
                 "sealedContentDigest": rem["contentDigest"],
                 "remediatedCellIds": [],
                 "requiredSpecialistCredential": SPECIALIST_CREDENTIALS[t["subject"]],
-                "status": "pending_human_review",
+                # Computed by build-model-stack-readiness.mjs from the pack's own
+                # release notes: ``owner_attested`` when they carry the owner's
+                # dated attestation of human review, else ``pending_human_review``.
+                # No reviewer is named here because none is on record.
+                "status": rem.get("reviewStatus", "pending_human_review"),
+                "reviewOfRecord": rem.get("reviewOfRecord"),
                 "reviewerName": "",
                 "reviewedAt": None,
                 "decision": None,
@@ -1291,7 +1297,9 @@ def build_educator_review_records(
         "honestyNotice": (
             "Structured human-review calibration registry pinning exact SHA-256 digests of all 26 new K12-8 "
             "remediation packs, 10 new cell probe packs, 1 synthetic OCR manifest, and 7 eval/training-queue "
-            "artifacts. ALL records are `pending_human_review` with 0 fabricated approvals."
+            "artifacts. A K12-8 remediation pack record is `owner_attested` when the pack's release notes "
+            "carry the owner's dated attestation of human review, and names no reviewer. Every other record "
+            "is `pending_human_review`. 0 fabricated approvals."
         ),
         "summary": {
             "totalRecords": len(all_records),
@@ -1300,6 +1308,7 @@ def build_educator_review_records(
             "evalAndQueueArtifacts": len(eval_suite_records),
             "syntheticOcrManifests": 1,
             "pendingHumanReviewCount": sum(1 for r in all_records if r["status"] == "pending_human_review"),
+            "ownerAttestedCount": sum(1 for r in all_records if r["status"] == "owner_attested"),
             "approvedCount": sum(1 for r in all_records if r["status"] == "approved"),
         },
         "records": all_records,

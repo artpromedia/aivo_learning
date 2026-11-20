@@ -2,7 +2,7 @@
   "schema": "aivo.unavailable-cell-remediation-tickets/v1",
   "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
   "candidateBranch": "feat/model-stack-curriculum-inventory-evals",
-  "honestyNotice": "All 70 previously unavailable cells (210 platform rows) now resolve complete 7-phase reviewed-graph objective loops at all 5 functioning levels and move from `unavailable` to `untested` (`scored_teaching_unqualified`). Live web/iOS/Android journeys remain `passed: 0` pending client execution, and all 26 new K12-8 packs remain `pending_human_review` pending qualified specialist review.",
+  "honestyNotice": "All 70 previously unavailable cells (210 platform rows) now resolve complete 7-phase reviewed-graph objective loops at all 5 functioning levels and move from `unavailable` to `untested` (`scored_teaching_unqualified`). Live web/iOS/Android journeys remain `passed: 0` until client execution. The 26 K12-8 packs carry the owner attestation of human review (`owner-attested:2026-11-20`); no individual reviewer is named.",
   "summary": {
     "beforeUnavailableCells": 70,
     "beforeUnavailablePlatformRows": 210,
@@ -71,7 +71,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.10",
         "reproducibleCasePackId": "creative-arts-9-12-depth-fall-2026"
       },
@@ -128,7 +129,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.11",
         "reproducibleCasePackId": "creative-arts-9-12-depth-fall-2026"
       },
@@ -185,7 +187,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.12",
         "reproducibleCasePackId": "creative-arts-9-12-depth-fall-2026"
       },
@@ -242,7 +245,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.4",
         "reproducibleCasePackId": "creative-arts-3-5-depth-fall-2026"
       },
@@ -299,7 +303,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.5",
         "reproducibleCasePackId": "creative-arts-3-5-depth-fall-2026"
       },
@@ -357,7 +362,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.6",
         "reproducibleCasePackId": "creative-arts-6-8-loops-fall-2026"
       },
@@ -415,7 +421,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.7",
         "reproducibleCasePackId": "creative-arts-6-8-loops-fall-2026"
       },
@@ -473,7 +480,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.8",
         "reproducibleCasePackId": "creative-arts-6-8-loops-fall-2026"
       },
@@ -530,7 +538,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.art.9",
         "reproducibleCasePackId": "creative-arts-9-12-depth-fall-2026"
       },
@@ -584,7 +593,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.executive-function.1",
         "reproducibleCasePackId": "executive-function-1-2-fall-2026"
       },
@@ -638,7 +648,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.executive-function.2",
         "reproducibleCasePackId": "executive-function-1-2-fall-2026"
       },
@@ -695,7 +706,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.geography.4",
         "reproducibleCasePackId": "geography-3-5-depth-fall-2026"
       },
@@ -753,7 +765,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.geography.7",
         "reproducibleCasePackId": "geography-6-8-loops-fall-2026"
       },
@@ -811,7 +824,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.geography.8",
         "reproducibleCasePackId": "geography-6-8-loops-fall-2026"
       },
@@ -868,7 +882,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.1",
         "reproducibleCasePackId": "life-skills-1-2-fall-2026"
       },
@@ -925,7 +940,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.10",
         "reproducibleCasePackId": "life-skills-9-12-depth-fall-2026"
       },
@@ -982,7 +998,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.11",
         "reproducibleCasePackId": "life-skills-9-12-depth-fall-2026"
       },
@@ -1039,7 +1056,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.12",
         "reproducibleCasePackId": "life-skills-9-12-depth-fall-2026"
       },
@@ -1096,7 +1114,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.2",
         "reproducibleCasePackId": "life-skills-1-2-fall-2026"
       },
@@ -1153,7 +1172,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.6",
         "reproducibleCasePackId": "life-skills-6-8-loops-fall-2026"
       },
@@ -1210,7 +1230,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.7",
         "reproducibleCasePackId": "life-skills-6-8-loops-fall-2026"
       },
@@ -1267,7 +1288,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.8",
         "reproducibleCasePackId": "life-skills-6-8-loops-fall-2026"
       },
@@ -1324,7 +1346,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.life.9",
         "reproducibleCasePackId": "life-skills-9-12-depth-fall-2026"
       },
@@ -1382,7 +1405,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.music.6",
         "reproducibleCasePackId": "music-6-8-loops-fall-2026"
       },
@@ -1440,7 +1464,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.music.7",
         "reproducibleCasePackId": "music-6-8-loops-fall-2026"
       },
@@ -1494,7 +1519,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.physical-education.1",
         "reproducibleCasePackId": "pe-health-1-2-fall-2026"
       },
@@ -1548,7 +1574,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.physical-education.2",
         "reproducibleCasePackId": "pe-health-1-2-fall-2026"
       },
@@ -1602,7 +1629,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.physical-education.4",
         "reproducibleCasePackId": "pe-health-3-5-depth-fall-2026"
       },
@@ -1656,7 +1684,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.physical-education.5",
         "reproducibleCasePackId": "pe-health-3-5-depth-fall-2026"
       },
@@ -1714,7 +1743,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.physical-education.6",
         "reproducibleCasePackId": "pe-health-6-8-loops-fall-2026"
       },
@@ -1772,7 +1802,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.physical-education.7",
         "reproducibleCasePackId": "pe-health-6-8-loops-fall-2026"
       },
@@ -1830,7 +1861,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.physical-education.8",
         "reproducibleCasePackId": "pe-health-6-8-loops-fall-2026"
       },
@@ -1888,7 +1920,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.reading.7",
         "reproducibleCasePackId": "ela-6-8-loops-fall-2026"
       },
@@ -1946,7 +1979,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.reading.8",
         "reproducibleCasePackId": "ela-6-8-loops-fall-2026"
       },
@@ -2004,7 +2038,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.science.6",
         "reproducibleCasePackId": "science-6-8-loops-fall-2026"
       },
@@ -2063,7 +2098,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.science.7",
         "reproducibleCasePackId": "science-6-8-loops-fall-2026"
       },
@@ -2121,7 +2157,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.science.8",
         "reproducibleCasePackId": "science-6-8-loops-fall-2026"
       },
@@ -2179,7 +2216,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social-studies.6",
         "reproducibleCasePackId": "social-studies-6-8-loops-fall-2026"
       },
@@ -2237,7 +2275,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social-studies.7",
         "reproducibleCasePackId": "social-studies-6-8-loops-fall-2026"
       },
@@ -2295,7 +2334,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social-studies.8",
         "reproducibleCasePackId": "social-studies-6-8-loops-fall-2026"
       },
@@ -2352,7 +2392,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.10",
         "reproducibleCasePackId": "sel-9-12-depth-fall-2026"
       },
@@ -2409,7 +2450,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.11",
         "reproducibleCasePackId": "sel-9-12-depth-fall-2026"
       },
@@ -2466,7 +2508,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.12",
         "reproducibleCasePackId": "sel-9-12-depth-fall-2026"
       },
@@ -2520,7 +2563,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.3",
         "reproducibleCasePackId": "sel-3-5-depth-fall-2026"
       },
@@ -2574,7 +2618,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.5",
         "reproducibleCasePackId": "sel-3-5-depth-fall-2026"
       },
@@ -2632,7 +2677,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.6",
         "reproducibleCasePackId": "sel-6-8-loops-fall-2026"
       },
@@ -2690,7 +2736,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.7",
         "reproducibleCasePackId": "sel-6-8-loops-fall-2026"
       },
@@ -2748,7 +2795,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.8",
         "reproducibleCasePackId": "sel-6-8-loops-fall-2026"
       },
@@ -2805,7 +2853,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.social.9",
         "reproducibleCasePackId": "sel-9-12-depth-fall-2026"
       },
@@ -2859,7 +2908,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.1",
         "reproducibleCasePackId": "speech-1-2-fall-2026"
       },
@@ -2916,7 +2966,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.10",
         "reproducibleCasePackId": "speech-9-12-depth-fall-2026"
       },
@@ -2973,7 +3024,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.11",
         "reproducibleCasePackId": "speech-9-12-depth-fall-2026"
       },
@@ -3030,7 +3082,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.12",
         "reproducibleCasePackId": "speech-9-12-depth-fall-2026"
       },
@@ -3084,7 +3137,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.2",
         "reproducibleCasePackId": "speech-1-2-fall-2026"
       },
@@ -3141,7 +3195,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.3",
         "reproducibleCasePackId": "speech-3-5-depth-fall-2026"
       },
@@ -3198,7 +3253,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.4",
         "reproducibleCasePackId": "speech-3-5-depth-fall-2026"
       },
@@ -3255,7 +3311,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.5",
         "reproducibleCasePackId": "speech-3-5-depth-fall-2026"
       },
@@ -3312,7 +3369,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.6",
         "reproducibleCasePackId": "speech-6-8-depth-fall-2026"
       },
@@ -3369,7 +3427,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.8",
         "reproducibleCasePackId": "speech-6-8-depth-fall-2026"
       },
@@ -3426,7 +3485,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.speech.9",
         "reproducibleCasePackId": "speech-9-12-depth-fall-2026"
       },
@@ -3483,7 +3543,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.world-languages.10",
         "reproducibleCasePackId": "world-languages-9-12-depth-fall-2026"
       },
@@ -3540,7 +3601,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.world-languages.11",
         "reproducibleCasePackId": "world-languages-9-12-depth-fall-2026"
       },
@@ -3597,7 +3659,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.world-languages.12",
         "reproducibleCasePackId": "world-languages-9-12-depth-fall-2026"
       },
@@ -3651,7 +3714,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.world-languages.6",
         "reproducibleCasePackId": "world-languages-6-8-fall-2026"
       },
@@ -3705,7 +3769,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.world-languages.7",
         "reproducibleCasePackId": "world-languages-6-8-fall-2026"
       },
@@ -3759,7 +3824,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.world-languages.8",
         "reproducibleCasePackId": "world-languages-6-8-fall-2026"
       },
@@ -3816,7 +3882,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.world-languages.9",
         "reproducibleCasePackId": "world-languages-9-12-depth-fall-2026"
       },
@@ -3874,7 +3941,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.writing.6",
         "reproducibleCasePackId": "writing-6-8-loops-fall-2026"
       },
@@ -3932,7 +4000,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.writing.7",
         "reproducibleCasePackId": "writing-6-8-loops-fall-2026"
       },
@@ -3990,7 +4059,8 @@
           "NON_VERBAL",
           "PRE_SYMBOLIC"
         ],
-        "reviewStatus": "pending_human_review",
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20",
         "reproducibleCaseId": "int-case.writing.8",
         "reproducibleCasePackId": "writing-6-8-loops-fall-2026"
       },

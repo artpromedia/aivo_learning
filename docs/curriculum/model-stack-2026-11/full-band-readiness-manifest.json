@@ -2,7 +2,7 @@
   "schema": "aivo.full-band-readiness-manifest/v1",
   "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
   "candidateBranch": "feat/model-stack-curriculum-inventory-evals",
-  "honestyNotice": "Static source/registry inventory + offline contract verification only. All 672 platform rows have 0 unavailable and 0 passed; live web/iOS/Android journeys await Devin/platform execution with real device receipts, and all 26 K12-8 remediation packs remain pending qualified human educator review.",
+  "honestyNotice": "Static source/registry inventory + offline contract verification only. All 672 platform rows have 0 unavailable and 0 passed; live web/iOS/Android journeys await Devin/platform execution with real device receipts. The 26 K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20); no individual reviewer is named.",
   "denominators": {
     "grades": 14,
     "developmentalBands": 5,
@@ -2194,7 +2194,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -2303,7 +2303,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -2412,7 +2412,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -2521,7 +2521,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -2630,7 +2630,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -2739,7 +2739,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -2848,7 +2848,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -2957,7 +2957,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3066,7 +3066,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3175,7 +3175,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3284,7 +3284,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3393,7 +3393,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3502,7 +3502,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3611,7 +3611,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3720,7 +3720,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3829,7 +3829,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -3938,7 +3938,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4047,7 +4047,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4156,7 +4156,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4256,7 +4256,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
         "skillId": "aivo.executive-function.1.try-second-way",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 14,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -4271,7 +4272,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4380,7 +4381,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4480,7 +4481,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
         "skillId": "aivo.life.1.report-a-problem",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "tutor_agent_plan",
@@ -4495,7 +4497,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4604,7 +4606,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4713,7 +4715,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4813,7 +4815,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
         "skillId": "aivo.physical-education.1.chart-feelings-movement",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -4828,7 +4831,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -4937,7 +4940,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5046,7 +5049,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5155,7 +5158,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5264,7 +5267,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5364,7 +5367,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
         "skillId": "aivo.speech.1.produce-s-z-l",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -5379,7 +5383,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5488,7 +5492,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5597,7 +5601,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5706,7 +5710,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5815,7 +5819,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -5924,7 +5928,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6024,7 +6028,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
         "skillId": "aivo.executive-function.2.first-small-step",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 14,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -6039,7 +6044,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6148,7 +6153,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6248,7 +6253,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
         "skillId": "aivo.life.2.count-mixed-coins",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "tutor_agent_plan",
@@ -6263,7 +6269,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6372,7 +6378,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6481,7 +6487,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6581,7 +6587,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
         "skillId": "aivo.physical-education.2.sort-fitness-helpers",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -6596,7 +6603,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6705,7 +6712,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6814,7 +6821,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -6923,7 +6930,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7032,7 +7039,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7132,7 +7139,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
         "skillId": "aivo.speech.2.hum-into-words",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -7147,7 +7155,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7256,7 +7264,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7365,7 +7373,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7474,7 +7482,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7583,7 +7591,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7692,7 +7700,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7801,7 +7809,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -7901,7 +7909,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
         "skillId": "aivo.geography.3.compare-two-biomes",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -7916,7 +7925,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8025,7 +8034,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8134,7 +8143,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8243,7 +8252,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8352,7 +8361,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8461,7 +8470,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8570,7 +8579,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8670,7 +8679,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
         "skillId": "aivo.sel.3.split-assignment-dates",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -8685,7 +8695,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8794,7 +8804,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -8894,7 +8904,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "skillId": "ccss-ela.3.SL.1d",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "tutor_agent_plan",
@@ -8909,7 +8920,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9018,7 +9029,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9127,7 +9138,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9227,7 +9238,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
         "skillId": "aivo.art.4.match-target-color",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -9242,7 +9254,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9351,7 +9363,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9460,7 +9472,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9569,7 +9581,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9669,7 +9681,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
         "skillId": "aivo.geography.4.link-trees-erosion",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -9684,7 +9697,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9793,7 +9806,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -9902,7 +9915,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10011,7 +10024,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10111,7 +10124,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
         "skillId": "aivo.physical-education.4.plan-recovery-snack",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -10126,7 +10140,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10235,7 +10249,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10344,7 +10358,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10453,7 +10467,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10562,7 +10576,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10662,7 +10676,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "skillId": "ccss-ela.4.SL.3",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 19,
       "expectedServingBranch": "tutor_agent_plan",
@@ -10677,7 +10692,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10786,7 +10801,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10895,7 +10910,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -10995,7 +11010,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
         "skillId": "aivo.art.5.trace-exchange-styles",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 17,
       "expectedServingBranch": "tutor_agent_plan",
@@ -11010,7 +11026,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -11119,7 +11135,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -11228,7 +11244,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -11337,7 +11353,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -11437,7 +11453,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
         "skillId": "aivo.geography.5.map-school-issue",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -11452,7 +11469,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -11561,7 +11578,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -11670,7 +11687,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -11779,7 +11796,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -11879,7 +11896,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
         "skillId": "aivo.physical-education.5.report-head-bumps",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -11894,7 +11912,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12003,7 +12021,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12112,7 +12130,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12212,7 +12230,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
         "skillId": "aivo.sel.5.measurable-goal-track",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -12227,7 +12246,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12336,7 +12355,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12436,7 +12455,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "skillId": "ccss-ela.5.SL.6",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 19,
       "expectedServingBranch": "tutor_agent_plan",
@@ -12451,7 +12471,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12560,7 +12580,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12669,7 +12689,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12769,7 +12789,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "skillId": "aivo.art.6.restate-received-critique",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -12784,7 +12805,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -12893,7 +12914,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13002,7 +13023,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13111,7 +13132,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13220,7 +13241,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13320,7 +13341,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "skillId": "aivo.life.6.email-a-teacher",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "tutor_agent_plan",
@@ -13335,7 +13357,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13444,7 +13466,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13544,7 +13566,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
         "skillId": "aivo.music.6.hear-basic-intervals",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 19,
       "expectedServingBranch": "tutor_agent_plan",
@@ -13559,7 +13582,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13659,7 +13682,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "skillId": "aivo.physical-education.6.sustain-cooperative-rally",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "tutor_agent_plan",
@@ -13674,7 +13698,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13783,7 +13807,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13883,7 +13907,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "skillId": "aivo.science.6.sort-evidence-from-opinion",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 63,
       "expectedServingBranch": "tutor_agent_plan",
@@ -13898,7 +13923,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -13998,7 +14023,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "skillId": "aivo.sel.6.check-before-sharing",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "tutor_agent_plan",
@@ -14013,7 +14039,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -14113,7 +14139,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "skillId": "c3.6.D4.Com.4",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 87,
       "expectedServingBranch": "tutor_agent_plan",
@@ -14128,7 +14155,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -14228,7 +14255,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
         "skillId": "aivo.speech.6.resist-time-pressure",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 19,
       "expectedServingBranch": "tutor_agent_plan",
@@ -14243,7 +14271,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -14343,7 +14371,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "skillId": "aivo.world-languages.6.narrate-picture-sequence",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -14358,7 +14387,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -14458,7 +14487,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "skillId": "ccss-writing.6.W.3e",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 40,
       "expectedServingBranch": "tutor_agent_plan",
@@ -14473,7 +14503,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -14573,7 +14603,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "skillId": "aivo.art.7.caption-each-piece",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -14588,7 +14619,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -14697,7 +14728,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -14806,7 +14837,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -14915,7 +14946,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15015,7 +15046,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
         "skillId": "aivo.geography.7.match-map-purpose",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -15030,7 +15062,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15130,7 +15162,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "skillId": "aivo.life.7.research-two-jobs",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "tutor_agent_plan",
@@ -15145,7 +15178,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15254,7 +15287,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15354,7 +15387,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
         "skillId": "aivo.music.7.add-harmony-line",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -15369,7 +15403,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15469,7 +15503,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "skillId": "aivo.physical-education.7.skills-under-pressure",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "tutor_agent_plan",
@@ -15484,7 +15519,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15584,7 +15619,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
         "skillId": "ccss-ela.7.L.5a",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 29,
       "expectedServingBranch": "tutor_agent_plan",
@@ -15599,7 +15635,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15699,7 +15735,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "skillId": "aivo.science.7.find-patterns-and-error",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 63,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -15714,7 +15751,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15814,7 +15851,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "skillId": "aivo.sel.7.spot-skew-and-delay",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "tutor_agent_plan",
@@ -15829,7 +15867,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -15929,7 +15967,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "skillId": "aivo.social-studies.7.read-pay-stub",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 87,
       "expectedServingBranch": "tutor_agent_plan",
@@ -15944,7 +15983,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16053,7 +16092,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16153,7 +16192,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "skillId": "aivo.world-languages.7.photo-essay-captions",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -16168,7 +16208,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16268,7 +16308,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "skillId": "ccss-writing.7.W.4",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 37,
       "expectedServingBranch": "tutor_agent_plan",
@@ -16283,7 +16324,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16383,7 +16424,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "skillId": "aivo.art.8.push-material-limits",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -16398,7 +16440,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16507,7 +16549,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16616,7 +16658,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16725,7 +16767,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16825,7 +16867,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
         "skillId": "aivo.geography.8.model-monsoon-cycle",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -16840,7 +16883,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -16940,7 +16983,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "skillId": "aivo.life.8.cook-two-dish-meal",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "tutor_agent_plan",
@@ -16955,7 +16999,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17064,7 +17108,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17173,7 +17217,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17273,7 +17317,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "skillId": "aivo.physical-education.8.walk-through-aed",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "tutor_agent_plan",
@@ -17288,7 +17333,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17388,7 +17433,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
         "skillId": "ccss-ela.8.L.5a",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 29,
       "expectedServingBranch": "tutor_agent_plan",
@@ -17403,7 +17449,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17503,7 +17549,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "skillId": "aivo.science.8.compare-competing-models",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 63,
       "expectedServingBranch": "tutor_agent_plan",
@@ -17518,7 +17565,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17618,7 +17665,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "skillId": "aivo.sel.8.digital-footprint-audit",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "tutor_agent_plan",
@@ -17633,7 +17681,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17733,7 +17781,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "skillId": "aivo.social-studies.8.scam-red-flags",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 87,
       "expectedServingBranch": "tutor_agent_plan",
@@ -17748,7 +17797,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17848,7 +17897,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
         "skillId": "aivo.speech.8.chart-own-sample",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -17863,7 +17913,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -17963,7 +18013,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "skillId": "aivo.world-languages.8.exchange-opinions-reasons",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "lesson_shell_prepare",
@@ -17978,7 +18029,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18078,7 +18129,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "skillId": "ccss-writing.8.L.2b",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 39,
       "expectedServingBranch": "tutor_agent_plan",
@@ -18093,7 +18145,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18193,7 +18245,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "skillId": "aivo.art.9.observe-in-two-media",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -18208,7 +18261,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18317,7 +18370,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18426,7 +18479,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18535,7 +18588,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18644,7 +18697,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18744,7 +18797,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "skillId": "aivo.life.9.explain-iep-504",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "tutor_agent_plan",
@@ -18759,7 +18813,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18868,7 +18922,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -18977,7 +19031,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19086,7 +19140,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19195,7 +19249,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19304,7 +19358,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19404,7 +19458,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "skillId": "aivo.social.9.semester-milestones",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "tutor_agent_plan",
@@ -19419,7 +19474,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19528,7 +19583,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19628,7 +19683,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "skillId": "aivo.speech.9.organize-own-pages",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 28,
       "expectedServingBranch": "tutor_agent_plan",
@@ -19643,7 +19699,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19743,7 +19799,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "skillId": "aivo.world-languages.9.compare-time-expression",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "tutor_agent_plan",
@@ -19758,7 +19815,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19867,7 +19924,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -19967,7 +20024,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "skillId": "aivo.art.10.revise-after-critique",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 18,
       "expectedServingBranch": "tutor_agent_plan",
@@ -19982,7 +20040,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20091,7 +20149,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20200,7 +20258,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20309,7 +20367,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20418,7 +20476,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20518,7 +20576,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "skillId": "aivo.life.10.meals-within-budget",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 21,
       "expectedServingBranch": "tutor_agent_plan",
@@ -20533,7 +20592,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20642,7 +20701,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20751,7 +20810,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20860,7 +20919,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -20969,7 +21028,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21078,7 +21137,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21178,7 +21237,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "skillId": "aivo.social.10.situation-behavior-impact",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "tutor_agent_plan",
@@ -21193,7 +21253,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21302,7 +21362,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21402,7 +21462,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "skillId": "aivo.speech.10.compare-voice-states",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 28,
       "expectedServingBranch": "tutor_agent_plan",
@@ -21417,7 +21478,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21517,7 +21578,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "skillId": "aivo.world-languages.10.extended-anecdote",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "tutor_agent_plan",
@@ -21532,7 +21594,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21641,7 +21703,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21741,7 +21803,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "skillId": "aivo.art.11.sustain-inquiry-body",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 17,
       "expectedServingBranch": "tutor_agent_plan",
@@ -21756,7 +21819,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21865,7 +21928,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -21974,7 +22037,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22083,7 +22146,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22192,7 +22255,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22292,7 +22355,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "skillId": "aivo.life.11.link-work-to-goals",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 25,
       "expectedServingBranch": "tutor_agent_plan",
@@ -22307,7 +22371,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22419,7 +22483,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22528,7 +22592,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22637,7 +22701,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22746,7 +22810,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22855,7 +22919,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -22955,7 +23019,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "skillId": "aivo.social.11.repair-after-error",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "tutor_agent_plan",
@@ -22970,7 +23035,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23079,7 +23144,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23179,7 +23244,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "skillId": "aivo.speech.11.self-practice-routine",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 28,
       "expectedServingBranch": "tutor_agent_plan",
@@ -23194,7 +23260,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23294,7 +23360,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "skillId": "aivo.world-languages.11.transcribe-spoken-passages",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "tutor_agent_plan",
@@ -23309,7 +23376,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23418,7 +23485,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23518,7 +23585,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "skillId": "aivo.art.12.annotate-rejected-layouts",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "tutor_agent_plan",
@@ -23533,7 +23601,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23642,7 +23710,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23751,7 +23819,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23860,7 +23928,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -23969,7 +24037,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24069,7 +24137,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "skillId": "aivo.life.12.use-membership-independently",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 25,
       "expectedServingBranch": "tutor_agent_plan",
@@ -24084,7 +24153,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24196,7 +24265,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24305,7 +24374,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24414,7 +24483,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24523,7 +24592,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24632,7 +24701,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24732,7 +24801,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "skillId": "aivo.social.12.mentor-younger-student",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 15,
       "expectedServingBranch": "tutor_agent_plan",
@@ -24747,7 +24817,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24856,7 +24926,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -24956,7 +25026,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "skillId": "aivo.speech.12.independent-voice-routine",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 28,
       "expectedServingBranch": "tutor_agent_plan",
@@ -24971,7 +25042,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -25071,7 +25142,8 @@
         "packVersion": "1.0.0",
         "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "skillId": "aivo.world-languages.12.persuasive-essay-rebuttal",
-        "reviewStatus": "pending_human_review"
+        "reviewStatus": "owner_attested",
+        "reviewOfRecord": "owner-attested:2026-11-20"
       },
       "objectiveCountInCell": 16,
       "expectedServingBranch": "tutor_agent_plan",
@@ -25086,7 +25158,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
@@ -25195,7 +25267,7 @@
         "on_grade_level": {
           "supported": true,
           "mechanism": "reviewed_7_phase_objective_loop_or_scored_lesson",
-          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs."
+          "evidenceNote": "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named)."
         },
         "below_grade_within_3": {
           "supported": true,
