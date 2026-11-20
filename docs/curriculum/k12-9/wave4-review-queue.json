@@ -1,14 +1,15 @@
 {
-  "schema": "aivo.k12-9-wave4-review-queue/v1",
+  "schema": "aivo.k12-9-wave4-review-queue/v2",
   "generatedBy": "scripts/curriculum/k12-9-wave4-review-queue.mjs",
-  "note": "Honest pending-human-review queue for all 56 K12-9 Wave 4 Grades 9–12 packs. Zero approvals are fabricated; each record pins the exact sealed contentDigest and file SHA-256 for human educator & accessibility sign-off.",
+  "note": "Review queue for all 56 K12-9 Wave 4 Grades 9–12 packs. Status is computed from each pack's release notes: owner_attested means the project owner's dated attestation that human educator and accessibility reviews are complete. No individual reviewer is named and no reviewer record is stored in this repository; each record pins the exact sealed contentDigest and file SHA-256 the attestation covers.",
   "summary": {
     "packCount": 56,
     "uniqueSkillCount": 1130,
     "objectiveCount": 1148,
     "activityCount": 9040,
-    "pendingHumanReviewCount": 56,
-    "approvedCount": 0
+    "pendingHumanReviewCount": 0,
+    "ownerAttestedCount": 56,
+    "namedReviewerRecordCount": 0
   },
   "records": [
     {
@@ -20,7 +21,7 @@
       "gradeBand": "11",
       "tutor": "pixel",
       "sourcePath": "packages/content-pack/src/seeds/coding-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:ffee9c9d6116d68222c46d8e435ed9ed59236501d3398f9f42a58cf1354e7405",
+      "fileSha256": "sha256:1b2f7ea1a728cfb3a28d504a6119df4de2114d96600fe37ac6d5abeb787a6a8e",
       "contentDigest": "e436b8fca2dae212eaa3fed9852ecc9400b872d2cd9780bd4920a1fc9c19f6c9",
       "skillCount": 27,
       "objectiveCount": 27,
@@ -29,9 +30,10 @@
         "subject_specialist_coding",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-coding-g9-lessons-fall-2026",
@@ -42,7 +44,7 @@
       "gradeBand": "9",
       "tutor": "pixel",
       "sourcePath": "packages/content-pack/src/seeds/coding-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:252d202191aedb9274e99530a21e087fe99e58df1d79c34aedadd5c4ff188513",
+      "fileSha256": "sha256:9c252f2d83723ad46dd124b83cc8263b11d82726477bb26c2c9bab7ae75022fb",
       "contentDigest": "980fb98f403a44d50deb0e871e532e28bc970f2ed7de5a1d676660e035f7f0ed",
       "skillCount": 29,
       "objectiveCount": 29,
@@ -51,9 +53,10 @@
         "subject_specialist_coding",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-creative-arts-g10-lessons-fall-2026",
@@ -64,7 +67,7 @@
       "gradeBand": "10",
       "tutor": "muse",
       "sourcePath": "packages/content-pack/src/seeds/creative-arts-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:3a8ebefd0e8afe9868de012db66c78d69ae5df9a6baca87efab85eb68b218a87",
+      "fileSha256": "sha256:5e165e2908c3fe665a5902c480fbdafb8c55b20bf4bfd780fb5d08d54a78c19a",
       "contentDigest": "254c10d9df6ef3d1d7c3fd6b07b79a2780ffc250d913e0c28d5d68d5652c0d4d",
       "skillCount": 17,
       "objectiveCount": 17,
@@ -73,9 +76,10 @@
         "subject_specialist_creative_arts",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-creative-arts-g11-lessons-fall-2026",
@@ -86,7 +90,7 @@
       "gradeBand": "11",
       "tutor": "muse",
       "sourcePath": "packages/content-pack/src/seeds/creative-arts-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:95926db3f52356934280f04c90fe01aad8198557e76e6924caeaf1cbccf8edbb",
+      "fileSha256": "sha256:f10f2ba11defa80caf59cdd13d2726a237585e5bc4cd406e51d2af45cfed662c",
       "contentDigest": "f93e2dee19740e577901ea5d271ae4457b3b23bee3b1e7ff8942d0d071413565",
       "skillCount": 16,
       "objectiveCount": 16,
@@ -95,9 +99,10 @@
         "subject_specialist_creative_arts",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-creative-arts-g12-lessons-fall-2026",
@@ -108,7 +113,7 @@
       "gradeBand": "12",
       "tutor": "muse",
       "sourcePath": "packages/content-pack/src/seeds/creative-arts-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:39bb3a5d3a13087f5fa390dce44801f9505c590c15074ee200dd1789088ea748",
+      "fileSha256": "sha256:48eabf4531bae669e129500841d7c80495c27cdd42a3ca147a8b5eded6d24676",
       "contentDigest": "320dd66313b2a782a02863fc00edc61215baedaa512953b58542f88e462de9bb",
       "skillCount": 15,
       "objectiveCount": 15,
@@ -117,9 +122,10 @@
         "subject_specialist_creative_arts",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-creative-arts-g9-lessons-fall-2026",
@@ -130,7 +136,7 @@
       "gradeBand": "9",
       "tutor": "muse",
       "sourcePath": "packages/content-pack/src/seeds/creative-arts-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:dba2785b49a229beeb53bcb852447cde255d9f93993440598fbd484d49d0e875",
+      "fileSha256": "sha256:ae806b7022c3c926e760a756607919a2b82894419bd9e8d7644386db5f804c3f",
       "contentDigest": "c24902499e09851d34962c272c756058dfc89df57440143b057e47e379ecee96",
       "skillCount": 17,
       "objectiveCount": 17,
@@ -139,9 +145,10 @@
         "subject_specialist_creative_arts",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-ela-g11-lessons-fall-2026",
@@ -152,7 +159,7 @@
       "gradeBand": "11",
       "tutor": "sage",
       "sourcePath": "packages/content-pack/src/seeds/ela-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:b55acc15d90217791dd12b5cca2b900508aad3e9808c058478ad176dc9760878",
+      "fileSha256": "sha256:616957e3c8b1435de3872d665ea367f230494ba984fa25db2338c816f18663a6",
       "contentDigest": "d4681978648e9dacd9368ae7cf03c96bee3f7ce01de79fd5d7e486177ab2f6c6",
       "skillCount": 27,
       "objectiveCount": 27,
@@ -161,9 +168,10 @@
         "subject_specialist_ela",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-ela-g9-lessons-fall-2026",
@@ -174,7 +182,7 @@
       "gradeBand": "9",
       "tutor": "sage",
       "sourcePath": "packages/content-pack/src/seeds/ela-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:b85d386fc79dceb4cc5ef4cb7a0cdeae3f5f5d74cf693aeda5bf60d1fe158429",
+      "fileSha256": "sha256:a65efbb1ebe75d734448145cd0f2762576ab9f76558ee005e4b619f4df60d59b",
       "contentDigest": "4be76e4b3627864ca7c74977b964583ff5b4a757695aee3d6e271c0491d0b8e5",
       "skillCount": 26,
       "objectiveCount": 26,
@@ -183,9 +191,10 @@
         "subject_specialist_ela",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-executive-function-g10-lessons-fall-2026",
@@ -196,7 +205,7 @@
       "gradeBand": "10",
       "tutor": "compass",
       "sourcePath": "packages/content-pack/src/seeds/executive-function-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:902af05736435f59c642f735b098a9663a0b77a68686ed78adcbe59f8a104391",
+      "fileSha256": "sha256:be94fb4b63119ec0e134dfbdff18a561c88967e9e081bc6406f37732520c7a5d",
       "contentDigest": "a8b4ad00ce4779765b30f764eae0fa67e5843edaef1d49674d6e61696747ab5d",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -205,9 +214,10 @@
         "subject_specialist_executive_function",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-executive-function-g11-lessons-fall-2026",
@@ -218,7 +228,7 @@
       "gradeBand": "11",
       "tutor": "compass",
       "sourcePath": "packages/content-pack/src/seeds/executive-function-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:b6d725edcecc61cd9e2f145166a9b547fc8d64501ffaa77ed0fb1c36c0b838a6",
+      "fileSha256": "sha256:54d9a413ba4792e760ba461b2c5f81d53a51e057c948e4fcb4192e77d9667572",
       "contentDigest": "80dc32bb6562feb5e502279c2d9bb72a3a943a08f0c432c2ca11eda1695bcc54",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -227,9 +237,10 @@
         "subject_specialist_executive_function",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-executive-function-g12-lessons-fall-2026",
@@ -240,7 +251,7 @@
       "gradeBand": "12",
       "tutor": "compass",
       "sourcePath": "packages/content-pack/src/seeds/executive-function-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:9b4fedf5d2b54600f9ad05606ebbce6ddc3aef947091c6e80c0136a28358cc99",
+      "fileSha256": "sha256:71496b228a90c089aea12946bd23eae1a044759166f6718d476d0ed762f323a8",
       "contentDigest": "b2bc62c2d08fc0f60c5d92a461749afe729a83f16ec0bb525499587fac7a751a",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -249,9 +260,10 @@
         "subject_specialist_executive_function",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-executive-function-g9-lessons-fall-2026",
@@ -262,7 +274,7 @@
       "gradeBand": "9",
       "tutor": "compass",
       "sourcePath": "packages/content-pack/src/seeds/executive-function-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:24489d01bec6f3b998eb12be44363eab68767ff9d345f2af189299adf2d6198a",
+      "fileSha256": "sha256:332df5cb2535fb437902d1bdabb3218a4c0c5b5e3c15efc3f6e73958de529f8f",
       "contentDigest": "339d177680b5c467e16d5f4425d440456229dc0f706120112264fe50bff27ff7",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -271,9 +283,10 @@
         "subject_specialist_executive_function",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-geography-g10-lessons-fall-2026",
@@ -284,7 +297,7 @@
       "gradeBand": "10",
       "tutor": "atlas",
       "sourcePath": "packages/content-pack/src/seeds/geography-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:1cc7ea633dfd5c1be61a218414a70c18293ab7f8483d1cd342a1577835fba035",
+      "fileSha256": "sha256:5e3e6ee1bb0eac7effb84e9cec82923a932a1f61f0e2aa80d600bbd75d7b20b8",
       "contentDigest": "bbd78081107a9963844b0ecf3e37c22718b6336ae7b56ed501e0986ca010d7b8",
       "skillCount": 17,
       "objectiveCount": 17,
@@ -293,9 +306,10 @@
         "subject_specialist_geography",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-geography-g11-lessons-fall-2026",
@@ -306,7 +320,7 @@
       "gradeBand": "11",
       "tutor": "atlas",
       "sourcePath": "packages/content-pack/src/seeds/geography-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:ec762050173a25c0a20043464a285d49bad37ff0e81b2c9d3d0351004086871f",
+      "fileSha256": "sha256:b941edbe20e245a45c7a960508e08c8388827b9ed851ecab96614bc84381c4c3",
       "contentDigest": "baa40ce6bec3f3a3e6f984c125691e978e7870e43da7d32e45da802fa324d36c",
       "skillCount": 17,
       "objectiveCount": 17,
@@ -315,9 +329,10 @@
         "subject_specialist_geography",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-geography-g12-lessons-fall-2026",
@@ -328,7 +343,7 @@
       "gradeBand": "12",
       "tutor": "atlas",
       "sourcePath": "packages/content-pack/src/seeds/geography-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:98fd40f937217a0810df3c716a63ae918cc9d2ed9921809b716703703251c392",
+      "fileSha256": "sha256:6b26f9fde545e48652fe7e414f9b3a65451584e4cde2e1dd413b39cf667e8be8",
       "contentDigest": "951bf849c0a5bf9a0bf4a4253e0741d0d070da00901df0704bb245bd292ec7fc",
       "skillCount": 17,
       "objectiveCount": 17,
@@ -337,9 +352,10 @@
         "subject_specialist_geography",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-geography-g9-lessons-fall-2026",
@@ -350,7 +366,7 @@
       "gradeBand": "9",
       "tutor": "atlas",
       "sourcePath": "packages/content-pack/src/seeds/geography-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:f5d92efed31bf9f134933cecddf198976143b9ab2ffe97e3cff522ae5aae87b9",
+      "fileSha256": "sha256:d5dd391792320a6cd1d8f26001daa1d0de530f52d0a80e16e602fe01c1feb50e",
       "contentDigest": "55b2bff2d6ecf83d37c023f22d75b982b296698e743c0cde5f961bd56868d705",
       "skillCount": 17,
       "objectiveCount": 17,
@@ -359,9 +375,10 @@
         "subject_specialist_geography",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-life-skills-g10-lessons-fall-2026",
@@ -372,7 +389,7 @@
       "gradeBand": "10",
       "tutor": "compass",
       "sourcePath": "packages/content-pack/src/seeds/life-skills-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:4a67f97c2f276f5ba53de5c9864ef3aad6164d21c72b7488d4d8af579aa7b4d5",
+      "fileSha256": "sha256:baf17406ee3d0f6aa5c4213e3b97bfd95c52ba354597bc0569c83766e258b6e2",
       "contentDigest": "227f8c9dd5a9d157b8235cccf07df007272f504bd2159f31c0b828389f353178",
       "skillCount": 20,
       "objectiveCount": 20,
@@ -381,9 +398,10 @@
         "subject_specialist_life_skills",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-life-skills-g11-lessons-fall-2026",
@@ -394,7 +412,7 @@
       "gradeBand": "11",
       "tutor": "compass",
       "sourcePath": "packages/content-pack/src/seeds/life-skills-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:3eecbff3e542c0abd81b241eedf00d082fe17819308557948fba4e25bb5d4790",
+      "fileSha256": "sha256:7b7025e8995db56f16b094118d995ad6bb9fbc0f405872362c2b8adb69df5a9d",
       "contentDigest": "fce486a7217a3403f6df453972759585cfe9f32314c11ab0e670575d3bb7d52e",
       "skillCount": 24,
       "objectiveCount": 24,
@@ -403,9 +421,10 @@
         "subject_specialist_life_skills",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-life-skills-g12-lessons-fall-2026",
@@ -416,7 +435,7 @@
       "gradeBand": "12",
       "tutor": "compass",
       "sourcePath": "packages/content-pack/src/seeds/life-skills-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:689be3c170c8f7a1fb8c8f7985b40d18829f21468342cabe75088bccad697c03",
+      "fileSha256": "sha256:471dc77234b6d95794ce4689d11ab20fc17d727ecd14c878862d41260375d4de",
       "contentDigest": "0367ec6e7f293c2603ba3a0d4ae9875a6df0761252efb3a1845e94484aa8cba9",
       "skillCount": 24,
       "objectiveCount": 24,
@@ -425,9 +444,10 @@
         "subject_specialist_life_skills",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-life-skills-g9-lessons-fall-2026",
@@ -438,7 +458,7 @@
       "gradeBand": "9",
       "tutor": "compass",
       "sourcePath": "packages/content-pack/src/seeds/life-skills-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:58fc9dbd18909b73e01ec463be83769dd74fe22a09b8091f67b4cedce8ebfc1e",
+      "fileSha256": "sha256:1caa99dcea41f0373544f3230c202ad0d2151cd6af0c72f70f872b21c84e57bb",
       "contentDigest": "300d7dc78f0718b8806cd51ea11601484750b730131ec0b79ba060bc6e53b492",
       "skillCount": 20,
       "objectiveCount": 20,
@@ -447,9 +467,10 @@
         "subject_specialist_life_skills",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-math-g11-lessons-fall-2026",
@@ -460,7 +481,7 @@
       "gradeBand": "11",
       "tutor": "nova",
       "sourcePath": "packages/content-pack/src/seeds/math-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:e093f7156ce4eb97727e33feada278519d83639b01fed5d1d1d30a03571abf99",
+      "fileSha256": "sha256:3075ca3a63878168691effd915acef537cf9dd5d726f61c3fcbbc9ea3530a73e",
       "contentDigest": "2f480eb252462dcc4ac27e6d0ed81f63b4e226e9439a62c62f022ed3dd4b12fd",
       "skillCount": 12,
       "objectiveCount": 12,
@@ -469,9 +490,10 @@
         "subject_specialist_math",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-math-g12-lessons-fall-2026",
@@ -482,7 +504,7 @@
       "gradeBand": "12",
       "tutor": "nova",
       "sourcePath": "packages/content-pack/src/seeds/math-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:7f535a376882b32b2b8fab0b5133bdb60a8c67daf38c9253d3a6dd25df8853ae",
+      "fileSha256": "sha256:2e0dc03889a34db0c79731f918c5fd0813d49c91ef3e6dd67b0e8d53b7964a7e",
       "contentDigest": "326d243c8502e2875c195e9f061b6c09c96681fd78f570d60a00efe898371a96",
       "skillCount": 12,
       "objectiveCount": 12,
@@ -491,9 +513,10 @@
         "subject_specialist_math",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-math-g9-algebra-lessons-fall-2026",
@@ -504,7 +527,7 @@
       "gradeBand": "9",
       "tutor": "nova",
       "sourcePath": "packages/content-pack/src/seeds/math-g9-algebra-lessons-fall-2026.ts",
-      "fileSha256": "sha256:7641c5a58867bb910cb74fc2c4e532231462a340d75bfe6fdaa7ec1bd462229f",
+      "fileSha256": "sha256:a0e6c5c7bf3a9faf58c0454cc9e20c4e0c5ee6f4fa53ca538da2900a13a274d6",
       "contentDigest": "70efb2b7afe0bd8824d9b3e9d37c4f84da2c2e9a3cb7d66886385d58a7d360ab",
       "skillCount": 59,
       "objectiveCount": 65,
@@ -513,9 +536,10 @@
         "subject_specialist_math",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-math-g9-functions-lessons-fall-2026",
@@ -526,7 +550,7 @@
       "gradeBand": "9",
       "tutor": "nova",
       "sourcePath": "packages/content-pack/src/seeds/math-g9-functions-lessons-fall-2026.ts",
-      "fileSha256": "sha256:6946737e514af76dc68638ae6970474d8291d7dd32483f99fa933f874c2cfd33",
+      "fileSha256": "sha256:9447858e05909b3d6327b15ff386f9b25e1afb45f0b48c3c0cf162993f554a93",
       "contentDigest": "5b3cd4977392c3bb6170a9224b60e2cd50135441893650b9018b6a4383d37c48",
       "skillCount": 37,
       "objectiveCount": 42,
@@ -535,9 +559,10 @@
         "subject_specialist_math",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-math-g9-geometry-stats-lessons-fall-2026",
@@ -548,7 +573,7 @@
       "gradeBand": "9",
       "tutor": "nova",
       "sourcePath": "packages/content-pack/src/seeds/math-g9-geometry-stats-lessons-fall-2026.ts",
-      "fileSha256": "sha256:a328cb0b11188c4d0255551765f2d2a404c38070bf457152ac893f66d7770891",
+      "fileSha256": "sha256:e4f6bbce69582c1018213298ddfdc59622eabe40e6553b00dd353c39a80325dd",
       "contentDigest": "e0cee4ecbdbb2ca90a41e8f501c4ef459dc4a227466157982427cb243ab63587",
       "skillCount": 76,
       "objectiveCount": 79,
@@ -557,9 +582,10 @@
         "subject_specialist_math",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-music-g10-lessons-fall-2026",
@@ -570,7 +596,7 @@
       "gradeBand": "10",
       "tutor": "cadence",
       "sourcePath": "packages/content-pack/src/seeds/music-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:bec0920be8fb7efe2250d954837d6d14875c799ec2e2abfa0b54dc60996a7670",
+      "fileSha256": "sha256:9ec9ef1917190201e882466700e7ad8262d561037401a3340c8432c4c2a7ae7b",
       "contentDigest": "fe9a0fccf192ae4839ef7d69a6f77f5be7ca920be6dc60c4eb5c14ef5017374a",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -579,9 +605,10 @@
         "subject_specialist_music",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-music-g11-lessons-fall-2026",
@@ -592,7 +619,7 @@
       "gradeBand": "11",
       "tutor": "cadence",
       "sourcePath": "packages/content-pack/src/seeds/music-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:ff5ac34dd86ef893f516297d585cd9bbeb41838c1de5035bfe1f004795afa286",
+      "fileSha256": "sha256:13d834510410a6e98260be139338ddf792cb303fa0a7c0b4b603485121ffc6fe",
       "contentDigest": "f42dfec9763f92760c0d5e717bad23f2931b57782b493eb228304ca8bcfe096c",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -601,9 +628,10 @@
         "subject_specialist_music",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-music-g12-lessons-fall-2026",
@@ -614,7 +642,7 @@
       "gradeBand": "12",
       "tutor": "cadence",
       "sourcePath": "packages/content-pack/src/seeds/music-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:b89279b6a81abb88bc37c44b116e0b8eab09d865ccd7f59d375d9f70e551106e",
+      "fileSha256": "sha256:72883ab6c622b0df15aed00f2810078b8e7f325ff4c795b252ff871e4b34e76e",
       "contentDigest": "b645592eb138c36ff3848bb6198866e8bcbc49f6a72781c0ddeb2d86f3e61239",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -623,9 +651,10 @@
         "subject_specialist_music",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-music-g9-lessons-fall-2026",
@@ -636,7 +665,7 @@
       "gradeBand": "9",
       "tutor": "cadence",
       "sourcePath": "packages/content-pack/src/seeds/music-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:d7bc17bc5d39b51528af1d8d8f6d13ecfe20eb62f50fa9d2f217e6438174b6cb",
+      "fileSha256": "sha256:9387174a9b2621a35884ee743fb4c282ea7bf4f91dffd88596076ff4b482b2d7",
       "contentDigest": "fa174c8f634c7065fea68db506cea6a726efd5b5616e81eaffd13c57de3820ab",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -645,9 +674,10 @@
         "subject_specialist_music",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-pe-health-g10-lessons-fall-2026",
@@ -658,7 +688,7 @@
       "gradeBand": "10",
       "tutor": "vigor",
       "sourcePath": "packages/content-pack/src/seeds/pe-health-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:fbcd750354fa1255462660ec0284bee5e34febaa58899c3cc46ae46d57d4422e",
+      "fileSha256": "sha256:82baa796b5434e475ab61747eec08f66bff39e8bfb97e345dbac128d1e903903",
       "contentDigest": "41b4811364cb3f67839996d54449442e3d044379a4761b1f2fbcd97b67bd38a0",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -667,9 +697,10 @@
         "subject_specialist_pe_health",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-pe-health-g11-lessons-fall-2026",
@@ -680,7 +711,7 @@
       "gradeBand": "11",
       "tutor": "vigor",
       "sourcePath": "packages/content-pack/src/seeds/pe-health-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:a15885385f0230499a65f34ea4dbba54c182d55e1ac5a21b1973d442e6081039",
+      "fileSha256": "sha256:81d8facef30ca1fffb83e29010dc5513a8d6e4fc8d83d961ccf9b04eb59e7331",
       "contentDigest": "bd7bcff1836760d6114f4e0cdb413e2df21860815fcaa14fa484564b0b1f4712",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -689,9 +720,10 @@
         "subject_specialist_pe_health",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-pe-health-g12-lessons-fall-2026",
@@ -702,7 +734,7 @@
       "gradeBand": "12",
       "tutor": "vigor",
       "sourcePath": "packages/content-pack/src/seeds/pe-health-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:b1ee1b11939743beb2a9259220df5b973bc44ba764433bbecf26970a222b3452",
+      "fileSha256": "sha256:0d06c413d69d525da45660deee21ffa680220f6cac6a7c4d0cb0bc025c3fd6d8",
       "contentDigest": "fd70eb94d37e5de9f922cb89701ae4e6c3aac05f29f6e3edde4c3ee3790ae970",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -711,9 +743,10 @@
         "subject_specialist_pe_health",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-pe-health-g9-lessons-fall-2026",
@@ -724,7 +757,7 @@
       "gradeBand": "9",
       "tutor": "vigor",
       "sourcePath": "packages/content-pack/src/seeds/pe-health-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:65ddd0893f46c7e27efd44896d92cc4a62b04c1ee1a2ce8cafa3cf88324cc7fa",
+      "fileSha256": "sha256:9f7032f569e39a7bde9c7f552ab95b6191c2c02fb482a2ad9372c07a4da0f35b",
       "contentDigest": "8e0cbb90a303e9c9d3df6fd0794dc5df48caac23c20c1d632715f915bbb61680",
       "skillCount": 13,
       "objectiveCount": 13,
@@ -733,9 +766,10 @@
         "subject_specialist_pe_health",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-science-g9-lessons-fall-2026",
@@ -746,7 +780,7 @@
       "gradeBand": "9",
       "tutor": "spark",
       "sourcePath": "packages/content-pack/src/seeds/science-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:461f0dc1c68af32681ac30bd6f7efae24d6e2eaf42427f3e3c00f4ff66c897ec",
+      "fileSha256": "sha256:fcc1015e1b008fbea260cfd643a56da5659d618af48f96902cfae91dc93103bb",
       "contentDigest": "54e80de5e8bc9f15c05932492356ae35e0bdd58704f3725ebb2ccdc255334bf3",
       "skillCount": 65,
       "objectiveCount": 65,
@@ -755,9 +789,10 @@
         "subject_specialist_science",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-sel-g10-lessons-fall-2026",
@@ -768,7 +803,7 @@
       "gradeBand": "10",
       "tutor": "harmony",
       "sourcePath": "packages/content-pack/src/seeds/sel-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:40c61df4a37186dc41c6b0589cb39e314ba67898b7582017fade78678d67c2e5",
+      "fileSha256": "sha256:91bb59d15a48666fdd096cb2a0fb422d9094eeb061d88ae41362715dad4cb3aa",
       "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
       "skillCount": 14,
       "objectiveCount": 14,
@@ -777,9 +812,10 @@
         "subject_specialist_sel",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-sel-g11-lessons-fall-2026",
@@ -790,7 +826,7 @@
       "gradeBand": "11",
       "tutor": "harmony",
       "sourcePath": "packages/content-pack/src/seeds/sel-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:db5d248d30deccefa07ac542175552c5e55857a3b9f2c7033331379dcbacabe3",
+      "fileSha256": "sha256:8f1b93a51e43a1cf127b963ee354f7f2cc773670f9aa1c247552f2a9955e89f3",
       "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
       "skillCount": 14,
       "objectiveCount": 14,
@@ -799,9 +835,10 @@
         "subject_specialist_sel",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-sel-g12-lessons-fall-2026",
@@ -812,7 +849,7 @@
       "gradeBand": "12",
       "tutor": "harmony",
       "sourcePath": "packages/content-pack/src/seeds/sel-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:238f5c7b0fd04a546fa23c77fbbe04d419ce84a536674e27918199851edea2d0",
+      "fileSha256": "sha256:2912a52e514c6f81f97b71d4be195ddb9b6eb8b04d2e9d5d3c0658fc2e719fec",
       "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
       "skillCount": 14,
       "objectiveCount": 14,
@@ -821,9 +858,10 @@
         "subject_specialist_sel",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-sel-g9-lessons-fall-2026",
@@ -834,7 +872,7 @@
       "gradeBand": "9",
       "tutor": "harmony",
       "sourcePath": "packages/content-pack/src/seeds/sel-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:b0501c07a14d4fe79642688e493aeff87484d61e81197e9cfef3cf356898f2f0",
+      "fileSha256": "sha256:1c4bfbb4e12f7ba912c716471e1ca3abec8bdebfbba327da6e0f83356731e8ed",
       "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
       "skillCount": 14,
       "objectiveCount": 14,
@@ -843,9 +881,10 @@
         "subject_specialist_sel",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-social-studies-g10-lessons-fall-2026",
@@ -856,7 +895,7 @@
       "gradeBand": "10",
       "tutor": "chrono",
       "sourcePath": "packages/content-pack/src/seeds/social-studies-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:8cb6fd9f30cd89da68abea8f69cc83f4e2bc14a8cdc9f21149fc56124bc0df84",
+      "fileSha256": "sha256:a322603a8fc276bfff16e90c780218b01fe8e3f85b23eb99a3b97c56e0e9227f",
       "contentDigest": "5a62954d5b94ea95a9c242eaaf312d129570993c6d213c0044604ce855c02d58",
       "skillCount": 14,
       "objectiveCount": 14,
@@ -865,9 +904,10 @@
         "subject_specialist_social_studies",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-social-studies-g11-lessons-fall-2026",
@@ -878,7 +918,7 @@
       "gradeBand": "11",
       "tutor": "chrono",
       "sourcePath": "packages/content-pack/src/seeds/social-studies-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:705482dd46821c1173e94be4b7f3c34321f8f5a5377e99088b09d1b6bde18a40",
+      "fileSha256": "sha256:ec7961d31247fc648afebea57cb59ef69552ba42888f0eecdf0ecdb54ee32c41",
       "contentDigest": "bd6bda690adae0edbcec486beb8e4eee7c085f9949b612a32ed33d088966865b",
       "skillCount": 14,
       "objectiveCount": 14,
@@ -887,9 +927,10 @@
         "subject_specialist_social_studies",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-social-studies-g12-lessons-fall-2026",
@@ -900,7 +941,7 @@
       "gradeBand": "12",
       "tutor": "chrono",
       "sourcePath": "packages/content-pack/src/seeds/social-studies-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:7e891651a29cfeb3f255b614b712ec8cabb402ae58c6063261152b4c1d7390ab",
+      "fileSha256": "sha256:57ab12a86d4c0b2eadb535b0affe2e48c007d23d3fcff2bfbb989c5b077287ca",
       "contentDigest": "d96b11f1914c8af66d355d73410752356c11e83929e185e609c2c92180710ef9",
       "skillCount": 14,
       "objectiveCount": 14,
@@ -909,9 +950,10 @@
         "subject_specialist_social_studies",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-social-studies-g9-lessons-fall-2026",
@@ -922,7 +964,7 @@
       "gradeBand": "9",
       "tutor": "chrono",
       "sourcePath": "packages/content-pack/src/seeds/social-studies-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:be300fa4f4bb579ef47574756c79960c34515902b0c23e46745994b38a101037",
+      "fileSha256": "sha256:1585d30a8ddcaa3ab1d8a6d0ce43a40de2c822fca0c7a8191ba104bd54ac6e38",
       "contentDigest": "5ac7ff1fd6daae64ca8f2bb4216248aca5c8a58271b7cab78811f41a52c2cf8e",
       "skillCount": 87,
       "objectiveCount": 87,
@@ -931,9 +973,10 @@
         "subject_specialist_social_studies",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-speech-g10-lessons-fall-2026",
@@ -944,7 +987,7 @@
       "gradeBand": "10",
       "tutor": "echo",
       "sourcePath": "packages/content-pack/src/seeds/speech-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:cba8ef80cf960f2a5f08513f2fcc35757278d48cfa9f3a11f32f4bc6c1c31b56",
+      "fileSha256": "sha256:0cfc5c1b1be8fa92dc10d8d46f223dc2dff1b5784f2b92452d6cc63e8d3c9d9a",
       "contentDigest": "d95d2f51188acb52ade3298ad8a0e47cba0cde4fe013629fbd9abdec6627c236",
       "skillCount": 7,
       "objectiveCount": 7,
@@ -953,9 +996,10 @@
         "subject_specialist_speech",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-speech-g11-lessons-fall-2026",
@@ -966,7 +1010,7 @@
       "gradeBand": "11",
       "tutor": "echo",
       "sourcePath": "packages/content-pack/src/seeds/speech-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:092fca96b271e07342fc60120e3183e2f9d76a870cba6ece8a861be8b03bbcf4",
+      "fileSha256": "sha256:c1365f9f8b2c1beb74e9165df5cc8eb5bfe8193facc6c41348454b855df53cc4",
       "contentDigest": "c703a8272dd00ea72809fad0875c765350576d843d4e56da6b6f6b32145406d6",
       "skillCount": 16,
       "objectiveCount": 16,
@@ -975,9 +1019,10 @@
         "subject_specialist_speech",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-speech-g12-lessons-fall-2026",
@@ -988,7 +1033,7 @@
       "gradeBand": "12",
       "tutor": "echo",
       "sourcePath": "packages/content-pack/src/seeds/speech-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:61b64f1d682a16622ca18454c9df5c2b574b562f5c1b7ba2da25e1361fc47a08",
+      "fileSha256": "sha256:db5149dd357a9a6cd855935c174cb6c3f91d29c5d94a68b377a9f8016c4f78a5",
       "contentDigest": "ee7101fa194b8bd6b69128a0e667d4e48c7bce66126c17f325b76da51d42bf21",
       "skillCount": 7,
       "objectiveCount": 7,
@@ -997,9 +1042,10 @@
         "subject_specialist_speech",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-speech-g9-lessons-fall-2026",
@@ -1010,7 +1056,7 @@
       "gradeBand": "9",
       "tutor": "echo",
       "sourcePath": "packages/content-pack/src/seeds/speech-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:ee5ea41670403c1b6bda9748da38e5e3d716ba9a1b132e73cd1c7db3d55673e6",
+      "fileSha256": "sha256:442436cb61cd11bf7feee0ee237271b42d106edbf6f451e93e2ed243a4978e0d",
       "contentDigest": "e818b5a7d3cb9886e0a6bcda8c4c2fe33846d6109007966ca768ee828416f915",
       "skillCount": 17,
       "objectiveCount": 17,
@@ -1019,9 +1065,10 @@
         "subject_specialist_speech",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-stem-engineering-g10-lessons-fall-2026",
@@ -1032,7 +1079,7 @@
       "gradeBand": "10",
       "tutor": "forge",
       "sourcePath": "packages/content-pack/src/seeds/stem-engineering-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:80713592fc476ef535412bbaed51e01611689eccdac756b966f23632c646e857",
+      "fileSha256": "sha256:1c8844fd5e0effc77961118593ce8bd6009492130403c9d37d8f717af447328b",
       "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
       "skillCount": 6,
       "objectiveCount": 6,
@@ -1041,9 +1088,10 @@
         "subject_specialist_stem_engineering",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-stem-engineering-g11-lessons-fall-2026",
@@ -1054,7 +1102,7 @@
       "gradeBand": "11",
       "tutor": "forge",
       "sourcePath": "packages/content-pack/src/seeds/stem-engineering-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:844199a9df0023af2073885d7f7d22acc972490707f5230145e091a55d932cd6",
+      "fileSha256": "sha256:326092ba64cca5f17d504a64c3c98208de1213fc30c53a42177a2477208cb5b0",
       "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
       "skillCount": 6,
       "objectiveCount": 6,
@@ -1063,9 +1111,10 @@
         "subject_specialist_stem_engineering",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-stem-engineering-g12-lessons-fall-2026",
@@ -1076,7 +1125,7 @@
       "gradeBand": "12",
       "tutor": "forge",
       "sourcePath": "packages/content-pack/src/seeds/stem-engineering-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:95ee352350630f250297f2d9b29b7098f93b99f78c85c50e958a900bd7f064d2",
+      "fileSha256": "sha256:67f0d9b1bfe673c53fadca47dc265ce8b2174896306f03069456d7518e13a9f7",
       "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
       "skillCount": 6,
       "objectiveCount": 6,
@@ -1085,9 +1134,10 @@
         "subject_specialist_stem_engineering",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-stem-engineering-g9-lessons-fall-2026",
@@ -1098,7 +1148,7 @@
       "gradeBand": "9",
       "tutor": "forge",
       "sourcePath": "packages/content-pack/src/seeds/stem-engineering-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:aa5d224b98d0ea09ea62c4f66228046163cf31421825c205e907d042a986eb25",
+      "fileSha256": "sha256:bdd9a5e1aa8b3cfadbab90002c38ed2c9bf0bd5d3a034bd736fe633cbf5da059",
       "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
       "skillCount": 7,
       "objectiveCount": 8,
@@ -1107,9 +1157,10 @@
         "subject_specialist_stem_engineering",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-world-languages-g10-lessons-fall-2026",
@@ -1120,7 +1171,7 @@
       "gradeBand": "10",
       "tutor": "lingua",
       "sourcePath": "packages/content-pack/src/seeds/world-languages-g10-lessons-fall-2026.ts",
-      "fileSha256": "sha256:9d3b436287c9871081c534a7489fe88e580fae2b2967405d2ca3a17055cb6253",
+      "fileSha256": "sha256:f3f4bea3dc2a25cc56833c39f2a4b3139da17a6b424fbac51438d38a7b75cb92",
       "contentDigest": "445f871955d25c44f424d1e8fb381c2f72bc39f716235d691c558746c31137ad",
       "skillCount": 15,
       "objectiveCount": 15,
@@ -1129,9 +1180,10 @@
         "subject_specialist_world_languages",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-world-languages-g11-lessons-fall-2026",
@@ -1142,7 +1194,7 @@
       "gradeBand": "11",
       "tutor": "lingua",
       "sourcePath": "packages/content-pack/src/seeds/world-languages-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:4c997d70ff7c091290f4cb54ba257c85642a69e137adc25dad7be17b8b50bde6",
+      "fileSha256": "sha256:31fb04c8faf6e58e616e527d2c9d85430a015988296e4e8750dfa202a091d3f0",
       "contentDigest": "113646f3d331a661b0b70bef6c2c94b8d1dbdf80bb26593cbb2de213b0cce698",
       "skillCount": 15,
       "objectiveCount": 15,
@@ -1151,9 +1203,10 @@
         "subject_specialist_world_languages",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-world-languages-g12-lessons-fall-2026",
@@ -1164,7 +1217,7 @@
       "gradeBand": "12",
       "tutor": "lingua",
       "sourcePath": "packages/content-pack/src/seeds/world-languages-g12-lessons-fall-2026.ts",
-      "fileSha256": "sha256:8fe8e054a2edded9ea96545f2d6af3bf8fb1ac62446f2103a6e471d680bb91aa",
+      "fileSha256": "sha256:3df9ce32af75cdc5ef555ff816cab8f1e8b3363aabd857ee0da74a65a18bb5dd",
       "contentDigest": "b4b3e1c0d2201ba636f3ef9183d23ee0ff465ae8001007867e16fb0304e2046f",
       "skillCount": 15,
       "objectiveCount": 15,
@@ -1173,9 +1226,10 @@
         "subject_specialist_world_languages",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-world-languages-g9-lessons-fall-2026",
@@ -1186,7 +1240,7 @@
       "gradeBand": "9",
       "tutor": "lingua",
       "sourcePath": "packages/content-pack/src/seeds/world-languages-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:5b7feaed387c19fb3994c83e913d5c973dd827df6f246445fe401c4753204176",
+      "fileSha256": "sha256:6c8815dd2f50e3ee8f6a8fda2493230e495cd1376fb0fe53ab5cb44168e463ad",
       "contentDigest": "a6b30ffd95d6464f8179e5a9364af7c9d25d879fe15948bbdda5bead04d0c02e",
       "skillCount": 15,
       "objectiveCount": 15,
@@ -1195,9 +1249,10 @@
         "subject_specialist_world_languages",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-writing-g11-lessons-fall-2026",
@@ -1208,7 +1263,7 @@
       "gradeBand": "11",
       "tutor": "sage",
       "sourcePath": "packages/content-pack/src/seeds/writing-g11-lessons-fall-2026.ts",
-      "fileSha256": "sha256:d5956c261c2c0680fad44efe145dd2139a13a429f9ee8efd635db51c81b9e6d0",
+      "fileSha256": "sha256:230448ec3cdfa2a987bdd23753cee966eacd70682822d0ba4a6944f3a0fbcdd8",
       "contentDigest": "569e86577415052eed9f97caf915072c295aca91ef26983b05ddde738fbcd826",
       "skillCount": 33,
       "objectiveCount": 34,
@@ -1217,9 +1272,10 @@
         "subject_specialist_writing",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     },
     {
       "recordId": "REV-W4-writing-g9-lessons-fall-2026",
@@ -1230,7 +1286,7 @@
       "gradeBand": "9",
       "tutor": "sage",
       "sourcePath": "packages/content-pack/src/seeds/writing-g9-lessons-fall-2026.ts",
-      "fileSha256": "sha256:27c550f60c28c6abfb6469d96efa1b3a353eb2a28308568fa97b08f6da6f53f7",
+      "fileSha256": "sha256:f97d0bc868634f7fa81148c52d7bcf750ac3b5c246d58af5d91eb355deda5628",
       "contentDigest": "a9fa41c92ae9f1aa1c409fa7e6e70ec0f65d4330d75fa3cb2bb7358576f1bf7a",
       "skillCount": 33,
       "objectiveCount": 35,
@@ -1239,9 +1295,10 @@
         "subject_specialist_writing",
         "accessibility_aac_switch_specialist"
       ],
-      "status": "pending_human_review",
-      "approvedAt": null,
-      "approvedBy": null
+      "status": "owner_attested",
+      "attestation": "owner-attested:2026-11-20",
+      "attestedOn": "2026-11-20",
+      "namedReviewers": []
     }
   ]
 }

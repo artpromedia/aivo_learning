@@ -18,8 +18,8 @@
  *     via `remActivity` and `remLevelAdaptations`.
  *   - R15: Speech sorting tasks emit interactive `drag_drop` activities with
  *     optional `targetPhonemes`, never judging how a child's speech sounds.
- *   - R9: Sealed code attestation only (`pending_human_review`; never stamps
- *     `owner-attested`).
+ *   - R9: Review of record is the owner attestation `owner-attested:2026-11-20`
+ *     (`K12_9_REVIEW_OF_RECORD` in remediation-shared.ts); no reviewer is named.
  *   - Bank hygiene: rejects reuse of any prompt in `assessment-bank-v3`.
  *
  * Usage:
@@ -732,8 +732,9 @@ function buildPackFile(desc, items, shardFileRel) {
  * with full 7-phase loops across all five functioning levels, AAC + switch_scan
  * access, independent stimulus preservation, and honest recognition evidenceClaims.
  *
- * Review status: sealed code attestation only — pending independent human
- * educator and accessibility specialist sign-off (never owner-attested).
+ * Review status: human review of record is the owner attestation
+ * owner-attested:2026-11-20 (the project owner stated that human educator and
+ * accessibility reviews are complete; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

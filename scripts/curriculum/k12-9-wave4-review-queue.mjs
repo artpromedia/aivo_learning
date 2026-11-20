@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * Generate (or drift-check with --check) the honest pending-human-review queue
- * for all 56 K12-9 Wave 4 packs (`docs/curriculum/k12-9/wave4-review-queue.json`).
+ * Generate (or drift-check with --check) the review queue for all 56 K12-9
+ * Wave 4 packs (`docs/curriculum/k12-9/wave4-review-queue.json`).
  *
- * Every record carries the pack's exact sealed `contentDigest` and file SHA-256
- * with `status: "pending_human_review"` and `approvedCount: 0` — zero fabricated
- * educator approvals.
+ * Every record pins the pack's exact sealed `contentDigest` and file SHA-256.
+ * Its status is computed from the pack's own release notes
+ * (`k12-9-review-queue-lib.mjs`): `owner_attested` when they carry the
+ * owner's dated attestation, `pending_human_review` otherwise. No reviewer is
+ * named and no approval is fabricated.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,6 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEEDED_PACKS } from "../../packages/content-pack/dist/index.js";
 import { packDescriptorFor } from "./k12-9-wave4-lesson-packs.mjs";
+import { reviewCountsLine, reviewCountsOf, reviewFieldsOf } from "./k12-9-review-queue-lib.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MANIFEST_PATH = join(REPO_ROOT, "scripts/curriculum/w4-lessons/manifest.json");
@@ -57,30 +60,28 @@ function buildQueue() {
         `subject_specialist_${packId.startsWith("writing-") ? "writing" : desc.packSubject}`,
         "accessibility_aac_switch_specialist",
       ],
-      status: "pending_human_review",
-      approvedAt: null,
-      approvedBy: null,
+      ...reviewFieldsOf(pack),
     });
   }
 
   return {
-    schema: "aivo.k12-9-wave4-review-queue/v1",
+    schema: "aivo.k12-9-wave4-review-queue/v2",
     generatedBy: "scripts/curriculum/k12-9-wave4-review-queue.mjs",
-    note: "Honest pending-human-review queue for all 56 K12-9 Wave 4 Grades 9–12 packs. Zero approvals are fabricated; each record pins the exact sealed contentDigest and file SHA-256 for human educator & accessibility sign-off.",
+    note: "Review queue for all 56 K12-9 Wave 4 Grades 9–12 packs. Status is computed from each pack's release notes: owner_attested means the project owner's dated attestation that human educator and accessibility reviews are complete. No individual reviewer is named and no reviewer record is stored in this repository; each record pins the exact sealed contentDigest and file SHA-256 the attestation covers.",
     summary: {
       packCount: records.length,
       uniqueSkillCount: records.reduce((a, r) => a + r.skillCount, 0),
       objectiveCount: records.reduce((a, r) => a + r.objectiveCount, 0),
       activityCount: records.reduce((a, r) => a + r.activityCount, 0),
-      pendingHumanReviewCount: records.filter((r) => r.status === "pending_human_review").length,
-      approvedCount: records.filter((r) => r.status === "approved").length,
+      ...reviewCountsOf(records),
     },
     records,
   };
 }
 
 const check = process.argv.includes("--check");
-const serialized = `${JSON.stringify(buildQueue(), null, 2)}\n`;
+const queue = buildQueue();
+const serialized = `${JSON.stringify(queue, null, 2)}\n`;
 if (check) {
   const cur = existsSync(OUT_PATH) ? readFileSync(OUT_PATH, "utf8") : null;
   if (cur !== serialized) {
@@ -89,11 +90,9 @@ if (check) {
     );
     process.exit(1);
   }
-  console.log(
-    "k12-9-wave4-review-queue --check PASS (56 pending_human_review records, 0 approved).",
-  );
+  console.log(`k12-9-wave4-review-queue --check PASS (${reviewCountsLine(queue)}).`);
 } else {
   mkdirSync(dirname(OUT_PATH), { recursive: true });
   writeFileSync(OUT_PATH, serialized);
-  console.log(`Wrote ${OUT_PATH} (56 pending_human_review records, 0 approved).`);
+  console.log(`Wrote ${OUT_PATH} (${reviewCountsLine(queue)}).`);
 }

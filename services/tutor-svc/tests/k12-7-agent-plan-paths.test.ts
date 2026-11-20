@@ -11,9 +11,14 @@
  * handlers under test are the mounted production handlers.
  *
  *   case 2 (tutor path)
- *     - the exact case: a reviewed grade-7 science graph objective cannot be
- *       planned from reviewed content → typed `no_usable_content` naming the
- *       objective and what is missing; no plan row;
+ *     - the exact case: the grade-7 science graph objective
+ *       `ngss.MS-PS2-2.g7` is planned as requested from
+ *       `science-g7-lessons-fall-2026` (K12-9 Wave 3; review of record
+ *       `owner-attested:2026-11-20`), pinned by content digest, citing no
+ *       draft content. Before Wave 3 no pack taught it and this case recorded
+ *       a refusal. The refusal is still certified on an objective no pack
+ *       authors: typed `no_usable_content` naming the objective and what is
+ *       missing; no plan row;
  *     - closest reviewed science slice with a prerequisite edge AND reviewed
  *       prerequisite teaching in the same pinned pack
  *       (`ngss.HS-PS3-1` ← `ngss.HS-PS2-1`, science-9-12): the objective is
