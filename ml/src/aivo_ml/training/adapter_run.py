@@ -1363,7 +1363,7 @@ def _probe_amd_telemetry() -> tuple[float | None, str | None, str | None]:
     # 1. Preferred modern ROCm tool: amd-smi
     try:
         proc = subprocess.run(
-            ["amd-smi", "metric", "--gpu", "0", "--usage", "--json"],
+            ["amd-smi", "metric", "--gpu", "0", "--usage", "--json"],  # noqa: S607 — vendor CLI resolved from PATH by design
             capture_output=True,
             text=True,
             timeout=5,
@@ -1380,7 +1380,7 @@ def _probe_amd_telemetry() -> tuple[float | None, str | None, str | None]:
                     driver = None
                     try:
                         dproc = subprocess.run(
-                            ["amd-smi", "version", "--json"],
+                            ["amd-smi", "version", "--json"],  # noqa: S607 — vendor CLI resolved from PATH by design
                             capture_output=True,
                             text=True,
                             timeout=5,
@@ -1390,16 +1390,16 @@ def _probe_amd_telemetry() -> tuple[float | None, str | None, str | None]:
                             ddata = json.loads(dproc.stdout)
                             if isinstance(ddata, dict):
                                 driver = str(ddata.get("driver_version") or ddata.get("rocm_version") or "") or None
-                    except Exception:
+                    except Exception:  # noqa: S110 — driver version is optional telemetry
                         pass
                     return float(val), driver, "amd-smi"
-    except Exception:
+    except Exception:  # noqa: S110 — best-effort probe; fall through to the next source
         pass
 
     # 2. Classic ROCm CLI: rocm-smi
     try:
         proc = subprocess.run(
-            ["rocm-smi", "--showuse", "--showdriverversion", "--json"],
+            ["rocm-smi", "--showuse", "--showdriverversion", "--json"],  # noqa: S607 — vendor CLI resolved from PATH by design
             capture_output=True,
             text=True,
             timeout=5,
@@ -1419,14 +1419,12 @@ def _probe_amd_telemetry() -> tuple[float | None, str | None, str | None]:
                             driver = str(val["Driver version"])
                         raw_use = val.get("GPU use (%)")
                         if raw_use is not None:
-                            try:
+                            with contextlib.suppress(ValueError):
                                 util = float(str(raw_use).strip().rstrip("%"))
-                            except ValueError:
-                                pass
                         break
                 if util is not None or driver is not None:
                     return util, driver, "rocm-smi"
-    except Exception:
+    except Exception:  # noqa: S110 — best-effort probe; fall through to the next source
         pass
 
     # 3. Linux amdgpu sysfs fallback
@@ -1441,7 +1439,7 @@ def _probe_amd_telemetry() -> tuple[float | None, str | None, str | None]:
                     else None
                 )
                 return float(raw), driver or None, "amdgpu-sysfs"
-    except Exception:
+    except Exception:  # noqa: S110 — best-effort probe; fall through to the next source
         pass
     return None, None, None
 
@@ -1459,12 +1457,12 @@ def _probe_nvidia_telemetry() -> tuple[float | None, str | None, str | None]:
         raw_driver = pynvml.nvmlSystemGetDriverVersion()
         driver = raw_driver.decode("utf-8") if isinstance(raw_driver, bytes) else str(raw_driver)
         return util, driver or None, "pynvml"
-    except Exception:
+    except Exception:  # noqa: S110 — best-effort probe; fall through to the next source
         pass
 
     try:
         proc = subprocess.run(
-            [
+            [  # noqa: S607 — vendor CLI resolved from PATH by design
                 "nvidia-smi",
                 "--query-gpu=utilization.gpu,driver_version",
                 "--format=csv,noheader,nounits",
@@ -1479,7 +1477,7 @@ def _probe_nvidia_telemetry() -> tuple[float | None, str | None, str | None]:
             parts = [p.strip() for p in first.split(",")]
             if len(parts) >= 2:
                 return float(parts[0]), parts[1] or None, "nvidia-smi"
-    except Exception:
+    except Exception:  # noqa: S110 — best-effort probe; fall through to the next source
         pass
     return None, None, None
 

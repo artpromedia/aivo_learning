@@ -447,7 +447,7 @@ class SqlCanaryRosterStore:
             if existing == "active":
                 conn.execute(
                     text(
-                        f'UPDATE "model_serving_canary_roster" '
+                        f'UPDATE "model_serving_canary_roster" '  # noqa: S608 — now_expr is one of two literals above; values bound
                         f'SET "state" = \'withdrawn\', "withdrawn_at" = {now_expr} '
                         'WHERE "model_id" = :mid AND "candidate_deployment_id" = :did '
                         'AND "student_boundary" = :sid'
@@ -557,7 +557,9 @@ def probe(engine: Engine | None) -> Mapping[str, Any]:
         }
     try:
         with engine.connect() as conn:
-            conn.execute(text(f'SELECT 1 FROM "{CANARY_ROSTER_TABLE}" LIMIT 0'))
+            conn.execute(
+                text(f'SELECT 1 FROM "{CANARY_ROSTER_TABLE}" LIMIT 0')  # noqa: S608 — module constant table name
+            )
     except Exception as exc:
         return {
             "store": "registry",
