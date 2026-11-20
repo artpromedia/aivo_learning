@@ -95,13 +95,13 @@
     "value": "authored_only",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:41"
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:42"
    },
    "staging": {
     "value": "authored_only",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:22"
+    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:23"
    },
    "declaredButNotMounted": []
   },
@@ -435,13 +435,13 @@
     "value": "1",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:62"
+    "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:63"
    },
    "staging": {
     "value": "1",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:49"
+    "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:50"
    },
    "declaredButNotMounted": []
   },
@@ -453,13 +453,13 @@
     "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:63"
+    "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:64"
    },
    "staging": {
     "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:50"
+    "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:51"
    },
    "declaredButNotMounted": []
   },
