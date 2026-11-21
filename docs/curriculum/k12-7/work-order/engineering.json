@@ -19291,7 +19291,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "gradeLabel": "9",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.9.breadboard-from-schematic",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -19303,8 +19319,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -19313,16 +19328,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -19330,15 +19361,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -19349,17 +19386,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g9-lessons-fall-2026",
+        "gradeLabel": "9",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -19369,22 +19435,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g9-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -19422,7 +19499,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "gradeLabel": "9",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.9.check-power-ratings",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -19434,8 +19527,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -19444,16 +19536,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -19461,15 +19569,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -19480,17 +19594,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g9-lessons-fall-2026",
+        "gradeLabel": "9",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -19500,22 +19643,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g9-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -19553,7 +19707,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "gradeLabel": "9",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.9.graph-capacitor-charge",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -19565,8 +19735,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -19575,16 +19744,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -19592,15 +19777,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -19611,17 +19802,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g9-lessons-fall-2026",
+        "gradeLabel": "9",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -19631,22 +19851,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g9-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -19682,7 +19913,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "gradeLabel": "9",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.9.rank-tensile-strength",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -19694,8 +19941,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -19704,16 +19950,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -19721,15 +19983,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -19740,17 +20008,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g9-lessons-fall-2026",
+        "gradeLabel": "9",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -19760,22 +20057,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g9-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -19811,7 +20119,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "gradeLabel": "9",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.9.resolve-member-forces",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -19823,8 +20147,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -19833,16 +20156,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -19850,15 +20189,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -19869,17 +20214,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g9-lessons-fall-2026",
+        "gradeLabel": "9",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -19889,22 +20263,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g9-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -19942,7 +20327,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "gradeLabel": "9",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.9.size-roof-truss",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -19954,8 +20355,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -19964,16 +20364,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -19981,15 +20397,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -20000,17 +20422,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g9-lessons-fall-2026",
+        "gradeLabel": "9",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -20020,22 +20471,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g9-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -20300,7 +20762,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+      "gradeLabel": "9",
+      "exactGrade": true,
+      "skillId": "ngss.hs-ets1-2.integrated-design",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -20312,8 +20790,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -20322,16 +20799,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -20339,15 +20832,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g9-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade_band",
@@ -20366,17 +20865,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g9-lessons-fall-2026",
+        "gradeLabel": "9",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -20386,22 +20914,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g9-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -20878,7 +21417,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+      "gradeLabel": "10",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.10.apply-kirchhoff-laws",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -20890,8 +21445,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -20900,16 +21454,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -20917,15 +21487,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -20936,17 +21512,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g10-lessons-fall-2026",
+        "gradeLabel": "10",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -20956,22 +21561,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g10-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -21010,7 +21626,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+      "gradeLabel": "10",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.10.solve-resistor-networks",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -21022,8 +21654,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -21032,16 +21663,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -21049,15 +21696,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -21068,17 +21721,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g10-lessons-fall-2026",
+        "gradeLabel": "10",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -21088,22 +21770,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g10-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -21142,7 +21835,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+      "gradeLabel": "10",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.10.transistor-as-switch",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -21154,8 +21863,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -21164,16 +21872,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -21181,15 +21905,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -21200,17 +21930,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g10-lessons-fall-2026",
+        "gradeLabel": "10",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -21220,22 +21979,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g10-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -21274,7 +22044,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+      "gradeLabel": "10",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.10.apply-safety-factor",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -21286,8 +22072,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -21296,16 +22081,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -21313,15 +22114,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -21332,17 +22139,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g10-lessons-fall-2026",
+        "gradeLabel": "10",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -21352,22 +22188,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g10-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -21406,7 +22253,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+      "gradeLabel": "10",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.10.compute-column-stress",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -21418,8 +22281,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -21428,16 +22290,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -21445,15 +22323,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -21464,17 +22348,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g10-lessons-fall-2026",
+        "gradeLabel": "10",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -21484,22 +22397,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g10-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -21538,7 +22462,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+      "gradeLabel": "10",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.10.method-of-joints",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -21550,8 +22490,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -21560,16 +22499,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -21577,15 +22532,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g10-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -21596,17 +22557,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g10-lessons-fall-2026",
+        "gradeLabel": "10",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -21616,22 +22606,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g10-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -21669,7 +22670,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+      "gradeLabel": "11",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.11.read-scope-waveform",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -21681,8 +22698,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -21691,16 +22707,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -21708,15 +22740,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -21727,17 +22765,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g11-lessons-fall-2026",
+        "gradeLabel": "11",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -21747,22 +22814,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g11-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -21801,7 +22879,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+      "gradeLabel": "11",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.11.simulate-then-build",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -21813,8 +22907,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -21823,16 +22916,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -21840,15 +22949,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -21859,17 +22974,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g11-lessons-fall-2026",
+        "gradeLabel": "11",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -21879,22 +23023,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g11-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -21933,7 +23088,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+      "gradeLabel": "11",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.11.verify-gate-truth-tables",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -21945,8 +23116,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -21955,16 +23125,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -21972,15 +23158,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -21991,17 +23183,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g11-lessons-fall-2026",
+        "gradeLabel": "11",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -22011,22 +23232,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g11-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -22065,7 +23297,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+      "gradeLabel": "11",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.11.draw-moment-diagrams",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -22077,8 +23325,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -22087,16 +23334,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -22104,15 +23367,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -22123,17 +23392,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g11-lessons-fall-2026",
+        "gradeLabel": "11",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -22143,22 +23441,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g11-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -22197,7 +23506,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+      "gradeLabel": "11",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.11.estimate-environment-loads",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -22209,8 +23534,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -22219,16 +23543,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -22236,15 +23576,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -22255,17 +23601,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g11-lessons-fall-2026",
+        "gradeLabel": "11",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -22275,22 +23650,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g11-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -22329,7 +23715,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+      "gradeLabel": "11",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.11.simulate-bridge-designs",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -22341,8 +23743,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -22351,16 +23752,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -22368,15 +23785,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g11-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -22387,17 +23810,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g11-lessons-fall-2026",
+        "gradeLabel": "11",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -22407,22 +23859,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g11-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -22461,7 +23924,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+      "gradeLabel": "12",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.12.capstone-electronic-device",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -22473,8 +23952,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -22483,16 +23961,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -22500,15 +23994,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -22519,17 +24019,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g12-lessons-fall-2026",
+        "gradeLabel": "12",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -22539,22 +24068,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g12-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -22593,7 +24133,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+      "gradeLabel": "12",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.12.debug-systematically",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -22605,8 +24161,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -22615,16 +24170,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -22632,15 +24203,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -22651,17 +24228,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g12-lessons-fall-2026",
+        "gradeLabel": "12",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -22671,22 +24277,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g12-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -22725,7 +24342,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+      "gradeLabel": "12",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.12.program-microcontroller-io",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -22737,8 +24370,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -22747,16 +24379,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -22764,15 +24412,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -22783,17 +24437,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g12-lessons-fall-2026",
+        "gradeLabel": "12",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -22803,22 +24486,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g12-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -22857,7 +24551,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+      "gradeLabel": "12",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.12.capstone-structure-build",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -22869,8 +24579,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -22879,16 +24588,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -22896,15 +24621,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -22915,17 +24646,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g12-lessons-fall-2026",
+        "gradeLabel": "12",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -22935,22 +24695,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g12-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -22988,7 +24759,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+      "gradeLabel": "12",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.12.defend-design-review",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -23000,8 +24787,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -23010,16 +24796,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -23027,15 +24829,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -23046,17 +24854,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g12-lessons-fall-2026",
+        "gradeLabel": "12",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -23066,22 +24903,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g12-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -23120,7 +24968,23 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+      "gradeLabel": "12",
+      "exactGrade": true,
+      "skillId": "aivo.engineering.12.optimize-weight-strength",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -23132,8 +24996,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -23142,16 +25005,32 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
      "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "declaredLevelsNotBound": [],
+    "responseModes": [
+     "aac_symbol",
+     "eye_gaze",
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "switch_scan",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "tap"
+    ]
    },
    "language": {
     "content": "en",
@@ -23159,15 +25038,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g12-lessons-fall-2026",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "complete",
    "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-engineering (subject specialist) with forge renderer owner",
    "course": {
     "kind": "grade",
@@ -23178,17 +25063,46 @@
     "paths": [
      {
       "route": "tutor_agent_plan",
-      "inventory": [],
-      "eligibleToServe": false,
+      "inventory": [
+       {
+        "kind": "pack_loop",
+        "id": "stem-engineering-g12-lessons-fall-2026",
+        "gradeLabel": "12",
+        "exactGrade": true,
+        "version": "1.0.0",
+        "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
+        "reviewOfRecord": {
+         "kind": "sealed_code_review",
+         "date": "2026-11-16"
+        },
+        "scorers": {
+         "keyed": 6,
+         "rubric": 1,
+         "freeForm": 0,
+         "activities": 8
+        }
+       }
+      ],
+      "eligibleToServe": true,
       "gate": [
        "the agentic tutor surface flags are set in the committed configuration",
        "a sealed scorecard bound to the running image is required at boot (fails closed without one)"
       ],
       "routeEnabledInCommittedConfig": true,
-      "heldBy": "reviewed teaching activities for the covering skill (no pack, no template)",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
-      "responseMethods": []
+      "responseMethods": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ]
      }
     ],
     "served": {
@@ -23198,22 +25112,33 @@
     }
    },
    "forms": {
-    "packLoop": null,
+    "packLoop": {
+     "pack": "stem-engineering-g12-lessons-fall-2026",
+     "independentPractice": true,
+     "transfer": true,
+     "summative": true,
+     "keyedActivities": 6,
+     "rubricActivities": 1
+    },
     "scoredLesson": null,
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
-    "status": "not_applicable",
+    "status": "all_declared_levels_bound",
     "levelsNotBound": [],
-    "note": "no loop is bound, so no response method is served at any level"
+    "note": null
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   }

@@ -1037,7 +1037,7 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
 
 def _invoke_deploy_cli(deploy_argv: list[str]) -> tuple[int, dict[str, Any]]:
     """Invoke ``infra/runpod/scripts/deploy.py`` in-process and capture JSON output."""
-    import deploy as deploy_cli  # noqa: E402
+    import deploy as deploy_cli
 
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -1145,8 +1145,14 @@ def cmd_pod_lifecycle(args: argparse.Namespace) -> int:
             issues.append("budget-ledger-inside-repository")
         if receipts_dir_raw and _inside_repo(Path(receipts_dir_raw)):
             issues.append("receipts-dir-inside-repository")
-        elif not is_fake and not receipts_dir_raw and not os.environ.get("AIVO_PRIVATE_EVIDENCE_DIR", "").strip():
-            issues.append("receipts-dir-required:set --receipts-dir or AIVO_PRIVATE_EVIDENCE_DIR outside repo")
+        elif (
+            not is_fake
+            and not receipts_dir_raw
+            and not os.environ.get("AIVO_PRIVATE_EVIDENCE_DIR", "").strip()
+        ):
+            issues.append(
+                "receipts-dir-required:set --receipts-dir or AIVO_PRIVATE_EVIDENCE_DIR outside repo"
+            )
 
         if issues:
             report["outcome"] = "REFUSED"
@@ -1178,7 +1184,9 @@ def cmd_pod_lifecycle(args: argparse.Namespace) -> int:
         report["deployExitCode"] = rc
         report["deployResult"] = deploy_result
         report["outcome"] = (
-            "EXECUTED_REHEARSAL" if (rc == 0 and is_fake) else ("EXECUTED" if rc == 0 else "DEPLOY_FAILED")
+            "EXECUTED_REHEARSAL"
+            if (rc == 0 and is_fake)
+            else ("EXECUTED" if rc == 0 else "DEPLOY_FAILED")
         )
         if args.out:
             Path(args.out).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -1204,8 +1212,14 @@ def cmd_pod_lifecycle(args: argparse.Namespace) -> int:
             issues.append("state-dir-inside-repository")
     if receipts_dir_raw and _inside_repo(Path(receipts_dir_raw)):
         issues.append("receipts-dir-inside-repository")
-    elif not is_fake and not receipts_dir_raw and not os.environ.get("AIVO_PRIVATE_EVIDENCE_DIR", "").strip():
-        issues.append("receipts-dir-required:set --receipts-dir or AIVO_PRIVATE_EVIDENCE_DIR outside repo")
+    elif (
+        not is_fake
+        and not receipts_dir_raw
+        and not os.environ.get("AIVO_PRIVATE_EVIDENCE_DIR", "").strip()
+    ):
+        issues.append(
+            "receipts-dir-required:set --receipts-dir or AIVO_PRIVATE_EVIDENCE_DIR outside repo"
+        )
     if issues:
         report["outcome"] = "REFUSED"
         report["issues"] = issues
@@ -1234,7 +1248,9 @@ def cmd_pod_lifecycle(args: argparse.Namespace) -> int:
     report["deployExitCode"] = rc
     report["deployResult"] = deploy_result
     report["outcome"] = (
-        "EXECUTED_REHEARSAL" if (rc == 0 and is_fake) else ("EXECUTED" if rc == 0 else "DEPLOY_FAILED")
+        "EXECUTED_REHEARSAL"
+        if (rc == 0 and is_fake)
+        else ("EXECUTED" if rc == 0 else "DEPLOY_FAILED")
     )
     if args.out:
         Path(args.out).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

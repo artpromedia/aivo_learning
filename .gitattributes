@@ -31,3 +31,32 @@ ml/evals/**/*.json text eol=lf
 ml/tests/fixtures/** -text
 docs/aivo-model-program/evidence/** -text
 infra/runpod/deployments/** -text
+
+# Generator outputs: regenerate from their scripts instead of hand-editing, and
+# keep them out of review diff budgets (GitHub collapses them; Devin Review
+# counts but does not analyze them). Review the authored sources instead:
+# scripts/curriculum/w4-lessons/** and the generator scripts named below.
+# scripts/curriculum/k12-5-objective-depth.mjs
+docs/curriculum/k12-5/objective-depth/** linguist-generated
+docs/curriculum/k12-5/objective-depth-ledger.* linguist-generated
+docs/curriculum/k12-5/work-orders.json linguist-generated
+docs/curriculum/k12-5/work-orders/** linguist-generated
+# scripts/curriculum/k12-7-objective-work-order.mjs
+docs/curriculum/k12-7/work-order.json linguist-generated
+docs/curriculum/k12-7/work-order.md linguist-generated
+docs/curriculum/k12-7/work-order/** linguist-generated
+# scripts/curriculum/grade-learner-coverage.mjs
+docs/curriculum/k12-7/grade-learner-coverage.generated.json linguist-generated
+docs/curriculum/k12-7/grade-learner-coverage.md linguist-generated
+docs/curriculum/k12-7/grade-learner-coverage-objectives/** linguist-generated
+# scripts/curriculum/k12-9-wave4-review-queue.mjs
+docs/curriculum/k12-9/wave4-review-queue.json linguist-generated
+# scripts/release/adaptive-learning-scope.mjs and the *.generated.* release records
+docs/release/adaptive-learning-scope-matrix.json linguist-generated
+docs/release/adaptive-learning-scope-matrix.md linguist-generated
+docs/release/*.generated.* linguist-generated
+# scripts/curriculum/k12-9-wave4-lesson-packs.mjs (Grades 9-12 lesson seeds)
+packages/content-pack/src/seeds/*-g9-*lessons-fall-2026.ts linguist-generated
+packages/content-pack/src/seeds/*-g10-*lessons-fall-2026.ts linguist-generated
+packages/content-pack/src/seeds/*-g11-*lessons-fall-2026.ts linguist-generated
+packages/content-pack/src/seeds/*-g12-*lessons-fall-2026.ts linguist-generated

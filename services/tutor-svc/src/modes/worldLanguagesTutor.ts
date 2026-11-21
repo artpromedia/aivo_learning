@@ -58,6 +58,10 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
     "world-languages-g8-lessons-fall-2026",
     "world-languages-9-12-fall-2026",
     "world-languages-9-12-depth-fall-2026",
+    "world-languages-g9-lessons-fall-2026",
+    "world-languages-g10-lessons-fall-2026",
+    "world-languages-g11-lessons-fall-2026",
+    "world-languages-g12-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

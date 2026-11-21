@@ -41,6 +41,8 @@ export const elaTutor: TutorDefinition = defineTutor({
     "ccss-writing-9-12",
     "k12w1-reading-k-8",
     "k12w1-writing-k-8",
+    "k12w2-reading-9-12",
+    "k12w2-writing-9-12",
   ],
   defaultContentPackRefs: [
     // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
@@ -88,7 +90,11 @@ export const elaTutor: TutorDefinition = defineTutor({
     "writing-g7-lessons-fall-2026",
     "writing-g8-lessons-fall-2026",
     "ela-9-12-fall-2026",
+    "ela-g9-lessons-fall-2026",
+    "ela-g11-lessons-fall-2026",
     "writing-9-12-fall-2026",
+    "writing-g9-lessons-fall-2026",
+    "writing-g11-lessons-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

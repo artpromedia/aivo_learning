@@ -15868,7 +15868,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -15877,16 +15885,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.argue-other-side",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.9.drop-familiar-strategy",
@@ -15912,7 +15982,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -15921,16 +15999,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.drop-familiar-strategy",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.organization.9.organize-shared-work",
@@ -15953,7 +16093,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16049,7 +16197,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16058,16 +16214,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.port-to-new-term",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.9.month-calendar-plan",
@@ -16092,7 +16310,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16101,16 +16327,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.month-calendar-plan",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.9.set-up-planning-tool",
@@ -16133,7 +16421,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16142,16 +16438,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.set-up-planning-tool",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.9.classify-error-types",
@@ -16174,7 +16532,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16183,16 +16549,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.classify-error-types",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.9.midpoint-progress-check",
@@ -16217,7 +16645,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16226,16 +16662,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.midpoint-progress-check",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.9.match-strategy-to-task",
@@ -16260,7 +16758,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16269,16 +16775,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.match-strategy-to-task",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.9.self-started-study",
@@ -16304,7 +16872,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16313,16 +16889,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.self-started-study",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.9.audit-a-real-week",
@@ -16345,7 +16983,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16354,16 +17000,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.audit-a-real-week",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.9.sequence-week-deadlines",
@@ -16389,7 +17097,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16398,16 +17114,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.sequence-week-deadlines",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.9.layered-lecture-notes",
@@ -16430,7 +17208,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16439,16 +17225,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.layered-lecture-notes",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.9.name-the-strategy-used",
@@ -16471,7 +17319,15 @@
    "boundPackIds": [
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -16480,16 +17336,78 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g9-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g9-lessons-fall-2026",
+      "source": "default:executive-function-g9-lessons-fall-2026",
+      "skillId": "aivo.executive-function.9.name-the-strategy-used",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.10.add-middle-options",
@@ -16512,27 +17430,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.add-middle-options",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.10.replan-on-constraint",
@@ -16556,11 +17544,19 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
@@ -16655,27 +17651,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.exam-ready-materials",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.organization.10.streamline-the-system",
@@ -16699,27 +17765,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.streamline-the-system",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.10.phase-the-project",
@@ -16743,27 +17879,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.phase-the-project",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.10.plan-group-roles",
@@ -16787,27 +17993,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.plan-group-roles",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.10.ask-targeted-feedback",
@@ -16830,27 +18106,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.ask-targeted-feedback",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.10.calibrate-confidence",
@@ -16874,27 +18220,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.calibrate-confidence",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.10.reward-tied-to-finish",
@@ -16918,27 +18334,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.reward-tied-to-finish",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.10.track-start-slips",
@@ -16962,27 +18448,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.track-start-slips",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.10.midweek-replan",
@@ -17006,27 +18562,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.midweek-replan",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.10.weekly-deadline-review",
@@ -17050,27 +18676,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.weekly-deadline-review",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.10.merge-into-one-checklist",
@@ -17094,27 +18790,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.merge-into-one-checklist",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.10.restructure-from-memory",
@@ -17138,27 +18904,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g10-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g10-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g10-lessons-fall-2026",
+      "source": "default:executive-function-g10-lessons-fall-2026",
+      "skillId": "aivo.executive-function.10.restructure-from-memory",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "10",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.11.commit-then-revise",
@@ -17182,27 +19018,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.commit-then-revise",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.11.transfer-the-strategy",
@@ -17226,27 +19132,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.transfer-the-strategy",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.organization.11.build-reference-system",
@@ -17270,27 +19246,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.build-reference-system",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.organization.11.organize-applications",
@@ -17314,27 +19360,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.organize-applications",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.11.compare-two-plans",
@@ -17358,11 +19474,19 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
@@ -17457,27 +19581,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.map-semester-load",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.11.postmortem-the-outcome",
@@ -17501,27 +19695,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.postmortem-the-outcome",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.11.track-term-trends",
@@ -17545,27 +19809,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.track-term-trends",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.11.shrink-the-stuck-step",
@@ -17589,27 +19923,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.shrink-the-stuck-step",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.11.start-undeadlined-work",
@@ -17633,27 +20037,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.start-undeadlined-work",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.11.monthly-time-budget",
@@ -17677,27 +20151,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.monthly-time-budget",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.11.pace-long-sessions",
@@ -17721,27 +20265,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.pace-long-sessions",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.11.externalize-interim-work",
@@ -17765,27 +20379,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.externalize-interim-work",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.11.patch-memory-slips",
@@ -17809,27 +20493,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g11-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g11-lessons-fall-2026",
+      "source": "default:executive-function-g11-lessons-fall-2026",
+      "skillId": "aivo.executive-function.11.patch-memory-slips",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "11",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.12.persist-or-pivot",
@@ -17853,27 +20607,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.persist-or-pivot",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.12.produce-plan-b",
@@ -17897,27 +20721,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.produce-plan-b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.organization.12.design-for-new-context",
@@ -17941,27 +20835,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.design-for-new-context",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.organization.12.monthly-system-review",
@@ -17985,27 +20949,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.monthly-system-review",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.12.revise-after-review",
@@ -18029,27 +21063,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.revise-after-review",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.12.run-capstone-plan",
@@ -18073,27 +21177,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.run-capstone-plan",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.12.describe-own-profile",
@@ -18117,27 +21291,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.describe-own-profile",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.12.run-own-review-cycle",
@@ -18161,27 +21405,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.run-own-review-cycle",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.12.design-start-protocol",
@@ -18205,27 +21519,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.design-start-protocol",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.12.sustain-start-routines",
@@ -18249,27 +21633,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.sustain-start-routines",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.12.own-the-calendar",
@@ -18293,27 +21747,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.own-the-calendar",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.12.plan-around-time-traps",
@@ -18337,27 +21861,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.plan-around-time-traps",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.12.explain-memory-profile",
@@ -18381,27 +21975,97 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-g12-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-g12-lessons-fall-2026",
+      "source": "default:executive-function-g12-lessons-fall-2026",
+      "skillId": "aivo.executive-function.12.explain-memory-profile",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "12",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "switch_scan",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.12.integrated-memory-system",
@@ -18425,11 +22089,19 @@
    ],
    "templates": [],
    "boundPackIds": [
+    "life-skills-g12-lessons-fall-2026",
+    "executive-function-g12-lessons-fall-2026",
     "life-skills-9-12-fall-2026",
     "life-skills-9-12-depth-fall-2026",
-    "executive-function-9-12-fall-2026"
+    "life-skills-g9-lessons-fall-2026",
+    "life-skills-g10-lessons-fall-2026",
+    "life-skills-g11-lessons-fall-2026",
+    "executive-function-9-12-fall-2026",
+    "executive-function-g9-lessons-fall-2026",
+    "executive-function-g10-lessons-fall-2026",
+    "executive-function-g11-lessons-fall-2026"
    ],
-   "boundExactGrade": false,
+   "boundExactGrade": true,
    "items": {
     "complete": true,
     "missingSlots": [],
