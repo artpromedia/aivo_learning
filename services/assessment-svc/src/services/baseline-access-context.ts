@@ -36,13 +36,16 @@
  */
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import {
+  adaptiveBaselineSessions,
   learnerAdaptiveProfiles,
   parentAssessments,
   teacherAssessments,
   therapistAssessments,
   selectGoverningRevision,
 } from "@aivo/db";
-import { loadOfficialEvidenceBundle } from "./evidence-bundle-loader.js";
+import type { GovernedIepSourceVersion } from "@aivo/db";
+import { loadOfficialEvidenceBundle, type OfficialIepPlane } from "./evidence-bundle-loader.js";
+import { isIepCanonicalCutoverEnabled } from "../lib/iep-cutover.js";
 
 /** Where a context field's value came from (highest-precedence declarer). */
 export type AccessFieldSource =
@@ -75,7 +78,13 @@ export interface BaselineAccessContext {
    * scoring.
    */
   interests: string[];
-  /** Which source declared each set field (absent = nothing declared it). */
+  /**
+   * Which source declared each set field (absent = nothing declared it).
+   * `sensory` names the first tier that declared ANY sensory flag (kept for
+   * existing readers); `reducedMotion` / `reducedAudio` name the declarer of
+   * each flag, which can differ — an IEP can require reduced motion while a
+   * parent reports a need for reduced audio.
+   */
   fieldSources: Partial<Record<
     | "requiresReadAloud"
     | "requiresAAC"
@@ -83,9 +92,19 @@ export interface BaselineAccessContext {
     | "extendedTime"
     | "breaksPreferred"
     | "sensory"
+    | "reducedMotion"
+    | "reducedAudio"
     | "interests",
     AccessFieldSource
   >>;
+  /**
+   * Whether the sources were actually read. Absent on contexts persisted
+   * before this field existed (treat as "current"). "known_empty" means every
+   * source was read and none recorded a support — distinct from
+   * "unavailable", where a source could not be read and the absence of a
+   * support proves nothing.
+   */
+  availability?: AccessContextAvailability;
   /** Exactly which rows informed this context (provenance, persisted on the session). */
   sources: {
     profileRevisionId: string | null;
@@ -97,8 +116,30 @@ export interface BaselineAccessContext {
     officialEvidenceIds: string[];
     /** Canonical adult-assessment rows that fed presentation fields. */
     canonicalAssessmentIds: string[];
+    /** Which store supplied the school plan (absent on contexts persisted before this field). */
+    officialPlane?: OfficialIepPlane;
+    /**
+     * The canonical school version this context applied (canonical plane
+     * only; null when no version is in force). Persisted on the session, so
+     * an item administered under V1 stays provably bound to V1 after V2.
+     */
+    iepSourceVersion?: GovernedIepSourceVersion | null;
+    /** An already-activated replacement with a later start: the next run after that date re-reads. */
+    iepScheduledVersionId?: string | null;
   };
 }
+
+export type AccessContextAvailability =
+  | { state: "current" }
+  | { state: "known_empty" }
+  | {
+      /** The sources were unreadable; the last context this learner's own run recorded is applied until it expires. */
+      state: "last_authorized_snapshot";
+      snapshotSessionId: string;
+      snapshotAt: string;
+      expiresAt: string;
+    }
+  | { state: "unavailable"; reason: string };
 
 export const EMPTY_ACCESS_CONTEXT: BaselineAccessContext = {
   requiresReadAloud: false,
@@ -155,6 +196,26 @@ export function deriveAccessFromIepAccommodations(
     if (BREAKS_RE.test(text)) breaksPreferred = true;
   }
   return { requiresReadAloud, requiresAAC, extendedTime, breaksPreferred };
+}
+
+const OFFICIAL_REDUCED_MOTION_RE = /reduced motion|reduce(?:d)? (?:animation|visual motion)|minimi[sz]e (?:animation|motion|visual clutter)|no (?:animation|flashing)|limit(?:ed)? (?:animation|on-screen motion)|static (?:display|screens?)/i;
+const OFFICIAL_REDUCED_AUDIO_RE = /reduced (?:audio|sound|noise)|minimi[sz]e (?:noise|sound|auditory)|noise[- ]cancel|headphones|quiet (?:setting|environment|space|room|area)|sound off|no (?:background )?(?:sound|audio)|low(?:ered)? volume/i;
+
+/**
+ * Sensory presentation supports stated in official accommodation text.
+ * Separate from `deriveAccessFromIepAccommodations` so that function's
+ * contract stays as pinned. Conservative phrasings only: "sound out words"
+ * or "audio support" never read as reduced audio. Additive only.
+ */
+export function deriveSensoryFromOfficialAccommodations(entries: readonly unknown[]): { reducedMotion: boolean; reducedAudio: boolean } {
+  let reducedMotion = false;
+  let reducedAudio = false;
+  for (const entry of entries) {
+    const text = accommodationText(entry);
+    if (OFFICIAL_REDUCED_MOTION_RE.test(text)) reducedMotion = true;
+    if (OFFICIAL_REDUCED_AUDIO_RE.test(text)) reducedAudio = true;
+  }
+  return { reducedMotion, reducedAudio };
 }
 
 /**
@@ -458,12 +519,21 @@ export function mergeAccessTiers(tiers: readonly Tier[]): Pick<
       out.breaksPreferred = true;
       out.fieldSources.breaksPreferred ??= tier.source;
     }
-    if ((s.sensory?.reducedMotion || s.sensory?.reducedAudio) && !out.fieldSources.sensory) {
-      out.sensory = {
-        reducedMotion: s.sensory?.reducedMotion === true,
-        reducedAudio: s.sensory?.reducedAudio === true,
-      };
-      out.fieldSources.sensory = tier.source;
+    // Each sensory flag merges on its own. These supports are compatible —
+    // turning one on never conflicts with the other — so a higher tier that
+    // declared only reduced motion must not discard a lower tier's reduced
+    // audio. (Before: the first tier declaring EITHER flag claimed the whole
+    // pair, and an IEP's reduced motion silently dropped a parent's reduced
+    // audio.)
+    if (s.sensory?.reducedMotion === true && !out.sensory.reducedMotion) {
+      out.sensory.reducedMotion = true;
+      out.fieldSources.reducedMotion ??= tier.source;
+      out.fieldSources.sensory ??= tier.source;
+    }
+    if (s.sensory?.reducedAudio === true && !out.sensory.reducedAudio) {
+      out.sensory.reducedAudio = true;
+      out.fieldSources.reducedAudio ??= tier.source;
+      out.fieldSources.sensory ??= tier.source;
     }
     if (s.interests && s.interests.length > 0 && out.interests.length === 0) {
       out.interests = [...s.interests];
@@ -514,13 +584,21 @@ export async function loadBaselineAccessContext(
   // Tier 1 — official plane via the shared bundle loader: finalised
   // iep_profiles plus reviewed official evidence rows (verified/amended heads
   // only).
-  const bundle = await loadOfficialEvidenceBundle(db, learnerId);
-  const iepEntries = bundle.iepProfiles.flatMap((p) => p.accommodations);
+  // The tenant's plane decides which store is the school plan (see
+  // evidence-bundle-loader.ts). A canonical tenant reads ONLY the version in
+  // force today, so an amendment that took effect governs this run.
+  const canonical = await isIepCanonicalCutoverEnabled(tenantId);
+  const bundle = await loadOfficialEvidenceBundle(db, learnerId, { tenantId, canonical });
+  const iepEntries: unknown[] =
+    bundle.officialPlane === "canonical_sped"
+      ? (bundle.canonicalIep?.accommodations ?? []).map((a) => `${a.name}. ${a.description}`)
+      : bundle.iepProfiles.flatMap((p) => p.accommodations);
   const officialAccommodations = bundle.evidence.filter((e) => e.kind === "accommodation");
-  const fromIep = deriveAccessFromIepAccommodations([
-    ...iepEntries,
-    ...officialAccommodations.map((e) => e.text ?? ""),
-  ]);
+  const officialEntries = [...iepEntries, ...officialAccommodations.map((e) => e.text ?? "")];
+  const fromIep: Partial<CanonicalAccessSignals> = {
+    ...deriveAccessFromIepAccommodations(officialEntries),
+    sensory: deriveSensoryFromOfficialAccommodations(officialEntries),
+  };
 
   const revisionRow = revision ?? presentationRevision;
   const fromRevision = deriveAccessFromProfileRevision(
@@ -651,6 +729,7 @@ export async function loadBaselineAccessContext(
 
   return {
     ...merged,
+    availability: Object.keys(merged.fieldSources).length > 0 ? { state: "current" } : { state: "known_empty" },
     sources: {
       profileRevisionId: revisionRow ? String(revisionRow.id) : null,
       profileVersion: revisionRow ? Number(revisionRow.profileVersion) : null,
@@ -658,6 +737,85 @@ export async function loadBaselineAccessContext(
       iepProfileIds: bundle.iepProfiles.map((p) => p.id),
       officialEvidenceIds: officialAccommodations.map((e) => e.id),
       canonicalAssessmentIds: canonicalIds,
+      officialPlane: bundle.officialPlane,
+      iepSourceVersion: bundle.canonicalIep?.source ?? null,
+      iepScheduledVersionId: bundle.canonicalIep?.scheduledVersionId ?? null,
     },
   };
+}
+
+/**
+ * How long a learner's last recorded access context may stand in for an
+ * unreadable source. Presentation supports only. A policy default, not a
+ * legal determination: the owner of the access policy can tighten it.
+ */
+export const ACCESS_SNAPSHOT_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
+
+export type StartAccessContextResult =
+  | { ok: true; context: BaselineAccessContext }
+  | { ok: false; reason: string };
+
+/**
+ * The start path's access context, with an honest outage state.
+ *
+ * Before: a failed load substituted EMPTY_ACCESS_CONTEXT, which is
+ * indistinguishable from "this learner has no supports" — a documented
+ * read-aloud, AAC or reduced-motion requirement silently vanished from the
+ * run. Now, in order:
+ *   1. the live load (availability "current" or "known_empty");
+ *   2. on failure, the newest context this learner's own run recorded in
+ *      the same tenant, if it was itself read from live sources and is
+ *      within ACCESS_SNAPSHOT_MAX_AGE_MS (availability
+ *      "last_authorized_snapshot", with its expiry);
+ *   3. otherwise `{ ok: false }` — the caller defers the run with a
+ *      recoverable, retryable state instead of running without supports.
+ */
+export async function resolveStartAccessContext(
+  db: any,
+  learner: { id: string; tenantId: string; parentId?: string | null },
+  opts: { now?: Date; load?: typeof loadBaselineAccessContext; log?: { warn(obj: object, msg: string): void } } = {},
+): Promise<StartAccessContextResult> {
+  const now = opts.now ?? new Date();
+  const load = opts.load ?? loadBaselineAccessContext;
+  try {
+    return { ok: true, context: await load(db, learner.id, learner.tenantId, learner.parentId ?? null) };
+  } catch (err) {
+    opts.log?.warn({ err_message: (err as Error)?.message }, "baseline_access_context_load_failed");
+  }
+  try {
+    const rows = await db
+      .select({ id: adaptiveBaselineSessions.id, startedAt: adaptiveBaselineSessions.startedAt, state: adaptiveBaselineSessions.state })
+      .from(adaptiveBaselineSessions)
+      .where(and(eq(adaptiveBaselineSessions.tenantId, learner.tenantId), eq(adaptiveBaselineSessions.learnerId, learner.id)))
+      .orderBy(desc(adaptiveBaselineSessions.startedAt))
+      .limit(5);
+    const snapshot = pickAccessSnapshot(rows, now);
+    if (snapshot) return { ok: true, context: snapshot };
+  } catch (err) {
+    opts.log?.warn({ err_message: (err as Error)?.message }, "baseline_access_snapshot_load_failed");
+  }
+  return { ok: false, reason: "access_sources_unreadable" };
+}
+
+/** Pure: choose a usable last-authorized snapshot from recent sessions. Exported for tests. */
+export function pickAccessSnapshot(
+  rows: readonly { id: string; startedAt: Date | string; state: unknown }[],
+  now: Date,
+): BaselineAccessContext | null {
+  for (const row of rows) {
+    const ctx = (row.state as { accessContext?: BaselineAccessContext } | null)?.accessContext;
+    if (!ctx) continue;
+    // Only a context read from live sources can seed a snapshot: a snapshot
+    // of a snapshot would quietly extend the expiry.
+    const state = ctx.availability?.state ?? "current";
+    if (state !== "current" && state !== "known_empty") continue;
+    const at = new Date(row.startedAt);
+    const expiresAt = new Date(at.getTime() + ACCESS_SNAPSHOT_MAX_AGE_MS);
+    if (Number.isNaN(at.getTime()) || expiresAt.getTime() <= now.getTime()) return null;
+    return {
+      ...ctx,
+      availability: { state: "last_authorized_snapshot", snapshotSessionId: row.id, snapshotAt: at.toISOString(), expiresAt: expiresAt.toISOString() },
+    };
+  }
+  return null;
 }

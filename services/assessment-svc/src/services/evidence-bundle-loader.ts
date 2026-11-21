@@ -14,11 +14,28 @@
  *   · newest row per (documentSha256, ingestionItemId) — one head per
  *     reviewed claim even across replayed finalizes.
  *
- * Finalised iep_profiles ride along as summaries (the pre-cutover official
- * source) so consumers keep back-compat with both planes from one call.
+ * WHICH STORE OWNS THE SCHOOL PLAN (red-team P0, "an amendment must reach
+ * instruction"):
+ *
+ *   · before cutover, and while a migration is running with the tenant flag
+ *     still OFF: the legacy plane — finalised `iep_profiles` rows;
+ *   · after cutover (`iepCanonicalCutover` ON for the tenant, resolved by
+ *     `lib/iep-cutover.ts` from the same durable override identity-svc
+ *     serves): the canonical plane — the ONE version in force today, chosen
+ *     by `@aivo/db` `readEffectiveCanonicalIepSupports` (the same selector the
+ *     family overview, parent export and staff readiness use). Legacy rows
+ *     are NOT unioned in: after cutover they are a retired copy, and mixing
+ *     them would let a superseded accommodation keep governing.
+ *
+ * The bundle records which plane it read and, for the canonical plane, the
+ * exact source version (plan, version, content hash, effective dates), so a
+ * consumer can prove which school version it used.
+ *
+ * Reviewed official `assessment_evidence` rows (uploaded-document review) are
+ * owned by assessment-svc on both sides of cutover and are always included.
  */
 import { and, desc, eq } from "drizzle-orm";
-import { assessmentEvidence, iepProfiles } from "@aivo/db";
+import { assessmentEvidence, iepProfiles, readEffectiveCanonicalIepSupports, type GovernedIepSupports } from "@aivo/db";
 
 export interface OfficialEvidenceRow {
   id: string;
@@ -49,11 +66,25 @@ export interface FinalisedIepProfileSummary {
   gradeLevel: string | null;
 }
 
+export type OfficialIepPlane = "legacy_iep_profiles" | "canonical_sped";
+
 export interface OfficialEvidenceBundle {
   /** Current-head reviewed official evidence rows, newest first. */
   evidence: OfficialEvidenceRow[];
-  /** Finalised iep_profiles summaries (legacy official plane, back-compat). */
+  /** Finalised iep_profiles summaries — populated ONLY when the legacy plane owns the tenant. */
   iepProfiles: FinalisedIepProfileSummary[];
+  /** Which store supplied the school plan. */
+  officialPlane: OfficialIepPlane;
+  /** The canonical version in force (canonical plane only; `source` null when none is in force). */
+  canonicalIep: GovernedIepSupports | null;
+}
+
+export interface OfficialEvidenceBundleOptions {
+  /** Required to read the canonical plane; omitted → legacy plane (pre-cutover behavior). */
+  tenantId?: string;
+  /** True when the tenant has cut over to the canonical plane. */
+  canonical?: boolean;
+  asOf?: Date;
 }
 
 const CONSUMABLE_STATUSES = new Set(["verified_official", "reviewer_amended"]);
@@ -63,6 +94,7 @@ const asArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 export async function loadOfficialEvidenceBundle(
   db: any,
   learnerId: string,
+  opts: OfficialEvidenceBundleOptions = {},
 ): Promise<OfficialEvidenceBundle> {
   // ALL official IEP/504 rows load (rejected included) because a rejected
   // re-review still supersedes the row it replaced — the chain must be
@@ -113,12 +145,19 @@ export async function loadOfficialEvidenceBundle(
     });
   }
 
+  if (opts.canonical && opts.tenantId) {
+    const canonicalIep = await readEffectiveCanonicalIepSupports(db, { tenantId: opts.tenantId, learnerId, asOf: opts.asOf });
+    return { evidence, iepProfiles: [], officialPlane: "canonical_sped", canonicalIep };
+  }
+
   const profileRows = await db
     .select()
     .from(iepProfiles)
     .where(and(eq(iepProfiles.learnerId, learnerId), eq(iepProfiles.lifecycleState, "finalised")));
 
   return {
+    officialPlane: "legacy_iep_profiles",
+    canonicalIep: null,
     evidence,
     iepProfiles: profileRows.map((p: any) => ({
       id: String(p.id),
