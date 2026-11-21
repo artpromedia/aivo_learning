@@ -26,11 +26,14 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-[60] border-b border-default bg-canvas">
       <div className="help-container grid min-h-20 grid-cols-[1fr_auto] items-center gap-3 min-[1100px]:grid-cols-[1fr_auto_1fr]">
-        <a href={MAIN_SITE_URL} className="shrink-0">
-          <img src="/assets/aivo-logo-purple-sm.png" width={104} height={42} alt={t("logoAlt")} className="h-auto w-[88px] min-[834px]:w-[104px]" />
-        </a>
+        <div className="flex min-w-0 flex-col items-start gap-1 min-[390px]:flex-row min-[390px]:items-center min-[390px]:gap-2">
+          <a href={MAIN_SITE_URL} className="shrink-0">
+            <img src="/assets/aivo-logo-purple-sm.png" width={104} height={42} alt={t("logoAlt")} className="h-auto w-[88px] min-[834px]:w-[104px]" />
+          </a>
+          <Link href="/" className="text-xs font-semibold leading-tight text-ink min-[390px]:border-s min-[390px]:border-default min-[390px]:ps-2 min-[834px]:hidden">{t("helpCenter")}</Link>
+        </div>
         <nav aria-label={t("primaryAria")} className="hidden items-center gap-6 min-[1100px]:flex">
-          {marketingNav.map(item => <a key={item.href} href={item.href} className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 hover:text-action">{item.label}</a>)}
+          {marketingNav.map(item => <a key={item.href} href={item.href} className="inline-flex min-h-11 items-center text-sm font-[650] text-ink-2 underline-offset-[5px] hover:text-action hover:underline aria-[current=page]:underline aria-[current=page]:decoration-action">{item.label}</a>)}
         </nav>
         <div className="flex shrink-0 items-center justify-end gap-2 min-[1100px]:gap-5">
           <a href={SIGNIN_URL} className="hidden min-h-11 items-center text-sm font-semibold text-ink min-[1100px]:inline-flex">{t("logIn")}</a>
@@ -40,7 +43,7 @@ export async function Header() {
       </div>
       <HeaderTools label={t("helpCenter")}>
           <nav aria-label={t("mobileNavAria")} className="hidden items-center gap-4 xl:flex">
-            {localNav.map(item => <Link key={item.href} href={item.href} className="text-sm text-muted hover:text-action">{item.label}</Link>)}
+            {localNav.map(item => <Link key={item.href} href={item.href} className="text-sm font-[650] text-muted underline-offset-[5px] hover:text-action hover:underline aria-[current=page]:underline aria-[current=page]:decoration-action">{item.label}</Link>)}
           </nav>
       </HeaderTools>
     </header>

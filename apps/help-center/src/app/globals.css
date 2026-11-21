@@ -103,17 +103,7 @@
   .help-page-header.help-hero h1 { font-size: clamp(2.6rem, 5vw, 4.6rem); }
   :root[data-lowstim="on"] :is(.help-hero, .help-role-band, .help-utility-band) { background: var(--canvas); }
   .help-utility-band { background: var(--help-peach-band); }
-  .prose-help blockquote { font-family: Georgia, 'Times New Roman', serif; border-inline-start: 3px solid var(--border-default); padding-inline-start: 1.5rem; margin-block: 1.5rem; }
-  button, [role="button"], a.bg-action { font-weight: 700 !important; }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea { background-color: var(--card); border-radius: var(--radius-input); }
-  input[type="search"]:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { border-radius: var(--radius-full); }
-  [role="listbox"] { background: var(--card); border-radius: var(--radius-card); }
-  [role="option"][aria-selected="true"] { background: var(--brand-wash); color: var(--fg-1); }
-  [aria-pressed="true"], a[aria-current="true"] { background: var(--fg-1); color: var(--canvas); }
-  nav a { font-weight: 650; }
-  nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
-  nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--action-bg); text-underline-offset: 5px; }
-  footer { background: var(--canvas); }
+  .prose-help blockquote { font-family: var(--font-editorial); border-inline-start: 3px solid var(--border-default); padding-inline-start: 1.5rem; margin-block: 1.5rem; }
 }
 
 :root { --help-sage-band: var(--aivo-surface-hover); --help-peach-band: var(--aivo-surface-hover); }

@@ -99,9 +99,9 @@ export default async function CategoryPage({
             <div className="mb-6">
               <span className="me-2 text-sm font-bold text-muted">{t("filterByAudience")}</span>
               <div className="mt-2 flex flex-wrap gap-2">
-                <Link href={`/${slug}`} aria-current={!activeAudience ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${!activeAudience ? "border-primary bg-surface-hover text-primary" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{t("allAudiences")}</Link>
+                <Link href={`/${slug}`} aria-current={!activeAudience ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-pill border px-3.5 py-1.5 text-sm font-[650] ${!activeAudience ? "border-ink bg-ink text-canvas" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{t("allAudiences")}</Link>
                 {audiencesInCat.map((aud) => (
-                  <Link key={aud} href={`/${slug}?audience=${aud}`} aria-current={activeAudience === aud ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${activeAudience === aud ? "border-primary bg-surface-hover text-primary" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{AUDIENCE_LABELS[aud]}</Link>
+                  <Link key={aud} href={`/${slug}?audience=${aud}`} aria-current={activeAudience === aud ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-pill border px-3.5 py-1.5 text-sm font-[650] ${activeAudience === aud ? "border-ink bg-ink text-canvas" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{AUDIENCE_LABELS[aud]}</Link>
                 ))}
               </div>
             </div>

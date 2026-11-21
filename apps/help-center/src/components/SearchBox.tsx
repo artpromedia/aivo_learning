@@ -92,7 +92,7 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
           aria-label={t("label")}
           placeholder={t("placeholder")}
           enterKeyHint="search"
-          className={`w-full rounded-pill border border-default bg-canvas ps-12 pe-4 text-ink  outline-none transition placeholder:text-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 ${
+          className={`w-full rounded-pill border border-default bg-card ps-12 pe-4 text-ink outline-none transition placeholder:text-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 ${
             big ? "h-[58px] text-lg" : "h-11 text-base"
           }`}
         />
@@ -103,7 +103,7 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
           id={listId}
           role="listbox"
           aria-label={t("suggestions")}
-          className="absolute z-50 mt-2 max-h-[60vh] w-full overflow-auto rounded-lg border border-default bg-canvas py-1.5 shadow-lg"
+          className="absolute z-50 mt-2 max-h-[60vh] w-full overflow-auto rounded-card border border-default bg-card py-1.5 shadow-lg"
         >
           {/* Options are not separately focusable (combobox keeps focus on the
               input via aria-activedescendant); the <li> itself is clickable. This
@@ -116,7 +116,7 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
               aria-selected={i === active}
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => { e.preventDefault(); openArticle(s); }}
-              className={`flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-base ${i === active ? "bg-surface text-primary" : "text-ink"}`}
+              className={`flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-base text-ink ${i === active ? "bg-[var(--brand-wash)]" : ""}`}
             >
               <Search className="size-4 shrink-0 text-muted" aria-hidden />
               <span className="flex-1 truncate">{s.title}</span>

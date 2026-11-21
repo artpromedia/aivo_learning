@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { MAIN_SITE_URL } from "../src/lib/site";
 
 /**
  * Automated accessibility scan (axe-core) across the key public surfaces.
@@ -45,6 +46,17 @@ test("a11y: search suggestions are an accessible combobox", async ({ page }) => 
   await expect(page.getByRole("listbox")).toBeVisible();
   await expect(page.getByRole("option").first()).toBeVisible();
 });
+
+for (const width of [320, 390]) {
+  test(`compact header keeps help identity and product link at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const header = page.locator("body > header, body > div > header").first();
+    await expect(header.getByRole("link", { name: "Help Center", exact: true })).toBeVisible();
+    await expect(header.locator(`a[href="${MAIN_SITE_URL}"]`).filter({ has: page.locator("img") })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
 
 for (const path of ["/", "/admin"]) {
   test(`a11y: skip link on ${path} is the first Tab stop and moves focus to main`, async ({ page }) => {
