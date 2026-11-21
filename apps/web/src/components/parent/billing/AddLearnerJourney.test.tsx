@@ -35,12 +35,12 @@ function plans(annual: { pro: boolean; premium: boolean } | null) {
   return {
     plans: [
       { id: "free", name: "Aivo Free", amountCents: 0, annualAmountCents: null, selfServeCheckout: false },
-      { id: "pro", name: "Aivo Pro", amountCents: 3999, annualAmountCents: 39990, selfServeCheckout: true, ...flag("pro") },
+      { id: "pro", name: "Aivo Pro", amountCents: 11900, annualAmountCents: 119000, selfServeCheckout: true, ...flag("pro") },
       {
         id: "premium",
         name: "Aivo Premium",
-        amountCents: 5999,
-        annualAmountCents: 59990,
+        amountCents: 14999,
+        annualAmountCents: 149990,
         selfServeCheckout: true,
         ...flag("premium"),
       },

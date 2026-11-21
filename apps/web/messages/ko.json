@@ -17306,7 +17306,7 @@
         "subjectsAll": "모든 과목, 튜터 {tutors}명 전원",
         "weeklyMinutes": "주당 {minutes}분의 학습 시간",
         "weeklyUnlimited": "무제한 학습 시간",
-        "seatsNone": "주 보호자 계정만 포함 — 추가 케어 팀 좌석 없음",
+        "seatsNone": "보호자 계정: {parents} — 추가 케어 팀 좌석 없음",
         "seatsEach": "{each, plural, other {돌봄 제공자·교사·치료사 각 #개의 케어 팀 좌석}}",
         "seatsPerRole": "케어 팀 좌석: {caregiver, plural, other {돌봄 제공자 #개}} · {teacher, plural, other {교사 #개}} · {therapist, plural, other {치료사 #개}}"
       }
@@ -22068,7 +22068,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/학습자/월 · 활성",
+                  "sub": "$119.00/학습자/월 · 활성",
                   "title": "가족 요금제"
                 },
                 {

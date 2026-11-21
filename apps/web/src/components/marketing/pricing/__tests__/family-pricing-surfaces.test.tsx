@@ -24,21 +24,21 @@ import enMessages from "../../../../../messages/en.json";
 
 const lookup = (path: string): unknown =>
   path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), enMessages as Record<string, unknown>);
-const translator = (ns: string) => {
-  const t = (key: string, vals?: Record<string, unknown>) => {
-    const raw = lookup(`${ns}.${key}`);
-    if (typeof raw !== "string") throw new Error(`Missing i18n key: ${ns}.${key}`);
-    return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+
+vi.mock("next-intl", async () => {
+  const actual = await vi.importActual<typeof import("next-intl")>("next-intl");
+  return {
+    useLocale: () => "en",
+    useTranslations: (namespace: string) => actual.createTranslator({ locale: "en", messages: enMessages, namespace: namespace as never, onError: (error) => { throw error; } }),
   };
-  (t as unknown as { raw: (k: string) => unknown }).raw = (key: string) => {
-    const raw = lookup(`${ns}.${key}`);
-    if (raw === undefined) throw new Error(`Missing i18n key: ${ns}.${key}`);
-    return raw;
+});
+vi.mock("next-intl/server", async () => {
+  const actual = await vi.importActual<typeof import("next-intl")>("next-intl");
+  return {
+    getLocale: async () => "en",
+    getTranslations: async (namespace: string) => actual.createTranslator({ locale: "en", messages: enMessages, namespace: namespace as never, onError: (error) => { throw error; } }),
   };
-  return t;
-};
-vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: (ns: string) => translator(ns) }));
-vi.mock("next-intl/server", () => ({ getLocale: async () => "en", getTranslations: async (ns: string) => translator(ns) }));
+});
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/marketing/analytics", () => ({ track: vi.fn() }));
 
@@ -83,7 +83,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 11900 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 14999 })];
 const POLICY = {
   version: "household-graduated.v3",
   tiers: [
@@ -97,7 +97,7 @@ const POLICY = {
 const base: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
-  catalogVersion: "2026-08-15.1",
+  catalogVersion: "2026-11.1",
   plans: PLANS,
   annualAvailable: false,
   policy: POLICY,
@@ -112,8 +112,8 @@ describe("homepage families column (FamilyCommercialSummary)", () => {
   it("leads with one plan per learner, tags paid list prices, derives the compact ladder from the served tiers", async () => {
     const out = await html(<FamilyCommercialSummary vm={base} />);
     expect(out).toContain("One plan per learner. More savings as your family grows.");
-    expect(out).toContain("$39.99");
-    expect(out).toContain("$59.99");
+    expect(out).toContain("$119.00");
+    expect(out).toContain("$149.99");
     expect((out.match(/list · \/learner\/mo/g) ?? []).length).toBe(2); // paid plans only
     expect(out).toContain('data-testid="household-savings-compact"');
     expect(out).toContain('data-policy-version="household-graduated.v3"');
@@ -151,7 +151,7 @@ describe("homepage families column (FamilyCommercialSummary)", () => {
       // No served discount → the heading may not promise savings either.
       expect(out).toContain("One plan per learner. Add as many learners as you like.");
       expect(out).not.toContain("More savings as your family grows");
-      expect(out).toContain("$39.99");
+      expect(out).toContain("$119.00");
     }
   });
 
@@ -179,10 +179,9 @@ describe("FamilyPricingExperience (shared by /pricing and /families/pricing)", (
     expect(out).toContain('data-testid="mixed-plan-examples"');
     expect(out).toContain("Two learners on Aivo Pro");
     expect(out).toContain("Aivo Pro + Aivo Premium");
-    // mixed example: 3999 + (5999 − 900) = 9098 → $90.98, saves $9.00
-    expect(out).toContain("$90.98");
-    expect(out).toContain("saves $9.00");
-    expect(out).toContain("2026-08-15.1");
+    expect(out).toContain("$246.49");
+    expect(out).toContain("saves $22.50");
+    expect(out).toContain("2026-11.1");
     expect(out).toContain("household-graduated.v3");
     expect(out).not.toContain('data-testid="focus-addon"');
     expect(out).not.toMatch(/Family plan|Most popular|sibling/i);
@@ -244,14 +243,15 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     const free = rowsOf(out, "free");
     expect(free).toContain("3 core subjects");
     expect(free).toContain("60 minutes of instruction a week");
-    expect(free).toContain("Primary parent account only — no additional care-team seats");
+    expect(free).toContain("Parent accounts: 2 — no additional care-team seats");
     const pro = rowsOf(out, "pro");
     expect(pro).toContain("3 core subjects + 2 more you choose");
     expect(pro).toContain("Unlimited instruction time");
-    expect(pro).toContain("One care-team seat each");
+    expect(pro).toContain("1 caregiver · 0 teachers · 0 therapists");
     const premium = rowsOf(out, "premium");
     expect(premium).toContain("Every subject, all 14 tutors");
     expect(premium).toContain("Unlimited instruction time");
+    expect(premium).toContain("3 caregivers · 1 teacher · 1 therapist");
     expect(premium).not.toContain("more you choose");
     for (const id of ["free", "pro", "premium"]) {
       const card = out.slice(out.indexOf(`data-plan="${id}"`));
@@ -286,7 +286,7 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     const free = rowsOf(out, "free");
     expect(free).toContain("3 core subjects");
     expect(free).toContain("45 minutes of instruction a week");
-    expect(free).toContain("Primary parent account only — no additional care-team seats");
+    expect(free).toContain("Parent accounts: 1 — no additional care-team seats");
     expect(free).not.toMatch(/60|seat each|Care-team seats:/);
     expect(rowsOf(out, "pro")).toContain("3 core subjects + 5 more you choose");
     expect(rowsOf(out, "premium")).toContain("Every subject, all 16 tutors");

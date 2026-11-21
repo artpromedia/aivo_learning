@@ -17306,7 +17306,7 @@
         "subjectsAll": "Toutes les matières, avec les {tutors} tuteurs",
         "weeklyMinutes": "{minutes} minutes d'enseignement par semaine",
         "weeklyUnlimited": "Temps d'enseignement illimité",
-        "seatsNone": "Compte parent principal uniquement — aucune place supplémentaire pour l'équipe d'accompagnement",
+        "seatsNone": "Comptes parents : {parents} — aucune place supplémentaire pour l'équipe d'accompagnement",
         "seatsEach": "{each, plural, one {Une place d'équipe d'accompagnement pour chacun} other {# places d'équipe d'accompagnement pour chacun}} : un aidant, un enseignant et un thérapeute",
         "seatsPerRole": "Places d'équipe d'accompagnement : {caregiver, plural, one {# aidant} other {# aidants}} · {teacher, plural, one {# enseignant} other {# enseignants}} · {therapist, plural, one {# thérapeute} other {# thérapeutes}}"
       }
@@ -22068,7 +22068,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "39,99 $/apprenant/mois · actif",
+                  "sub": "119,00 $/apprenant/mois · actif",
                   "title": "Forfait Famille"
                 },
                 {

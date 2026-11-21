@@ -47,8 +47,8 @@ describe("getHouseholdBillingCatalog", () => {
             {
               id: "pro",
               name: "Aivo Pro",
-              amountCents: 3999,
-              annualAmountCents: 39990,
+              amountCents: 11900,
+              annualAmountCents: 119000,
               selfServeCheckout: true,
               annualCheckoutAvailable: true,
             },
@@ -65,7 +65,7 @@ describe("getHouseholdBillingCatalog", () => {
     const res = await getHouseholdBillingCatalog();
     expect(res.status).toBe("success");
     expect(res.data?.policy?.version).toBe("household-graduated.v3");
-    expect(res.data?.plans.find((p) => p.id === "pro")?.annualAmountCents).toBe(39990);
+    expect(res.data?.plans.find((p) => p.id === "pro")?.annualAmountCents).toBe(119000);
     // P12: the served flag is carried; an absent flag (older billing-svc) reads false.
     expect(res.data?.plans.find((p) => p.id === "pro")?.annualCheckoutAvailable).toBe(true);
     expect(res.data?.plans.find((p) => p.id === "free")?.annualCheckoutAvailable).toBe(false);

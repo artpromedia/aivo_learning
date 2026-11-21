@@ -1029,7 +1029,7 @@ export interface BillingPlan {
   id: PlanId; name: string; pricePerMonth: number;
   /** Exact catalog amount in cents (null for contract-priced Enterprise). */
   amountCents: number | null;
-  /** Catalog display price, e.g. "$39.99/learner/month" — never re-derive. */
+  /** Catalog display price, e.g. "$119.00/learner/month" — never re-derive. */
   priceLabel: string;
   /** Billing interval ("month" | "none"). */
   interval: string;

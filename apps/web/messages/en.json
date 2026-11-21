@@ -22250,7 +22250,7 @@
         "subjectsAll": "Every subject, all {tutors} tutors",
         "weeklyMinutes": "{minutes} minutes of instruction a week",
         "weeklyUnlimited": "Unlimited instruction time",
-        "seatsNone": "Primary parent account only — no additional care-team seats",
+        "seatsNone": "Parent accounts: {parents} — no additional care-team seats",
         "seatsEach": "{each, plural, one {One care-team seat each} other {# care-team seats each}} for a caregiver, a teacher and a therapist",
         "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}"
       }
@@ -22921,7 +22921,7 @@
                 {
                   "icon": "💳",
                   "title": "Aivo Pro",
-                  "sub": "$39.99/learner/mo · active"
+                  "sub": "$119.00/learner/mo · active"
                 },
                 {
                   "icon": "🛡️",

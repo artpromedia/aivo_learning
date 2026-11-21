@@ -37,7 +37,7 @@ beforeAll(async () => {
     country: "us",
     gateway: "stripe",
     plan: "pro",
-    amountCents: 3999,
+    amountCents: 11900,
     currency: "USD",
     status: "succeeded",
     gatewayRef: "cs_test_portal",

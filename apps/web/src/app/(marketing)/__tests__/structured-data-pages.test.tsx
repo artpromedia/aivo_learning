@@ -133,7 +133,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 11900 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 14999 })];
 const base: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
@@ -180,12 +180,12 @@ describe("/pricing structured data", () => {
     expect(families).toContain(title("familyTitle"));
     expect(families).toMatch(/<form\b(?=[^>]*method="get")(?=[^>]*action="\/pricing")[^>]*>/);
     expect(families).toMatch(/<button\b(?=[^>]*name="for")(?=[^>]*value="families")(?=[^>]*aria-pressed="true")[^>]*>/);
-    expect(families).toContain("$39.99");
+    expect(families).toContain("$119.00");
     expect(schools).toContain(title("schoolsTitle"));
     expect(schools).toMatch(/<form\b(?=[^>]*method="get")(?=[^>]*action="\/pricing")[^>]*>/);
     expect(schools).toMatch(/<button\b(?=[^>]*name="for")(?=[^>]*value="schools")(?=[^>]*aria-pressed="true")[^>]*>/);
     expect(schools).toContain(title("schoolsQuoted"));
-    expect(schools).not.toContain("$39.99");
+    expect(schools).not.toContain("$119.00");
     expect(families).not.toContain('href="/pricing?for=families"');
     expect(schools).not.toContain('href="/pricing?for=schools"');
   });
@@ -205,7 +205,7 @@ describe("/pricing structured data", () => {
 
     const offers = app.offers as Node[];
     expect(offers.map((o) => o.name)).toEqual(["Aivo Free", "Aivo Pro", "Aivo Premium"]);
-    expect(offers.map((o) => o.price)).toEqual(["0", "39.99", "59.99"]);
+    expect(offers.map((o) => o.price)).toEqual(["0", "119.00", "149.99"]);
     for (const o of offers) expect(o.priceCurrency).toBe("USD");
 
     // subscriptions are not merchant listings: no merchant fields, no brand override
@@ -266,7 +266,7 @@ describe("/pricing structured data", () => {
     const offers = nodesOfType(withAnnual, "SoftwareApplication")[0].offers as Node[];
     expect(offers.length).toBe(5);
     const annuals = offers.filter((o) => (o.name as string).includes("(annual)"));
-    expect(annuals.map((o) => o.price)).toEqual(["399.90", "599.90"]);
+    expect(annuals.map((o) => o.price)).toEqual(["1190.00", "1499.90"]);
     for (const o of annuals) expect((o.priceSpecification as Node).billingDuration).toBe("P1Y");
 
     vmMock.mockResolvedValue(base);
@@ -294,8 +294,8 @@ describe("/pricing structured data", () => {
     const app = nodesOfType(graph, "SoftwareApplication")[0];
     expect(app.offers).toMatchObject({ "@type": "Offer", price: "0", priceCurrency: "USD" });
     const s = json(graph);
-    expect(s).not.toContain("39.99");
-    expect(s).not.toContain("59.99");
+    expect(s).not.toContain("119.00");
+    expect(s).not.toContain("149.99");
     expect(s).not.toContain("Custom");
     expect(out).toContain('data-testid="family-pricing-degraded"');
   });

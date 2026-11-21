@@ -88,7 +88,7 @@ export interface SignupPlanView {
   /** null = contract pricing (enterprise). */
   amountCents: number | null;
   currency: string | null;
-  /** Display string from the catalog, e.g. "$39.99/learner/month". */
+  /** Display string from the catalog, e.g. "$119.00/learner/month". */
   priceLabel: string;
   trialDays: number;
   requiresPaymentMethodForTrial: boolean;

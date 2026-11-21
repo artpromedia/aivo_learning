@@ -19,7 +19,7 @@ export interface MarketingPlan {
   id: PlanId;
   /** "Aivo Free" / "Aivo Pro" / … — display name from the catalog. */
   name: string;
-  /** Formatted for display, e.g. "$0" or "$39.99/learner/month". Never assembled locally. */
+  /** Formatted for display, e.g. "$0" or "$119.00/learner/month". Never assembled locally. */
   price: string;
   /** Raw minor units, for a11y labels and structured data. `null` = contract-priced. */
   amountCents: number | null;

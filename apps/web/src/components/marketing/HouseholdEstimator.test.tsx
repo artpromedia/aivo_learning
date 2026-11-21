@@ -55,8 +55,8 @@ const POLICY = {
   ],
 };
 const PLANS = [
-  { id: "pro", name: "Aivo Pro", amountCents: 3999, annualAmountCents: 39990 },
-  { id: "premium", name: "Aivo Premium", amountCents: 5999, annualAmountCents: 59990 },
+  { id: "pro", name: "Aivo Pro", amountCents: 11900, annualAmountCents: 119000 },
+  { id: "premium", name: "Aivo Premium", amountCents: 14999, annualAmountCents: 149990 },
 ];
 
 let container: HTMLDivElement | null = null;
@@ -88,8 +88,7 @@ describe("HouseholdSavingsSection", () => {
     for (const pct of [15, 25, 35, 40]) expect(text()).toContain(`save ${pct}%`);
     expect(text()).toContain("5th+ learner");
     expect(container!.querySelectorAll('[data-testid="household-savings"] li').length).toBeGreaterThanOrEqual(5);
-    // Example nets on Pro: 2nd $33.99 · 3rd $29.99 · 4th $25.99 · 5th+ $23.99.
-    for (const net of ["$33.99", "$29.99", "$25.99", "$23.99"]) expect(text()).toContain(net);
+    for (const net of ["$101.15", "$89.25", "$77.35", "$71.40"]) expect(text()).toContain(net);
     expect(container!.querySelector('[data-testid="household-savings"]')?.getAttribute("data-policy-version")).toBe("household-graduated.v3");
     expect(text()).not.toContain("Family plan");
   });
@@ -98,9 +97,8 @@ describe("HouseholdSavingsSection", () => {
     await render();
     const region = container!.querySelector('[role="status"][aria-live="polite"]');
     expect(region).toBeTruthy();
-    // 3999 + 3399 → $73.98 total, $6.00 household savings.
-    expect(region!.textContent).toContain("$73.98");
-    expect(region!.textContent).toContain("$6.00");
+    expect(region!.textContent).toContain("$220.15");
+    expect(region!.textContent).toContain("$17.85");
     expect(text()).toContain("2nd paid learner");
   });
 
@@ -111,20 +109,18 @@ describe("HouseholdSavingsSection", () => {
       add.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     let region = container!.querySelector('[role="status"][aria-live="polite"]')!;
-    // 3999 + 3399 + 2999 → $103.97, savings $16.00.
-    expect(region.textContent).toContain("$103.97");
-    expect(region.textContent).toContain("$16.00");
+    expect(region.textContent).toContain("$309.40");
+    expect(region.textContent).toContain("$47.60");
     expect(text()).toContain("3rd paid learner");
 
-    // Switch the 2nd learner to Premium: 15% of 5999 → 900 → net 5099; total 3999+5099+2999 = 12097.
     const rows = container!.querySelectorAll('[data-testid="household-estimator"] li');
     const premiumBtn = [...rows[1].querySelectorAll("button")].find((b) => (b.textContent ?? "").includes("Aivo Premium"))!;
     await act(async () => {
       premiumBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     region = container!.querySelector('[role="status"][aria-live="polite"]')!;
-    expect(region.textContent).toContain("$120.97");
-    expect(region.textContent).toContain("$19.00");
+    expect(region.textContent).toContain("$335.74");
+    expect(region.textContent).toContain("$52.25");
   });
 
   it("shows the monthly/annual control ONLY when annual is available", async () => {
@@ -143,11 +139,9 @@ describe("HouseholdSavingsSection", () => {
       annualBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(annualBtn.getAttribute("aria-pressed")).toBe("true");
-    // Annual list ×10 with the same percentages and the same half-up rule:
-    // 15% of 39990 = 5998.5 → 5999 → net 33991; total 73981 → $739.81 /yr, savings $59.99.
     const region = container!.querySelector('[role="status"][aria-live="polite"]')!;
-    expect(region.textContent).toContain("$739.81");
-    expect(region.textContent).toContain("$59.99");
+    expect(region.textContent).toContain("$2201.50");
+    expect(region.textContent).toContain("$178.50");
     expect(region.textContent).toContain("/yr");
   });
 

@@ -45,7 +45,7 @@ describe("public pricing routes share one implementation", () => {
   });
 
   it("no pricing surface embeds a price, ladder percentage, trial length, or store URL", () => {
-    const forbidden = /\$\s?\d|\b(3999|5999|999|39\.99|59\.99|9\.99)\b|\b(15|25|35|40)\s?%|\b14-day\b|trialDays:\s*\d|apps\.apple\.com|play\.google\.com/;
+    const forbidden = /\$\s?\d|\b(11900|14999|119\.00|149\.99|3999|5999|999|39\.99|59\.99|9\.99)\b|\b(15|25|35|40)\s?%|\b14-day\b|trialDays:\s*\d|apps\.apple\.com|play\.google\.com/;
     for (const f of SURFACES) {
       const src = read(f)
         .split("\n")

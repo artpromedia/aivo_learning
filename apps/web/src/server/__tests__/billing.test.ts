@@ -172,7 +172,7 @@ describe("handleWebhook", () => {
     const sessionId = "cs_test_123";
     const [intent] = await db.insert(s.paymentIntents).values({
       tenantId: T, actorId: admin.id, country: "us", gateway: "stripe", plan: "pro",
-      amountCents: 3999, currency: "USD", status: "pending", gatewayRef: sessionId,
+      amountCents: 11900, currency: "USD", status: "pending", gatewayRef: sessionId,
     }).returning();
     // The checkout stamped which learner this was for (real audit row).
     const { appendAudit } = await import("../core/audit");

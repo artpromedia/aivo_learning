@@ -211,7 +211,7 @@ describe("web PlanStep — catalog mismatch", () => {
     expect(radios.find((radio) => radio.textContent?.includes("Aivo Pro"))?.disabled).toBe(true);
     expect(radios.find((radio) => radio.textContent?.includes("Aivo Premium"))?.disabled).toBe(true);
     expect(container.textContent).toContain("We couldn't confirm current prices");
-    expect(container.textContent).not.toContain("$39.99");
-    expect(container.textContent).not.toContain("$59.99");
+    expect(container.textContent).not.toContain("$119.00");
+    expect(container.textContent).not.toContain("$149.99");
   });
 });

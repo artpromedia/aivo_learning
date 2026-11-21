@@ -11,8 +11,8 @@ describe("billing adapters (billing-svc → frontend)", () => {
       {
         plans: [
           { id: "free", name: "Aivo Free", price: 0, features: [] },
-          { id: "pro", name: "Aivo Pro", price: 39.99, features: ["a", "b"] },
-          { id: "premium", name: "Aivo Premium", price: 59.99, features: [] },
+          { id: "pro", name: "Aivo Pro", price: 119.00, features: ["a", "b"] },
+          { id: "premium", name: "Aivo Premium", price: 149.99, features: [] },
           { id: "enterprise", name: "Aivo Enterprise", price: 0, features: [] },
         ],
         addons: [],
@@ -21,22 +21,22 @@ describe("billing adapters (billing-svc → frontend)", () => {
     );
     // Canonical ids pass through untouched — no collapsing onto a stale union.
     expect(out.map((p) => p.id)).toEqual(["free", "pro", "premium", "enterprise"]);
-    expect(out[1]).toMatchObject({ id: "pro", name: "Aivo Pro", pricePerMonth: 39.99, features: ["a", "b"], current: true });
+    expect(out[1]).toMatchObject({ id: "pro", name: "Aivo Pro", pricePerMonth: 119.00, features: ["a", "b"], current: true });
   });
   it("carries the structured catalog fields through (or backfills them from @aivo/billing-entitlements)", () => {
     // Wire WITH structured fields → passed through verbatim.
     const [withFields] = adaptPlans({
       plans: [{
-        id: "pro", name: "Aivo Pro", price: 39.99, features: [],
-        amountCents: 3999, priceLabel: "$39.99/learner/month", interval: "month",
+        id: "pro", name: "Aivo Pro", price: 119.00, features: [],
+        amountCents: 11900, priceLabel: "$119.00/learner/month", interval: "month",
         trialDays: 30, requiresPaymentMethodForTrial: true,
         weeklyInstructionMinutes: null, learnerLimit: 3,
         includedTutors: ["sage", "nova"], selfServeCheckout: true,
       }],
       addons: [],
     });
-    expect(withFields.amountCents).toBe(3999);
-    expect(withFields.priceLabel).toBe("$39.99/learner/month");
+    expect(withFields.amountCents).toBe(11900);
+    expect(withFields.priceLabel).toBe("$119.00/learner/month");
     expect(withFields.trialDays).toBe(30);
     expect(withFields.requiresPaymentMethodForTrial).toBe(true);
     expect(withFields.learnerLimit).toBe(3);
