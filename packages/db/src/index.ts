@@ -100,4 +100,5 @@ export * from "./whole-learner-policy/index.js";
 // makes verifyJWT re-read session, account and membership state.
 export * from "./platform-authority.js";
 export * from "./iep-read-projections.js";
+export * from "./iep-effective-version.js";
 
