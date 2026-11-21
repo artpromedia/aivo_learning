@@ -32,6 +32,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { collectHosts, deploymentOrigins, hostColumns } from './hosts.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const output = 'docs/design-remediation/';
@@ -169,8 +170,8 @@ function nativeRows(baselineSha) {
   return rows;
 }
 
-const routeColumns = 'baseline_sha,app,role,source_file,route_template,classification,classification_basis,diff_status,owning_runtime,canonical_origin,theme_resolution,fixture,environment,viewport,visual_status,navigation_status,workflow_status,evidence,owner_or_next_action'.split(',');
-const nativeColumns = 'baseline_sha,role,web_template,native_destination,component,source_file,mapping_kind,diff_status,ios_build,ios_visual_status,ios_navigation_status,ios_workflow_status,ios_evidence,android_build,android_visual_status,android_navigation_status,android_workflow_status,android_evidence,eligibility_or_release_exclusion,owner_or_next_action'.split(',');
+const routeColumns = 'baseline_sha,source_sha,app,role,source_file,route_template,classification,classification_basis,diff_status,owning_runtime,canonical_origin,theme_resolution,fixture,environment,viewport,visual_status,navigation_status,workflow_status,evidence,owner_or_next_action'.split(',');
+const nativeColumns = 'baseline_sha,source_sha,role,web_template,native_destination,component,source_file,mapping_kind,diff_status,ios_build,ios_visual_status,ios_navigation_status,ios_workflow_status,ios_evidence,android_build,android_visual_status,android_navigation_status,android_workflow_status,android_evidence,eligibility_or_release_exclusion,owner_or_next_action'.split(',');
 
 function formatTables(markdown) {
   return markdown.replace(/(?:^\|.*\|\n)+/gm, (block) => {
@@ -185,6 +186,9 @@ export function generate() {
   const baseline = parseCsv(read(output + 'handoff/web_page_templates.csv'));
   const nativeBaseline = parseCsv(read(output + 'handoff/native_route_mappings.csv'));
   const baselineSha = baseline[0].baseline_sha;
+  const origins = deploymentOrigins(root);
+  const sourceSha = execFileSync('git', ['log', '-1', '--format=%H', '--', ...[...apps, 'mobile'].map((app) => `apps/${app}`)], { cwd: root, encoding: 'utf8' }).trim();
+  if (!sourceSha) throw new Error('Cannot determine last application source commit');
   const publicRoutes = [...read('apps/web/src/lib/admin-isolation.ts').matchAll(/^\s*"(\/platform[^"\n]*)",/gm)].map((m) => m[1]);
   const current = [], separate = [], configs = apps.flatMap(configEntries);
   for (const app of apps) {
@@ -215,8 +219,9 @@ export function generate() {
   const routes = diffRows(current, baseline.map((b) => ({ baseline_sha: b.baseline_sha, app: b.app, source_file: b.source_file, route_template: b.route_template_hint }))).map((r) => ({
     ...r, role: r.app === 'platform-admin' ? 'platform_admin' : roles.find((role) => r.route_template === '/' + role || r.route_template.startsWith('/' + role + '/')) ?? (r.route_template.startsWith('/admin') ? 'org_admin' : r.classification === 'public' ? 'public' : 'shared'),
     owning_runtime: `apps/${r.app} Next.js`,
-    canonical_origin: r.app === 'platform-admin' ? 'https://admin.staging.aivolearning.com' : r.app === 'help-center' ? 'https://help.staging.aivolearning.com' : r.app === 'shop' ? '' : /\/\((?:marketing|campaign)\)\//.test(r.source_file) ? 'https://staging.aivolearning.com' : 'https://app.staging.aivolearning.com',
-    theme_resolution: ['web', 'platform-admin'].includes(r.app) ? 'resolveWorkspaceTheme: AIVO_WORKSPACE_THEME=classic else warm (root layout)' : 'warm (root layout)', fixture: r.classification === 'fixture' ? 'yes' : 'not established', environment: 'staging target; source inventory', viewport: pending,
+    source_sha: sourceSha,
+    canonical_origin: r.app === 'platform-admin' ? origins.production.admin : r.app === 'help-center' ? origins.production.help : r.app === 'shop' ? origins.production.shop : /\/\((?:marketing|campaign)\)\//.test(r.source_file) ? origins.production.marketing : origins.production.app,
+    theme_resolution: ['web', 'platform-admin'].includes(r.app) ? 'resolveWorkspaceTheme: AIVO_WORKSPACE_THEME=classic else warm (root layout)' : 'warm (root layout)', fixture: r.classification === 'fixture' ? 'yes' : 'not established', environment: 'production canonical target; source inventory', viewport: pending,
     visual_status: pending, navigation_status: pending, workflow_status: pending, evidence: pending, owner_or_next_action: 'integrator',
   }));
   const native = nativeRows(baselineSha);
@@ -224,6 +229,7 @@ export function generate() {
   for (const row of native) row.diff_status = nativeBaseline.some((b) => nativeKey(b) === nativeKey(row)) ? 'unchanged' : 'added';
   for (const b of nativeBaseline) if (!native.some((r) => nativeKey(r) === nativeKey(b))) native.push({ ...b, mapping_kind: 'primary', diff_status: 'retired' });
   for (const row of native) {
+    row.source_sha = sourceSha;
     for (const key of nativeColumns.filter((c) => /^(?:ios|android)_/.test(c))) row[key] = pending;
     row.eligibility_or_release_exclusion = row.mapping_kind === 'native-only' ? 'contract-only; role/destination/release eligibility needs review' : pending;
     row.owner_or_next_action = 'integrator';
@@ -232,6 +238,7 @@ export function generate() {
   const table = (title, rows, key) => `## ${title}\n\n| ${key} | Count |\n| --- | ---: |\n${count(rows, key)}\n\n`;
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   let summary = `# Route and native screen inventory\n\nSource HEAD (informational): ${head}\n\nBaseline: ${baselineSha}; web ${baseline.length}, native ${nativeBaseline.length}.\nCurrent pages: ${current.length}; ledger rows (including retired): ${routes.length}.\nNative rows (including aliases/native-only/retired): ${native.length}.\n\n`;
+  summary += `Row source_sha: ${sourceSha} — last commit touching apps/{web,shop,help-center,platform-admin,mobile}, from git log -1 --format=%H -- those paths. This stable source revision is not the generator/docs commit; uncommitted application edits are inventoried but not identified by a new commit SHA. baseline_sha remains the handoff revision.\n\n`;
   summary += table('Current pages by app', routes.filter((r) => r.diff_status !== 'retired'), 'app');
   summary += table('Web classifications (including retired)', routes, 'classification') + table('Web roles', routes, 'role');
   for (const app of apps) summary += table(`${app} classifications`, routes.filter((r) => r.app === app), 'classification');
@@ -245,8 +252,10 @@ export function generate() {
   for (const { app, categories } of separate) for (const [name, files] of Object.entries(categories)) summary += `| ${app} | ${name} | ${files.length} |\n`;
   summary += '\n## Separate surface files\n\n';
   for (const { app, categories } of separate) for (const [name, files] of Object.entries(categories)) summary += `### ${app}: ${name}\n\n${files.map((f) => '- ' + f).join('\n') || 'None.'}\n\n`;
-  summary += '## Interpretation and reproducibility\n\nRun `npm run design:inventory` and `npm run design:inventory:check` with Node 24. Static heuristics and rename policy are documented in the script header. Surviving baseline routes are checked on every run. No application code/config is executed. Middleware has no public route allowlist: see apps/web/src/middleware.ts (composition), public group layouts, and lib/admin-isolation.ts. Org-admin is authenticated, not internal; (staff) includes parents. Feature gates inspect ancestor layouts as well as pages, not imported components. Config parsing covers literal source/destination entries; computed entries require review. Contract-only native rows do not prove a reachable screen. Historical content similarity is deliberately not inferred. Staging origins follow infra/helm/aivo-service/values-staging.yaml; unknown shop origin left blank. Theme/fixture eligibility and runtime checks remain integrator work. HEAD is excluded from --check, all counts and other content are compared byte-for-byte.\n';
-  return { 'route-ledger.csv': csv(routeColumns, routes), 'native-screen-ledger.csv': csv(nativeColumns, native), 'inventory-summary.md': formatTables(summary) };
+  summary += '## Interpretation and reproducibility\n\nRun `npm run design:inventory` and `npm run design:inventory:check` with Node 24. Static heuristics and rename policy are documented in the script header. Surviving baseline routes are checked on every run. No application code/config is executed. Middleware has no public route allowlist: see apps/web/src/middleware.ts (composition), public group layouts, and lib/admin-isolation.ts. Org-admin is authenticated, not internal; (staff) includes parents. Feature gates inspect ancestor layouts as well as pages, not imported components. Config parsing covers literal source/destination entries; computed entries require review. Contract-only native rows do not prove a reachable screen. Historical content similarity is deliberately not inferred. canonical_origin is the production ingress origin; staging runtime overrides and conflicting Helm/env defaults are traced in the host ledger. Theme/fixture eligibility and runtime checks remain integrator work. HEAD is excluded from --check, all counts and other content are compared byte-for-byte.\n';
+  const hosts = collectHosts(root, origins, configs);
+  summary += '\n' + hosts.summary;
+  return { 'route-ledger.csv': csv(routeColumns, routes), 'native-screen-ledger.csv': csv(nativeColumns, native), 'host-ledger.csv': csv(hostColumns, hosts.rows), 'inventory-summary.md': formatTables(summary) };
 }
 
 function main() {
@@ -261,7 +270,7 @@ function main() {
     } else writeFileSync(path.join(root, file), content);
   }
   if (stale) process.exitCode = 1;
-  else console.log(args.includes('--check') ? 'Inventory is up to date.' : 'Generated route ledger, native screen ledger, and inventory summary.');
+  else console.log(args.includes('--check') ? 'Inventory is up to date.' : 'Generated route ledger, native screen ledger, host ledger, and inventory summary.');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
