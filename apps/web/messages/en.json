@@ -22292,8 +22292,18 @@
         "weeklyUnlimited": "Unlimited instruction time",
         "seatsNone": "Primary parent account only — no additional care-team seats",
         "seatsEach": "{each, plural, one {One care-team seat each} other {# care-team seats each}} for a caregiver, a teacher and a therapist",
-        "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}"
-      }
+        "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}",
+        "homeworkNotIncluded": "AI Homework Helper available on paid plans",
+        "homeworkMonthlyMinutes": "AI Homework Helper: {minutes} active minutes a month",
+        "homeworkUnlimited": "Unlimited AI Homework Helper",
+        "iepReportsNone": "Parent IEP progress reports included on paid plans",
+        "iepReportsMonthly": "Monthly parent IEP progress report & recommendations",
+        "iepReportsWeekly": "Weekly parent IEP progress report & recommendations",
+        "seatsParentsAndCaregivers": "{parent} parent accounts + {caregiver} additional caregiver",
+        "seatsFullTeam": "{parent} parent accounts + {caregiver} caregivers + {therapist} therapist + {teacher} optional teacher"
+      },
+      "proPremiumDiffBanner": "Aivo Premium is {diff} more each month than Aivo Pro — adding unlimited AI Homework Helper, weekly parent IEP progress reports, all subjects, and therapist + optional teacher + extra caregiver seats.",
+      "readExperiencesLink": "Read de-identified family experiences from the Aivo pilot →"
     },
     "appDownload": {
       "prompt": "Prefer the app? Continue on iOS or Android.",
@@ -22961,7 +22971,7 @@
                 {
                   "icon": "💳",
                   "title": "Aivo Pro",
-                  "sub": "$39.99/learner/mo · active"
+                  "sub": "View active plan, per-learner billing, and payment method"
                 },
                 {
                   "icon": "🛡️",

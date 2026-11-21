@@ -17344,8 +17344,18 @@
         "weeklyUnlimited": "学習時間は無制限",
         "seatsNone": "主保護者アカウントのみ（ケアチーム用の追加席なし）",
         "seatsEach": "{each, plural, other {介助者・教師・セラピストにそれぞれ # 席のケアチーム席}}",
-        "seatsPerRole": "ケアチーム席：{caregiver, plural, other {介助者 # 席}} · {teacher, plural, other {教師 # 席}} · {therapist, plural, other {セラピスト # 席}}"
-      }
+        "seatsPerRole": "ケアチーム席：{caregiver, plural, other {介助者 # 席}} · {teacher, plural, other {教師 # 席}} · {therapist, plural, other {セラピスト # 席}}",
+        "homeworkNotIncluded": "AI宿題ヘルパーは有料プランで利用可能",
+        "homeworkMonthlyMinutes": "AI宿題ヘルパー：月間{minutes}分のアクティブ利用",
+        "homeworkUnlimited": "AI宿題ヘルパー無制限",
+        "iepReportsNone": "保護者向けIEP進捗レポートは有料プランに付属",
+        "iepReportsMonthly": "毎月の保護者向けIEP進捗レポートと推奨事項",
+        "iepReportsWeekly": "毎週の保護者向けIEP進捗レポートと推奨事項",
+        "seatsParentsAndCaregivers": "保護者アカウント{parent}名＋追加ケアギバー{caregiver}名",
+        "seatsFullTeam": "保護者アカウント{parent}名＋ケアギバー{caregiver}名＋セラピスト{therapist}名＋任意の先生{teacher}名"
+      },
+      "proPremiumDiffBanner": "Aivo PremiumはAivo Proより月額{diff}高く、無制限のAI宿題ヘルパー、毎週の保護者向けIEP進捗レポート、全教科、セラピスト・任意の先生・追加ケアギバーの席が含まれます。",
+      "readExperiencesLink": "Aivoパイロット参加家庭の匿名体験談を読む →"
     },
     "appDownload": {
       "prompt": "アプリのほうがよいですか？iOS または Android で続けられます。",
@@ -22104,7 +22114,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/学習者/月 · 有効",
+                  "sub": "契約中プラン、学習者ごとの請求、お支払い方法を確認",
                   "title": "ファミリープラン"
                 },
                 {

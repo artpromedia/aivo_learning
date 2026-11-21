@@ -17344,8 +17344,18 @@
         "weeklyUnlimited": "Unbegrenzte Unterrichtszeit",
         "seatsNone": "Nur das Hauptelternkonto – keine zusätzlichen Plätze für das Betreuungsteam",
         "seatsEach": "{each, plural, one {Je ein Betreuungsteam-Platz} other {Je # Betreuungsteam-Plätze}} für eine betreuende Person, eine Lehrkraft und eine:n Therapeut:in",
-        "seatsPerRole": "Betreuungsteam-Plätze: {caregiver, plural, one {# betreuende Person} other {# Betreuende}} · {teacher, plural, one {# Lehrkraft} other {# Lehrkräfte}} · {therapist, plural, one {# Therapeut:in} other {# Therapeut:innen}}"
-      }
+        "seatsPerRole": "Betreuungsteam-Plätze: {caregiver, plural, one {# betreuende Person} other {# Betreuende}} · {teacher, plural, one {# Lehrkraft} other {# Lehrkräfte}} · {therapist, plural, one {# Therapeut:in} other {# Therapeut:innen}}",
+        "homeworkNotIncluded": "KI-Hausaufgabenhilfe in den kostenpflichtigen Tarifen enthalten",
+        "homeworkMonthlyMinutes": "KI-Hausaufgabenhilfe: {minutes} aktive Minuten pro Monat",
+        "homeworkUnlimited": "Unbegrenzte KI-Hausaufgabenhilfe",
+        "iepReportsNone": "IEP-Fortschrittsberichte für Eltern in kostenpflichtigen Tarifen enthalten",
+        "iepReportsMonthly": "Monatlicher IEP-Fortschrittsbericht & Empfehlungen für Eltern",
+        "iepReportsWeekly": "Wöchentlicher IEP-Fortschrittsbericht & Empfehlungen für Eltern",
+        "seatsParentsAndCaregivers": "{parent} Elternkonten + {caregiver} weitere Betreuungsperson",
+        "seatsFullTeam": "{parent} Elternkonten + {caregiver} Betreuungspersonen + {therapist} Therapiefachkraft + {teacher} optionale Lehrkraft"
+      },
+      "proPremiumDiffBanner": "Aivo Premium kostet {diff} mehr pro Monat als Aivo Pro — mit unbegrenzter KI-Hausaufgabenhilfe, wöchentlichen IEP-Elternberichten, allen Fächern sowie Plätzen für Therapiefachkraft, optionale Lehrkraft und weitere Betreuungspersonen.",
+      "readExperiencesLink": "Anonymisierte Familienerfahrungen aus dem Aivo-Pilotprojekt lesen →"
     },
     "appDownload": {
       "prompt": "Lieber die App? Weiter auf iOS oder Android.",
@@ -22104,7 +22114,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/Lernende:r/Monat · aktiv",
+                  "sub": "Aktiven Tarif, Abrechnung pro Kind und Zahlungsmethode ansehen",
                   "title": "Familien-Tarif"
                 },
                 {

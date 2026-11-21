@@ -451,6 +451,22 @@ export function ReportsView() {
         )}
       </div>
 
+      {/* Automated parent IEP progress report schedule & boundary note */}
+      <div
+        data-testid="iep-report-cadence-banner"
+        className="mt-5 rounded-xl border border-subtle bg-surface px-4 py-3.5 text-xs leading-relaxed text-ink-2"
+      >
+        <p className="font-bold text-ink">
+          Parent IEP progress report &amp; recommendations schedule
+        </p>
+        <p className="mt-1">
+          Aivo Pro delivers one automated bundle each subscription month; Aivo Premium delivers one bundle every 7 days (including a 5th delivery in months with 5 due dates). When a period has limited recent evidence or no linked IEP goals yet, the summary notes what is missing rather than fabricating scores.
+        </p>
+        <p className="mt-1 text-muted">
+          Supplements your child&apos;s official school IEP; does not replace school IEP team decisions.
+        </p>
+      </div>
+
       {/* recent lessons, plain language — derived from the learner's REAL lesson runs */}
       <div className="mt-6 font-heading text-base font-bold text-ink">{t("plainTitle")}</div>
       <div className="mt-3">

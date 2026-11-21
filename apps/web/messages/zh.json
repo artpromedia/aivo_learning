@@ -17344,8 +17344,18 @@
         "weeklyUnlimited": "教学时长不限",
         "seatsNone": "仅主家长账户，不含额外的关护团队席位",
         "seatsEach": "{each, plural, other {照护者、教师和治疗师各 # 个关护团队席位}}",
-        "seatsPerRole": "关护团队席位：{caregiver, plural, other {照护者 # 个}} · {teacher, plural, other {教师 # 个}} · {therapist, plural, other {治疗师 # 个}}"
-      }
+        "seatsPerRole": "关护团队席位：{caregiver, plural, other {照护者 # 个}} · {teacher, plural, other {教师 # 个}} · {therapist, plural, other {治疗师 # 个}}",
+        "homeworkNotIncluded": "AI 作业助手包含在付费方案中",
+        "homeworkMonthlyMinutes": "AI 作业助手：每月 {minutes} 分钟活跃时长",
+        "homeworkUnlimited": "不限时 AI 作业助手",
+        "iepReportsNone": "家长 IEP 进展报告包含在付费方案中",
+        "iepReportsMonthly": "每月家长 IEP 进展报告与建议",
+        "iepReportsWeekly": "每周家长 IEP 进展报告与建议",
+        "seatsParentsAndCaregivers": "{parent} 个家长账号 + {caregiver} 位额外照护者",
+        "seatsFullTeam": "{parent} 个家长账号 + {caregiver} 位照护者 + {therapist} 位治疗师 + {teacher} 位可选教师"
+      },
+      "proPremiumDiffBanner": "Aivo Premium 每月比 Aivo Pro 多 {diff}，包含不限时 AI 作业助手、每周家长 IEP 进展报告、全部学科，以及治疗师、可选教师和更多照护者席位。",
+      "readExperiencesLink": "阅读来自 Aivo 试点的匿名家庭使用体验 →"
     },
     "appDownload": {
       "prompt": "更喜欢用应用？在 iOS 或 Android 上继续。",
@@ -22104,7 +22114,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/学习者/月 · 已生效",
+                  "sub": "查看当前方案、按学习者计费与付款方式",
                   "title": "家庭套餐"
                 },
                 {

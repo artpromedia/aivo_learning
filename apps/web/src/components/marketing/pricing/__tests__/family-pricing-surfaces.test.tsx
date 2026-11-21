@@ -83,7 +83,11 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
+const PLANS = [
+  plan({ id: "free", name: "Aivo Free", amountCents: 0 }),
+  plan({ id: "pro", name: "Aivo Pro", amountCents: 11900 }),
+  plan({ id: "premium", name: "Aivo Premium", amountCents: 14999 }),
+];
 const POLICY = {
   version: "household-graduated.v3",
   tiers: [
@@ -97,7 +101,7 @@ const POLICY = {
 const base: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
-  catalogVersion: "2026-08-15.1",
+  catalogVersion: "2026-11-20.1",
   plans: PLANS,
   annualAvailable: false,
   policy: POLICY,
@@ -112,8 +116,8 @@ describe("homepage families column (FamilyCommercialSummary)", () => {
   it("leads with one plan per learner, tags paid list prices, derives the compact ladder from the served tiers", async () => {
     const out = await html(<FamilyCommercialSummary vm={base} />);
     expect(out).toContain("One plan per learner. More savings as your family grows.");
-    expect(out).toContain("$39.99");
-    expect(out).toContain("$59.99");
+    expect(out).toContain("$119.00");
+    expect(out).toContain("$149.99");
     expect((out.match(/list · \/learner\/mo/g) ?? []).length).toBe(2); // paid plans only
     expect(out).toContain('data-testid="household-savings-compact"');
     expect(out).toContain('data-policy-version="household-graduated.v3"');
@@ -148,10 +152,9 @@ describe("homepage families column (FamilyCommercialSummary)", () => {
       expect(out).not.toContain("household-savings-compact");
       expect(out).not.toMatch(/save \d+%/);
       expect(out).toContain("Every learner keeps their own subscription");
-      // No served discount → the heading may not promise savings either.
       expect(out).toContain("One plan per learner. Add as many learners as you like.");
       expect(out).not.toContain("More savings as your family grows");
-      expect(out).toContain("$39.99");
+      expect(out).toContain("$119.00");
     }
   });
 
@@ -165,12 +168,17 @@ describe("homepage families column (FamilyCommercialSummary)", () => {
 });
 
 describe("FamilyPricingExperience (shared by /pricing and /families/pricing)", () => {
-  it("full state: plan-intent CTAs, no annual control, ladder + estimator + examples, catalog + policy versions", async () => {
+  it("full state: plan-intent CTAs, $30.99 diff banner, cost comparison table, ladder + estimator + examples, catalog + policy versions", async () => {
     const out = await html(<FamilyPricingExperience vm={base} retryHref="/families/pricing" />);
     for (const id of ["free", "pro", "premium"]) expect(out).toContain(`href="https://app.aivolearning.com/signup?plan=${id}"`);
+    expect(out).toContain('data-testid="pro-premium-diff-banner"');
+    expect(out).toContain("$30.99");
+    expect(out).toContain('data-testid="support-cost-comparison"');
+    expect(out).toContain("$76.30–$130.80/month");
+    expect(out).toContain("$152.60–$261.60/month");
+    expect(out).toContain('href="/testimonials"');
     expect(out).not.toMatch(/trial|-day/i);
     expect(out).toContain("Start on Aivo Free");
-    expect(out).not.toMatch(/trial|-day|card required/i);
     expect(out).toContain("List price — household savings apply automatically");
     expect(out).not.toContain('aria-label="Billing interval"');
     expect(out).toContain("Annual pricing appears when annual checkout is available");
@@ -179,10 +187,10 @@ describe("FamilyPricingExperience (shared by /pricing and /families/pricing)", (
     expect(out).toContain('data-testid="mixed-plan-examples"');
     expect(out).toContain("Two learners on Aivo Pro");
     expect(out).toContain("Aivo Pro + Aivo Premium");
-    // mixed example: 3999 + (5999 − 900) = 9098 → $90.98, saves $9.00
-    expect(out).toContain("$90.98");
-    expect(out).toContain("saves $9.00");
-    expect(out).toContain("2026-08-15.1");
+    // mixed example: 11900 + round(14999 * 0.85) = 11900 + 12749 = 24649 → $246.49, saves $22.50
+    expect(out).toContain("$246.49");
+    expect(out).toContain("saves $22.50");
+    expect(out).toContain("2026-11-20.1");
     expect(out).toContain("household-graduated.v3");
     expect(out).not.toContain('data-testid="focus-addon"');
     expect(out).not.toMatch(/Family plan|Most popular|sibling/i);
@@ -197,9 +205,10 @@ describe("FamilyPricingExperience (shared by /pricing and /families/pricing)", (
     expect(out).not.toContain("Annual pricing appears when annual checkout is available");
   });
 
-  it("flat policy → cards only; no ladder, estimator or examples; list-price tag hidden", async () => {
+  it("flat policy → cards + cost comparison; no ladder, estimator or examples; list-price tag hidden", async () => {
     const out = await html(<FamilyPricingExperience vm={flat} retryHref="/families/pricing" />);
     expect(out).toContain('data-testid="family-plan-cards"');
+    expect(out).toContain('data-testid="support-cost-comparison"');
     expect(out).not.toContain('data-testid="household-savings"');
     expect(out).not.toContain('data-testid="mixed-plan-examples"');
     expect(out).not.toContain("household savings apply automatically");
@@ -234,31 +243,37 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     expect(start, `no inclusion rows for ${id}`).toBeGreaterThan(-1);
     return out.slice(start, out.indexOf("</ul>", start));
   };
-  // As React prints it: the static markup escapes quotes and ampersands in text nodes.
   const firstPoint = (id: string) =>
     (lookup(`marketing.familyPricing.plans.${id}.points`) as string[])[0].replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" })[c] as string);
 
-  it("renders subjects, weekly time and care-team rows from the fixture's figures, above the qualitative points", async () => {
+  it("renders homework, IEP reports, subjects, weekly time and care-team rows from the fixture's figures, above the qualitative points", async () => {
     const out = await html(<FamilyPricingExperience vm={base} retryHref="/families/pricing" />);
     expect(out).toContain("What&#x27;s included");
     const free = rowsOf(out, "free");
+    expect(free).toContain("AI Homework Helper available on paid plans");
+    expect(free).toContain("Parent IEP progress reports included on paid plans");
     expect(free).toContain("3 core subjects");
     expect(free).toContain("60 minutes of instruction a week");
     expect(free).toContain("Primary parent account only — no additional care-team seats");
     const pro = rowsOf(out, "pro");
+    expect(pro).toContain("AI Homework Helper: 120 active minutes a month");
+    expect(pro).toContain("Monthly parent IEP progress report &amp; recommendations");
     expect(pro).toContain("3 core subjects + 2 more you choose");
     expect(pro).toContain("Unlimited instruction time");
-    expect(pro).toContain("One care-team seat each");
+    expect(pro).toContain("2 parent accounts + 1 additional caregiver");
     const premium = rowsOf(out, "premium");
+    expect(premium).toContain("Unlimited AI Homework Helper");
+    expect(premium).toContain("Weekly parent IEP progress report &amp; recommendations");
     expect(premium).toContain("Every subject, all 14 tutors");
     expect(premium).toContain("Unlimited instruction time");
+    expect(premium).toContain("2 parent accounts + 3 caregivers + 1 therapist + 1 optional teacher");
     expect(premium).not.toContain("more you choose");
     for (const id of ["free", "pro", "premium"]) {
       const card = out.slice(out.indexOf(`data-plan="${id}"`));
       expect(card.indexOf(`plan-feature-rows-${id}`)).toBeLessThan(card.indexOf(firstPoint(id)));
       expect(card.indexOf(`plan-feature-rows-${id}`)).toBeLessThan(card.indexOf(`data-testid="plan-cta-${id}"`));
     }
-    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(18);
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(30);
     expect((out.match(/<details/g) ?? []).length).toBe(3);
   });
 
@@ -308,12 +323,14 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     );
     const out = await html(<FamilyPlanCards plans={plans} annualAvailable={false} discountLive={false} />);
     const pro = rowsOf(out, "pro");
+    expect(pro).toContain('data-feature-row="homework"');
+    expect(pro).toContain('data-feature-row="iepReports"');
     expect(pro).toContain('data-feature-row="subjects"');
     expect(pro).toContain('data-feature-row="weeklyTime"');
     expect(pro).toContain('data-feature-row="careTeam"');
     expect(pro).toContain("Not specified by the plan");
     expect(rowsOf(out, "premium")).toContain('data-feature-row="careTeam"');
-    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(18);
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(30);
   });
 
   it("keeps every card element around the rows: CTAs, list-price tag and the interval control", async () => {
@@ -327,7 +344,7 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     }
     expect(out).not.toMatch(/trial|-day/i);
     expect(out).toContain("List price — household savings apply automatically");
-    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(18);
+    expect((out.match(/data-feature-row="/g) ?? []).length).toBe(30);
   });
 
   it("degraded → no inclusion rows and no figures", async () => {

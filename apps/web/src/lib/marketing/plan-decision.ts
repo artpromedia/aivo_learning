@@ -55,6 +55,13 @@ export interface PlanDecisionVM {
   instruction:
     | { kind: "weekly_cap"; minutesPerWeek: number; pooledAcrossSubjects: boolean }
     | { kind: "unlimited" };
+  /** AI Homework Helper allowance per subscription month. */
+  homeworkAllowance:
+    | { kind: "not_included" }
+    | { kind: "monthly_cap"; minutesPerMonth: number }
+    | { kind: "unlimited" };
+  /** Automated parent IEP progress report + recommendations delivery cadence. */
+  iepReportCadence: "none" | "monthly" | "weekly";
   subjects: {
     /** Subjects included without choosing. */
     included: number;
@@ -75,6 +82,10 @@ export interface PlanDecisionVM {
   };
   /** Per-role invitable seats; null = not defined by the catalog (never "unlimited"). */
   collaboration: { parent: number | null; caregiver: number | null; therapist: number | null; teacher: number | null };
+  /** Care-team roles explicitly marked optional (e.g. teacher on Premium). */
+  optionalCollaborationRoles: readonly string[];
+  /** Whether Aivo Focus add-on is bundled in the base plan (always false). */
+  focusIncluded: boolean;
   restrictions: PlanRestriction[];
 }
 
@@ -99,6 +110,19 @@ export function planDecision(id: FamilyPlanId, opts: { annualAmountCents: number
   if (seats.caregiver === 0 && seats.therapist === 0 && seats.teacher === 0) restrictions.push("no_care_team_seats");
 
   const reachable = new Set([...def.coreSubjects, ...def.selectableSubjects]);
+  const homeworkAllowance: PlanDecisionVM["homeworkAllowance"] =
+    def.homeworkAllowance.kind === "unlimited"
+      ? { kind: "unlimited" }
+      : def.homeworkAllowance.kind === "monthly_active_minutes"
+        ? { kind: "monthly_cap", minutesPerMonth: def.homeworkAllowance.activeMinutesPerMonth ?? 120 }
+        : { kind: "not_included" };
+
+  const iepReportCadence: PlanDecisionVM["iepReportCadence"] =
+    def.iepReportCadence.kind === "weekly"
+      ? "weekly"
+      : def.iepReportCadence.kind === "monthly"
+        ? "monthly"
+        : "none";
 
   return {
     charge: {
@@ -119,6 +143,8 @@ export function planDecision(id: FamilyPlanId, opts: { annualAmountCents: number
             minutesPerWeek: def.weeklyInstructionMinutes,
             pooledAcrossSubjects: def.usagePooling === "all_included_subjects",
           },
+    homeworkAllowance,
+    iepReportCadence,
     subjects: {
       included: def.coreSubjects.length,
       chooseUpTo: def.selectableSubjectLimit,
@@ -132,6 +158,8 @@ export function planDecision(id: FamilyPlanId, opts: { annualAmountCents: number
       catalogTotal: ALL_TUTOR_KEYS.length,
     },
     collaboration: seats,
+    optionalCollaborationRoles: [...def.optionalCollaborationRoles],
+    focusIncluded: def.focusIncluded,
     restrictions,
   };
 }

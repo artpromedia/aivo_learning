@@ -1,4 +1,5 @@
 import * as React from "react";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-types";
 import { paidPlans, savingsRenderable } from "@/lib/marketing/family-pricing-types";
@@ -7,6 +8,7 @@ import { Cta } from "@/components/marketing/primitives/Cta";
 import { FamilyPlanCards } from "./FamilyPlanCards";
 import { FocusAddOnCard } from "./FocusAddOnCard";
 import { MixedPlanExamples } from "./MixedPlanExamples";
+import { SupportCostComparisonTable } from "./SupportCostComparisonTable";
 
 /**
  * The ONE canonical family-pricing composition (design board 1b).
@@ -17,11 +19,11 @@ import { MixedPlanExamples } from "./MixedPlanExamples";
  * import this component and the shared adapter). Order:
  *
  *   plan cards (+ interval selector only when annual is served)
- *   → per-learner note (+ annual-pending note)
+ *   → per-learner note (+ annual-pending note + family experiences link)
  *   → household savings ladder + estimator      (only when savings are live)
  *   → mixed-plan examples                       (only when savings are live)
+ *   → U.S. monthly support cost comparison table
  *   → AIVO Focus add-on card                    (only when approved/served)
- *   → catalog version note
  *
  * Degraded ⇒ explanatory copy + safe CTAs, no figures anywhere.
  */
@@ -60,6 +62,11 @@ export async function FamilyPricingExperience({ vm, retryHref }: { vm: FamilyPri
         <FamilyPlanCards plans={vm.plans} annualAvailable={vm.annualAvailable} discountLive={savings} />
         <p className="mx-auto mt-5 max-w-[640px] text-center font-body text-sm leading-relaxed text-muted">{t("perLearnerNote")}</p>
         {!vm.annualAvailable ? <p className="mt-1.5 text-center font-body text-xs text-muted">{t("annualPending")}</p> : null}
+        <p className="mt-3 text-center font-body text-sm">
+          <Link href="/testimonials" className="font-bold text-ink underline decoration-subtle underline-offset-4 hover:text-primary">
+            {t("readExperiencesLink")}
+          </Link>
+        </p>
       </div>
 
       {savings ? (
@@ -68,6 +75,8 @@ export async function FamilyPricingExperience({ vm, retryHref }: { vm: FamilyPri
           <MixedPlanExamples vm={vm} />
         </>
       ) : null}
+
+      <SupportCostComparisonTable plans={vm.plans} />
 
       <FocusAddOnCard focus={vm.focus} />
     </section>

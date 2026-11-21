@@ -17344,8 +17344,18 @@
         "weeklyUnlimited": "Temps d'enseignement illimité",
         "seatsNone": "Compte parent principal uniquement — aucune place supplémentaire pour l'équipe d'accompagnement",
         "seatsEach": "{each, plural, one {Une place d'équipe d'accompagnement pour chacun} other {# places d'équipe d'accompagnement pour chacun}} : un aidant, un enseignant et un thérapeute",
-        "seatsPerRole": "Places d'équipe d'accompagnement : {caregiver, plural, one {# aidant} other {# aidants}} · {teacher, plural, one {# enseignant} other {# enseignants}} · {therapist, plural, one {# thérapeute} other {# thérapeutes}}"
-      }
+        "seatsPerRole": "Places d'équipe d'accompagnement : {caregiver, plural, one {# aidant} other {# aidants}} · {teacher, plural, one {# enseignant} other {# enseignants}} · {therapist, plural, one {# thérapeute} other {# thérapeutes}}",
+        "homeworkNotIncluded": "Aide aux devoirs IA incluse dans les formules payantes",
+        "homeworkMonthlyMinutes": "Aide aux devoirs IA : {minutes} minutes actives par mois",
+        "homeworkUnlimited": "Aide aux devoirs IA illimitée",
+        "iepReportsNone": "Bilans de progression IEP pour parents inclus dans les formules payantes",
+        "iepReportsMonthly": "Bilan mensuel de progression IEP et recommandations",
+        "iepReportsWeekly": "Bilan hebdomadaire de progression IEP et recommandations",
+        "seatsParentsAndCaregivers": "{parent} comptes parents + {caregiver} proche aidant supplémentaire",
+        "seatsFullTeam": "{parent} comptes parents + {caregiver} proches aidants + {therapist} thérapeute + {teacher} enseignant optionnel"
+      },
+      "proPremiumDiffBanner": "Aivo Premium coûte {diff} de plus par mois qu'Aivo Pro — avec Aide aux devoirs IA illimitée, bilans IEP hebdomadaires pour les parents, toutes les matières ainsi que des accès thérapeute, enseignant optionnel et proches aidants.",
+      "readExperiencesLink": "Lire les témoignages anonymisés des familles du pilote Aivo →"
     },
     "appDownload": {
       "prompt": "Vous préférez l’application ? Continuez sur iOS ou Android.",
@@ -22104,7 +22114,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "39,99 $/apprenant/mois · actif",
+                  "sub": "Voir la formule active, la facturation par élève et le moyen de paiement",
                   "title": "Forfait Famille"
                 },
                 {

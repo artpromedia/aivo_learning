@@ -17344,8 +17344,18 @@
         "weeklyUnlimited": "무제한 학습 시간",
         "seatsNone": "주 보호자 계정만 포함 — 추가 케어 팀 좌석 없음",
         "seatsEach": "{each, plural, other {돌봄 제공자·교사·치료사 각 #개의 케어 팀 좌석}}",
-        "seatsPerRole": "케어 팀 좌석: {caregiver, plural, other {돌봄 제공자 #개}} · {teacher, plural, other {교사 #개}} · {therapist, plural, other {치료사 #개}}"
-      }
+        "seatsPerRole": "케어 팀 좌석: {caregiver, plural, other {돌봄 제공자 #개}} · {teacher, plural, other {교사 #개}} · {therapist, plural, other {치료사 #개}}",
+        "homeworkNotIncluded": "AI 숙제 도우미는 유료 플랜에서 이용 가능",
+        "homeworkMonthlyMinutes": "AI 숙제 도우미: 월 {minutes}분 활성 이용",
+        "homeworkUnlimited": "무제한 AI 숙제 도우미",
+        "iepReportsNone": "보호자 IEP 진도 리포트는 유료 플랜에 포함",
+        "iepReportsMonthly": "매월 보호자 IEP 진도 리포트 및 권장 사항",
+        "iepReportsWeekly": "매주 보호자 IEP 진도 리포트 및 권장 사항",
+        "seatsParentsAndCaregivers": "보호자 계정 {parent}명 + 추가 돌봄자 {caregiver}명",
+        "seatsFullTeam": "보호자 계정 {parent}명 + 돌봄자 {caregiver}명 + 치료사 {therapist}명 + 선택 교사 {teacher}명"
+      },
+      "proPremiumDiffBanner": "Aivo Premium은 Aivo Pro보다 월 {diff} 더 높으며 무제한 AI 숙제 도우미, 매주 보호자 IEP 진도 리포트, 전체 과목 및 치료사·선택 교사·추가 돌봄자 좌석이 포함됩니다.",
+      "readExperiencesLink": "Aivo 파일럿 가족의 비식별 경험 사례 읽기 →"
     },
     "appDownload": {
       "prompt": "앱이 더 편하신가요? iOS 또는 Android에서 계속하세요.",
@@ -22104,7 +22114,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/학습자/월 · 활성",
+                  "sub": "활성 플랜, 학습자별 결제 및 결제 수단 확인",
                   "title": "가족 요금제"
                 },
                 {
