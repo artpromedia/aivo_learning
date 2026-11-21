@@ -7,3 +7,5 @@ out/
 *.tsbuildinfo
 .sites-runtime/
 .next-dev/
+.next-shop-e2e/
+.next-shop-unavailable/

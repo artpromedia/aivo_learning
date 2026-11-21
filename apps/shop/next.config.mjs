@@ -7,7 +7,7 @@ export default {
   ...(preview ? { output: 'export' } : { output: 'standalone' }),
   outputFileTracingRoot: path.join(__dirname, '../../'),
   trailingSlash: true,
-  distDir: process.env.AIVO_DEV_SERVER === '1' ? '.next-dev' : '.next',
+  distDir: process.env.NEXT_DIST_DIR || (process.env.AIVO_DEV_SERVER === '1' ? '.next-dev' : '.next'),
   images: { unoptimized: true },
   poweredByHeader: false,
   experimental: { cpus: 2 },
