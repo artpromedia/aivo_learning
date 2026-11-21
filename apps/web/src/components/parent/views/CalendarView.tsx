@@ -18,7 +18,7 @@ import { useParentLearners } from "../ParentLearnerContext";
 import { calendarMonthsShown, readCalendarMonths } from "./calendarMonths";
 
 const KIND_COLOR: Record<Session["kind"], string> = {
-  ai_lesson: "#203E36",
+  ai_lesson: "var(--fg-1)",
   therapy: "#C2410C",
   meeting: "#0EA5E9",
   assessment: "#D97706",

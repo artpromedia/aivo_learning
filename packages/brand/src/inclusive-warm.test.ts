@@ -16,34 +16,34 @@ import {
 describe("Inclusive Warm workspace variant", () => {
   it("uses the workspace purple ramp and cream/sage surfaces", () => {
     expect(LAVENDER_WARM).toEqual({
-      50: "#F7F3FC",
-      100: "#EFE8F8",
-      200: "#DED1F1",
-      300: "#BFA8E6",
-      400: "#9B78D6",
-      500: "#8A5FCF",
-      600: "#7949C4",
-      700: "#6336AA",
-      800: "#522C8E",
-      900: "#3F2270",
+      50: "#F8F3FE",
+      100: "#F1E8FC",
+      200: "#E9DCFA",
+      300: "#CBB2E6",
+      400: "#8A54CA",
+      500: "#7B4CC0",
+      600: "#6836AA",
+      700: "#502784",
+      800: "#42256D",
+      900: "#321B54",
     });
     expect(LAVENDER).not.toEqual(LAVENDER_WARM);
     expect(INCLUSIVE_WARM_PALETTE_WARM).toMatchObject({
-      primary: "#7949C4",
-      primaryHover: "#6336AA",
-      primaryDeep: "#522C8E",
-      primarySoft: "#F0EAF8",
-      bgPage: "#FFFEFA",
-      bgCard: "#FAFBF7",
-      bgRaised: "#F1F4EC",
-      ink: "#203E36",
-      inkMuted: "#56645C",
-      border: "#E7EDDF",
+      primary: "#6836AA",
+      primaryHover: "#502784",
+      primaryDeep: "#42256D",
+      primarySoft: "#EFE5FC",
+      bgPage: "#FFFAF1",
+      bgCard: "#FFFFFF",
+      bgRaised: "#F3F7EF",
+      ink: "#143F35",
+      inkMuted: "#425C52",
+      border: "#E5EFDF",
     });
     expect(contrastRatio(INCLUSIVE_WARM_PALETTE_WARM.ink, INCLUSIVE_WARM_PALETTE_WARM.bgPage)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(INCLUSIVE_WARM_PALETTE_WARM.inkMuted, INCLUSIVE_WARM_PALETTE_WARM.border)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio("#FFFFFF", INCLUSIVE_WARM_PALETTE_WARM.primary)).toBeGreaterThanOrEqual(4.5);
-    expect(INCLUSIVE_WARM_GRADIENTS_WARM.brand).toContain("#7949C4");
+    expect(INCLUSIVE_WARM_GRADIENTS_WARM.brand).toContain("#6836AA");
     expect(INCLUSIVE_WARM_GRADIENTS_WARM.sensoryBrand).toBe(INCLUSIVE_WARM_GRADIENTS.sensoryBrand);
   });
 

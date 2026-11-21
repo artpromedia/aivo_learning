@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Manrope:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
+@import url("../../../../packages/design-tokens/src/generated/tokens.css");
   *{box-sizing:border-box;}
   body{margin:0;font-family:'Nunito',sans-serif;}
   .lbl{font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;color:#475569;margin:0 0 4px 2px;letter-spacing:0.02em;}
@@ -23,29 +24,29 @@
   .capsub{flex:none;text-align:center;font-size:13px;margin:9px 0 18px;line-height:1.45;}
   .panel{width:280px;aspect-ratio:1080 / 1920;display:flex;flex-direction:column;flex:none;border-radius:32px;padding:28px 22px 0;box-shadow:0 1px 3px rgba(15,23,42,0.12);overflow:hidden;}
   /* in-frame app UI: warm workspace tokens from apps/mobile/src/theme */
-  .ws{background:#FFFEFA;font-family:'DM Sans','Noto Color Emoji',sans-serif;color:#203E36;padding:31px 12px 0;text-align:left;}
-  .wt{font-family:'Manrope','Noto Color Emoji',sans-serif;font-weight:700;font-size:15px;color:#203E36;letter-spacing:-0.01em;}
-  .wh{font-family:'Manrope','Noto Color Emoji',sans-serif;font-weight:700;font-size:10px;color:#203E36;line-height:1.3;}
-  .wsub{font-size:9.5px;color:#56645C;line-height:1.4;margin-top:3px;}
-  .wbody{font-size:9.5px;color:#2F4A42;line-height:1.4;}
-  .wmeta{font-size:8.5px;color:#56645C;line-height:1.35;}
-  .wnum{font-family:'Manrope','Noto Color Emoji',sans-serif;font-weight:800;font-size:15px;color:#203E36;}
-  .wc{background:#FAFBF7;border:1px solid #DEE3D9;border-radius:8px;padding:7px 8px;}
+  .ws{background:var(--workspace-warm-canvas);font-family:'DM Sans','Noto Color Emoji',sans-serif;color:var(--workspace-warm-fg-1);padding:31px 12px 0;text-align:left;}
+  .wt{font-family:'Manrope','Noto Color Emoji',sans-serif;font-weight:700;font-size:15px;color:var(--workspace-warm-fg-1);letter-spacing:-0.01em;}
+  .wh{font-family:'Manrope','Noto Color Emoji',sans-serif;font-weight:700;font-size:10px;color:var(--workspace-warm-fg-1);line-height:1.3;}
+  .wsub{font-size:9.5px;color:var(--workspace-warm-fg-3);line-height:1.4;margin-top:3px;}
+  .wbody{font-size:9.5px;color:var(--workspace-warm-fg-2);line-height:1.4;}
+  .wmeta{font-size:8.5px;color:var(--workspace-warm-fg-3);line-height:1.35;}
+  .wnum{font-family:'Manrope','Noto Color Emoji',sans-serif;font-weight:800;font-size:15px;color:var(--workspace-warm-fg-1);}
+  .wc{background:var(--workspace-warm-card);border:1px solid var(--workspace-warm-border);border-radius:8px;padding:7px 8px;}
   .wrow{display:flex;justify-content:space-between;align-items:center;gap:6px;}
   .wtag{display:inline-block;font-size:8.5px;font-weight:700;border-radius:6px;padding:2px 6px;}
-  .wlink{color:#6336AA;font-weight:700;font-size:9px;white-space:nowrap;}
-  .wbtn{background:#203E36;color:#FFFEFA;border-radius:8px;font-weight:700;font-size:10px;padding:7px 10px;text-align:center;}
-  .wseg{flex:1;height:4px;border-radius:9999px;background:#DEE3D9;}
-  .wseg.on{background:#7949C4;}
-  .wchoice{background:#FFFFFF;border:1.5px solid #DEE3D9;border-radius:10px;padding:11px 0;text-align:center;font-family:'Manrope','Noto Color Emoji',sans-serif;font-weight:800;font-size:14px;color:#2A2433;}
-  .wpill{background:#F1F4EC;border:1px solid #DEE3D9;border-radius:9999px;padding:3px 7px;font-size:8.5px;font-weight:700;color:#2F4A42;}
-  .wpref{display:flex;align-items:center;gap:7px;background:#FAFBF7;border:1px solid #DEE3D9;border-radius:8px;padding:6px 8px;margin-bottom:5px;font-size:12px;}
+  .wlink{color:var(--workspace-warm-primary-dark);font-weight:700;font-size:9px;white-space:nowrap;}
+  .wbtn{background:var(--workspace-warm-primary);color:var(--workspace-warm-card);border-radius:8px;font-weight:700;font-size:10px;padding:7px 10px;text-align:center;}
+  .wseg{flex:1;height:4px;border-radius:9999px;background:var(--workspace-warm-border);}
+  .wseg.on{background:var(--workspace-warm-primary);}
+  .wchoice{background:#FFFFFF;border:1.5px solid var(--workspace-warm-border);border-radius:10px;padding:11px 0;text-align:center;font-family:'Manrope','Noto Color Emoji',sans-serif;font-weight:800;font-size:14px;color:#2A2433;}
+  .wpill{background:var(--workspace-warm-pill-hover);border:1px solid var(--workspace-warm-border);border-radius:9999px;padding:3px 7px;font-size:8.5px;font-weight:700;color:var(--workspace-warm-fg-2);}
+  .wpref{display:flex;align-items:center;gap:7px;background:var(--workspace-warm-card);border:1px solid var(--workspace-warm-border);border-radius:8px;padding:6px 8px;margin-bottom:5px;font-size:12px;}
   .won,.woff{font-size:8.5px;font-weight:800;border-radius:9999px;padding:2px 7px;}
   .won{background:#0D9488;color:#fff;}
-  .woff{background:#E5E9E0;color:#56645C;}
+  .woff{background:#E5E9E0;color:var(--workspace-warm-fg-3);}
   .wmember{display:flex;gap:7px;align-items:center;}
   .wav{width:24px;height:24px;border-radius:9999px;color:#fff;font-size:8.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-  .wgoal{border-top:1px solid #DEE3D9;padding-top:6px;margin-top:6px;}
+  .wgoal{border-top:1px solid var(--workspace-warm-border);padding-top:6px;margin-top:6px;}
   .weyebrow{font-size:8px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#0B6B61;margin-bottom:2px;}
   .wpref span:first-child{font-family:'Noto Color Emoji',sans-serif;}
 </style>
@@ -87,7 +88,7 @@
       <div class="cap">A tutor that learns<br>how <span style="color:#FCD34D;">your child</span> learns</div>
       <div class="capsub" style="color:rgba(255,255,255,0.82);">14 AI tutors · adapts to every ability</div>
       <div class="ph"><div class="scr ws"><div class="notch"></div>
-        <div class="wrow"><span class="wmeta">Stage 3 of 6 · Try Together</span><span class="wtag" style="background:#F0EAF8;color:#6336AA;">Math</span></div>
+        <div class="wrow"><span class="wmeta">Stage 3 of 6 · Try Together</span><span class="wtag" style="background:var(--reference-lavender);color:var(--workspace-warm-primary-dark);">Math</span></div>
         <div style="display:flex;gap:3px;margin:6px 0 10px;"><span class="wseg on"></span><span class="wseg on"></span><span class="wseg on"></span><span class="wseg"></span><span class="wseg"></span><span class="wseg"></span></div>
         <div style="display:flex;gap:6px;align-items:flex-end;">
           <img src="assets/cloud-coach.png" alt="Cloud Coach" style="width:46px;flex-shrink:0;">
@@ -122,7 +123,7 @@
           <div class="wbody" style="margin-top:5px;">Aivo noticed: Alex read a full passage on their own.</div>
           <div class="wlink" style="margin-top:5px;">See the evidence</div>
         </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;"><span class="wtag" style="background:#E4F6F0;color:#0B6B61;">3 IEP goals</span><span class="wtag" style="background:#F0EAF8;color:#6336AA;">3 on care team</span><span class="wtag" style="background:#F1F4EC;color:#2F4A42;">Full progress</span></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;"><span class="wtag" style="background:#E4F6F0;color:#0B6B61;">3 IEP goals</span><span class="wtag" style="background:var(--reference-lavender);color:var(--workspace-warm-primary-dark);">3 on care team</span><span class="wtag" style="background:var(--workspace-warm-pill-hover);color:var(--workspace-warm-fg-2);">Full progress</span></div>
       </div></div>
     </div>
 
@@ -177,7 +178,7 @@
     <div class="panel" style="background:linear-gradient(165deg,#8B5CF6,#6D28D9);">
       <div class="cap">Calm, low-stimulation<br>by design</div>
       <div class="capsub" style="color:rgba(255,255,255,0.85);">Sensory-aware, never overwhelming</div>
-      <div class="ph"><div class="scr ws" style="background:#F1F4EC;"><div class="notch"></div>
+      <div class="ph"><div class="scr ws" style="--workspace-warm-fg-1:#203E36;--workspace-warm-fg-2:#2F4A42;--workspace-warm-fg-3:#56645C;--workspace-warm-card:#FAFBF7;--workspace-warm-border:#DEE3D9;background:#F1F4EC;"><div class="notch"></div>
         <div class="wt">Calm Space</div>
         <div class="wsub">Your lesson is saved. Take what you need.</div>
         <span class="wtag" style="background:#FAFBF7;border:1px solid #DEE3D9;color:#2F4A42;margin:7px 0 8px;">Low-stimulation on</span>

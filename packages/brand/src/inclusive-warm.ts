@@ -110,16 +110,16 @@ export const LAVENDER = {
 } as const;
 
 export const LAVENDER_WARM = {
-  50: "#F7F3FC",
-  100: "#EFE8F8",
-  200: "#DED1F1",
-  300: "#BFA8E6",
-  400: "#9B78D6",
-  500: "#8A5FCF",
-  600: "#7949C4",
-  700: "#6336AA",
-  800: "#522C8E",
-  900: "#3F2270",
+  50: "#F8F3FE",
+  100: "#F1E8FC",
+  200: "#E9DCFA",
+  300: "#CBB2E6",
+  400: "#8A54CA",
+  500: "#7B4CC0",
+  600: "#6836AA",
+  700: "#502784",
+  800: "#42256D",
+  900: "#321B54",
 } as const;
 
 export const SUNSHINE = {
@@ -201,19 +201,19 @@ export const INCLUSIVE_WARM_PALETTE = {
 
 export const INCLUSIVE_WARM_PALETTE_WARM = {
   ...INCLUSIVE_WARM_PALETTE,
-  primary: "#7949C4",
-  primaryHover: "#6336AA",
-  primaryDeep: "#522C8E",
-  primarySoft: "#F0EAF8",
-  bgPage: "#FFFEFA",
-  bgCard: "#FAFBF7",
-  bgRaised: "#F1F4EC",
-  ink: "#203E36",
-  inkMuted: "#56645C",
-  inkSubtle: "#56645C",
-  border: "#E7EDDF",
-  borderStrong: "#DEE3D9",
-  gradientStart: "#7949C4",
+  primary: "#6836AA",
+  primaryHover: "#502784",
+  primaryDeep: "#42256D",
+  primarySoft: "#EFE5FC",
+  bgPage: "#FFFAF1",
+  bgCard: "#FFFFFF",
+  bgRaised: "#F3F7EF",
+  ink: "#143F35",
+  inkMuted: "#425C52",
+  inkSubtle: "#425C52",
+  border: "#E5EFDF",
+  borderStrong: "#CED6C9",
+  gradientStart: "#6836AA",
 } as const;
 
 export type InclusiveWarmColor = keyof typeof INCLUSIVE_WARM_PALETTE;
@@ -405,15 +405,15 @@ export const INCLUSIVE_WARM_BY_MODE: Record<
 export const INCLUSIVE_WARM_BY_MODE_WARM: typeof INCLUSIVE_WARM_BY_MODE = {
   standard: {
     ...INCLUSIVE_WARM_BY_MODE.standard,
-    bgPage: "#FFFEFA",
-    bgCard: "#FAFBF7",
-    bgRaised: "#F1F4EC",
-    primary: "#7949C4",
-    primaryHover: "#6336AA",
-    ink: "#203E36",
-    inkMuted: "#56645C",
-    border: "#DEE3D9",
-    ringFocus: "#7949C4",
+    bgPage: "#FFFAF1",
+    bgCard: "#FFFFFF",
+    bgRaised: "#F3F7EF",
+    primary: "#6836AA",
+    primaryHover: "#502784",
+    ink: "#143F35",
+    inkMuted: "#425C52",
+    border: "#CED6C9",
+    ringFocus: "#6836AA",
   },
   calm: {
     ...INCLUSIVE_WARM_BY_MODE.calm,

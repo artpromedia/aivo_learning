@@ -83,7 +83,7 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
         <div className="mb-4 font-heading text-base font-bold text-ink">{tl("skillMastery")}</div>
         <div className="flex flex-col gap-4">
           {m.bySubject.map((x) => {
-            const color = SUBJECT_COLOR[x.subject] ?? "#203E36";
+            const color = SUBJECT_COLOR[x.subject] ?? "var(--fg-1)";
             return (
               <div key={x.subject}>
                 <div className="mb-1.5 flex justify-between text-sm">

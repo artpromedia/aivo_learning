@@ -30,9 +30,9 @@ describe("Steady Signal", () => {
   it("warms only light appearance colors while preserving role and high-contrast semantics", () => {
     const warm = resolveSteadySignalWarm({ appearance: "light", role: "learner" });
     const classic = resolveSteadySignal({ appearance: "light", role: "learner" });
-    expect(warm.colors.canvas).toBe("#FFFEFA");
-    expect(warm.colors.surface).toBe("#FAFBF7");
-    expect(warm.colors.signal).toBe("#7949C4");
+    expect(warm.colors.canvas).toBe("#FFFAF1");
+    expect(warm.colors.surface).toBe("#FFFFFF");
+    expect(warm.colors.signal).toBe("#6836AA");
     expect(warm.colors.accent).toBe(classic.colors.accent);
     expect(contrastRatio(warm.colors.inkMuted, warm.colors.surface)).toBeGreaterThanOrEqual(4.5);
     expect(getSteadySignalWarmDataset()["data-workspace-theme"]).toBe("warm");

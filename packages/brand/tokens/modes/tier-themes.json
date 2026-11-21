@@ -84,16 +84,16 @@
   "tierThemesWarm": {
     "EARLY": {
       "colors": {
-        "bg": "#FFFEFA",
-        "surface": "#FAFBF7",
-        "surfaceAlt": "#F1F4EC",
-        "primary": "#7949C4",
-        "primarySoft": "#F0EAF8"
+        "bg": "#FFFAF1",
+        "surface": "#FFFFFF",
+        "surfaceAlt": "#F3F7EF",
+        "primary": "#6836AA",
+        "primarySoft": "#EFE5FC"
       },
       "mobile": {
-        "tabBar": "#FAFBF7",
-        "tabBarActive": "#7949C4",
-        "border": "#DEE3D9"
+        "tabBar": "#FFFFFF",
+        "tabBarActive": "#6836AA",
+        "border": "#CED6C9"
       },
       "radius": { "sm": 8, "md": 10, "lg": 12, "pill": 999 }
     },
@@ -106,16 +106,16 @@
     },
     "HIGH": {
       "colors": {
-        "bg": "#FFFEFA",
-        "surface": "#FAFBF7",
-        "surfaceAlt": "#F1F4EC",
-        "primary": "#7949C4",
-        "primarySoft": "#F0EAF8"
+        "bg": "#FFFAF1",
+        "surface": "#FFFFFF",
+        "surfaceAlt": "#F3F7EF",
+        "primary": "#6836AA",
+        "primarySoft": "#EFE5FC"
       },
       "mobile": {
-        "tabBar": "#FAFBF7",
-        "tabBarActive": "#7949C4",
-        "border": "#DEE3D9"
+        "tabBar": "#FFFFFF",
+        "tabBarActive": "#6836AA",
+        "border": "#CED6C9"
       },
       "radius": { "sm": 8, "md": 10, "lg": 12, "pill": 999 }
     }

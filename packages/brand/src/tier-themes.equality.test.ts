@@ -86,29 +86,29 @@ describe("tier-theme token consolidation equivalence", () => {
 describe("warm tier-theme variants", () => {
   const warmColorOverrides = {
     EARLY: {
-      bg: "#FFFEFA",
-      surface: "#FAFBF7",
-      surfaceAlt: "#F1F4EC",
-      primary: "#7949C4",
-      primarySoft: "#F0EAF8",
+      bg: "#FFFAF1",
+      surface: "#FFFFFF",
+      surfaceAlt: "#F3F7EF",
+      primary: "#6836AA",
+      primarySoft: "#EFE5FC",
     },
     MIDDLE: {
       primary: "#7949C4",
       primarySoft: "#F0EAF8",
     },
     HIGH: {
-      bg: "#FFFEFA",
-      surface: "#FAFBF7",
-      surfaceAlt: "#F1F4EC",
-      primary: "#7949C4",
-      primarySoft: "#F0EAF8",
+      bg: "#FFFAF1",
+      surface: "#FFFFFF",
+      surfaceAlt: "#F3F7EF",
+      primary: "#6836AA",
+      primarySoft: "#EFE5FC",
     },
   } as const;
 
   const warmMobileOverrides = {
-    EARLY: { tabBar: "#FAFBF7", tabBarActive: "#7949C4", border: "#DEE3D9" },
+    EARLY: { tabBar: "#FFFFFF", tabBarActive: "#6836AA", border: "#CED6C9" },
     MIDDLE: {},
-    HIGH: { tabBar: "#FAFBF7", tabBarActive: "#7949C4", border: "#DEE3D9" },
+    HIGH: { tabBar: "#FFFFFF", tabBarActive: "#6836AA", border: "#CED6C9" },
   } as const;
 
   for (const tier of ["EARLY", "MIDDLE", "HIGH"] as const) {

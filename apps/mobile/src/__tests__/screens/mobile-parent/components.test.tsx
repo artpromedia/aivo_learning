@@ -95,7 +95,7 @@ test("list rows are accessible buttons and tabs announce the selected item", () 
     outlineColor: C.actionBg,
     outlineOffset: 2,
   });
-  expect(C.actionBg).toBe("#203E36");
+  expect(C.actionBg).toBe("#6836AA");
 });
 
 test("resultState preserves emptiness, permission, retryable errors, and network-specific offline state", () => {
