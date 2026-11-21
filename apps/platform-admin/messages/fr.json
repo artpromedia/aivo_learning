@@ -5774,6 +5774,8 @@
     },
     "common": {
       "tableRegion": "Tableau défilant",
+      "readSessionExpired": "Votre session a expiré.",
+      "readSignInAgain": "Se reconnecter",
       "unavailable": "Indisponible",
       "retry": "Réessayer",
       "noConsent": "Aucun consentement en cours n’est enregistré.",

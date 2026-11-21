@@ -55,8 +55,8 @@ export function OtpInput({ onComplete, disabled }: { onComplete?: (code: string)
           onPaste={onPaste}
           onFocus={(e) => e.target.select()}
           className={cn(
-            "h-[54px] w-full rounded-xl border-[1.5px] text-center font-mono text-xl font-bold text-ink outline-none transition",
-            v ? "border-aivo-primary-light bg-aivo-primary/5" : "border-plane-200 bg-white",
+            "h-[54px] w-full min-w-0 rounded-xl border-[1.5px] text-center font-mono text-xl font-bold text-ink outline-none transition",
+            v ? "border-aivo-primary-light bg-aivo-primary/5" : "platform-field border-plane-200 bg-white",
           )}
         />
       ))}

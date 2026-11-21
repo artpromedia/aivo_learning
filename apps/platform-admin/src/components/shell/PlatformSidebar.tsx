@@ -174,7 +174,7 @@ export function PlatformSidebar({
                         aria-current={active ? "page" : undefined}
                         title={rail ? item.label : undefined}
                         className={cn(
-                          "flex min-h-9 items-center gap-2.5 rounded-md py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+                          "platform-nav-link flex min-h-9 items-center gap-2.5 rounded-md py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
                           rail ? "justify-center px-0 plane-rail:justify-start plane-rail:px-3" : "px-3",
                           active
                             ? "bg-ws-pill text-white "

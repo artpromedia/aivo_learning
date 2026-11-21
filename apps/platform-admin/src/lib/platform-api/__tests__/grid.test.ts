@@ -27,6 +27,16 @@ describe("identity staff directory grid contract", () => {
     });
   });
 
+  it("does not convert an unsupported response to an empty list", () => {
+    expect(() => adaptPage({ status: "unavailable" }, adaptOperator)).toThrow("invalid_grid_response");
+    expect(() => adaptPage(null, adaptOperator)).toThrow("invalid_grid_response");
+  });
+
+  it("leaves the source timestamp blank when the response does not provide one", () => {
+    expect(adaptPage({ staff: [] }, adaptOperator).asOf).toBe("");
+    expect(adaptPage({ staff: [], asOf: "2026-11-21T12:00:00Z" }, adaptOperator).asOf).toBe("2026-11-21T12:00:00Z");
+  });
+
   it("preserves server pagination when the endpoint supplies it", () => {
     const page = adaptPage({
       rows: [{ id: "row" }], total: 12, nextCursor: "opaque-next", prevCursor: "opaque-prev", offset: 6,

@@ -122,7 +122,7 @@ function ConfirmDialogBody({
       }}
     >
       <div
-        className="w-[min(520px,100%)] rounded-3xl bg-white p-6 shadow-2xl"
+        className="max-h-full w-[min(520px,100%)] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
@@ -135,7 +135,7 @@ function ConfirmDialogBody({
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${danger ? "border-red-200 bg-red-50 text-red-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>
             <AlertTriangle className="h-5 w-5" />
           </span>
-          <div>
+          <div className="min-w-0 break-words">
             <h2 id="confirm-dialog-title" className="font-heading text-lg font-semibold text-ink">{config.title}</h2>
             <p id="confirm-dialog-description" className="mt-1 text-sm leading-snug text-slate-500">{description}</p>
           </div>
@@ -149,7 +149,7 @@ function ConfirmDialogBody({
               onChange={(event) => setReason(event.target.value)}
               rows={3}
               placeholder={config.reasonPlaceholder ?? t("reasonPlaceholder")}
-              className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
+              className="platform-field w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
             />
           </label>
         ) : null}
@@ -168,7 +168,7 @@ function ConfirmDialogBody({
           </p>
         ) : null}
 
-        <div className="mt-5 flex justify-end gap-2.5">
+        <div className="mt-5 flex flex-wrap justify-end gap-2.5">
           <Button variant="ghost" disabled={busy} onClick={closeWhenIdle}>{t("cancel")}</Button>
           <Button variant={danger ? "danger" : "primary"} disabled={!reasonOk || busy} onClick={confirm}>
             {busy ? t("working") : config.confirmLabel ?? t("confirm")}

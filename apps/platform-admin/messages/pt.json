@@ -5774,6 +5774,8 @@
     },
     "common": {
       "tableRegion": "Tabela rolável",
+      "readSessionExpired": "Sua sessão expirou.",
+      "readSignInAgain": "Entrar novamente",
       "unavailable": "Indisponível",
       "retry": "Tentar novamente",
       "noConsent": "Não há registro de consentimento vigente.",

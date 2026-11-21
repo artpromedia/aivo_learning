@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
-import { History, RotateCcw, RotateCw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, History, RotateCcw, RotateCw, ShieldCheck } from "lucide-react";
 import type { ReceiptDiffEntry } from "@aivo/admin-contracts/receipt";
 import { DiffViewer } from "@/components/ui/OperationReceipt";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { bffGet, bffMutate } from "@/lib/platform-api/client";
 import { useSectionSource } from "@/components/ui/SectionState";
+import { ConsoleReadAccessState, consoleReadFailure, type ConsoleReadFailure } from "@/components/ui/PermissionStates";
 import { cn } from "@/lib/cn";
 
 /**
@@ -48,7 +49,7 @@ export function ConfigClient({ canManage, operator }: { canManage: boolean; oper
   const dateTime = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [domains, setDomains] = useState<ConfigDomain[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<ConsoleReadFailure | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [validated, setValidated] = useState<"idle" | "validating" | "ok" | "failed">("idle");
@@ -59,21 +60,25 @@ export function ConfigClient({ canManage, operator }: { canManage: boolean; oper
   const { run, node } = useStepUp(operator);
 
   const load = useCallback(async () => {
-    setFailed(false);
+    setFailure(null);
     const res = await bffGet<ConfigDomain[]>(
       CONFIG_PATH,
-      () => [],
+      () => null,
       (wire) => {
         const list = (wire as { domains?: unknown })?.domains;
         if (!Array.isArray(list) || !list.every((d) => d && typeof d.key === "string" && typeof d.label === "string" && Number.isInteger(d.version) && d.values && typeof d.values === "object" && !Array.isArray(d.values) && Object.values(d.values).every((v) => typeof v === "string") && Array.isArray(d.history))) throw new Error("invalid_config_registry");
         return list as ConfigDomain[];
       },
     );
-    if (res.status === "error") setFailed(true);
-    else setDomains(res.status === "success" ? res.data : []);
+    if (res.status === "error") {
+      setDomains(null);
+      setActive(null);
+      setConfirm(null);
+      setFailure(consoleReadFailure(res.error));
+    } else setDomains(res.status === "success" ? res.data : []);
   }, []);
   useEffect(() => { void load(); }, [load]);
-  useSectionSource("admin-svc · platform-config", { kind: "summary", status: failed ? "failed" : domains === null ? "loading" : "ready", freshness: failed ? "unavailable" : "live" }, load);
+  useSectionSource("admin-svc · platform-config", { kind: "summary", status: failure ? "failed" : domains === null ? "loading" : "ready", freshness: failure ? "unavailable" : "live" }, load);
 
 
   const domain = domains?.find((d) => d.key === active) ?? null;
@@ -139,14 +144,19 @@ export function ConfigClient({ canManage, operator }: { canManage: boolean; oper
       return res;
     });
 
-  if (failed) {
+  if (failure === "denied" || failure === "expired") {
+    return <ConsoleReadAccessState expired={failure === "expired"} />;
+  }
+
+  if (failure === "unavailable") {
     return (
-      <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-plane-200 bg-white p-10 text-center">
-        <p className="text-sm font-bold text-slate-600">{t("loadFailedTitle")}</p>
-        <p className="max-w-md text-xs text-slate-500">
-          {t("loadFailedBody")}
-        </p>
-        <button type="button" onClick={() => void load()} className="inline-flex items-center gap-1.5 rounded-md border border-plane-200 px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-plane-50">
+      <div className="platform-config-warning flex flex-col items-center gap-3 rounded-xl border border-ws-border bg-white p-8 text-center">
+        <div role="alert" className="flex flex-col items-center gap-2">
+          <AlertTriangle className="h-6 w-6 text-freshness-stale" aria-hidden />
+          <p className="text-sm font-bold text-ink">{t("loadFailedTitle")}</p>
+          <p className="max-w-md text-sm text-slate-500">{t("loadFailedBody")}</p>
+        </div>
+        <button type="button" onClick={() => void load()} className="inline-flex min-h-8 items-center gap-1.5 rounded-action border border-plane-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-plane-50">
           <RotateCw className="h-3.5 w-3.5" aria-hidden /> {t("retry")}
         </button>
       </div>
@@ -191,11 +201,11 @@ export function ConfigClient({ canManage, operator }: { canManage: boolean; oper
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {Object.entries(d.values).map(([field, value]) => (
                   <label key={field} className="block">
-                    <span className="mb-1 block font-mono text-xs font-bold text-slate-500">{field}</span>
+                    <span className="mb-1 block break-words font-mono text-xs font-bold text-slate-500">{field}</span>
                     <input
                       value={draft[field] ?? value}
                       onChange={(e) => { setDraft((dr) => ({ ...dr, [field]: e.target.value })); setValidated("idle"); }}
-                      className="w-full rounded-lg border border-plane-200 px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-aivo-primary-light"
+                      className="platform-field w-full rounded-lg border border-plane-200 px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-aivo-primary-light"
                     />
                   </label>
                 ))}
@@ -215,19 +225,19 @@ export function ConfigClient({ canManage, operator }: { canManage: boolean; oper
                 <label className="block">
                   <span className="mb-1 block text-xs font-bold text-slate-500">{t("justificationLabel")}</span>
                   <input value={justification} onChange={(e) => setJustification(e.target.value)}
-                    className="w-full rounded-lg border border-plane-200 px-2.5 py-1.5 text-xs text-ink outline-none focus:border-aivo-primary-light" />
+                    className="platform-field w-full rounded-lg border border-plane-200 px-2.5 py-1.5 text-xs text-ink outline-none focus:border-aivo-primary-light" />
                 </label>
                 <label className="block">
                   <span className="mb-1 block text-xs font-bold text-slate-500">{t("referenceLabel")}</span>
                   <input value={changeRef} onChange={(e) => setChangeRef(e.target.value)} placeholder={t("referencePlaceholder")}
-                    className="w-full rounded-lg border border-plane-200 px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-aivo-primary-light" />
+                    className="platform-field w-full rounded-lg border border-plane-200 px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-aivo-primary-light" />
                 </label>
               </div>
 
               {error ? <p role="alert" className="rounded-lg bg-danger-wash px-3 py-2 text-xs font-bold text-audit-failed">{error}</p> : null}
 
-              <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setActive(null)} className="text-xs font-bold text-slate-500 underline-offset-2 hover:underline">
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => setActive(null)} className="min-h-6 text-xs font-bold text-slate-500 underline-offset-2 hover:underline">
                   {t("cancel")}
                 </button>
                 <button
@@ -243,7 +253,7 @@ export function ConfigClient({ canManage, operator }: { canManage: boolean; oper
                   disabled={validated !== "ok" || justification.trim().length < 5 || !changeRef.trim()}
                   onClick={() => setConfirm({ operationKey: "config.review", title: t("confirmTitle"), body: t("confirmBody", { domain: d.label, version: d.version + 1, reference: changeRef }) + "\n" + diff.map((entry) => `${entry.field}: ${entry.before} → ${entry.after}`).join("; ") + "\n" + justification, confirmLabel: t("confirmLabel"), tone: "neutral", onConfirm: async () => { setConfirm(null); return apply(); } })}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-md bg-aivo-primary px-4 py-1.5 text-xs font-bold text-white  disabled:opacity-40",
+                    "platform-primary inline-flex items-center gap-1.5 rounded-md bg-aivo-primary px-4 py-1.5 text-xs font-bold text-white disabled:opacity-40",
                   )}
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden />

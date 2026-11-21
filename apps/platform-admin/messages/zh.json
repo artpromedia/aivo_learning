@@ -5774,6 +5774,8 @@
     },
     "common": {
       "tableRegion": "可滚动表格",
+      "readSessionExpired": "你的会话已过期。",
+      "readSignInAgain": "重新登录",
       "unavailable": "不可用",
       "retry": "重试",
       "noConsent": "当前没有同意记录。",

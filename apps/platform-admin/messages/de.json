@@ -5774,6 +5774,8 @@
     },
     "common": {
       "tableRegion": "Tabelle mit horizontalem Bildlauf",
+      "readSessionExpired": "Ihre Sitzung ist abgelaufen.",
+      "readSignInAgain": "Erneut anmelden",
       "unavailable": "Nicht verfügbar",
       "retry": "Erneut versuchen",
       "noConsent": "Es liegt kein aktueller Einwilligungsdatensatz vor.",

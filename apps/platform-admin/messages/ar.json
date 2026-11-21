@@ -5774,6 +5774,8 @@
     },
     "common": {
       "tableRegion": "جدول قابل للتمرير",
+      "readSessionExpired": "انتهت صلاحية جلستك.",
+      "readSignInAgain": "تسجيل الدخول مجددًا",
       "unavailable": "غير متاح",
       "retry": "إعادة المحاولة",
       "noConsent": "لا يوجد سجل موافقة حالي.",

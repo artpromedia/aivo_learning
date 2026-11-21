@@ -5774,6 +5774,8 @@
     },
     "common": {
       "tableRegion": "スクロール可能な表",
+      "readSessionExpired": "セッションの有効期限が切れました。",
+      "readSignInAgain": "もう一度サインイン",
       "unavailable": "利用不可",
       "retry": "再試行",
       "noConsent": "有効な同意記録はありません。",

@@ -29,11 +29,11 @@ export function DashboardToolbar({
   const t = useTranslations("platformOverview");
   const locale = useLocale();
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
+    <div className="platform-overview-context flex flex-wrap items-center gap-x-3 gap-y-2.5">
       <span className="text-sm font-extrabold text-slate-700">{t("workspace", { team })}</span>
 
       {vm.periodAware ? (
-        <nav aria-label={t("periodLabel")} className="inline-flex rounded-full bg-ws-surface p-1">
+        <nav aria-label={t("periodLabel")} className="inline-flex max-w-full flex-wrap rounded-full bg-ws-surface p-1">
           {PERIODS.map((p: Period) => {
             const active = p === vm.period;
             return (

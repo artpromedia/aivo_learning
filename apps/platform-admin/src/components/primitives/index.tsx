@@ -3,10 +3,8 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 /**
- * Visual primitives — aligned with the AIVO Learning Design System.
- * Cards use generous rounding + soft slate-tinted shadows on white, headings
- * use Fredoka, primary actions use AIVO purple with a violet-tinted hover
- * shadow. Tones (ok/warn/danger/info) come from `aivo.success/warning/error`.
+ * Shared control-plane surfaces and actions. Theme-dependent colors and
+ * typography come from the design tokens.
  */
 
 /**
@@ -200,7 +198,7 @@ export function PageHeader({
     <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {eyebrow ? <div className="mb-3">{eyebrow}</div> : null}
-        <h1 className="font-heading text-xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-3xl">{title}</h1>
+        <h1 className="platform-page-title font-heading text-xl font-semibold leading-[1.1] tracking-tight text-ink sm:text-3xl">{title}</h1>
         {subtitle ? <p className="mt-2 max-w-[70ch] text-sm text-slate-600">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}

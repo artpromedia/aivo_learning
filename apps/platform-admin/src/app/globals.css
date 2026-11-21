@@ -1,8 +1,5 @@
-/* The generated token sheet — the same file apps/web imports and apps/mobile
-   compiles its theme from (packages/design-tokens/tokens.json). The control
-   plane reads the `admin` namespace out of it; nothing here re-declares a
-   colour. `--font-fredoka` / `--font-nunito` are injected by next/font in
-   app/layout.tsx, self-hosted to satisfy the strict CSP in middleware. */
+/* Control-plane aliases use the shared reference and workspace token sheet.
+   next/font supplies the self-hosted font faces in app/layout.tsx. */
 @import "@aivo/design-tokens/tokens.css";
 
 @tailwind base;
@@ -17,6 +14,21 @@
   --focus-ring-offset: 2px;
   --radius-md: 6px;
   --danger-strong: var(--state-recovery-fg);
+}
+
+:root[data-workspace-theme="warm"] {
+  --action-bg: var(--reference-violet);
+  --focus-ring-color: var(--reference-violet-focus);
+  --radius-md: var(--radius-input);
+  --admin-workspace-surface: var(--reference-white);
+  --admin-workspace-surface-rgb: var(--reference-white-rgb);
+  --admin-workspace-surface-strong: var(--reference-sage-band);
+  --admin-workspace-surface-strong-rgb: var(--reference-sage-band-rgb);
+  --admin-workspace-surface-border: var(--reference-border);
+  --admin-workspace-surface-border-rgb: var(--reference-border-rgb);
+  --admin-workspace-pill-hover: var(--workspace-warm-pill-hover);
+  --admin-workspace-pill-hover-rgb: var(--workspace-warm-pill-hover-rgb);
+  --platform-content-width: var(--reference-container);
 }
 
 html,
@@ -44,15 +56,85 @@ body {
   }
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h1,
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h2,
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h3,
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h4 {
-  font-weight: 600;
-  letter-spacing: -0.04em;
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, h2, h3, h4, .platform-metric) {
+  font-weight: 750;
+  letter-spacing: -0.035em;
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h1 {
-  font-weight: 550;
-  letter-spacing: -0.055em;
+:root[data-workspace-theme="warm"] .platform-page-title {
+  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.75rem);
+  overflow-wrap: anywhere;
+}
+
+:root[data-workspace-theme="warm"] .platform-auth-canvas {
+  background-color: var(--reference-paper);
+}
+
+:root[data-workspace-theme="warm"] .platform-auth-card {
+  border-color: var(--reference-border);
+  border-block-start: 0.5rem solid var(--reference-lavender);
+  border-radius: var(--radius-panel);
+}
+
+:root[data-workspace-theme="warm"] .platform-auth-title {
+  font-size: var(--fs-3xl);
+  line-height: 1.1;
+}
+
+:root[data-workspace-theme="warm"] .platform-auth-primary {
+  border-radius: var(--radius-action);
+}
+
+:root[data-workspace-theme="warm"] .platform-primary {
+  background: var(--action-bg);
+  border-radius: var(--radius-action);
+  color: var(--action-fg);
+}
+
+:root[data-workspace-theme="warm"] .platform-primary:hover:enabled {
+  background: var(--action-hover);
+}
+
+:root[data-workspace-theme="warm"] .platform-nav-link {
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+}
+
+:root[data-workspace-theme="warm"] .platform-nav-link[aria-current="page"] {
+  background: var(--reference-lavender);
+  color: var(--reference-lavender-deep);
+}
+
+:root[data-workspace-theme="warm"] .platform-nav-link[aria-current="page"] svg {
+  color: inherit;
+}
+
+:root[data-workspace-theme="warm"] .platform-overview-context {
+  background: var(--reference-sage);
+  border: 1px solid var(--reference-border);
+  border-radius: var(--radius-card);
+  padding: 0.875rem 1rem;
+}
+
+:root[data-workspace-theme="warm"] .platform-overview-kpi {
+  border-color: var(--reference-border);
+}
+
+:root[data-workspace-theme="warm"] .platform-grid-heading {
+  background: var(--reference-sage-band);
+  border-color: var(--reference-border);
+}
+
+:root[data-workspace-theme="warm"] :is(.platform-grid-warning, .platform-config-warning) {
+  background: var(--reference-peach-band);
+}
+
+/* Use the darker neutral rule for field boundaries. The light rule is for
+   panel separators, where it does not identify a control. */
+:root[data-workspace-theme="warm"] .platform-field {
+  border-color: var(--slate-400);
+}
+
+:root[data-workspace-theme="warm"] .platform-field:focus {
+  border-color: var(--focus-ring-color);
 }

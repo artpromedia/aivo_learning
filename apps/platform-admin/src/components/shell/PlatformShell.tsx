@@ -77,7 +77,7 @@ export function PlatformShell({
     <div className="min-h-screen bg-ws-canvas">
       <a
         href="#platform-main"
-        className="sr-only z-[200] rounded-md bg-ws-pill px-4 py-2 text-sm font-bold text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+        className="sr-only z-[200] rounded-action bg-ws-pill px-4 py-2 text-sm font-bold text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
       >
         {t("skipToContent")}
       </a>
@@ -133,7 +133,7 @@ export function PlatformShell({
         />
         <div className="min-w-0 flex-1">
           <ContextNav groups={groups} title={title} />
-          <main id="platform-main" tabIndex={-1} className="mx-auto w-full max-w-[1680px] px-4 pb-16 pt-6 outline-none sm:px-6 plane-wide:px-8">
+          <main id="platform-main" tabIndex={-1} className="mx-auto w-full max-w-[var(--platform-content-width,1680px)] px-4 pb-16 pt-6 outline-none sm:px-6 plane-wide:px-8">
             <SectionStateProvider>{children}</SectionStateProvider>
           </main>
         </div>

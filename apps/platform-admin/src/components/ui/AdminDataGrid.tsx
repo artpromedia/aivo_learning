@@ -18,6 +18,7 @@ import { preserveNavParams } from "@aivo/admin-contracts/record-links";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { useSectionSource } from "@/components/ui/SectionState";
+import { ConsoleReadAccessState, consoleReadFailure, type ConsoleReadFailure } from "@/components/ui/PermissionStates";
 
 export interface GridColumn<Row> {
   key: string;
@@ -38,7 +39,7 @@ export interface GridRowAction<Row> {
   manage?: boolean;
 }
 
-type GridStatus = "loading" | "ready" | "error";
+type GridStatus = "loading" | "ready" | ConsoleReadFailure;
 
 /**
  * AdminDataGrid — the server-cursor replacement for ui/DataTable.tsx
@@ -160,9 +161,12 @@ export function AdminDataGrid<Row extends { id: string }>({
             setStatus("ready");
           });
         },
-        () => {
+        (error: unknown) => {
           if (seq !== requestSeq.current) return;
-          setStatus("error");
+          setPage(null);
+          setSel({});
+          setMenuFor(null);
+          setStatus(consoleReadFailure(error instanceof Error ? error.message : undefined));
         },
       );
     },
@@ -175,8 +179,9 @@ export function AdminDataGrid<Row extends { id: string }>({
     sourceId,
     {
       kind: "list",
-      status: status === "error" ? "failed" : status === "ready" ? "ready" : "loading",
-      freshness: page?.missingSources?.length ? "partial" : "live",
+      status: status === "ready" ? "ready" : status === "loading" ? "loading" : "failed",
+      freshness: status !== "ready" && status !== "loading"
+        ? "unavailable" : page?.missingSources.length ? "partial" : "live",
     },
     sectionRetry,
   );
@@ -209,8 +214,13 @@ export function AdminDataGrid<Row extends { id: string }>({
     if (liveRef.current) liveRef.current.textContent = text;
   };
 
+  if (status === "denied" || status === "expired") {
+    return <ConsoleReadAccessState expired={status === "expired"} />;
+  }
+
+  const filtered = Boolean(queryControls && (query.search || query.filters.length || query.tab));
   return (
-    <div className="overflow-hidden rounded-xl border border-plane-200 bg-white">
+    <div className="overflow-hidden rounded-xl border border-ws-border bg-white">
       {/* Live region: selection + lifecycle announcements for screen readers. */}
       <div ref={liveRef} aria-live="polite" className="sr-only" />
 
@@ -226,19 +236,19 @@ export function AdminDataGrid<Row extends { id: string }>({
           </span>
         ) : null}
 
-        <div className="ms-auto flex items-center gap-1.5">
+        <div className="ms-auto flex max-w-full flex-wrap items-center gap-1.5">
           {queryControls && <><label className="sr-only" htmlFor={`grid-search-${heading}`}>{t("searchLabel", { heading })}</label>
           <input
             id={`grid-search-${heading}`}
             value={query.search}
             onChange={(e) => change({ search: e.target.value })}
             placeholder={t("searchPlaceholder", { heading: heading.toLowerCase() })}
-            className="h-8 w-[190px] rounded-lg border border-plane-200 px-2.5 text-xs text-ink outline-none placeholder:text-slate-500 focus:border-aivo-primary-light"
+            className="platform-field h-8 w-[190px] max-w-full rounded-lg border border-plane-200 bg-white px-2.5 text-xs text-ink outline-none placeholder:text-slate-500 focus:border-aivo-primary-light"
           /></>}
           {queryControls && savedViews?.length ? (
             <select
               aria-label={t("savedView")}
-              className="h-8 rounded-lg border border-plane-200 bg-white px-2 text-xs font-bold text-slate-600"
+              className="platform-field h-8 max-w-full rounded-lg border border-plane-200 bg-white px-2 text-xs font-bold text-slate-600"
               value=""
               onChange={(e) => {
                 const view = savedViews.find((v) => v.id === e.target.value);
@@ -267,7 +277,7 @@ export function AdminDataGrid<Row extends { id: string }>({
               key={`${filter.field}-${i}`}
               type="button"
               onClick={() => change({ filters: query.filters.filter((_, j) => j !== i) })}
-              className="inline-flex items-center gap-1 rounded-md border border-perm-narrowed-fg/20 bg-perm-narrowed-bg px-2.5 py-[3px] text-xs font-extrabold text-perm-narrowed-fg"
+              className="inline-flex min-h-6 items-center gap-1 rounded-action border border-perm-narrowed-fg/20 bg-perm-narrowed-bg px-2.5 py-[3px] text-xs font-extrabold text-perm-narrowed-fg"
             >
               {filterLabel(filter)}
               <X className="h-3 w-3" aria-hidden />
@@ -286,7 +296,7 @@ export function AdminDataGrid<Row extends { id: string }>({
 
       {/* ── bulk bar: every action defined + confirmed, export → wizard ── */}
       {selIds.length > 0 && bulkActions?.length ? (
-        <div className="flex items-center gap-2 border-y border-perm-narrowed-fg/15 bg-perm-narrowed-bg px-5 py-2">
+        <div className="flex flex-wrap items-center gap-2 border-y border-perm-narrowed-fg/15 bg-perm-narrowed-bg px-5 py-2">
           <span className="text-xs font-extrabold text-perm-narrowed-fg">{t("selected", { count: selIds.length })}</span>
           {bulkActions.map((action) => (
             <button
@@ -315,8 +325,8 @@ export function AdminDataGrid<Row extends { id: string }>({
 
       {/* ── tabs = named server filters ── */}
       {queryControls && tabs?.length ? (
-        <div className="flex items-center gap-1 border-b border-plane-100 px-5" role="tablist">
-          {[{ key: "", label: t("all") }, ...tabs].map((tab) => {
+        <div className="flex flex-wrap items-center gap-1 border-b border-plane-100 px-5" role="tablist">
+          {[{ key: "", label: t("all") }, ...tabs.filter((tab) => tab.key !== "")].map((tab) => {
             const on = tab.key === query.tab;
             return (
               <button
@@ -338,20 +348,22 @@ export function AdminDataGrid<Row extends { id: string }>({
 
       {/* ── partial-data banner: sources that failed are named, not zeroed ── */}
       {page && page.missingSources.length > 0 ? (
-        <div className="flex items-center gap-2 border-b border-plane-100 bg-freshness-partial/10 px-5 py-2 text-xs font-bold text-freshness-stale">
+        <div role="status" className="platform-grid-warning flex flex-wrap items-center gap-2 border-b border-plane-100 bg-freshness-partial/10 px-5 py-2 text-xs font-bold text-freshness-stale">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden />
           {t("partial", { sources: page.missingSources.join(", ") })}
-          <button type="button" onClick={() => load(query)} className="ms-auto inline-flex items-center gap-1 underline-offset-2 hover:underline">
+          <button type="button" onClick={() => load(query)} className="ms-auto inline-flex min-h-6 items-center gap-1 underline-offset-2 hover:underline">
             <RotateCw className="h-3 w-3" aria-hidden /> {t("retry")}
           </button>
         </div>
       ) : null}
 
       {/* ── table (≥834) / cards (<834). Same DOM order, same labels. ── */}
-      {status === "error" ? (
+      {status === "unavailable" ? (
         <div className="flex flex-col items-center gap-3 p-10 text-center">
-          <AlertTriangle className="h-6 w-6 text-freshness-stale" aria-hidden />
-          <p className="text-sm font-bold text-slate-600">{t("errorTitle")}</p>
+          <div role="alert" className="flex flex-col items-center gap-3">
+            <AlertTriangle className="h-6 w-6 text-freshness-stale" aria-hidden />
+            <p className="text-sm font-bold text-slate-600">{t("errorTitle")}</p>
+          </div>
           <button
             type="button"
             onClick={() => load(query)}
@@ -369,16 +381,16 @@ export function AdminDataGrid<Row extends { id: string }>({
       ) : rows.length === 0 ? (
         <div className="p-9 text-center">
           <p className="text-sm font-bold text-slate-600">
-            {query.search || query.filters.length ? t("emptyFiltered") : emptyTitle ?? t("emptyTitle")}
+            {filtered ? t("emptyFiltered") : emptyTitle ?? t("emptyTitle")}
           </p>
-          {emptyBody && !query.search && !query.filters.length ? (
+          {emptyBody && !filtered ? (
             <p className="mt-1 text-xs text-slate-500">{emptyBody}</p>
           ) : null}
-          {query.search || query.filters.length ? (
+          {filtered ? (
             <button
               type="button"
               onClick={() => change({ search: "", filters: [], tab: "" })}
-              className="mt-2 text-xs font-bold text-aivo-primary underline-offset-2 hover:underline"
+              className="mt-2 min-h-6 text-xs font-bold text-aivo-primary underline-offset-2 hover:underline"
             >
               {t("clearFilters")}
             </button>
@@ -395,7 +407,7 @@ export function AdminDataGrid<Row extends { id: string }>({
           >
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="border-b border-plane-100 bg-plane-50">
+                <tr className="platform-grid-heading border-b border-plane-100 bg-plane-50">
                   {selectable ? <th scope="col" className="w-10 py-[11px] ps-5"><span className="sr-only">{t("select")}</span></th> : null}
                   {columns.map((c) => {
                     const sorted = queryControls && query.sort?.columnKey === c.key ? query.sort.dir : null;
@@ -414,7 +426,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                             type="button"
                             onClick={() => toggleSort(c.key)}
                             aria-label={t("sortBy", { column: c.label })}
-                            className="inline-flex items-center gap-1.5 outline-offset-2"
+                            className="inline-flex min-h-6 items-center gap-1.5 outline-offset-2"
                           >
                             {c.label}
                             {sorted === "asc" ? <ChevronUp className="h-3 w-3 text-aivo-primary" aria-hidden />
@@ -472,7 +484,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                                 return n;
                               });
                             }}
-                            className="h-[17px] w-[17px] accent-aivo-primary"
+                              className="h-6 w-6 accent-aivo-primary"
                           />
                         </td>
                       ) : null}
@@ -587,7 +599,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                         <button
                           type="button"
                           onClick={() => onRowClick(row)}
-                          className="text-xs font-extrabold text-aivo-primary underline-offset-2 hover:underline"
+                          className="min-h-6 text-xs font-extrabold text-aivo-primary underline-offset-2 hover:underline"
                         >
                           {t("openRow", { name })}
                         </button>

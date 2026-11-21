@@ -5,8 +5,40 @@ import {
   Eye, Lock, RefreshCw, ShieldAlert, ShieldOff, TriangleAlert, Siren, UserCog,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { AdminStateId } from "@aivo/state-contract";
 import { cn } from "@/lib/cn";
+
+export type ConsoleReadFailure = "expired" | "denied" | "unavailable";
+
+export function consoleReadFailure(code: string | undefined): ConsoleReadFailure {
+  if (code === "HTTP_401") return "expired";
+  if (code === "HTTP_403") return "denied";
+  return "unavailable";
+}
+
+/** The BFF revoked or expired access while the console was already open. */
+export function ConsoleReadAccessState({ expired }: { expired: boolean }) {
+  const t = useTranslations("errors");
+  const common = useTranslations("platformB.common");
+  const pathname = usePathname();
+  const search = useSearchParams()?.toString();
+  const next = search ? `${pathname}?${search}` : pathname;
+  return (
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-lg border border-ws-border bg-white p-6 text-center">
+      <ShieldOff className="h-6 w-6 text-perm-denied-fg" aria-hidden />
+      <p className="text-sm font-bold text-ink">{expired ? common("readSessionExpired") : t("deniedTitle")}</p>
+      {expired ? (
+        <a
+          href={`/login?next=${encodeURIComponent(next)}`}
+          className="inline-flex min-h-8 items-center rounded-action px-3 text-sm font-bold text-action underline underline-offset-2"
+        >
+          {common("readSignInAgain")}
+        </a>
+      ) : <p className="max-w-md text-sm text-slate-600">{t("deniedBody")}</p>}
+    </div>
+  );
+}
 
 /**
  * Permission-transparency chrome (admin design docs 05 §A and 12; board 1c).

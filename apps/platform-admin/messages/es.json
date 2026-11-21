@@ -5774,6 +5774,8 @@
     },
     "common": {
       "tableRegion": "Tabla desplazable",
+      "readSessionExpired": "Tu sesión ha caducado.",
+      "readSignInAgain": "Volver a iniciar sesión",
       "unavailable": "No disponible",
       "retry": "Reintentar",
       "noConsent": "No hay un registro de consentimiento vigente.",

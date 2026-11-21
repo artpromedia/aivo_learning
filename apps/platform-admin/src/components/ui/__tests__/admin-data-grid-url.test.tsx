@@ -12,6 +12,7 @@ import { AdminDataGrid } from "../AdminDataGrid";
 let search = "";
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(search),
+  usePathname: () => "/platform/emails",
 }));
 
 type Row = { id: string };
@@ -117,6 +118,27 @@ describe("AdminDataGrid query ⇄ router search params", () => {
 
     expect(fetcher).toHaveBeenCalled();
     expect(fetcher.mock.calls.every(([q]) => q.tab === "Failed")).toBe(true);
+    expect(container.textContent).toContain(enMessages.adminDataGrid.emptyFiltered);
+    expect(container.querySelectorAll('[role="tab"][aria-selected="false"]')).toHaveLength(2);
+  });
+
+  it.each([
+    ["HTTP_401", enMessages.platformB.common.readSessionExpired],
+    ["HTTP_403", enMessages.errors.deniedTitle],
+  ])("replaces previously visible records when the BFF returns %s", async (code, title) => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await render(async () => ({ ...EMPTY_PAGE, rows: [{ id: "old email row" }], total: 1 }));
+    expect(container.textContent).toContain("old email row");
+
+    search = "tab=Failed";
+    await render(async () => { throw new Error(code); });
+    expect(container.textContent).not.toContain("old email row");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(title);
+    expect(container.querySelector("a")?.getAttribute("href")).toBe(
+      code === "HTTP_401" ? "/login?next=%2Fplatform%2Femails%3Ftab%3DFailed" : undefined,
+    );
   });
 
   it("follows a same-route navigation to a different tab", async () => {

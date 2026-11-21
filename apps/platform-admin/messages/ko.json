@@ -5774,6 +5774,8 @@
     },
     "common": {
       "tableRegion": "스크롤 가능한 표",
+      "readSessionExpired": "세션이 만료되었습니다.",
+      "readSignInAgain": "다시 로그인",
       "unavailable": "사용할 수 없음",
       "retry": "다시 시도",
       "noConsent": "현재 동의 기록이 없습니다.",

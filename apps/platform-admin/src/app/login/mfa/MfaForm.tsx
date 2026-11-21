@@ -173,7 +173,7 @@ export function MfaForm({
       <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-aivo-primary/20 bg-aivo-primary/5 text-aivo-primary">
         {method === "webauthn" ? <Fingerprint className="h-6 w-6" /> : <Lock className="h-6 w-6" />}
       </span>
-      <h2 className="font-heading text-xl font-semibold text-ink">{heading}</h2>
+      <h1 className="platform-auth-title font-heading text-xl font-semibold text-ink">{heading}</h1>
       <p className="mt-1.5 text-sm leading-snug text-slate-500">{intro}</p>
 
       {useRecovery ? (
@@ -190,7 +190,7 @@ export function MfaForm({
               onChange={(e) => setRecoveryCode(e.target.value)}
               placeholder="XXXX-XXXX-XXXX"
               dir="ltr"
-              className="h-12 w-full rounded-xl border border-slate-200 px-4 font-mono text-base tracking-wider text-ink outline-none focus:border-aivo-primary"
+              className="platform-field h-12 w-full rounded-xl border border-slate-200 px-4 font-mono text-base tracking-wider text-ink outline-none focus:border-aivo-primary"
             />
             <p className="mt-2 text-xs text-slate-500">{t("recoveryNote")}</p>
           </div>

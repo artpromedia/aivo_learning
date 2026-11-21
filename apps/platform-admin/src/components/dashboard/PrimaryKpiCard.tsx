@@ -48,7 +48,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
             {kpi.state === "permission_limited" ? t("kpiNotIncluded") : t("kpiUnavailable")}
           </div>
         ) : (
-          <div className="font-heading text-3xl font-semibold leading-none tracking-tight tabular-nums text-ink">{kpi.value}</div>
+          <div className="platform-metric break-words font-heading text-3xl font-semibold leading-none tracking-tight tabular-nums text-ink">{kpi.value}</div>
         )}
         <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="rounded-full bg-white px-2 py-0.5 text-xs font-extrabold text-slate-600">
@@ -81,7 +81,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
 
   const cls = cn(
     "block rounded-card border p-5",
-    kpi.status ? STATUS_RING[kpi.status] : "border-transparent bg-ws-surface",
+    kpi.status ? STATUS_RING[kpi.status] : "platform-overview-kpi border-transparent bg-ws-surface",
     unreadable ? "opacity-90" : "",
   );
 
@@ -97,7 +97,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
         })}
         className={cn(
           cls,
-          "group transition hover:border-ws-border hover:shadow-[0_4px_16px_rgba(27,26,34,0.08)] motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+          "group transition hover:border-plane-300 hover:shadow-sm motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
         )}
       >
         {body}

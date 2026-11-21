@@ -40,12 +40,14 @@ export function cursorFetcher<Row>(
   };
 }
 
-/** Exported for tests; tolerant of the two shapes the fleet returns today. */
+/** Handles paginated envelopes and the older full-list responses. */
 export function adaptPage<Row>(wire: unknown, adaptRow: (w: unknown) => Row): GridPage<Row> {
+  if (!wire || typeof wire !== "object") throw new Error("invalid_grid_response");
   const w = wire as Record<string, unknown>;
   const list = Array.isArray(wire)
     ? (wire as unknown[])
     : firstArray(w, "rows", "items", "staff", "learners", "tenants", "seats", "accounts", "jobs", "data");
+  if (!list) throw new Error("invalid_grid_response");
   const rows = list.map(adaptRow);
   const paginated = !Array.isArray(wire) && ("nextCursor" in w || "prevCursor" in w || "offset" in w);
   return {
@@ -60,14 +62,13 @@ export function adaptPage<Row>(wire: unknown, adaptRow: (w: unknown) => Row): Gr
       ? (w.hiddenColumns as GridPage<Row>["hiddenColumns"])
       : [],
     missingSources: Array.isArray(w?.missingSources) ? (w.missingSources as string[]) : [],
-    asOf: typeof w?.asOf === "string" ? w.asOf : new Date().toISOString(),
+    asOf: typeof w.asOf === "string" && Number.isFinite(Date.parse(w.asOf)) ? w.asOf : "",
   };
 }
 
-function firstArray(w: Record<string, unknown> | undefined, ...keys: string[]): unknown[] {
+function firstArray(w: Record<string, unknown>, ...keys: string[]): unknown[] | undefined {
   for (const key of keys) {
-    const v = w?.[key];
+    const v = w[key];
     if (Array.isArray(v)) return v;
   }
-  return [];
 }

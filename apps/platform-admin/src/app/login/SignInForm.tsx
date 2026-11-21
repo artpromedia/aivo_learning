@@ -61,11 +61,11 @@ export function SignInForm({
   }
 
   const inputCls =
-    "w-full h-[46px] rounded-xl border border-plane-200 bg-white px-3.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+    "platform-field w-full h-[46px] rounded-xl border border-plane-200 bg-white px-3.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 
   return (
     <div>
-      <h2 className="font-heading text-xl font-semibold text-ink">{t("title")}</h2>
+      <h1 className="platform-auth-title font-heading text-xl font-semibold text-ink">{t("title")}</h1>
       <p className="mt-1.5 text-sm text-slate-500">{t("subtitle")}</p>
 
       {ssoEnabled ? <button
@@ -75,7 +75,7 @@ export function SignInForm({
         aria-describedby={ssoEnabled ? undefined : "pa-sso-unconfigured"}
         data-testid="pa-sso-button"
         data-sso-enabled={ssoEnabled ? "true" : "false"}
-        className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-action text-sm font-bold text-action-fg transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-60"
+        className="platform-auth-primary mt-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-action px-3 py-2 text-center text-sm font-bold text-action-fg transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         <ShieldCheck className="h-[19px] w-[19px]" />
         {t("sso")}
@@ -103,7 +103,7 @@ export function SignInForm({
             <span className="text-sm font-bold text-slate-700">{t("passwordLabel")}</span>
           </div>
           <div className="relative">
-            <input type={showPw ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
+            <input type={showPw ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={`${inputCls} pe-12`} />
             <button type="button" onClick={() => setShowPw((s) => !s)} aria-label={t("togglePassword")} className="absolute end-1.5 top-1/2 flex h-[34px] w-[34px] -translate-y-1/2 items-center justify-center text-slate-500">
               {showPw ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
             </button>

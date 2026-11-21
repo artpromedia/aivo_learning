@@ -64,9 +64,9 @@ export function StatStrip({
         {items.map((s) => {
           const value = kpisAvailable ? s.value : null;
           return (
-            <div key={s.label} className="rounded-md border border-plane-200 bg-white px-4 py-3">
+            <div key={s.label} className="min-w-0 rounded-md border border-ws-border bg-white px-4 py-3">
               <div className="flex items-center gap-2">
-                <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${value == null ? "bg-slate-300" : DOT[s.tone ?? "neutral"]}`} />
+                <span aria-hidden className={`inline-block h-2 w-2 shrink-0 rounded-full ${value == null ? "bg-slate-300" : DOT[s.tone ?? "neutral"]}`} />
                 <span className="text-xs font-bold text-slate-600">{s.label}</span>
               </div>
               {value == null ? (
@@ -78,7 +78,7 @@ export function StatStrip({
                   {t("kpiUnavailable")}
                 </div>
               ) : (
-                <div className="mt-1.5 font-heading text-xl font-semibold tabular-nums text-ink">{value}</div>
+                <div className="platform-metric mt-1.5 break-words font-heading text-xl font-semibold tabular-nums text-ink">{value}</div>
               )}
               {s.foot && value != null ? <div className="mt-px text-xs font-semibold text-slate-600">{s.foot}</div> : null}
             </div>

@@ -28,7 +28,7 @@ export function ContextNav({ groups, title }: { groups: SerializableNavGroup[]; 
 
   return (
     <div className="border-b border-ws-border bg-white">
-      <div className="mx-auto flex min-h-10 w-full max-w-[1680px] items-center px-4 sm:px-6 plane-wide:px-8">
+      <div className="mx-auto flex min-h-10 w-full max-w-[var(--platform-content-width,1680px)] items-center px-4 sm:px-6 plane-wide:px-8">
         <nav aria-label={t("breadcrumbLabel")}>
         <ol className="flex min-w-0 flex-wrap items-center gap-1.5 py-2 text-xs font-semibold text-slate-600">
           <li><Link href="/platform">{t("breadcrumbRoot")}</Link></li>

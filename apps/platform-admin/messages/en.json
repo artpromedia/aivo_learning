@@ -5417,6 +5417,8 @@
       "tableRegion": "Scrollable table",
       "unavailable": "Unavailable",
       "retry": "Retry",
+      "readSessionExpired": "Your session has expired.",
+      "readSignInAgain": "Sign in again",
       "noConsent": "No current consent record is present.",
       "consentUnknown": "Unknown — not readable by operators; consent status cannot be confirmed and absence is not established.",
       "readOnly": "Read-only access",
