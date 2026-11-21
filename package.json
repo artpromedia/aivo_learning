@@ -7,6 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "design:inventory": "node scripts/design-remediation/inventory.mjs",
+    "design:inventory:check": "node scripts/design-remediation/inventory.mjs --check",
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
