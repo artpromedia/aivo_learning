@@ -18,7 +18,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
+import { PLAN_CATALOG, PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 
 const SKIP = !process.env.DATABASE_URL;
 const FIXTURE_DIR = process.env.S1_FIXTURE_DIR;
@@ -690,10 +690,10 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   assert.equal(contracts[0].contractRef, order.reference);
   // The limits the issued quote carried (the catalog default, Premium's caps).
   assert.equal(contracts[0].collaborationLimitsProvisioned, true);
-  assert.equal(contracts[0].parentsPerLearner, 2);
-  assert.equal(contracts[0].caregiversPerLearner, 2);
-  assert.equal(contracts[0].parentInvitedTherapistsPerLearner, 2);
-  assert.equal(contracts[0].parentInvitedTeachersPerLearner, 2);
+  assert.equal(contracts[0].parentsPerLearner, PLAN_CATALOG.premium.collaborationLimits.parent);
+  assert.equal(contracts[0].caregiversPerLearner, PLAN_CATALOG.premium.collaborationLimits.caregiver);
+  assert.equal(contracts[0].parentInvitedTherapistsPerLearner, PLAN_CATALOG.premium.collaborationLimits.therapist);
+  assert.equal(contracts[0].parentInvitedTeachersPerLearner, PLAN_CATALOG.premium.collaborationLimits.teacher);
   assert.equal(contracts[0].collaborationLimitsReference, order.reference);
   const contractId = order.enterpriseContractId;
   const pools = await db.select().from(seatPools).where(eq(seatPools.tenantId, tenant.id));
@@ -1002,6 +1002,15 @@ test("S1: quote pricing — term months, validation issues, client prices refuse
     billing: "card",
   });
   const priced = priceQuote(draft, new Date("2026-11-02T00:00:00Z"));
+  assert.deepEqual(draft.collaborationLimits, {
+    parentsPerLearner: PLAN_CATALOG.premium.collaborationLimits.parent,
+    caregiversPerLearner: PLAN_CATALOG.premium.collaborationLimits.caregiver,
+    parentInvitedTherapistsPerLearner: PLAN_CATALOG.premium.collaborationLimits.therapist,
+    parentInvitedTeachersPerLearner: PLAN_CATALOG.premium.collaborationLimits.teacher,
+    districtAssignedTherapists: null,
+    districtAssignedTeachers: null,
+    source: `catalog:premium@${PLAN_CATALOG_VERSION}`,
+  });
   assert.equal(priced.validation.ok, false);
   assert.deepEqual(priced.validation.issues.map((i) => i.code), ["term_start_in_past"]);
   assert.throws(
