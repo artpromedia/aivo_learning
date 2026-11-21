@@ -496,11 +496,11 @@ class S3ArtifactStore:
             raise self._provider_error(exc, "put", key) from exc
         return "stored"
 
-    def put(self, key: str, source: Path) -> dict[str, Any]:
+    def put(self, key: str, source: Path, *, client: Any | None = None) -> dict[str, Any]:
         digest = enforce_put(key, Path(source), self.principal, self.access_class)
         source = Path(source)
         size = source.stat().st_size
-        client = self._client()
+        client = client if client is not None else self._client()
         if self.conditional_writes:
             outcome, protocol = (
                 self._put_conditional(client, key, source, digest),
