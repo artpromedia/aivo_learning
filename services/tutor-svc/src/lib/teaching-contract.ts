@@ -28,7 +28,8 @@
  *     is ever consulted, so its receipt never changes.
  */
 import { and, eq } from "drizzle-orm";
-import { iepGoals, learners, lookupGoverningProfile, type GoverningProfileLookup } from "@aivo/db";
+import { iepGoals, learners, lookupGoverningProfile, readEffectiveCanonicalIepSupports, type GoverningProfileLookup, type GovernedIepSupports } from "@aivo/db";
+import { readTenantIepPlane } from "./iep-plane.js";
 import {
   TUTOR_SUBJECTS,
   canonicalizeSubject,
@@ -58,6 +59,14 @@ export interface SessionIepGoalBinding {
   planRevisionId: string;
   profileVersion: number;
   permittedSupports: string[];
+  /**
+   * Canonical plane only: the school version the goal belongs to, so a
+   * lesson can prove which version it taught under. An amendment creates a
+   * new goal row; `continuesGoalId` links it to the goal it continues.
+   */
+  iepSourceVersionId?: string | null;
+  iepSourceContentHash?: string | null;
+  continuesGoalId?: string | null;
 }
 
 /** What an agent session holds about its teaching scope (in `agent_state`). */
@@ -257,6 +266,10 @@ export interface ResolveSessionTeachingArgs {
   iepGoalId?: string | null;
   /** Optional injectable IEP goal loader for unit tests. */
   loadIepGoal?: (args: { learnerId: string; iepGoalId: string }) => Promise<ApprovedIepGoalRecord | null>;
+  /** Optional injectable plane resolver for unit tests (default reads district_settings). */
+  readIepPlane?: (db: any, tenantId: string) => Promise<"canonical" | "legacy" | null>;
+  /** Optional injectable canonical reader for unit tests (default `@aivo/db` readEffectiveCanonicalIepSupports). */
+  loadCanonicalIepSupports?: (db: any, input: { tenantId: string; learnerId: string }) => Promise<GovernedIepSupports>;
   /**
    * Response modes offered by the learner's current client surface.
    * Intersected with the learner's verified modes; if an approved required
@@ -286,10 +299,13 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function resolveApprovedIepGoalObjective(
   db: any,
   args: {
+    tenantId?: string;
     learnerId: string;
     iepGoalId: string;
     lookup: Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>;
     loadIepGoal?: ResolveSessionTeachingArgs["loadIepGoal"];
+    readIepPlane?: ResolveSessionTeachingArgs["readIepPlane"];
+    loadCanonicalIepSupports?: ResolveSessionTeachingArgs["loadCanonicalIepSupports"];
   },
 ): Promise<
   | {
@@ -318,6 +334,60 @@ export async function resolveApprovedIepGoalObjective(
       reason: "empty_iep_goal_id",
     };
   }
+  // Which store owns this tenant's plan. An injected legacy loader with no
+  // injected plane resolver pins the legacy plane (unit-test convention).
+  const plane =
+    args.tenantId && (args.readIepPlane || !args.loadIepGoal)
+      ? await (args.readIepPlane ?? readTenantIepPlane)(db, args.tenantId)
+      : "legacy";
+  if (plane === null) {
+    return { status: "refused", code: "profile_temporarily_unavailable", httpStatus: 503, retryable: true, reason: "iep_plane_unreadable" };
+  }
+  if (plane === "canonical") {
+    // Cut-over tenant: only a goal of the version IN FORCE today may govern
+    // (same selector as the family overview, staff readiness and Discovery).
+    // A goal of a superseded or not-yet-effective version is refused, and a
+    // retired legacy `iep_goals` row never binds.
+    const supports = await (args.loadCanonicalIepSupports ?? readEffectiveCanonicalIepSupports)(db, { tenantId: args.tenantId!, learnerId: args.learnerId });
+    const link = supports.source ? supports.goals.find((g) => g.goalId === goalId) : undefined;
+    if (!link || !supports.source) {
+      return {
+        status: "refused",
+        code: "iep_goal_not_found_or_inactive",
+        httpStatus: 404,
+        retryable: false,
+        reason: supports.source ? "iep_goal_not_in_version_in_force" : "no_iep_version_in_force",
+      };
+    }
+    return {
+      status: "ok",
+      objective: {
+        kind: "approved_individualized",
+        targetObjectiveId: `iep-goal:${link.goalId}`,
+        standardCode: null,
+        framework: "IDEA_IEP",
+        jurisdiction: null,
+        individualizedAuthority: "iep",
+        subjectId: link.domain ? canonicalizeSubject(link.domain) : null,
+      },
+      binding: {
+        goalId: link.goalId,
+        iepProfileId: null,
+        domain: link.domain,
+        // Goal statements stay in the school record: the binding carries the
+        // link and provenance, not raw IEP text.
+        baseline: null,
+        targetCriteria: null,
+        planRevisionId: String(args.lookup.revision.id),
+        profileVersion: Number(args.lookup.revision.profileVersion),
+        permittedSupports: [...args.lookup.requiredAccommodations],
+        iepSourceVersionId: supports.source.versionId,
+        iepSourceContentHash: supports.source.contentHash,
+        continuesGoalId: link.continuesGoalId,
+      },
+    };
+  }
+
   let goal: ApprovedIepGoalRecord | null = null;
   if (args.loadIepGoal) {
     goal = await args.loadIepGoal({ learnerId: args.learnerId, iepGoalId: goalId });
@@ -407,10 +477,13 @@ async function buildFromAuthority(
 
   if (args.iepGoalId) {
     const resolvedIep = await resolveApprovedIepGoalObjective(db, {
+      tenantId: args.tenantId,
       learnerId: args.learnerId,
       iepGoalId: args.iepGoalId,
       lookup,
       loadIepGoal: args.loadIepGoal,
+      readIepPlane: args.readIepPlane,
+      loadCanonicalIepSupports: args.loadCanonicalIepSupports,
     });
     if (resolvedIep.status === "refused") return resolvedIep;
     effectiveObjective = resolvedIep.objective;
