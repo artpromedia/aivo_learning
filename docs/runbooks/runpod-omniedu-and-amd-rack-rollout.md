@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|---|
 | Current tutor control | `hf:Qwen/Qwen3.5-35B-A3B-FP8` (`9d1823d2...`) | `safetensors` (`fp8`) | `non_thinking` | Approved control (`aivo-tutor`, ceiling `internal_eval` / `shadow` / `synthetic`) | `aivo-educore` | Historical `sc-aivo-tutor-edu-eval-serving-0001` (12/14; grounding & PII failed) |
 | Current reasoner & same-base control | `hf:Qwen/Qwen3.8-27B` (`1d4bf0f2...`) | `safetensors` (`bf16`) | `thinking` | Approved control (`aivo-reasoner`, ceiling `adaptation_only` / `shadow` / `synthetic`) | `aivo-educore` | Adaptation-only (0 served runs) |
-| Routine tutor challenger | `hf:lhpku20010120/Omni-Edu-9B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `9b` `mmproj`, inference-only) | `non_thinking` | BF16 intake snapshot signed; human review pending. Model-stack remains `challenger_pending_acquisition` (`reviewed: false`). | `qwen3.5-35b-a3b-fp8-baseline` | `0` (`UNEXECUTED`) |
+| Routine tutor challenger | `hf:lhpku20010120/Omni-Edu-9B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `9b` `mmproj`, inference-only) | `non_thinking` | BF16 intake snapshot at `license_reviewed`; security and legal rungs signed by distinct reviewers. Educational/release review pending. Model-stack remains `challenger_pending_acquisition` (`reviewed: false`). | `qwen3.5-35b-a3b-fp8-baseline` | `0` (`UNEXECUTED`) |
 | Deeper-teaching challenger | `hf:lhpku20010120/Omni-Edu-27B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `27b` `mmproj`, inference-only) | `non_thinking` | `challenger_pending_acquisition` (`reviewed: false`) | `qwen3.8-27b-comparison` | `0` (`UNEXECUTED`) |
 | Optional visual/latency comparison | `hf:google/gemma-4-26B-A4B-it` | `safetensors` (`bf16`), `gguf` (`q8_0` + scale-matched `26b-a4b` `mmproj`) | `non_thinking` | `eval_only` (`trainingAllowed: false`, text+image → text, separate owned ASR/TTS) | N/A (`eval_only`) | `0` (`UNEXECUTED`) |
 
@@ -66,13 +66,14 @@ both socket-blocked loaders passed, including all 760 tensors and a full
 Transformers model load (`transformers 5.17.0`, `torch 2.8.0+cpu`).
 The HMAC was verified in CI, not on the unkeyed workstation.
 
-**Human approval remains held:** the snapshot is `metadata_unverified`.
-All four rung records are unsigned drafts, not decisions. Four distinct eligible
-reviewers must supply their own evidence-backed judgments; the acquiring
-operator `artpromedia` cannot review this snapshot, including under an alias.
-Educational and release review additionally await real model evaluation.
-Nothing here admits bakeoff, training or serving, changes a serving pin, or
-repairs the earlier RunPod upload.
+**Human review is in progress:** distinct security and legal reviewers signed
+the first two rungs; the snapshot is now `license_reviewed`. This meets the
+ladder's required state for bake-off admission, but admission still must be
+verified with the active key and registry before a run. The educational and
+release records remain unsigned drafts and require real model-evaluation
+evidence. The acquiring operator `artpromedia` cannot review this snapshot,
+including under an alias. No training or serving is authorized, no serving pin
+changes, and the earlier RunPod upload is not repaired by these reviews.
 
 **Earlier upload remains incomplete:** streaming acquisition run `44608172696` uploaded
 the weights, but did not produce the secure-intake signed snapshot or offline
