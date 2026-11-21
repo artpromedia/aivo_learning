@@ -86,23 +86,44 @@ describe("token build", () => {
     expect(warmVariable("--radius-sm")).toBe("6px");
     expect(warmVariable("--radius-md")).toBe("8px");
     expect(warmVariable("--radius-lg")).toBe("12px");
-    expect(warmVariable("--radius-xl")).toBe("12px");
-    expect(warmVariable("--radius-2xl")).toBe("12px");
-    expect(warmVariable("--radius-3xl")).toBe("12px");
-    expect(warmVariable("--radius-input")).toBe("6px");
-    expect(warmVariable("--radius-pill")).toBe("6px");
+    expect(warmVariable("--radius-xl")).toBe("16px");
+    expect(warmVariable("--radius-2xl")).toBe("20px");
+    expect(warmVariable("--radius-3xl")).toBe("24px");
+    expect(warmVariable("--radius-input")).toBe("8px");
+    expect(warmVariable("--radius-pill")).toBe("9999px");
     expect(warmVariable("--radius-sm")).toBe("6px");
     expect(warmVariable("--radius-md")).toBe("8px");
     expect(warmVariable("--radius-lg")).toBe("12px");
-    expect(warmVariable("--radius-xl")).toBe("12px");
-    expect(warmVariable("--radius-2xl")).toBe("12px");
-    expect(warmVariable("--radius-3xl")).toBe("12px");
-    expect(warmVariable("--radius-action")).toBe("6px");
-    expect(warmVariable("--radius-card")).toBe("8px");
+    expect(warmVariable("--radius-xl")).toBe("16px");
+    expect(warmVariable("--radius-2xl")).toBe("20px");
+    expect(warmVariable("--radius-3xl")).toBe("24px");
+    expect(warmVariable("--radius-action")).toBe("9999px");
+    expect(warmVariable("--radius-card")).toBe("16px");
   });
 });
 
 describe("web ↔ native parity", () => {
+  it("exports the reference palette for native and web without metadata", () => {
+    const source = JSON.parse(fs.readFileSync(path.join(root, "tokens.json"), "utf8")).root.reference;
+    const entries = Object.entries(source).filter(([name]) => !name.startsWith("$"));
+    expect(Object.keys(NATIVE_TOKENS.reference)).toEqual(entries.map(([name]) => name));
+    for (const [name, value] of entries) {
+      const variable = `--reference-${name}`;
+      expect(variableFrom(rootBody, variable)).toBe(value);
+      expect(WEB_VARS[variable]).toBe(value);
+      expect(NATIVE_TOKENS.reference[name as keyof typeof NATIVE_TOKENS.reference]).toBe(value);
+    }
+    expect(css).not.toContain("--reference-$comment");
+  });
+
+  it("keeps the inverse active pill text and boundary at AA", () => {
+    const background = WEB_VARS["--workspace-warm-pill-active"];
+    expect(contrastRatio(WEB_VARS["--workspace-warm-pill-active-fg"], background)).toBeGreaterThanOrEqual(4.5);
+    for (const surface of ["canvas", "panel", "panel-strong"]) {
+      expect(contrastRatio(background, WEB_VARS[`--workspace-warm-${surface}`])).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   /**
    * The values apps/mobile/src/theme.ts used to hand-maintain. Two entries are
    * deliberate RECONCILIATIONS the token package exists to make (design-system
@@ -262,24 +283,24 @@ describe("web ↔ native parity", () => {
 
   it("mirrors warm workspace tokens across web and native", () => {
     const warm = NATIVE_TOKENS.workspaceWarm;
-    expect(warm.canvas).toBe("#FFFEFA");
-    expect(warm.panel).toBe("#E7EDDF");
-    expect(warm.panelStrong).toBe("#D8E3CB");
-    expect(warm.border).toBe("#DEE3D9");
-    expect(warm.pillActive).toBe("#E7EDDF");
-    expect(warm.pillActiveFg).toBe("#203E36");
-    expect(warm.pillHover).toBe("#F1F4EC");
+    expect(warm.canvas).toBe("#FFFAF1");
+    expect(warm.panel).toBe("#E5EFDF");
+    expect(warm.panelStrong).toBe("#D9E9D5");
+    expect(warm.border).toBe("#CED6C9");
+    expect(warm.pillActive).toBe("#143F35");
+    expect(warm.pillActiveFg).toBe("#FFFFFF");
+    expect(warm.pillHover).toBe("#F3F7EF");
     expect(warm.seriesPrimary).toBe("#7C3AED");
     expect(warm.seriesSecondary).toBe("#DB2777");
-    expect(warm.radiusPanel).toBe(22);
+    expect(warm.radiusPanel).toBe(20);
     expect(warm.radiusCard).toBe(16);
-    expect(warm.radiusRow).toBe(12);
-    expect(warm.ink).toBe("#203E36");
-    expect(warm.muted).toBe("#56645C");
+    expect(warm.radiusRow).toBe(10);
+    expect(warm.ink).toBe("#143F35");
+    expect(warm.muted).toBe("#425C52");
     expect(warm.muted).toBe(WEB_VARS["--workspace-warm-fg-3"]);
-    expect(warm.primary).toBe("#7949C4");
-    expect(warm.primaryDark).toBe("#6336AA");
-    expect(warm.primaryLight).toBe("#9B78D6");
+    expect(warm.primary).toBe("#6836AA");
+    expect(warm.primaryDark).toBe("#502784");
+    expect(warm.primaryLight).toBe("#8A54CA");
     expect(warm.card).toBe("#FFFFFF");
     expect(NATIVE_TOKENS.workspace.canvas).toBe("#FFFFFF");
     expect(NATIVE_TOKENS.workspace.panel).toBe("#F6F5FB");
@@ -297,7 +318,7 @@ describe("web ↔ native parity", () => {
     expect(NATIVE_TOKENS.colorWarm.pink).toBe(NATIVE_TOKENS.color.pink);
     expect(NATIVE_TOKENS.gradientWarm.journey).toEqual(NATIVE_TOKENS.gradient.journey);
     expect(NATIVE_TOKENS.gradientWarm.homework).toEqual(NATIVE_TOKENS.gradient.homework);
-    expect(NATIVE_TOKENS.illustrationWarm.purple500).toBe("#8A5FCF");
+    expect(NATIVE_TOKENS.illustrationWarm.purple500).toBe("#7B4CC0");
     expect(NATIVE_TOKENS.illustrationWarm.fuchsia500).toBe(NATIVE_TOKENS.illustration.fuchsia500);
   });
 
@@ -310,15 +331,15 @@ describe("web ↔ native parity", () => {
     expect(warmVariable("--journey-ink")).toBe(WEB_VARS["--journey-ink"]);
     expect(warmVariable("--slate-500")).toBe(NATIVE_TOKENS.colorWarm.muted);
     expect(warmVariable("--slate-500")).toBe(NATIVE_TOKENS.colorWarm.muted2);
-    expect(warmVariable("--marketing-footer-surface")).toBe("#FAFBF7");
-    expect(warmVariable("--admin-plane-50")).toBe("#FAFBF7");
+    expect(warmVariable("--marketing-footer-surface")).toBe("#FFFFFF");
+    expect(warmVariable("--admin-plane-50")).toBe("#FFFFFF");
   });
 
   it.each(["fg-1", "fg-2", "fg-3", "fg-4"])("keeps warm workspace %s at 4.5:1 on every text surface", (foreground) => {
     const foregroundValue = warmVariable(`--${foreground}`);
     expect(foregroundValue).toBeDefined();
     for (const surface of [
-      "canvas", "card", "panel", "panel-strong", "pill-active", "pill-hover",
+      "canvas", "card", "panel", "panel-strong", "pill-hover",
       "parent-hero-from", "parent-hero-to",
     ]) {
       const ratio = contrastRatio(foregroundValue!, WEB_VARS[`--workspace-warm-${surface}`]);
@@ -347,14 +368,14 @@ describe("web ↔ native parity", () => {
   ])("keeps warm %s at AA on the sage panel and panel-strong", (_label, variable) => {
     const foreground = warmVariable(variable);
     expect(foreground).toBeDefined();
-    for (const background of ["#E7EDDF", "#D8E3CB"]) {
+    for (const background of ["#E5EFDF", "#D9E9D5"]) {
       expect(contrastRatio(foreground!, background), `${variable} on ${background}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it("keeps every native muted equivalent at AA on both sage panels", () => {
     for (const key of ["muted", "muted2", "slateMuted", "slateMutedLight"] as const) {
-      for (const background of ["#E7EDDF", "#D8E3CB"]) {
+      for (const background of ["#E5EFDF", "#D9E9D5"]) {
         expect(
           contrastRatio(NATIVE_TOKENS.colorWarm[key], background),
           `native colorWarm.${key} on ${background}`,
@@ -368,11 +389,11 @@ describe("web ↔ native parity", () => {
 
   it("keeps learner, marketing-footer, and admin muted text at AA on warm surfaces", () => {
     const warmMuted = warmVariable("--fg-3")!;
-    expect(contrastRatio(warmVariable("--learner-warm-ink-faint")!, "#FFFEFA")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(warmVariable("--marketing-footer-fg")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(warmVariable("--admin-muted")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(warmVariable("--admin-faint")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(warmMuted, "#E7EDDF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmVariable("--learner-warm-ink-faint")!, "#FFFAF1")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmVariable("--marketing-footer-fg")!, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmVariable("--admin-muted")!, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmVariable("--admin-faint")!, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmMuted, "#E5EFDF")).toBeGreaterThanOrEqual(4.5);
   });
 
   it("orders warm contrast and focus overrides after the warm workspace selector", () => {
@@ -390,9 +411,9 @@ describe("web ↔ native parity", () => {
     expect(css).toContain("--border-default: #0F172A;");
     expect(css).toContain("--fg-3: var(--slate-700);");
     expect(css).toContain("--fg-4: var(--slate-600);");
-    expect(css).toContain("--canvas: #F6F6F1;");
-    expect(css).toContain("--aivo-surface: #EEF0E8;");
-    expect(css).toContain("--aivo-surface-hover: #E6E9DF;");
+    expect(css).toContain("--canvas: #FFF8EC;");
+    expect(css).toContain("--aivo-surface: #F6F1E6;");
+    expect(css).toContain("--aivo-surface-hover: #EEE8DA;");
   });
 
   it("emits global warm and shell selectors before accessibility overrides", () => {
@@ -409,24 +430,24 @@ describe("web ↔ native parity", () => {
   });
 
   it("uses the approved warm action palette and shape tokens", () => {
-    expect(warmVariable("--action-bg")).toBe("#203E36");
-    expect(warmVariable("--action-hover")).toBe("#34594A");
-    expect(warmVariable("--action-fg")).toBe("#FFFEFA");
-    expect(warmVariable("--radius-action")).toBe("6px");
-    expect(warmVariable("--radius-chip")).toBe("6px");
-    expect(warmVariable("--workspace-warm-radius-panel")).toBe("12px");
-    expect(warmVariable("--workspace-warm-radius-card")).toBe("8px");
-    expect(warmVariable("--workspace-warm-radius-row")).toBe("8px");
-    expect(NATIVE_TOKENS.colorWarm.actionBg).toBe("#203E36");
-    expect(NATIVE_TOKENS.colorWarm.actionHover).toBe("#34594A");
-    expect(NATIVE_TOKENS.colorWarm.actionFg).toBe("#FFFEFA");
+    expect(warmVariable("--action-bg")).toBe("#6836AA");
+    expect(warmVariable("--action-hover")).toBe("#502784");
+    expect(warmVariable("--action-fg")).toBe("#FFFFFF");
+    expect(warmVariable("--radius-action")).toBe("9999px");
+    expect(warmVariable("--radius-chip")).toBe("9999px");
+    expect(warmVariable("--workspace-warm-radius-panel")).toBe("20px");
+    expect(warmVariable("--workspace-warm-radius-card")).toBe("16px");
+    expect(warmVariable("--workspace-warm-radius-row")).toBe("10px");
+    expect(NATIVE_TOKENS.colorWarm.actionBg).toBe("#6836AA");
+    expect(NATIVE_TOKENS.colorWarm.actionHover).toBe("#502784");
+    expect(NATIVE_TOKENS.colorWarm.actionFg).toBe("#FFFFFF");
     expect(NATIVE_TOKENS.color.actionBg).toBe("#7C3AED");
     expect(NATIVE_TOKENS.color.actionHover).toBe("#5B21B6");
     expect(NATIVE_TOKENS.color.actionFg).toBe("#FFFFFF");
     expect(warmVariable("--marketing-home-hero-surface-warm")).toBe("#E8EDDE");
-    expect(NATIVE_TOKENS.radiusWarm.action).toBe(6);
-    expect(NATIVE_TOKENS.radiusWarm.chip).toBe(6);
-    expect(NATIVE_TOKENS.radiusWarm.card).toBe(8);
+    expect(NATIVE_TOKENS.radiusWarm.action).toBe(9999);
+    expect(NATIVE_TOKENS.radiusWarm.chip).toBe(9999);
+    expect(NATIVE_TOKENS.radiusWarm.card).toBe(16);
   });
 
   it("keeps warm action and focus-ring contrast above WCAG thresholds", () => {
@@ -436,8 +457,8 @@ describe("web ↔ native parity", () => {
     const focusRing = warmVariable("--focus-ring-color")!;
     expect(contrastRatio(actionForeground, actionBackground)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(actionForeground, actionHover)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(focusRing, "#FFFEFA")).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(focusRing, "#E7EDDF")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(focusRing, "#FFFAF1")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(focusRing, "#E5EFDF")).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps warm typography before accessibility-mode selectors", () => {

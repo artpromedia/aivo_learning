@@ -76,10 +76,10 @@ describe("RGB custom properties", () => {
     expect(WEB_VARS["--brand-300"]).toBe("#C4B5FD");
 
     const warm = new Map([...declarations(":root"), ...declarations(':root[data-workspace-theme="warm"]')]);
-    expect(resolveVariable(warm, "--brand-50")).toBe("#F7F3FC");
-    expect(resolveVariable(warm, "--brand-100")).toBe("#EFE8F8");
-    expect(resolveVariable(warm, "--brand-200")).toBe("#DED1F1");
-    expect(resolveVariable(warm, "--brand-300")).toBe("#BFA8E6");
+    expect(resolveVariable(warm, "--brand-50")).toBe("#F8F3FE");
+    expect(resolveVariable(warm, "--brand-100")).toBe("#F1E8FC");
+    expect(resolveVariable(warm, "--brand-200")).toBe("#E9DCFA");
+    expect(resolveVariable(warm, "--brand-300")).toBe("#CBB2E6");
     expect(resolveVariable(warm, "--ink")).toBe(resolveVariable(warm, "--fg-1"));
   });
 });

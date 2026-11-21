@@ -155,7 +155,7 @@ const serialize = (value, indent = 0) => {
   return typeof value === "string" ? JSON.stringify(value) : String(value);
 };
 
-const nativeWithWarmVariants = { ...tokens.native };
+const nativeWithWarmVariants = { ...tokens.native, reference: tokens.root.reference };
 for (const key of ["color", "gradient", "illustration", "font", "radius"]) {
   const warmKey = `${key}Warm`;
   nativeWithWarmVariants[warmKey] = deepMerge(tokens.native[key], tokens.native[warmKey] ?? {});

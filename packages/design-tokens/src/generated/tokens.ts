@@ -989,6 +989,24 @@ export const NATIVE_TOKENS = {
     hcScrim: "#000000",
     hcText: "#FFFFFF",
   },
+  reference: {
+    paper: "#FFFAF1",
+    white: "#FFFFFF",
+    evergreen: "#143F35",
+    secondary: "#425C52",
+    violet: "#6836AA",
+    "violet-hover": "#502784",
+    "violet-focus": "#8A54CA",
+    lavender: "#E9DCFA",
+    "lavender-deep": "#42256D",
+    sage: "#D9E9D5",
+    "sage-band": "#E5EFDF",
+    peach: "#FFD7B9",
+    "peach-band": "#FFF0DF",
+    cream: "#FFF3DA",
+    border: "#CED6C9",
+    container: "1232px",
+  },
 } as const;
 
 export const LEARNER_STAGE_TOKENS = {
