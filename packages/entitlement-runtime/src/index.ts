@@ -46,3 +46,37 @@ export {
   type TutorSessionAccessArgs,
   type TutorSessionAccessResult,
 } from "./session-access.js";
+
+export {
+  HOMEWORK_HELPER_MAX_BEAT_SECONDS,
+  HOMEWORK_HELPER_SESSION_ABANDON_MS,
+  readHomeworkHelperBalance,
+  startHomeworkHelperUsage,
+  beatHomeworkHelperUsage,
+  pauseHomeworkHelperUsage,
+  completeHomeworkHelperUsage,
+  sweepHomeworkHelperUsage,
+  type HomeworkHelperBalance,
+  type HomeworkHelperSurface,
+  type HomeworkHelperReadArgs,
+  type HomeworkHelperStartArgs,
+  type HomeworkHelperStartResult,
+  type HomeworkHelperBeatArgs,
+  type HomeworkHelperBeatResult,
+  type HomeworkHelperBeatFailure,
+} from "./homework-helper-ledger.js";
+
+export {
+  createHomeworkHelperGate,
+  permissiveHomeworkHelperGate,
+  homeworkHelperDenial,
+  homeworkHelperMeterUnavailable,
+  homeworkHelperUsageView,
+  type HomeworkHelperGate,
+  type HomeworkHelperGateArgs,
+  type HomeworkHelperGateOptions,
+  type HomeworkHelperGateResult,
+  type HomeworkHelperRefusal,
+  type HomeworkHelperSessionArgs,
+  type HomeworkHelperUsageView,
+} from "./homework-helper-gate.js";

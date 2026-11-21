@@ -499,10 +499,17 @@ export const tutorsHomeworkSessionBySessionIdMessageSchema = {
     200: passthroughObject,
     400: errorResponse,
     401: errorResponse,
+    // `homework_helper_exhausted`: this month's Homework Helper allowance is
+    // used. The body carries `resetsAt` and `homeworkHelper`; the session and
+    // its work are kept.
+    402: errorResponse,
+    // Also `homework_helper_unavailable` (the plan has no Homework Helper).
     403: errorResponse,
     404: errorResponse,
     409: errorResponse,
     422: errorResponse,
+    // Also `homework_helper_meter_unavailable` (retryable): the meter could
+    // not be reached, so the turn was not answered.
     503: errorResponse,
   },
 } as const;

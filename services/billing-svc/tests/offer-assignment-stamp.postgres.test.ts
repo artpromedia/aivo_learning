@@ -184,6 +184,28 @@ test("a new purchase is stamped with the offer of its Price; siblings can hold d
     drawsOnWeeklyLearningPool: false,
   });
   assert.deepEqual(b.parentIepReport, { access: "included", cadence: "monthly" });
+
+  // The usage route states each learner's Homework Helper allowance from
+  // their own offer: unmetered for the baseline sibling, 120 minutes a month
+  // for the family-offer sibling.
+  const usage = async (id: string) =>
+    (
+      await app.inject({
+        method: "GET",
+        url: `/api/billing/learners/${id}/usage`,
+        headers: { authorization: `Bearer ${await token(parentId, "PARENT")}` },
+      })
+    ).json();
+  const ua = await usage(older);
+  const ub = await usage(younger);
+  assert.deepEqual([ua.homeworkHelper.state, ua.homeworkHelper.metered], ["unlimited", false]);
+  assert.deepEqual(
+    [ub.homeworkHelper.state, ub.homeworkHelper.metered, ub.homeworkHelper.limitSeconds, ub.homeworkHelper.remainingSeconds],
+    ["limited", true, 7200, 7200],
+  );
+  assert.ok(ub.homeworkHelper.resetsAt, "the reset is stated for a limited allowance");
+  // Regular learning stays unlimited for a paid learner, separately.
+  assert.equal(ub.usageLimited, false);
 });
 
 test("rolling the offer on sale back keeps honouring a family-offer purchase", { skip: SKIP }, async () => {
@@ -267,6 +289,10 @@ test("a second parent reads the same plan and weekly balance and cannot manage t
     ).json();
   const [u1, u2] = [await usage(parentId), await usage(coParentId)];
   assert.equal(u1.weeklyLimitSeconds, 3600);
+  // Homework Helper is reported separately from the weekly figures, and both
+  // parents see the same statement of it (Free: not included).
+  assert.equal(u1.homeworkHelper.state, "unavailable");
+  assert.deepEqual(u2.homeworkHelper, u1.homeworkHelper);
   assert.deepEqual(
     [u2.weeklyLimitSeconds, u2.usedSeconds, u2.remainingSeconds, u2.resetsAt],
     [u1.weeklyLimitSeconds, u1.usedSeconds, u1.remainingSeconds, u1.resetsAt],

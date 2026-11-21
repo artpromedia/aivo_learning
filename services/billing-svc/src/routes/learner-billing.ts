@@ -47,6 +47,11 @@ import { learnerParents } from "@aivo/db";
 import { emitBillingAudit } from "../lib/audit.js";
 import { acquisitionOfferVersion } from "../lib/stripe.js";
 import {
+  homeworkHelperUsageView,
+  readHomeworkHelperBalance,
+  type HomeworkHelperUsageView,
+} from "@aivo/entitlement-runtime";
+import {
   loadLearnerRow,
   loadLearnerEffectivePlan,
   loadActiveSelections,
@@ -424,6 +429,23 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
       const week = usageWeekKey(now);
       const usage = await loadWeeklyUsage(db, scope.learner.id, week);
       const limit = weeklyAllowanceSeconds(eff.planId);
+      // Homework Helper is a separate monthly allowance; it never draws on
+      // the weekly figures above. `unknown` (never `unlimited`) when the
+      // meter cannot be read, so a client does not show time that may not
+      // be there.
+      let homeworkHelper: HomeworkHelperUsageView | { state: "unknown" };
+      try {
+        homeworkHelper = homeworkHelperUsageView(
+          await readHomeworkHelperBalance(db, {
+            learnerId: scope.learner.id,
+            tenantId: scope.learner.tenantId,
+            at: now,
+          }),
+        );
+      } catch (err) {
+        log.error("homework helper balance unavailable", { learnerId: scope.learner.id, err: String(err) });
+        homeworkHelper = { state: "unknown" };
+      }
       return {
         learnerId: scope.learner.id,
         planId: eff.planId,
@@ -434,6 +456,7 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
         reservedSeconds: usage.reservedSeconds,
         remainingSeconds: remainingSeconds(limit, usage),
         resetsAt: usageWeekResetsAt(now),
+        homeworkHelper,
       };
     },
   );

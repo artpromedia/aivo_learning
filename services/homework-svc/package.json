@@ -21,6 +21,7 @@
   "dependencies": {
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
+    "@aivo/entitlement-runtime": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/security": "workspace:*",

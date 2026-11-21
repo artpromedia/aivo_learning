@@ -16,6 +16,10 @@ import {
   createSessionForTest,
 } from "../homework-sessions.js";
 import { defaultHomeworkEventPublisher } from "../../lib/homework-events.js";
+// These suites stub the database, so the plan cannot be resolved: they
+// exercise the routes with the Homework Helper gate open. The gate itself
+// is covered by homework-helper-gate.test.ts.
+import { permissiveHomeworkHelperGate } from "../../lib/homework-helper.js";
 
 const learnerId = "11111111-1111-1111-1111-111111111111";
 const parentId = "33333333-3333-3333-3333-333333333333";
@@ -61,7 +65,7 @@ function makeDb() {
 }
 
 function appWithActor(actor: { actorId: string; role: string; tenantId: string }) {
-  return buildApp({ skipAuth: true, db: makeDb() }).then(async (app) => {
+  return buildApp({ skipAuth: true, homeworkHelperGate: permissiveHomeworkHelperGate, db: makeDb() }).then(async (app) => {
     app.addHook("onRequest", async (req) => {
       (req as any).enterpriseContext = {
         actorId: actor.actorId,
