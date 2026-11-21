@@ -45,7 +45,8 @@ import {
 import {
   COLLABORATION_ROLES,
   isCollaborationRole,
-  getPlanCollaborationLimit,
+  collaborationLimitForOffer,
+  resolveAcquisitionOfferVersion,
   normalizeRelationshipStatus,
   toCollaborationLimitError,
   relationshipUpgradeReason,
@@ -1006,6 +1007,9 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
         learnerId,
         planId: result.planCtx?.planId ?? "free",
         planVersion: result.planCtx?.planVersion,
+        // The consumer offer whose caps apply to this learner: the offer the
+        // family bought for a paid plan, the offer on sale for Free.
+        offerVersion: result.roles.parent?.offerVersion ?? null,
         sponsorshipType: result.planCtx?.sponsorshipType ?? "free",
         roles: result.roles,
       };
@@ -1574,12 +1578,15 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       if (!targetPlan || !["free", "pro", "premium", "enterprise"].includes(targetPlan))
         return reply.code(400).send({ error: "targetPlan must be free|pro|premium|enterprise" });
 
+      const targetOfferVersion = resolveAcquisitionOfferVersion(process.env);
       const impact = await runScoped(db, claims, async (tx) => {
         const members = await loadAllMembers(tx, learnerId);
         const perRole: Record<string, unknown> = {};
         for (const role of COLLABORATION_ROLES) {
-          // The target-plan limit for this role (consumer plans only).
-          const limit = getPlanCollaborationLimit(targetPlan as PlanId, role);
+          // The target-plan limit for this role (consumer plans only). Moving
+          // to another plan is a new sale, so the target's caps are those of
+          // the offer ON SALE, not of the offer the family holds today.
+          const limit = collaborationLimitForOffer(targetPlan as PlanId, role, targetOfferVersion);
           const occupying = members.filter(
             (m) =>
               m.role === role &&
@@ -1602,7 +1609,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
         return perRole;
       });
 
-      return { learnerId, targetPlan, impact };
+      return { learnerId, targetPlan, targetOfferVersion, impact };
     },
   );
 
