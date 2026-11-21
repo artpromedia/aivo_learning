@@ -37,6 +37,7 @@ import {
   getIepByLearnerIdDapeActivitySchema,
   getIepByLearnerIdDapeProgressSchema,
 } from "./schemas.js";
+import { familyIepAccessDenial } from "../lib/parent-iep-reports.js";
 
 interface LearnerId {
   learnerId: string;
@@ -82,6 +83,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // goals key; revoked / suspended / expired grants deny typed.
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
       if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, readDecision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
 
       return db
         .select()
@@ -102,6 +105,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // READ (decision 3, workstream G): one IEP goal — IEP_GOALS_READ.
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
       if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, readDecision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
 
       const goal = await db
         .select()
@@ -127,6 +132,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // clinical-category permission. Academic-only grants are denied.
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_PROFILE_READ);
       if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, readDecision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
 
       const profiles = await db
         .select()
@@ -153,6 +160,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // an academic or view-only grant is denied `policy.denied_sensitivity`.
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_PROFILE_READ);
       if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, readDecision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
 
       return db
         .select()
@@ -175,6 +184,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // learn that goals exist.
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
       if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, readDecision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
 
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
 
@@ -249,6 +260,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
         clinical: CLINICAL_PROFILE_READ,
       });
       if (!tiers.allow) return sendLearnerReadDenied(reply, tiers.decision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, tiers.decision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
       const can = tiers.extras;
 
       const learnerRows = await runScoped(db, claims, (tx) =>
@@ -437,6 +450,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // decides whether to show the DAPE track entry point).
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
       if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, readDecision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
 
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
       const motorGoals = goals.filter(isDapeGoal);
@@ -490,6 +505,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
         clinical: CLINICAL_PROFILE_READ,
       });
       if (!tiers.allow) return sendLearnerReadDenied(reply, tiers.decision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, tiers.decision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
       if (!tiers.extras.clinical) {
         return sendLearnerReadDenied(reply, { allow: false, reason: "policy.denied_sensitivity" });
       }
@@ -538,6 +555,8 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // progress over brain mastery GET /progress serves, so IEP_GOALS_READ.
       const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
       if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
+      const planDenial = await familyIepAccessDenial(db, learnerId, readDecision.via);
+      if (planDenial) return reply.code(403).send(planDenial);
 
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
       const motorGoals = goals.filter(isDapeGoal);

@@ -32,6 +32,7 @@ import {
   patchLearnersByLearnerIdAssessmentSectionSchema,
   getLearnersByLearnerIdActivitySchema,
 } from "./schemas.js";
+import { familyIepAccessDenial } from "../lib/parent-iep-reports.js";
 
 const SKU_TO_TUTOR: Record<string, string> = { ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark" };
 const SUBJECT_NORM: Record<string, string> = { Mathematics: "math", "English Language Arts": "ela", "Reading & Writing": "ela", Science: "science" };
@@ -112,7 +113,15 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   app.get("/api/family/learners/:learnerId/reports", { schema: getLearnersByLearnerIdReportsSchema }, async (request, reply) => {
     const read = await authLearnerRead(request, reply, REPORTS_READ, { iep: IEP_GOALS_READ, therapy: THERAPY_SUMMARY_READ });
     if (!read) return;
-    const { learnerId, can } = read;
+    const { learnerId } = read;
+    // The IEP entry is projected only when the caller may read IEP goals AND
+    // the learner's family plan includes parent IEP access. A family plan
+    // without it gets the progress entry alone; the IEP entry is left out,
+    // not errored, because the list itself is an ordinary progress read.
+    const can = {
+      ...read.can,
+      iep: read.can.iep && (await familyIepAccessDenial(db, learnerId, read.via)) === null,
+    };
     const asIso = (d: Date | null | undefined) => (d instanceof Date ? d.toISOString() : new Date().toISOString());
     const reports: Array<{
       id: string;
@@ -776,7 +785,12 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   app.get("/api/family/learners/:learnerId/activity", { schema: getLearnersByLearnerIdActivitySchema }, async (request, reply) => {
     const read = await authLearnerRead(request, reply, ACTIVITY_READ, { iep: IEP_GOALS_READ });
     if (!read) return;
-    const { learnerId, can } = read;
+    const { learnerId } = read;
+    // IEP milestones follow the same two conditions as the reports list.
+    const can = {
+      ...read.can,
+      iep: read.can.iep && (await familyIepAccessDenial(db, learnerId, read.via)) === null,
+    };
     const rows = await db.select().from(learnerMilestones).where(eq(learnerMilestones.learnerId, learnerId)).orderBy(desc(learnerMilestones.createdAt)).limit(20);
     return rows.filter((m) => can.iep || (ACTIVITY_KIND[m.type] ?? "lesson") !== "iep").map((m) => ({
       id: m.id, learnerId,
