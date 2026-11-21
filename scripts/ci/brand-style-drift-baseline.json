@@ -1960,23 +1960,6 @@
       "#10b981": 1
     }
   },
-  "apps/shop/src/components/inner-pages.css": {
-    "raw-hex": {
-      "#18252b": 8,
-      "#526168": 4,
-      "#176b65": 6,
-      "#d9e1df": 4,
-      "#fff": 5,
-      "#e9f3f1": 1,
-      "#e7ecea": 1,
-      "#9a5c1d": 1,
-      "#fff6e8": 1,
-      "#59350e": 2,
-      "#35454b": 1,
-      "#b9c7c3": 1,
-      "#71817c": 1
-    }
-  },
   "apps/shop/src/lib/catalog.ts": {
     "raw-hex": {
       "#273a4c": 1,

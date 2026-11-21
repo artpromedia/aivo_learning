@@ -19,7 +19,10 @@
     "art": "Art & writing",
     "comfort": "Comfort & walking",
     "backpacks": "Backpacks",
-    "pad": "Aivo Pad"
+    "pad": "Aivo Pad",
+    "help": "Help",
+    "back": "Back to Aivo",
+    "menu": "Menu"
   },
   "footer": {
     "tagline": "Little things that make room for big possibilities.",

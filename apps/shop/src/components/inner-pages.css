@@ -1,5 +1,5 @@
 .shop-inner {
-  color: #18252b;
+  color: var(--ink);
   padding-block: clamp(1.5rem, 4vw, 3rem);
 }
 
@@ -9,7 +9,7 @@
   align-items: center;
   gap: 0.5rem;
   margin-block-end: 1.5rem;
-  color: #526168;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
@@ -18,7 +18,7 @@
 .shop-inner .policy-links a,
 .shop-inner .checkout-policy-links a,
 .shop-inner .text-link {
-  color: #176b65;
+  color: var(--violet);
   font-weight: 650;
   text-underline-offset: 0.2em;
 }
@@ -44,9 +44,9 @@
 .shop-inner .empty-state {
   max-width: 48rem;
   margin-inline: auto;
-  border: 1px solid #d9e1df;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1.125rem;
+  background: var(--white);
   padding: clamp(1.5rem, 5vw, 3rem);
   text-align: center;
 }
@@ -66,12 +66,12 @@
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 0.4rem;
-  background: #e9f3f1;
-  color: #176b65;
+  background: var(--lav);
+  color: var(--violet);
 }
 
 .shop-inner .eyebrow {
-  color: #176b65;
+  color: var(--violet);
   font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 0.09em;
@@ -80,8 +80,8 @@
 .shop-inner h1,
 .shop-inner h2,
 .shop-inner h3 {
-  color: #18252b;
-  font-family: inherit;
+  color: var(--ink);
+  font-family: var(--heading-font);
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
@@ -89,16 +89,16 @@
 .shop-inner h1 {
   margin-block: 0.55rem 0.75rem;
   font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 720;
+  font-weight: 750;
 }
 
 .shop-inner h2 {
   font-size: clamp(1.2rem, 2.3vw, 1.65rem);
-  font-weight: 680;
+  font-weight: 750;
 }
 
 .shop-inner p {
-  color: #526168;
+  color: var(--muted);
   line-height: 1.65;
 }
 
@@ -107,7 +107,7 @@
 .shop-inner input:focus-visible,
 .shop-inner select:focus-visible,
 .shop-inner summary:focus-visible {
-  outline: 3px solid #176b65;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -129,9 +129,9 @@
 .shop-inner .policy-section,
 .shop-inner .detail-copy,
 .shop-inner .detail-gallery {
-  border: 1px solid #d9e1df;
-  border-radius: 0.7rem;
-  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1.125rem;
+  background: var(--white);
 }
 
 .shop-inner .cart-lines,
@@ -158,6 +158,7 @@
 }
 
 .shop-inner .cart-image {
+  width: 100%;
   overflow: hidden;
   border-radius: 0.5rem;
 }
@@ -191,14 +192,14 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  border-bottom: 1px solid #e7ecea;
+  border-bottom: 1px solid var(--line);
   padding-block: 0.65rem;
 }
 
 .shop-inner .order-summary .subtotal {
   margin-block: 0.25rem 0.75rem;
   border-bottom: 0;
-  color: #18252b;
+  color: var(--ink);
 }
 
 .shop-inner .order-summary p,
@@ -208,8 +209,8 @@
 
 .shop-inner .button {
   min-height: 2.75rem;
-  border-radius: 0.35rem;
-  font-weight: 650;
+  border-radius: var(--pill);
+  font-weight: 700;
 }
 
 .shop-inner .button:disabled {
@@ -219,11 +220,11 @@
 
 .shop-inner .form-message,
 .shop-inner .draft-policy-notice {
-  border: 1px solid #9a5c1d;
+  border: 1px solid var(--warning-fg);
   border-radius: 0.5rem;
-  background: #fff6e8;
+  background: var(--warning-bg);
   padding: 1rem;
-  color: #59350e;
+  color: var(--warning-fg);
 }
 
 .shop-inner .draft-policy-notice {
@@ -232,7 +233,7 @@
 
 .shop-inner .draft-policy-notice p,
 .shop-inner .draft-policy-notice small {
-  color: #59350e;
+  color: var(--warning-fg);
 }
 
 .shop-inner .policy-highlights {
@@ -245,14 +246,14 @@
 .shop-inner .policy-highlights > div {
   display: grid;
   gap: 0.3rem;
-  border: 1px solid #d9e1df;
+  border: 1px solid var(--line);
   border-radius: 0.65rem;
-  background: #fff;
+  background: var(--white);
   padding: 1rem;
 }
 
 .shop-inner .policy-highlights strong {
-  color: #18252b;
+  color: var(--ink);
 }
 
 .shop-inner .help-layout,
@@ -274,7 +275,7 @@
 .shop-inner .policy-bottom a,
 .shop-inner .policy-links a {
   padding: 0.25rem 0;
-  color: #176b65;
+  color: var(--violet);
 }
 
 .shop-inner .help-content,
@@ -305,18 +306,18 @@
 .shop-inner .policy-section p,
 .shop-inner .policy-section li {
   margin-block: 0.5rem;
-  color: #35454b;
+  color: var(--muted);
   line-height: 1.65;
 }
 
 .shop-inner .policy-note {
-  border-inline-start: 3px solid #176b65;
+  border-inline-start: 3px solid var(--violet);
   padding-inline-start: 0.8rem;
 }
 
 .shop-inner .policy-date,
 .shop-inner .seller-line {
-  color: #526168;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
@@ -351,7 +352,7 @@
 
 .shop-inner .detail-price {
   display: block;
-  color: #18252b;
+  color: var(--ink);
   font-size: 1.6rem;
   font-weight: 700;
 }
@@ -371,10 +372,10 @@
 .shop-inner .quantity button {
   min-width: 2.75rem;
   min-height: 2.75rem;
-  border: 1px solid #b9c7c3;
+  border: 1px solid var(--line);
   border-radius: 0.35rem;
-  background: #fff;
-  color: #18252b;
+  background: var(--white);
+  color: var(--ink);
 }
 
 .shop-inner .selected-colour-caption,
@@ -383,7 +384,7 @@
 .shop-inner .added-note,
 .shop-inner .policy-inline-status,
 .shop-inner .size-field small {
-  color: #526168;
+  color: var(--muted);
   font-size: 0.875rem;
 }
 
@@ -410,7 +411,7 @@
 .shop-inner .colour-field legend,
 .shop-inner .size-field legend {
   margin-block-end: 0.6rem;
-  color: #18252b;
+  color: var(--ink);
   font-weight: 650;
 }
 
@@ -431,9 +432,9 @@
 .shop-inner .colour-options button {
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--white);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #71817c;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .shop-inner .quantity {
@@ -443,18 +444,31 @@
 }
 
 .shop-inner .detail-accordions details {
-  border-top: 1px solid #d9e1df;
+  border-top: 1px solid var(--line);
   padding-block: 0.9rem;
 }
 
 .shop-inner .detail-accordions summary {
-  color: #18252b;
+  color: var(--ink);
   font-weight: 650;
 }
 
 .shop-inner .related {
   margin-block-start: 3rem;
 }
+
+.shop-inner h1,.shop-inner h2,.shop-inner h3{font-weight:750;line-height:1.07}
+.shop-inner .eyebrow{font-size:.88rem;letter-spacing:.04em;color:var(--violet)}
+.shop-inner .button{min-height:48px}
+.shop-inner a:not(.button):not(.brand){text-decoration:underline}
+.shop-inner .size-options button[aria-pressed=true]{border:2px solid var(--violet);background:var(--lav);color:var(--lavdark);font-weight:650}
+.shop-inner .colour-options button[aria-pressed=true]{outline:2px solid var(--violet);outline-offset:3px}
+.shop-inner .detail-price{font-family:var(--heading-font);font-weight:750}
+.shop-inner .status-notice{display:block;border:1px solid currentColor;padding:20px}
+.shop-inner .status-critical{background:var(--critical-bg);color:var(--critical-fg)}
+.shop-inner .status-warning{background:var(--warning-bg);color:var(--warning-fg)}
+.shop-inner .status-success{background:var(--success-bg);color:var(--success-fg)}
+.shop-inner .status-notice p,.shop-inner .status-notice h1{color:inherit}
 
 @media (max-width: 760px) {
   .shop-inner .cart-layout,

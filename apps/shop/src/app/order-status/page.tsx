@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {Icon} from '@/components/icons';
 import {cookies} from 'next/headers';
 import {shopBusiness} from '@/lib/shop-policies';
 import {db} from '@/lib/commerce';
@@ -37,5 +38,6 @@ export default async function Page({searchParams}:{searchParams:Promise<{session
   case 'unknown':body=<><h1>We couldn&apos;t find that order</h1><p>This link doesn&apos;t match an order placed from this browser. If you completed a payment, check the email address entered at checkout for your receipt, or contact {support}.</p><Link className="button" href="/cart/">Return to your bag →</Link></>;break;
   default:body=<><h1>Checking your order?</h1><p>We can only show order status on the browser that started checkout. Reaching this page alone does not confirm that payment completed · check the email address entered at checkout for your receipt.</p><p>If you are unsure about a charge, contact {support} with the available order reference before trying the same purchase again. Do not email payment card details or confidential information about a child.</p><Link className="button" href="/cart/">Return to your bag →</Link></>;
  }
- return <main id="main" className="container narrow-page shop-inner" data-order-status={view.kind}><span className="eyebrow">Your Aivo order</span>{body}<p>The bag remains saved on this browser. Removing an item from it does not cancel a paid order or issue a refund.</p></main>;
+ const tone=view.kind==='paid'?'success':view.kind==='confirming'?'warning':'critical';
+ return <main id="main" className="container narrow-page shop-inner" data-order-status={view.kind}><div className={`status-notice status-${tone}`} role="status"><Icon name={tone==='success'?'success':tone==='warning'?'pending':'warning'}/><span className="eyebrow">Your Aivo order</span>{body}</div><p>The bag remains saved on this browser. Removing an item from it does not cancel a paid order or issue a refund.</p></main>;
 }
