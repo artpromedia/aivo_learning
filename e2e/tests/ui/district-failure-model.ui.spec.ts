@@ -37,7 +37,7 @@ function envelope(state: string, extra: Record<string, unknown> = {}) {
   return { state, readAt: READ_AT(), ...extra };
 }
 
-function overviewBody(kind: "live" | "stale_lkg" | "one_source") {
+function overviewBody(kind: "live" | "stale_lkg" | "one_source", period: string | null) {
   const stale = kind === "stale_lkg";
   const env = (extra: Record<string, unknown> = {}) =>
     stale
@@ -79,7 +79,9 @@ function overviewBody(kind: "live" | "stale_lkg" | "one_source") {
     seatLimit: 13800,
     generatedAt: READ_AT(),
     windowDays: 7,
-    periodResolution: { requested: "7d", resolved: true, windowDays: 7, source: "fixed" },
+    periodResolution: period === "term"
+      ? { requested: "term", resolved: false, windowDays: 90, source: "school_calendar_terms", reasonCode: "no_term_calendar" }
+      : { requested: "7d", resolved: true, windowDays: 7, source: "fixed" },
     sources,
     schools: { total: 24, delta30d: 0 },
     learners: { total: 12847, delta30d: 260 },
@@ -175,7 +177,7 @@ test.beforeAll(async () => {
         return;
       }
       res.writeHead(200, { "content-type": "application/json", "x-aivo-contract": "1" });
-      res.end(JSON.stringify(overviewBody(scenario)));
+      res.end(JSON.stringify(overviewBody(scenario, new URL(url, "http://localhost").searchParams.get("period"))));
       return;
     }
     res.writeHead(404, { "content-type": "application/json" });
@@ -384,6 +386,22 @@ test.describe("district dashboard failure model (stub-controlled upstream)", () 
     await expect(page.locator("main").getByText(/Data from/).first()).toBeVisible();
     await page.screenshot({ path: "artifacts/failure-model/after-stale-390.png", fullPage: true });
     await context.close();
+  });
+
+  test("the term calendar fallback stays readable at 320px", async ({ browser, baseURL }) => {
+    await setScenario("live");
+    const { context, page } = await openDashboard(browser, baseURL!, {
+      viewport: { width: 320, height: 844 },
+      period: "term",
+    });
+    try {
+      const warning = page.locator("header .admin-period-warning");
+      await expect(warning).toContainText("No term calendar on file — showing the last 90 days instead");
+      await expect(warning.locator("svg")).toBeVisible();
+      await expect.poll(() => warning.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+    } finally {
+      await context.close();
+    }
   });
 
   test("tablet viewport screenshot evidence", async ({ browser, baseURL }) => {

@@ -213,6 +213,33 @@ test.describe("district admin reaches the new consoles from chrome (DA-04/05/07)
     await expect(page.getByRole("button", { name: "Enforce SSO" })).toHaveCount(0);
     await context.close();
   });
+
+  test("the rostering cards fit the phone viewport", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      await signInAs(context, baseURL!, "district_admin");
+      const page = await context.newPage();
+      await page.route("**/api/integrations", (route) => route.fulfill({
+        json: {
+          status: "success",
+          data: {
+            rostering: [{
+              id: "test-roster",
+              name: "District student information system",
+              detail: "Roster synchronization, single sign-on and automatic learner provisioning",
+              mark: "S",
+              connected: true,
+            }],
+          },
+        },
+      }));
+      await page.goto("/admin/district/integrations");
+      await expect(page.getByText("District student information system")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    } finally {
+      await context.close();
+    }
+  });
 });
 
 test.describe("SPL-06 — forbidden console renders an explained denial, no data", () => {

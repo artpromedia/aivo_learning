@@ -64,6 +64,25 @@
     flex: 1 1 auto;
   }
 
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace .admin-period-status {
+    flex-shrink: 1;
+    white-space: normal;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace .admin-period-warning {
+    background-color: var(--reference-peach-band);
+    border-color: var(--border-default);
+    color: var(--reference-evergreen);
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace .admin-period-warning-icon {
+    display: inline-block;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace .admin-integration-grid > * {
+    min-inline-size: 0;
+  }
+
   :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace :is([data-e2e="admin-nav-link"][aria-current="page"], .admin-period-option[aria-current="true"]) {
     background-color: var(--admin-selected-surface);
     color: var(--admin-selected-ink);

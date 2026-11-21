@@ -233,7 +233,7 @@ export default function DistrictIntegrationsPage() {
           <AdminNotConfiguredPanel title={t("noProviders")} body={t("catalogSub")} />
         </div>
       ) : (
-        <div className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+        <div className="admin-integration-grid mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
           {(providers.data ?? []).filter((p) => p.instructional).map((provider) => {
             const row = classroomRows.find((r) => r.provider === provider.id) ?? null;
             return (
@@ -266,7 +266,7 @@ export default function DistrictIntegrationsPage() {
           <p className="mt-0.5 text-xs text-muted">
             {t.has("rosterSub") ? t("rosterSub") : "SIS rostering (OneRoster CSV / REST, Clever, ClassLink) and single sign-on directory connections."}
           </p>
-          <div className="mt-2 grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="admin-integration-grid mt-2 grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
             {rosterRows.map((row) => (
               <div key={row.id} className="flex items-center gap-3 rounded-card border border-default bg-card px-4 py-3">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-sm font-extrabold text-muted-strong" aria-hidden>

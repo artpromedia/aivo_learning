@@ -7,6 +7,7 @@
  */
 import { getTranslations } from "next-intl/server";
 import { ACADEMIC_PERIODS } from "@aivo/admin-contracts";
+import { TriangleAlert } from "lucide-react";
 import type { CustomerAdminDashboardViewModel } from "@/lib/admin-dashboard/types";
 import { AdminPageHealthLine } from "./AdminPageHealthLine";
 import { AdminRefreshButton } from "./AdminRefreshButton";
@@ -59,7 +60,7 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
             {vm.periodResolution && (vm.period === "term" || vm.period === "year") ? (
               vm.periodResolution.resolved && vm.periodResolution.termStart ? (
                 // Read-back truth: the REAL calendar window that was applied.
-                <span className="ms-1 shrink-0 whitespace-nowrap rounded-full border border-default bg-surface px-2.5 py-1 text-xs font-semibold text-muted" role="status">
+                <span className="admin-period-status ms-1 shrink-0 whitespace-nowrap rounded-full border border-default bg-surface px-2.5 py-1 text-xs font-semibold text-muted" role="status">
                   {t("admin.dashboard.period.resolvedWindow", {
                     start: vm.periodResolution.termStart,
                     end: vm.periodResolution.termEnd ?? vm.periodResolution.termStart,
@@ -68,7 +69,8 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
               ) : !vm.periodResolution.resolved ? (
                 // Honest non-resolution: no term calendar → fixed fallback,
                 // stated in words. Never a silently pretended term.
-                <span className="ms-1 shrink-0 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900" role="status">
+                <span className="admin-period-status admin-period-warning ms-1 shrink-0 whitespace-nowrap rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning" role="status">
+                  <TriangleAlert aria-hidden="true" className="admin-period-warning-icon me-1 hidden size-3.5 align-text-bottom" />
                   {t(
                     vm.periodResolution.reasonCode === "calendar_unreadable"
                       ? "admin.dashboard.period.calendarUnreadable"
