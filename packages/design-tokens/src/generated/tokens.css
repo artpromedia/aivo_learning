@@ -2,6 +2,12 @@
    Source of truth: packages/design-tokens/tokens.json (root + selectors). */
 
 :root {
+  --shop-colourway-navy-sage: #273a4c;
+  --shop-colourway-navy-sage-accent: #a6b49a;
+  --shop-colourway-ocean-teal: #397eaa;
+  --shop-colourway-ocean-teal-accent: #39a5ad;
+  --shop-colourway-lilac-rose: #a792c7;
+  --shop-colourway-lilac-rose-accent: #deb0bf;
   --register-prek2-type-prompt: 1.75rem;
   --register-prek2-type-body: 1.25rem;
   --register-prek2-type-label: 1.125rem;
@@ -587,6 +593,18 @@
   --reference-cream: #FFF3DA;
   --reference-border: #CED6C9;
   --reference-container: 1232px;
+  --shop-colourway-navy-sage-rgb: 39 58 76;
+  --shop-colourway-navy-sage-alpha: 1;
+  --shop-colourway-navy-sage-accent-rgb: 166 180 154;
+  --shop-colourway-navy-sage-accent-alpha: 1;
+  --shop-colourway-ocean-teal-rgb: 57 126 170;
+  --shop-colourway-ocean-teal-alpha: 1;
+  --shop-colourway-ocean-teal-accent-rgb: 57 165 173;
+  --shop-colourway-ocean-teal-accent-alpha: 1;
+  --shop-colourway-lilac-rose-rgb: 167 146 199;
+  --shop-colourway-lilac-rose-alpha: 1;
+  --shop-colourway-lilac-rose-accent-rgb: 222 176 191;
+  --shop-colourway-lilac-rose-accent-alpha: 1;
   --brand-50-rgb: 245 243 255;
   --brand-50-alpha: 1;
   --brand-100-rgb: 237 233 254;
