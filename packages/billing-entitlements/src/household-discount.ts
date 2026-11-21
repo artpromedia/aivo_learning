@@ -20,7 +20,8 @@
  * (price previews / household summaries) that carry the policy version used.
  */
 
-import { getPlanDefinition, type PlanId, type SelfServePlanId } from "./plans.js";
+import { type PlanId, type SelfServePlanId } from "./plans.js";
+import { listAmountCentsForOffer } from "./offers.js";
 
 // ── policy definition ───────────────────────────────────────────────────────
 
@@ -179,17 +180,22 @@ export function isHouseholdBillingInterval(v: string): v is HouseholdBillingInte
 }
 
 /**
- * Canonical per-learner list price for a self-serve plan at an interval
- * (optionally scoped to a historical `planVersion`).
+ * Canonical per-learner list price for a self-serve plan at an interval,
+ * under an OFFER VERSION (the baseline offer when none is given).
  * Annual = monthly list × 10 (two months free); the same discount
  * percentages apply to the annual list.
+ *
+ * A quote for a NEW learner subscription passes the offer on sale. Anything
+ * priced for an EXISTING subscription passes the version stamped on that
+ * subscription, so a household's earlier purchases keep their list price
+ * when the offer on sale changes.
  */
 export function listAmountCentsForPlan(
   planId: SelfServePlanId,
   interval: HouseholdBillingInterval,
-  planVersion?: string | null,
+  offerVersion?: string | null,
 ): number {
-  const monthly = getPlanDefinition(planId, planVersion).amountCents;
+  const monthly = listAmountCentsForOffer(planId, offerVersion);
   if (monthly == null || monthly <= 0) {
     throw new Error(`plan ${planId} has no consumer list price`);
   }

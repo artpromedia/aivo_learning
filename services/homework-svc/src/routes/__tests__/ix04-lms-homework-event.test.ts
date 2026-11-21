@@ -33,6 +33,10 @@ import {
 } from "../../lib/lms-activity-event.js";
 import { deliverHomeworkOutboxRow, drainHomeworkOutboxOnce } from "../../lib/outbox-drain.js";
 import { homeworkSessionShowsWork } from "../../lib/session-store.js";
+// These suites stub the database, so the plan cannot be resolved: they
+// exercise the routes with the Homework Helper gate open. The gate itself
+// is covered by homework-helper-gate.test.ts.
+import { permissiveHomeworkHelperGate } from "../../lib/homework-helper.js";
 
 const learnerId = "11111111-1111-4111-8111-111111111111";
 const parentId = "33333333-3333-4333-8333-333333333333";
@@ -109,7 +113,7 @@ function makeDb(opts: { failOutboxInserts?: number } = {}) {
 }
 
 async function appFor(db: any) {
-  const app = await buildApp({ skipAuth: true, db });
+  const app = await buildApp({ skipAuth: true, homeworkHelperGate: permissiveHomeworkHelperGate, db });
   app.addHook("onRequest", async (req) => {
     (req as any).enterpriseContext = {
       actorId: parentId,

@@ -12,6 +12,7 @@
     "./selectors": "./src/selectors.ts",
     "./payload": "./src/payload.ts",
     "./publicProjection": "./src/publicProjection.ts",
+    "./publication": "./src/publication.ts",
     "./components/LearnerSpotlightModal": "./src/components/LearnerSpotlightModal.tsx",
     "./components/ParentTestimonialsSection": "./src/components/ParentTestimonialsSection.tsx"
   },

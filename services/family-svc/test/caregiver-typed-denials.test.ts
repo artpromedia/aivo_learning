@@ -148,6 +148,12 @@ const KEPT_PARENT_ONLY = [
   "/api/learners/:learnerId/team/members",
   "/api/learners/:learnerId/team/entitlements",
   "/api/learners/:learnerId/team/downgrade-impact",
+  // Parent IEP progress report bundles: the family plan promises the report
+  // to the learner's parents, so a caregiver grant does not open it.
+  "/api/family/learners/:learnerId/iep-access",
+  "/api/family/learners/:learnerId/iep-reports",
+  "/api/family/learners/:learnerId/iep-reports/:bundleId",
+  "/api/family/learners/:learnerId/iep-reports/:bundleId/export",
 ];
 
 test("caregiver without a grant gets a typed denial from every learner-scoped read", { skip: dbSuiteSkip() }, async (t) => {

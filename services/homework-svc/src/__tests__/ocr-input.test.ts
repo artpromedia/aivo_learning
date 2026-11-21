@@ -12,6 +12,10 @@ import { buildApp } from "../server.js";
 import { initialStepState } from "../services/homework-step-engine.js";
 import { clearHomeworkSessionsForTest, createSessionForTest } from "../routes/homework-sessions.js";
 import type { HomeworkOcrProvider } from "../services/homework-ocr.js";
+// These suites stub the database, so the plan cannot be resolved: they
+// exercise the routes with the Homework Helper gate open. The gate itself
+// is covered by homework-helper-gate.test.ts.
+import { permissiveHomeworkHelperGate } from "../lib/homework-helper.js";
 
 const learnerId = "11111111-1111-1111-1111-111111111111";
 const parentId = "33333333-3333-3333-3333-333333333333";
@@ -51,7 +55,7 @@ const extract = vi.fn(async () => ({ text: "2 + 2", confidence: 0.9, detectedPro
 const ocrProvider: HomeworkOcrProvider = { extract };
 
 async function boot(db: any = makeDb()) {
-  app = await buildApp({ skipAuth: true, db, ocrProvider });
+  app = await buildApp({ skipAuth: true, homeworkHelperGate: permissiveHomeworkHelperGate, db, ocrProvider });
   app.addHook("onRequest", async (req) => {
     (req as any).enterpriseContext = {
       actorId: parentId,

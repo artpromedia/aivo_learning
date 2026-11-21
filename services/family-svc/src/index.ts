@@ -31,6 +31,7 @@ import { registerTeacherGradebookRoutes } from "./routes/teacher-gradebook.js";
 import { registerTeacherQuizRoutes } from "./routes/teacher-quizzes.js";
 import { registerTherapistRoutes } from "./routes/therapist.js";
 import { registerReportsRecsRoutes } from "./routes/reports-recs.js";
+import { registerParentIepReportRoutes } from "./routes/parent-iep-reports.js";
 import { registerTransitionRoutes } from "./routes/transition.js";
 import { registerLanguageProfileRoutes } from "./routes/language-profile.js";
 import { registerDataExportRoutes } from "./routes/data-export.js";
@@ -137,6 +138,8 @@ export async function buildApp() {
   await registerTeacherQuizRoutes(app);
   await registerTherapistRoutes(app);
   await registerReportsRecsRoutes(app);
+  // Parent IEP progress report bundles (monthly on Pro, weekly on Premium).
+  await registerParentIepReportRoutes(app);
   await registerTransitionRoutes(app);
   await registerLanguageProfileRoutes(app);
   await registerDataExportRoutes(app);
@@ -273,6 +276,40 @@ async function start() {
       },
     });
     app.addHook("onClose", async () => holidayHandle.stop());
+  }
+
+  // Parent IEP progress report bundles: one per learner per reporting period
+  // (monthly on Pro, weekly on Premium under the family offer). Fleet-safe
+  // via the shared advisory-lock scheduler. A cheap no-op until a learner's
+  // plan resolves under an offer that schedules parent reports: with the
+  // baseline offer on sale and no family-offer purchases, every learner is
+  // skipped after one plan read. Idempotent on every level (unique bundle
+  // per period, one delivery claim per parent and channel), so a retried or
+  // overlapping pass issues and notifies nothing twice.
+  if (process.env.NODE_ENV !== "test") {
+    const { createDrizzleAdvisoryLock, createDrizzleLedger, startSafeCron } = await import(
+      "@aivo/scheduling"
+    );
+    const { runParentIepReportsOnce } = await import("./lib/parent-iep-reports.js");
+    const db = (app as any).db;
+    const periodMs = Number.parseInt(process.env.PARENT_IEP_REPORTS_PERIOD_MS || "", 10);
+    const reportsHandle = startSafeCron({
+      jobName: "parent-iep-report-bundles",
+      periodMs: Number.isFinite(periodMs) && periodMs >= 60_000 ? periodMs : 60 * 60 * 1000,
+      tickIntervalMs: 5 * 60 * 1000,
+      lock: createDrizzleAdvisoryLock(db),
+      ledger: createDrizzleLedger(db),
+      log: familyRouteLog.logger as never,
+      run: async () => {
+        const r = await runParentIepReportsOnce(db, { log: familyRouteLog.logger as never });
+        return {
+          status: r.failures > 0 ? ("partial" as const) : ("ok" as const),
+          sent: r.notificationsCreated + r.redelivered,
+          failed: r.failures,
+        };
+      },
+    });
+    app.addHook("onClose", async () => reportsHandle.stop());
   }
 
   await app.listen({ port: PORT, host: "0.0.0.0" });

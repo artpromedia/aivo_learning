@@ -468,6 +468,26 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // Homework Helper monthly meter (0423). Usage counters, same class as the
+  // weekly usage ledger: the owner classifies them with that ledger.
+  [
+    "homeworkHelperUsageEvents",
+    "homework_helper_usage_events",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "homeworkHelperUsagePeriods",
+    "homework_helper_usage_periods",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "homeworkHelperUsageSessions",
+    "homework_helper_usage_sessions",
+    ["learner_id"],
+    "review_required",
+  ],
   [
     "homeworkIntakes",
     "homework_intakes",
@@ -929,6 +949,20 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "parentAssessments",
     "parent_assessments",
+    ["learner_id"],
+    "review_required",
+  ],
+  // Parent IEP report bundles and their delivery claims (0423). family-svc
+  // writes them; export and erasure ownership is not implemented yet.
+  [
+    "parentIepReportBundles",
+    "parent_iep_report_bundles",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "parentIepReportDeliveries",
+    "parent_iep_report_deliveries",
     ["learner_id"],
     "review_required",
   ],

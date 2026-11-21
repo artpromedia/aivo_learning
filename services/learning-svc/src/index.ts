@@ -31,7 +31,7 @@ import { getRealtimeBus } from "./realtime/bus.js";
 import { subscribeRelationshipRevocations } from "./realtime/relationship-consumer.js";
 import { registerAssignmentRoutes } from "./routes/assignments.js";
 import { registerUsageRoutes } from "./routes/usage.js";
-import { sweepExpiredUsage } from "@aivo/entitlement-runtime";
+import { sweepExpiredUsage, sweepHomeworkHelperUsage } from "@aivo/entitlement-runtime";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerSurfaceRoutes } from "./routes/surfaces.js";
@@ -180,9 +180,16 @@ export async function buildApp() {
   // learner's weekly pool for the rest of the week.
   if (db && !inTestProcess) {
     const sweep = () =>
-      sweepExpiredUsage(db).catch((err: unknown) =>
-        learningRouteLog.logger.warn({ err }, "usage-ledger sweep failed"),
-      );
+      Promise.all([
+        sweepExpiredUsage(db).catch((err: unknown) =>
+          learningRouteLog.logger.warn({ err }, "usage-ledger sweep failed"),
+        ),
+        // Homework Helper meters that stopped beating without a pause or a
+        // completion (a killed app) are closed; nothing is charged for the gap.
+        sweepHomeworkHelperUsage(db).catch((err: unknown) =>
+          learningRouteLog.logger.warn({ err }, "homework-helper sweep failed"),
+        ),
+      ]);
     const sweeper = setInterval(sweep, 60_000);
     sweeper.unref?.();
     app.addHook("onClose", async () => clearInterval(sweeper));

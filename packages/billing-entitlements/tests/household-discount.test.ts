@@ -49,15 +49,15 @@ test("positions 1..6 map to 0/15/25/35/40/40 percent (5+ open-ended tier)", () =
 
 // ── money math (design-handoff fixtures, round HALF-UP on cents) ────────────
 
-test("Pro monthly ladder nets match the 2026-11-20.1 offer and legacy fixtures", () => {
+test("Pro monthly ladder nets match the handoff fixtures exactly", () => {
   const pro = PLAN_CATALOG.pro.amountCents!;
-  assert.equal(pro, 11900);
+  assert.equal(pro, 3999);
   const expect = [
-    { pos: 1, discount: 0, net: 11900 },
-    { pos: 2, discount: 1785, net: 10115 },
-    { pos: 3, discount: 2975, net: 8925 },
-    { pos: 4, discount: 4165, net: 7735 },
-    { pos: 5, discount: 4760, net: 7140 },
+    { pos: 1, discount: 0, net: 3999 },
+    { pos: 2, discount: 600, net: 3399 },
+    { pos: 3, discount: 1000, net: 2999 },
+    { pos: 4, discount: 1400, net: 2599 },
+    { pos: 5, discount: 1600, net: 2399 },
   ];
   for (const e of expect) {
     const d = computeHouseholdDiscount(pro, e.pos, policy);
@@ -65,41 +65,36 @@ test("Pro monthly ladder nets match the 2026-11-20.1 offer and legacy fixtures",
     assert.equal(d.netAmountCents, e.net, `pro position ${e.pos} net`);
     assert.equal(d.policyVersion, "household-graduated.v3");
   }
-  // Legacy 2026-08-15.1 Pro ($39.99) remains computable by version.
-  assert.equal(listAmountCentsForPlan("pro", "monthly", "2026-08-15.1"), 3999);
 });
 
-test("Premium monthly ladder nets match the 2026-11-20.1 offer and legacy fixtures", () => {
+test("Premium monthly ladder nets match the handoff fixtures exactly", () => {
   const premium = PLAN_CATALOG.premium.amountCents!;
-  assert.equal(premium, 14999);
+  assert.equal(premium, 5999);
   const expect = [
-    { pos: 1, discount: 0, net: 14999 },
-    { pos: 2, discount: 2250, net: 12749 }, // 2249.85 rounds HALF-UP to 2250
-    { pos: 3, discount: 3750, net: 11249 }, // 3749.75 rounds HALF-UP to 3750
-    { pos: 4, discount: 5250, net: 9749 }, // 5249.65 rounds HALF-UP to 5250
-    { pos: 5, discount: 6000, net: 8999 }, // 5999.60 rounds HALF-UP to 6000
+    { pos: 1, discount: 0, net: 5999 },
+    { pos: 2, discount: 900, net: 5099 }, // 899.85 rounds HALF-UP to 900
+    { pos: 3, discount: 1500, net: 4499 },
+    { pos: 4, discount: 2100, net: 3899 }, // 2099.65 → 2100
+    { pos: 5, discount: 2400, net: 3599 },
   ];
   for (const e of expect) {
     const d = computeHouseholdDiscount(premium, e.pos, policy);
     assert.equal(d.discountAmountCents, e.discount, `premium position ${e.pos} discount`);
     assert.equal(d.netAmountCents, e.net, `premium position ${e.pos} net`);
   }
-  assert.equal(listAmountCentsForPlan("premium", "monthly", "2026-08-15.1"), 5999);
 });
 
 test("annual list = monthly × 10 and the same percentages apply (fixture parity)", () => {
-  assert.equal(listAmountCentsForPlan("pro", "annual"), 119000);
-  assert.equal(listAmountCentsForPlan("premium", "annual"), 149990);
-  assert.equal(listAmountCentsForPlan("pro", "annual", "2026-08-15.1"), 39990);
-  assert.equal(listAmountCentsForPlan("premium", "annual", "2026-08-15.1"), 59990);
-  // 119000 × 15% = 17850 → net 101150
-  const proYr = computeHouseholdDiscount(119000, 2, policy);
-  assert.equal(proYr.discountAmountCents, 17850);
-  assert.equal(proYr.netAmountCents, 101150);
-  // 149990 × 40% = 59996 → net 89994
-  const premYr = computeHouseholdDiscount(149990, 5, policy);
-  assert.equal(premYr.discountAmountCents, 59996);
-  assert.equal(premYr.netAmountCents, 89994);
+  assert.equal(listAmountCentsForPlan("pro", "annual"), 39990);
+  assert.equal(listAmountCentsForPlan("premium", "annual"), 59990);
+  // fx-pro-p2-yr: 39990 × 15% = 5998.5 → half-up 5999 → net 33991
+  const proYr = computeHouseholdDiscount(39990, 2, policy);
+  assert.equal(proYr.discountAmountCents, 5999);
+  assert.equal(proYr.netAmountCents, 33991);
+  // fx-premium-p5-yr: 59990 × 40% = 23996 → net 35994
+  const premYr = computeHouseholdDiscount(59990, 5, policy);
+  assert.equal(premYr.discountAmountCents, 23996);
+  assert.equal(premYr.netAmountCents, 35994);
 });
 
 test("discount rounding is integer-safe half-up and input-validated", () => {

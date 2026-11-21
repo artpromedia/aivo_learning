@@ -15,12 +15,10 @@
  */
 
 import {
+  PLAN_CATALOG,
   PLAN_CATALOG_VERSION,
-  getPlanDefinition,
   normalizeStoredPlan,
-  type PlanHomeworkAllowance,
   type PlanId,
-  type PlanIepReportCadence,
   type SponsorshipType,
 } from "./plans.js";
 import {
@@ -37,9 +35,7 @@ import {
 } from "./status.js";
 import {
   FREE_WEEKLY_SECONDS,
-  homeworkMonthlyAllowanceSeconds,
   remainingSeconds,
-  subscriptionMonthWindow,
   usageWeekResetsAt,
   weeklyAllowanceSeconds,
   type UsageSnapshot,
@@ -78,17 +74,6 @@ export interface LearnerTutorAccess {
   reservedSeconds: number;
   remainingSeconds: number | null;
   resetsAt: string | null;
-  /** Discriminated Homework Helper allowance for this learner's effective plan version. */
-  homeworkAllowance: PlanHomeworkAllowance;
-  /** Whether Homework Helper enforces a finite monthly active-time quota on this plan version. */
-  homeworkUsageLimited: boolean;
-  homeworkMonthlyLimitSeconds: number | null;
-  homeworkUsedSeconds: number;
-  homeworkReservedSeconds: number;
-  homeworkRemainingSeconds: number | null;
-  homeworkResetsAt: string | null;
-  /** Automated parent-facing IEP report + recommendations cadence for this plan version. */
-  iepReportCadence: PlanIepReportCadence;
   denialReason: DenialReason;
   recommendedPlanId: PlanId | null;
   /** Secondary plan to surface alongside the recommendation (e.g. "or Premium"). */
@@ -113,17 +98,11 @@ export interface ResolveLearnerTutorAccessInput {
   requestedAt: Date;
   /** Stored `subscriptions.plan` value, or `null`/`""` for a Free learner. */
   storedPlan: string | null;
-  /** Stored `plan_version` for historical contract resolution; defaults to active catalog. */
-  planVersion?: string | null;
   subscriptionStatus: SubscriptionStatus | "missing";
   /** Active Pro additional-subject selections for THIS learner. */
   selectedSubjects: readonly SubjectId[];
-  /** Committed/reserved active seconds this week (Free regular-instruction metering). */
+  /** Committed/reserved active seconds this week (Free metering only). */
   usage?: UsageSnapshot;
-  /** Committed/reserved active Homework Helper seconds this subscription month (Pro 2026-11-20.1). */
-  homeworkUsage?: UsageSnapshot;
-  /** Provider subscription-month anchor timestamp for Homework Helper period resets. */
-  subscriptionAnchor?: Date | null;
   timeZone?: string;
   weekStartsOn?: WeekStartDay;
   /** Present only for Enterprise-sponsored learners. */
@@ -142,7 +121,6 @@ export function resolveLearnerTutorAccess(
   input: ResolveLearnerTutorAccessInput,
 ): LearnerTutorAccess {
   const usage = emptyUsage(input.usage);
-  const hwUsage = emptyUsage(input.homeworkUsage);
 
   // Resolve the effective plan + sponsorship.
   let planId: PlanId;
@@ -179,36 +157,19 @@ export function resolveLearnerTutorAccess(
     }
   }
 
-  const effectiveVersion = downgradedFromPlanId ? PLAN_CATALOG_VERSION : input.planVersion;
-  const planDef = getPlanDefinition(planId, effectiveVersion);
-  const selectableLimit = planDef.selectableSubjectLimit;
+  const selectableLimit = PLAN_CATALOG[planId].selectableSubjectLimit;
   const selectedCount = input.selectedSubjects.length;
   const atSelectableLimit = selectedCount >= selectableLimit;
 
-  const hwLimit = homeworkMonthlyAllowanceSeconds(planDef);
-  const hwLimited = hwLimit != null && hwLimit > 0;
-  const hwRemaining = hwLimited ? remainingSeconds(hwLimit, hwUsage) : hwLimit === 0 ? 0 : null;
-  const hwResetsAt = hwLimited
-    ? subscriptionMonthWindow(input.requestedAt, input.subscriptionAnchor).resetsAt
-    : null;
-
   const base = {
     planId,
-    planVersion: planDef.version ?? PLAN_CATALOG_VERSION,
+    planVersion: PLAN_CATALOG[planId].version ?? PLAN_CATALOG_VERSION,
     sponsorshipType,
     tutorKey: input.tutorKey,
     subjectId: input.subjectId,
     downgradedFromPlanId,
     usedSeconds: usage.committedSeconds,
     reservedSeconds: usage.reservedSeconds,
-    homeworkAllowance: planDef.homeworkAllowance,
-    homeworkUsageLimited: hwLimited,
-    homeworkMonthlyLimitSeconds: hwLimited ? hwLimit : null,
-    homeworkUsedSeconds: hwUsage.committedSeconds,
-    homeworkReservedSeconds: hwUsage.reservedSeconds,
-    homeworkRemainingSeconds: hwRemaining,
-    homeworkResetsAt: hwResetsAt,
-    iepReportCadence: planDef.iepReportCadence,
   } as const;
 
   const deny = (
@@ -277,37 +238,29 @@ export function resolveLearnerTutorAccess(
     return allow("enterprise_contract");
   }
 
-  // Premium: unlimited access to every subject, tutor, and Homework Helper.
+  // Premium: unlimited access to every subject and tutor.
   if (planId === "premium") {
     return allow("premium_all_access");
   }
 
   // Pro: core unlimited; selectable requires a selection; Speech/SEL blocked.
-  // For Homework Helper (`activityType === "homework"`), enforce the monthly
-  // active-time allowance on plan versions that carry a finite cap (120m on
-  // 2026-11-20.1), while keeping regular instruction unaffected.
   if (planId === "pro") {
-    let source: EntitlementSource | null = null;
     if (isCoreSubject(input.subjectId)) {
-      source = "pro_core";
-    } else if (isPremiumOnlySubject(input.subjectId)) {
+      return allow("pro_core");
+    }
+    if (isPremiumOnlySubject(input.subjectId)) {
       return deny("premium_only", "pro_core");
-    } else if (input.selectedSubjects.includes(input.subjectId)) {
-      source = "pro_selected_subject";
-    } else {
-      return deny(
-        "subject_not_selected",
-        "pro_core",
-        recommendForSubjectNotSelected(planId, sponsorshipType, selectedCount, atSelectableLimit),
-      );
     }
-
-    if (input.activityType === "homework" && hwLimited && hwRemaining != null && hwRemaining <= 0) {
-      return deny("homework_monthly_minutes_exhausted", source, {
-        homeworkRemainingSeconds: 0,
-      });
+    // selectable subject
+    if (input.selectedSubjects.includes(input.subjectId)) {
+      return allow("pro_selected_subject");
     }
-    return allow(source);
+    return deny("subject_not_selected", "pro_core", recommendForSubjectNotSelected(
+      planId,
+      sponsorshipType,
+      selectedCount,
+      atSelectableLimit,
+    ));
   }
 
   // Free: ELA + Mathematics only, metered against the weekly pooled quota.

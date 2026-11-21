@@ -203,6 +203,8 @@ function rendererFor(templateId: string): ((data: TemplateData) => Rendered) | n
       return renderIepProgressNote;
     case "iep_progress_report_sent":
       return renderIepProgressReportSent;
+    case "parent_iep_progress_report_ready":
+      return renderParentIepProgressReportReady;
     case "iep_amendment_proposed":
       return renderIepAmendmentProposed;
     case "iep_amendment_acknowledged":
@@ -1495,6 +1497,39 @@ function renderIepProgressReportSent(data: TemplateData) {
   };
 }
 
+/**
+ * The parent progress report Aivo prepares on the family plan's cadence
+ * (family-svc parent-iep-reports). It is a report from the child's practice
+ * for the parent to discuss with the child's team, NOT a school-issued IEP
+ * document, and the copy says so. A period with too little to report is
+ * still sent, and says that it is incomplete.
+ */
+function renderParentIepProgressReportReady(data: TemplateData) {
+  const learnerName = (data.learnerName as string) || "your child";
+  const period = (data.period as string) || "this period";
+  const incomplete = typeof data.evidenceState === "string" && data.evidenceState !== "sufficient";
+  const reportUrl = ctaUrl("parent_iep_progress_report_ready", data.reportUrl);
+  const subject = `${learnerName}'s progress report for ${period} is ready`;
+  const subheading = incomplete
+    ? `There was not enough to report on every goal for ${esc(period)}. The report says what is missing.`
+    : `See what ${esc(learnerName)} practiced in ${esc(period)}, how each goal is going, and what Aivo recommends next.`;
+  const html = simpleArchetype({
+    subject,
+    heading: `${esc(learnerName)}'s progress report is ready`,
+    subheading: `${subheading} This is a report from Aivo practice to discuss with your child's team. It is not a school-issued IEP document.`,
+    cta: reportUrl ? { href: escUrl(reportUrl), label: "Read the report" } : undefined,
+  });
+  return {
+    subject,
+    html,
+    text:
+      `${learnerName}'s progress report for ${period} is ready.` +
+      (incomplete ? " There was not enough to report on every goal; the report says what is missing." : "") +
+      " This is a report from Aivo practice, not a school-issued IEP document." +
+      (reportUrl ? ` Read it here: ${reportUrl}` : ""),
+  };
+}
+
 function renderIepAmendmentProposed(data: TemplateData) {
   const learnerName = (data.learnerName as string) || "your child";
   const summary = (data.summary as string) || "an amendment to the IEP";
@@ -1840,6 +1875,11 @@ export const AVAILABLE_TEMPLATES = [
     id: "iep_progress_report_sent",
     name: "IEP — Progress Report Sent (Parent)",
     channels: ["email"],
+  },
+  {
+    id: "parent_iep_progress_report_ready",
+    name: "Parent Progress Report Ready (Family Plan)",
+    channels: ["email", "in_app"],
   },
   { id: "iep_amendment_proposed", name: "IEP — Amendment Proposed (Parent)", channels: ["email"] },
   {
