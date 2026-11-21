@@ -197,6 +197,74 @@ export function entitlementForStoreProductId(productId: string): StoreProductEnt
   return null;
 }
 
+/* --------------------- versioned store offer lineage ---------------------- */
+
+/**
+ * Store offer versions aligned with `@aivo/billing-entitlements` catalog
+ * versions. Existing subscribers retain their purchased offer version via
+ * server receipt lineage (`learner_plan_assignments.plan_version`) while new
+ * U.S. purchases verify the active 2026-11-20.1 price points ($119.00 Pro /
+ * $149.99 Premium) against the live storefront before purchase.
+ */
+export const LEGACY_STORE_OFFER_VERSION = "2026-08-15.1" as const;
+export const ACTIVE_STORE_OFFER_VERSION = "2026-11-20.1" as const;
+
+export type StoreOfferVersion =
+  | typeof LEGACY_STORE_OFFER_VERSION
+  | typeof ACTIVE_STORE_OFFER_VERSION;
+
+export const STORE_USD_LIST_PRICE_CENTS: Readonly<
+  Record<StoreOfferVersion, Readonly<Record<StorePlanId, number>>>
+> = {
+  [LEGACY_STORE_OFFER_VERSION]: { pro: 3999, premium: 5999 },
+  [ACTIVE_STORE_OFFER_VERSION]: { pro: 11900, premium: 14999 },
+};
+
+/**
+ * Explicit store-provider migration decision surfaced to release owners:
+ * stable product IDs (`aivo.pro.monthly`, `aivo.premium.monthly`) are reused
+ * for receipt lineage where Apple Price Preservation ("Keep Existing Price")
+ * and Google Play Legacy Price Cohorts protect historical renewals. If a store
+ * account cannot preserve legacy renewal prices on the existing SKU, set
+ * versioned product overrides via `APPLE_PRODUCT_*` / `GOOGLE_PRODUCT_*`.
+ */
+export const STORE_LEGACY_RENEWAL_POLICY = {
+  strategy: "stable_sku_with_store_price_preservation_or_env_override",
+  requiresReleaseOwnerConfirmationBeforeProdPriceActivation: true,
+  appleMechanism: "app_store_connect_keep_existing_price_for_current_subscribers",
+  googleMechanism: "play_console_legacy_price_cohort_preservation",
+} as const;
+
+export function expectedStoreUsdCents(
+  plan: StorePlanId,
+  offerVersion: StoreOfferVersion = ACTIVE_STORE_OFFER_VERSION,
+): number {
+  return STORE_USD_LIST_PRICE_CENTS[offerVersion][plan];
+}
+
+/**
+ * Verify a native storefront USD price (in minor units/cents) against the
+ * intended offer version. Non-USD storefronts remain localized and pass through
+ * without enforcing U.S. cent equality. Returns `false` when currency is USD
+ * and the storefront price disagrees (fail closed: never silently round or
+ * substitute a web price into a native purchase sheet).
+ */
+export function storefrontPriceMatchesOffer(input: {
+  plan: StorePlanId;
+  currencyCode: string | null | undefined;
+  priceAmountCents: number | null | undefined;
+  offerVersion?: StoreOfferVersion;
+}): boolean {
+  const currency = (input.currencyCode ?? "").trim().toUpperCase();
+  if (!currency || input.priceAmountCents == null || !Number.isFinite(input.priceAmountCents)) {
+    return false;
+  }
+  if (currency !== "USD") {
+    return input.priceAmountCents > 0;
+  }
+  return input.priceAmountCents === expectedStoreUsdCents(input.plan, input.offerVersion);
+}
+
 /* -------------------------- env-var name registry ------------------------- */
 
 /**

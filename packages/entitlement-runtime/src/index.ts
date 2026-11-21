@@ -46,3 +46,23 @@ export {
   type TutorSessionAccessArgs,
   type TutorSessionAccessResult,
 } from "./session-access.js";
+
+export {
+  HOMEWORK_LEASE_TTL_MS,
+  DEFAULT_HOMEWORK_LEASE_SECONDS,
+  MAX_HOMEWORK_HEARTBEAT_SECONDS,
+  computeNonOverlappingEngagedSeconds,
+  InMemoryHomeworkMeterStore,
+  HomeworkActiveTimeMeter,
+  type HomeworkEngagementKind,
+  type HomeworkPlanPolicy,
+  type CommittedHomeworkInterval,
+  type ActiveHomeworkLease,
+  type HomeworkBalanceSnapshot,
+  type HomeworkStartLeaseInput,
+  type HomeworkStartLeaseResult,
+  type HomeworkCommitIntervalInput,
+  type HomeworkCommitIntervalResult,
+  type HomeworkMeterStore,
+} from "./homework-meter.js";
+

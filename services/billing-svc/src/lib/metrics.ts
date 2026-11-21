@@ -100,3 +100,35 @@ export const couponsRedeemed = createCounter("billing_coupons_redeemed_total", [
 // Tutor add-on rows the daily `billing.addon-grace-expiry` job moved from
 // grace_period to expired once their grace_ends_at had passed (G-049).
 export const tutorAddonGraceExpired = createCounter("billing_tutor_addon_grace_expired_total");
+
+// 2026-11-20.1 family offer operational monitoring (non-sensitive dimensions only).
+export const offerVersionMismatches = createCounter("billing_offer_version_mismatches_total", [
+  "rail",
+  "reason",
+]);
+
+export const purchaseConfirmationFailures = createCounter(
+  "billing_purchase_confirmation_failures_total",
+  ["rail", "reason"],
+);
+
+export const homeworkIntervalsRejected = createCounter(
+  "billing_homework_intervals_rejected_total",
+  ["reason"], // duplicate, non_engaged, limit_reached, invalid
+);
+
+export const homeworkSessionsExhausted = createCounter(
+  "billing_homework_sessions_exhausted_total",
+  ["plan"],
+);
+
+export const familyReportDeliveries = createCounter(
+  "billing_family_report_deliveries_total",
+  ["cadence", "status"], // generated, insufficient_evidence, no_linked_goals, late, failed
+);
+
+export const evidencePublicationWithdrawals = createCounter(
+  "billing_evidence_publication_withdrawals_total",
+  ["channel"],
+);
+

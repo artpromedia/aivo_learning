@@ -66,6 +66,8 @@ export interface ReconcileAssignmentInput {
   accountOwnerId: string | null;
   /** Stored plan value (canonical or legacy). */
   plan: string;
+  /** Optional explicit catalog version stamped from provider price lineage or checkout metadata. */
+  planVersion?: string | null;
   stripeStatus: string | null;
   stripeSubscriptionId?: string | null;
   subscriptionItemId: string | null;
@@ -158,9 +160,18 @@ async function reconcileLearnerAssignmentInTransaction(
     .orderBy(desc(learnerPlanAssignments.createdAt))
     .limit(1);
 
+  // Preserve the historical planVersion on same-plan renewals so legacy
+  // 2026-08-15.1 subscribers keep their contracted economics and care-team
+  // seats until an explicit voluntary plan switch or new offer purchase.
+  const preservedVersion =
+    input.planVersion ??
+    (existing[0] && existing[0].planId === planId && existing[0].planVersion
+      ? existing[0].planVersion
+      : PLAN_CATALOG[planId].version);
+
   const values = {
     planId,
-    planVersion: PLAN_CATALOG[planId].version,
+    planVersion: preservedVersion,
     subscriptionId,
     subscriptionItemId: input.subscriptionItemId ?? null,
     status,

@@ -328,18 +328,20 @@ const CONSUMER_UPGRADE_ORDER: readonly Exclude<PlanId, "free" | "enterprise">[] 
 ];
 
 /**
- * Lowest CONSUMER plan whose limit for `role` would admit one more seat past
+ * Lowest CONSUMER plan (under the active offer by default, or an explicit
+ * `planVersion`) whose limit for `role` would admit one more seat past
  * `occupied` (i.e. limit >= occupied + 1). Returns `null` when no consumer
- * plan satisfies it (e.g. a third member on Premium). Never recommends Free
- * and never the Enterprise consumer-checkout.
+ * plan satisfies it (e.g. a fourth caregiver or second therapist on Premium).
+ * Never recommends Free and never the Enterprise consumer-checkout.
  */
 export function lowestConsumerPlanSatisfying(
   role: CollaborationRole,
   occupied: number,
+  planVersion?: string | null,
 ): Exclude<PlanId, "free" | "enterprise"> | null {
   const needed = occupied + 1;
   for (const planId of CONSUMER_UPGRADE_ORDER) {
-    const limit = getPlanCollaborationLimit(planId, role);
+    const limit = getPlanCollaborationLimit(planId, role, planVersion);
     if (limit === null || limit >= needed) return planId;
   }
   return null;
@@ -436,14 +438,17 @@ export function resolveLearnerCollaborationEntitlement(
   }
 
   // ── Consumer plans (free / pro / premium) ────────────────────────────────
-  const limit = getPlanCollaborationLimit(planId, role);
+  // Resolve the seat limit from the learner's PURCHASED planVersion so legacy
+  // subscribers (2026-08-15.1) retain their contracted seats until an explicit
+  // voluntary switch. Upgrade recommendations evaluate against the active offer.
+  const limit = getPlanCollaborationLimit(planId, role, planVersion);
 
   // A paid consumer plan must have an active subscription to add/keep seats.
   if ((planId === "pro" || planId === "premium") && input.subscriptionActive === false) {
     return result(limit, false, "subscription_inactive", planId, ["upgrade_plan"]);
   }
 
-  // Role structurally excluded by the plan (e.g. Free caregiver/teacher).
+  // Role structurally excluded by the plan (e.g. Free caregiver/teacher, or Pro 2026-11 therapist/teacher).
   if (limit === 0) {
     const recommended = lowestConsumerPlanSatisfying(role, occupied);
     return result(0, false, "role_not_included", recommended, [
@@ -462,11 +467,14 @@ export function resolveLearnerCollaborationEntitlement(
     return result(limit, true, "none", null, ["invite"]);
   }
 
-  // Hard limit reached on a consumer plan: offer the lowest plan that admits
-  // one more, plus replace. Premium-full has no higher consumer plan, so we
-  // recommend nothing (do NOT promise a consumer Enterprise plan) and offer
-  // replace / contact support.
-  const recommended = lowestConsumerPlanSatisfying(role, occupied);
+  // Hard limit reached on a consumer plan: offer the lowest active-offer plan
+  // that admits one more (excluding a lateral recommendation to the same plan
+  // unless switching from a legacy version would unlock the extra seat).
+  const candidate = lowestConsumerPlanSatisfying(role, occupied);
+  const recommended =
+    candidate && (candidate !== planId || planVersion !== PLAN_CATALOG_VERSION)
+      ? candidate
+      : null;
   const actions: CollaborationAvailableAction[] = [];
   if (recommended) actions.push("upgrade_plan");
   actions.push("replace_existing_member");

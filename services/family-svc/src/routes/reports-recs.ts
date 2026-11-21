@@ -283,6 +283,61 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     return reports;
   });
 
+  // Automated parent IEP progress report + recommendations schedule and delivered
+  // bundles (2026-11-20.1 family offer). Re-verifies REPORTS_READ + IEP_GOALS_READ
+  // authorization on every read; supplements official school IEPs and never
+  // alters sped_progress_reports.
+  app.get("/api/family/learners/:learnerId/iep-report-bundles", async (request, reply) => {
+    const read = await authLearnerRead(request, reply, REPORTS_READ, { iep: IEP_GOALS_READ });
+    if (!read) return;
+    const { learnerId, can } = read;
+    if (!can.iep) {
+      return reply.status(403).send({
+        error: "IEP report access is not permitted for your role or consent scope.",
+        code: "IEP_REPORT_ACCESS_DENIED",
+      });
+    }
+    const { familyIepReportBundles, learnerPlanAssignments } = await import("@aivo/db");
+    const { resolveFamilyReportSchedule } = await import("../lib/family-iep-report-worker.js");
+    const { PLAN_CATALOG_VERSION, isPlanId, normalizeStoredPlan } = await import("@aivo/billing-entitlements");
+
+    const [assignment] = await db
+      .select()
+      .from(learnerPlanAssignments)
+      .where(eq(learnerPlanAssignments.learnerId, learnerId))
+      .orderBy(desc(learnerPlanAssignments.updatedAt))
+      .limit(1);
+
+    const planId = assignment
+      ? isPlanId(assignment.planId)
+        ? assignment.planId
+        : normalizeStoredPlan(assignment.planId).planId
+      : "free";
+    const planVersion = assignment?.planVersion ?? PLAN_CATALOG_VERSION;
+
+    const schedule = resolveFamilyReportSchedule({
+      planId,
+      planVersion,
+      subscriptionAnchor: assignment?.currentPeriodStart ?? assignment?.effectiveAt ?? null,
+    });
+
+    const bundles = await db
+      .select()
+      .from(familyIepReportBundles)
+      .where(eq(familyIepReportBundles.learnerId, learnerId))
+      .orderBy(desc(familyIepReportBundles.periodEnd))
+      .limit(24);
+
+    return {
+      learnerId,
+      planId,
+      planVersion,
+      supplementsOfficialIep: true,
+      schedule,
+      bundles,
+    };
+  });
+
   // "Request custom report" — a human-team ask ("our team can tailor a report
   // to your needs"), not an automated report run. It must NOT go to
   // reports-svc: that catalog is admin analytics only (school/district/

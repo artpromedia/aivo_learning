@@ -56,7 +56,7 @@ function call(
 
 // ── canonical matrix sanity ──────────────────────────────────────────────────
 
-test("PLAN_COLLABORATION_LIMITS matches the canonical access matrix", () => {
+test("PLAN_COLLABORATION_LIMITS matches the canonical 2026-11-20.1 access matrix", () => {
   assert.deepEqual(PLAN_COLLABORATION_LIMITS.free, {
     parent: 1,
     caregiver: 0,
@@ -64,17 +64,21 @@ test("PLAN_COLLABORATION_LIMITS matches the canonical access matrix", () => {
     teacher: 0,
   });
   assert.deepEqual(PLAN_COLLABORATION_LIMITS.pro, {
-    parent: 1,
+    parent: 2,
     caregiver: 1,
-    therapist: 1,
-    teacher: 1,
+    therapist: 0,
+    teacher: 0,
   });
   assert.deepEqual(PLAN_COLLABORATION_LIMITS.premium, {
     parent: 2,
-    caregiver: 2,
-    therapist: 2,
-    teacher: 2,
+    caregiver: 3,
+    therapist: 1,
+    teacher: 1,
   });
+  // Legacy 2026-08-15.1 limits remain resolvable for historical subscribers.
+  assert.equal(getPlanCollaborationLimit("pro", "therapist", "2026-08-15.1"), 1);
+  assert.equal(getPlanCollaborationLimit("pro", "teacher", "2026-08-15.1"), 1);
+  assert.equal(getPlanCollaborationLimit("premium", "teacher", "2026-08-15.1"), 2);
   // Enterprise is contract-resolved: every catalog value is null (NOT unlimited).
   for (const role of COLLABORATION_ROLES) {
     assert.equal(getPlanCollaborationLimit("enterprise", role), null);
@@ -83,52 +87,82 @@ test("PLAN_COLLABORATION_LIMITS matches the canonical access matrix", () => {
 
 // ── Free ─────────────────────────────────────────────────────────────────────
 
-test("Free: primary parent consumes the single parent seat; second parent denied → Premium", () => {
+test("Free: primary parent consumes the single parent seat; second parent denied → Pro", () => {
   // Primary already present.
   const r = call({ planId: "free", role: "parent", activeCount: 1 });
   assert.equal(r.allowed, false);
   assert.equal(r.denialReason, "relationship_limit_reached");
   assert.equal(r.limit, 1);
   assert.equal(r.availableCount, 0);
-  // Pro still allows only one parent, so a second parent recommends Premium.
-  assert.equal(r.recommendedPlanId, "premium");
+  // Active Pro (2026-11-20.1) includes 2 parents, so Pro is the lowest qualifying plan.
+  assert.equal(r.recommendedPlanId, "pro");
   assert.ok(r.availableActions.includes("replace_existing_member"));
 });
 
-test("Free: caregiver / therapist / teacher denied → recommend Pro", () => {
-  for (const role of ["caregiver", "therapist", "teacher"] as const) {
+test("Free: caregiver denied → Pro; therapist & teacher denied → Premium", () => {
+  const cg = call({ planId: "free", role: "caregiver" });
+  assert.equal(cg.allowed, false);
+  assert.equal(cg.denialReason, "role_not_included");
+  assert.equal(cg.limit, 0);
+  assert.equal(cg.recommendedPlanId, "pro");
+  assert.ok(cg.availableActions.includes("upgrade_plan"));
+
+  for (const role of ["therapist", "teacher"] as const) {
     const r = call({ planId: "free", role });
     assert.equal(r.allowed, false, `${role} should be denied on Free`);
     assert.equal(r.denialReason, "role_not_included");
     assert.equal(r.limit, 0);
-    assert.equal(r.recommendedPlanId, "pro", `${role} should recommend Pro`);
-    // Nothing to replace (limit 0) — upgrade is the path.
+    assert.equal(r.recommendedPlanId, "premium", `${role} should recommend Premium`);
     assert.ok(r.availableActions.includes("upgrade_plan"));
   }
 });
 
 // ── Pro ──────────────────────────────────────────────────────────────────────
 
-test("Pro: one caregiver/therapist/teacher allowed; the second denied → Premium", () => {
-  for (const role of ["caregiver", "therapist", "teacher"] as const) {
-    const first = call({ planId: "pro", role, activeCount: 0 });
-    assert.equal(first.allowed, true, `first ${role} allowed`);
-    assert.deepEqual(first.availableActions, ["invite"]);
+test("Pro (2026-11-20.1): 2nd parent + 1 caregiver allowed; 3rd parent, 2nd caregiver, therapist/teacher denied", () => {
+  assert.equal(call({ planId: "pro", role: "parent", activeCount: 1 }).allowed, true);
+  const thirdParent = call({ planId: "pro", role: "parent", activeCount: 2 });
+  assert.equal(thirdParent.allowed, false);
+  assert.equal(thirdParent.denialReason, "relationship_limit_reached");
+  assert.equal(thirdParent.recommendedPlanId, null);
 
-    const second = call({ planId: "pro", role, activeCount: 1 });
-    assert.equal(second.allowed, false, `second ${role} denied`);
-    assert.equal(second.denialReason, "relationship_limit_reached");
-    assert.equal(second.recommendedPlanId, "premium");
-    assert.ok(second.availableActions.includes("replace_existing_member"));
-    assert.ok(second.availableActions.includes("upgrade_plan"));
+  const firstCaregiver = call({ planId: "pro", role: "caregiver", activeCount: 0 });
+  assert.equal(firstCaregiver.allowed, true);
+  assert.deepEqual(firstCaregiver.availableActions, ["invite"]);
+
+  const secondCaregiver = call({ planId: "pro", role: "caregiver", activeCount: 1 });
+  assert.equal(secondCaregiver.allowed, false);
+  assert.equal(secondCaregiver.denialReason, "relationship_limit_reached");
+  assert.equal(secondCaregiver.recommendedPlanId, "premium");
+  assert.ok(secondCaregiver.availableActions.includes("replace_existing_member"));
+  assert.ok(secondCaregiver.availableActions.includes("upgrade_plan"));
+
+  for (const role of ["therapist", "teacher"] as const) {
+    const denied = call({ planId: "pro", role, activeCount: 0 });
+    assert.equal(denied.allowed, false, `${role} excluded on new Pro`);
+    assert.equal(denied.denialReason, "role_not_included");
+    assert.equal(denied.recommendedPlanId, "premium");
   }
 });
 
-test("Pro: no second parent (primary occupies the only seat) → Premium", () => {
-  const r = call({ planId: "pro", role: "parent", activeCount: 1 });
-  assert.equal(r.allowed, false);
-  assert.equal(r.denialReason, "relationship_limit_reached");
-  assert.equal(r.recommendedPlanId, "premium");
+test("Legacy Pro (2026-08-15.1): retains contracted 1 therapist & 1 teacher; 1 parent cap recommends active Pro", () => {
+  assert.equal(
+    call({ planId: "pro", planVersion: "2026-08-15.1", role: "therapist", activeCount: 0 }).allowed,
+    true,
+  );
+  assert.equal(
+    call({ planId: "pro", planVersion: "2026-08-15.1", role: "teacher", activeCount: 0 }).allowed,
+    true,
+  );
+  const secondParent = call({
+    planId: "pro",
+    planVersion: "2026-08-15.1",
+    role: "parent",
+    activeCount: 1,
+  });
+  assert.equal(secondParent.allowed, false);
+  assert.equal(secondParent.denialReason, "relationship_limit_reached");
+  assert.equal(secondParent.recommendedPlanId, "pro");
 });
 
 test("Pro: subscription inactive blocks the invite and routes to billing, not a higher plan", () => {
@@ -155,13 +189,24 @@ test("Premium: primary + one additional parent allowed; a third parent denied wi
   assert.ok(!third.availableActions.includes("upgrade_plan"));
 });
 
-test("Premium: two caregivers/therapists/teachers allowed; the third denied", () => {
-  for (const role of ["caregiver", "therapist", "teacher"] as const) {
-    assert.equal(call({ planId: "premium", role, activeCount: 1 }).allowed, true);
-    const third = call({ planId: "premium", role, activeCount: 2 });
-    assert.equal(third.allowed, false, `third ${role} denied`);
-    assert.equal(third.recommendedPlanId, null);
+test("Premium (2026-11-20.1): 3 caregivers, 1 therapist, 1 optional teacher; 4th caregiver & 2nd therapist/teacher denied", () => {
+  assert.equal(call({ planId: "premium", role: "caregiver", activeCount: 2 }).allowed, true);
+  const fourthCaregiver = call({ planId: "premium", role: "caregiver", activeCount: 3 });
+  assert.equal(fourthCaregiver.allowed, false);
+  assert.equal(fourthCaregiver.recommendedPlanId, null);
+
+  for (const role of ["therapist", "teacher"] as const) {
+    assert.equal(call({ planId: "premium", role, activeCount: 0 }).allowed, true);
+    const second = call({ planId: "premium", role, activeCount: 1 });
+    assert.equal(second.allowed, false, `second ${role} denied on new Premium`);
+    assert.equal(second.recommendedPlanId, null);
   }
+
+  // Legacy Premium (2026-08-15.1) retains 2 teachers / 2 therapists.
+  assert.equal(
+    call({ planId: "premium", planVersion: "2026-08-15.1", role: "teacher", activeCount: 1 }).allowed,
+    true,
+  );
 });
 
 // ── seat occupancy across states (§6) ────────────────────────────────────────
@@ -172,11 +217,11 @@ test("Pending and suspended occupy a seat; active+pending counts together", () =
   assert.equal(reservedByPending.allowed, false);
   assert.equal(reservedByPending.denialReason, "relationship_limit_reached");
 
-  // Premium caregiver limit 2; one active + one suspended fills both seats.
+  // Premium caregiver limit 3; two active + one suspended fills all three seats.
   const filledByActivePlusSuspended = call({
     planId: "premium",
     role: "caregiver",
-    activeCount: 1,
+    activeCount: 2,
     suspendedCount: 1,
   });
   assert.equal(filledByActivePlusSuspended.allowed, false);
@@ -318,13 +363,19 @@ test("Enterprise: a null contract value means unlimited for that role", () => {
 // ── recommendation helper (§14) ──────────────────────────────────────────────
 
 test("lowestConsumerPlanSatisfying picks the lowest plan that admits one more", () => {
-  // caregiver: 0 occupied -> Pro (1); 1 occupied -> Premium (2); 2 occupied -> none.
+  // caregiver: 0 occupied -> Pro (1); 1 or 2 occupied -> Premium (3); 3 occupied -> none.
   assert.equal(lowestConsumerPlanSatisfying("caregiver", 0), "pro");
   assert.equal(lowestConsumerPlanSatisfying("caregiver", 1), "premium");
-  assert.equal(lowestConsumerPlanSatisfying("caregiver", 2), null);
-  // parent: primary occupies seat 1 -> a second parent needs Premium.
-  assert.equal(lowestConsumerPlanSatisfying("parent", 1), "premium");
+  assert.equal(lowestConsumerPlanSatisfying("caregiver", 2), "premium");
+  assert.equal(lowestConsumerPlanSatisfying("caregiver", 3), null);
+  // parent: primary occupies seat 1 -> a second parent fits on Pro (2); third -> none.
+  assert.equal(lowestConsumerPlanSatisfying("parent", 1), "pro");
   assert.equal(lowestConsumerPlanSatisfying("parent", 2), null);
+  // therapist / teacher: 0 occupied -> Premium (1); 1 occupied -> none.
+  assert.equal(lowestConsumerPlanSatisfying("therapist", 0), "premium");
+  assert.equal(lowestConsumerPlanSatisfying("therapist", 1), null);
+  assert.equal(lowestConsumerPlanSatisfying("teacher", 0), "premium");
+  assert.equal(lowestConsumerPlanSatisfying("teacher", 1), null);
 });
 
 // ── structured error envelope (§14) ──────────────────────────────────────────

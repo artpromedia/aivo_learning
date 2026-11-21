@@ -140,27 +140,63 @@ const SELF_SERVE_PRICE_ENV: Record<SelfServePlan, string> = {
   premium: "STRIPE_PRICE_PREMIUM",
 };
 
+const ACTIVE_OFFER_PRICE_ENV: Record<SelfServePlan, string> = {
+  pro: "STRIPE_PRICE_PRO_V2026_11",
+  premium: "STRIPE_PRICE_PREMIUM_V2026_11",
+};
+
+const LEGACY_OFFER_PRICE_ENV: Record<SelfServePlan, string> = {
+  pro: "STRIPE_PRICE_PRO_LEGACY",
+  premium: "STRIPE_PRICE_PREMIUM_LEGACY",
+};
+
 /**
  * Stripe Price ID for a self-serve consumer plan, sourced from env (never
- * a hardcoded amount). Pro is $39.99 and Premium is $59.99 per learner per
- * month — the displayed prices come from the canonical plan catalog and
- * must match the configured Stripe Price. Free needs no subscription and
- * Enterprise is a contract sale, so neither has a self-serve price.
+ * a hardcoded amount). Prefers the immutable 2026-11-20.1 offer env var when
+ * provisioned (`STRIPE_PRICE_PRO_V2026_11` / `STRIPE_PRICE_PREMIUM_V2026_11`)
+ * and falls back to `STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM`.
  *
- * Legacy `family` subscriptions keep their existing Stripe price
- * (`STRIPE_PRICE_FAMILY`) for grandfathered all-access; new checkouts use
- * the Pro/Premium prices.
+ * Legacy subscriptions keep their existing Stripe Price IDs addressable so
+ * historical renewals continue without forced repricing.
  */
-export function getPriceIdForPlan(plan: PlanId): string {
-  const envName = (SELF_SERVE_PRICE_ENV as Record<string, string>)[plan];
-  if (!envName) {
+export function getPriceIdForPlan(plan: PlanId, planVersion?: string | null): string {
+  const baseEnv = (SELF_SERVE_PRICE_ENV as Record<string, string>)[plan];
+  if (!baseEnv) {
     throw new StripeNotConfiguredError(
       `no self-serve Stripe price for plan "${plan}" (only Pro and Premium are purchasable; Free needs no subscription and Enterprise is contact-sales)`,
     );
   }
-  const v = process.env[envName];
-  if (!v) throw new StripeNotConfiguredError(envName);
+  const sp = plan as SelfServePlan;
+  if (planVersion === "2026-08-15.1") {
+    const legacy = process.env[LEGACY_OFFER_PRICE_ENV[sp]] || process.env[baseEnv];
+    if (!legacy) throw new StripeNotConfiguredError(LEGACY_OFFER_PRICE_ENV[sp]);
+    return legacy;
+  }
+  const v = process.env[ACTIVE_OFFER_PRICE_ENV[sp]] || process.env[baseEnv];
+  if (!v) throw new StripeNotConfiguredError(baseEnv);
   return v;
+}
+
+/**
+ * Resolve `(planId, planVersion)` from a Stripe Price ID so incoming webhooks
+ * distinguish legacy 2026-08-15.1 renewals from 2026-11-20.1 purchases.
+ */
+export function resolvePlanVersionFromStripePriceId(
+  priceId: string | null | undefined,
+): { planId: SelfServePlan; planVersion: string } | null {
+  if (!priceId) return null;
+  for (const plan of ["pro", "premium"] as const) {
+    if (process.env[ACTIVE_OFFER_PRICE_ENV[plan]] && priceId === process.env[ACTIVE_OFFER_PRICE_ENV[plan]]) {
+      return { planId: plan, planVersion: PLAN_CATALOG_VERSION };
+    }
+    if (process.env[LEGACY_OFFER_PRICE_ENV[plan]] && priceId === process.env[LEGACY_OFFER_PRICE_ENV[plan]]) {
+      return { planId: plan, planVersion: "2026-08-15.1" };
+    }
+    if (process.env[SELF_SERVE_PRICE_ENV[plan]] && priceId === process.env[SELF_SERVE_PRICE_ENV[plan]]) {
+      return { planId: plan, planVersion: PLAN_CATALOG_VERSION };
+    }
+  }
+  return null;
 }
 
 /**

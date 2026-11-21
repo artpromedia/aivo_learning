@@ -11,6 +11,7 @@ import { PLAN_CATALOG, type PlanId } from "./plans.js";
 /** Why a learner hit an entitlement gate (durable upgrade-request reason). */
 export type UpgradeRequestReason =
   | "weekly_minutes_exhausted"
+  | "homework_monthly_minutes_exhausted"
   | "subject_locked"
   | "tutor_locked"
   | "pro_subject_limit_reached"
@@ -20,6 +21,7 @@ export type UpgradeRequestReason =
 export type DenialReason =
   | "none"
   | "quota_exhausted"
+  | "homework_monthly_minutes_exhausted"
   | "subject_not_selected"
   | "premium_only"
   | "subscription_inactive"
@@ -72,6 +74,14 @@ export function recommendUpgrade(input: RecommendationInput): Recommendation {
         recommendedPlanId: "pro",
         alsoOfferPlanId: "premium",
         upgradeAction: "request_parent_upgrade",
+      };
+
+    // Pro monthly Homework Helper allowance (120 active min) exhausted → Premium unlimited.
+    case "homework_monthly_minutes_exhausted":
+      return {
+        recommendedPlanId: "premium",
+        alsoOfferPlanId: null,
+        upgradeAction: input.planId === "pro" ? "upgrade_to_premium" : "request_parent_upgrade",
       };
 
     // Speech / SEL → Premium only.
@@ -128,6 +138,8 @@ export function denialToUpgradeReason(
   switch (denialReason) {
     case "quota_exhausted":
       return "weekly_minutes_exhausted";
+    case "homework_monthly_minutes_exhausted":
+      return "homework_monthly_minutes_exhausted";
     case "premium_only":
       return "premium_specialist_requested";
     case "subscription_inactive":

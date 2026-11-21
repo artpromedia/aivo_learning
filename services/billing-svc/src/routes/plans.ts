@@ -247,13 +247,16 @@ const BASE_PLAN_FEATURES: Record<PlanId, string[]> = {
     "Same personalization, accessibility, and curriculum as paid plans",
   ],
   pro: [
-    "Unlimited English Language Arts and Mathematics",
-    `${CANONICAL_PLANS.pro.selectableSubjectLimit === 2 ? "Two" : String(CANONICAL_PLANS.pro.selectableSubjectLimit)} additional subjects you choose per learner`,
-    "Every tutor serving your included subjects",
+    "Unlimited English Language Arts and Mathematics plus 2 selected additional subjects",
+    `AI Homework Helper (${CANONICAL_PLANS.pro.homeworkAllowance.activeMinutesPerMonth ?? 120} active minutes per subscription month)`,
+    "Monthly parent IEP progress report with recommendations",
+    `Care team: ${CANONICAL_PLANS.pro.collaborationLimits.parent} parent accounts and ${CANONICAL_PLANS.pro.collaborationLimits.caregiver} additional caregiver`,
   ],
   premium: [
-    "Unlimited access to all supported subjects",
-    `All ${CANONICAL_PLANS.premium.includedTutors.length} AI tutors, including Speech and SEL`,
+    "Unlimited access to released family learning features and all available subjects/tutors",
+    "Unlimited AI Homework Helper",
+    "Weekly parent IEP progress report with recommendations",
+    `Care team: ${CANONICAL_PLANS.premium.collaborationLimits.parent} parent accounts, up to ${CANONICAL_PLANS.premium.collaborationLimits.caregiver} caregivers, ${CANONICAL_PLANS.premium.collaborationLimits.therapist} therapist and ${CANONICAL_PLANS.premium.collaborationLimits.teacher} optional teacher`,
   ],
   enterprise: [
     "Contract-defined school and district access",
@@ -276,6 +279,7 @@ const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
     id: def.id,
     name: def.displayName,
     version: def.version,
+    offerVersion: def.version,
     price: def.amountCents == null ? 0 : def.amountCents / 100,
     amountCents: def.amountCents,
     // Annual per-learner list served as catalog data so no client embeds
@@ -294,6 +298,10 @@ const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
     coreSubjects: def.coreSubjects,
     premiumOnlySubjects: def.premiumOnlySubjects,
     weeklyInstructionMinutes: def.weeklyInstructionMinutes,
+    homeworkAllowance: def.homeworkAllowance,
+    iepReportCadence: def.iepReportCadence,
+    includedFamilyFeatureScope: def.includedFamilyFeatureScope,
+    focusIncluded: def.focusIncluded,
     selfServeCheckout: def.selfServeCheckout,
     // Structured trial + card policy + inclusions, so plan cards render
     // real catalog data instead of parsing prose feature strings.
@@ -303,6 +311,7 @@ const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
     includedTutors: def.includedTutors,
     includedTutorCount: def.id === "premium" || def.id === "enterprise" ? "all" : def.includedTutors.length,
     collaborationLimits: def.collaborationLimits,
+    optionalCollaborationRoles: def.optionalCollaborationRoles,
     features: PLAN_FEATURES[id],
   };
 });

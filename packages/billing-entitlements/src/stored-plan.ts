@@ -165,6 +165,8 @@ export interface StoredPlanReading {
   source: "assignment" | "tenant" | "none";
   /** The stored plan string (`subscriptions.plan` / assignment `plan_id`). */
   storedPlan: string | null;
+  /** The stored catalog/offer version (`plan_version`) for historical contract resolution. */
+  planVersion?: string | null;
   /** The resolved status, after `tenantSubscriptionStatusAt` for a tenant row. */
   status: string | null;
   sponsorshipType: "free" | "consumer" | "enterprise";
@@ -174,12 +176,13 @@ export interface StoredPlanReading {
 
 export type StoredPlanAccessInputs = Pick<
   ResolveLearnerTutorAccessInput,
-  "storedPlan" | "subscriptionStatus" | "enterpriseContract"
+  "storedPlan" | "planVersion" | "subscriptionStatus" | "enterpriseContract"
 >;
 
 /**
  * The resolver inputs a resolved plan stands for:
  *   - `storedPlan`: null when there is no billing record (Free);
+ *   - `planVersion`: the purchased offer version (or undefined for active catalog);
  *   - `subscriptionStatus`: the shared `normalizeSubscriptionStatus` reading
  *     (trimmed, case-folded; anything unknown is `inactive`, never live);
  *   - `enterpriseContract`: for a sponsorship only, `expired` exactly when
@@ -197,11 +200,15 @@ export function accessInputsForPlan(plan: StoredPlanReading): StoredPlanAccessIn
           allowedTutors: null,
         }
       : null;
-  return {
+  const base: StoredPlanAccessInputs = {
     storedPlan: plan.source === "none" ? null : plan.storedPlan,
     subscriptionStatus: normalizeSubscriptionStatus(plan.status),
     enterpriseContract,
   };
+  if (plan.source !== "none" && plan.planVersion) {
+    base.planVersion = plan.planVersion;
+  }
+  return base;
 }
 
 /**
