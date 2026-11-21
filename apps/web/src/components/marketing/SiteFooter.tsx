@@ -98,10 +98,10 @@ export async function SiteFooter() {
       </div>
 
       <div className="border-t border-default">
-        {/* The persistent language control for widths where the header cannot carry one
-            (below xl the header shows the drawer or nothing) — and a conventional footer
-            affordance everywhere else. Same shared picker, same contract-driven rows. */}
-        <div className="mx-auto flex max-w-marketing-home justify-end px-[clamp(1.15rem,4.9vw,5rem)] pt-4 xl:hidden">
+        {/* The persistent language control at every width: the header only carries one on
+            the full xl bar, and a long translation can collapse that bar into the drawer.
+            Same shared picker, same contract-driven rows. */}
+        <div className="mx-auto flex max-w-marketing-home justify-end px-[clamp(1.15rem,4.9vw,5rem)] pt-4">
           <LanguageSwitcher variant="light" />
         </div>
         <div className="mx-auto flex max-w-marketing-home flex-wrap items-center justify-between gap-x-6 gap-y-2 px-[clamp(1.15rem,4.9vw,5rem)] py-5">

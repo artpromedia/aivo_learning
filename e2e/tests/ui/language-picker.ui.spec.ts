@@ -36,7 +36,7 @@ test.describe("language picker — unified system journeys", () => {
   test.setTimeout(180_000);
 
   const openPicker = async (page: Page) => {
-    const trigger = page.getByTestId("lp-trigger").first();
+    const trigger = page.getByTestId("lp-trigger").locator("visible=true").first();
     await expect(trigger).toBeVisible({ timeout: 30_000 });
     await trigger.click();
     await expect(page.getByTestId("lp-panel")).toBeVisible();
