@@ -4,7 +4,7 @@
  * Replaces the legacy two-tier (`family` / `enterprise`, both all-access)
  * model with the four canonical plans. Prices shown to customers MUST come
  * from this catalog (and the verified Stripe Price); never hardcode
- * `$39.99` / `$59.99` independently in marketing, web, mobile, email, or
+ * `$119` / `$149.99` independently in marketing, web, mobile, email, or
  * checkout.
  */
 
@@ -74,16 +74,11 @@ export interface PlanCollaborationLimits {
 }
 
 /**
- * The BASELINE catalog version: the terms `PLAN_CATALOG` below describes.
- *
- * Do NOT bump this to change what is sold. Plan economics and inclusions are
- * versioned in offers.ts (`CONSUMER_OFFERS`): append a new offer there and
- * select it with `AIVO_CONSUMER_OFFER_VERSION`. Every purchase is stamped with
- * the offer version it was made under (`learner_plan_assignments.plan_version`)
- * and its rights are read from that version, so this constant keeps meaning
- * "what every pre-existing purchase bought".
+ * The canonical catalog version: the approved U.S. family offer (Free $0,
+ * Pro $119/learner/month, Premium $149.99/learner/month). The outgoing
+ * 2026-08-15.1 ($39.99 / $59.99) packages had no subscribers and were removed.
  */
-export const PLAN_CATALOG_VERSION = "2026-08-15.1";
+export const PLAN_CATALOG_VERSION = "2026-11-21.1";
 
 export interface PlanDefinition {
   id: PlanId;
@@ -171,9 +166,8 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: tutorsForSubjects(CORE_SUBJECT_IDS),
     weeklyInstructionMinutes: 60,
     usagePooling: "all_included_subjects",
-    // Free: only the one primary parent. No caregiver / parent-invited
-    // teacher / parent-invited therapist seats.
-    collaborationLimits: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 },
+    // Free: two parents (the primary parent is one of them); no other adult.
+    collaborationLimits: { parent: 2, caregiver: 0, therapist: 0, teacher: 0 },
     selfServeCheckout: false,
     active: true,
   },
@@ -183,7 +177,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     displayName: "Aivo Pro",
     audience: "consumer",
     currency: "USD",
-    amountCents: 3999,
+    amountCents: 11900,
     billingInterval: "month",
     pricingModel: "per_learner",
     trialDays: 14,
@@ -197,9 +191,8 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: tutorsForSubjects(CORE_SUBJECT_IDS),
     weeklyInstructionMinutes: null,
     usagePooling: null,
-    // Pro: one primary parent (no second guardian), one caregiver, one
-    // parent-invited therapist, one parent-invited teacher.
-    collaborationLimits: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 },
+    // Pro: two parents and one caregiver; no family-invited professional.
+    collaborationLimits: { parent: 2, caregiver: 1, therapist: 0, teacher: 0 },
     selfServeCheckout: true,
     active: true,
   },
@@ -209,7 +202,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     displayName: "Aivo Premium",
     audience: "consumer",
     currency: "USD",
-    amountCents: 5999,
+    amountCents: 14999,
     billingInterval: "month",
     pricingModel: "per_learner",
     trialDays: 14,
@@ -222,9 +215,8 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: [...ALL_TUTOR_KEYS],
     weeklyInstructionMinutes: null,
     usagePooling: null,
-    // Premium: primary parent + one additional parent/guardian, and two
-    // each of caregivers, parent-invited therapists, parent-invited teachers.
-    collaborationLimits: { parent: 2, caregiver: 2, therapist: 2, teacher: 2 },
+    // Premium: two parents, up to three caregivers, one therapist, and one optional teacher.
+    collaborationLimits: { parent: 2, caregiver: 3, therapist: 1, teacher: 1 },
     selfServeCheckout: true,
     active: true,
   },
@@ -323,15 +315,15 @@ export function isSelfServePlan(id: PlanId): id is SelfServePlanId {
 }
 
 /**
- * BASELINE-offer display price string. Never assemble a price string from a
- * hardcoded number elsewhere. For the price of a specific offer version use
- * `displayPriceForOffer(id, version)` (offers.ts).
+ * Canonical display price string for the current catalog. Never assemble a
+ * price string from a hardcoded number elsewhere.
  */
 export function getDisplayPrice(id: PlanId): string {
   const p = PLAN_CATALOG[id];
   if (p.pricingModel === "contract") return "Contact sales";
-  if (p.amountCents === 0) return "$0";
-  const dollars = (p.amountCents! / 100).toFixed(2);
+  const cents = p.amountCents ?? 0;
+  if (cents === 0) return "$0";
+  const dollars = cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
   return `$${dollars}/learner/month`;
 }
 

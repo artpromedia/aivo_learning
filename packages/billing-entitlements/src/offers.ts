@@ -125,56 +125,22 @@ export interface ConsumerOffer {
 }
 
 /**
- * The baseline offer: the terms `PLAN_CATALOG` has carried since
- * 2026-08-15. Every purchase made before a later offer was activated is on
- * this version.
+ * The canonical consumer offer: the approved U.S. family offer (Free $0,
+ * Pro $119/learner/month, Premium $149.99/learner/month). The outgoing
+ * 2026-08-15.1 packages had no active users and were removed.
  */
-export const BASELINE_CONSUMER_OFFER_VERSION = PLAN_CATALOG_VERSION;
-
-/** The approved U.S. family offer: Pro $119, Premium $149.99, per learner. */
 export const FAMILY_OFFER_2026_11_VERSION = "2026-11-21.1";
+export const BASELINE_CONSUMER_OFFER_VERSION = PLAN_CATALOG_VERSION;
 
 /** Seconds of Homework Helper included per subscription month on Pro. */
 export const PRO_HOMEWORK_HELPER_MONTHLY_SECONDS = 2 * 60 * 60;
 
-function baselineTerms(planId: ConsumerPlanId): ConsumerOfferPlanTerms {
-  const p = PLAN_CATALOG[planId];
-  return {
-    amountCents: p.amountCents ?? 0,
-    trialDays: p.trialDays,
-    requiresPaymentMethodForTrial: p.requiresPaymentMethodForTrial,
-    trialTermsStatus: "confirmed",
-    collaborationLimits: { ...p.collaborationLimits },
-    weeklyInstructionMinutes: p.weeklyInstructionMinutes,
-    // Baseline behavior, preserved for every family that bought it: homework
-    // tutoring is available wherever the tutor is, with no monthly meter, and
-    // its time is counted with ordinary tutor time (the Free weekly pool).
-    homeworkHelper: {
-      access: "unlimited",
-      monthlyActiveSeconds: null,
-      drawsOnWeeklyLearningPool: true,
-    },
-    // Baseline behavior: the family report routes carry no plan gate and
-    // promise no schedule.
-    parentIepReport: { access: "included", cadence: "on_demand" },
-  };
-}
-
 /**
- * Every consumer offer this codebase can interpret, oldest first. Append a
- * new version; never edit one that has been sold.
+ * Every consumer offer this codebase sells and interprets, oldest first.
+ * Append a new version when commercial terms change in the future; never edit
+ * one that has live subscribers.
  */
 export const CONSUMER_OFFERS: readonly ConsumerOffer[] = [
-  {
-    version: BASELINE_CONSUMER_OFFER_VERSION,
-    label: "Baseline consumer offer",
-    approvedAt: "2026-08-15T00:00:00.000Z",
-    plans: {
-      free: baselineTerms("free"),
-      pro: baselineTerms("pro"),
-      premium: baselineTerms("premium"),
-    },
-  },
   {
     version: FAMILY_OFFER_2026_11_VERSION,
     label: "U.S. family offer, November 2026",
@@ -437,7 +403,6 @@ export function listAmountCentsForOffer(
 /**
  * Display price for a plan under an offer version. Whole-dollar amounts drop
  * the cents ("$119/learner/month"); others keep them ("$149.99/learner/month").
- * The baseline strings are unchanged ("$39.99/learner/month").
  */
 export function displayPriceForOffer(planId: PlanId, version: string | null | undefined): string {
   const def = planDefinitionForOffer(planId, version);

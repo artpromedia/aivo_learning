@@ -168,22 +168,15 @@ export const OFFER_PRICE_ENV: Record<
   string,
   Record<SelfServePlan, Record<StripeBillingInterval, string>>
 > = {
-  [BASELINE_CONSUMER_OFFER_VERSION]: {
+  [FAMILY_OFFER_2026_11_VERSION]: {
     pro: { monthly: "STRIPE_PRICE_PRO", annual: "STRIPE_PRICE_PRO_ANNUAL" },
     premium: { monthly: "STRIPE_PRICE_PREMIUM", annual: "STRIPE_PRICE_PREMIUM_ANNUAL" },
-  },
-  [FAMILY_OFFER_2026_11_VERSION]: {
-    pro: { monthly: "STRIPE_PRICE_PRO_2026_11", annual: "STRIPE_PRICE_PRO_ANNUAL_2026_11" },
-    premium: {
-      monthly: "STRIPE_PRICE_PREMIUM_2026_11",
-      annual: "STRIPE_PRICE_PREMIUM_ANNUAL_2026_11",
-    },
   },
 };
 
 const SELF_SERVE_PRICE_ENV: Record<SelfServePlan, string> = {
-  pro: OFFER_PRICE_ENV[BASELINE_CONSUMER_OFFER_VERSION].pro.monthly,
-  premium: OFFER_PRICE_ENV[BASELINE_CONSUMER_OFFER_VERSION].premium.monthly,
+  pro: OFFER_PRICE_ENV[FAMILY_OFFER_2026_11_VERSION].pro.monthly,
+  premium: OFFER_PRICE_ENV[FAMILY_OFFER_2026_11_VERSION].premium.monthly,
 };
 
 function isSelfServePlanId(plan: string): plan is SelfServePlan {
@@ -322,10 +315,8 @@ export function resetVerifiedOfferPricesForTests(): void {
  * created, so a Price id pasted into the wrong env var can never charge a
  * family an amount other than the one it was shown.
  *
- * A mismatch on any offer other than the baseline THROWS and no checkout is
- * created. The baseline offer's Prices have been charging since before this
- * check existed, so a mismatch there is logged for an operator and does not
- * interrupt checkout. A verified Price is remembered for the process.
+ * A mismatch THROWS and no checkout is created. A verified Price is remembered
+ * for the process.
  */
 export async function assertStripePriceMatchesOffer(args: {
   priceId: string;
@@ -363,15 +354,12 @@ export async function assertStripePriceMatchesOffer(args: {
   const message =
     `Stripe Price ${args.priceId} does not match ${args.plan} (${args.interval}) of offer ` +
     `${args.offerVersion}: ${problems.join("; ")}`;
-  if (args.offerVersion === BASELINE_CONSUMER_OFFER_VERSION) {
-    offerLog.error("baseline Stripe price differs from the baseline offer; checkout not blocked", {
-      priceId: args.priceId,
-      plan: args.plan,
-      interval: args.interval,
-      problems,
-    });
-    return;
-  }
+  offerLog.error("configured Stripe price differs from the active offer; refusing checkout", {
+    priceId: args.priceId,
+    plan: args.plan,
+    interval: args.interval,
+    problems,
+  });
   throw new StripePriceMismatchError(message);
 }
 

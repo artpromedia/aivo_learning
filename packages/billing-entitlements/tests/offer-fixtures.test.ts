@@ -69,14 +69,6 @@ test("offer terms fixtures match the registry", () => {
   }
 });
 
-test("the contract diff fixture matches the registry", () => {
-  check(`diff.${BASE}__${NEW}.json`, {
-    from: BASE,
-    to: NEW,
-    changes: diffConsumerOffers(BASE, NEW),
-  });
-});
-
 test("the learner entitlement fixtures match the resolvers", () => {
   // The subscription month and reporting periods the examples sit in.
   const anchor = new Date("2026-11-21T15:00:00.000Z");
@@ -94,16 +86,12 @@ test("the learner entitlement fixtures match the resolvers", () => {
   }
   const scenarios: Scenario[] = [
     { name: "free.family-offer", planId: "free", storedVersion: null, acquisitionVersion: NEW, sponsorshipType: "free" },
-    { name: "free.before-activation", planId: "free", storedVersion: null, acquisitionVersion: BASE, sponsorshipType: "free" },
     { name: "pro.family-offer.fresh-month", planId: "pro", storedVersion: NEW, acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: true, homeworkUsedSeconds: 0 },
     { name: "pro.family-offer.one-minute-left", planId: "pro", storedVersion: NEW, acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: true, homeworkUsedSeconds: 7140 },
     { name: "pro.family-offer.exhausted", planId: "pro", storedVersion: NEW, acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: true, homeworkUsedSeconds: 7200 },
     { name: "premium.family-offer", planId: "premium", storedVersion: NEW, acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: true, homeworkUsedSeconds: 9000 },
-    { name: "pro.grandfathered-baseline", planId: "pro", storedVersion: BASE, acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: true, homeworkUsedSeconds: 9000 },
-    { name: "premium.grandfathered-baseline", planId: "premium", storedVersion: BASE, acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: true },
     { name: "pro.unregistered-stamp", planId: "pro", storedVersion: "2026-06-25.1", acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: true },
     { name: "premium.family-offer.lapsed", planId: "premium", storedVersion: NEW, acquisitionVersion: NEW, sponsorshipType: "consumer", subscriptionActive: false },
-    { name: "premium.family-offer.after-rollback", planId: "premium", storedVersion: NEW, acquisitionVersion: BASE, sponsorshipType: "consumer", subscriptionActive: true },
     { name: "school-sponsored", planId: "enterprise", storedVersion: null, acquisitionVersion: NEW, sponsorshipType: "enterprise" },
   ];
 

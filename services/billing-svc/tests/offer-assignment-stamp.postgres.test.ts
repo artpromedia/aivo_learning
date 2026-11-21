@@ -1,25 +1,17 @@
 /**
- * The learner's purchased offer version, against a real database.
+ * The learner's purchased offer version, against a real database (canonical 2026-11-21.1 offer).
  *
- *   - a renewal after the offer on sale changes leaves a subscriber on the
- *     offer they bought (the stamp used to be rewritten on every event);
- *   - a new purchase is stamped with the offer of its billed Price;
- *   - rolling the offer on sale back does not move a family-offer purchase;
- *   - the plan route prices each learner from their own offer, and two
- *     siblings can sit on different offers;
- *   - a second parent reads the same plan and weekly balance, and cannot
- *     manage the plan;
+ *   - a purchase is stamped with 2026-11-21.1 from its billed STRIPE_PRICE_PRO / PREMIUM;
+ *   - Free learners follow the canonical 2026-11-21.1 Free terms (2 parents, 60 min/wk);
+ *   - a second parent reads the same plan and weekly balance, and cannot manage the plan;
  *   - an unregistered stamp is listed for reconciliation and backfilled from
- *     the purchase record, never from the offer on sale.
+ *     the purchase record.
  *
  * Skipped when DATABASE_URL is unset.
  */
 import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import {
-  BASELINE_CONSUMER_OFFER_VERSION as BASE,
-  FAMILY_OFFER_2026_11_VERSION as NEW,
-} from "@aivo/billing-entitlements";
+import { FAMILY_OFFER_2026_11_VERSION as OFFER } from "@aivo/billing-entitlements";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -27,8 +19,6 @@ const ENV_NAMES = [
   "AIVO_CONSUMER_OFFER_VERSION",
   "STRIPE_PRICE_PRO",
   "STRIPE_PRICE_PREMIUM",
-  "STRIPE_PRICE_PRO_2026_11",
-  "STRIPE_PRICE_PREMIUM_2026_11",
 ] as const;
 let saved: Record<string, string | undefined> = {};
 
@@ -124,10 +114,8 @@ after(async () => {
 beforeEach(() => {
   saved = Object.fromEntries(ENV_NAMES.map((n) => [n, process.env[n]]));
   for (const n of ENV_NAMES) delete process.env[n];
-  process.env.STRIPE_PRICE_PRO = `price_base_pro_${stamp}`;
-  process.env.STRIPE_PRICE_PREMIUM = `price_base_premium_${stamp}`;
-  process.env.STRIPE_PRICE_PRO_2026_11 = `price_new_pro_${stamp}`;
-  process.env.STRIPE_PRICE_PREMIUM_2026_11 = `price_new_premium_${stamp}`;
+  process.env.STRIPE_PRICE_PRO = `price_pro_${stamp}`;
+  process.env.STRIPE_PRICE_PREMIUM = `price_premium_${stamp}`;
 });
 afterEach(() => {
   for (const n of ENV_NAMES) {
@@ -136,58 +124,30 @@ afterEach(() => {
   }
 });
 
-test("an existing subscriber keeps the offer they bought through renewals and an offer change", { skip: SKIP }, async () => {
-  const learnerId = await newLearner("existing-pro");
-  await reconcile(learnerId, `si_existing_${stamp}`, "pro", process.env.STRIPE_PRICE_PRO!);
-  assert.equal(await storedVersion(learnerId), BASE);
+test("a Pro and Premium purchase are stamped 2026-11-21.1 and expose canonical seats, Homework Helper and IEP terms", { skip: SKIP }, async () => {
+  const proKid = await newLearner("sibling-pro");
+  const premKid = await newLearner("sibling-premium");
+  await reconcile(proKid, `si_pro_${stamp}`, "pro", process.env.STRIPE_PRICE_PRO!);
+  await reconcile(premKid, `si_prem_${stamp}`, "premium", process.env.STRIPE_PRICE_PREMIUM!);
+  assert.equal(await storedVersion(proKid), OFFER);
+  assert.equal(await storedVersion(premKid), OFFER);
 
-  // The family offer goes on sale. The subscriber's renewal arrives on the
-  // same baseline Price…
-  process.env.AIVO_CONSUMER_OFFER_VERSION = NEW;
-  await reconcile(learnerId, `si_existing_${stamp}`, "pro", process.env.STRIPE_PRICE_PRO!);
-  assert.equal(await storedVersion(learnerId), BASE);
-  // …and a replay whose record names no offer at all changes nothing either.
-  await reconcile(learnerId, `si_existing_${stamp}`, "pro", null);
-  assert.equal(await storedVersion(learnerId), BASE);
-
-  const res = await getPlan(learnerId, parentId);
-  assert.equal(res.statusCode, 200);
-  const body = res.json();
-  assert.equal(body.offerVersion, BASE);
-  assert.equal(body.offerVersionBasis, "stamped");
-  assert.equal(body.priceLabel, "$39.99/learner/month");
-  assert.equal(body.amountCents, 3999);
-  // The seats and allowances they bought, not the offer on sale's.
-  assert.deepEqual(body.collaborationLimits, { parent: 1, caregiver: 1, therapist: 1, teacher: 1 });
-  assert.equal(body.homeworkHelper.access, "unlimited");
-  assert.equal(body.needsReconciliation, false);
-});
-
-test("a new purchase is stamped with the offer of its Price; siblings can hold different offers", { skip: SKIP }, async () => {
-  process.env.AIVO_CONSUMER_OFFER_VERSION = NEW;
-  const older = await newLearner("sibling-baseline");
-  const younger = await newLearner("sibling-family");
-  await reconcile(older, `si_older_${stamp}`, "premium", process.env.STRIPE_PRICE_PREMIUM!);
-  await reconcile(younger, `si_younger_${stamp}`, "pro", process.env.STRIPE_PRICE_PRO_2026_11!);
-  assert.equal(await storedVersion(older), BASE);
-  assert.equal(await storedVersion(younger), NEW);
-
-  const a = (await getPlan(older, parentId)).json();
-  const b = (await getPlan(younger, parentId)).json();
-  assert.deepEqual([a.planId, a.amountCents, a.offerVersion], ["premium", 5999, BASE]);
-  assert.deepEqual([b.planId, b.amountCents, b.offerVersion], ["pro", 11900, NEW]);
-  assert.equal(b.priceLabel, "$119/learner/month");
-  assert.deepEqual(b.collaborationLimits, { parent: 2, caregiver: 1, therapist: 0, teacher: 0 });
-  assert.deepEqual(b.homeworkHelper, {
+  const a = (await getPlan(proKid, parentId)).json();
+  const b = (await getPlan(premKid, parentId)).json();
+  assert.deepEqual([a.planId, a.amountCents, a.offerVersion], ["pro", 11900, OFFER]);
+  assert.deepEqual([b.planId, b.amountCents, b.offerVersion], ["premium", 14999, OFFER]);
+  assert.equal(a.priceLabel, "$119/learner/month");
+  assert.equal(b.priceLabel, "$149.99/learner/month");
+  assert.deepEqual(a.collaborationLimits, { parent: 2, caregiver: 1, therapist: 0, teacher: 0 });
+  assert.deepEqual(b.collaborationLimits, { parent: 2, caregiver: 3, therapist: 1, teacher: 1 });
+  assert.deepEqual(a.homeworkHelper, {
     access: "limited",
     monthlyActiveSeconds: 7200,
     drawsOnWeeklyLearningPool: false,
   });
-  assert.deepEqual(b.parentIepReport, { access: "included", cadence: "monthly" });
+  assert.deepEqual(a.parentIepReport, { access: "included", cadence: "monthly" });
+  assert.deepEqual(b.parentIepReport, { access: "included", cadence: "weekly" });
 
-  // The usage route states each learner's Homework Helper allowance from
-  // their own offer: unmetered for the baseline sibling, 120 minutes a month
-  // for the family-offer sibling.
   const usage = async (id: string) =>
     (
       await app.inject({
@@ -196,67 +156,31 @@ test("a new purchase is stamped with the offer of its Price; siblings can hold d
         headers: { authorization: `Bearer ${await token(parentId, "PARENT")}` },
       })
     ).json();
-  const ua = await usage(older);
-  const ub = await usage(younger);
-  assert.deepEqual([ua.homeworkHelper.state, ua.homeworkHelper.metered], ["unlimited", false]);
+  const ua = await usage(proKid);
+  const ub = await usage(premKid);
   assert.deepEqual(
-    [ub.homeworkHelper.state, ub.homeworkHelper.metered, ub.homeworkHelper.limitSeconds, ub.homeworkHelper.remainingSeconds],
+    [ua.homeworkHelper.state, ua.homeworkHelper.metered, ua.homeworkHelper.limitSeconds, ua.homeworkHelper.remainingSeconds],
     ["limited", true, 7200, 7200],
   );
-  assert.ok(ub.homeworkHelper.resetsAt, "the reset is stated for a limited allowance");
-  // Regular learning stays unlimited for a paid learner, separately.
-  assert.equal(ub.usageLimited, false);
+  assert.ok(ua.homeworkHelper.resetsAt, "the reset is stated for a limited allowance");
+  assert.deepEqual([ub.homeworkHelper.state, ub.homeworkHelper.metered], ["unlimited", false]);
+  assert.equal(ua.usageLimited, false);
 });
 
-test("rolling the offer on sale back keeps honouring a family-offer purchase", { skip: SKIP }, async () => {
-  process.env.AIVO_CONSUMER_OFFER_VERSION = NEW;
-  const learnerId = await newLearner("rollback-premium");
-  await reconcile(learnerId, `si_rollback_${stamp}`, "premium", process.env.STRIPE_PRICE_PREMIUM_2026_11!);
-  assert.equal(await storedVersion(learnerId), NEW);
-
-  // Rollback: new sales return to the baseline offer.
-  delete process.env.AIVO_CONSUMER_OFFER_VERSION;
-  await reconcile(learnerId, `si_rollback_${stamp}`, "premium", process.env.STRIPE_PRICE_PREMIUM_2026_11!);
-  assert.equal(await storedVersion(learnerId), NEW);
-  const body = (await getPlan(learnerId, parentId)).json();
-  assert.equal(body.amountCents, 14999);
-  assert.deepEqual(body.collaborationLimits, { parent: 2, caregiver: 3, therapist: 1, teacher: 1 });
-  assert.equal(body.homeworkHelper.access, "unlimited");
-});
-
-test("an explicit switch to another plan takes the offer of the new Price", { skip: SKIP }, async () => {
-  const learnerId = await newLearner("switcher");
-  await reconcile(learnerId, `si_switch_${stamp}`, "pro", process.env.STRIPE_PRICE_PRO!);
-  assert.equal(await storedVersion(learnerId), BASE);
-  process.env.AIVO_CONSUMER_OFFER_VERSION = NEW;
-  // The plan-change route moves the subscription item to the Premium Price
-  // of the offer on sale; the webhook then reconciles from that Price.
-  await reconcile(learnerId, `si_switch_${stamp}`, "premium", process.env.STRIPE_PRICE_PREMIUM_2026_11!);
-  assert.equal(await storedVersion(learnerId), NEW);
-  assert.equal((await getPlan(learnerId, parentId)).json().amountCents, 14999);
-});
-
-test("a Free learner follows the offer on sale", { skip: SKIP }, async () => {
+test("a Free learner follows the canonical 2026-11-21.1 Free terms", { skip: SKIP }, async () => {
   const learnerId = await newLearner("free-kid");
-  const before = (await getPlan(learnerId, parentId)).json();
-  assert.equal(before.planId, "free");
-  assert.equal(before.offerVersion, BASE);
-  assert.deepEqual(before.collaborationLimits, { parent: 1, caregiver: 0, therapist: 0, teacher: 0 });
-
-  process.env.AIVO_CONSUMER_OFFER_VERSION = NEW;
-  const after = (await getPlan(learnerId, parentId)).json();
-  assert.equal(after.offerVersion, NEW);
-  assert.equal(after.offerVersionBasis, "acquisition");
-  assert.deepEqual(after.collaborationLimits, { parent: 2, caregiver: 0, therapist: 0, teacher: 0 });
-  assert.equal(after.homeworkHelper.access, "unavailable");
-  assert.equal(after.parentIepReport.access, "unavailable");
-  assert.equal(after.amountCents, 0);
+  const info = (await getPlan(learnerId, parentId)).json();
+  assert.equal(info.planId, "free");
+  assert.equal(info.offerVersion, OFFER);
+  assert.equal(info.offerVersionBasis, "acquisition");
+  assert.deepEqual(info.collaborationLimits, { parent: 2, caregiver: 0, therapist: 0, teacher: 0 });
+  assert.equal(info.homeworkHelper.access, "unavailable");
+  assert.equal(info.parentIepReport.access, "unavailable");
+  assert.equal(info.amountCents, 0);
 });
 
 test("a second parent reads the same plan and weekly balance and cannot manage the plan", { skip: SKIP }, async () => {
-  process.env.AIVO_CONSUMER_OFFER_VERSION = NEW;
   const learnerId = await newLearner("shared-kid");
-  // No seat yet: a parent in the same tenant is not a co-parent of this learner.
   assert.equal((await getPlan(learnerId, coParentId)).statusCode, 403);
 
   await db.insert(schema.learnerParents).values({
@@ -289,8 +213,6 @@ test("a second parent reads the same plan and weekly balance and cannot manage t
     ).json();
   const [u1, u2] = [await usage(parentId), await usage(coParentId)];
   assert.equal(u1.weeklyLimitSeconds, 3600);
-  // Homework Helper is reported separately from the weekly figures, and both
-  // parents see the same statement of it (Free: not included).
   assert.equal(u1.homeworkHelper.state, "unavailable");
   assert.deepEqual(u2.homeworkHelper, u1.homeworkHelper);
   assert.deepEqual(
@@ -298,7 +220,6 @@ test("a second parent reads the same plan and weekly balance and cannot manage t
     [u1.weeklyLimitSeconds, u1.usedSeconds, u1.remainingSeconds, u1.resetsAt],
   );
 
-  // Read-only: the second parent cannot change what is paid for.
   const put = await app.inject({
     method: "PUT",
     url: `/api/billing/learners/${learnerId}/subjects`,
@@ -306,10 +227,8 @@ test("a second parent reads the same plan and weekly balance and cannot manage t
     payload: { subjects: ["science"] },
   });
   assert.equal(put.statusCode, 403);
-  // A parent with no seat for this learner still sees nothing.
   assert.equal((await getPlan(learnerId, outsiderParentId)).statusCode, 403);
 
-  // A revoked seat stops granting access.
   const { and, eq } = await import("drizzle-orm");
   await db
     .update(schema.learnerParents)
@@ -321,7 +240,6 @@ test("a second parent reads the same plan and weekly balance and cannot manage t
 test("an unregistered stamp is flagged and backfilled from the purchase record only", { skip: SKIP }, async () => {
   const { eq } = await import("drizzle-orm");
   const { listUnreconciledAssignments } = await import("../src/routes/offers.js");
-  process.env.AIVO_CONSUMER_OFFER_VERSION = NEW;
 
   const mapped = await newLearner("legacy-mapped");
   const unmapped = await newLearner("legacy-unmapped");
@@ -356,24 +274,22 @@ test("an unregistered stamp is flagged and backfilled from the purchase record o
     },
   ]);
 
-  // Until reconciled both read as baseline, never as the offer on sale.
   const m = (await getPlan(mapped, parentId)).json();
   assert.deepEqual([m.offerVersion, m.offerVersionBasis, m.needsReconciliation, m.amountCents], [
-    BASE,
+    OFFER,
     "baseline_default",
     true,
-    3999,
+    11900,
   ]);
 
   const mine = (await listUnreconciledAssignments(db)).filter((r) => r.tenantId === tenantId);
   const byLearner = Object.fromEntries(mine.map((r) => [r.learnerId, r]));
   assert.equal(byLearner[mapped].resolution, "backfillable");
-  assert.equal(byLearner[mapped].purchaseRecordOfferVersion, BASE);
-  assert.equal(byLearner[mapped].appliedOfferVersion, BASE);
+  assert.equal(byLearner[mapped].purchaseRecordOfferVersion, OFFER);
+  assert.equal(byLearner[mapped].appliedOfferVersion, OFFER);
   assert.equal(byLearner[unmapped].resolution, "manual_review");
   assert.equal(byLearner[unmapped].purchaseRecordOfferVersion, null);
 
-  // The backfill route restamps only what the purchase record supports.
   const Fastify = (await import("fastify")).default;
   const { registerOfferRoutes } = await import("../src/routes/offers.js");
   const { signJWT } = await import("@aivo/security");
@@ -400,11 +316,10 @@ test("an unregistered stamp is flagged and backfilled from the purchase record o
   });
   assert.equal(applied.statusCode, 200);
   assert.ok(applied.json().updated >= 1);
-  assert.equal(await storedVersion(mapped), BASE);
+  assert.equal(await storedVersion(mapped), OFFER);
   assert.equal(await storedVersion(unmapped), "mystery");
   assert.equal((await getPlan(mapped, parentId)).json().needsReconciliation, false);
 
-  // A family parent cannot reach the operator surface.
   const denied = await admin.inject({
     method: "GET",
     url: "/api/billing/admin/offers",
@@ -417,8 +332,8 @@ test("an unregistered stamp is flagged and backfilled from the purchase record o
     headers: { authorization: `Bearer ${adminToken}` },
   });
   assert.equal(offers.statusCode, 200);
-  assert.equal(offers.json().offerOnSale, NEW);
-  assert.deepEqual(offers.json().offers.map((o: any) => o.version), [BASE, NEW]);
+  assert.equal(offers.json().offerOnSale, OFFER);
+  assert.deepEqual(offers.json().offers.map((o: any) => o.version), [OFFER]);
   await admin.close();
   await db.delete(schema.learnerPlanAssignments).where(eq(schema.learnerPlanAssignments.learnerId, unmapped));
 });

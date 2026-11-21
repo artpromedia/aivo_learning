@@ -71,13 +71,9 @@ const STRIPE_METADATA_PURCHASE_KIND_KEY = "aivo_purchase_kind";
 const STRIPE_METADATA_CATALOG_VERSION_KEY = "aivo_catalog_version";
 
 const OFFER_PRICE_ENV: Readonly<Record<string, Readonly<Record<SelfServePlanId, string>>>> = {
-  [BASELINE_CONSUMER_OFFER_VERSION]: {
+  [FAMILY_OFFER_2026_11_VERSION]: {
     pro: "STRIPE_PRICE_PRO",
     premium: "STRIPE_PRICE_PREMIUM",
-  },
-  [FAMILY_OFFER_2026_11_VERSION]: {
-    pro: "STRIPE_PRICE_PRO_2026_11",
-    premium: "STRIPE_PRICE_PREMIUM_2026_11",
   },
 };
 
@@ -122,9 +118,9 @@ function priceIdForPlan(planId: SelfServePlanId, offerVersion: string): { envNam
 }
 
 /**
- * Verify that the configured Stripe Price for a non-baseline offer charges
- * exactly the offer's list amount in USD on a monthly recurring interval.
- * Mirrors billing-svc `assertStripePriceMatchesOffer`.
+ * Verify that the configured Stripe Price charges exactly the active offer's
+ * list amount in USD on a monthly recurring interval. Mirrors billing-svc
+ * `assertStripePriceMatchesOffer`.
  */
 async function verifyStripePriceMatchesOffer(args: {
   secretKey: string;
@@ -132,7 +128,6 @@ async function verifyStripePriceMatchesOffer(args: {
   planId: SelfServePlanId;
   offerVersion: string;
 }): Promise<{ ok: true } | { ok: false; message: string }> {
-  if (args.offerVersion === BASELINE_CONSUMER_OFFER_VERSION) return { ok: true };
   const cacheKey = `${args.offerVersion}|${args.planId}|monthly|${args.priceId}`;
   if (verifiedOfferPrices.has(cacheKey)) return { ok: true };
 

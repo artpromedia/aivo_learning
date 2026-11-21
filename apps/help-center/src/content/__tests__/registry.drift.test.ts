@@ -79,7 +79,7 @@ describe("plan registry drift (vs @aivo/billing-entitlements 2026-11-21.1 offer)
     });
   }
 
-  it("paid trials are 14 days with NO card required (catalog v2026-08-15.1: the family chooses whether to continue at trial end)", () => {
+  it("paid trials are 14 days with NO card required (catalog v2026-11-21.1: the family chooses whether to continue at trial end)", () => {
     const paid = PLAN_REGISTRY.filter((p) => p.trialDays > 0);
     expect(paid.map((p) => p.id)).toEqual(["pro", "premium"]);
     for (const plan of paid) {

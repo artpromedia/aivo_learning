@@ -6,7 +6,7 @@
  * Plans (approved product policy — see docs/help-center-audit.md): four
  * customer-facing tiers — **Free, Aivo Pro, Aivo Premium, Aivo Enterprise**.
  * Paid self-serve plans (Pro, Premium) include a **14-day free trial with no
- * card required** (PLAN_CATALOG v2026-08-15.1); at trial end the family
+ * card required** (PLAN_CATALOG v2026-11-21.1); at trial end the family
  * chooses whether to add a payment method and continue. Free never needs a
  * card. Tutor access scales by tier: Free and Pro include a subset;
  * Premium and Enterprise include all 14 tutors.

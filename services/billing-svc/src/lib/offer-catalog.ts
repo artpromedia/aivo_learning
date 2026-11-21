@@ -150,14 +150,10 @@ function planFeatures(id: PlanId, def: PlanDefinition, offerVersion: string): st
   const features = basePlanFeatures(id, def);
   if (!isConsumerPlanId(id)) return features;
   const terms = offerTermsFor(id, offerVersion);
-  // The baseline offer's prose is frozen: it is what every client and test
-  // has always been served. Later offers add the lines their terms derive.
-  if (offerVersion !== BASELINE_CONSUMER_OFFER_VERSION) {
-    const seats = seatsFeatureLine(terms.collaborationLimits);
-    if (seats) features.push(seats);
-    features.push(homeworkHelperFeatureLine(terms));
-    features.push(parentIepReportFeatureLine(terms));
-  }
+  const seats = seatsFeatureLine(terms.collaborationLimits);
+  if (seats) features.push(seats);
+  features.push(homeworkHelperFeatureLine(terms));
+  features.push(parentIepReportFeatureLine(terms));
   const trial = trialFeature(def, terms.trialTermsStatus === "confirmed");
   if (trial) features.push(trial);
   return features;

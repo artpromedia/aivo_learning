@@ -93,19 +93,14 @@ export const GOOGLE_PRODUCT_TO_PLAN: Readonly<Record<string, GoogleSelfServePlan
   ) as Readonly<Record<string, GoogleSelfServePlan>>;
 
 /**
- * Env vars naming the Play product of each plan under a NON-baseline consumer
- * offer. Same rule as the App Store rail (lib/apple.ts): each offer version
- * is its own product, and an offer with no product configured is not sold on
- * Google Play.
+ * Env vars naming additional Play product overrides for future non-baseline
+ * consumer offers. Currently `2026-11-21.1` is the sole consumer offer, sold
+ * directly on `aivo.pro.monthly` / `aivo.premium.monthly` (or `GOOGLE_PRODUCT_PRO`
+ * / `GOOGLE_PRODUCT_PREMIUM`).
  */
 export const GOOGLE_OFFER_PRODUCT_ENV: Readonly<
   Record<string, Record<GoogleSelfServePlan, string>>
-> = {
-  [FAMILY_OFFER_2026_11_VERSION]: {
-    pro: "GOOGLE_PRODUCT_PRO_2026_11",
-    premium: "GOOGLE_PRODUCT_PREMIUM_2026_11",
-  },
-};
+> = {};
 
 /** What a verified Play product sells: the plan and the offer version. */
 export interface ResolvedGoogleProduct {

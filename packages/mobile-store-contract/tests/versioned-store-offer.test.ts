@@ -2,18 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ACTIVE_STORE_OFFER_VERSION,
-  LEGACY_STORE_OFFER_VERSION,
-  STORE_LEGACY_RENEWAL_POLICY,
   expectedStoreUsdCents,
   storefrontPriceMatchesOffer,
 } from "../src/index.js";
 
-test("versioned store offer USD price points match 2026-11-21.1 and retain 2026-08-15.1", () => {
+test("store offer USD price points match the sole 2026-11-21.1 family offer", () => {
+  assert.equal(ACTIVE_STORE_OFFER_VERSION, "2026-11-21.1");
   assert.equal(expectedStoreUsdCents("pro", ACTIVE_STORE_OFFER_VERSION), 11900);
   assert.equal(expectedStoreUsdCents("premium", ACTIVE_STORE_OFFER_VERSION), 14999);
-  assert.equal(expectedStoreUsdCents("pro", LEGACY_STORE_OFFER_VERSION), 3999);
-  assert.equal(expectedStoreUsdCents("premium", LEGACY_STORE_OFFER_VERSION), 5999);
-  assert.equal(STORE_LEGACY_RENEWAL_POLICY.requiresReleaseOwnerConfirmationBeforeProdPriceActivation, true);
 });
 
 test("storefrontPriceMatchesOffer verifies exact USD cents and allows localized non-USD currencies", () => {

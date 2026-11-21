@@ -105,16 +105,12 @@ test("planForGoogleSku inverts GOOGLE_SKU and rejects foreign ids", () => {
   assert.equal(planForGoogleSku(""), null);
 });
 
-test("versioned offer constants match @aivo/mobile-store-contract", async () => {
+test("active offer constants match @aivo/mobile-store-contract", async () => {
   const mod = await import("../lib/storeIdentity.ts");
   const active = extract(/ACTIVE_STORE_OFFER_VERSION = "([^"]+)" as const/, "ACTIVE_STORE_OFFER_VERSION");
-  const legacy = extract(/LEGACY_STORE_OFFER_VERSION = "([^"]+)" as const/, "LEGACY_STORE_OFFER_VERSION");
   assert.equal(mod.ACTIVE_STORE_OFFER_VERSION, active);
-  assert.equal(mod.LEGACY_STORE_OFFER_VERSION, legacy);
   assert.equal(mod.expectedStoreUsdCents("pro"), 11900);
   assert.equal(mod.expectedStoreUsdCents("premium"), 14999);
-  assert.equal(mod.expectedStoreUsdCents("pro", "2026-08-15.1"), 3999);
-  assert.equal(mod.expectedStoreUsdCents("premium", "2026-08-15.1"), 5999);
 });
 
 test("the screens consume storeIdentity — no per-screen SKU literal copies remain", () => {

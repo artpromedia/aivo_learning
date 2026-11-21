@@ -409,7 +409,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden />
                         {tp("trialIncludes", { plan: selectedPlan.name })}
                       </li>
-                      {/* Trial payment terms derive from the catalog (v2026-08-15.1:
+                      {/* Trial payment terms derive from the catalog (v2026-11-21.1:
                           no card required). The card-required copy renders only if the
                           catalog flag ever flips back. */}
                       <li className="flex items-start gap-2 font-bold text-ink">

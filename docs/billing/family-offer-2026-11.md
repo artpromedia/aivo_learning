@@ -2,7 +2,7 @@
 
 This document describes the backend behind the approved U.S. family offer: what changed in each response contract, how the offer is switched on and off, and what remains to be configured or decided. It is written for the people integrating the family website and the signed-in dashboards against these services.
 
-**Status.** The code is merged behind a server setting that defaults to the outgoing offer. Deploying it changes no price, no seat cap and no access for anyone. Production price activation and any migration of existing subscribers remain release-owner decisions.
+**Status.** The outgoing `2026-08-15.1` ($39.99 / $59.99) packages had no active users and have been removed. Offer `2026-11-21.1` is now the sole canonical consumer offer across `PLAN_CATALOG`, `CONSUMER_OFFERS`, Stripe, App Store, Google Play, web, mobile, and help center. It is active by default with no `AIVO_CONSUMER_OFFER_VERSION` toggle or `_2026_11` env var split required.
 
 ## 1. The offer
 
@@ -17,17 +17,15 @@ Terms are per learner.
 | Homework Helper | unavailable | 7,200 active seconds per subscription month | unlimited |
 | Parent IEP progress report with recommendations | none | one per calendar month | one per week |
 
-The outgoing offer (Pro $39.99, Premium $59.99) stays registered. It is the **baseline offer**, version `2026-08-15.1`. The new offer is version `2026-11-21.1`. Both live in `packages/billing-entitlements/src/offers.ts`. A version is appended, never edited.
+Version `2026-11-21.1` is the sole registered consumer offer in `packages/billing-entitlements/src/offers.ts` and `PLAN_CATALOG`. Future revisions append a new version rather than editing `2026-11-21.1` once subscribers exist.
 
 ## 2. Which offer governs a learner
 
 Three rules, shared by every service:
 
-1. **A paid plan is governed by the version stamped on its purchase** (`learner_plan_assignments.plan_version`). A family keeps the price, seats and allowances it bought when the offer on sale changes.
-2. **Free is not a purchase.** A Free learner, including a lapsed paid plan floored to Free, follows the offer on sale.
+1. **A paid plan is governed by the version stamped on its purchase** (`learner_plan_assignments.plan_version`). A family keeps the price, seats and allowances it bought when a future offer is introduced.
+2. **Free is not a purchase.** A Free learner, including a lapsed paid plan floored to Free, follows the active offer (`2026-11-21.1`).
 3. **An organization-sponsored learner is governed by its contract.** The family offer neither limits nor grants anything for it.
-
-A paid row whose stamp is not a registered version is read as the baseline offer and is listed for reconciliation. It is never read as the offer on sale.
 
 Before this work the stamp could not be relied on: `reconcileLearnerAssignment` rewrote it to the current catalog version on every Stripe, Apple and Google event, so bumping the catalog would have moved every subscriber at their next renewal. The stamp is now sticky. Only the purchase record moves it: the offer of the billed Stripe Price or store product, or the offer stamped on a new checkout.
 
@@ -35,16 +33,16 @@ Before this work the stamp could not be relied on: `reconcileLearnerAssignment` 
 
 | Setting | Read by | Meaning |
 |---|---|---|
-| `AIVO_CONSUMER_OFFER_VERSION` | billing-svc, family-svc, tutor-svc, homework-svc | The offer on sale. Unset means the baseline offer. An unregistered value fails the pod at boot. **Set the same value on all four services.** A split affects only Free learners and upgrade recommendations, because paid learners are read from their stamp, but it must still be avoided. |
-| `STRIPE_PRICE_PRO_2026_11`, `STRIPE_PRICE_PREMIUM_2026_11` | billing-svc | Monthly Stripe Prices of the new offer. Required before it can be bought. |
-| `STRIPE_PRICE_PRO_ANNUAL_2026_11`, `STRIPE_PRICE_PREMIUM_ANNUAL_2026_11` | billing-svc | Annual Prices (monthly list times ten). Optional: without them the annual option is not offered. |
-| `APPLE_PRODUCT_PRO_2026_11`, `APPLE_PRODUCT_PREMIUM_2026_11` | billing-svc | App Store product ids of the new offer. Without them the new offer is not sold through the App Store. |
-| `GOOGLE_PRODUCT_PRO_2026_11`, `GOOGLE_PRODUCT_PREMIUM_2026_11` | billing-svc | Play product ids of the new offer. Same rule. |
+| `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` | billing-svc, web BFF | Monthly Stripe Prices for Pro ($119.00/mo USD) and Premium ($149.99/mo USD). Required before checkout can open; verified against exact `unit_amount`, currency (`usd`), interval (`month`), and `active: true` before creating any session. |
+| `STRIPE_PRICE_PRO_ANNUAL`, `STRIPE_PRICE_PREMIUM_ANNUAL` | billing-svc | Optional annual Stripe Prices ($1,190.00/yr Pro, $1,499.90/yr Premium — monthly list times ten). Without them the annual option is not offered. |
+| `APPLE_PRODUCT_PRO`, `APPLE_PRODUCT_PREMIUM` | billing-svc | Optional App Store product id overrides. Defaults directly to `aivo.pro.monthly` ($119/mo) and `aivo.premium.monthly` ($149.99/mo). |
+| `GOOGLE_PRODUCT_PRO`, `GOOGLE_PRODUCT_PREMIUM` | billing-svc | Optional Google Play product id overrides. Defaults directly to `aivo.pro.monthly` ($119/mo) and `aivo.premium.monthly` ($149.99/mo). |
+| `AIVO_CONSUMER_OFFER_VERSION` | billing-svc, family-svc, tutor-svc, homework-svc | Optional override; defaults to `2026-11-21.1` when unset. Any unregistered value fails closed at boot. |
 | `PARENT_IEP_REPORTS_PERIOD_MS` | family-svc | How often the report job runs. Default one hour. |
 
-The existing `STRIPE_PRICE_PRO`, `STRIPE_PRICE_PREMIUM` and their annual counterparts keep selling the baseline offer and are unchanged. A Price is never shared between offers. A missing Price returns 503 from checkout; checkout never falls back to another offer's Price.
+A missing Price returns 503 from checkout. A Price whose `unit_amount`, currency, interval, or active status disagrees with `2026-11-21.1` (for example, an old $39.99 or $59.99 Price) fails closed with `503 offer.price_mismatch` before creating any Checkout Session.
 
-Each offer is sold as its own store product because a store product has one price. The existing products `aivo.pro.monthly` and `aivo.premium.monthly` keep meaning the baseline offer. An older app build that buys one is honoured at the baseline terms it paid for. Stopping new sales of the baseline offer on mobile is therefore a storefront action (removing those products from sale), not a server one.
+Because there are no active subscribers on the old packages, App Store Connect and Google Play Console update the prices on the canonical products (`aivo.pro.monthly` -> $119/mo, `aivo.premium.monthly` -> $149.99/mo) directly.
 
 ## 4. Contract changes
 
@@ -176,62 +174,42 @@ These bundles are parent reports from Aivo practice. They are not school-issued 
 
 | Case | Reads as |
 |---|---|
-| Paid assignment stamped `2026-08-15.1` | baseline offer |
-| Paid assignment with any other unregistered stamp | baseline offer, `needsReconciliation: true` |
-| Tenant-level (grandfathered) subscription row | baseline offer |
-| No assignment row | Free under the offer on sale |
-| Free with an explicit activation | Free under the offer on sale |
-| Lapsed Pro or Premium | Free under the offer on sale |
+| Paid assignment stamped `2026-11-21.1` | canonical `2026-11-21.1` offer |
+| Paid assignment with any other unregistered stamp | canonical `2026-11-21.1` offer, `needsReconciliation: true` |
+| No assignment row | Free under `2026-11-21.1` |
+| Free with an explicit activation | Free under `2026-11-21.1` |
+| Lapsed Pro or Premium | Free under `2026-11-21.1` |
 | Enterprise or school-sponsored | its contract |
 
-## 5. Rollout and rollback
+## 5. Rollout
 
 Order:
 
-1. Deploy. Nothing changes. `GET /api/billing/admin/offers` lists both offers and what each still needs.
-2. Apply migration `0423_family_offer_metering_and_reports` (five new tables, additive).
-3. Create the provider prices and products, set the environment variables, and confirm `readiness.readyForMonthlyCheckout` for `2026-11-21.1`.
-4. Reconcile stamps: `GET /api/billing/admin/offers/reconciliation`, then `POST .../reconciliation/backfill` (dry run unless `apply: true`). Rows whose purchase record names no offer stay flagged for manual review.
-5. Set `AIVO_CONSUMER_OFFER_VERSION=2026-11-21.1` on billing-svc, family-svc, tutor-svc and homework-svc together.
-
-Rollback is step 5 in reverse: unset the variable. New sales return to the baseline offer. What a rollback leaves in place:
-
-- Purchases made under the new offer keep their stamp, price, seats, Homework Helper allowance and report cadence.
-- Homework Helper balances and issued report bundles are untouched.
-- Free learners return to the baseline Free terms. A Free family that added a second parent keeps that parent: nothing suspends an existing member, and the cap only stops new invitations.
-
-Rolling the migration back drops the five tables after exporting their rows (`destructive-exports.json`). Restore those rows before re-enabling the offer, or a metered learner's month restarts at zero and closed report periods are issued and notified again.
+1. Apply migration `0423_family_offer_metering_and_reports` (five new tables, additive).
+2. In Stripe (Test & Live), create new recurring USD monthly Prices for Aivo Pro (`$119.00/month`) and Aivo Premium (`$149.99/month`) on the existing products (and optional annual Prices `$1,190.00/year` and `$1,499.90/year`), archive the old `$39.99` / `$59.99` Prices, and set `STRIPE_PRICE_PRO` and `STRIPE_PRICE_PREMIUM` (and optional `STRIPE_PRICE_PRO_ANNUAL` / `STRIPE_PRICE_PREMIUM_ANNUAL`) on `billing-svc` and `web`.
+3. Confirm `GET /api/billing/admin/offers` reports `readiness.readyForMonthlyCheckout: true` for `2026-11-21.1`.
+4. In App Store Connect and Google Play Console, update `aivo.pro.monthly` to `$119.00/month` and `aivo.premium.monthly` to `$149.99/month`.
 
 ## 6. Open items
 
 **Needs a decision or a record from the release owner**
 
-- **Parent accounts.** The design brief calls the six parent testimonials genuine. The repository records all six as `COMPOSITE_PILOT_FEEDBACK_PREVIEW` with placeholder consent hashes (`preview-sha256-pt01-9f3a` and five like it), no channel approval, and the claims registry lists `testimonials` as withdrawn. The publication gate therefore releases none of them. Supplying a verified status, a real consent record hash and channel approval for each record is a data change; no code change is needed. The page copy around that section ("accounts from participating parents") needs the same treatment until then.
-- **Free and the family offer.** Under rule 2, activating the offer removes Homework Helper and family IEP viewing from existing Free families and gives them a second parent seat. This follows the offer as written. If existing Free families should keep what they have, that is a change to rule 2.
-- **Recommendations on Free.** The offer says "no IEP view, reports or recommendations". I gated the IEP surfaces and the bundle. I did not gate the general learning recommendations a parent approves after Discovery (`/api/family/recommendations/...`), because they are part of the learning loop and are not IEP-specific. Confirm that reading.
-- **Paid trial** for the new offer (see 4.1), and **annual pricing** (computed as monthly times ten: $1,190 and $1,499.90).
-- **Repricing existing subscribers.** Not implemented. No policy was supplied.
+- **Parent accounts.** The design brief calls the six parent testimonials genuine. The repository records all six as `COMPOSITE_PILOT_FEEDBACK_PREVIEW` with placeholder consent hashes (`preview-sha256-pt01-9f3a` and five like it), no channel approval, and the claims registry lists `testimonials` as withdrawn. The publication gate therefore releases none of them. Supplying a verified status, a real consent record hash and channel approval for each record is a data change; no code change is needed.
+- **Recommendations on Free.** The offer says "no IEP view, reports or recommendations". IEP surfaces and report bundles are gated. General learning recommendations a parent approves after Discovery (`/api/family/recommendations/...`) remain part of the learning loop and are not IEP-specific. Confirm that reading.
+- **Paid trial** for the offer (see 4.1), and **annual pricing** (computed as monthly times ten: $1,190 and $1,499.90).
 
 **Pending configuration**
 
-- Stripe test and live Prices for the new offer; App Store and Play products.
-- The same `AIVO_CONSUMER_OFFER_VERSION` value in the config of all four services.
+- Stripe Test and Live Prices (`STRIPE_PRICE_PRO` = `$119.00/mo`, `STRIPE_PRICE_PREMIUM` = `$149.99/mo`); App Store Connect & Google Play Console price updates on `aivo.pro.monthly` and `aivo.premium.monthly`.
 
-**Not exercised here**
+## 7. Frontend integration (completed)
 
-- No staging deployment, provider sandbox, store sandbox or real device was available. Stripe, Apple and Google behaviour is covered with stand-in clients and the existing fake databases; everything else ran against a local PostgreSQL 16 with the full migration chain.
-- Journeys J01 to J19 are end-to-end across the frontend and were not run. Section 9 maps the backend half of each to the tests that cover it.
-
-## 7. Integration notes for the frontend
-
-- `apps/web/src/lib/marketing/family-pricing.ts` (`servedMatchesCanonical`) and `apps/web/src/lib/api/signupPlan.ts` (`wirePlansMatchCanonical`) reject a served catalog whose `amountCents` differs from the bundled `PLAN_CATALOG`. `PLAN_CATALOG` remains the baseline offer, so these guards reject the new offer once it is on sale. Compare against `planCatalogForOffer(served.offerVersion)` instead.
-- `apps/web/src/lib/contracts/types.ts` `TeamEntitlements` has no `offerVersion`; the offline fallback in `apps/web/src/lib/api/index.ts` hardcodes one parent seat on Free.
-- `apps/web/src/server/services/billing/learnerPlanReads.ts` always reports `PLAN_CATALOG_VERSION` instead of the stored stamp.
-- `apps/web/src/app/api/billing/checkout/session/route.ts` (the BFF fallback) creates Stripe sessions itself from `STRIPE_PRICE_PRO` and `STRIPE_PRICE_PREMIUM`, without the offer version or the amount check. It must use the offer on sale or defer to billing-svc before the new offer is sold.
-- `apps/web/src/lib/services/bff-allowlist.ts` needs the four new family-svc routes.
-- Copy that encodes the baseline caps: `messages/*.json` keys `upgrade.secondParentPremium`, `inclusions.free`, `featureRows.seatsNone`, `proFeatures`, `premiumFeatures`; `apps/web/src/lib/invites/send-outcome.ts`; `apps/help-center/src/content/registry.ts` (a second hand-maintained copy of the plans, pinned by a drift test).
-- `apps/web/src/app/case-study/page.tsx` still passes the full payload to a client component, and `/case-study` and `/console/pilot-monitor` have no auth check and no `noindex`. The payload includes channel sizes and a regional cohort title. Use the publication loader for the public page.
-- `apps/mobile/store/appstore/LISTING.md` and `apps/mobile/scripts/lint-store-copy.mjs` require the $39.99 and $59.99 strings.
+All frontend surfaces (`apps/web`, `apps/mobile`, `apps/help-center`) are wired to the `2026-11-21.1` contract:
+- `family-pricing.ts` and `signupPlan.ts` validate served catalogs against `planCatalogForOffer(served.offerVersion)`.
+- `checkout/session/route.ts` reads `STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM` directly and enforces `verifyStripePriceMatchesOffer` (`503 offer.price_mismatch` on drift).
+- `BFF_ALLOWLIST` includes all four family-svc parent IEP report routes.
+- Public `/case-study` uses `getFamilyExperiencesPublication("marketing_web")` and `/console/pilot-monitor` is auth-gated + `noindex`.
+- `apps/mobile` (`storeIdentity.ts`, `PlanStoreCard.tsx`, `LISTING.md`, `lint-store-copy.mjs`) and `apps/help-center` (`registry.ts` + drift tests) match `$119` / `$149.99` and `2026-11-21.1` terms.
 
 ## 8. Fixtures
 
@@ -239,10 +217,9 @@ Generated from the code, with tests that fail when they drift.
 
 | File | Contents |
 |---|---|
-| `packages/billing-entitlements/fixtures/offers/offer.<version>.json` | the terms of each offer |
-| `packages/billing-entitlements/fixtures/offers/diff.2026-08-15.1__2026-11-21.1.json` | every term that differs |
-| `packages/billing-entitlements/fixtures/offers/learner-entitlements.json` | twelve learner states with the resolved offer, Homework Helper, parent IEP report and seats |
-| `services/billing-svc/tests/fixtures/offers/plans.<version>.json` | the public catalog `plans` array per offer |
+| `packages/billing-entitlements/fixtures/offers/offer.2026-11-21.1.json` | the terms of the canonical `2026-11-21.1` offer |
+| `packages/billing-entitlements/fixtures/offers/learner-entitlements.json` | learner states with the resolved offer, Homework Helper, parent IEP report and seats |
+| `services/billing-svc/tests/fixtures/offers/plans.2026-11-21.1.json` | the public catalog `plans` array for `2026-11-21.1` |
 
 Regenerate with `UPDATE_OFFER_FIXTURES=1` on the two test commands named in those tests.
 

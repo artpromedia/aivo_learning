@@ -187,9 +187,7 @@ describe("2026-11-21.1 versioned consumer offer frontend integration", () => {
     });
   });
 
-  it("toLearnerPlanInfo honors stored paid planVersion stamps while Free follows the active acquisition offer", () => {
-    process.env.AIVO_CONSUMER_OFFER_VERSION = FAMILY_OFFER_2026_11_VERSION;
-
+  it("toLearnerPlanInfo resolves canonical 2026-11-21.1 paid stamps and Free acquisition terms", () => {
     const freeInfo = toLearnerPlanInfo("learner-free", null);
     expect(freeInfo.planId).toBe("free");
     expect(freeInfo.offerVersion).toBe(FAMILY_OFFER_2026_11_VERSION);
@@ -214,25 +212,28 @@ describe("2026-11-21.1 versioned consumer offer frontend integration", () => {
       updatedAt: new Date("2026-09-01T00:00:00Z"),
     };
 
-    const grandfatheredPro = toLearnerPlanInfo("learner-paid", {
-      ...baseRow,
-      planVersion: BASELINE_CONSUMER_OFFER_VERSION,
-    });
-    expect(grandfatheredPro.offerVersion).toBe(BASELINE_CONSUMER_OFFER_VERSION);
-    expect(grandfatheredPro.offerVersionBasis).toBe("stamped");
-    expect(grandfatheredPro.amountCents).toBe(3999);
-    expect(grandfatheredPro.priceLabel).toBe("$39.99/learner/month");
-
-    const newPro = toLearnerPlanInfo("learner-paid", {
+    const stampedPro = toLearnerPlanInfo("learner-paid", {
       ...baseRow,
       planVersion: FAMILY_OFFER_2026_11_VERSION,
     });
-    expect(newPro.offerVersion).toBe(FAMILY_OFFER_2026_11_VERSION);
-    expect(newPro.offerVersionBasis).toBe("stamped");
-    expect(newPro.amountCents).toBe(11900);
-    expect(newPro.priceLabel).toBe("$119/learner/month");
-    expect(newPro.homeworkHelper?.monthlyActiveSeconds).toBe(7200);
-    expect(newPro.parentIepReport).toEqual({ access: "included", cadence: "monthly" });
+    expect(stampedPro.offerVersion).toBe(FAMILY_OFFER_2026_11_VERSION);
+    expect(stampedPro.offerVersionBasis).toBe("stamped");
+    expect(stampedPro.amountCents).toBe(11900);
+    expect(stampedPro.priceLabel).toBe("$119/learner/month");
+    expect(stampedPro.homeworkHelper?.monthlyActiveSeconds).toBe(7200);
+    expect(stampedPro.parentIepReport).toEqual({ access: "included", cadence: "monthly" });
+
+    const stampedPremium = toLearnerPlanInfo("learner-paid-2", {
+      ...baseRow,
+      learnerId: "learner-paid-2",
+      planId: "premium",
+      planVersion: FAMILY_OFFER_2026_11_VERSION,
+    });
+    expect(stampedPremium.offerVersion).toBe(FAMILY_OFFER_2026_11_VERSION);
+    expect(stampedPremium.amountCents).toBe(14999);
+    expect(stampedPremium.priceLabel).toBe("$149.99/learner/month");
+    expect(stampedPremium.homeworkHelper?.access).toBe("unlimited");
+    expect(stampedPremium.parentIepReport).toEqual({ access: "included", cadence: "weekly" });
   });
 
   it("BFF_ALLOWLIST includes all four family-svc parent IEP report routes", () => {

@@ -86,32 +86,15 @@ test("Premium runs past 120 minutes with no cap and no overage", () => {
   assert.equal(chargeableHomeworkHelperSeconds(e, 300), 300);
 });
 
-test("a baseline purchase keeps unmetered homework after the family offer goes on sale", () => {
-  for (const planId of ["pro", "premium"] as const) {
-    const e = resolveHomeworkHelperEntitlement({
-      planId,
-      storedVersion: BASE,
-      acquisitionVersion: NEW,
-      sponsorshipType: "consumer",
-      subscriptionActive: true,
-      usedSeconds: 10 * 3600,
-    });
-    assert.equal(e.state, "unlimited");
-    assert.equal(e.allowed, true);
-    assert.equal(e.offerVersion, BASE);
-    assert.equal(e.drawsOnWeeklyLearningPool, true);
-  }
-});
-
-test("before activation nothing changes for Free", () => {
+test("default Free (no acquisition flag) has no Homework Helper under the sole 2026-11-21.1 offer", () => {
   const e = resolveHomeworkHelperEntitlement({
     planId: "free",
     storedVersion: null,
     sponsorshipType: "free",
   });
-  assert.equal(e.state, "unlimited");
-  assert.equal(e.allowed, true);
-  assert.equal(e.drawsOnWeeklyLearningPool, true);
+  assert.equal(e.state, "unavailable");
+  assert.equal(e.allowed, false);
+  assert.equal(e.drawsOnWeeklyLearningPool, false);
 });
 
 test("a lapsed paid plan is Free for Homework Helper", () => {

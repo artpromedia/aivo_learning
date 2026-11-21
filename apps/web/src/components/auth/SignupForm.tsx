@@ -23,7 +23,7 @@ const ROLE_OPTS: { id: SignupRole; icon: LucideIcon; labelKey: string; subKey: s
   { id: "DISTRICT_ADMIN", icon: Building2, labelKey: "districtAdminRole", subKey: "districtAdminRoleSub" },
 ];
 
-/** "$39.99" from the canonical catalog — never assembled from a literal. */
+/** "$119.00" from the canonical catalog — never assembled from a literal. */
 function planMonthlyPrice(plan: SignupPlanId): string {
   const cents = PLAN_CATALOG[plan].amountCents ?? 0;
   return `$${(cents / 100).toFixed(2)}`;

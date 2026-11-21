@@ -36,21 +36,23 @@ import {
 const BASE = BASELINE_CONSUMER_OFFER_VERSION;
 const NEW = FAMILY_OFFER_2026_11_VERSION;
 
-test("the baseline offer is the catalog version every existing purchase is stamped with", () => {
+test("the sole canonical offer is 2026-11-21.1 and matches PLAN_CATALOG_VERSION", () => {
   assert.equal(BASE, PLAN_CATALOG_VERSION);
-  assert.equal(BASE, "2026-08-15.1");
-  assert.equal(CONSUMER_OFFERS[0].version, BASE);
+  assert.equal(BASE, "2026-11-21.1");
+  assert.equal(NEW, "2026-11-21.1");
+  assert.equal(CONSUMER_OFFERS.length, 1);
+  assert.equal(CONSUMER_OFFERS[0].version, NEW);
 });
 
-test("the baseline offer reproduces PLAN_CATALOG exactly", () => {
+test("the 2026-11-21.1 offer reproduces PLAN_CATALOG exactly", () => {
   for (const id of ["free", "pro", "premium", "enterprise"] as const) {
-    assert.deepEqual(planDefinitionForOffer(id, BASE), PLAN_CATALOG[id]);
+    assert.deepEqual(planDefinitionForOffer(id, NEW), PLAN_CATALOG[id]);
   }
-  assert.deepEqual(planCatalogForOffer(BASE), PLAN_CATALOG);
-  assert.equal(listAmountCentsForOffer("pro", BASE), 3999);
-  assert.equal(listAmountCentsForOffer("premium", BASE), 5999);
+  assert.deepEqual(planCatalogForOffer(NEW), PLAN_CATALOG);
+  assert.equal(listAmountCentsForOffer("pro", NEW), 11900);
+  assert.equal(listAmountCentsForOffer("premium", NEW), 14999);
   for (const id of ["free", "pro", "premium", "enterprise"] as const) {
-    assert.equal(displayPriceForOffer(id, BASE), getDisplayPrice(id));
+    assert.equal(displayPriceForOffer(id, NEW), getDisplayPrice(id));
   }
 });
 
@@ -105,13 +107,10 @@ test("the family offer's Homework Helper and parent IEP terms", () => {
   assert.deepEqual(offerTermsFor("premium", NEW).parentIepReport, { access: "included", cadence: "weekly" });
 });
 
-test("regular learning is unchanged: Free keeps 60 weekly minutes, paid plans stay unlimited", () => {
-  for (const v of [BASE, NEW]) {
-    assert.equal(offerTermsFor("free", v).weeklyInstructionMinutes, 60);
-    assert.equal(offerTermsFor("pro", v).weeklyInstructionMinutes, null);
-    assert.equal(offerTermsFor("premium", v).weeklyInstructionMinutes, null);
-  }
-  // Subject scope is plan data shared by every offer.
+test("regular learning: Free keeps 60 weekly minutes, paid plans stay unlimited", () => {
+  assert.equal(offerTermsFor("free", NEW).weeklyInstructionMinutes, 60);
+  assert.equal(offerTermsFor("pro", NEW).weeklyInstructionMinutes, null);
+  assert.equal(offerTermsFor("premium", NEW).weeklyInstructionMinutes, null);
   assert.deepEqual(planDefinitionForOffer("pro", NEW).coreSubjects, PLAN_CATALOG.pro.coreSubjects);
   assert.equal(planDefinitionForOffer("pro", NEW).selectableSubjectLimit, 2);
 });
@@ -121,30 +120,16 @@ test("a paid trial under the family offer is applied at checkout but not yet pro
     const t = offerTermsFor(id, NEW);
     assert.equal(t.trialDays, 14);
     assert.equal(t.trialTermsStatus, "pending_commercial_confirmation");
-    assert.equal(offerTermsFor(id, BASE).trialTermsStatus, "confirmed");
   }
   assert.equal(offerTermsFor("free", NEW).trialDays, 0);
 });
 
-test("the baseline offer keeps homework and family reports as they were", () => {
-  for (const id of ["free", "pro", "premium"] as const) {
-    assert.deepEqual(offerTermsFor(id, BASE).homeworkHelper, {
-      access: "unlimited",
-      monthlyActiveSeconds: null,
-      drawsOnWeeklyLearningPool: true,
-    });
-    assert.deepEqual(offerTermsFor(id, BASE).parentIepReport, {
-      access: "included",
-      cadence: "on_demand",
-    });
-  }
-});
-
-test("registered versions are immutable objects appended in order", () => {
+test("registered versions contain only 2026-11-21.1 and reject removed or unknown versions", () => {
   assert.deepEqual(
     CONSUMER_OFFERS.map((o) => o.version),
-    [BASE, NEW],
+    [NEW],
   );
+  assert.equal(getConsumerOffer("2026-08-15.1"), null);
   assert.equal(getConsumerOffer("nope"), null);
   assert.equal(getConsumerOffer(""), null);
   assert.equal(getConsumerOffer(null), null);
@@ -153,14 +138,17 @@ test("registered versions are immutable objects appended in order", () => {
 
 // ── acquisition flag ────────────────────────────────────────────────────────
 
-test("an unconfigured deployment keeps selling the baseline offer", () => {
-  assert.equal(resolveAcquisitionOfferVersion({}), BASE);
-  assert.equal(resolveAcquisitionOfferVersion({ [CONSUMER_OFFER_VERSION_ENV]: "  " }), BASE);
+test("an unconfigured deployment sells 2026-11-21.1 by default", () => {
+  assert.equal(resolveAcquisitionOfferVersion({}), NEW);
+  assert.equal(resolveAcquisitionOfferVersion({ [CONSUMER_OFFER_VERSION_ENV]: "  " }), NEW);
 });
 
-test("the flag selects a registered offer and rejects anything else", () => {
+test("the flag selects a registered offer and rejects removed or unknown versions", () => {
   assert.equal(resolveAcquisitionOfferVersion({ [CONSUMER_OFFER_VERSION_ENV]: NEW }), NEW);
-  assert.equal(resolveAcquisitionOfferVersion({ [CONSUMER_OFFER_VERSION_ENV]: BASE }), BASE);
+  assert.throws(
+    () => resolveAcquisitionOfferVersion({ [CONSUMER_OFFER_VERSION_ENV]: "2026-08-15.1" }),
+    /not a registered consumer offer version/,
+  );
   assert.throws(
     () => resolveAcquisitionOfferVersion({ [CONSUMER_OFFER_VERSION_ENV]: "2026-11-21" }),
     /not a registered consumer offer version/,
@@ -169,39 +157,33 @@ test("the flag selects a registered offer and rejects anything else", () => {
 
 // ── which version governs ───────────────────────────────────────────────────
 
-test("a paid plan is governed by its stamp, whatever is on sale", () => {
+test("a paid plan is governed by its stamp", () => {
   for (const planId of ["pro", "premium"] as const) {
     assert.deepEqual(
-      resolveOfferVersion({ planId, storedVersion: BASE, acquisitionVersion: NEW }),
-      { version: BASE, basis: "stamped", needsReconciliation: false, storedVersion: BASE },
-    );
-    assert.deepEqual(
-      resolveOfferVersion({ planId, storedVersion: NEW, acquisitionVersion: BASE }),
+      resolveOfferVersion({ planId, storedVersion: NEW, acquisitionVersion: NEW }),
       { version: NEW, basis: "stamped", needsReconciliation: false, storedVersion: NEW },
     );
   }
 });
 
-test("an unregistered paid stamp reads as baseline and is flagged, never as the offer on sale", () => {
+test("an unregistered paid stamp falls back to the canonical offer and is flagged for reconciliation", () => {
   const r = resolveOfferVersion({ planId: "pro", storedVersion: "2026-06-25.1", acquisitionVersion: NEW });
-  assert.equal(r.version, BASE);
+  assert.equal(r.version, NEW);
   assert.equal(r.basis, "baseline_default");
   assert.equal(r.needsReconciliation, true);
-  assert.equal(offerTermsForLearnerPlan({ planId: "pro", storedVersion: "2026-06-25.1", acquisitionVersion: NEW })!.amountCents, 3999);
+  assert.equal(offerTermsForLearnerPlan({ planId: "pro", storedVersion: "2026-06-25.1", acquisitionVersion: NEW })!.amountCents, 11900);
 });
 
-test("a blank paid stamp (tenant-level grandfathered row) is baseline with nothing to reconcile", () => {
+test("a blank paid stamp resolves to baseline_default with nothing to reconcile", () => {
   const r = resolveOfferVersion({ planId: "premium", storedVersion: null, acquisitionVersion: NEW });
-  assert.equal(r.version, BASE);
+  assert.equal(r.version, NEW);
   assert.equal(r.basis, "baseline_default");
   assert.equal(r.needsReconciliation, false);
 });
 
-test("Free follows the offer on sale, whatever stamp an explicit Free choice carries", () => {
-  assert.equal(resolveOfferVersion({ planId: "free", storedVersion: BASE, acquisitionVersion: NEW }).version, NEW);
+test("Free follows the offer on sale", () => {
   assert.equal(resolveOfferVersion({ planId: "free", storedVersion: null, acquisitionVersion: NEW }).version, NEW);
-  assert.equal(resolveOfferVersion({ planId: "free", storedVersion: NEW, acquisitionVersion: BASE }).version, BASE);
-  assert.equal(resolveOfferVersion({ planId: "free", storedVersion: NEW }).version, BASE);
+  assert.equal(resolveOfferVersion({ planId: "free", storedVersion: NEW }).version, NEW);
   assert.equal(resolveOfferVersion({ planId: "free", storedVersion: null, acquisitionVersion: NEW }).basis, "acquisition");
 });
 
@@ -211,31 +193,6 @@ test("Enterprise is never given consumer terms", () => {
   assert.deepEqual(planDefinitionForOffer("enterprise", NEW), PLAN_CATALOG.enterprise);
 });
 
-test("the published diff between the two offers is exactly the approved change", () => {
-  const rows = diffConsumerOffers(BASE, NEW);
-  const key = (r: { planId: string; field: string }) => `${r.planId}.${r.field}`;
-  assert.deepEqual(rows.map(key).sort(), [
-    "free.collaborationLimits.parent",
-    "free.homeworkHelper.access",
-    "free.parentIepReport.access",
-    "free.parentIepReport.cadence",
-    "premium.amountCents",
-    "premium.collaborationLimits.caregiver",
-    "premium.collaborationLimits.teacher",
-    "premium.collaborationLimits.therapist",
-    "premium.parentIepReport.cadence",
-    "premium.trialTermsStatus",
-    "pro.amountCents",
-    "pro.collaborationLimits.parent",
-    "pro.collaborationLimits.teacher",
-    "pro.collaborationLimits.therapist",
-    "pro.homeworkHelper.access",
-    "pro.homeworkHelper.monthlyActiveSeconds",
-    "pro.parentIepReport.cadence",
-    "pro.trialTermsStatus",
-  ]);
-  const find = (k: string) => rows.find((r) => key(r) === k)!;
-  assert.deepEqual([find("pro.amountCents").from, find("pro.amountCents").to], [3999, 11900]);
-  assert.deepEqual([find("premium.amountCents").from, find("premium.amountCents").to], [5999, 14999]);
-  assert.deepEqual(diffConsumerOffers(BASE, BASE), []);
+test("diffConsumerOffers returns empty diff when comparing an offer with itself", () => {
+  assert.deepEqual(diffConsumerOffers(NEW, NEW), []);
 });

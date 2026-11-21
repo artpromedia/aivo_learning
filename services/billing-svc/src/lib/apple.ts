@@ -87,23 +87,14 @@ const PLAN_PRODUCT_ENV: Record<AppleSelfServePlan, string> = {
 };
 
 /**
- * Env vars naming the App Store product of each plan under a NON-baseline
- * consumer offer. A store product has one price, so every offer version is
- * sold as its own product: the baseline products above keep selling the
- * baseline offer to anyone who buys them, and a later offer is purchasable
- * on this rail only once its products exist in App Store Connect and are
- * named here. An offer with no product configured is not sold through the
- * App Store; that is a rollout dependency, never a silent fallback to a
- * product priced for another offer.
+ * Env vars naming additional App Store product overrides for future non-baseline
+ * consumer offers. Currently `2026-11-21.1` is the sole consumer offer, sold
+ * directly on `aivo.pro.monthly` / `aivo.premium.monthly` (or `APPLE_PRODUCT_PRO`
+ * / `APPLE_PRODUCT_PREMIUM`).
  */
 export const APPLE_OFFER_PRODUCT_ENV: Readonly<
   Record<string, Record<AppleSelfServePlan, string>>
-> = {
-  [FAMILY_OFFER_2026_11_VERSION]: {
-    pro: "APPLE_PRODUCT_PRO_2026_11",
-    premium: "APPLE_PRODUCT_PREMIUM_2026_11",
-  },
-};
+> = {};
 
 /** What a verified App Store product sells: the plan and the offer version. */
 export interface ResolvedAppleProduct {

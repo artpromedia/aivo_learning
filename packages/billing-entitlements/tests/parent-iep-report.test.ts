@@ -52,7 +52,7 @@ test("Pro is monthly and Premium is weekly under the family offer", () => {
   assert.deepEqual([premium.allowed, premium.cadence], [true, "weekly"]);
 });
 
-test("a baseline purchase keeps on-demand family reports; a lapsed plan is Free", () => {
+test("active Pro keeps monthly parent IEP reports; a lapsed plan falls back to Free with no IEP access", () => {
   const kept = resolveParentIepReportEntitlement({
     planId: "pro",
     storedVersion: BASE,
@@ -60,7 +60,7 @@ test("a baseline purchase keeps on-demand family reports; a lapsed plan is Free"
     sponsorshipType: "consumer",
     subscriptionActive: true,
   });
-  assert.deepEqual([kept.allowed, kept.cadence, kept.offerVersion], [true, "on_demand", BASE]);
+  assert.deepEqual([kept.allowed, kept.cadence, kept.offerVersion], [true, "monthly", NEW]);
   const lapsed = resolveParentIepReportEntitlement({
     planId: "pro",
     storedVersion: NEW,
