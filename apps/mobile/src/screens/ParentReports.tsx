@@ -159,6 +159,14 @@ export function ParentReports() {
   const [requesting, setRequesting] = React.useState(false);
   const [requestNote, setRequestNote] = React.useState<RequestNote>(null);
 
+  // Clear preview and transient status whenever the parent switches learners
+  // so one child's cached report never remains visible under another child.
+  React.useEffect(() => {
+    setPreview(null);
+    setShareNote(null);
+    setRequestNote(null);
+  }, [learner?.id]);
+
   const linesFor = (rep: Report) =>
     buildParentReportLines(rep, {
       name: learner?.firstName ?? tc("aLearner"),
@@ -211,6 +219,25 @@ export function ParentReports() {
       <Text style={s.sub}>{learner ? t("reportsFor", { name: learner.firstName }) : t("generatedReports")}</Text>
       <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
       {summaryBits.length ? <Text style={s.strip}>{summaryBits.join(" · ")}</Text> : null}
+      <View
+        testID="mobile-iep-cadence-note"
+        style={{
+          marginTop: 8,
+          marginBottom: 10,
+          padding: 12,
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: C.border,
+          backgroundColor: C.card,
+        }}
+      >
+        <Text style={{ fontFamily: FONT.body, fontSize: 12.5, fontWeight: "700", color: C.ink }}>
+          IEP progress reports: monthly on Aivo Pro · weekly on Aivo Premium
+        </Text>
+        <Text style={{ fontFamily: FONT.body, fontSize: 11.5, color: C.muted, marginTop: 3, lineHeight: 16 }}>
+          Supplements your child&apos;s official school IEP; does not replace school IEP team decisions.
+        </Text>
+      </View>
       <OptionalReadState result={mastery} />
       <OptionalReadState result={iep} />
       <OptionalReadState result={runs} />

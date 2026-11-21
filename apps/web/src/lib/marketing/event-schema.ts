@@ -86,6 +86,7 @@ export const MARKETING_ROUTE_IDS = [
   "/privacy",
   "/security",
   "/terms",
+  "/testimonials",
   "/trust",
   "/trust/accessibility",
   "/trust/ai-governance",
