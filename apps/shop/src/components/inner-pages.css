@@ -464,7 +464,7 @@
 .shop-inner .size-options button[aria-pressed=true]{border:2px solid var(--violet);background:var(--lav);color:var(--lavdark);font-weight:650}
 .shop-inner .colour-options button[aria-pressed=true]{outline:2px solid var(--violet);outline-offset:3px}
 .shop-inner .detail-price{font-family:var(--heading-font);font-weight:750}
-.shop-inner .status-notice{display:block;border:1px solid currentColor;padding:20px}
+.shop-inner .status-notice,.shop-inner .order-summary>.status-notice{display:block;border:1px solid currentColor;padding:20px}
 .shop-inner .status-critical{background:var(--critical-bg);color:var(--critical-fg)}
 .shop-inner .status-warning{background:var(--warning-bg);color:var(--warning-fg)}
 .shop-inner .status-success{background:var(--success-bg);color:var(--success-fg)}
