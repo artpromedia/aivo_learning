@@ -107,8 +107,8 @@ SUBSCRIPTIONS
 
 Some features require an eligible subscription or organization-provided
 access; available features vary by role, plan, and region. Optional
-per-learner plans: AIVO Pro (USD $39.99/learner/month) and AIVO Premium
-(USD $59.99/learner/month), each with a 14-day free trial. One
+per-learner plans: AIVO Pro (USD $119.00/learner/month) and AIVO Premium
+(USD $149.99/learner/month), each with a 14-day free trial. One
 subscription covers exactly one learner. Payment is charged to your Apple
 Account at confirmation of purchase, or at the end of the free trial.
 Subscriptions renew automatically unless cancelled at least 24 hours before
