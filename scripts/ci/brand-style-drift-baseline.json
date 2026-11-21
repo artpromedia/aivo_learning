@@ -1,0 +1,2280 @@
+{
+  "apps/web/src/app/(marketing)/about/page.tsx": {
+    "raw-hex": {
+      "#fbfafe": 1,
+      "#f4f1fb": 1,
+      "#3a3553": 3
+    }
+  },
+  "apps/web/src/app/(marketing)/aivo-pad/page.tsx": {
+    "raw-hex": {
+      "#fce7f3": 1,
+      "#ec4899": 1,
+      "#e6f7f4": 1,
+      "#0d9488": 2,
+      "#fef7e6": 1,
+      "#d97706": 1,
+      "#10b981": 3,
+      "#efeaf8": 10,
+      "#f4f1fb": 2,
+      "#ede7fb": 1,
+      "#a8a2bc": 3,
+      "#f6f4fb": 1,
+      "#2a2540": 3,
+      "#8a82a0": 2,
+      "#e0d6f7": 1,
+      "#ecfdf5": 2,
+      "#059669": 1,
+      "#fbf9fe": 1,
+      "#fbfafe": 1,
+      "#2563eb": 1
+    }
+  },
+  "apps/web/src/app/(marketing)/aivo-pad/reserve/page.tsx": {
+    "raw-hex": {
+      "#fbfafe": 1
+    }
+  },
+  "apps/web/src/app/(marketing)/aivo-pad/thank-you/page.tsx": {
+    "raw-hex": {
+      "#fbfafe": 1
+    }
+  },
+  "apps/web/src/app/(marketing)/blog/[slug]/page.tsx": {
+    "raw-hex": {
+      "#ece7f6": 1
+    }
+  },
+  "apps/web/src/app/(marketing)/blog/page.tsx": {
+    "raw-hex": {
+      "#e3d9f7": 1
+    }
+  },
+  "apps/web/src/app/(marketing)/how-it-works/page.tsx": {
+    "raw-hex": {
+      "#e6f7f4": 1,
+      "#fef7e6": 1,
+      "#fce7f3": 1,
+      "#e8f0fe": 1,
+      "#eaf6ec": 1,
+      "#efe7db": 1,
+      "#fbfafe": 2,
+      "#f4f1fb": 1,
+      "#3a3553": 4,
+      "#e3d9f7": 1,
+      "#6b6383": 1
+    }
+  },
+  "apps/web/src/app/(marketing)/pricing/page.tsx": {
+    "raw-hex": {
+      "#eee7fc": 1
+    }
+  },
+  "apps/web/src/app/admin/district/analytics/page.tsx": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#0ea5e9": 1,
+      "#f59e0b": 2,
+      "#10b981": 2,
+      "#ef4444": 2,
+      "#f1ece2": 2
+    }
+  },
+  "apps/web/src/app/admin/district/interventions/page.tsx": {
+    "raw-hex": {
+      "#f1ece2": 1
+    }
+  },
+  "apps/web/src/app/admin/district/settings/page.tsx": {
+    "raw-hex": {
+      "#7c3aed": 2
+    }
+  },
+  "apps/web/src/app/api/iep/[learnerId]/team/route.ts": {
+    "raw-hex": {
+      "#7c3aed": 1
+    }
+  },
+  "apps/web/src/app/design-system/DesignSystemView.tsx": {
+    "raw-hex": {
+      "#5eead4": 1,
+      "#0d9488": 1,
+      "#f0abfc": 1,
+      "#c026d3": 1
+    }
+  },
+  "apps/web/src/app/global-error.tsx": {
+    "raw-hex": {
+      "#faf8f4": 1,
+      "#2a2440": 1,
+      "#6e6488": 1,
+      "#9a92b0": 1
+    }
+  },
+  "apps/web/src/app/learner/inner-pages.module.css": {
+    "raw-hex": {
+      "#b91c1c": 1
+    }
+  },
+  "apps/web/src/app/onboarding/baseline/LegacyBaselineClient.tsx": {
+    "raw-hex": {
+      "#f59e0b": 3,
+      "#ef4444": 2,
+      "#2563eb": 3,
+      "#10b981": 2,
+      "#0d9488": 1,
+      "#e0daee": 1,
+      "#e6e0f0": 1,
+      "#efeafa": 2
+    }
+  },
+  "apps/web/src/app/onboarding/baseline-adaptive/AdaptiveBaselineRunner.tsx": {
+    "raw-hex": {
+      "#ebf7f8": 2,
+      "#0e7490": 2,
+      "#e5e0f2": 1
+    }
+  },
+  "apps/web/src/app/onboarding/baseline-adaptive/DiscoveryProgress.tsx": {
+    "raw-hex": {
+      "#dcfce7": 1,
+      "#166534": 1
+    }
+  },
+  "apps/web/src/app/onboarding/brain-review/page.tsx": {
+    "raw-hex": {
+      "#eee7da": 1,
+      "#e2d9c9": 2,
+      "#c9c2dc": 1
+    }
+  },
+  "apps/web/src/app/onboarding/create-pin/page.tsx": {
+    "raw-hex": {
+      "#f4f1fb": 1
+    }
+  },
+  "apps/web/src/app/parent/learners/[learnerId]/brain-profile/page.tsx": {
+    "raw-hex": {
+      "#fbf4ea": 1,
+      "#f4efe6": 1
+    }
+  },
+  "apps/web/src/app/profile-review/[learnerId]/ProfileReviewClient.tsx": {
+    "raw-hex": {
+      "#dcfce7": 1,
+      "#166534": 1,
+      "#fce7f3": 1,
+      "#be185d": 1,
+      "#fef3c7": 1,
+      "#b45309": 1,
+      "#cffafe": 1,
+      "#0e7490": 1,
+      "#d1fae5": 1,
+      "#047857": 1,
+      "#e2e8f0": 2,
+      "#334155": 2,
+      "#fed7aa": 1
+    }
+  },
+  "apps/web/src/components/admin/adaptive/ConformancePanel.tsx": {
+    "raw-hex": {
+      "#f0eef6": 1,
+      "#34313f": 1,
+      "#5e5a6e": 3
+    }
+  },
+  "apps/web/src/components/admin/adaptive/CoverageMatrix.tsx": {
+    "raw-hex": {
+      "#5e5a6e": 10,
+      "#f0eef6": 1,
+      "#34313f": 5
+    }
+  },
+  "apps/web/src/components/admin/adaptive/ReleaseEvidencePanel.tsx": {
+    "raw-hex": {
+      "#5e5a6e": 7,
+      "#34313f": 3,
+      "#f0eef6": 2
+    }
+  },
+  "apps/web/src/components/admin/AdminSettingsClient.tsx": {
+    "raw-hex": {
+      "#d6cfc2": 1
+    }
+  },
+  "apps/web/src/components/admin/SafetyReviewQueue.tsx": {
+    "raw-hex": {
+      "#b45309": 2,
+      "#fef7e6": 2,
+      "#075985": 1,
+      "#e0f2fe": 1,
+      "#047857": 2,
+      "#ecfdf5": 2,
+      "#b91c1c": 2,
+      "#feeceb": 2,
+      "#475569": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/admin/school-proctoring/DistrictSchoolProctoringCard.tsx": {
+    "raw-hex": {
+      "#ecfdf5": 2,
+      "#047857": 3,
+      "#fef7e6": 2,
+      "#92400e": 2,
+      "#fef2f2": 1,
+      "#b91c1c": 1
+    }
+  },
+  "apps/web/src/components/assessment/RoleAssessmentRunner.tsx": {
+    "raw-hex": {
+      "#c9bee8": 1
+    }
+  },
+  "apps/web/src/components/brain-clone/brain-clone-story.ts": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#06b6d4": 1,
+      "#f59e0b": 1,
+      "#10b981": 1
+    }
+  },
+  "apps/web/src/components/brain-clone/brain-visual.ts": {
+    "raw-hex": {
+      "#f59e0b": 1,
+      "#f472b6": 1,
+      "#3b82f6": 1,
+      "#8b5cf6": 1,
+      "#06b6d4": 1,
+      "#14b8a6": 1,
+      "#6366f1": 1,
+      "#ec4899": 1,
+      "#10b981": 1,
+      "#0ea5e9": 1,
+      "#a855f7": 1,
+      "#f0abfc": 1,
+      "#67e8f9": 1,
+      "#fde68a": 1,
+      "#86efac": 1,
+      "#251458": 1,
+      "#312e81": 1,
+      "#1e1b4b": 1
+    }
+  },
+  "apps/web/src/components/brain-clone/BrainCloneStory.tsx": {
+    "raw-hex": {
+      "#2e1065": 1,
+      "#1e1b4b": 2,
+      "#0b0620": 1,
+      "#a78bfa": 1,
+      "#5b21b6": 1,
+      "#fff": 3,
+      "#fde68a": 1,
+      "#a7f3d0": 1,
+      "#0f172a": 1,
+      "#64748b": 1,
+      "#ecfdf5": 1,
+      "#047857": 1,
+      "#422006": 1
+    }
+  },
+  "apps/web/src/components/brain-clone/BrainTransferStream.tsx": {
+    "raw-hex": {
+      "#a78bfa": 2,
+      "#5eead4": 5,
+      "#0f766e": 1
+    }
+  },
+  "apps/web/src/components/brain-clone/LearnerBrainVisual.tsx": {
+    "raw-hex": {
+      "#cbd5e1": 1
+    }
+  },
+  "apps/web/src/components/brain-clone/MainBrainVisual.tsx": {
+    "raw-hex": {
+      "#ede9fe": 1,
+      "#c4b5fd": 2,
+      "#8b5cf6": 3,
+      "#67e8f9": 1,
+      "#a78bfa": 2
+    }
+  },
+  "apps/web/src/components/discovery/StaffDiscoveryEntryCard.tsx": {
+    "raw-hex": {
+      "#ecfdf5": 1,
+      "#047857": 1
+    }
+  },
+  "apps/web/src/components/family-iep/decide/ConsentBindingChrome.tsx": {
+    "raw-hex": {
+      "#fef7e6": 2,
+      "#b45309": 2,
+      "#fde68a": 1,
+      "#fffbeb": 1,
+      "#92400e": 1,
+      "#78350f": 1,
+      "#f6c6c2": 1,
+      "#fef5f4": 1,
+      "#ef4444": 1,
+      "#b91c1c": 1,
+      "#7f1d1d": 2
+    }
+  },
+  "apps/web/src/components/family-iep/decide/FamilyConsentDecline.tsx": {
+    "raw-hex": {
+      "#5e5750": 1,
+      "#f6c6c2": 1,
+      "#fef5f4": 1,
+      "#b91c1c": 1,
+      "#7f1d1d": 1
+    }
+  },
+  "apps/web/src/components/family-iep/decide/FamilySignature.tsx": {
+    "raw-hex": {
+      "#f6c6c2": 1,
+      "#fef5f4": 1,
+      "#b91c1c": 1,
+      "#7f1d1d": 2,
+      "#a7f3d0": 2,
+      "#ecfdf5": 2,
+      "#047857": 2,
+      "#065f46": 2
+    }
+  },
+  "apps/web/src/components/family-iep/decide/StudentPlan.tsx": {
+    "raw-hex": {
+      "#ecfeff": 1,
+      "#a5f3fc": 1
+    }
+  },
+  "apps/web/src/components/family-iep/home/familyHomeState.ts": {
+    "raw-hex": {
+      "#5e5750": 1,
+      "#ddd6fe": 1,
+      "#f5f3ff": 1,
+      "#ede9fe": 1,
+      "#c4b5fd": 1,
+      "#3b2a6e": 1,
+      "#065f46": 1,
+      "#ecfdf5": 1,
+      "#a7f3d0": 1,
+      "#8a5a00": 1,
+      "#fff7e6": 1,
+      "#f4d9a6": 1
+    }
+  },
+  "apps/web/src/components/i18n/LanguageSwitcher.tsx": {
+    "raw-hex": {
+      "#ece7f6": 2
+    }
+  },
+  "apps/web/src/components/iep/ActivationPanel.tsx": {
+    "raw-hex": {
+      "#eef0f4": 1
+    }
+  },
+  "apps/web/src/components/iep/diff.tsx": {
+    "raw-hex": {
+      "#ffe4e6": 2,
+      "#9f1239": 2,
+      "#d1fae5": 2,
+      "#065f46": 2,
+      "#fef7e6": 1,
+      "#b45309": 1,
+      "#eef0f4": 1
+    }
+  },
+  "apps/web/src/components/iep/IepCreateWizard.tsx": {
+    "raw-hex": {
+      "#b91c1c": 3,
+      "#fef7e6": 2,
+      "#b45309": 1,
+      "#8a6a2c": 1
+    }
+  },
+  "apps/web/src/components/iep/IepReadiness.tsx": {
+    "raw-hex": {
+      "#ecfdf5": 3,
+      "#fef7e6": 2,
+      "#b45309": 2,
+      "#e0f2fe": 1,
+      "#075985": 1,
+      "#feeceb": 2,
+      "#b91c1c": 3,
+      "#c7f0de": 1,
+      "#f6c6c2": 1,
+      "#fef5f4": 1,
+      "#7f1d1d": 2,
+      "#f4f5f8": 2,
+      "#8a6a2c": 1,
+      "#f1f5f9": 1,
+      "#10b981": 1,
+      "#f59e0b": 1
+    }
+  },
+  "apps/web/src/components/iep/IepTaskCenter.tsx": {
+    "raw-hex": {
+      "#e0e7ff": 1,
+      "#3730a3": 1,
+      "#fef7e6": 1,
+      "#b45309": 1,
+      "#e0f2fe": 1,
+      "#075985": 1,
+      "#fce7f3": 1,
+      "#9d174d": 1,
+      "#feeceb": 2,
+      "#b91c1c": 3,
+      "#eef0f4": 2
+    }
+  },
+  "apps/web/src/components/iep/lifecycle.tsx": {
+    "raw-hex": {
+      "#fef7e6": 5,
+      "#b45309": 5,
+      "#e0f2fe": 4,
+      "#075985": 4,
+      "#e0e7ff": 4,
+      "#3730a3": 4,
+      "#feeceb": 2,
+      "#b91c1c": 2,
+      "#ecfdf5": 4
+    }
+  },
+  "apps/web/src/components/iep/LivingIEP.tsx": {
+    "raw-hex": {
+      "#10b981": 2,
+      "#d97706": 2,
+      "#ef4444": 1,
+      "#0d7e72": 3,
+      "#e6f7f4": 3,
+      "#b45309": 7,
+      "#fef7e6": 7,
+      "#b91c1c": 1,
+      "#feeceb": 1,
+      "#faf8f4": 1,
+      "#ecfdf5": 6,
+      "#6b6256": 1,
+      "#c7f0de": 1,
+      "#e0e7ff": 1,
+      "#eef2ff": 1,
+      "#4f46e5": 1,
+      "#3730a3": 1,
+      "#eef0f4": 9,
+      "#f6e2b8": 1,
+      "#8a6a2c": 1,
+      "#f4f5f8": 3,
+      "#dbeafe": 1,
+      "#eff6ff": 1,
+      "#2563eb": 1,
+      "#1e40af": 1,
+      "#94a3b8": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/iep/parent/ParentIepReview.tsx": {
+    "raw-hex": {
+      "#e6f7f4": 1,
+      "#0a6b61": 1
+    }
+  },
+  "apps/web/src/components/iep/RecommendationInbox.tsx": {
+    "raw-hex": {
+      "#ffe4e6": 1,
+      "#9f1239": 1,
+      "#fef7e6": 2,
+      "#b45309": 2,
+      "#eef0f4": 5,
+      "#f1f5f9": 1,
+      "#475569": 2,
+      "#f6e2b8": 1,
+      "#8a6a2c": 1,
+      "#e4ddf4": 1,
+      "#eaf7f4": 1,
+      "#241e38": 1,
+      "#6b6256": 1,
+      "#e0e7ff": 2,
+      "#3730a3": 2,
+      "#f4f5f8": 2,
+      "#c7f0de": 1,
+      "#ecfdf5": 1,
+      "#eef2ff": 1,
+      "#fecaca": 1,
+      "#feeceb": 1,
+      "#b91c1c": 1,
+      "#fee2e2": 1,
+      "#e2e8f0": 1,
+      "#f8fafc": 1
+    }
+  },
+  "apps/web/src/components/iep/SectionComments.tsx": {
+    "raw-hex": {
+      "#e0f2fe": 1,
+      "#075985": 1,
+      "#fef7e6": 3,
+      "#b45309": 3,
+      "#ecfdf5": 2,
+      "#feeceb": 1,
+      "#b91c1c": 2,
+      "#eef0f4": 1,
+      "#f6e2b8": 2,
+      "#8a6a2c": 1,
+      "#94a3b8": 2,
+      "#f4f5f8": 1,
+      "#fffbf3": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/iep/TeamReviewTab.tsx": {
+    "raw-hex": {
+      "#eef0f4": 4,
+      "#f4f5f8": 2,
+      "#94a3b8": 1,
+      "#b45309": 1,
+      "#fce7f3": 1,
+      "#9d174d": 1,
+      "#e0e7ff": 1,
+      "#3730a3": 1,
+      "#fecaca": 1,
+      "#feeceb": 1,
+      "#b91c1c": 1,
+      "#fee2e2": 1
+    }
+  },
+  "apps/web/src/components/iep/VersionsTab.tsx": {
+    "raw-hex": {
+      "#fef7e6": 1,
+      "#b45309": 1,
+      "#feeceb": 1,
+      "#b91c1c": 1,
+      "#eef0f4": 3,
+      "#f4f5f8": 1,
+      "#f1f5f9": 1,
+      "#475569": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/AgentDraftView.tsx": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#ffffff": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/AgentResponseCard.tsx": {
+    "raw-hex": {
+      "#047857": 3,
+      "#ecfdf5": 2,
+      "#475569": 1,
+      "#f1f5f9": 1,
+      "#b45309": 3,
+      "#fef7e6": 1,
+      "#b91c1c": 4,
+      "#feeceb": 2,
+      "#7c3aed": 1,
+      "#ffffff": 1,
+      "#065f46": 2,
+      "#f5d48e": 1,
+      "#fffbf2": 1,
+      "#92600a": 2
+    }
+  },
+  "apps/web/src/components/iep-canonical/CaseManagerAssignDialog.tsx": {
+    "raw-hex": {
+      "#0f172a": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/CompliancePackAdmin.tsx": {
+    "raw-hex": {
+      "#64748b": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/ConsentControl.tsx": {
+    "raw-hex": {
+      "#475569": 1,
+      "#f1f5f9": 1,
+      "#047857": 2
+    }
+  },
+  "apps/web/src/components/iep-canonical/FamilyIepCanonical.tsx": {
+    "raw-hex": {
+      "#64748b": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/GateChecklist.tsx": {
+    "raw-hex": {
+      "#10b981": 1,
+      "#047857": 1,
+      "#ecfdf5": 1,
+      "#ef4444": 1,
+      "#b91c1c": 1,
+      "#fef2f2": 1,
+      "#f59e0b": 1,
+      "#92400e": 1,
+      "#fffbeb": 1,
+      "#94a3b8": 1,
+      "#475569": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/GoalProgressDetail.tsx": {
+    "raw-hex": {
+      "#94a3b8": 2,
+      "#7c3aed": 1,
+      "#334155": 1,
+      "#b45309": 4,
+      "#047857": 4,
+      "#b91c1c": 3
+    }
+  },
+  "apps/web/src/components/iep-canonical/LearnerOverviewCanonical.tsx": {
+    "raw-hex": {
+      "#b91c1c": 1,
+      "#075985": 1,
+      "#feeceb": 1,
+      "#e0f2fe": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/LifecycleStateChip.tsx": {
+    "raw-hex": {
+      "#475569": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/MeetingCenter.tsx": {
+    "raw-hex": {
+      "#075985": 1,
+      "#e0f2fe": 1,
+      "#047857": 1,
+      "#ecfdf5": 1,
+      "#b91c1c": 1,
+      "#475569": 1,
+      "#feeceb": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/MigrationCenter.tsx": {
+    "raw-hex": {
+      "#64748b": 1,
+      "#f1f5f9": 1,
+      "#f8fafc": 1
+    }
+  },
+  "apps/web/src/components/iep-canonical/RecommendationReview.tsx": {
+    "raw-hex": {
+      "#047857": 1,
+      "#ecfdf5": 1,
+      "#b45309": 5,
+      "#fef7e6": 2,
+      "#475569": 1,
+      "#f1f5f9": 1,
+      "#c4b5fd": 2,
+      "#ddd1f5": 2,
+      "#7c3aed": 1,
+      "#b91c1c": 1,
+      "#075985": 2,
+      "#feeceb": 1,
+      "#e0f2fe": 2
+    }
+  },
+  "apps/web/src/components/iep-canonical/StudentTransition.tsx": {
+    "raw-hex": {
+      "#c2410c": 2
+    }
+  },
+  "apps/web/src/components/iep-canonical/tokens.ts": {
+    "raw-hex": {
+      "#047857": 21,
+      "#ecfdf5": 21,
+      "#075985": 12,
+      "#e0f2fe": 12,
+      "#be185d": 1,
+      "#fdf2f8": 1,
+      "#c2410c": 1,
+      "#fff7ed": 1,
+      "#234f45": 11,
+      "#eaf2ee": 11,
+      "#b45309": 21,
+      "#fef7e6": 21,
+      "#b91c1c": 20,
+      "#feeceb": 20,
+      "#475569": 26,
+      "#f1f5f9": 26
+    }
+  },
+  "apps/web/src/components/iep-canonical/WorkQueueTile.tsx": {
+    "raw-hex": {
+      "#1e293b": 1,
+      "#b45309": 1,
+      "#b91c1c": 1,
+      "#047857": 1,
+      "#64748b": 1
+    }
+  },
+  "apps/web/src/components/invite/AcceptInviteView.tsx": {
+    "raw-hex": {
+      "#0d7e72": 1,
+      "#e6f7f4": 1,
+      "#b45309": 1,
+      "#fbefd9": 1
+    }
+  },
+  "apps/web/src/components/learner/discovery/InterestControlSheet.tsx": {
+    "raw-hex": {
+      "#ffffff": 1,
+      "#ddd6fe": 1,
+      "#991b1b": 2,
+      "#4c1d95": 1
+    }
+  },
+  "apps/web/src/components/learner/entry-check/EntryCheckClient.tsx": {
+    "raw-hex": {
+      "#f3eee8": 4,
+      "#fff": 6
+    }
+  },
+  "apps/web/src/components/learner/entry-check/EntryCheckOffer.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/web/src/components/learner/focus/FocusStateCard.tsx": {
+    "raw-hex": {
+      "#fecaca": 2
+    }
+  },
+  "apps/web/src/components/learner/HearMeButton.tsx": {
+    "raw-hex": {
+      "#e4ddf4": 1
+    }
+  },
+  "apps/web/src/components/learner/home/AlsoTodayList.tsx": {
+    "raw-hex": {
+      "#fffbeb": 1,
+      "#92400e": 2,
+      "#5b4b8a": 1
+    }
+  },
+  "apps/web/src/components/learner/home/MissionCard.tsx": {
+    "raw-hex": {
+      "#fffbeb": 1,
+      "#92400e": 2,
+      "#d1fae5": 1,
+      "#047857": 1,
+      "#f1f5f9": 1,
+      "#64748b": 1,
+      "#4c1d95": 2
+    }
+  },
+  "apps/web/src/components/learner/homework/HintLadderCard.tsx": {
+    "raw-hex": {
+      "#fffbeb": 1,
+      "#fde68a": 4,
+      "#713f12": 7,
+      "#8a5a00": 4,
+      "#b45309": 1
+    }
+  },
+  "apps/web/src/components/learner/homework/HomeworkBreakOverlay.tsx": {
+    "raw-hex": {
+      "#ebf7f8": 1,
+      "#f5f3ff": 1,
+      "#ffffff": 1,
+      "#bfe3e8": 2,
+      "#0e7490": 3,
+      "#155e75": 2,
+      "#0891b2": 1
+    }
+  },
+  "apps/web/src/components/learner/homework/HomeworkChatPanel.tsx": {
+    "raw-hex": {
+      "#fff7e6": 1,
+      "#8a5a00": 2,
+      "#f5f2ee": 2,
+      "#fde68a": 1,
+      "#713f12": 2
+    }
+  },
+  "apps/web/src/components/learner/homework/HomeworkScratchpadOverlay.tsx": {
+    "raw-hex": {
+      "#fffdf8": 1
+    }
+  },
+  "apps/web/src/components/learner/homework/HomeworkWorkspace.tsx": {
+    "raw-hex": {
+      "#ffffff": 1,
+      "#0e7490": 5,
+      "#ecfeff": 4,
+      "#a5f3fc": 4,
+      "#047857": 5,
+      "#ecfdf5": 4,
+      "#a7f3d0": 4,
+      "#8a5a00": 8,
+      "#fff7e6": 4,
+      "#f4d9a6": 3,
+      "#5b21b6": 2,
+      "#f5f3ff": 2,
+      "#ddd6fe": 3,
+      "#f5f2ee": 2,
+      "#f1ebe2": 1,
+      "#5e5750": 11,
+      "#0f766e": 4,
+      "#fbf9f6": 5,
+      "#f0fdfa": 3,
+      "#14b8a6": 1,
+      "#5b4b8a": 4,
+      "#fde68a": 1,
+      "#fffbeb": 1,
+      "#bfe3e8": 1,
+      "#ebf7f8": 1
+    }
+  },
+  "apps/web/src/components/learner/homework-capture/screens.tsx": {
+    "raw-hex": {
+      "#10b981": 1,
+      "#7c3aed": 2,
+      "#fbf6ec": 1,
+      "#fff7e6": 1,
+      "#f4d9a6": 2,
+      "#8a5a00": 3,
+      "#047857": 1,
+      "#ede9fe": 2,
+      "#5b21b6": 1,
+      "#fbf9f6": 1
+    }
+  },
+  "apps/web/src/components/learner/HomeworkHelperClient.tsx": {
+    "raw-hex": {
+      "#e4ddf4": 2
+    }
+  },
+  "apps/web/src/components/learner/HomeworkSessionClient.tsx": {
+    "raw-hex": {
+      "#f0fdfa": 1,
+      "#99f6e4": 1,
+      "#0f766e": 1
+    }
+  },
+  "apps/web/src/components/learner/kindergarten/KFacilitatorObservation.tsx": {
+    "raw-hex": {
+      "#e4def0": 1,
+      "#d9d2e6": 1
+    }
+  },
+  "apps/web/src/components/learner/kindergarten/KLessonComplete.tsx": {
+    "raw-hex": {
+      "#fffcf4": 1,
+      "#5c5067": 1,
+      "#fbf1de": 1
+    }
+  },
+  "apps/web/src/components/learner/kindergarten/KLessonStep.tsx": {
+    "raw-hex": {
+      "#fffcf4": 4,
+      "#5c5067": 1,
+      "#fbf1de": 5,
+      "#f8c4a0": 1,
+      "#d9d2e6": 1,
+      "#7d748c": 1
+    }
+  },
+  "apps/web/src/components/learner/kindergarten/KParentProgress.tsx": {
+    "raw-hex": {
+      "#e4def0": 4
+    }
+  },
+  "apps/web/src/components/learner/kindergarten/KRubricReview.tsx": {
+    "raw-hex": {
+      "#e4def0": 2,
+      "#d9d2e6": 1,
+      "#fbf1de": 1
+    }
+  },
+  "apps/web/src/components/learner/kindergarten/KStageClient.tsx": {
+    "raw-hex": {
+      "#4c1d95": 1,
+      "#ea580c": 1,
+      "#fffcf4": 1
+    }
+  },
+  "apps/web/src/components/learner/LearnerHomeV2.tsx": {
+    "raw-hex": {
+      "#ffffff": 3,
+      "#1f1b16": 1,
+      "#4c1d95": 1,
+      "#a7f3d0": 1,
+      "#ecfdf5": 1,
+      "#065f46": 1,
+      "#f1e4c8": 1,
+      "#946300": 1,
+      "#b9afa2": 1,
+      "#d1fae5": 1,
+      "#fef3c7": 1,
+      "#10b981": 1,
+      "#047857": 1,
+      "#f4d9a6": 1,
+      "#fff7e6": 1,
+      "#8a5a00": 1
+    }
+  },
+  "apps/web/src/components/learner/LearnerSurfaces.tsx": {
+    "raw-hex": {
+      "#fcd34d": 1,
+      "#f7f8fb": 1,
+      "#fbfafe": 1,
+      "#c9bce8": 1,
+      "#e7e2f3": 2,
+      "#ffffff": 3,
+      "#7c3aed": 2,
+      "#0d9488": 6,
+      "#ef4444": 2
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/AttemptSyncStatus.tsx": {
+    "raw-hex": {
+      "#ffffff": 5,
+      "#a7f3d0": 4,
+      "#ecfdf5": 2,
+      "#065f46": 3,
+      "#1e293b": 2,
+      "#fde68a": 4,
+      "#fffbeb": 2,
+      "#713f12": 3,
+      "#fef2f2": 1,
+      "#fecaca": 2,
+      "#991b1b": 2,
+      "#7f1d1d": 1,
+      "#b45309": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/ChoiceGrid.tsx": {
+    "raw-hex": {
+      "#efeafa": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/CompleteOverlay.tsx": {
+    "raw-hex": {
+      "#ede7fe": 1,
+      "#e6f6f2": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/explainer/ExplainerCard.tsx": {
+    "raw-hex": {
+      "#e2e8f0": 1,
+      "#fff": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/explainer/ExplainerPlayer.tsx": {
+    "raw-hex": {
+      "#e2e8f0": 2,
+      "#fff": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/FeedbackBanner.tsx": {
+    "raw-hex": {
+      "#ecfdf5": 1,
+      "#a7f3d0": 1,
+      "#065f46": 2,
+      "#fffbeb": 1,
+      "#fde68a": 1,
+      "#713f12": 2,
+      "#b45309": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/identity.ts": {
+    "raw-hex": {
+      "#7c3aed": 2,
+      "#f4f1fb": 1,
+      "#e6dff6": 1,
+      "#4c1d95": 1,
+      "#ffffff": 1,
+      "#0f172a": 1,
+      "#1f1b16": 1,
+      "#6d28d9": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/IntakePanel.tsx": {
+    "raw-hex": {
+      "#efeafa": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/LessonRoadmap.tsx": {
+    "raw-hex": {
+      "#d1fae5": 1,
+      "#047857": 1,
+      "#fcfaf7": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx": {
+    "raw-hex": {
+      "#ffffff": 1,
+      "#f0fdfa": 1,
+      "#99f6e4": 1,
+      "#0d9488": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/MovePanel.tsx": {
+    "raw-hex": {
+      "#000": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/OrderList.tsx": {
+    "raw-hex": {
+      "#efeafa": 1,
+      "#fff": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/PreSymbolicLesson.tsx": {
+    "raw-hex": {
+      "#f4d9a6": 1,
+      "#fff7e6": 1,
+      "#8a5a00": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/ScratchpadOverlay.tsx": {
+    "raw-hex": {
+      "#fffdf8": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/SpeakPanel.tsx": {
+    "raw-hex": {
+      "#be185d": 1,
+      "#10b981": 1,
+      "#ecfdf5": 1,
+      "#047857": 1,
+      "#e4dcd2": 1,
+      "#5e5750": 1,
+      "#6b6459": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/StepVisualView.tsx": {
+    "raw-hex": {
+      "#fde68a": 1,
+      "#a7f3d0": 1,
+      "#ecfdf5": 2,
+      "#10b981": 1,
+      "#047857": 1,
+      "#5e5750": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/SupportTray.tsx": {
+    "raw-hex": {
+      "#fbfaff": 1,
+      "#4338ca": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/TeachPanel.tsx": {
+    "raw-hex": {
+      "#1f1b16": 1
+    }
+  },
+  "apps/web/src/components/learner/lesson-shell/TutorPromptBubble.tsx": {
+    "raw-hex": {
+      "#ddd6fe": 1
+    }
+  },
+  "apps/web/src/components/learner/LevelChip.tsx": {
+    "raw-hex": {
+      "#f1ece2": 1
+    }
+  },
+  "apps/web/src/components/learner/QuizzesClient.tsx": {
+    "raw-hex": {
+      "#ecfdf5": 1,
+      "#065f46": 1
+    }
+  },
+  "apps/web/src/components/learner/regulation/tools/StepGuide.tsx": {
+    "raw-hex": {
+      "#f6f3fe": 1
+    }
+  },
+  "apps/web/src/components/learner/scratch-pad/ScratchPadCanvas.tsx": {
+    "raw-hex": {
+      "#1f2937": 1,
+      "#7c3aed": 2,
+      "#2563eb": 1,
+      "#059669": 1,
+      "#d97706": 1,
+      "#dc2626": 1,
+      "#ffffff": 1,
+      "#f9fafb": 2,
+      "#ede9fe": 1,
+      "#374151": 1,
+      "#f5f3ff": 1,
+      "#c4b5fd": 1,
+      "#4c1d95": 1,
+      "#6b7280": 2,
+      "#d9dee8": 1,
+      "#9ca3af": 1,
+      "#b7bfd0": 1,
+      "#c9d2e3": 1,
+      "#22c55e": 1
+    }
+  },
+  "apps/web/src/components/learner/setup/FloorList.tsx": {
+    "raw-hex": {
+      "#ecfdf5": 2,
+      "#065f46": 2,
+      "#a7f3d0": 1
+    }
+  },
+  "apps/web/src/components/learner/setup/SessionChips.tsx": {
+    "raw-hex": {
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/band/AngleTool.tsx": {
+    "raw-hex": {
+      "#34d399": 1,
+      "#fde68a": 2,
+      "#0b1026": 1,
+      "#1e1b4b": 1,
+      "#3730a3": 1,
+      "#4338ca": 1,
+      "#fff": 3,
+      "#a7f3d0": 1,
+      "#9333ea": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/band/BalanceAlgebra.tsx": {
+    "raw-hex": {
+      "#0f172a": 1,
+      "#1e293b": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/band/BandSupportRail.tsx": {
+    "raw-hex": {
+      "#fffbeb": 1,
+      "#fde68a": 1,
+      "#eef2ff": 2,
+      "#c7d2fe": 2,
+      "#f5f3ff": 1,
+      "#ddd6fe": 1,
+      "#fff7ed": 1,
+      "#fed7aa": 1,
+      "#9a3412": 1,
+      "#4338ca": 1,
+      "#ecfdf5": 1,
+      "#a7f3d0": 1,
+      "#047857": 1,
+      "#f8fafc": 1,
+      "#cbd5e1": 1,
+      "#334155": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/band/CoordinatePlane.tsx": {
+    "raw-hex": {
+      "#0f172a": 1,
+      "#1e293b": 1,
+      "#fff": 2,
+      "#fde68a": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/band/EvidenceHighlighter.tsx": {
+    "raw-hex": {
+      "#ecfdf5": 1,
+      "#a7f3d0": 1,
+      "#047857": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/band/FractionLine.tsx": {
+    "raw-hex": {
+      "#020617": 1,
+      "#0f172a": 1,
+      "#1e1b4b": 2,
+      "#3730a3": 1,
+      "#4338ca": 1,
+      "#fde68a": 1,
+      "#9333ea": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/band/FunctionGrapher.tsx": {
+    "raw-hex": {
+      "#020617": 1,
+      "#0f172a": 1,
+      "#fde68a": 2
+    }
+  },
+  "apps/web/src/components/learner/stage/CodeGrid.tsx": {
+    "raw-hex": {
+      "#111827": 1,
+      "#1f2937": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/InkLayer.tsx": {
+    "raw-hex": {
+      "#fff": 3,
+      "#1e293b": 1,
+      "#10b981": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/InkPanel.tsx": {
+    "raw-hex": {
+      "#f59e0b": 1,
+      "#fff": 3,
+      "#0f172a": 2,
+      "#334155": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/RhythmPads.tsx": {
+    "raw-hex": {
+      "#4a044e": 1,
+      "#701a75": 1,
+      "#fde68a": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/StageScene.tsx": {
+    "raw-hex": {
+      "#a78bfa": 1,
+      "#67e8f9": 1,
+      "#0b1026": 1,
+      "#fff7ed": 1,
+      "#fed7aa": 1,
+      "#9a3412": 1,
+      "#9333ea": 4,
+      "#f59e0b": 1,
+      "#fff": 2,
+      "#e2e8f0": 1
+    }
+  },
+  "apps/web/src/components/learner/stage/worlds.tsx": {
+    "raw-hex": {
+      "#0b1026": 1,
+      "#1e1b4b": 1,
+      "#312e81": 1,
+      "#3730a3": 1,
+      "#fde68a": 2,
+      "#f59e0b": 2,
+      "#b45309": 1,
+      "#a5f3fc": 1,
+      "#06b6d4": 1,
+      "#0e7490": 3,
+      "#cbd5e1": 1,
+      "#64748b": 1,
+      "#083344": 1,
+      "#155e75": 2,
+      "#0891b2": 1,
+      "#047857": 3,
+      "#059669": 2,
+      "#be185d": 1,
+      "#ec4899": 1,
+      "#065f46": 4,
+      "#10b981": 1,
+      "#fef3c7": 1,
+      "#064e3b": 2,
+      "#fb923c": 1
+    }
+  },
+  "apps/web/src/components/learner/StagesClient.tsx": {
+    "raw-hex": {
+      "#ddd1fb": 1,
+      "#ddd2c4": 1,
+      "#f8f5ff": 1,
+      "#5b4b8a": 1,
+      "#99f6e4": 2,
+      "#f0fdfa": 1,
+      "#0f766e": 1,
+      "#115e59": 1,
+      "#f1ebe2": 1,
+      "#fdfbf8": 1,
+      "#ffffff": 1
+    }
+  },
+  "apps/web/src/components/learner/TutorPreviewClient.tsx": {
+    "raw-hex": {
+      "#fef3c7": 1,
+      "#8a5a00": 3,
+      "#047857": 1,
+      "#ffffff": 1,
+      "#5b4b8a": 1
+    }
+  },
+  "apps/web/src/components/learner/TutorStageClient.tsx": {
+    "raw-hex": {
+      "#e0daee": 1,
+      "#f4f1fb": 4,
+      "#fef7e6": 1,
+      "#9a6a1f": 1,
+      "#eaf4fe": 1,
+      "#2563eb": 1,
+      "#eaf7ef": 1,
+      "#e6dff6": 2,
+      "#f6f1fe": 1,
+      "#3a2e5e": 1,
+      "#5b4a86": 1
+    }
+  },
+  "apps/web/src/components/learner/TutorSurfaceRenderer.tsx": {
+    "raw-hex": {
+      "#efeafa": 1
+    }
+  },
+  "apps/web/src/components/learner/TutorTile.tsx": {
+    "raw-hex": {
+      "#7c3aed": 2,
+      "#fff": 2
+    }
+  },
+  "apps/web/src/components/learner/work/QuizRunnerClient.tsx": {
+    "raw-hex": {
+      "#ecfdf5": 1,
+      "#065f46": 1,
+      "#a7f3d0": 1,
+      "#5b4b8a": 7,
+      "#fffbeb": 3,
+      "#92400e": 4
+    }
+  },
+  "apps/web/src/components/learner/work/WorkFeedClient.tsx": {
+    "raw-hex": {
+      "#5b4b8a": 1,
+      "#fffbeb": 3,
+      "#92400e": 2,
+      "#f1f5f9": 1,
+      "#475569": 1,
+      "#ecfdf5": 1,
+      "#065f46": 1
+    }
+  },
+  "apps/web/src/components/marketing/home/FreeAssessmentExplained.tsx": {
+    "raw-hex": {
+      "#10b981": 1
+    }
+  },
+  "apps/web/src/components/marketing/inner-pages/MarketingSurface.module.css": {
+    "raw-hex": {
+      "#d9d3c7": 1,
+      "#f0eee6": 1,
+      "#575c50": 1,
+      "#8a82a0": 1,
+      "#a8a2bc": 1,
+      "#6b6": 1,
+      "#dc2626": 1,
+      "#b42318": 1,
+      "#276345": 3,
+      "#059669": 1,
+      "#0d9488": 1
+    }
+  },
+  "apps/web/src/components/marketing/LegalPage.tsx": {
+    "raw-hex": {
+      "#eae4f7": 3,
+      "#e2d9cc": 1,
+      "#6b6383": 4,
+      "#ebe3fc": 1,
+      "#faf8fe": 1,
+      "#ece7f6": 1,
+      "#fbfafe": 1,
+      "#f4f1fb": 1
+    }
+  },
+  "apps/web/src/components/marketing/NewsletterForm.tsx": {
+    "raw-hex": {
+      "#e2d9c9": 1,
+      "#6b6383": 1
+    }
+  },
+  "apps/web/src/components/marketing/pad/PadHeroSection.tsx": {
+    "raw-hex": {
+      "#efeaf8": 3,
+      "#4b4663": 2,
+      "#e4ddf4": 2,
+      "#f6f4fb": 2,
+      "#a8a2bc": 1,
+      "#ecfdf5": 1,
+      "#059669": 1,
+      "#8a82a0": 2,
+      "#f0eef6": 1,
+      "#6b6485": 1,
+      "#10b981": 1,
+      "#fbf9fe": 1,
+      "#d9c8f7": 1
+    }
+  },
+  "apps/web/src/components/marketing/pad/PadReserveFlow.tsx": {
+    "raw-hex": {
+      "#dc2626": 3,
+      "#fecaca": 2,
+      "#fef2f2": 2,
+      "#b91c1c": 4,
+      "#fde68a": 1,
+      "#fffbeb": 1,
+      "#92400e": 2,
+      "#059669": 1,
+      "#8a82a0": 10,
+      "#efeaf8": 5,
+      "#e4ddf4": 2,
+      "#a8a2bc": 5,
+      "#10b981": 2,
+      "#f0eef6": 1,
+      "#ecfdf5": 1,
+      "#047857": 1
+    }
+  },
+  "apps/web/src/components/marketing/pad/PadSpecsSection.tsx": {
+    "raw-hex": {
+      "#fce7f3": 1,
+      "#ec4899": 1,
+      "#e6f7f4": 1,
+      "#0d9488": 1,
+      "#fef7e6": 1,
+      "#d97706": 1,
+      "#eaf1fe": 1,
+      "#2563eb": 1,
+      "#ecfdf5": 1,
+      "#10b981": 1,
+      "#f0eef6": 1,
+      "#fbfafe": 1,
+      "#e4ddf4": 1,
+      "#efeaf8": 2,
+      "#8a82a0": 2,
+      "#f5f2fb": 2,
+      "#2a2540": 1,
+      "#a8a2bc": 2
+    }
+  },
+  "apps/web/src/components/marketing/pad/PadStickyCta.tsx": {
+    "raw-hex": {
+      "#efeaf8": 1,
+      "#8a82a0": 1
+    }
+  },
+  "apps/web/src/components/marketing/pad/PadThankYou.tsx": {
+    "raw-hex": {
+      "#efeaf8": 3,
+      "#ecfdf5": 2,
+      "#10b981": 1,
+      "#e0d6f7": 1,
+      "#f8f5fe": 1,
+      "#047857": 1,
+      "#fffbeb": 1,
+      "#92400e": 1,
+      "#8a82a0": 5,
+      "#fbfafe": 1,
+      "#e4ddf4": 2,
+      "#4b4663": 1,
+      "#a8a2bc": 1
+    }
+  },
+  "apps/web/src/components/marketing/pad/PadWaitlistBand.tsx": {
+    "raw-hex": {
+      "#efeaf8": 2,
+      "#fbfafe": 1,
+      "#8a82a0": 1,
+      "#e4ddf4": 1,
+      "#a8a2bc": 1
+    }
+  },
+  "apps/web/src/components/marketing/SolutionLayout.tsx": {
+    "raw-hex": {
+      "#e6f7f4": 1,
+      "#fef7e6": 1,
+      "#fce7f3": 1,
+      "#e8f0fe": 1,
+      "#eaf6ec": 1,
+      "#8a82a0": 2,
+      "#efe7db": 1,
+      "#a8a2bc": 1,
+      "#eae4f7": 2,
+      "#fbfafe": 3,
+      "#f4f1fb": 2,
+      "#3a3553": 3,
+      "#efeaf8": 1
+    }
+  },
+  "apps/web/src/components/marketing/WatchDemoButton.tsx": {
+    "raw-hex": {
+      "#efeaf8": 1,
+      "#fbfafe": 1
+    }
+  },
+  "apps/web/src/components/onboarding/PinPad.tsx": {
+    "raw-hex": {
+      "#d8d0ea": 1
+    }
+  },
+  "apps/web/src/components/onboarding/PlanCard.tsx": {
+    "raw-hex": {
+      "#e0daee": 1
+    }
+  },
+  "apps/web/src/components/onboarding/PlanStep.tsx": {
+    "raw-hex": {
+      "#fbf8f2": 1
+    }
+  },
+  "apps/web/src/components/onboarding/Stepper.tsx": {
+    "raw-hex": {
+      "#e0daee": 2
+    }
+  },
+  "apps/web/src/components/parent/AdaptationExplainabilityCard.tsx": {
+    "raw-hex": {
+      "#ecfeff": 1,
+      "#155e75": 1,
+      "#a5f3fc": 1,
+      "#fffbeb": 1,
+      "#92400e": 1,
+      "#fde68a": 1
+    }
+  },
+  "apps/web/src/components/parent/billing/AddLearnerJourney.tsx": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#06b6d4": 1,
+      "#ec4899": 1,
+      "#f59e0b": 1,
+      "#10b981": 1,
+      "#94a3b8": 1,
+      "#0f172a": 1
+    }
+  },
+  "apps/web/src/components/parent/billing/HouseholdBillingCenter.tsx": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#06b6d4": 1,
+      "#ec4899": 1,
+      "#f59e0b": 1,
+      "#10b981": 1
+    }
+  },
+  "apps/web/src/components/parent/focus/FocusActiveSessionPanel.tsx": {
+    "raw-hex": {
+      "#92400e": 1
+    }
+  },
+  "apps/web/src/components/parent/focus/FocusDevicesCard.tsx": {
+    "raw-hex": {
+      "#92400e": 1
+    }
+  },
+  "apps/web/src/components/parent/focus/FocusEntitlementCard.tsx": {
+    "raw-hex": {
+      "#92400e": 6
+    }
+  },
+  "apps/web/src/components/parent/focus/FocusPairingPanel.tsx": {
+    "raw-hex": {
+      "#92400e": 4
+    }
+  },
+  "apps/web/src/components/parent/focus/FocusReleaseRail.tsx": {
+    "raw-hex": {
+      "#92400e": 3
+    }
+  },
+  "apps/web/src/components/parent/focus/FocusTierBadge.tsx": {
+    "raw-hex": {
+      "#92400e": 2
+    }
+  },
+  "apps/web/src/components/parent/FocusAddonCard.tsx": {
+    "raw-hex": {
+      "#7c5cd6": 1
+    }
+  },
+  "apps/web/src/components/parent/PadDepositsPanel.tsx": {
+    "raw-hex": {
+      "#8d74d1": 1,
+      "#28b5bc": 1,
+      "#313952": 1,
+      "#886fc7": 1,
+      "#8250b4": 1
+    }
+  },
+  "apps/web/src/components/parent/ParentPageSurface.module.css": {
+    "raw-hex": {
+      "#b91c1c": 2,
+      "#047857": 1,
+      "#0f766e": 1
+    }
+  },
+  "apps/web/src/components/parent/views/CalendarView.tsx": {
+    "raw-hex": {
+      "#c2410c": 1,
+      "#0ea5e9": 1,
+      "#d97706": 1
+    }
+  },
+  "apps/web/src/components/parent/views/ProgressView.tsx": {
+    "raw-hex": {
+      "#075985": 1,
+      "#166534": 2,
+      "#92400e": 1,
+      "#f1ece2": 1
+    }
+  },
+  "apps/web/src/components/parent/views/SettingsView.tsx": {
+    "raw-hex": {
+      "#1a1f71": 1,
+      "#d6cfc2": 1
+    }
+  },
+  "apps/web/src/components/planning-assistant/authority.tsx": {
+    "raw-hex": {
+      "#f5f3ff": 1,
+      "#6d28d9": 1,
+      "#7c3aed": 1,
+      "#ecfeff": 1,
+      "#a5f3fc": 1,
+      "#0e7490": 1,
+      "#06b6d4": 1,
+      "#ecfdf5": 1,
+      "#a7f3d0": 1,
+      "#047857": 1,
+      "#10b981": 1,
+      "#fffbeb": 1,
+      "#fde68a": 1,
+      "#92400e": 1,
+      "#f59e0b": 1,
+      "#fef2f2": 2,
+      "#fecaca": 2,
+      "#b91c1c": 2,
+      "#ef4444": 2
+    }
+  },
+  "apps/web/src/components/progress/StandardsProgress.tsx": {
+    "raw-hex": {
+      "#047857": 4,
+      "#075985": 2,
+      "#92400e": 2,
+      "#faf8f4": 1,
+      "#f4f5f8": 2,
+      "#c7f0de": 1,
+      "#ecfdf5": 2,
+      "#f0f7f5": 1,
+      "#0d7e72": 1,
+      "#2a2723": 1,
+      "#f1f5f9": 1,
+      "#94a3b8": 1,
+      "#23664f": 2,
+      "#fff": 1,
+      "#dbeafe": 1,
+      "#eff6ff": 2,
+      "#2563eb": 2,
+      "#1e40af": 1,
+      "#eef0f4": 3,
+      "#eef3ee": 2,
+      "#b45309": 1,
+      "#fef7e6": 1,
+      "#efe7db": 1,
+      "#fbf4ea": 1,
+      "#6b6256": 1,
+      "#3f6b63": 1
+    }
+  },
+  "apps/web/src/components/staff-iep/author/StaffIepAuthoring.tsx": {
+    "raw-hex": {
+      "#b91c1c": 2
+    }
+  },
+  "apps/web/src/components/staff-iep/case/AgentPanel.tsx": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#0891b2": 1
+    }
+  },
+  "apps/web/src/components/staff-iep/case/OverviewTab.tsx": {
+    "raw-hex": {
+      "#ef4444": 1,
+      "#f59e0b": 1,
+      "#94a3b8": 1,
+      "#047857": 1,
+      "#ecfdf5": 1,
+      "#a7f3d0": 1
+    }
+  },
+  "apps/web/src/components/staff-iep/case/saveState.tsx": {
+    "raw-hex": {
+      "#047857": 1,
+      "#ecfdf5": 1,
+      "#a7f3d0": 1,
+      "#92400e": 1,
+      "#fffbeb": 1,
+      "#fde68a": 1,
+      "#8a5a00": 1,
+      "#fff7e6": 1,
+      "#f4d9a6": 1,
+      "#334155": 1,
+      "#f1f5f9": 1,
+      "#b91c1c": 1,
+      "#fef2f2": 1,
+      "#fecaca": 1
+    }
+  },
+  "apps/web/src/components/staff-iep/case/TeamTab.tsx": {
+    "raw-hex": {
+      "#047857": 1,
+      "#92400e": 1,
+      "#64748b": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/staff-iep/decide/StaffConsentView.tsx": {
+    "raw-hex": {
+      "#475569": 1,
+      "#f1f5f9": 1
+    }
+  },
+  "apps/web/src/components/staff-iep/TeacherHome.tsx": {
+    "raw-hex": {
+      "#000": 1
+    }
+  },
+  "apps/web/src/lib/aivo-pad.ts": {
+    "raw-hex": {
+      "#8d74d1": 1,
+      "#28b5bc": 3,
+      "#313952": 1,
+      "#886fc7": 1,
+      "#1fb6ad": 1,
+      "#8250b4": 1,
+      "#c255ae": 1,
+      "#0d2366": 1,
+      "#46a302": 1,
+      "#635bff": 1
+    }
+  },
+  "apps/web/src/lib/api/wire/comms.ts": {
+    "raw-hex": {
+      "#6366f1": 1,
+      "#0ea5e9": 1,
+      "#10b981": 1,
+      "#f59e0b": 1,
+      "#ef4444": 1,
+      "#8b5cf6": 1
+    }
+  },
+  "apps/web/src/lib/grade.ts": {
+    "raw-hex": {
+      "#10b981": 1,
+      "#0ea5e9": 1,
+      "#d97706": 1,
+      "#ef4444": 1
+    }
+  },
+  "apps/web/src/lib/legal-markdown.tsx": {
+    "raw-hex": {
+      "#f4f1fb": 2,
+      "#6b5e9e": 1,
+      "#ece7f6": 1,
+      "#3a2e5e": 1,
+      "#eae4f7": 2,
+      "#fbfafe": 1,
+      "#efeaf8": 1,
+      "#3a3553": 4
+    }
+  },
+  "apps/web/src/lib/marketing/tour-fixture.ts": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#f5f3ff": 1,
+      "#ddd6fe": 1
+    }
+  },
+  "apps/web/src/lib/theme/learner-shell-theme.ts": {
+    "raw-hex": {
+      "#f8f7fd": 1
+    }
+  },
+  "apps/web/src/lib/tutors.ts": {
+    "raw-hex": {
+      "#7c3aed": 2,
+      "#f3eefe": 2,
+      "#047857": 1,
+      "#e6f7f4": 2,
+      "#b45309": 1,
+      "#fef7e6": 1,
+      "#4f46e5": 1,
+      "#eef0ff": 1,
+      "#0e7490": 1,
+      "#e6fafe": 1,
+      "#db2777": 1,
+      "#fce7f3": 1,
+      "#0f766e": 1,
+      "#c026d3": 1,
+      "#fceafe": 1,
+      "#15803d": 1,
+      "#e9faef": 1,
+      "#0369a1": 1,
+      "#e6f6fe": 1,
+      "#dc2626": 1,
+      "#feeceb": 1,
+      "#c2410c": 1,
+      "#fef1e7": 1,
+      "#9333ea": 1,
+      "#f5ecfe": 1
+    }
+  },
+  "apps/web/src/server/brain/tutors.ts": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#10b981": 1,
+      "#f59e0b": 1,
+      "#0ea5e9": 1,
+      "#6366f1": 1,
+      "#be185d": 1,
+      "#ec4899": 1,
+      "#0d9488": 1,
+      "#8b5cf6": 1,
+      "#22c55e": 1,
+      "#f97316": 1,
+      "#64748b": 1,
+      "#14b8a6": 1,
+      "#d946ef": 1
+    }
+  },
+  "apps/web/src/server/db/schema/_shared.ts": {
+    "raw-hex": {
+      "#7c3aed": 2
+    }
+  },
+  "apps/web/src/server/db/schema/integrations.ts": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#eef2ff": 1
+    }
+  },
+  "apps/web/src/server/db/schema/trust.ts": {
+    "raw-hex": {
+      "#f3eefe": 1,
+      "#7c3aed": 1,
+      "#ecfdf5": 1,
+      "#10b981": 1
+    }
+  },
+  "apps/web/src/server/db/seed.ts": {
+    "raw-hex": {
+      "#10b981": 2,
+      "#6366f1": 2,
+      "#0d9488": 2,
+      "#be185d": 1,
+      "#0ea5e9": 3,
+      "#7c3aed": 3,
+      "#f59e0b": 2,
+      "#ec4899": 1,
+      "#84cc16": 1,
+      "#4274f6": 1,
+      "#1d4ed8": 1,
+      "#ea4335": 1,
+      "#0f172a": 1,
+      "#eff6ff": 3,
+      "#fef2f2": 3,
+      "#f0fdf4": 1,
+      "#f3eefe": 2,
+      "#ecfdf5": 2,
+      "#fef7e6": 2,
+      "#f5f3ff": 1,
+      "#dc2626": 1,
+      "#d97706": 2,
+      "#059669": 1,
+      "#2563eb": 1,
+      "#eef2ff": 1,
+      "#4f46e5": 1,
+      "#f1f5f9": 1,
+      "#64748b": 1
+    }
+  },
+  "apps/web/src/server/services/adaptive-family/projection.ts": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#f5f3ff": 1
+    }
+  },
+  "apps/web/src/server/services/adaptive-plan/composer.ts": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#f5f3ff": 1
+    }
+  },
+  "apps/web/src/server/services/brain/admin.ts": {
+    "raw-hex": {
+      "#a78bfa": 1,
+      "#6ee7b7": 1,
+      "#fcd34d": 1,
+      "#a5b4fc": 1,
+      "#67e8f9": 1,
+      "#f9a8d4": 1,
+      "#c4b5fd": 1,
+      "#5eead4": 1,
+      "#f0abfc": 2,
+      "#86efac": 1,
+      "#7dd3fc": 1,
+      "#fca5a5": 1,
+      "#fdba74": 1
+    }
+  },
+  "apps/web/src/server/services/content/service.ts": {
+    "raw-hex": {
+      "#10b981": 1,
+      "#d97706": 1,
+      "#7c3aed": 1,
+      "#0ea5e9": 1
+    }
+  },
+  "apps/web/src/server/services/devices/service.ts": {
+    "raw-hex": {
+      "#635bff": 1,
+      "#0d2366": 1,
+      "#46a302": 1
+    }
+  },
+  "apps/web/src/server/services/iep/activation.ts": {
+    "raw-hex": {
+      "#0f172a": 1,
+      "#eee": 1
+    }
+  },
+  "apps/web/src/server/services/iep/service.ts": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#0f172a": 1,
+      "#eee": 3,
+      "#64748b": 1,
+      "#6d28d9": 1,
+      "#475569": 1
+    }
+  },
+  "apps/web/src/server/services/integrations/canonical-provider.ts": {
+    "raw-hex": {
+      "#188038": 1,
+      "#e72429": 1,
+      "#0077c8": 1,
+      "#436cf2": 1,
+      "#0f9d58": 1,
+      "#00427c": 1
+    }
+  },
+  "apps/web/src/server/services/integrations/service.ts": {
+    "raw-hex": {
+      "#10b981": 1,
+      "#0ea5e9": 1,
+      "#d97706": 1,
+      "#7c3aed": 2
+    }
+  },
+  "apps/web/src/server/services/trust/service.ts": {
+    "raw-hex": {
+      "#d97706": 1,
+      "#ef4444": 1,
+      "#10b981": 1
+    }
+  },
+  "apps/shop/src/components/inner-pages.css": {
+    "raw-hex": {
+      "#18252b": 8,
+      "#526168": 4,
+      "#176b65": 6,
+      "#d9e1df": 4,
+      "#fff": 5,
+      "#e9f3f1": 1,
+      "#e7ecea": 1,
+      "#9a5c1d": 1,
+      "#fff6e8": 1,
+      "#59350e": 2,
+      "#35454b": 1,
+      "#b9c7c3": 1,
+      "#71817c": 1
+    }
+  },
+  "apps/shop/src/lib/catalog.ts": {
+    "raw-hex": {
+      "#273a4c": 1,
+      "#a6b49a": 1,
+      "#397eaa": 1,
+      "#39a5ad": 1,
+      "#a792c7": 1,
+      "#deb0bf": 1
+    }
+  },
+  "apps/platform-admin/src/app/api/platform/learners/[id]/profile/route.ts": {
+    "raw-hex": {
+      "#7c3aed": 3,
+      "#0ea5e9": 1
+    }
+  },
+  "apps/platform-admin/src/app/login/AuthBrandPanel.tsx": {
+    "raw-hex": {
+      "#06b6d4": 1
+    }
+  },
+  "apps/platform-admin/src/app/platform/intel/sources/SourcesClient.tsx": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#0ea5e9": 1,
+      "#10b981": 1,
+      "#f59e0b": 1,
+      "#ec4899": 1,
+      "#6366f1": 1
+    }
+  },
+  "apps/platform-admin/src/app/platform/learners/LearnerProfileDrawer.tsx": {
+    "raw-hex": {
+      "#2e1065": 1
+    }
+  },
+  "apps/platform-admin/src/app/platform/pad-waitlist/PadWaitlistClient.tsx": {
+    "raw-hex": {
+      "#8d74d1": 1,
+      "#28b5bc": 1,
+      "#313952": 1,
+      "#886fc7": 1,
+      "#8250b4": 1,
+      "#cbd5e1": 1
+    }
+  },
+  "apps/platform-admin/src/app/platform/pilots/PilotsClient.tsx": {
+    "raw-hex": {
+      "#7c3aed": 2,
+      "#06b6d4": 1,
+      "#10b981": 1,
+      "#f59e0b": 1,
+      "#ec4899": 1,
+      "#6366f1": 1,
+      "#0ea5e9": 1
+    }
+  },
+  "apps/platform-admin/src/app/platform/tenants/TenantsClient.tsx": {
+    "raw-hex": {
+      "#7c3aed": 1,
+      "#06b6d4": 1,
+      "#10b981": 1,
+      "#f59e0b": 1,
+      "#ec4899": 1,
+      "#ef4444": 1,
+      "#6366f1": 1,
+      "#0ea5e9": 1
+    }
+  },
+  "apps/platform-admin/src/components/ui/charts.tsx": {
+    "raw-hex": {
+      "#7c3aed": 1
+    }
+  },
+  "apps/platform-admin/src/lib/platform-api/server.ts": {
+    "raw-hex": {
+      "#7c3aed": 3,
+      "#06b6d4": 2,
+      "#10b981": 1,
+      "#f59e0b": 2,
+      "#ec4899": 1,
+      "#ef4444": 1,
+      "#6366f1": 1,
+      "#0ea5e9": 2
+    }
+  },
+  "apps/mobile/src/components/archetypes.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/assessment/EducationContextStep.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/billing/PlanStoreCard.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/FamilyLanguageSheet.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/FocusSessionChrome.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/homeworkJourney.tsx": {
+    "raw-hex": {
+      "#ffffff": 15
+    }
+  },
+  "apps/mobile/src/components/LearnerHeader.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/MathSceneStudioNative.tsx": {
+    "raw-hex": {
+      "#fff": 6
+    }
+  },
+  "apps/mobile/src/components/MathSceneViewNative.tsx": {
+    "raw-hex": {
+      "#fff": 4
+    }
+  },
+  "apps/mobile/src/components/navchrome.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/onboarding/PlanStep.tsx": {
+    "raw-hex": {
+      "#fff": 2
+    }
+  },
+  "apps/mobile/src/components/onboarding/SchoolStep.tsx": {
+    "raw-hex": {
+      "#fff": 2
+    }
+  },
+  "apps/mobile/src/components/ScratchPadCanvasNative.tsx": {
+    "raw-hex": {
+      "#ffffff": 1
+    }
+  },
+  "apps/mobile/src/components/stage/StageSceneNative.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/StateKit.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/teaching/domains/atlas/Scene.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/TeachingPlanChip.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/TeachingStudioNative.tsx": {
+    "raw-hex": {
+      "#ffffff": 1,
+      "#fff": 5
+    }
+  },
+  "apps/mobile/src/components/TutorSurfaceRenderer.tsx": {
+    "raw-hex": {
+      "#fff": 6
+    }
+  },
+  "apps/mobile/src/components/TutorTile.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/components/WorkedModelViewNative.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/features/activation-v2/screens/QuickStartScreens.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/screens/Billing.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/screens/HomeworkSession.tsx": {
+    "raw-hex": {
+      "#ffffff": 10,
+      "#fff": 2
+    }
+  },
+  "apps/mobile/src/screens/IepCreate.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/screens/LearnerMyWork.tsx": {
+    "raw-hex": {
+      "#ffffff": 1
+    }
+  },
+  "apps/mobile/src/screens/Login.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/screens/Onboarding.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/screens/ParentIepFamilyActions.tsx": {
+    "raw-hex": {
+      "#fff": 2
+    }
+  },
+  "apps/mobile/src/screens/Play.tsx": {
+    "raw-hex": {
+      "#fff": 2
+    }
+  },
+  "apps/mobile/src/screens/Quizzes.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/screens/RoleReports.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/screens/Settings.tsx": {
+    "raw-hex": {
+      "#fff": 1
+    }
+  },
+  "apps/mobile/src/screens/TeacherAssignments.tsx": {
+    "raw-hex": {
+      "#fff": 4
+    }
+  },
+  "apps/mobile/src/screens/TherapistSessions.tsx": {
+    "raw-hex": {
+      "#fff": 3
+    }
+  },
+  "apps/mobile/src/screens/TutorPreview.tsx": {
+    "raw-hex": {
+      "#fff": 7
+    }
+  },
+  "apps/mobile/src/screens/Tutors.tsx": {
+    "raw-hex": {
+      "#fff": 8
+    }
+  },
+  "apps/mobile/src/screens/TutorStage.tsx": {
+    "raw-hex": {
+      "#fff": 5
+    }
+  },
+  "apps/mobile/src/tierTheme.ts": {
+    "raw-hex": {
+      "#fffaef": 1,
+      "#fbf1d9": 1,
+      "#fffcf4": 1,
+      "#f0e7d0": 1,
+      "#2a2433": 2,
+      "#8a7f6b": 1,
+      "#ffb700": 2,
+      "#1f1535": 1,
+      "#2a1f4d": 2,
+      "#3c2f62": 1,
+      "#f4f1fb": 1,
+      "#b7aed4": 1,
+      "#f4efe6": 1,
+      "#ebe2d2": 1,
+      "#faf6ee": 1,
+      "#e5dcc9": 1,
+      "#7a7290": 1,
+      "#7c3aed": 2
+    }
+  }
+}
