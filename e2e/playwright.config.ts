@@ -97,6 +97,7 @@ export default defineConfig({
         /tests[\\/]ui[\\/]/,
         /tests[\\/]staging[\\/]/,
         /tests[\\/]plane[\\/]/,
+        /tests[\\/]shop[\\/]/,
         // Full-stack certification journeys have their OWN harness
         // (playwright.fullstack.config.ts, booted by e2e/fullstack/run.sh):
         // the specs hard-fail without that stack by design, so they must

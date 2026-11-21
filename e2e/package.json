@@ -12,6 +12,7 @@
     "test:infra": "playwright test --config playwright.infra.config.ts",
     "test:baseline-readiness": "playwright test --config playwright.baseline.config.ts",
     "test:public-enquiry": "playwright test --config playwright.public-enquiry.config.ts",
+    "test:shop": "playwright test --config playwright.shop.config.ts",
     "report": "playwright show-report",
     "test:golden-journey": "playwright test --config=playwright.golden.config.ts",
     "test:learning-loop": "playwright test --config=playwright.learning-loop.config.ts",
