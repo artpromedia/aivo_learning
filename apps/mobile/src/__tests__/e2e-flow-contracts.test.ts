@@ -702,13 +702,16 @@ function directedRevealsOf(text: string): DirectedReveal[] {
     center: Boolean(m[4]),
   }));
 }
-function assertOverlaidTabBarShell(): void {
-  assert.match(readFileSync(join(MOBILE, "src", "components", "navchrome.tsx"), "utf8"), /tabbar:\s*\{\s*position: "absolute", left: 0, right: 0, bottom: 0/);
-  assert.match(readFileSync(join(MOBILE, "App.tsx"), "utf8"), /testID=\{`shell-body-\$\{role\}`\} contentContainerStyle=\{\{ padding: 18, paddingBottom: 120,/);
+function assertTabBarClearance(): void {
+  const chrome = readFileSync(join(MOBILE, "src", "components", "navchrome.tsx"), "utf8");
+  assert.match(chrome, /tabbar:\s*\{\s*position: "absolute", left: 0, right: 0, bottom: 0/);
+  assert.match(chrome, /WARM_CHROME && role !== "learner" && s.inFlowTabbar/);
+  assert.match(chrome, /inFlowTabbar: \{ position: "relative" \}/);
+  assert.match(readFileSync(join(MOBILE, "App.tsx"), "utf8"), /testID=\{`shell-body-\$\{role\}`\} contentContainerStyle=\{\{ padding: 18, paddingBottom: WARM_CHROME \? 24 : 120,/);
 }
 
 test("the teacher-curriculum flows reach both ends of the review editor by id, never by fixed swipes, and dismiss the multiline keyboard cross-platform", () => {
-  assertOverlaidTabBarShell();
+  assertTabBarClearance();
   const editor = readFileSync(join(MOBILE, "src", "screens", "TeacherSyllabus.tsx"), "utf8");
   assert.match(editor, /testID=\{`unit-objectives-heading-\$\{index \+ 1\}`\}/, "unit objectives heading must carry a non-input testID above objective-text-1-1");
   assert.match(editor, /testID="review-back"[\s\S]*testID="review-unsaved-banner"[\s\S]*testID="review-save"[\s\S]*testID="review-check"[\s\S]*testID="review-publish"/);
@@ -748,7 +751,7 @@ test("the teacher-curriculum flows reach both ends of the review editor by id, n
 });
 
 test("parent-curriculum-sources-plans centres every weekly-plans control it reveals and taps clear of the fixed bottom tab bar", () => {
-  assertOverlaidTabBarShell();
+  assertTabBarClearance();
   const parent = readFlow("parent-curriculum-sources-plans.yaml");
   const tapped = new Set(tapsOf(parent).filter((t) => t.kind === "id").map((t) => t.value));
   const revealedDown = directedRevealsOf(parent).filter((r) => r.direction === "DOWN" && tapped.has(r.id));
@@ -767,4 +770,3 @@ test("parent-curriculum-sources-plans centres every weekly-plans control it reve
     assert.ok(matching.every((r) => r.center), `parent-curriculum-sources-plans: every reveal of ${id} is centred`);
   }
 });
-

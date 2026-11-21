@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, ART, SPACE } from "@mobile/theme";
+import { C, FONT, RADIUS, ART, SPACE, WARM_CHROME } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session } from "@/lib/contracts/types";
@@ -165,7 +165,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
   const [sent, setSent] = React.useState<Set<string>>(new Set());
   const [sending, setSending] = React.useState<Set<string>>(new Set());
   const cheerInFlight = React.useRef(new Set<string>());
-  const [banner, setBanner] = React.useState<string | null>(null);
+  const [banner, setBanner] = React.useState<{ message: string; tone: "success" | "warning" | "error" } | null>(null);
   const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
 
   React.useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
@@ -178,11 +178,11 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
     if (learnerThreads.length === 0) {
       // Localized via the SAME catalog key web's cheer flow uses — this used
       // to be a hardcoded English literal.
-      setBanner(tch("cheerNoThread"));
+      setBanner({ message: tch("cheerNoThread"), tone: "warning" });
       return;
     }
     if (!destination) {
-      setBanner(tch("cheerChooseThread"));
+      setBanner({ message: tch("cheerChooseThread"), tone: "warning" });
       return;
     }
     // Captured BEFORE the await: if the active learner changes mid-flight,
@@ -199,17 +199,18 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
       const res = await api.sendMessage(capturedThreadId, label, capturedLearnerId);
       if (res.status === "success") {
         setSent((s) => new Set(s).add(label));
-        setBanner(tch("cheerSentTo", { thread: sentTo }));
+        setBanner({ message: tch("cheerSentTo", { thread: sentTo }), tone: "success" });
         timers.current.push(setTimeout(() => setSent((s) => { const n = new Set(s); n.delete(label); return n; }), 2000));
       } else {
-        setBanner(
-          res.error?.code === "learner_mismatch"
+        setBanner({
+          message: res.error?.code === "learner_mismatch"
             ? tch("cheerLearnerMismatch")
             : (errorText(res.error, t("sendFailed"))),
-        );
+          tone: "error",
+        });
       }
     } catch {
-      setBanner(errorText(null, t("sendFailed")));
+      setBanner({ message: errorText(null, t("sendFailed")), tone: "error" });
     } finally {
       cheerInFlight.current.delete(requestKey);
       setSending((current) => { const next = new Set(current); next.delete(requestKey); return next; });
@@ -363,7 +364,19 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
         </View>
       ) : null}
 
-      {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
+      {banner ? (
+        <View
+          style={[s.banner, WARM_CHROME && s.bannerRow, WARM_CHROME && bannerTones[banner.tone].container]}
+          accessibilityLiveRegion="polite"
+        >
+          {WARM_CHROME ? (
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Icon name={bannerTones[banner.tone].icon} color={bannerTones[banner.tone].color} size={16} />
+            </View>
+          ) : null}
+          <Text style={[s.bannerText, WARM_CHROME && { color: bannerTones[banner.tone].color, flexShrink: 1, fontWeight: "normal", fontFamily: WARM_CHROME.bodyFont }]}>{banner.message}</Text>
+        </View>
+      ) : null}
 
       {/* No ACCEPTED grants → the honest ask-the-family state. */}
       {grantRefs.status === "success" && list.length === 0 ? (
@@ -580,6 +593,12 @@ function LearnerChip({ learnerId, active, onPress }: { learnerId: string; active
 
 }
 
+const bannerTones = {
+  success: { container: { backgroundColor: C.successWash, borderColor: C.successBorder }, color: C.successInkDeepest, icon: "check" },
+  warning: { container: { backgroundColor: C.warnWashAmber, borderColor: C.warnInkDeep }, color: C.warnInkDeep, icon: "sessions" },
+  error: { container: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder }, color: C.dangerInkDeep, icon: "shield" },
+};
+
 const s = StyleSheet.create({
   switchRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginBottom: 14 },
   switchChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: SPACE.sm },
@@ -587,6 +606,7 @@ const s = StyleSheet.create({
   switchChipText: { fontWeight: "800", fontSize: 14, color: C.muted },
   switchChipTextActive: { color: C.primary },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  bannerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 14 },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink },
   cardSub: { fontSize: 14, color: C.muted, marginTop: 2, marginBottom: 10, fontFamily: FONT.adultRegular },

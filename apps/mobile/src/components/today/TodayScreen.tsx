@@ -10,9 +10,10 @@ import {
 } from "@/lib/api/adaptive-plan";
 import { formatDueDateTime, formatPlanDay } from "@/lib/today-plan-display";
 import { useApp } from "@mobile/AppContext";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { resolveDeepRoute } from "@mobile/routeParity";
 import { useLocale, useTranslations } from "@mobile/i18n";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, WARM_CHROME } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { TodayPlanCard } from "./TodayPlanCard";
 import { WhyThisSheet } from "./WhyThisSheet";
@@ -41,6 +42,8 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
   const { locale } = useLocale();
   const tm = useTranslations("mobile.pages.learnerHome");
   const { role, navigate } = useApp();
+  const { presentationMode, theme, scanning, audioFirst } = useLearnerProfile();
+  const warm = presentationMode === "standard" && !theme.dark && !scanning && !audioFirst ? WARM_CHROME : null;
   const [whyItem, setWhyItem] = React.useState<TodayPlanItemVM | null>(null);
   const [receipt, setReceipt] = React.useState<{ message: string; id: string } | null>(null);
   const plan = envelope.data;
@@ -148,8 +151,8 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
       ) : null}
       <View style={s.headerRow}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={s.h1}>{greeting}</Text>
-          <Text style={s.sub}>
+          <Text style={[s.h1, warm && { fontFamily: warm.titleFont, fontSize: 28, fontWeight: "normal" }]}>{greeting}</Text>
+          <Text style={[s.sub, warm && { fontFamily: warm.bodyFont, fontSize: 16, fontWeight: "normal" }]}>
             {subline}
             {"  "}
             <Text
@@ -212,6 +215,7 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
             onStart={onStart}
             onWhyThis={setWhyItem}
             density={density}
+            warm={warm}
           />
         ))}
       </View>
@@ -222,7 +226,7 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
           <View style={{ gap: 12 }}>
             {canWaitItems.map((item) => (
               <View key={item.id}>
-                <TodayPlanCard item={item} onStart={onStart} onWhyThis={setWhyItem} density={density} />
+                <TodayPlanCard item={item} onStart={onStart} onWhyThis={setWhyItem} density={density} warm={warm} />
                 <Text style={s.reason}>{reasonCopy(deferredReasons.get(item.id))}</Text>
               </View>
             ))}

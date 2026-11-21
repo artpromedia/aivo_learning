@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow, WORKSPACE } from "@mobile/theme";
+import { C, FONT, RADIUS, shadow, WARM_CHROME, WORKSPACE } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
 import { ICON_PATHS, Icon } from "@mobile/icons";
@@ -46,10 +46,16 @@ export function DataFreshnessBadge({ input }: { input: FreshnessInput }) {
         ? t("offline", { day: badge.day ?? "" })
         : t(badge.kind);
   const tone =
-    badge.kind === "live" ? C.green : badge.kind === "unavailable" || badge.kind === "delayed" ? C.amber : C.muted;
+    badge.kind === "live" ? (WARM_CHROME ? C.successInkDeepest : C.green)
+      : badge.kind === "unavailable" ? (WARM_CHROME ? C.dangerInkDeep : C.amber)
+      : badge.kind === "delayed" ? (WARM_CHROME ? C.warnInkDeep : C.amber) : C.muted;
   return (
     <View style={s.freshRow} accessibilityLiveRegion="polite">
-      {badge.pulse ? <View style={[s.freshDot, { backgroundColor: C.green }]} /> : null}
+      {WARM_CHROME && (badge.kind === "live" || badge.kind === "unavailable" || badge.kind === "delayed") ? (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Icon name={badge.kind === "live" ? "check" : badge.kind === "unavailable" ? "shield" : "sessions"} color={tone} size={14} />
+        </View>
+      ) : badge.pulse ? <View style={[s.freshDot, { backgroundColor: C.green }]} /> : null}
       <Text style={[s.freshText, { color: tone }]}>{label}</Text>
     </View>
   );
@@ -118,6 +124,7 @@ export function PrimaryActionCard({
   flat?: boolean;
 }) {
   const t = useTranslations("home.common");
+  const [focused, setFocused] = React.useState(false);
   return (
     <View
       style={[
@@ -127,7 +134,13 @@ export function PrimaryActionCard({
           borderColor: WORKSPACE.border,
           borderRadius: WORKSPACE.radiusPanel,
         },
-        !flat && shadow(8),
+        WARM_CHROME && {
+          backgroundColor: workspace ? WARM_CHROME.sageBand : WARM_CHROME.lavenderBand,
+          borderColor: WARM_CHROME.border,
+          borderRadius: WARM_CHROME.cardRadius,
+          borderWidth: 1,
+        },
+        !WARM_CHROME && !flat && shadow(8),
       ]}
     >
       <View style={s.primaryTop}>
@@ -150,11 +163,18 @@ export function PrimaryActionCard({
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onAct}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         style={({ pressed }) => [
           s.primaryCta,
           workspace && { backgroundColor: WORKSPACE.primary },
           { minHeight: hitTarget },
-          pressed && { opacity: 0.85 },
+          WARM_CHROME ? {
+            backgroundColor: pressed ? WARM_CHROME.action.pressed : WARM_CHROME.action.background,
+            borderRadius: WARM_CHROME.action.radius,
+            ...(focused ? { outlineColor: WARM_CHROME.action.focus, outlineWidth: 2, outlineOffset: 2 } : {}),
+            opacity: disabled ? 0.55 : 1,
+          } : pressed && { opacity: 0.85 },
         ]}
       >
         <Text style={s.primaryCtaText}>{ctaLabel}</Text>
@@ -204,7 +224,8 @@ export function PriorityInbox({
   const kinds = Array.from(new Set(tasks.map((task) => task.taskKind).filter(Boolean))) as string[];
   const filtered = filter ? tasks.filter((task) => task.taskKind === filter) : tasks;
   const pageCount = Math.max(1, Math.ceil(filtered.length / 10));
-  const pageTasks = filtered.slice(page * 10, page * 10 + 10);
+  const currentPage = Math.min(page, pageCount - 1);
+  const pageTasks = filtered.slice(currentPage * 10, currentPage * 10 + 10);
   const totalCount = tasks.length;
 
   return (
@@ -213,8 +234,8 @@ export function PriorityInbox({
         <Text accessibilityRole="header" style={[s.sectionTitle, workspace && { color: WORKSPACE.ink }]}>
           {t("needsAttention")}
         </Text>
-        {totalCount > visible.length ? (
-          <Pressable accessibilityRole="button" onPress={() => setExpanded((value) => !value)} hitSlop={8} accessibilityState={{ expanded }}>
+        {expanded || totalCount > visible.length ? (
+          <Pressable style={s.textTarget} accessibilityRole="button" onPress={() => setExpanded((value) => !value)} hitSlop={8} accessibilityState={{ expanded }}>
             <Text style={[s.sectionLink, workspace && { color: WORKSPACE.primary }]}>
               {expanded ? t("showFewerTasks") : t("showAllReturnedTasks", { count: totalCount })}
             </Text>
@@ -226,7 +247,7 @@ export function PriorityInbox({
           ? t("totalTasksCount", { count: coverage.reduce((sum, item) => sum + (item.totalCount == null ? 0 : item.totalCount), 0) })
           : t("shownCountMoreMayExist", { count: totalCount })}
       </Text>
-      {visible.length === 0 ? (
+      {visible.length === 0 && (!expanded || !totalCount) ? (
         pending ? null : degraded ? (
           <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
         ) : (
@@ -239,24 +260,27 @@ export function PriorityInbox({
           ))}
           {expanded ? (
             <View style={{ gap: 8 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              {filter && filtered.length === 0 && !pending && !degraded ? (
+                <CompactEmptyState message={t("tasksReturned", { count: filtered.length })} />
+              ) : null}
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: WARM_CHROME ? "wrap" : "nowrap" }}>
                 <Text style={s.taskMeta}>{t("filterTaskKind")}</Text>
-                <Pressable accessibilityRole="button" onPress={() => { setFilter(""); setPage(0); }}>
+                <Pressable style={s.textTarget} accessibilityRole="button" onPress={() => { setFilter(""); setPage(0); }}>
                   <Text style={s.sectionLink}>{t("allTaskKinds")}</Text>
                 </Pressable>
                 {kinds.map((kind) => (
-                  <Pressable key={kind} accessibilityRole="button" onPress={() => { setFilter(kind); setPage(0); }}>
+                  <Pressable key={kind} style={s.textTarget} accessibilityRole="button" onPress={() => { setFilter(kind); setPage(0); }}>
                     <Text style={s.sectionLink}>{kind.replaceAll("_", " ")}</Text>
                   </Pressable>
                 ))}
               </View>
               {pageCount > 1 ? (
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                  <Pressable disabled={page === 0} onPress={() => setPage((value) => value - 1)}>
+                  <Pressable style={s.textTarget} disabled={currentPage === 0} onPress={() => setPage(currentPage - 1)}>
                     <Text style={s.sectionLink}>{t("previousPage")}</Text>
                   </Pressable>
-                  <Text style={s.taskMeta}>{t("pageOf", { page: page + 1, count: pageCount })}</Text>
-                  <Pressable disabled={page + 1 >= pageCount} onPress={() => setPage((value) => value + 1)}>
+                  <Text style={s.taskMeta}>{t("pageOf", { page: currentPage + 1, count: pageCount })}</Text>
+                  <Pressable style={s.textTarget} disabled={currentPage + 1 >= pageCount} onPress={() => setPage(currentPage + 1)}>
                     <Text style={s.sectionLink}>{t("nextPage")}</Text>
                   </Pressable>
                 </View>
@@ -295,7 +319,7 @@ export function PriorityTaskCard({
       style={({ pressed }) => [
         s.taskRow,
         workspace && { backgroundColor: WORKSPACE.card, borderColor: WORKSPACE.border },
-        !flat && shadow(4),
+        !WARM_CHROME && !flat && shadow(4),
         pressed && { opacity: 0.9 },
       ]}
     >
@@ -354,9 +378,14 @@ export function PartialDataState({
   const t = useTranslations("home.common");
   return (
     <View style={s.partialRow}>
+      {WARM_CHROME ? (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Icon name="shield" color={C.warnInkDeep} size={16} />
+        </View>
+      ) : null}
       <Text style={s.partialText}>{message}</Text>
       {onRetry ? (
-        <Pressable accessibilityRole="button" onPress={onRetry} hitSlop={8}>
+        <Pressable style={s.textTarget} accessibilityRole="button" onPress={onRetry} hitSlop={8}>
           <Text style={s.sectionLink}>{retryLabel ?? t("tryAgain")}</Text>
         </Pressable>
       ) : null}
@@ -469,7 +498,7 @@ const s = StyleSheet.create({
   },
   greeting: {
     fontFamily: FONT.heading,
-    fontSize: 24,
+    fontSize: WARM_CHROME ? 28 : 24,
     color: C.ink,
     marginBottom: 12,
   },
@@ -501,8 +530,8 @@ const s = StyleSheet.create({
     textTransform: "uppercase",
     color: C.primary,
   },
-  primaryTitle: { fontFamily: FONT.heading, fontSize: 16.5, color: C.ink, marginTop: 2 },
-  primaryWhy: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted, marginTop: 3 },
+  primaryTitle: { fontFamily: FONT.heading, fontSize: WARM_CHROME ? 20 : 16.5, color: C.ink, marginTop: 2 },
+  primaryWhy: { fontFamily: WARM_CHROME?.bodyFont ?? FONT.adult, fontSize: WARM_CHROME ? 16 : 12.5, color: C.muted, marginTop: 3 },
   primaryCta: {
     marginTop: 12,
     backgroundColor: C.primary,
@@ -512,7 +541,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 12,
   },
-  primaryCtaText: { fontFamily: FONT.adultExtraBold, fontSize: 14.5, color: C.card },
+  primaryCtaText: { fontFamily: WARM_CHROME?.action.font ?? FONT.adultExtraBold, fontSize: WARM_CHROME ? 16 : 14.5, color: WARM_CHROME?.action.foreground ?? C.card, textAlign: WARM_CHROME ? "center" : undefined },
   primaryReassurance: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted2, marginTop: 8 },
 
   sectionRow: {
@@ -522,7 +551,7 @@ const s = StyleSheet.create({
     marginBottom: 8,
     gap: 8,
   },
-  sectionTitle: { fontFamily: FONT.heading, fontSize: 14.5, color: C.ink },
+  sectionTitle: { fontFamily: FONT.heading, fontSize: WARM_CHROME ? 20 : 14.5, color: C.ink, flexShrink: WARM_CHROME ? 1 : undefined },
   sectionLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.primary },
 
   taskRow: {
@@ -546,7 +575,8 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  taskTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  textTarget: WARM_CHROME ? { minHeight: 44, justifyContent: "center" } : {},
+  taskTitleRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: WARM_CHROME ? "wrap" : "nowrap" },
   taskTitle: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.ink, flexShrink: 1 },
   taskChip: {
     backgroundColor: C.warnWashAmber,

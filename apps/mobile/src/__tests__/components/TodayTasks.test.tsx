@@ -1,6 +1,7 @@
 import * as React from "react";
 import { StyleSheet } from "react-native";
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { LEARNER_STAGE_TOKENS, NATIVE_TOKENS } from "@aivo/design-tokens";
 import { createTodayLaunch } from "@aivo/stage-runtime/learner/today";
 import { TodayTasks } from "@mobile/components/learner-stage/TodayTasks";
 import { todayFixture } from "./TodayTasks.fixture";
@@ -8,6 +9,22 @@ import * as ReactNative from "react-native";
 
 jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key, useLocale: () => ({ locale: "en" }) }));
 const props = () => ({ vm: todayFixture, choices: {}, onActivate: jest.fn(), onRefresh: jest.fn(), onChoose: jest.fn(), onRetrySync: jest.fn(), onNavigate: jest.fn() });
+
+test("warm Today keeps dark, high-contrast and picture-first panels on their existing palettes", () => {
+  const input = props();
+  const view = render(<TodayTasks {...input} standardChrome />);
+  const primaryBackground = () => StyleSheet.flatten(view.getByTestId("today-primary").props.style).backgroundColor;
+  const actionBackground = () => StyleSheet.flatten(view.getByTestId("today-start-resume-nova").props.style).backgroundColor;
+  expect(primaryBackground()).toBe(NATIVE_TOKENS.reference.lavender);
+  expect(actionBackground()).toBe(NATIVE_TOKENS.colorWarm.actionBg);
+  view.rerender(<TodayTasks {...input} standardChrome theme="dark" />);
+  expect(primaryBackground()).toBe(LEARNER_STAGE_TOKENS.themes.dark.card);
+  expect(actionBackground()).toBe(LEARNER_STAGE_TOKENS.themes.dark.accent);
+  view.rerender(<TodayTasks {...input} standardChrome theme="high-contrast" />);
+  expect(primaryBackground()).toBe(LEARNER_STAGE_TOKENS.themes["high-contrast"].card);
+  view.rerender(<TodayTasks {...input} standardChrome pictureFirst />);
+  expect(primaryBackground()).toBe(LEARNER_STAGE_TOKENS.themes.light.card);
+});
 
 test("native short landscape keeps the primary compact with one Continue label", () => {
   const previous = ReactNative.Dimensions.get("window");

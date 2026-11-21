@@ -53,6 +53,9 @@ let mockProfile: { presentationMode: string; hitTarget: number; motionBudget: nu
 jest.mock("@mobile/learnerProfile", () => ({
   useLearnerProfile: () => ({
     presentationMode: mockProfile.presentationMode,
+    theme: { dark: false },
+    scanning: false,
+    audioFirst: false,
     a11y: { hitTarget: mockProfile.hitTarget, motionBudget: mockProfile.motionBudget },
   }),
 }));

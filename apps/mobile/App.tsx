@@ -23,7 +23,7 @@ import { ClerkProvider } from "@clerk/expo";
 import { tokenCache as clerkTokenCache } from "@clerk/expo/token-cache";
 import { clerkEnabled, clerkPublishableKey, pushSignInLinkHint } from "@mobile/authProvider";
 import { ClerkSessionBridge } from "@mobile/components/ClerkBridge";
-import { ACTIVE_WORKSPACE_THEME, C } from "@mobile/theme";
+import { ACTIVE_WORKSPACE_THEME, C, WARM_CHROME } from "@mobile/theme";
 import { syncWorkspaceTheme } from "@mobile/workspaceThemeSync";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { takePendingLink, takePendingInviteToken } from "@mobile/pendingLink";
@@ -161,7 +161,7 @@ import { Onboarding } from "@mobile/screens/Onboarding";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 import { AcceptInvite } from "@mobile/screens/AcceptInvite";
 import { parseDeepLink } from "@mobile/linking";
-import { isRegisteredMobileScreen, resolveDeepRoute, type RouteIntentSource } from "@mobile/routeParity";
+import { isRegisteredMobileScreen, resolveDeepRoute, WEB_TO_MOBILE_ROUTE_PARITY, type RouteIntentSource } from "@mobile/routeParity";
 import { topLevelScreens } from "@mobile/navigation/destinations";
 import { LinkRecovery } from "@mobile/screens/LinkRecovery";
 import { WebHandoff } from "@mobile/screens/WebHandoff";
@@ -169,6 +169,7 @@ import { NavBadgeProvider } from "@mobile/navigation/navBadges";
 import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
 import { LearnerAppLayout } from "@mobile/components/LearnerAppLayout";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
+import { PermissionDenied } from "@mobile/components/StateKit";
 import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
 import { installGlobalErrorReporter } from "@mobile/crashReport";
@@ -558,7 +559,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
         <BackButton />
         <AivoWordmark />
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+      <View style={[{ flexDirection: "row", alignItems: "center", gap: 10 }, WARM_CHROME && s.adultActions]}>
         <RoleSwitcher />
         <Pressable onPress={logout} accessibilityRole="button" testID="auth-sign-out" style={s.signout}><Text style={s.signoutText}>{tCommon("signOut")}</Text></Pressable>
       </View>
@@ -566,7 +567,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   );
   if (tablet) {
     return (
-      <View style={{ flex: 1, flexDirection: "row", backgroundColor: C.slateSurface }}>
+      <View style={{ flex: 1, flexDirection: "row", backgroundColor: WARM_CHROME?.canvas ?? C.slateSurface }}>
         <NavRail role={role} />
         <View style={{ flex: 1 }}>
           <NavGuardDialog />
@@ -575,7 +576,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
               shell composition rendered · role-home copy is tab/data-dependent
               and must not gate sign-in flows (run #78: login-parent signed in
               fine, then timed out on Learners-tab-only copy). */}
-          <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
+          <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: (screen === "home" ? WARM_CHROME?.containerWidth : undefined) ?? contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
             <ScreenBody screen={screen}>{body}</ScreenBody>
           </KeyboardAwareScrollView>
         </View>
@@ -583,10 +584,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     );
   }
   return (
-    <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
+    <View style={{ flex: 1, backgroundColor: WARM_CHROME?.canvas ?? C.slateSurface }}>
       <NavGuardDialog />
       {header}
-      <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
+      <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: WARM_CHROME ? 24 : 120, width: "100%" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
         <ScreenBody screen={screen}>{body}</ScreenBody>
       </KeyboardAwareScrollView>
       <BottomTabs role={role} onMore={() => setMenu(true)} />
@@ -596,8 +597,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav, signingOut } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav, signingOut, logout } = useApp();
   const tLogin = useTranslations("mobile.pages.login");
+  const tCommon = useTranslations("common.actions");
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
@@ -897,7 +899,7 @@ function Shell() {
     // of 8: Add learner", while the flow was still waiting on chrome that was
     // never going to render. A success assertion must not encode which
     // destination a fixture's onboarding state happens to select.
-    <SafeAreaView edges={["top"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
+    <SafeAreaView edges={["top"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : WARM_CHROME?.canvas ?? C.slateSurface }}>
       {/* Account-locale reconciliation runs the moment ANY authenticated shell mounts -
           not on the first Settings visit. Sign-in immediately applies a stored account
           preference (server wins) or promotes a pre-sign-in anonymous choice once as
@@ -918,7 +920,16 @@ function Shell() {
           </LearnerProfileProvider>
           </NavBadgeProvider>
         )
-        : <NavBadgeProvider><AdultApp tablet={tablet} /></NavBadgeProvider>}
+        : Object.prototype.hasOwnProperty.call(WEB_TO_MOBILE_ROUTE_PARITY, authRole)
+          ? <NavBadgeProvider><AdultApp tablet={tablet} /></NavBadgeProvider>
+          : (
+            <KeyboardAwareScrollView contentContainerStyle={{ padding: 18 }}>
+              <PermissionDenied />
+              <Pressable onPress={logout} accessibilityRole="button" testID="auth-sign-out" style={[s.signout, { alignSelf: "center" }]}>
+                <Text style={s.signoutText}>{tCommon("signOut")}</Text>
+              </Pressable>
+            </KeyboardAwareScrollView>
+          )}
     </SafeAreaView>
   );
 }
@@ -1019,11 +1030,12 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  adultBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 12, backgroundColor: C.card, borderBottomWidth: 1, borderBottomColor: C.slateBorder },
-  signout: { borderWidth: 1, borderColor: C.slateBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
-  signoutText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
-  roleChip: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.primary, backgroundColor: C.primaryWash2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  roleChipText: { fontWeight: "800", fontSize: 12.5, color: C.primary },
+  adultBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 12, backgroundColor: C.card, borderBottomWidth: 1, borderBottomColor: C.slateBorder, flexWrap: WARM_CHROME ? "wrap" : "nowrap" },
+  adultActions: { flexWrap: "wrap", flexShrink: 1, minWidth: 0 },
+  signout: { borderWidth: 1, borderColor: C.slateBorder, borderRadius: WARM_CHROME?.action.radius ?? 10, paddingHorizontal: 12, paddingVertical: 7, ...(WARM_CHROME ? { minHeight: 44, justifyContent: "center" } : {}) },
+  signoutText: { fontFamily: WARM_CHROME?.action.font, fontWeight: WARM_CHROME ? undefined : "800", fontSize: 12.5, color: C.slateMuted },
+  roleChip: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.primary, backgroundColor: WARM_CHROME?.lavenderBand ?? C.primaryWash2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, minHeight: WARM_CHROME ? 44 : undefined },
+  roleChipText: { flexShrink: WARM_CHROME ? 1 : undefined, fontFamily: WARM_CHROME?.navFont, fontWeight: WARM_CHROME ? undefined : "800", fontSize: 12.5, color: C.primary },
   roleChipCaret: { fontWeight: "800", fontSize: 12, color: C.primary, marginTop: -2 },
   roleBackdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.35)", justifyContent: "flex-start", alignItems: "flex-end", paddingTop: 64, paddingHorizontal: 14 },
   roleSheet: { backgroundColor: "#fff", borderRadius: 16, paddingVertical: 8, minWidth: 200, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 8 },

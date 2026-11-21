@@ -1,7 +1,7 @@
 import * as React from "react";
 import { ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, WORKSPACE, SPACE } from "@mobile/theme";
+import { C, FONT, WORKSPACE, SPACE, WARM_CHROME } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
@@ -186,7 +186,7 @@ export function TeacherHome() {
       return (
         <View style={{ backgroundColor: WORKSPACE.canvas }}>
           {header}
-          <MobileCard style={s.workspaceCard}>
+          <MobileCard style={[s.workspaceCard, WARM_CHROME && { backgroundColor: WARM_CHROME.peachBand }]}>
             <Text style={s.guideTitle}>{t("noClassTitle")}</Text>
             <Text style={s.guideBody}>{t("noClassBody")}</Text>
           </MobileCard>

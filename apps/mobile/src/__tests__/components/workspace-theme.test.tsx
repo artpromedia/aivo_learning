@@ -1,4 +1,5 @@
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
+import { TIER_THEME_DATA_WARM } from "@aivo/brand/tier-themes";
 
 describe("mobile workspace theme module-load selection", () => {
   function loadTheme(cached: string | null) {
@@ -27,11 +28,17 @@ describe("mobile workspace theme module-load selection", () => {
     expect(theme.GRADIENT).toEqual(NATIVE_TOKENS.gradientWarm.brand);
     expect(theme.FONT).toEqual(NATIVE_TOKENS.fontWarm);
     expect(theme.RADIUS).toEqual(NATIVE_TOKENS.radiusWarm);
+    expect(theme.WARM_CHROME?.action).toMatchObject({
+      background: NATIVE_TOKENS.colorWarm.actionBg,
+      pressed: NATIVE_TOKENS.colorWarm.actionHover,
+      font: NATIVE_TOKENS.fontWarm.bodyBold,
+      radius: NATIVE_TOKENS.radiusWarm.action,
+    });
     expect(theme.radiusAction).toBe(9999);
     expect(theme.radiusCard).toBe(16);
-    expect(tierTheme.TIERS.early.bg).toBe("#FFFAF1");
+    expect(tierTheme.TIERS.early.bg).toBe(TIER_THEME_DATA_WARM.EARLY.colors.bg);
     expect(tierTheme.TIERS.early.radius).toBe(10);
-    expect(tierTheme.TIERS.high.accent).toBe("#6836AA");
+    expect(tierTheme.TIERS.high.accent).toBe(TIER_THEME_DATA_WARM.HIGH.colors.primary);
     expect(tierTheme.TIERS.middle.bg).toBe("#1F1535");
     expect(tierTheme.TIERS.middle.accent).toBe("#FFB700");
   });
@@ -44,6 +51,7 @@ describe("mobile workspace theme module-load selection", () => {
     expect(theme.GRADIENT).toEqual(NATIVE_TOKENS.gradient.brand);
     expect(theme.FONT).toEqual(NATIVE_TOKENS.font);
     expect(theme.RADIUS).toEqual(NATIVE_TOKENS.radius);
+    expect(theme.WARM_CHROME).toBeNull();
     expect(theme.radiusAction).toBe(9999);
     expect(theme.radiusCard).toBe(18);
     expect(tierTheme.TIERS.early.bg).toBe("#FFFAEF");

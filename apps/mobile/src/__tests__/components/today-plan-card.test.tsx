@@ -1,6 +1,8 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { TodayPlanCard } from "@mobile/components/today/TodayPlanCard";
+import { WARM_CHROME } from "@mobile/theme";
 
 /**
  * TodayPlanCard (MOBILE-PARITY-01, LEARNER-TODAY-01) — one card per plan-item
@@ -26,6 +28,19 @@ const item = (over: Record<string, unknown> = {}) => ({
 });
 
 const KINDS = ["finished", "resume", "due", "review", "idea", "choice", "build", "reset"] as const;
+
+test("a warm standard card keeps the plan item's CTA and target", () => {
+  const planItem = item();
+  const onStart = jest.fn();
+  render(<TodayPlanCard item={planItem} onStart={onStart} onWhyThis={jest.fn()} warm={WARM_CHROME} />);
+  const action = screen.getByTestId("plan-cta-build");
+  expect(StyleSheet.flatten(action.props.style)).toMatchObject({
+    backgroundColor: WARM_CHROME?.action.background,
+    borderRadius: WARM_CHROME?.action.radius,
+  });
+  fireEvent.press(action);
+  expect(onStart).toHaveBeenCalledWith(planItem);
+});
 
 for (const kind of KINDS) {
   test(`renders a distinct card for kind "${kind}"`, () => {

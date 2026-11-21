@@ -8,7 +8,7 @@ import { todayCompletedTasks, todayDayDisposition } from "@aivo/stage-runtime/le
 import type { TodayTasksProps } from "@/lib/today-task-props";
 import { HELP_HREF } from "@/lib/help";
 import { useLocale, useTranslations } from "@mobile/i18n";
-import { RADIUS, FONT } from "@mobile/theme";
+import { RADIUS, FONT, WARM_CHROME } from "@mobile/theme";
 import { TodayTutorArt } from "./TodayTutorArt";
 import { StageAudioButtonNative } from "./StageAudioControlsNative";
 import { sharedNativeStageAudio } from "./nativeMediaPort";
@@ -16,7 +16,7 @@ import { Icon } from "@mobile/icons";
 import { StageAction } from "./StageAction.native";
 
 const TODAY_AUDIO_STAGE = { sessionId: "today", problemId: "primary", revision: 0 };
-export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", band = "middle", reducedMotion = true, secondary, onNavigate }: Omit<TodayTasksProps, "secondary"> & { secondary?: React.ReactNode; onNavigate: (path: string) => void; band?: StageBand; reducedMotion?: boolean }) {
+export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", band = "middle", reducedMotion = true, secondary, onNavigate, standardChrome }: Omit<TodayTasksProps, "secondary"> & { secondary?: React.ReactNode; onNavigate: (path: string) => void; band?: StageBand; reducedMotion?: boolean; standardChrome?: boolean }) {
   const t = useTranslations("todayTasks");
   const stageT = useTranslations("learnerStage");
   const statesT = useTranslations("common.states");
@@ -27,6 +27,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const compact = width >= 768 && height <= 820;
   const insets = React.useContext(SafeAreaInsetsContext);
   const palette = T.themes[theme];
+  const warm = standardChrome && theme === "light" && !pictureFirst ? WARM_CHROME : null;
   const primary = vm?.primary;
   const disposition = todayDayDisposition(vm, failure);
   const completed = todayCompletedTasks(vm);
@@ -40,13 +41,14 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const preferences = { theme, band, reducedMotion, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: locale === "ar" ? "rtl" as const : "ltr" as const };
   const label = (task: TodayTask) => task.target.kind === "resume" ? t("resume") : task.target.kind === "choice" ? t("choose") : t("start");
   const canStart = (task: TodayTask) => (task.state === "ready" || task.state === "in-progress") && vm?.availability !== "cached" && vm?.availability !== "unavailable";
-  const button = ({ testID }: { testID: string }, title: string, onPress: () => void | Promise<void>, main = false, disabled = false, expanded?: boolean) => <StageAction actionId={testID} label={title} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={disabled} expanded={expanded} preferences={preferences} onPress={onPress}>{title}</StageAction>;
+  const button = ({ testID }: { testID: string }, title: string, onPress: () => void | Promise<void>, main = false, disabled = false, expanded?: boolean) => <StageAction actionId={testID} label={title} primary={main} warmPrimary={!!warm} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={disabled} expanded={expanded} preferences={preferences} onPress={onPress}>{title}</StageAction>;
   const action = (task: TodayTask, main = false) => task.target.kind === "choice" ? <View style={{ gap: T.geometry.gap }} accessibilityState={{ busy: !!choiceBusy }}>
     {(choices[task.id] ?? []).map((choice) => <React.Fragment key={choice.id}>{button({ testID: `today-choice-${choice.id}` }, choice.title, () => onChoose(task, choice.id), main, choiceBusy || !canStart(task))}</React.Fragment>)}
     {!(choices[task.id]?.length) && button({ testID: `today-choice-retry-${task.id}` }, t("retry"), onRefresh)}
-  </View> : <StageAction actionId={`today-start-${task.id}`} label={`${label(task)}: ${task.title}`} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} preferences={preferences} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
+  </View> : <StageAction actionId={`today-start-${task.id}`} label={`${label(task)}: ${task.title}`} primary={main} warmPrimary={!!warm} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} preferences={preferences} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
   const text = { color: palette.ink, fontFamily: FONT.body, fontSize: T.type.control, lineHeight: T.type.controlLine };
-  const panel = { backgroundColor: palette.card, borderColor: theme === "high-contrast" ? palette.ink : `${palette.ink}2e`, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 && !compact ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
+  const panel = { backgroundColor: palette.card, borderColor: warm?.border ?? (theme === "high-contrast" ? palette.ink : `${palette.ink}2e`), borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 && !compact ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
+  const heading = warm ? { ...text, fontFamily: warm.titleFont } : text;
   const work = button({ testID: "today-work" }, t("work"), () => onNavigate("/learner/work"));
   const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{work}{button({ testID: "today-calm" }, t("calm"), () => onNavigate("/learner/calm"))}</View>;
   const openHelp = async () => {
@@ -59,14 +61,14 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   return <ScrollView testID="today-tasks" accessibilityLabel={t("title")} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", gap: T.geometry.gap,
     padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
     <View style={{ minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: T.geometry.gap }}>
-      <View style={{ flex: 1 }}><Text style={text}>{t("greeting")}</Text><Text accessibilityRole="header" style={{ ...text, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>{date && <Text style={text}>{date}</Text>}</View>
+      <View style={{ flex: 1 }}><Text style={text}>{t("greeting")}</Text><Text accessibilityRole="header" style={{ ...heading, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>{date && <Text style={text}>{date}</Text>}</View>
       <StageAudioButtonNative actionId="today-replay" audio={sharedNativeStageAudio()} stage={TODAY_AUDIO_STAGE} preferences={preferences} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: spoken.slice(0, 600), captionText: spoken.slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
 
     </View>
-    {primary && !stopping && !blocked ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
+    {primary && !stopping && !blocked ? <View testID="today-primary" style={{ ...panel, backgroundColor: warm?.lavenderBand ?? panel.backgroundColor, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
       <View style={{ flex: compact ? 1 : undefined, flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
         <View style={{ backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(primary, pictureFirst || compact ? 96 : width >= 768 ? 128 : 112)}</View>
-        {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}
+        {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...heading, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}
       </View>
       <View style={compact ? { width: "28%" } : undefined}>{action(primary, true)}</View>
     </View> : stopping ? <View testID={disposition === "finished" ? "today-finished" : "today-deferred"} style={panel}>

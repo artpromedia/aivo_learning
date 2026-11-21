@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { nativeDestinations } from "@aivo/nav-registry";
-import { C, FONT, TYPE_MIN, TARGET, RADIUS } from "@mobile/theme";
+import { C, FONT, TYPE_MIN, TARGET, RADIUS, WARM_CHROME } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
@@ -30,7 +30,7 @@ export function BottomTabs({ role, onMore }: { role: Role; onMore: () => void })
   const tabs = tabsFor(role);
 
   return (
-    <View style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+    <View style={[s.tabbar, WARM_CHROME && role !== "learner" && s.inFlowTabbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {tabs.map((it) => (
         <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} learner={role === "learner"} />
       ))}
@@ -116,14 +116,14 @@ function TabButton({
       accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      style={[s.tabBtn, active && { backgroundColor: learner ? C.primaryWash : C.warmSoftBg }, focused && s.focus]}
+      style={[s.tabBtn, active && { backgroundColor: learner ? C.primaryWash : WARM_CHROME?.lavenderBand ?? C.warmSoftBg }, focused && s.focus]}
     >
       <View>
         <Icon name={item.icon} size={20} color={active ? activeColor : C.muted} strokeWidth={1.75} />
         <Badge count={badge} />
       </View>
       <Text
-        style={[s.tabLabel, { color: active ? activeColor : C.muted }]}
+        style={[s.tabLabel, !learner && WARM_CHROME && { fontFamily: WARM_CHROME.navFont }, { color: active ? activeColor : C.muted }]}
       >
         {label}
       </Text>
@@ -344,6 +344,7 @@ const s = StyleSheet.create({
     position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row",
     backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 6, paddingHorizontal: 4,
   },
+  inFlowTabbar: { position: "relative" },
   tabBtn: { flex: 1, minHeight: TARGET.tab, borderWidth: 2, borderColor: "transparent", borderRadius: RADIUS.action, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 2, paddingVertical: 6 },
   tabLabel: { fontSize: Math.max(12, TYPE_MIN.navLabelMin), fontFamily: FONT.bodyBold, textAlign: "center" },
   focus: { borderColor: C.ink, borderWidth: 2, outlineColor: C.ink, outlineWidth: 2, outlineOffset: 2 },

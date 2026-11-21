@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import type { TodayPlanItemVM } from "@aivo/adaptive-states";
-import { C, FONT, GRADIENT_CTA, RADIUS, TARGET, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, GRADIENT_CTA, RADIUS, TARGET, shadow, shadowPurple, type WARM_CHROME } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { planCtaKey, planStatusKey } from "@mobile/lib/todayPlan";
 import { TutorBadge } from "./TutorBadge";
@@ -38,13 +38,15 @@ export interface TodayPlanCardProps {
   onWhyThis: (item: TodayPlanItemVM) => void;
   /** The learner's hit target and motion budget (tierTheme a11y). */
   density?: { hitTarget: number; motionBudget: number };
+  warm?: typeof WARM_CHROME;
 }
 
-export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCardProps) {
+export function TodayPlanCard({ item, onStart, onWhyThis, density, warm }: TodayPlanCardProps) {
   const d = density ?? SAFE_CARD_DENSITY;
   // The floor may RAISE a target, never lower one below the theme minimum.
   const target = Math.max(d.hitTarget, TARGET.min);
   const t = useTranslations("learner.today");
+  const [focused, setFocused] = React.useState(false);
   const completed = item.itemState === "completed";
   const unavailable = item.itemState === "unavailable";
   const title = item.title ?? (item.titleKey ? t("titles." + item.titleKey, item.titleParams ?? {}) : "");
@@ -70,7 +72,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
   return (
     <View
       testID={"plan-card-" + item.kind}
-      style={[s.card, completed ? s.cardDone : unavailable ? s.cardPreparing : null]}
+      style={[s.card, !warm && shadow(3), completed ? s.cardDone : unavailable ? s.cardPreparing : null, warm && !completed && !unavailable && { borderColor: warm.border, borderRadius: warm.cardRadius }]}
     >
       <TutorBadge tutor={item.tutor} size={52} />
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -80,10 +82,10 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
             <Text style={[s.statusText, STATUS_FG[statusVariant]]}>{t(statusKey)}</Text>
           </View>
         </View>
-        <Text style={s.title} numberOfLines={2}>
+        <Text style={s.title} numberOfLines={warm ? undefined : 2}>
           {title}
         </Text>
-        <Text style={s.meta} numberOfLines={1}>
+        <Text style={[s.meta, warm && { fontFamily: warm.bodyFont, fontWeight: "normal" }]} numberOfLines={warm ? undefined : 1}>
           {meta}
         </Text>
       </View>
@@ -103,18 +105,31 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
           onPress={() => onStart(item)}
           accessibilityRole="button"
           testID={"plan-cta-" + item.kind}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           // Shadow is a motion-adjacent flourish; at a zero motion budget the
           // card stays flat.
-          style={[s.ctaWrap, d.motionBudget > 0 ? shadowPurple(6) : null]}
+          style={({ pressed }) => [s.ctaWrap, warm ? {
+            borderRadius: warm.action.radius,
+            overflow: "visible",
+            backgroundColor: pressed ? warm.action.pressed : warm.action.background,
+            ...(focused ? { outlineColor: warm.action.focus, outlineWidth: 2, outlineOffset: 2 } : {}),
+          } : d.motionBudget > 0 ? shadowPurple(6) : null]}
         >
-          <LinearGradient
-            colors={GRADIENT_CTA}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[s.ctaGrad, { minHeight: target }]}
-          >
-            <Text style={s.ctaText}>{t(ctaKey)}</Text>
-          </LinearGradient>
+          {warm ? (
+            <View style={[s.ctaGrad, { minHeight: target, paddingVertical: 8 }]}>
+              <Text style={{ color: warm.action.foreground, fontFamily: warm.action.font, fontSize: 14, textAlign: "center" }}>{t(ctaKey)}</Text>
+            </View>
+          ) : (
+            <LinearGradient
+              colors={GRADIENT_CTA}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[s.ctaGrad, { minHeight: target }]}
+            >
+              <Text style={s.ctaText}>{t(ctaKey)}</Text>
+            </LinearGradient>
+          )}
         </Pressable>
       ) : (
         <Pressable
@@ -155,7 +170,6 @@ const s = StyleSheet.create({
     borderColor: C.border,
     backgroundColor: C.card,
     padding: 14,
-    ...shadow(3),
   },
   cardDone: { borderColor: C.successBorder, backgroundColor: C.successWashCool, opacity: 0.92 },
   cardPreparing: { borderStyle: "dashed", borderColor: C.slateBorder, backgroundColor: C.slateBg },

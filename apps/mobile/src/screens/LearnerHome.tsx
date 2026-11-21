@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { getTutorShell } from "@aivo/lesson-shell/client";
-import { C, FONT, GRADIENT_CTA } from "@mobile/theme";
+import { C, FONT, GRADIENT_CTA, WARM_CHROME } from "@mobile/theme";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment, Learner, LearnerRewards, LessonRun } from "@mobile/shared";
@@ -62,7 +62,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
 
 function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
   const { navigate, logout } = useApp();
-  const { theme, a11y, audioFirst } = useLearnerProfile();
+  const { theme, a11y, audioFirst, scanning } = useLearnerProfile();
   const t = useTranslations("learner.home");
   const tFull = useTranslations();
   const ts = useTranslations("learner.safeUnknown");
@@ -86,6 +86,7 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
   // The retired `: 1` least-supported fallback has no successor here.
   const resolution = useLearnerPresentationResolution(learnerId, learner);
   const mode = resolution.mode;
+  const warm = resolution.state === "known" && mode === "standard" && !theme.dark && !audioFirst && !scanning ? WARM_CHROME : null;
   const ageBand = resolution.ageBand ?? "g35";
   const p = learnerHomePresentation(mode, ageBand, { narrow: !tablet, sideNavCapable: tablet });
   const density = learnerDensityForMode(mode, a11y.reduceMotion);
@@ -206,8 +207,8 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
           ) : null}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={[s.h1, { fontSize: approvedFontSize(p.vars.h1), color: theme.text }]}>{greeting}</Text>
-          <Text style={[s.sub, { fontSize: Math.max(16, approvedFontSize(p.vars.sub)), color: theme.textMuted }]}>{sub}</Text>
+          <Text style={[s.h1, { fontSize: approvedFontSize(p.vars.h1), color: warm ? C.ink : theme.text }]}>{greeting}</Text>
+          <Text style={[s.sub, warm && s.warmBody, { fontSize: Math.max(16, approvedFontSize(p.vars.sub)), color: warm ? C.muted : theme.textMuted }]}>{sub}</Text>
         </View>
         <Pressable
           onPress={() => speak(`${greeting}. ${sub}`)}
@@ -244,6 +245,7 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
             presentation={p}
             mission={mission}
             ctaMinHeight={ctaMinHeight}
+            warm={warm}
             onGo={() => (missionRun ? startRun(missionRun) : goStages())}
             onChooseDifferent={goStages}
           />
@@ -385,6 +387,7 @@ function MissionCard({
   presentation: p,
   mission,
   ctaMinHeight,
+  warm,
   onGo,
   onChooseDifferent,
 }: {
@@ -392,6 +395,7 @@ function MissionCard({
   presentation: LearnerHomePresentation;
   mission: ReturnType<typeof resolveLearnerMission<LessonRun>>;
   ctaMinHeight: number;
+  warm: typeof WARM_CHROME;
   onGo: () => void;
   onChooseDifferent: () => void;
 }) {
@@ -399,6 +403,7 @@ function MissionCard({
   const resume = mission.kind === "continue";
   const accent = run ? getTutorShell(run.tutorId)?.color ?? C.primary : C.primary;
   const tutorName = run ? getTutorShell(run.tutorId)?.name ?? run.tutorId : "";
+  const [focused, setFocused] = React.useState(false);
 
   const ctaLabel = !run
     ? t("mission.pickTutorCta")
@@ -416,15 +421,15 @@ function MissionCard({
     <View
       accessibilityLabel={t("missionAria")}
       testID="home-mission-card"
-      style={[s.card, s.missionCard, { borderRadius: approvedRadius(p.vars.radius) }]}
+      style={[s.card, s.missionCard, warm ? { backgroundColor: warm.lavenderBand, borderColor: warm.border, borderRadius: warm.cardRadius } : { borderRadius: approvedRadius(p.vars.radius) }]}
     >
       <View accessibilityElementsHidden style={[s.missionAccent, { backgroundColor: accent }]} />
       <View style={{ flexDirection: "row", gap: 14 }}>
         {run ? <TutorTileBox tutorKey={run.tutorId} size={p.vars.tutorAvatar} /> : null}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={[s.kicker, { color: accent }]}>{t(resume ? "missionKickerResume" : "missionKickerNew")}</Text>
-          <Text style={[s.h2, { fontSize: approvedFontSize(p.vars.h2) }]}>{run ? run.title : t("mission.pickTutor")}</Text>
-          {!run ? <Text style={[s.body, { color: C.warmInkSoft, marginTop: 2 }]}>{t("mission.pickTutorBody")}</Text> : null}
+          <Text style={[s.kicker, { color: warm ? C.primary : accent }]}>{t(resume ? "missionKickerResume" : "missionKickerNew")}</Text>
+          <Text style={[s.h2, warm && { color: C.ink, fontFamily: warm.titleFont, fontWeight: "normal" }, { fontSize: approvedFontSize(p.vars.h2) }]}>{run ? run.title : t("mission.pickTutor")}</Text>
+          {!run ? <Text style={[s.body, warm && s.warmBody, { color: warm ? C.muted : C.warmInkSoft, marginTop: 2 }]}>{t("mission.pickTutorBody")}</Text> : null}
           {resume ? (
             <View style={s.savedChip} testID="home-saved-chip">
               <Text style={s.savedChipText}>✓ {t("savedChip")}</Text>
@@ -434,18 +439,42 @@ function MissionCard({
               stage, so no meter renders · never a fabricated "stage 4 of 6". */}
           <View style={s.ctaRow}>
             <ScanTarget onActivate={onGo} label={ctaLabel} radius={12} style={{ alignSelf: "flex-start" }}>
-              <Pressable onPress={onGo} accessibilityRole="button" testID="home-mission-cta" style={s.ctaWrap}>
-                <LinearGradient
-                  colors={GRADIENT_CTA}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={[s.ctaGrad, { minHeight: ctaMinHeight }]}
-                >
-                  <Text style={[s.ctaText, { fontSize: approvedFontSize(p.vars.ctaFont) }]}>
-                    <Text accessibilityElementsHidden>{resume ? "▶ " : "✦ "}</Text>
-                    {ctaLabel}
-                  </Text>
-                </LinearGradient>
+              <Pressable
+                onPress={onGo}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                accessibilityRole="button"
+                testID="home-mission-cta"
+                style={({ pressed }) => [
+                  s.ctaWrap,
+                  warm && {
+                    borderRadius: warm.action.radius,
+                    backgroundColor: pressed ? warm.action.pressed : warm.action.background,
+                    overflow: "visible",
+                    ...(focused ? { outlineColor: warm.action.focus, outlineWidth: 2, outlineOffset: 2 } : {}),
+                  },
+                ]}
+              >
+                {warm ? (
+                  <View style={[s.ctaGrad, { minHeight: ctaMinHeight, paddingVertical: 10 }]}>
+                    <Text style={{ color: warm.action.foreground, fontFamily: warm.action.font, fontSize: approvedFontSize(p.vars.ctaFont), textAlign: "center" }}>
+                      <Text accessibilityElementsHidden>{resume ? "▶ " : "✦ "}</Text>
+                      {ctaLabel}
+                    </Text>
+                  </View>
+                ) : (
+                  <LinearGradient
+                    colors={GRADIENT_CTA}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={[s.ctaGrad, { minHeight: ctaMinHeight }]}
+                  >
+                    <Text style={[s.ctaText, { fontSize: approvedFontSize(p.vars.ctaFont) }]}>
+                      <Text accessibilityElementsHidden>{resume ? "▶ " : "✦ "}</Text>
+                      {ctaLabel}
+                    </Text>
+                  </LinearGradient>
+                )}
               </Pressable>
             </ScanTarget>
             <ScanTarget onActivate={onChooseDifferent} label={t("chooseDifferent")} radius={12} style={{ alignSelf: "flex-start" }}>
@@ -877,6 +906,7 @@ function PreSymbolicHome({
 }
 
 const s = StyleSheet.create({
+  warmBody: { fontFamily: WARM_CHROME?.bodyFont, fontWeight: "normal" },
   greetRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: {
     overflow: "hidden", backgroundColor: C.primaryWash,

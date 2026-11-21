@@ -94,6 +94,27 @@ export const radiusAction = RADIUS.action;
 export const radiusCard = ACTIVE_WORKSPACE_THEME === "warm" ? RADIUS.card : RADIUS.xl;
 export const SPACE = T.space;
 
+export const WARM_CHROME = ACTIVE_WORKSPACE_THEME === "warm" ? {
+  canvas: T.colorWarm.bg,
+  border: T.colorWarm.border,
+  sageBand: T.reference.sage,
+  lavenderBand: T.reference.lavender,
+  peachBand: T.reference["peach-band"],
+  action: {
+    background: T.colorWarm.actionBg,
+    pressed: T.colorWarm.actionHover,
+    foreground: T.colorWarm.actionFg,
+    focus: T.colorWarm.primaryLight,
+    radius: T.radiusWarm.action,
+    font: T.fontWarm.bodyBold,
+  },
+  titleFont: T.fontWarm.heading,
+  bodyFont: T.fontWarm.body,
+  navFont: T.fontWarm.adultBold,
+  cardRadius: T.radiusWarm.card,
+  containerWidth: Number.parseInt(T.reference.container, 10),
+} : null;
+
 export const shadow = (elev = 6) => ({
   shadowColor: T.elevation.shadowColor,
   shadowOpacity: T.elevation.shadowOpacity,
