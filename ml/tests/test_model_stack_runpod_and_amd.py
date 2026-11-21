@@ -70,11 +70,18 @@ def test_committed_model_stack_candidates_validate_and_separate_controls_from_un
         assert validate_candidate_record(doc, require_pinned_for_execution=True) == []
 
     # Unacquired challengers and eval-only Gemma fail closed under require_pinned_for_execution.
-    for pending in ("omni-edu-9b.json", "omni-edu-27b.json", "gemma-4-26b-a4b-it.json"):
+    for pending in ("omni-edu-27b.json", "gemma-4-26b-a4b-it.json"):
         doc = json.loads((CANDIDATES_DIR / pending).read_text(encoding="utf-8"))
         pinned_issues = validate_candidate_record(doc, require_pinned_for_execution=True)
         assert any("unpinned-sourceRevision" in i for i in pinned_issues)
         assert any("weightLicenseRecord-not-reviewed" in i for i in pinned_issues)
+
+    # OmniEdu 9B has its BF16 artifact pinned, yet still fails closed while FP8/GGUF are unpinned.
+    omni9 = json.loads((CANDIDATES_DIR / "omni-edu-9b.json").read_text(encoding="utf-8"))
+    omni9_issues = validate_candidate_record(omni9, require_pinned_for_execution=True)
+    assert not any(i.startswith("artifact[omni-edu-9b-bf16-safetensors]") for i in omni9_issues)
+    assert any(i.startswith("artifact[omni-edu-9b-fp8-safetensors]:") for i in omni9_issues)
+    assert any(i.startswith("artifact[omni-edu-9b-gguf-q8_0]:") for i in omni9_issues)
 
 
 def test_gguf_is_never_a_training_base_and_requires_scale_matched_vision_projector():

@@ -611,7 +611,13 @@ def test_bakeoff_preflight_reports_honest_blockers_and_ingests_verified_receipts
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["readyForLiveBakeoff"] is False
     assert doc["executedRuns"] == []
-    assert any("unpinned-sourceRevision" in b for b in doc["blockers"])
+    # BF16 + revision + reviewed license are pinned; the FP8/GGUF variants are not acquired yet.
+    assert not any("unpinned-sourceRevision" in b for b in doc["blockers"])
+    assert not any(b.startswith("artifact[omni-edu-9b-bf16-safetensors]") for b in doc["blockers"])
+    assert any(
+        b.startswith("artifact[omni-edu-9b-fp8-safetensors]:artifact-unpinned-digest")
+        for b in doc["blockers"]
+    )
 
     # Ingesting a verified receipt populates executedRuns while still keeping unpinned blockers honest.
     rec_path = tmp_path / "bakeoff-receipt.json"

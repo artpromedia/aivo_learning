@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|---|
 | Current tutor control | `hf:Qwen/Qwen3.5-35B-A3B-FP8` (`9d1823d2...`) | `safetensors` (`fp8`) | `non_thinking` | Approved control (`aivo-tutor`, ceiling `internal_eval` / `shadow` / `synthetic`) | `aivo-educore` | Historical `sc-aivo-tutor-edu-eval-serving-0001` (12/14; grounding & PII failed) |
 | Current reasoner & same-base control | `hf:Qwen/Qwen3.8-27B` (`1d4bf0f2...`) | `safetensors` (`bf16`) | `thinking` | Approved control (`aivo-reasoner`, ceiling `adaptation_only` / `shadow` / `synthetic`) | `aivo-educore` | Adaptation-only (0 served runs) |
-| Routine tutor challenger | `hf:lhpku20010120/Omni-Edu-9B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `9b` `mmproj`, inference-only) | `non_thinking` | BF16 intake snapshot at `license_reviewed`; security and legal rungs signed by distinct reviewers. Educational/release review pending. Model-stack remains `challenger_pending_acquisition` (`reviewed: false`). | `qwen3.5-35b-a3b-fp8-baseline` | `0` (`UNEXECUTED`) |
+| Routine tutor challenger | `hf:lhpku20010120/Omni-Edu-9B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `9b` `mmproj`, inference-only) | `non_thinking` | BF16 intake snapshot at `license_reviewed`; security and legal rungs signed by distinct reviewers. Educational/release review pending. Model-stack BF16 artifact, revision and reviewed license pinned (evaluation-only); FP8/GGUF unacquired, so the record stays `challenger_pending_acquisition`. | `qwen3.5-35b-a3b-fp8-baseline` | `0` (`UNEXECUTED`) |
 | Deeper-teaching challenger | `hf:lhpku20010120/Omni-Edu-27B` | `safetensors` (`bf16`, `fp8`), `gguf` (`q8_0` + scale-matched `27b` `mmproj`, inference-only) | `non_thinking` | `challenger_pending_acquisition` (`reviewed: false`) | `qwen3.8-27b-comparison` | `0` (`UNEXECUTED`) |
 | Optional visual/latency comparison | `hf:google/gemma-4-26B-A4B-it` | `safetensors` (`bf16`), `gguf` (`q8_0` + scale-matched `26b-a4b` `mmproj`) | `non_thinking` | `eval_only` (`trainingAllowed: false`, text+image → text, separate owned ASR/TTS) | N/A (`eval_only`) | `0` (`UNEXECUTED`) |
 
@@ -72,10 +72,20 @@ ladder's required state for bake-off admission, but admission still must be
 verified with the active key and registry before a run. The educational and
 release records remain unsigned drafts and require real model-evaluation
 evidence. The acquiring operator `artpromedia` cannot review this snapshot,
-including under an alias. No training or serving is authorized, no serving pin
-changes, and the earlier RunPod upload is not repaired by these reviews.
+including under an alias. No training or serving is authorized and no serving pin
+changes.
 
-**Earlier upload remains incomplete:** streaming acquisition run `44608172696` uploaded
+**Template-inclusive RunPod copy complete (2026-11-21):**
+[run `44849909395`](https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/44849909395)
+streamed the ten signed snapshot files, including `chat_template.jinja`
+(`a4aee8af…`), to `snapshots/omni-edu-9b/7fda599d…/safetensors/bf16/4837e07742035430/`
+in `zwm555gmyp` (US-KS-2). The weights SHA-256 (`2740672b…`) matches the
+signed snapshot. The [report](../../ml/approvals/omni-edu-9b/evidence/runpod-s3/acquire-and-pin-report.json)
+supplied the BF16 pins in
+[`omni-edu-9b.json`](../../ml/model-stack-candidates/omni-edu-9b.json). The RunPod
+Pod manifests remain unpinned, so no Pod can be created yet.
+
+**Earlier upload is superseded:** streaming acquisition run `44608172696` uploaded
 the weights, but did not produce the secure-intake signed snapshot or offline
 load evidence. It also skipped the publisher's only `chat_template.jinja`;
 the acquired `tokenizer_config.json` has no embedded `chat_template`. Do not
