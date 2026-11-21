@@ -16,6 +16,15 @@ entitlements (`resolveLearnerTutorAccess`). A learner's plan controls both:
 
 ## 1. Canonical access matrix
 
+> **Versioned since November 2026.** The matrix below is the **baseline
+> offer** (`2026-08-15.1`). Seat caps are now read from the offer version a
+> family bought (`learner_plan_assignments.plan_version`), and from the offer
+> on sale for a Free learner. The family offer `2026-11-21.1` has different
+> caps (two parents on every plan; one caregiver on Pro; three caregivers,
+> one therapist and one optional teacher on Premium). See
+> [`family-offer-2026-11.md`](./family-offer-2026-11.md) and
+> `collaborationLimitForOffer(planId, role, version)`.
+
 Limits apply **independently to each learner**.
 
 | Plan | Parents | Caregivers | Therapists | Teachers |

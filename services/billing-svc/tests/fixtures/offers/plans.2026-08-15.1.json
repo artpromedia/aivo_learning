@@ -1,0 +1,287 @@
+{
+  "offerVersion": "2026-08-15.1",
+  "plans": [
+    {
+      "id": "free",
+      "name": "Aivo Free",
+      "version": "2026-08-15.1",
+      "price": 0,
+      "amountCents": 0,
+      "annualAmountCents": null,
+      "currency": "USD",
+      "interval": "none",
+      "priceLabel": "$0",
+      "pricingModel": "per_learner",
+      "perLearner": true,
+      "selectableSubjectLimit": 0,
+      "selectableSubjects": [],
+      "coreSubjects": [
+        "reading",
+        "math",
+        "writing"
+      ],
+      "premiumOnlySubjects": [
+        "social",
+        "speech"
+      ],
+      "weeklyInstructionMinutes": 60,
+      "selfServeCheckout": false,
+      "trialDays": 0,
+      "requiresPaymentMethodForTrial": false,
+      "learnerLimit": null,
+      "includedTutors": [
+        "sage",
+        "nova"
+      ],
+      "includedTutorCount": 2,
+      "collaborationLimits": {
+        "parent": 1,
+        "caregiver": 0,
+        "therapist": 0,
+        "teacher": 0
+      },
+      "features": [
+        "English Language Arts and Mathematics",
+        "60 pooled instructional minutes per learner per week",
+        "Same personalization, accessibility, and curriculum as paid plans"
+      ],
+      "offerVersion": "2026-08-15.1",
+      "trialTermsStatus": "confirmed",
+      "trialPromotable": false,
+      "homeworkHelper": {
+        "access": "unlimited",
+        "monthlyActiveSeconds": null,
+        "monthlyMinutes": null,
+        "drawsOnWeeklyLearningPool": true
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "on_demand"
+      }
+    },
+    {
+      "id": "pro",
+      "name": "Aivo Pro",
+      "version": "2026-08-15.1",
+      "price": 39.99,
+      "amountCents": 3999,
+      "annualAmountCents": 39990,
+      "currency": "USD",
+      "interval": "month",
+      "priceLabel": "$39.99/learner/month",
+      "pricingModel": "per_learner",
+      "perLearner": true,
+      "selectableSubjectLimit": 2,
+      "selectableSubjects": [
+        "science",
+        "executive-function",
+        "life",
+        "art",
+        "social-studies",
+        "world-languages",
+        "coding",
+        "geography",
+        "music",
+        "physical-education",
+        "engineering"
+      ],
+      "coreSubjects": [
+        "reading",
+        "math",
+        "writing"
+      ],
+      "premiumOnlySubjects": [
+        "social",
+        "speech"
+      ],
+      "weeklyInstructionMinutes": null,
+      "selfServeCheckout": true,
+      "trialDays": 14,
+      "requiresPaymentMethodForTrial": false,
+      "learnerLimit": null,
+      "includedTutors": [
+        "sage",
+        "nova"
+      ],
+      "includedTutorCount": 2,
+      "collaborationLimits": {
+        "parent": 1,
+        "caregiver": 1,
+        "therapist": 1,
+        "teacher": 1
+      },
+      "features": [
+        "Unlimited English Language Arts and Mathematics",
+        "Two additional subjects you choose per learner",
+        "Every tutor serving your included subjects",
+        "14-day free trial (no card required)"
+      ],
+      "offerVersion": "2026-08-15.1",
+      "trialTermsStatus": "confirmed",
+      "trialPromotable": true,
+      "homeworkHelper": {
+        "access": "unlimited",
+        "monthlyActiveSeconds": null,
+        "monthlyMinutes": null,
+        "drawsOnWeeklyLearningPool": true
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "on_demand"
+      }
+    },
+    {
+      "id": "premium",
+      "name": "Aivo Premium",
+      "version": "2026-08-15.1",
+      "price": 59.99,
+      "amountCents": 5999,
+      "annualAmountCents": 59990,
+      "currency": "USD",
+      "interval": "month",
+      "priceLabel": "$59.99/learner/month",
+      "pricingModel": "per_learner",
+      "perLearner": true,
+      "selectableSubjectLimit": 0,
+      "selectableSubjects": [],
+      "coreSubjects": [
+        "reading",
+        "math",
+        "science",
+        "social",
+        "speech",
+        "executive-function",
+        "writing",
+        "life",
+        "art",
+        "social-studies",
+        "world-languages",
+        "coding",
+        "geography",
+        "music",
+        "physical-education",
+        "engineering"
+      ],
+      "premiumOnlySubjects": [],
+      "weeklyInstructionMinutes": null,
+      "selfServeCheckout": true,
+      "trialDays": 14,
+      "requiresPaymentMethodForTrial": false,
+      "learnerLimit": null,
+      "includedTutors": [
+        "nova",
+        "sage",
+        "spark",
+        "chrono",
+        "pixel",
+        "echo",
+        "harmony",
+        "atlas",
+        "cadence",
+        "vigor",
+        "lingua",
+        "forge",
+        "compass",
+        "muse"
+      ],
+      "includedTutorCount": "all",
+      "collaborationLimits": {
+        "parent": 2,
+        "caregiver": 2,
+        "therapist": 2,
+        "teacher": 2
+      },
+      "features": [
+        "Unlimited access to all supported subjects",
+        "All 14 AI tutors, including Speech and SEL",
+        "14-day free trial (no card required)"
+      ],
+      "offerVersion": "2026-08-15.1",
+      "trialTermsStatus": "confirmed",
+      "trialPromotable": true,
+      "homeworkHelper": {
+        "access": "unlimited",
+        "monthlyActiveSeconds": null,
+        "monthlyMinutes": null,
+        "drawsOnWeeklyLearningPool": true
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "on_demand"
+      }
+    },
+    {
+      "id": "enterprise",
+      "name": "Aivo Enterprise",
+      "version": "2026-08-15.1",
+      "price": 0,
+      "amountCents": null,
+      "annualAmountCents": null,
+      "currency": null,
+      "interval": "none",
+      "priceLabel": "Contact sales",
+      "pricingModel": "contract",
+      "perLearner": false,
+      "selectableSubjectLimit": 0,
+      "selectableSubjects": [],
+      "coreSubjects": [
+        "reading",
+        "math",
+        "science",
+        "social",
+        "speech",
+        "executive-function",
+        "writing",
+        "life",
+        "art",
+        "social-studies",
+        "world-languages",
+        "coding",
+        "geography",
+        "music",
+        "physical-education",
+        "engineering"
+      ],
+      "premiumOnlySubjects": [],
+      "weeklyInstructionMinutes": null,
+      "selfServeCheckout": false,
+      "trialDays": 0,
+      "requiresPaymentMethodForTrial": false,
+      "learnerLimit": null,
+      "includedTutors": [
+        "nova",
+        "sage",
+        "spark",
+        "chrono",
+        "pixel",
+        "echo",
+        "harmony",
+        "atlas",
+        "cadence",
+        "vigor",
+        "lingua",
+        "forge",
+        "compass",
+        "muse"
+      ],
+      "includedTutorCount": "all",
+      "collaborationLimits": {
+        "parent": null,
+        "caregiver": null,
+        "therapist": null,
+        "teacher": null
+      },
+      "features": [
+        "Contract-defined school and district access",
+        "All 14 tutors by default; custom tutor/subject packages available",
+        "Seat-based or learner-based billing",
+        "Schools invite parents and provision children"
+      ],
+      "offerVersion": "2026-08-15.1",
+      "trialTermsStatus": "confirmed",
+      "trialPromotable": false,
+      "homeworkHelper": null,
+      "parentIepReport": null
+    }
+  ]
+}
