@@ -1,5 +1,5 @@
 /**
- * Plan-based per-learner care-team seat limits — route-level + concurrency
+ * Historical-offer per-learner care-team seat limits — route-level + concurrency
  * tests for the canonical /api/learners/:learnerId/team/* surface.
  *
  * Covers the spec §24 matrix: Free / Pro / Premium / Enterprise limits, the
@@ -66,12 +66,13 @@ async function setupLearner(
   db: any,
   opts: {
     planId?: "free" | "pro" | "premium" | "enterprise";
+    planVersion?: string;
     enterpriseContractId?: string | null;
     status?: string;
   } = {},
 ) {
   const { tenants, users, learners, learnerPlanAssignments } = await import("@aivo/db");
-  const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
+  const { US_FAMILY_OFFER_2026_08 } = await import("@aivo/billing-entitlements");
   const [t] = await db
     .insert(tenants)
     .values({ name: uniq("fam"), type: "B2C_FAMILY" } as any)
@@ -101,7 +102,7 @@ async function setupLearner(
     .returning();
 
   const planId = opts.planId ?? "free";
-  if (planId !== "free") {
+  {
     await db
       .insert(learnerPlanAssignments)
       .values({
@@ -109,7 +110,7 @@ async function setupLearner(
         tenantId: t.id,
         accountOwnerId: parent.id,
         planId,
-        planVersion: PLAN_CATALOG_VERSION,
+        planVersion: opts.planVersion ?? US_FAMILY_OFFER_2026_08,
         status: opts.status ?? "active",
         sponsorshipType: planId === "enterprise" ? "enterprise" : "consumer",
         enterpriseContractId: opts.enterpriseContractId ?? null,
@@ -137,6 +138,32 @@ function invite(app: any, token: string, learnerId: string, role: string, email:
 }
 
 // ── Free ─────────────────────────────────────────────────────────────────────
+
+test("canonical offer enforces the current per-role caps on Free, Pro and Premium", { skip: SKIP }, async () => {
+  const { app, db, teardown } = await bootstrap();
+  const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
+  try {
+    for (const [planId, caps] of [
+      ["free", { parent: 2, caregiver: 0, therapist: 0, teacher: 0 }],
+      ["pro", { parent: 2, caregiver: 1, therapist: 0, teacher: 0 }],
+      ["premium", { parent: 2, caregiver: 3, therapist: 1, teacher: 1 }],
+    ] as const) {
+      const { learnerId, token } = await setupLearner(db, { planId, planVersion: PLAN_CATALOG_VERSION });
+      for (const role of ["parent", "caregiver", "therapist", "teacher"] as const) {
+        const available = caps[role] - (role === "parent" ? 1 : 0);
+        for (let seat = 0; seat < available; seat++) {
+          const admitted = await invite(app, token, learnerId, role, `${uniq(role)}@x.local`);
+          assert.equal(admitted.statusCode, 201, `${planId}/${role}: ${admitted.body}`);
+        }
+        const denied = await invite(app, token, learnerId, role, `${uniq(role)}@x.local`);
+        assert.equal(denied.statusCode, 409, `${planId}/${role}: ${denied.body}`);
+        assert.equal(denied.json().code, caps[role] === 0 ? "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED" : "LEARNER_RELATIONSHIP_LIMIT_REACHED");
+      }
+    }
+  } finally {
+    await teardown();
+  }
+});
 
 test("Free: caregiver/teacher/therapist denied (role_not_included → Pro); 2nd parent → Premium", { skip: SKIP }, async () => {
   const { app, db, teardown } = await bootstrap();
