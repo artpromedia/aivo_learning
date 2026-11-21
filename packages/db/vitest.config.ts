@@ -19,7 +19,14 @@ export default defineConfig({
         extends: true,
         test: {
           name: "db",
-          include: ["src/__tests__/**/*.test.ts", "src/whole-learner-policy/__tests__/**/*.test.ts"],
+          include: [
+            "src/__tests__/**/*.test.ts",
+            "src/whole-learner-policy/__tests__/**/*.test.ts",
+            // Schema-only (no database): fails when a learner-keyed table has
+            // no entry in LEARNER_LIFECYCLE_INVENTORY. It sits beside the
+            // inventory it guards, outside the globs above, so it is named.
+            "src/learner-lifecycle-inventory.test.ts",
+          ],
           exclude: [SCHEMA_ROUND_TRIP],
           sequence: { groupOrder: 0 },
         },

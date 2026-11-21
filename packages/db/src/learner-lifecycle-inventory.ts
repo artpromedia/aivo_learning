@@ -152,6 +152,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "baselineSkillEvidence",
+    "baseline_skill_evidence",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "billingDiscountReservations",
     "billing_discount_reservations",
     ["learner_id"],
@@ -596,6 +602,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "learnerKnowledgeCards",
+    "learner_knowledge_cards",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "learnerLanguageChangeRequests",
     "learner_language_change_requests",
     ["learner_id"],
@@ -675,6 +687,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["learnerProjects", "learner_projects", ["learner_id"], "learning-svc/export+erase"],
   // Sorted by table name: "learner_projects" < "learner_provision_operations".
   ["learnerProvisionOperations", "learner_provision_operations", ["learner_id"], "identity-svc/export+erase"],
+  [
+    "learnerRecognitionGrants",
+    "learner_recognition_grants",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "learnerRecognitionStamps",
+    "learner_recognition_stamps",
+    ["learner_id"],
+    "review_required",
+  ],
   [
     "learnerRecordLinks",
     "learner_record_links",
@@ -900,6 +924,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "mathSurfaceArtifacts",
+    "math_surface_artifacts",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "mathSurfaceAttempts",
+    "math_surface_attempts",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "measurementParticipants",
     "measurement_participants",
     ["learner_id"],
@@ -953,6 +989,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "planningAssistantSessions",
     "planning_assistant_sessions",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "prekObservationEvidence",
+    "prek_observation_evidence",
     ["learner_id"],
     "review_required",
   ],
@@ -1204,6 +1246,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "speechEducationalProbes",
+    "speech_educational_probes",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "speechEvalAttempts",
     "speech_eval_attempts",
     ["learner_id"],
@@ -1286,6 +1334,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "tutor_decision_traces",
     ["learner_id"],
     "learning-svc/export+erase",
+  ],
+  [
+    "tutorKStepAnswers",
+    "tutor_k_step_answers",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "tutorKTryAtHomeAcks",
+    "tutor_k_try_at_home_acks",
+    ["learner_id"],
+    "review_required",
   ],
   [
     "tutorLearningPlans",
