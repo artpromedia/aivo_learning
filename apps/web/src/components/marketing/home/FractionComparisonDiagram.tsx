@@ -2,9 +2,17 @@
 
 import * as React from "react";
 import Image from "next/image";
+import {
+  IllustratedLayeredCakeSvg,
+  IllustratedPizzaSvg,
+  IllustratedTriangleFractionSvg,
+  StackedFraction,
+} from "./FractionIllustrations";
 
 /**
- * Mathematically exact SVG fraction-strip diagram comparing 3/4 and 2/3.
+ * Mathematically exact SVG fraction-strip diagram comparing 3/4 and 2/3,
+ * paired with concrete illustrated fraction models (equal-radius pizzas,
+ * 3D frosted layered cake, and centroid-split equilateral triangle).
  *
  * Geometry invariant:
  *   - Both bars represent the exact same whole: x = WHOLE_X (56) to x = WHOLE_X + WHOLE_W (392).
@@ -13,8 +21,6 @@ import Image from "next/image";
  *       • 1/3 = 112 →  2/3 = 224  (x = 56 → 280)
  *       • 1/12 = 28 →  3/4 − 2/3 = 9/12 − 8/12 = 1/12 (308 − 280 = 28)
  *   - Zero CSS flex-gap distortion: all partition lines sit on exact mathematical coordinates.
- *   - Colors use semantic design tokens (`var(--brand-600)`, `var(--status-ok-fg)`, etc.)
- *     with zero hardcoded hex values.
  */
 
 export const FRACTION_DIAGRAM_GEOMETRY = {
@@ -43,6 +49,8 @@ export interface FractionComparisonDiagramProps {
   wholeLabel: string;
 }
 
+type VisualModel = "pizza" | "cake-triangle";
+
 export function FractionComparisonDiagram({
   badge,
   stageLabel,
@@ -55,6 +63,7 @@ export function FractionComparisonDiagram({
   wholeLabel,
 }: FractionComparisonDiagramProps) {
   const [showTwelfthsHint, setShowTwelfthsHint] = React.useState(false);
+  const [visualModel, setVisualModel] = React.useState<VisualModel>("pizza");
   const titleId = React.useId();
   const descId = React.useId();
 
@@ -102,8 +111,115 @@ export function FractionComparisonDiagram({
         {badge}
       </div>
 
-      {/* Equal-whole mathematically exact SVG fraction bars */}
+      {/* Illustrated concrete models + equal-whole mathematically exact SVG fraction bars */}
       <div className="mt-4 rounded-xl border border-subtle bg-surface p-3.5">
+        {/* Concrete illustrated fraction stage (Equal Pizzas | Cake & Triangle) */}
+        <div
+          data-testid="fraction-illustrated-stage"
+          className="mb-3 rounded-xl border border-subtle bg-card px-3 py-3"
+        >
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-body text-xs font-extrabold uppercase tracking-wider text-muted-strong">
+              Visual model
+            </span>
+            <div
+              role="group"
+              aria-label="Fraction visual model"
+              className="inline-flex rounded-lg border border-subtle bg-surface p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={visualModel === "pizza"}
+                onClick={() => setVisualModel("pizza")}
+                className={`rounded-md px-2.5 py-1 font-body text-xs font-bold transition ${
+                  visualModel === "pizza"
+                    ? "bg-card text-primary shadow-xs"
+                    : "text-muted-strong hover:text-ink"
+                }`}
+              >
+                Equal pizzas
+              </button>
+              <button
+                type="button"
+                aria-pressed={visualModel === "cake-triangle"}
+                onClick={() => setVisualModel("cake-triangle")}
+                className={`rounded-md px-2.5 py-1 font-body text-xs font-bold transition ${
+                  visualModel === "cake-triangle"
+                    ? "bg-card text-primary shadow-xs"
+                    : "text-muted-strong hover:text-ink"
+                }`}
+              >
+                Cake &amp; triangle
+              </button>
+            </div>
+          </div>
+
+          {visualModel === "pizza" ? (
+            <div
+              data-testid="fraction-model-pizza"
+              className="flex items-center justify-around gap-2 py-1"
+            >
+              <div className="flex items-center gap-2">
+                <StackedFraction numerator={3} denominator={4} accent="plum" />
+                <IllustratedPizzaSvg
+                  numerator={3}
+                  denominator={4}
+                  showTwelfths={showTwelfthsHint}
+                  accentStroke="#6D28D9"
+                  testId="illustrated-pizza-3-4"
+                />
+              </div>
+
+              <div className="flex flex-col items-center gap-1">
+                <span
+                  aria-hidden
+                  className="grid size-8 place-items-center rounded-full border border-subtle bg-surface font-heading text-lg font-extrabold text-ink"
+                >
+                  &gt;
+                </span>
+                {showTwelfthsHint && (
+                  <span className="rounded-full bg-violet-50 px-2 py-0.5 font-body text-xs font-extrabold text-primary">
+                    +1/12
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <IllustratedPizzaSvg
+                  numerator={2}
+                  denominator={3}
+                  showTwelfths={showTwelfthsHint}
+                  accentStroke="#047857"
+                  testId="illustrated-pizza-2-3"
+                />
+                <StackedFraction numerator={2} denominator={3} accent="emerald" />
+              </div>
+            </div>
+          ) : (
+            <div
+              data-testid="fraction-model-cake-triangle"
+              className="flex items-center justify-around gap-2 py-1"
+            >
+              <div className="flex items-center gap-2">
+                <StackedFraction numerator={3} denominator={4} accent="plum" />
+                <IllustratedLayeredCakeSvg testId="illustrated-cake-3-4" />
+              </div>
+
+              <span
+                aria-hidden
+                className="grid size-8 place-items-center rounded-full border border-subtle bg-surface font-heading text-lg font-extrabold text-ink"
+              >
+                &gt;
+              </span>
+
+              <div className="flex items-center gap-2">
+                <IllustratedTriangleFractionSvg testId="illustrated-triangle-2-3" />
+                <StackedFraction numerator={2} denominator={3} accent="emerald" />
+              </div>
+            </div>
+          )}
+        </div>
+
         <svg
           role="img"
           aria-labelledby={`${titleId} ${descId}`}

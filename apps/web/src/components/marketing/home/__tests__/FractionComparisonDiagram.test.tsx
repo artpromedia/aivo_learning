@@ -52,13 +52,27 @@ describe("FractionComparisonDiagram (equal-whole 3/4 vs 2/3)", () => {
     expect(w34).toBeGreaterThan(w23);
     expect(Number(diffBand.getAttribute("width")) / wholeW).toBeCloseTo(1 / 12, 6);
 
-    // Interactive 1/12 alignment hint toggles cleanly
+    // Concrete illustrated Equal Pizzas render by default alongside the equal-whole bars
+    expect(screen.getByTestId("fraction-model-pizza")).toBeTruthy();
+    expect(screen.getByTestId("illustrated-pizza-3-4")).toBeTruthy();
+    expect(screen.getByTestId("illustrated-pizza-2-3")).toBeTruthy();
+
+    // Interactive 1/12 alignment hint toggles both the bar grid and pizza rim ticks cleanly
     expect(screen.queryByTestId("twelfths-hint-grid")).toBeNull();
     const toggle = screen.getByRole("button", { name: "Show 1/12 hint" });
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(toggle);
     expect(screen.getByTestId("twelfths-hint-grid")).toBeTruthy();
+    expect(screen.getByTestId("illustrated-pizza-3-4-twelfths")).toBeTruthy();
+    expect(screen.getByTestId("illustrated-pizza-2-3-twelfths")).toBeTruthy();
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
+
+    // Switching to Cake & triangle shows the 3/4 frosted layered cake and 2/3 centroid-split triangle
+    const cakeBtn = screen.getByRole("button", { name: "Cake & triangle" });
+    fireEvent.click(cakeBtn);
+    expect(screen.getByTestId("fraction-model-cake-triangle")).toBeTruthy();
+    expect(screen.getByTestId("illustrated-cake-3-4")).toBeTruthy();
+    expect(screen.getByTestId("illustrated-triangle-2-3")).toBeTruthy();
 
     // Accessible image title & description present
     const svg = screen.getByTestId("fraction-comparison-svg");
