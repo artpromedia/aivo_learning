@@ -80,7 +80,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
-  decision: planDecision(over.id, { annualAmountCents: null }),
+  decision: planDecision(over.id, { annualAmountCents: null, offerVersion: "2026-11-21.1" }),
   ...over,
 });
 const PLANS = [
@@ -101,7 +101,8 @@ const POLICY = {
 const base: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
-  catalogVersion: "2026-11-20.1",
+  catalogVersion: "2026-11-21.1",
+  offerVersion: "2026-11-21.1",
   plans: PLANS,
   annualAvailable: false,
   policy: POLICY,
@@ -190,7 +191,7 @@ describe("FamilyPricingExperience (shared by /pricing and /families/pricing)", (
     // mixed example: 11900 + round(14999 * 0.85) = 11900 + 12749 = 24649 → $246.49, saves $22.50
     expect(out).toContain("$246.49");
     expect(out).toContain("saves $22.50");
-    expect(out).toContain("2026-11-20.1");
+    expect(out).toContain("2026-11-21.1");
     expect(out).toContain("household-graduated.v3");
     expect(out).not.toContain('data-testid="focus-addon"');
     expect(out).not.toMatch(/Family plan|Most popular|sibling/i);
@@ -254,7 +255,7 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     expect(free).toContain("Parent IEP progress reports included on paid plans");
     expect(free).toContain("3 core subjects");
     expect(free).toContain("60 minutes of instruction a week");
-    expect(free).toContain("Primary parent account only — no additional care-team seats");
+    expect(free).toContain("2 parent accounts — no additional care-team seats");
     const pro = rowsOf(out, "pro");
     expect(pro).toContain("AI Homework Helper: 120 active minutes a month");
     expect(pro).toContain("Monthly parent IEP progress report &amp; recommendations");

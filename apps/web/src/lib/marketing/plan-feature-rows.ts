@@ -33,6 +33,13 @@ function careTeamRow(seats: FamilyPlanVM["decision"]["collaboration"]): FeatureR
   if (parent <= 1 && caregiver + therapist + teacher === 0) {
     return { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} };
   }
+  if (caregiver + therapist + teacher === 0) {
+    return {
+      key: "careTeam",
+      labelKey: "featureRows.seatsParentsOnly",
+      params: { parent },
+    };
+  }
   if (therapist === 0 && teacher === 0) {
     return {
       key: "careTeam",

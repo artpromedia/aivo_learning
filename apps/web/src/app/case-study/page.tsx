@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getPublicFamilyExperiencesProjection } from "@aivo/case-study-kit/publicProjection";
+import { getFamilyExperiencesPublication } from "@/server/marketing/family-experiences";
 import { localizedAlternates, marketingOpenGraph } from "@/lib/seo";
 import { SiteHeader } from "@/components/marketing/nav/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
@@ -22,22 +23,28 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
+    robots: { index: false, follow: false },
     alternates: await localizedAlternates(PATH),
     openGraph: await marketingOpenGraph({ title, description, path: PATH }),
   };
 }
 
 /**
- * Public `/case-study` route — strictly backed by the minimal allowlisted
- * `getPublicFamilyExperiencesProjection("web_case_study")`.
+ * Public `/case-study` route — backed by the fail-closed server publication
+ * boundary (`getFamilyExperiencesPublication` + `getPublicFamilyExperiencesProjection`).
  *
- * Security & privacy boundary (01_Web_Frontend.md #6):
+ * Security & privacy boundary (01_Web_Frontend.md #6, docs/billing/family-offer-2026-11.md §7):
  *   - Never serializes the 47 individual learner rows, consent hashes,
- *     monitoring check-in feeds, or diagnostic profile joins.
+ *     channel-size cards, regional cohort titles, monitoring check-in feeds, or
+ *     diagnostic profile joins.
+ *   - Never publishes unverified preview testimonials (`parentAccounts` stays
+ *     empty until verified consent records exist).
  *   - Never links publicly to internal `/investor-teaser` or
  *     `/console/pilot-monitor` tools.
  */
 export default function CaseStudyPage() {
+  // Enforce the publication safety boundary on the server before projecting.
+  getFamilyExperiencesPublication("marketing_web");
   const projection = getPublicFamilyExperiencesProjection({
     channel: "web_case_study",
     withdrawnIds: readWithdrawnIds(),

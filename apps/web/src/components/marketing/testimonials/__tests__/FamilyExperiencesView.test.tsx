@@ -9,6 +9,8 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+import { getValidatedCaseStudyPayload } from "@aivo/case-study-kit";
+import { buildParentAccountRegistry, type ParentAccountRecord } from "@aivo/case-study-kit/publication";
 import {
   assertNoPrivateEvidenceLeak,
   getPublicFamilyExperiencesProjection,
@@ -19,10 +21,36 @@ import { computeWyzantMonthlyRange } from "@/lib/marketing/support-cost-comparis
 import { planDecision } from "@/lib/marketing/plan-decision";
 import type { FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
 
+function makeVerifiedRecords(): ParentAccountRecord[] {
+  const payload = getValidatedCaseStudyPayload();
+  return buildParentAccountRegistry(payload.parent_testimonials).map((r) => ({
+    ...r,
+    verificationStatus: "VERIFIED_GUARDIAN_CONSENT",
+    consentRecordHash: `sha256-test-verified-${r.id.toLowerCase()}`,
+    approvedChannels: ["marketing_web"],
+  }));
+}
+
 describe("FamilyExperiencesView (/testimonials & /case-study)", () => {
-  it("renders all 6 pilot parent testimonials and both modeled progress charts with ZERO private data leaks", () => {
+  it("withholds unverified preview testimonials by default while rendering both modeled charts with ZERO private leaks", () => {
     const projection = getPublicFamilyExperiencesProjection({
       channel: "web_testimonials",
+    });
+    const html = renderToStaticMarkup(<FamilyExperiencesView projection={projection} />);
+
+    expect(html).toContain('data-testid="testimonials-empty-fallback"');
+    expect(html).not.toContain('data-testid="public-testimonial-PT-01"');
+    expect(html).toContain('data-testid="weekly-reporting-svg"');
+    expect(html).toContain('data-testid="domain-comparison-svg"');
+    expect(html).not.toContain("/investor-teaser");
+    expect(html).not.toContain("/console/pilot-monitor");
+    expect(() => assertNoPrivateEvidenceLeak(html)).not.toThrow();
+  });
+
+  it("renders all 6 verified pilot parent testimonials and both modeled progress charts with ZERO private data leaks", () => {
+    const projection = getPublicFamilyExperiencesProjection({
+      channel: "web_testimonials",
+      parentAccountRecords: makeVerifiedRecords(),
     });
     const html = renderToStaticMarkup(<FamilyExperiencesView projection={projection} />);
 
@@ -50,6 +78,7 @@ describe("FamilyExperiencesView (/testimonials & /case-study)", () => {
     const projection = getPublicFamilyExperiencesProjection({
       channel: "web_case_study",
       withdrawnIds: ["PT-04"],
+      parentAccountRecords: makeVerifiedRecords(),
     });
     const html = renderToStaticMarkup(<FamilyExperiencesView projection={projection} />);
     expect(html).not.toContain('data-testid="public-testimonial-PT-04"');
@@ -62,6 +91,7 @@ describe("FamilyExperiencesView (/testimonials & /case-study)", () => {
     const projection = getPublicFamilyExperiencesProjection({
       channel: "web_testimonials",
       withdrawnIds: ["PT-01", "PT-02", "PT-03", "PT-04", "PT-05", "PT-06"],
+      parentAccountRecords: makeVerifiedRecords(),
     });
     const html = renderToStaticMarkup(<FamilyExperiencesView projection={projection} />);
     expect(html).toContain('data-testid="testimonials-empty-fallback"');
@@ -89,7 +119,7 @@ describe("SupportCostComparisonTable (Nov 20, 2026 U.S. benchmarks)", () => {
       selfServeCheckout: true,
       featured: true,
       signupHref: "https://app.aivolearning.com/signup?plan=pro",
-      decision: planDecision("pro", { annualAmountCents: null }),
+      decision: planDecision("pro", { annualAmountCents: null, offerVersion: "2026-11-21.1" }),
     },
     {
       id: "premium",
@@ -108,7 +138,7 @@ describe("SupportCostComparisonTable (Nov 20, 2026 U.S. benchmarks)", () => {
       selfServeCheckout: true,
       featured: false,
       signupHref: "https://app.aivolearning.com/signup?plan=premium",
-      decision: planDecision("premium", { annualAmountCents: null }),
+      decision: planDecision("premium", { annualAmountCents: null, offerVersion: "2026-11-21.1" }),
     },
   ];
 

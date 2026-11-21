@@ -16,6 +16,14 @@
 
 import rawPayload from "../data/public_case_study_payload.json";
 import {
+  applyParentAccountWithdrawals,
+  buildParentAccountRegistry,
+  getParentAccountsStatus,
+  selectPublishableParentAccounts,
+  type ParentAccountRecord,
+  type ParentAccountsStatus,
+} from "./parent-accounts";
+import {
   assertPublicPayloadSafety,
   type PublicCaseStudyPayload,
   type TestimonialChannel,
@@ -81,7 +89,8 @@ export interface PublicFamilyExperiencesProjection {
   intro: string;
   testimonialSourceLabel: string;
   testimonials: PublicPilotTestimonial[];
-  /** True when no excerpt is currently permitted/active on this channel. */
+  parentAccountsStatus: ParentAccountsStatus;
+  /** True when no excerpt is currently verified/permitted/active on this channel. */
   fallbackToReportingExample: boolean;
   reportingExample: PublicModeledReportingExample;
 }
@@ -94,41 +103,43 @@ const DOMAIN_PUBLIC_LABELS: Record<string, string> = {
   Speech_Fluency: "Speech fluency",
 };
 
-const PUBLIC_PROJECTION_VERSION = "2026-11-20.1";
+const PUBLIC_PROJECTION_VERSION = "2026-11-21.1";
 
 /**
  * Build the minimal, allowlisted public projection for a specific publication
- * channel. Callers may pass `withdrawnIds` (e.g. from editorial config/env)
- * so withdrawing one excerpt removes ONLY that excerpt from the channel while
- * retaining the remaining eligible parent accounts.
+ * channel. Parent accounts pass through the strict verification, consent,
+ * channel-approval, and withdrawal gate in `parent-accounts.ts`, so unverified
+ * preview records are never published on public surfaces.
  */
 export function getPublicFamilyExperiencesProjection(options: {
   channel: PublicExperienceChannel;
   withdrawnIds?: readonly string[];
+  parentAccountRecords?: ParentAccountRecord[];
 }): PublicFamilyExperiencesProjection {
   const payload = rawPayload as unknown as PublicCaseStudyPayload;
   assertPublicPayloadSafety(payload);
 
-  const withdrawn = new Set((options.withdrawnIds ?? []).map((id) => id.trim().toUpperCase()));
+  const registry =
+    options.parentAccountRecords ?? buildParentAccountRegistry(payload.parent_testimonials);
+  const withdrawnIds = (options.withdrawnIds ?? [])
+    .map((id) => id.trim().toUpperCase())
+    .filter(Boolean);
+  const knownIds = new Set(registry.map((r) => r.id.toUpperCase()));
+  const withdrawals = withdrawnIds
+    .filter((id) => knownIds.has(id))
+    .map((id) => ({ id, withdrawnAt: "2026-11-21T00:00:00.000Z" }));
+  const afterWithdrawals = applyParentAccountWithdrawals(registry, withdrawals);
+  const { accounts } = selectPublishableParentAccounts(afterWithdrawals, "marketing_web");
+  const parentAccountsStatus = getParentAccountsStatus(accounts.length);
 
-  const testimonials: PublicPilotTestimonial[] = payload.parent_testimonials
-    .filter((t) => {
-      if (withdrawn.has(t.testimonial_id.toUpperCase())) return false;
-      const permitted = t.permitted_channels ?? [
-        "web_testimonials",
-        "web_case_study",
-        "mobile_experiences",
-      ];
-      return permitted.includes(options.channel);
-    })
-    .map((t) => ({
-      id: t.testimonial_id,
-      theme: t.outcome_theme,
-      quote: t.redacted_quote,
-      attribution: "Parent in the Aivo pilot",
-      source: t.testimonial_source ?? "PILOT_PARENT_TESTIMONIAL",
-      materialConnectionDisclosure: null,
-    }));
+  const testimonials: PublicPilotTestimonial[] = accounts.map((a) => ({
+    id: a.id,
+    theme: a.theme,
+    quote: a.displayText,
+    attribution: a.attribution,
+    source: "PILOT_PARENT_TESTIMONIAL",
+    materialConnectionDisclosure: null,
+  }));
 
   const weeklyPoints: ModeledWeeklyPoint[] = payload.cohort_weekly_trajectory.map((w) => ({
     week: w.pilot_week,
@@ -151,6 +162,7 @@ export function getPublicFamilyExperiencesProjection(options: {
       "Parents who took part in the Aivo pilot share what homework and learning looked like at home. Identifying details have been removed.",
     testimonialSourceLabel: "De-identified pilot parent testimonials",
     testimonials,
+    parentAccountsStatus,
     fallbackToReportingExample: testimonials.length === 0,
     reportingExample: {
       heading: "How Aivo shows learning progress",

@@ -1969,18 +1969,25 @@ export const getTeamEntitlements = (id: ID) =>
     "family",
     `/api/learners/${encodeURIComponent(id)}/team/entitlements`,
     (w) => w,
-    () =>
-      ok<TeamEntitlements>({
+    () => {
+      const configuredOffer =
+        typeof process !== "undefined" ? (process.env?.AIVO_CONSUMER_OFFER_VERSION ?? "").trim() : "";
+      const offerVersion = configuredOffer === "2026-11-21.1" ? "2026-11-21.1" : "2026-08-15.1";
+      const freeParentLimit = offerVersion === "2026-11-21.1" ? 2 : 1;
+      return ok<TeamEntitlements>({
         learnerId: id,
         planId: "free",
         sponsorshipType: "free",
+        offerVersion,
+        offerVersionBasis: "acquisition",
         roles: {
-          parent: emptySeat("parent", 1),
+          parent: emptySeat("parent", freeParentLimit),
           caregiver: emptySeat("caregiver", 0),
           therapist: emptySeat("therapist", 0),
           teacher: emptySeat("teacher", 0),
         },
-      }),
+      });
+    },
   );
 // Flipped → family-svc collaboration (real care team + invite).
 export const listTeamMembers = (id: ID) =>

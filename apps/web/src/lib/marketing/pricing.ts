@@ -12,7 +12,15 @@
  */
 
 import type { PlanId } from "@aivo/billing-entitlements";
-import { PLAN_CATALOG, PLAN_CATALOG_VERSION, getDisplayPrice } from "@aivo/billing-entitlements";
+import {
+  BASELINE_CONSUMER_OFFER_VERSION,
+  PLAN_CATALOG_VERSION,
+  displayPriceForOffer,
+  getConsumerOffer,
+  isConsumerPlanId,
+  offerTermsFor,
+  planDefinitionForOffer,
+} from "@aivo/billing-entitlements";
 import { flag } from "./flags";
 
 export interface MarketingPlan {
@@ -26,6 +34,8 @@ export interface MarketingPlan {
   /** 0 = no trial. Drives the "Try X free for N days" CTA label. */
   trialDays: number;
   requiresCardForTrial: boolean;
+  /** Whether acquisition copy may advertise the trial under this offer version. */
+  trialPromotable?: boolean;
   /** Pooled weekly active-instruction minutes; `null` = unlimited. */
   weeklyMinutes: number | null;
   /** Always-included subjects. */
@@ -36,6 +46,8 @@ export interface MarketingPlan {
   includedTutorCount: number;
   seats: { parent: number | null; caregiver: number | null; therapist: number | null; teacher: number | null };
   selfServeCheckout: boolean;
+  /** Consumer offer version this plan entry was resolved from. */
+  offerVersion?: string;
 }
 
 export interface MarketingPricing {
@@ -50,21 +62,24 @@ export interface MarketingPricing {
 /** Plans shown on the family pricing page, in order. Enterprise lives on the institutional route. */
 const FAMILY_PLAN_ORDER: readonly PlanId[] = ["free", "pro", "premium"];
 
-function toMarketingPlan(id: PlanId): MarketingPlan {
-  const p = PLAN_CATALOG[id];
+function toMarketingPlan(id: PlanId, offerVersion: string): MarketingPlan {
+  const p = planDefinitionForOffer(id, offerVersion);
+  const terms = isConsumerPlanId(id) ? offerTermsFor(id, offerVersion) : null;
   return {
     id,
     name: p.displayName,
-    price: getDisplayPrice(id),
+    price: displayPriceForOffer(id, offerVersion),
     amountCents: p.amountCents,
     trialDays: p.trialDays,
     requiresCardForTrial: p.requiresPaymentMethodForTrial,
+    trialPromotable: (terms?.trialTermsStatus ?? "confirmed") === "confirmed" && p.trialDays > 0,
     weeklyMinutes: p.weeklyInstructionMinutes,
     coreSubjectCount: p.coreSubjects.length,
     selectableSubjectLimit: p.selectableSubjectLimit,
     includedTutorCount: p.includedTutors.length,
     seats: { ...p.collaborationLimits },
     selfServeCheckout: p.selfServeCheckout,
+    offerVersion,
   };
 }
 
@@ -76,16 +91,23 @@ function toMarketingPlan(id: PlanId): MarketingPlan {
  * change must degrade the page, never crash the marketing route or, worse,
  * render a partially-populated price.
  */
-export function getMarketingPricing(order: readonly PlanId[] = FAMILY_PLAN_ORDER): MarketingPricing {
+export function getMarketingPricing(
+  order: readonly PlanId[] = FAMILY_PLAN_ORDER,
+  offerVersion: string = BASELINE_CONSUMER_OFFER_VERSION,
+): MarketingPricing {
   const annualAvailable = flag("pricing.annual.enabled");
+  const resolvedVersion = getConsumerOffer(offerVersion)?.version ?? PLAN_CATALOG_VERSION;
   try {
-    const plans = order.map(toMarketingPlan);
+    if (offerVersion && !getConsumerOffer(offerVersion)) {
+      throw new Error(`unknown offer version: ${offerVersion}`);
+    }
+    const plans = order.map((id) => toMarketingPlan(id, resolvedVersion));
     // A plan with a paid interval but no amount is a broken catalog read, not a free plan.
     const broken = plans.some((p) => p.id !== "free" && p.amountCents === null);
     if (broken) throw new Error("catalog amounts missing");
-    return { plans, catalogVersion: PLAN_CATALOG_VERSION, annualAvailable, degraded: false };
+    return { plans, catalogVersion: resolvedVersion, annualAvailable, degraded: false };
   } catch {
-    return { plans: [], catalogVersion: PLAN_CATALOG_VERSION, annualAvailable: false, degraded: true };
+    return { plans: [], catalogVersion: resolvedVersion, annualAvailable: false, degraded: true };
   }
 }
 

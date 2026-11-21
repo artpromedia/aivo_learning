@@ -37,6 +37,10 @@ export interface FamilyPlanVM {
   annualDisplayPrice: string | null;
   trialDays: number;
   requiresCardForTrial: boolean;
+  /** Whether acquisition copy may advertise the trial under the served offer. */
+  trialPromotable?: boolean;
+  /** Consumer offer version this plan card was built from. */
+  offerVersion?: string;
   weeklyMinutes: number | null;
   coreSubjectCount: number;
   includedTutorCount: number;
@@ -97,8 +101,10 @@ export type FamilyPricingDegradedReason = "catalog_unreadable" | "catalog_mismat
 export interface FamilyPricingViewModel {
   degraded: boolean;
   degradedReason: FamilyPricingDegradedReason | null;
-  /** PLAN_CATALOG_VERSION. */
+  /** Resolved offer version (equals PLAN_CATALOG_VERSION on baseline). */
   catalogVersion: string;
+  /** Consumer offer version served by billing-svc (or baseline when offline). */
+  offerVersion?: string;
   plans: FamilyPlanVM[];
   annualAvailable: boolean;
   policy: HouseholdPolicyVM | null;

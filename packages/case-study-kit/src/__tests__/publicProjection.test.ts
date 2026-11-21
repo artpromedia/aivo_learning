@@ -1,24 +1,61 @@
 import { describe, expect, test } from "vitest";
+import { getValidatedCaseStudyPayload } from "../payload";
+import { buildParentAccountRegistry, type ParentAccountRecord } from "../parent-accounts";
 import {
   assertNoPrivateEvidenceLeak,
   getPublicFamilyExperiencesProjection,
 } from "../publicProjection";
 
+function makeVerifiedRecords(): ParentAccountRecord[] {
+  const payload = getValidatedCaseStudyPayload();
+  return buildParentAccountRegistry(payload.parent_testimonials).map((r) => ({
+    ...r,
+    verificationStatus: "VERIFIED_GUARDIAN_CONSENT",
+    consentRecordHash: `sha256-test-verified-${r.id.toLowerCase()}`,
+    approvedChannels: ["marketing_web"],
+  }));
+}
+
 describe("Public Family Experiences Projection — Boundary, Withdrawal & Modeled Graphics", () => {
-  test("exports all 6 de-identified pilot parent testimonials for public channels with zero private leaks", () => {
+  test("withholds unverified preview records by default while rendering modeled graphics with zero private leaks", () => {
     for (const channel of [
       "web_testimonials",
       "web_case_study",
       "mobile_experiences",
     ] as const) {
       const projection = getPublicFamilyExperiencesProjection({ channel });
-      expect(projection.testimonials).toHaveLength(6);
-      expect(projection.fallbackToReportingExample).toBe(false);
+      expect(projection.testimonials).toHaveLength(0);
+      expect(projection.parentAccountsStatus).toEqual({
+        state: "awaiting_verified_records",
+        required: 6,
+        publishable: 0,
+      });
+      expect(projection.fallbackToReportingExample).toBe(true);
       expect(projection.reportingExample.evidenceType).toBe(
         "modeled_digital_twin_illustration"
       );
       expect(projection.reportingExample.weeklyReporting.points).toHaveLength(12);
       expect(projection.reportingExample.domainComparison.domains).toHaveLength(5);
+
+      const serialized = JSON.stringify(projection);
+      expect(() => assertNoPrivateEvidenceLeak(serialized)).not.toThrow();
+    }
+  });
+
+  test("exports verified, channel-approved pilot parent testimonials with zero private leaks", () => {
+    const verifiedRecords = makeVerifiedRecords();
+    for (const channel of [
+      "web_testimonials",
+      "web_case_study",
+      "mobile_experiences",
+    ] as const) {
+      const projection = getPublicFamilyExperiencesProjection({
+        channel,
+        parentAccountRecords: verifiedRecords,
+      });
+      expect(projection.testimonials).toHaveLength(6);
+      expect(projection.parentAccountsStatus.state).toBe("published");
+      expect(projection.fallbackToReportingExample).toBe(false);
 
       for (const item of projection.testimonials) {
         expect(item.source).toBe("PILOT_PARENT_TESTIMONIAL");
@@ -35,6 +72,7 @@ describe("Public Family Experiences Projection — Boundary, Withdrawal & Modele
     const projection = getPublicFamilyExperiencesProjection({
       channel: "web_testimonials",
       withdrawnIds: ["PT-03"],
+      parentAccountRecords: makeVerifiedRecords(),
     });
 
     expect(projection.testimonials).toHaveLength(5);
@@ -53,6 +91,7 @@ describe("Public Family Experiences Projection — Boundary, Withdrawal & Modele
     const projection = getPublicFamilyExperiencesProjection({
       channel: "web_testimonials",
       withdrawnIds: ["PT-01", "PT-02", "PT-03", "PT-04", "PT-05", "PT-06"],
+      parentAccountRecords: makeVerifiedRecords(),
     });
 
     expect(projection.testimonials).toHaveLength(0);

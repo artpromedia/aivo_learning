@@ -25,11 +25,11 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
-  decision: planDecision(over.id, { annualAmountCents: null }),
+  decision: planDecision(over.id, { annualAmountCents: null, offerVersion: "2026-11-21.1" }),
   ...over,
 });
 
-const free = plan({ id: "free", name: "Aivo Free", amountCents: 0, weeklyMinutes: 60 });
+const free = plan({ id: "free", name: "Aivo Free", amountCents: 0, weeklyMinutes: 60, seats: { parent: 2, caregiver: 0, therapist: 0, teacher: 0 } });
 const pro = plan({ id: "pro", name: "Aivo Pro", amountCents: 11900, selectableSubjectLimit: 2, seats: { parent: 2, caregiver: 1, therapist: 0, teacher: 0 } });
 const premium = plan({
   id: "premium",
@@ -42,13 +42,13 @@ const premium = plan({
 const facts: CatalogFacts = { totalTutors: 14, freeTutors: 2, freeWeeklyMinutes: 60, proSelectableSubjects: 2, trialDays: 14, trialNeedsCard: false };
 
 describe("planFeatureRows", () => {
-  it("free: homework paid-only, IEP reports paid-only, core subjects, weekly minute allowance, primary parent only", () => {
+  it("free (2026-11-21.1): homework paid-only, IEP reports paid-only, core subjects, weekly minute allowance, 2 parents only", () => {
     expect(planFeatureRows(free, facts)).toEqual([
       { key: "homework", labelKey: "featureRows.homeworkNotIncluded", params: {} },
       { key: "iepReports", labelKey: "featureRows.iepReportsNone", params: {} },
       { key: "subjects", labelKey: "featureRows.subjectsCore", params: { count: 3 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyMinutes", params: { minutes: 60 } },
-      { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} },
+      { key: "careTeam", labelKey: "featureRows.seatsParentsOnly", params: { parent: 2 } },
     ]);
   });
 
@@ -174,6 +174,13 @@ describe("planFeatureRows", () => {
         ...free,
         decision: {
           ...free.decision,
+          collaboration: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 },
+        },
+      },
+      {
+        ...free,
+        decision: {
+          ...free.decision,
           collaboration: { parent: 1, caregiver: null, therapist: 0, teacher: 0 },
         },
       },
@@ -217,6 +224,7 @@ describe("planFeatureRows", () => {
       "seatsFullTeam",
       "seatsNone",
       "seatsParentsAndCaregivers",
+      "seatsParentsOnly",
       "seatsPerRole",
       "seatsUnspecified",
       "subjectsAll",

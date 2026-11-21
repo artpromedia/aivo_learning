@@ -121,6 +121,7 @@ export interface MonitoringCheckinEvent {
 }
 
 export type TestimonialVerificationStatus =
+  | "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
   | "VERIFIED_GUARDIAN_CONSENT"
   | "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE";
 
@@ -202,6 +203,7 @@ export const ALLOWED_TESTIMONIAL_KEYS = new Set<string>([
 ]);
 
 export const VALID_TESTIMONIAL_STATUSES = new Set<TestimonialVerificationStatus>([
+  "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
   "VERIFIED_GUARDIAN_CONSENT",
   "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
 ]);

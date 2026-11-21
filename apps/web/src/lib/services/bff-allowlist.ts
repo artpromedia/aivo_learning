@@ -311,6 +311,11 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/family/learners/:param/holiday-plans/:param/items/:param/move" },
     { method: "GET", pattern: "/api/family/learners/:param/holiday-plans/eligibility" },
     { method: "POST", pattern: "/api/family/learners/:param/holiday-plans/preview" },
+    // Versioned family offer (2026-11-21.1): parent IEP access status & scheduled report bundles.
+    { method: "GET", pattern: "/api/family/learners/:param/iep-access" },
+    { method: "GET", pattern: "/api/family/learners/:param/iep-reports" },
+    { method: "GET", pattern: "/api/family/learners/:param/iep-reports/:param" },
+    { method: "GET", pattern: "/api/family/learners/:param/iep-reports/:param/export" },
     { method: "POST", pattern: "/api/family/learners/:param/learning-periods" },
     { method: "GET", pattern: "/api/family/learners/:param/lesson-runs" },
     { method: "GET", pattern: "/api/family/learners/:param/mastery" },

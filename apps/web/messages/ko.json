@@ -17343,6 +17343,7 @@
         "weeklyMinutes": "주당 {minutes}분의 학습 시간",
         "weeklyUnlimited": "무제한 학습 시간",
         "seatsNone": "주 보호자 계정만 포함 — 추가 케어 팀 좌석 없음",
+        "seatsParentsOnly": "보호자 계정 {parent}명 — 추가 돌봄 팀 좌석 없음",
         "seatsEach": "{each, plural, other {돌봄 제공자·교사·치료사 각 #개의 케어 팀 좌석}}",
         "seatsPerRole": "케어 팀 좌석: {caregiver, plural, other {돌봄 제공자 #개}} · {teacher, plural, other {교사 #개}} · {therapist, plural, other {치료사 #개}}",
         "homeworkNotIncluded": "AI 숙제 도우미는 유료 플랜에서 이용 가능",

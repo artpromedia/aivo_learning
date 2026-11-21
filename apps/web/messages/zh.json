@@ -17343,6 +17343,7 @@
         "weeklyMinutes": "每周 {minutes} 分钟教学时长",
         "weeklyUnlimited": "教学时长不限",
         "seatsNone": "仅主家长账户，不含额外的关护团队席位",
+        "seatsParentsOnly": "{parent} 个家长账号 — 无额外照护团队席位",
         "seatsEach": "{each, plural, other {照护者、教师和治疗师各 # 个关护团队席位}}",
         "seatsPerRole": "关护团队席位：{caregiver, plural, other {照护者 # 个}} · {teacher, plural, other {教师 # 个}} · {therapist, plural, other {治疗师 # 个}}",
         "homeworkNotIncluded": "AI 作业助手包含在付费方案中",

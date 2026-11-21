@@ -17343,6 +17343,7 @@
         "weeklyMinutes": "{minutes} minutos de ensino por semana",
         "weeklyUnlimited": "Tempo de ensino ilimitado",
         "seatsNone": "Apenas a conta do responsável principal — sem vagas adicionais para a equipe de apoio",
+        "seatsParentsOnly": "{parent} contas de pais — sem vagas adicionais da equipe de apoio",
         "seatsEach": "{each, plural, one {Uma vaga de equipe de apoio para cada um} other {# vagas de equipe de apoio para cada um}}: um cuidador, um professor e um terapeuta",
         "seatsPerRole": "Vagas de equipe de apoio: {caregiver, plural, one {# cuidador} other {# cuidadores}} · {teacher, plural, one {# professor} other {# professores}} · {therapist, plural, one {# terapeuta} other {# terapeutas}}",
         "homeworkNotIncluded": "Assistente de tarefas com IA disponível nos planos pagos",

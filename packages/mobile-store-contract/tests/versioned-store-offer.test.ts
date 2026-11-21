@@ -8,7 +8,7 @@ import {
   storefrontPriceMatchesOffer,
 } from "../src/index.js";
 
-test("versioned store offer USD price points match 2026-11-20.1 and retain 2026-08-15.1", () => {
+test("versioned store offer USD price points match 2026-11-21.1 and retain 2026-08-15.1", () => {
   assert.equal(expectedStoreUsdCents("pro", ACTIVE_STORE_OFFER_VERSION), 11900);
   assert.equal(expectedStoreUsdCents("premium", ACTIVE_STORE_OFFER_VERSION), 14999);
   assert.equal(expectedStoreUsdCents("pro", LEGACY_STORE_OFFER_VERSION), 3999);

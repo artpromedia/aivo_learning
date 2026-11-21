@@ -8,7 +8,15 @@
  * the Free plan.
  */
 import { and, arrayContains, eq } from "drizzle-orm";
-import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
+import {
+  BASELINE_CONSUMER_OFFER_VERSION,
+  displayPriceForOffer,
+  isConsumerPlanId as isBillingConsumerPlanId,
+  offerTermsFor,
+  planDefinitionForOffer,
+  resolveAcquisitionOfferVersion,
+  resolveOfferVersion,
+} from "@aivo/billing-entitlements";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -22,8 +30,13 @@ import {
   type ConsumerPlanId,
 } from "./localPlanCatalog";
 
-/** The canonical catalog version — stamped on local reads exactly like billing-svc. */
-const LOCAL_PLAN_VERSION = PLAN_CATALOG_VERSION;
+function safeAcquisitionOfferVersion(): string {
+  try {
+    return resolveAcquisitionOfferVersion(process.env);
+  } catch {
+    return BASELINE_CONSUMER_OFFER_VERSION;
+  }
+}
 
 /**
  * Resolve + authorize the caller against a learner in the local roster. Admin roles see any
@@ -73,16 +86,29 @@ function sponsorshipFor(planId: ConsumerPlanId): "free" | "consumer" | "enterpri
 }
 
 /** Compose the canonical LearnerPlanInfo from the local assignment (Free when none). */
-export function toLearnerPlanInfo(learnerId: string, assignment: s.LearnerPlanAssignmentRow | null): LearnerPlanInfo {
+export function toLearnerPlanInfo(
+  learnerId: string,
+  assignment: (s.LearnerPlanAssignmentRow & { planVersion?: string | null }) | null,
+): LearnerPlanInfo {
   const planId = effectivePlanId(assignment);
-  const meta = LOCAL_PLAN_CATALOG[planId];
   const fromAssignment = assignment != null && planId !== "free";
+  const resolved = resolveOfferVersion({
+    planId,
+    storedVersion: fromAssignment ? (assignment.planVersion ?? null) : null,
+    acquisitionVersion: safeAcquisitionOfferVersion(),
+  });
+  const def = planDefinitionForOffer(planId, resolved.version);
+  const terms = isBillingConsumerPlanId(planId) ? offerTermsFor(planId, resolved.version) : null;
   return {
     learnerId,
     planId,
-    planVersion: LOCAL_PLAN_VERSION,
-    displayName: meta.displayName,
-    priceLabel: meta.priceLabel,
+    planVersion: resolved.version,
+    offerVersion: resolved.version,
+    offerVersionBasis: resolved.basis,
+    needsReconciliation: resolved.needsReconciliation,
+    displayName: def.displayName,
+    priceLabel: displayPriceForOffer(planId, resolved.version),
+    amountCents: def.amountCents,
     sponsorshipType: sponsorshipFor(planId),
     // Read the STORED status when the assignment drives the plan; only the
     // Free fallback (no entitling row) defaults to "active". A canceled paid
@@ -94,7 +120,10 @@ export function toLearnerPlanInfo(learnerId: string, assignment: s.LearnerPlanAs
     cancelAtPeriodEnd: false,
     currentPeriodEnd: null,
     selectedSubjects: fromAssignment && planId === "pro" ? assignment!.selectedSubjects : [],
-    selectableSubjectLimit: meta.selectableSubjectLimit,
+    selectableSubjectLimit: def.selectableSubjectLimit,
+    collaborationLimits: { ...def.collaborationLimits },
+    homeworkHelper: terms ? { ...terms.homeworkHelper } : null,
+    parentIepReport: terms ? { ...terms.parentIepReport } : null,
   };
 }
 

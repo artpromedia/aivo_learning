@@ -401,6 +401,8 @@ export interface TeamEntitlements {
   learnerId: ID;
   planId: "free" | "pro" | "premium" | "enterprise";
   sponsorshipType: "free" | "consumer" | "enterprise";
+  offerVersion?: string;
+  offerVersionBasis?: "stamped" | "baseline_default" | "acquisition";
   roles: Record<CollaborationSeatRole, RoleSeatEntitlement>;
 }
 
@@ -1098,8 +1100,12 @@ export interface LearnerPlanInfo {
   learnerId: ID;
   planId: LearnerPlanId;
   planVersion: string;
+  offerVersion?: string;
+  offerVersionBasis?: "stamped" | "baseline_default" | "acquisition";
+  needsReconciliation?: boolean;
   displayName: string;
   priceLabel: string;
+  amountCents?: number | null;
   sponsorshipType: "free" | "consumer" | "enterprise";
   status: string;
   source: "assignment" | "tenant" | "none";
@@ -1107,11 +1113,27 @@ export interface LearnerPlanInfo {
   currentPeriodEnd: string | null;
   selectedSubjects: string[];
   selectableSubjectLimit: number;
+  collaborationLimits?: {
+    parent: number | null;
+    caregiver: number | null;
+    therapist: number | null;
+    teacher: number | null;
+  };
+  homeworkHelper?: {
+    access: "unavailable" | "limited" | "unlimited";
+    monthlyActiveSeconds: number | null;
+    drawsOnWeeklyLearningPool: boolean;
+  } | null;
+  parentIepReport?: {
+    access: "unavailable" | "included";
+    cadence: "none" | "on_demand" | "monthly" | "weekly";
+  } | null;
 }
 
 export interface LearnerUsageInfo {
   learnerId: ID;
   planId: LearnerPlanId;
+  offerVersion?: string;
   usageWeek: string;
   usageLimited: boolean;
   weeklyLimitSeconds: number | null;
@@ -1119,6 +1141,15 @@ export interface LearnerUsageInfo {
   reservedSeconds: number;
   remainingSeconds: number | null;
   resetsAt: string | null;
+  homeworkHelper?: {
+    access: "unavailable" | "limited" | "unlimited" | "unknown";
+    monthlyLimitSeconds: number | null;
+    usedSeconds: number;
+    remainingSeconds: number | null;
+    resetsAt: string | null;
+    periodStart?: string | null;
+    periodEnd?: string | null;
+  } | null;
 }
 
 export interface LearnerSubjectOption { id: string; name: string }

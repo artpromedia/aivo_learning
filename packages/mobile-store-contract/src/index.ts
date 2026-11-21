@@ -203,11 +203,11 @@ export function entitlementForStoreProductId(productId: string): StoreProductEnt
  * Store offer versions aligned with `@aivo/billing-entitlements` catalog
  * versions. Existing subscribers retain their purchased offer version via
  * server receipt lineage (`learner_plan_assignments.plan_version`) while new
- * U.S. purchases verify the active 2026-11-20.1 price points ($119.00 Pro /
+ * U.S. purchases verify the active 2026-11-21.1 price points ($119.00 Pro /
  * $149.99 Premium) against the live storefront before purchase.
  */
 export const LEGACY_STORE_OFFER_VERSION = "2026-08-15.1" as const;
-export const ACTIVE_STORE_OFFER_VERSION = "2026-11-20.1" as const;
+export const ACTIVE_STORE_OFFER_VERSION = "2026-11-21.1" as const;
 
 export type StoreOfferVersion =
   | typeof LEGACY_STORE_OFFER_VERSION

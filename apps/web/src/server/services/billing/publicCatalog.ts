@@ -46,11 +46,42 @@ const planSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().optional(),
+    version: z.string().min(1).optional(),
+    offerVersion: z.string().min(1).optional(),
     amountCents: z.number().int().min(0).nullable().optional(),
     annualAmountCents: z.number().int().min(0).nullable().optional(),
     selfServeCheckout: z.boolean().optional(),
     trialDays: z.number().int().min(0).optional(),
     requiresPaymentMethodForTrial: z.boolean().optional(),
+    trialTermsStatus: z.string().optional(),
+    trialPromotable: z.boolean().optional(),
+    collaborationLimits: z
+      .object({
+        parent: z.number().int().min(0).nullable().optional(),
+        caregiver: z.number().int().min(0).nullable().optional(),
+        therapist: z.number().int().min(0).nullable().optional(),
+        teacher: z.number().int().min(0).nullable().optional(),
+      })
+      .passthrough()
+      .optional(),
+    homeworkHelper: z
+      .object({
+        access: z.enum(["unavailable", "limited", "unlimited"]),
+        monthlyActiveSeconds: z.number().int().min(0).nullable(),
+        monthlyMinutes: z.number().int().min(0).nullable().optional(),
+        drawsOnWeeklyLearningPool: z.boolean(),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
+    parentIepReport: z
+      .object({
+        access: z.enum(["unavailable", "included"]),
+        cadence: z.enum(["none", "on_demand", "monthly", "weekly"]),
+      })
+      .passthrough()
+      .nullable()
+      .optional(),
   })
   .passthrough();
 
@@ -65,6 +96,7 @@ const addonSchema = z
 
 const catalogSchema = z
   .object({
+    offerVersion: z.string().min(1).optional(),
     plans: z.array(planSchema).min(1),
     addons: z.array(addonSchema).optional(),
     householdDiscountPolicy: policySchema.optional(),

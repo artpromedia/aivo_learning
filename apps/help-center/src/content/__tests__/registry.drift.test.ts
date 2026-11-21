@@ -2,14 +2,16 @@ import { describe, it, expect } from "vitest";
 // Canonical sources of truth, resolved to their TypeScript SOURCE by vitest
 // aliases (see vitest.config.ts) — no prior package build required.
 import {
+  FAMILY_OFFER_2026_11_VERSION,
   PLAN_CATALOG,
   ALL_PLAN_IDS as CANON_PLAN_IDS,
   ADDON_CATALOG,
   ALL_ADDON_IDS as CANON_ADDON_IDS,
   ALL_TUTOR_KEYS,
-  getDisplayPrice,
+  displayPriceForOffer,
   getAddOnDisplayPrice,
   getIncludedTutorSkusForPlan,
+  planCatalogForOffer,
 } from "@aivo/billing-entitlements";
 import { TUTORS } from "@aivo/brand/tutors";
 import {
@@ -25,27 +27,29 @@ import {
 /**
  * Drift gates: the help center's local registry snapshot MUST stay consistent
  * with the AIVO sources of truth. Tutor data is validated against @aivo/brand;
- * plan facts are validated field-by-field against the canonical 4-tier catalog
- * in @aivo/billing-entitlements (PLAN_CATALOG) — ids, prices, trial length,
- * card-required trial policy, weekly minutes, and tutor counts. Any help
- * article claim derived from PLAN_REGISTRY is therefore pinned to the same
- * catalog checkout charges from.
+ * plan facts are validated field-by-field against the canonical 2026-11-21.1
+ * family offer catalog in @aivo/billing-entitlements — ids, prices, trial
+ * length, card-required trial policy, weekly minutes, and tutor counts. Any
+ * help article claim derived from PLAN_REGISTRY is therefore pinned to the
+ * same catalog checkout charges from.
  */
-describe("plan registry drift (vs @aivo/billing-entitlements PLAN_CATALOG)", () => {
+const ACTIVE_OFFER_CATALOG = planCatalogForOffer(FAMILY_OFFER_2026_11_VERSION);
+
+describe("plan registry drift (vs @aivo/billing-entitlements 2026-11-21.1 offer)", () => {
   it("models exactly the canonical plan ids, in catalog order", () => {
     expect([...ALL_PLAN_IDS]).toEqual([...CANON_PLAN_IDS]);
     expect([...ALL_PLAN_IDS]).toEqual(["free", "pro", "premium", "enterprise"]);
   });
 
   for (const plan of PLAN_REGISTRY) {
-    const canon = PLAN_CATALOG[plan.id];
+    const canon = ACTIVE_OFFER_CATALOG[plan.id];
 
     describe(plan.id, () => {
       it("matches the catalog price", () => {
         expect(plan.priceCents).toBe(canon.amountCents);
         // Paid per-learner tiers must show the catalog's display price verbatim.
         if (canon.pricingModel === "per_learner" && (canon.amountCents ?? 0) > 0) {
-          expect(plan.priceLabel).toBe(getDisplayPrice(plan.id));
+          expect(plan.priceLabel).toBe(displayPriceForOffer(plan.id, FAMILY_OFFER_2026_11_VERSION));
         }
         // Contract tiers must not display a number at all.
         if (canon.pricingModel === "contract") {

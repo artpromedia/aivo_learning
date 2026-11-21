@@ -17343,6 +17343,7 @@
         "weeklyMinutes": "{minutes} Minuten Unterricht pro Woche",
         "weeklyUnlimited": "Unbegrenzte Unterrichtszeit",
         "seatsNone": "Nur das Hauptelternkonto – keine zusätzlichen Plätze für das Betreuungsteam",
+        "seatsParentsOnly": "{parent} Elternkonten — keine zusätzlichen Betreuungsteam-Plätze",
         "seatsEach": "{each, plural, one {Je ein Betreuungsteam-Platz} other {Je # Betreuungsteam-Plätze}} für eine betreuende Person, eine Lehrkraft und eine:n Therapeut:in",
         "seatsPerRole": "Betreuungsteam-Plätze: {caregiver, plural, one {# betreuende Person} other {# Betreuende}} · {teacher, plural, one {# Lehrkraft} other {# Lehrkräfte}} · {therapist, plural, one {# Therapeut:in} other {# Therapeut:innen}}",
         "homeworkNotIncluded": "KI-Hausaufgabenhilfe in den kostenpflichtigen Tarifen enthalten",

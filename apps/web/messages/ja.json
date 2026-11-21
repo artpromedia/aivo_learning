@@ -17343,6 +17343,7 @@
         "weeklyMinutes": "週{minutes}分の学習時間",
         "weeklyUnlimited": "学習時間は無制限",
         "seatsNone": "主保護者アカウントのみ（ケアチーム用の追加席なし）",
+        "seatsParentsOnly": "保護者アカウント{parent}名 — 追加ケアチーム枠なし",
         "seatsEach": "{each, plural, other {介助者・教師・セラピストにそれぞれ # 席のケアチーム席}}",
         "seatsPerRole": "ケアチーム席：{caregiver, plural, other {介助者 # 席}} · {teacher, plural, other {教師 # 席}} · {therapist, plural, other {セラピスト # 席}}",
         "homeworkNotIncluded": "AI宿題ヘルパーは有料プランで利用可能",

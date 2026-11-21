@@ -94,7 +94,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
   {
     id: "pro",
     name: "Aivo Pro",
-    priceLabel: "$119.00/learner/month",
+    priceLabel: "$119/learner/month",
     priceCents: 11900,
     tagline: "Core plus 2 selected additional subjects, 120 active min/mo AI Homework Helper, and monthly IEP progress reports.",
     selfServe: true,

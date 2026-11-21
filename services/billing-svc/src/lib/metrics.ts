@@ -101,7 +101,7 @@ export const couponsRedeemed = createCounter("billing_coupons_redeemed_total", [
 // grace_period to expired once their grace_ends_at had passed (G-049).
 export const tutorAddonGraceExpired = createCounter("billing_tutor_addon_grace_expired_total");
 
-// 2026-11-20.1 family offer operational monitoring (non-sensitive dimensions only).
+// 2026-11-21.1 family offer operational monitoring (non-sensitive dimensions only).
 export const offerVersionMismatches = createCounter("billing_offer_version_mismatches_total", [
   "rail",
   "reason",
