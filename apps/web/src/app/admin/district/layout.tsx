@@ -56,7 +56,7 @@ export default async function DistrictAdminLayout({ children }: { children: Reac
     const t = await getTranslations("admin");
     return (
       <div className="mx-auto max-w-md py-10">
-        <PermissionDenied title={t("deniedTitle")} body={t("deniedBody")} />
+        <PermissionDenied className="admin-permission-panel" title={t("deniedTitle")} body={t("deniedBody")} />
       </div>
     );
   }

@@ -20,7 +20,7 @@ export async function PermissionChangedState({
 }) {
   const t = await getTranslations();
   return (
-    <div className="mx-auto max-w-lg rounded-card border border-default bg-card p-8 text-center">
+    <div className="admin-permission-panel mx-auto max-w-lg rounded-card border border-default bg-card p-8 text-center">
       <div aria-hidden="true" className="mb-3 flex justify-center">
         <LockKeyhole className="size-8" />
       </div>
@@ -28,7 +28,7 @@ export async function PermissionChangedState({
       <p className="mt-2 text-sm text-muted">{t(bodyKey)}</p>
       <Link
         href={safeHref}
-        className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-input bg-gradient-primary px-5 text-sm font-semibold text-white"
+        className="admin-primary-action mt-5 inline-flex min-h-[44px] items-center justify-center rounded-input bg-gradient-primary px-5 text-sm font-semibold text-white"
       >
         {t(safeLabelKey)}
       </Link>

@@ -18918,7 +18918,7 @@
           "neverLaunched": "لم تُسجل عمليات تشغيل LTI بعد",
           "autoRecordedNotice": "{count} عملية نشر بانتظار تأكيد التسجيل",
           "passbackIssues": "{failed} فشل · {dead} محاولات إرجاع AGS مستنفدة",
-          "toolConfigTitle": "تكوين أداة AIVO LTI 1.3",
+          "toolConfigTitle": "تكوين أداة Aivo LTI 1.3",
           "fieldLoginUrl": "عنوان بدء تسجيل الدخول OIDC",
           "fieldLaunchUrl": "عنوان إعادة التوجيه / التشغيل",
           "fieldJwksUrl": "عنوان مجموعة المفاتيح العامة (JWKS)",

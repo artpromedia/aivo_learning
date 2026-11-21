@@ -18,7 +18,7 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
   const orgKindLabel = t(`admin.orgKind.${vm.scope.orgKind}`);
   const roleLabel = t(`admin.roles.${vm.role}`);
   return (
-    <header className="flex flex-col gap-3">
+    <header className="admin-dashboard-scope flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="font-heading text-2xl font-bold leading-tight tracking-[-0.015em] text-ink sm:text-3xl">
           {vm.scope.displayName ?? t("admin.dashboard.header.fallbackWorkspace")}
@@ -42,11 +42,16 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
           lastVerifiedAt={vm.lastVerifiedAt}
         />
         {vm.periodAware ? (
-          <div className="flex min-w-0 max-w-full items-center gap-1 sm:flex-1">
+          <div className="admin-period-row flex min-w-0 max-w-full items-center gap-1 sm:flex-1">
             <AdminPeriodRange
               label={t("admin.dashboard.toolbar.periodLabel")}
               options={ACADEMIC_PERIODS.map((p) => ({
-                href: `/admin?period=${p}`,
+                href: `/admin?${new URLSearchParams({
+                  period: p,
+                  ...(vm.scope.schoolIdSource === "selected" && vm.scope.schoolId
+                    ? { school: vm.scope.schoolId }
+                    : {}),
+                })}`,
                 current: vm.period === p,
                 label: t(`admin.dashboard.period.option.${p}`),
               }))}
@@ -63,7 +68,7 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
               ) : !vm.periodResolution.resolved ? (
                 // Honest non-resolution: no term calendar → fixed fallback,
                 // stated in words. Never a silently pretended term.
-                <span className="ms-1 shrink-0 whitespace-nowrap rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning" role="status">
+                <span className="ms-1 shrink-0 whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900" role="status">
                   {t(
                     vm.periodResolution.reasonCode === "calendar_unreadable"
                       ? "admin.dashboard.period.calendarUnreadable"

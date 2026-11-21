@@ -1,0 +1,124 @@
+@media (forced-colors: none) {
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace {
+    --focus-ring-color: var(--reference-violet-focus);
+    --admin-context-surface: var(--reference-sage);
+    --admin-selected-surface: var(--reference-lavender);
+    --admin-selected-ink: var(--reference-lavender-deep);
+    --admin-unavailable-surface: var(--reference-peach-band);
+    font-weight: 400;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace #main {
+    max-inline-size: var(--reference-container);
+    margin-inline: auto;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace #main h1 {
+    font-size: clamp(1.75rem, 1.55rem + 0.8vw, 2.25rem);
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace #main :is([data-e2e="admin-data-grid"], [data-e2e="admin-home-primary"], .admin-dashboard-section) h2 {
+    font-size: 1.25rem;
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace #main [data-e2e="admin-page-header"] h1 + p {
+    color: var(--fg-3);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace :is(.admin-dashboard-scope, .admin-school-scope, [data-e2e="admin-home-primary"]) {
+    background-color: var(--admin-context-surface);
+    border-radius: var(--workspace-radius-panel);
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace .admin-dashboard-scope {
+    border: 1px solid var(--border-default);
+    padding: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace .admin-area-label {
+    background-color: var(--admin-selected-surface);
+    border-radius: var(--radius-action);
+    color: var(--admin-selected-ink);
+    font-weight: 650;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace :is([data-e2e="admin-nav-link"], .admin-period-option) {
+    font-weight: 650;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace :is(.admin-period-row, .admin-period-range) {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace .admin-period-row {
+    flex: 1 1 auto;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace :is([data-e2e="admin-nav-link"][aria-current="page"], .admin-period-option[aria-current="true"]) {
+    background-color: var(--admin-selected-surface);
+    color: var(--admin-selected-ink);
+    box-shadow: none;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace [data-e2e="admin-nav-link"][aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) :is(.admin-workspace, body:has(.admin-workspace) [aria-modal="true"]) :is(.action-primary, .admin-primary-action, [data-primary-action]) {
+    background: var(--action-bg);
+    border-radius: var(--radius-action);
+    box-shadow: none;
+    color: var(--action-fg);
+    font-family: var(--font-body);
+    font-weight: 700;
+    transform: none;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) :is(.admin-workspace, body:has(.admin-workspace) [aria-modal="true"]) :is(.action-primary, .admin-primary-action, [data-primary-action]):hover:not(:disabled) {
+    background: var(--action-hover);
+    filter: none;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) :is(.admin-workspace, body:has(.admin-workspace) [aria-modal="true"]) :is(.action-primary, .admin-primary-action, [data-primary-action], [data-e2e="admin-nav-link"], .admin-period-option):focus-visible {
+    outline-color: var(--reference-violet-focus);
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace :is([data-e2e="admin-data-grid"], [data-e2e="admin-stat-strip"] dl > div, .admin-panel) {
+    border-radius: var(--workspace-radius-card);
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace [data-e2e="admin-grid-card"] {
+    border-radius: var(--workspace-radius-row);
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace [data-e2e="admin-data-grid"] .admin-grid-control {
+    min-block-size: 24px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace [data-e2e="admin-stat-strip"] dd.tabular-nums {
+    font-size: 1.5rem;
+    font-weight: 750;
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace :is(.admin-unavailable-panel, .admin-permission-panel) {
+    background-color: var(--admin-unavailable-surface);
+  }
+
+  :root[data-workspace-theme="warm"]:not(.dark, [data-theme="dark"], [data-contrast="high"], [data-sensory="focus"], [data-sensory="calm"], [data-lowstim="on"]) .admin-workspace :is(.admin-permission-panel h3, [role="dialog"] h2) {
+    font-weight: 750;
+  }
+}

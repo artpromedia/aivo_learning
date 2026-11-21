@@ -18918,7 +18918,7 @@
           "neverLaunched": "まだ LTI 起動の記録がありません",
           "autoRecordedNotice": "{count} 件のデプロイが登録確認待ちです",
           "passbackIssues": "{failed} 件失敗 · {dead} 件再試行上限の AGS 成績連携",
-          "toolConfigTitle": "AIVO LTI 1.3 ツール構成",
+          "toolConfigTitle": "Aivo LTI 1.3 ツール構成",
           "fieldLoginUrl": "OIDC ログイン開始 URL",
           "fieldLaunchUrl": "リダイレクト / 起動 URL",
           "fieldJwksUrl": "公開鍵セット (JWKS) URL",

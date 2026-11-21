@@ -18918,7 +18918,7 @@
           "neverLaunched": "Noch keine LTI-Starts erfasst",
           "autoRecordedNotice": "{count} Bereitstellung wartet auf Registrierungsbestätigung",
           "passbackIssues": "{failed} fehlgeschlagen · {dead} erschöpfte AGS-Notenrückgaben",
-          "toolConfigTitle": "AIVO LTI-1.3-Tool-Konfiguration",
+          "toolConfigTitle": "Aivo LTI-1.3-Tool-Konfiguration",
           "fieldLoginUrl": "OIDC-Login-Initiierungs-URL",
           "fieldLaunchUrl": "Weiterleitungs- / Start-URL",
           "fieldJwksUrl": "Öffentliche Schlüssel-URL (JWKS)",

@@ -1,5 +1,5 @@
 import { test, expect, type BrowserContext } from "@playwright/test";
-import { mintTenantCookie, type Role } from "../../utils/session";
+import { mintSchoolCookie, mintTenantCookie, type Role } from "../../utils/session";
 
 /**
  * Customer-admin command-center journeys (redesign Phase 17 + failure-model
@@ -115,4 +115,52 @@ test.describe("dashboard keyboard access", () => {
     await expect(skip).toBeFocused();
     await context.close();
   });
+});
+
+test("warm admin styles distinguish the selected route and primary task", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await signInScoped(context, baseURL!, "school_admin");
+  const page = await context.newPage();
+  await page.goto("/admin");
+  const root = page.locator("html[data-workspace-theme='warm']");
+  await expect(root).toHaveCount(1);
+  try {
+    await expect(page.locator("main h1")).toHaveCSS("font-weight", "750");
+    const current = page.locator("[data-e2e='admin-nav-link'][aria-current='page']").first();
+    await expect(current).toHaveCSS("background-color", "rgb(233, 220, 250)");
+    await expect(current).toHaveCSS("color", "rgb(66, 37, 109)");
+    await expect(current).toHaveCSS("font-weight", "650");
+    const action = page.locator("[data-e2e='admin-home-primary-button']");
+    await expect(action).toHaveCSS("background-color", "rgb(104, 54, 170)");
+    await expect(action).toHaveCSS("border-top-left-radius", "9999px");
+    await expect(action).toHaveCSS("font-weight", "700");
+    await root.evaluate((el) => el.setAttribute("data-sensory", "focus"));
+    await expect(page.locator("main h1")).toHaveCSS("font-weight", "500");
+  } finally {
+    await context.close();
+  }
+});
+
+test("changing the dashboard period preserves the verified selected campus", async ({ browser, baseURL }) => {
+  const context = await browser.newContext();
+  const primary = "bbbb1111-2222-4333-8444-0000000000bb";
+  const selected = "cccc1111-2222-4333-8444-0000000000cc";
+  const [name, value] = mintSchoolCookie("school_admin", {
+    tenantId: TENANT,
+    schoolId: primary,
+    availableSchoolIds: [primary, selected],
+  }).split("=");
+  await context.addCookies([{ name, value, url: baseURL!, httpOnly: true, sameSite: "Lax" }]);
+  try {
+    const page = await context.newPage();
+    await page.goto(`/admin?school=${selected}`);
+    const period = page.getByRole("navigation", { name: "Trend period" });
+    const link = period.getByRole("link", { name: "7 days" });
+    await expect(link).toHaveAttribute("href", `/admin?period=7d&school=${selected}`);
+    await link.click();
+    await expect(page).toHaveURL(`/admin?period=7d&school=${selected}`);
+    await expect(period.getByRole("link", { name: "7 days" })).toHaveAttribute("aria-current", "true");
+  } finally {
+    await context.close();
+  }
 });

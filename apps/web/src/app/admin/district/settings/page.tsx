@@ -302,7 +302,7 @@ function EditorFooter({
         <Button variant="ghost" size="sm" onClick={onCancel} disabled={saving}>
           {t("settingsCancel")}
         </Button>
-        <Button variant="dark" size="sm" onClick={onSave} loading={saving} disabled={saving}>
+        <Button className="admin-primary-action" variant="dark" size="sm" onClick={onSave} loading={saving} disabled={saving}>
           {saving ? t("settingsSaving") : t("settingsSave")}
         </Button>
       </div>

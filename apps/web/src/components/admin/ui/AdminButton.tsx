@@ -21,7 +21,7 @@ type AdminButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANT_CLASSES: Record<AdminButtonVariant, string> = {
   primary:
-    "bg-gradient-primary text-white shadow-purple hover:-translate-y-px active:translate-y-0",
+    "admin-primary-action bg-gradient-primary text-white shadow-purple hover:-translate-y-px active:translate-y-0",
   secondary:
     "border border-default bg-card text-ink hover:bg-surface-hover",
   ghost: "text-primary hover:bg-surface-hover",

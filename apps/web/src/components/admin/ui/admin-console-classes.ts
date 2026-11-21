@@ -12,7 +12,7 @@ export const ADMIN_SECONDARY_BUTTON = `inline-flex min-h-[44px] items-center jus
 
 export const ADMIN_TEXT_LINK = `font-semibold text-ink underline underline-offset-2 hover:no-underline ${FOCUS}`;
 
-export const ADMIN_PANEL = "rounded-lg border border-default bg-card p-4 min-[834px]:p-5";
+export const ADMIN_PANEL = "admin-panel rounded-lg border border-default bg-card p-4 min-[834px]:p-5";
 
 export const ADMIN_PANEL_TITLE = "font-heading text-lg font-bold text-ink";
 

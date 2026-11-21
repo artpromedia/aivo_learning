@@ -58,7 +58,7 @@ export function SchoolScopeBar({
   // the page before any data was fetched) refines which campus this VIEW
   // is scoped to. Display only — never an authority.
   const urlSchool = params.get("school");
-  const effective = urlSchool && campuses.some((c) => c.id === urlSchool) ? urlSchool : current;
+  const effective = urlSchool?.trim() || current;
   const active = campuses.find((c) => c.id === effective) ?? null;
   const switchable = campuses.length >= 2;
 
@@ -95,7 +95,7 @@ export function SchoolScopeBar({
     <div
       aria-label={t("barLabel")}
       role="region"
-      className="mb-4 flex flex-col gap-2 rounded-card border border-default bg-card px-3 py-2.5 sm:min-h-[56px] sm:flex-row sm:items-center sm:gap-4 sm:py-0"
+      className="admin-school-scope mb-4 flex flex-col gap-2 rounded-card border border-default bg-card px-3 py-2.5 sm:min-h-[56px] sm:flex-row sm:items-center sm:gap-4 sm:py-0"
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <Building2 className="size-4 shrink-0 text-muted" aria-hidden />
@@ -177,7 +177,7 @@ export function SchoolScopeBar({
               {t("campus")}
             </span>
             <span className="mt-0.5 block truncate text-sm font-extrabold text-ink">
-              {active ? active.name : t("singleCampus")}
+              {active ? active.name : urlSchool?.trim() ? t("selectCampus") : t("singleCampus")}
             </span>
           </span>
         </div>

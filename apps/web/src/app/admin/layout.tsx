@@ -4,6 +4,7 @@ import { AdminConsoleShell } from "@/components/admin/shell/AdminConsoleShell";
 import { RoleDenied } from "@/components/shell/RoleDenied";
 import { ImpersonationBanner } from "@/components/admin/ImpersonationBanner";
 import { ADMIN_ROLES } from "@/lib/admin/access";
+import "./admin-workspace.css";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Platform Admin is intentionally ABSENT: this customer-facing app serves only

@@ -61,7 +61,7 @@ export async function AdminConsoleTopbar({ user, areaLabel }: { user: User; area
       </Link>
       <span
         title={areaLabel}
-        className="min-w-0 max-w-[8rem] truncate rounded-sm border border-default px-2 py-0.5 text-xs font-bold text-ink-2 md:max-w-[14rem]"
+        className="admin-area-label min-w-0 max-w-[8rem] truncate rounded-sm border border-default px-2 py-0.5 text-xs font-bold text-ink-2 md:max-w-[14rem]"
       >
         {areaLabel}
       </span>

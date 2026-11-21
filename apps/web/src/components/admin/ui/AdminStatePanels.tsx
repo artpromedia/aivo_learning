@@ -43,7 +43,7 @@ export function AdminUnavailablePanel({
 }) {
   const t = useTranslations("admin.statePanels");
   return (
-    <div role="status" data-state-id={"data.unavailable" satisfies AdminStateId} className={cn(SHELL, "bg-card", className)}>
+    <div role="status" data-state-id={"data.unavailable" satisfies AdminStateId} className={cn(SHELL, "admin-unavailable-panel bg-card", className)}>
       <CircleSlash className="size-6 text-muted" aria-hidden />
       <p className="text-sm font-bold text-ink">{title ?? t("unavailableTitle")}</p>
       <p className="max-w-md text-sm">{reason ?? t("unavailableBody")}</p>
@@ -125,7 +125,7 @@ export function AdminPermissionDeniedPanel({
 }) {
   const t = useTranslations("admin.statePanels");
   return (
-    <div role="status" data-state-id={"perm.noConsole" satisfies AdminStateId} className={cn(SHELL, "bg-ws-panel py-12", className)}>
+    <div role="status" data-state-id={"perm.noConsole" satisfies AdminStateId} className={cn(SHELL, "admin-permission-panel bg-ws-panel py-12", className)}>
       <Lock className="size-6 text-muted" aria-hidden />
       <h2 className="font-heading text-lg font-bold text-ink">{title ?? t("deniedTitle")}</h2>
       <p className="max-w-md text-sm">{body ?? t("deniedBody")}</p>

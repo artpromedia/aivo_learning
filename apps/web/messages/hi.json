@@ -18918,7 +18918,7 @@
           "neverLaunched": "अभी तक कोई LTI लॉन्च दर्ज नहीं हुआ",
           "autoRecordedNotice": "{count} डिप्लॉयमेंट पंजीकरण पुष्टि की प्रतीक्षा में",
           "passbackIssues": "{failed} विफल · {dead} समाप्त AGS पासबैक",
-          "toolConfigTitle": "AIVO LTI 1.3 टूल कॉन्फ़िगरेशन",
+          "toolConfigTitle": "Aivo LTI 1.3 टूल कॉन्फ़िगरेशन",
           "fieldLoginUrl": "OIDC लॉगिन प्रारंभ URL",
           "fieldLaunchUrl": "रीडायरेक्ट / लॉन्च URL",
           "fieldJwksUrl": "पब्लिक कीसेट (JWKS) URL",

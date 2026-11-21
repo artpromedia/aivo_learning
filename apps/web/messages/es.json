@@ -18918,7 +18918,7 @@
           "neverLaunched": "Aún no se han registrado inicios LTI",
           "autoRecordedNotice": "{count} implementación esperando confirmación de registro",
           "passbackIssues": "{failed} fallido(s) · {dead} retorno(s) AGS agotado(s)",
-          "toolConfigTitle": "Configuración de herramienta LTI 1.3 de AIVO",
+          "toolConfigTitle": "Configuración de herramienta LTI 1.3 de Aivo",
           "fieldLoginUrl": "URL de inicio de sesión OIDC",
           "fieldLaunchUrl": "URL de redirección / inicio",
           "fieldJwksUrl": "URL del conjunto de claves públicas (JWKS)",

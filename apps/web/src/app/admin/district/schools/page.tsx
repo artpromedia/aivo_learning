@@ -136,7 +136,7 @@ export default function DistrictSchoolsPage() {
             >
               {t("schoolsImport")}
             </Link>
-            <Button onClick={() => setAddOpen(true)} variant="dark" size="sm">{t("schoolsAdd")}</Button>
+            <Button className="admin-primary-action" onClick={() => setAddOpen(true)} variant="dark" size="sm">{t("schoolsAdd")}</Button>
           </>
         }
       />
@@ -254,7 +254,7 @@ export default function DistrictSchoolsPage() {
             >
               {tc("actions.cancel")}
             </Button>
-            <Button type="submit" variant="dark" size="sm" disabled={adding || !name.trim()}>
+            <Button className="admin-primary-action" type="submit" variant="dark" size="sm" disabled={adding || !name.trim()}>
               {adding ? t("schoolsAdding") : t("schoolsAdd")}
             </Button>
           </div>

@@ -13053,7 +13053,7 @@
           "neverLaunched": "No LTI launches recorded yet",
           "autoRecordedNotice": "{count} deployment awaiting registration confirmation",
           "passbackIssues": "{failed} failed · {dead} exhausted AGS passback",
-          "toolConfigTitle": "AIVO LTI 1.3 tool configuration",
+          "toolConfigTitle": "Aivo LTI 1.3 tool configuration",
           "fieldLoginUrl": "OIDC Initiate Login URL",
           "fieldLaunchUrl": "Redirect / Launch URL",
           "fieldJwksUrl": "Public Keyset (JWKS) URL",

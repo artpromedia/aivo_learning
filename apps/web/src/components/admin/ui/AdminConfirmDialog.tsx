@@ -127,7 +127,7 @@ export function AdminConfirmDialog({
             onClick={() => (stepUp ? setPhase("stepUp") : void run(null))}
             className={cn(
               "inline-flex min-h-[36px] items-center gap-1.5 rounded-sm px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60",
-              tone === "danger" ? "bg-red-700 text-white hover:bg-red-800" : "bg-action text-action-fg hover:bg-action-hover",
+              tone === "danger" ? "bg-red-700 text-white hover:bg-red-800" : "admin-primary-action bg-action text-action-fg hover:bg-action-hover",
             )}
           >
             {stepUp ? <ShieldCheck className="size-4" aria-hidden /> : null}

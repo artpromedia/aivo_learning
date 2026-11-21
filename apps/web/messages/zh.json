@@ -18918,7 +18918,7 @@
           "neverLaunched": "尚无 LTI 启动记录",
           "autoRecordedNotice": "{count} 个部署等待注册确认",
           "passbackIssues": "{failed} 次失败 · {dead} 次耗尽重试的 AGS 成绩回传",
-          "toolConfigTitle": "AIVO LTI 1.3 工具配置",
+          "toolConfigTitle": "Aivo LTI 1.3 工具配置",
           "fieldLoginUrl": "OIDC 启动登录 URL",
           "fieldLaunchUrl": "重定向 / 启动 URL",
           "fieldJwksUrl": "公钥集 (JWKS) URL",

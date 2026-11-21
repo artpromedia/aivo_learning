@@ -18918,7 +18918,7 @@
           "neverLaunched": "Aucun lancement LTI enregistré pour le moment",
           "autoRecordedNotice": "{count} déploiement en attente de confirmation d'enregistrement",
           "passbackIssues": "{failed} échec(s) · {dead} retour(s) AGS épuisé(s)",
-          "toolConfigTitle": "Configuration de l'outil LTI 1.3 AIVO",
+          "toolConfigTitle": "Configuration de l'outil LTI 1.3 Aivo",
           "fieldLoginUrl": "URL d'initiation de connexion OIDC",
           "fieldLaunchUrl": "URL de redirection / lancement",
           "fieldJwksUrl": "URL du jeu de clés publiques (JWKS)",

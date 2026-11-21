@@ -169,7 +169,7 @@ export function AdminDataGrid<Row extends { id: string }>({
             <button
               type="button"
               onClick={onRetry}
-              className="ms-auto inline-flex items-center gap-1 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="admin-grid-control ms-auto inline-flex items-center gap-1 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <RotateCw className="size-3" aria-hidden />
               {t("retry")}
@@ -229,7 +229,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                             type="button"
                             onClick={() => toggleSort(c.key)}
                             aria-label={t("sortBy", { column: c.label })}
-                            className="inline-flex items-center gap-1 uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                            className="admin-grid-control inline-flex items-center gap-1 uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                           >
                             {c.label}
                             {sorted === "asc" ? (
@@ -270,7 +270,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                             <Link
                               href={href}
                               aria-label={t("openRow", { name: rowName(row) })}
-                              className="font-semibold text-ink underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                              className="admin-grid-control font-semibold text-ink underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                             >
                               {c.cell(row)}
                             </Link>
@@ -301,7 +301,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                         <Link
                           href={href}
                           aria-label={t("openRow", { name: rowName(row) })}
-                          className="underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                          className="admin-grid-control underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                           {title.cell(row)}
                         </Link>

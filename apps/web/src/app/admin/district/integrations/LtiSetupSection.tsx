@@ -260,7 +260,7 @@ export function LtiSetupSection() {
         <div className="rounded-card border border-default bg-card p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-extrabold text-ink">
-              {label("lti.toolConfigTitle", "AIVO LTI 1.3 tool configuration")}
+              {label("lti.toolConfigTitle", "Aivo LTI 1.3 tool configuration")}
             </h3>
             <span className="inline-flex items-center gap-1 rounded-chip bg-surface px-2 py-0.5 text-xs font-bold text-muted-strong">
               <KeyRound className="size-3" aria-hidden /> LTI 1.3
