@@ -9,6 +9,14 @@ export type FrameSlots<Node> = Readonly<{
   prompt: Node; workspace: Node; coach?: Node; actions: Node; exit: Node; progress?: Node;
   /** Speaker/replay for the instruction, rendered beside it outside the disclosure. */
   promptAudio?: Node;
+  /** Subject / topic breadcrumb rendered above the full-width question. */
+  breadcrumb?: Node;
+  /** Concise task instruction shown under the question headline. */
+  instruction?: Node;
+  /** Centered lesson phase orientation track (e.g. Learn — Practice — Check). */
+  phaseTrack?: Node;
+  /** Trailing header utilities (break affordance, settings) kept independent of centered phase track. */
+  utilities?: Node;
 }>;
 export type FrameEvent =
   | { type: "EXIT_REQUESTED" }

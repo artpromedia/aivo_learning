@@ -8,6 +8,7 @@ import { SessionChip, TutorAvatar, type SessionChipState } from "@aivo/learner-u
 import { cn } from "@/lib/cn";
 import type { WebFocusSessionSnapshot } from "@/lib/focus/guard";
 import { FocusStatusChip } from "@/components/learner/focus/FocusStatusChip";
+import { StagePhaseTrack } from "@/components/learner/stage/StagePhaseTrack";
 import { FOCUS_RING, tutorInk } from "./identity";
 
 export interface LessonHeaderProps {
@@ -71,33 +72,43 @@ export function LessonHeader({
   const avatarSrc = `/images/tutors/${tutor.slug}.png`;
   return (
     <header
-      className="sticky top-0 z-30 bg-white/95 backdrop-blur"
-      style={{ borderBottom: "1px solid var(--learner-warm-divider)" }}
+      className={cn(
+        "sticky top-0 z-30",
+        embedded ? "bg-transparent" : "bg-canvas",
+      )}
+      style={embedded ? undefined : { borderBottom: "1px solid var(--border-default)" }}
     >
-      <div className="mx-auto flex max-w-[1280px] items-center gap-3 px-4 py-2.5 lg:px-6">
-        <TutorAvatar name={tutor.name} src={avatarSrc} tintColor={tutor.tint} size={46} />
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            {/* The shell's one h1: the tutor owns this room, and the name is
-                present in every step state (the prompt heading changes per
-                step and is absent on welcome). */}
-            <h1 className="truncate font-heading text-lg font-semibold text-ink">{tutor.name}</h1>
-            {tutor.subject && (
-              <span
-                className="hidden whitespace-nowrap rounded-pill px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-[0.05em] sm:inline-block"
-                style={{ background: tutor.tint, color: tutorInk(tutor) }}
-              >
-                {tutor.subject}
-              </span>
-            )}
-          </div>
-          {/* Promise line, hidden on phone (W2 §4.1); falls back to the
-              lesson title when the identity payload has no promise. */}
-          <div className="hidden truncate text-xs font-semibold text-muted sm:block">
-            {tutor.promise ?? lessonTitle ?? ""}
+      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <TutorAvatar name={tutor.name} src={avatarSrc} tintColor={tutor.tint} size={44} />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              {/* The shell's one h1: the tutor owns this room, and the name is
+                  present in every step state (the prompt heading changes per
+                  step and is absent on welcome). */}
+              <h1 className="truncate font-heading text-lg font-bold text-ink">{tutor.name}</h1>
+              {tutor.subject && (
+                <span
+                  className="hidden whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold sm:inline-block"
+                  style={{ background: tutor.tint, color: tutorInk(tutor) }}
+                >
+                  {tutor.subject}
+                </span>
+              )}
+            </div>
+            {/* Promise line, hidden on phone (W2 §4.1); falls back to the
+                lesson title when the identity payload has no promise. */}
+            <div className="hidden truncate text-xs font-semibold text-muted sm:block">
+              {tutor.promise ?? lessonTitle ?? ""}
+            </div>
           </div>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        {!embedded && (
+          <div className="order-3 flex w-full justify-center border-t border-default pt-2 md:order-2 md:w-auto md:border-t-0 md:pt-0">
+            <StagePhaseTrack stageIndex={stageIndex} />
+          </div>
+        )}
+        <div className="order-2 flex shrink-0 items-center gap-2 md:order-3">
           {focusSession !== undefined && <FocusStatusChip session={focusSession} />}
           {minutesLeft != null && (
             <span role="status" className="whitespace-nowrap rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">
@@ -105,7 +116,7 @@ export function LessonHeader({
             </span>
           )}
           <span
-            className="hidden whitespace-nowrap rounded-pill px-3 py-1 text-xs font-extrabold md:inline-block"
+            className="hidden whitespace-nowrap rounded-pill px-3 py-1 text-xs font-extrabold lg:inline-block"
             style={{ background: tutor.tint, color: tutorInk(tutor) }}
           >
             {t("stageOf", { current: stageIndex + 1, total: 6 })}
@@ -122,7 +133,7 @@ export function LessonHeader({
               {soundMuted ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
             </button>
           )}
-          <span className="hidden items-center gap-1 whitespace-nowrap rounded-pill bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-700 lg:inline-flex">
+          <span className="hidden items-center gap-1 whitespace-nowrap rounded-pill bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-700 xl:inline-flex">
             <Shield className="size-3" aria-hidden /> {t("safeSpace")}
           </span>
           {/* No aria-label: the visible "Save & exit" / "Exit" text IS the
@@ -134,13 +145,9 @@ export function LessonHeader({
             onClick={onExit}
             disabled={exiting}
             className={cn(
-              "inline-flex min-h-11 items-center whitespace-nowrap rounded-pill bg-white px-3.5 text-sm font-extrabold disabled:opacity-60 sm:px-4",
+              "inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-default bg-card px-4 text-sm font-bold text-ink hover:border-action disabled:opacity-60",
               FOCUS_RING,
             )}
-            style={{
-              border: "1.5px solid var(--learner-warm-control-border)",
-              color: "var(--learner-warm-ink-soft)",
-            }}
           >
             <span className="sm:hidden">{t("exitShort")}</span>
             <span className="hidden sm:inline">{t("saveAndExit")}</span>

@@ -70,6 +70,7 @@ import { LearnerStageHost, LearnerStageWorkspace } from "@mobile/components/lear
 import { createNativeStageJournalStorage } from "@mobile/lib/stageJournalStorage";
 import * as StageCrypto from "expo-crypto";
 import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
+import { StagePhaseTrackNative } from "@mobile/components/learner-stage/StagePhaseTrack.native";
 import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 import type { StagePreferences } from "../../../../packages/stage-ui/src/learner-stage-types";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
@@ -1528,9 +1529,16 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     </>
   );
   return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
-    prompt: <Text style={{ fontFamily: "DMSans_400Regular", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
+    breadcrumb: (
+      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: STAGE.themes[stagePreferences.theme].muted }}>
+        {activeTutor?.subject ?? tutorName}
+        {session.lesson?.title ? `  /  ${session.lesson.title}` : ""}
+      </Text>
+    ),
+    phaseTrack: <StagePhaseTrackNative stageIndex={session.stageIndex} theme={stagePreferences.theme} />,
+    prompt: <Text accessibilityRole="header" style={{ fontFamily: "Manrope_700Bold", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
     workspace: column,
-    progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].ink, fontFamily: "DMSans_400Regular" }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
+    progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].muted, fontFamily: "DMSans_700Bold", fontSize: 14 }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
     actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,

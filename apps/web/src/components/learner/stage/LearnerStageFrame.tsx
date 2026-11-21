@@ -8,6 +8,8 @@ import { StageLayoutContext } from "./StageLayoutContext";
 
 export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget = 0 }: FrameProps<React.ReactNode> & { minimumTarget?: number }) {
   const ref = React.useRef<HTMLElement>(null);
+  const coachRef = React.useRef<HTMLElement>(null);
+  const helpJumpRef = React.useRef<HTMLButtonElement>(null);
   const setStageOnly = React.useContext(StageLayoutContext);
   React.useEffect(() => {
     setStageOnly(true);
@@ -40,23 +42,57 @@ export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget =
     update();
     return () => { observer.disconnect(); window.visualViewport?.removeEventListener("resize", update); };
   }, [onEvent]);
+  const jumpToCoach = () => {
+    const coach = coachRef.current;
+    if (coach) {
+      coach.scrollIntoView?.({ behavior: preferences.reducedMotion || preferences.quiet ? "auto" : "smooth", block: "start" });
+      coach.focus();
+    } else {
+      onEvent({ type: "HELP_REQUESTED", actionId: "stage-jump-help" });
+    }
+  };
   return (
     <section ref={ref} data-learner-stage data-theme={preferences.theme} data-band={preferences.band}
       data-quiet={preferences.quiet} data-reduced-motion={preferences.reducedMotion}
       dir={preferences.dir} className={styles.frame} aria-labelledby="learner-stage-prompt"
       style={{ "--stage-access-target": `${minimumTarget}px`, "--stage-workspace": `${T.geometry.workspacePercent}fr`, "--stage-coach": `${T.geometry.coachPercent}fr` } as React.CSSProperties}>
       <header className={styles.header}>
-        <div className={styles.exit}>{slots.exit}</div>
-        {slots.promptAudio != null && <div className={styles.exit}>{slots.promptAudio}</div>}
-        <details className={styles.prompt}>
-          <summary id="learner-stage-prompt">{slots.prompt}</summary>
-          <div className={styles.fullPrompt} tabIndex={0}>{slots.prompt}</div>
-        </details>
-        {slots.progress != null && <div className={styles.progress}>{slots.progress}</div>}
+        <div className={styles.headerStart}>
+          <div className={styles.exit}>{slots.exit}</div>
+        </div>
+        {slots.phaseTrack != null && <div className={styles.headerCenter}>{slots.phaseTrack}</div>}
+        <div className={styles.headerEnd}>
+          {slots.progress != null && <div className={styles.progress}>{slots.progress}</div>}
+          {slots.utilities != null && <div className={styles.utilities}>{slots.utilities}</div>}
+          {slots.promptAudio != null && <div className={styles.exit}>{slots.promptAudio}</div>}
+        </div>
       </header>
-      <div className={styles.board}>
-        <div className={styles.workspace} tabIndex={0}>{slots.workspace}</div>
-        {slots.coach != null && <aside className={styles.coach} tabIndex={0}>{slots.coach}</aside>}
+      <div className={styles.stageMain}>
+        <div className={styles.promptBanner}>
+          {slots.breadcrumb != null && <div className={styles.breadcrumb}>{slots.breadcrumb}</div>}
+          <div className={styles.promptRow}>
+            <div id="learner-stage-prompt" className={styles.promptHeading}>{slots.prompt}</div>
+            {slots.coach != null && (
+              <button
+                ref={helpJumpRef}
+                type="button"
+                className={styles.jumpHelp}
+                onClick={jumpToCoach}
+              >
+                Get help
+              </button>
+            )}
+          </div>
+          {slots.instruction != null && <div className={styles.instruction}>{slots.instruction}</div>}
+        </div>
+        <div className={styles.board}>
+          <div className={styles.workspace} tabIndex={0}>{slots.workspace}</div>
+          {slots.coach != null && (
+            <aside ref={coachRef} className={styles.coach} tabIndex={0}>
+              {slots.coach}
+            </aside>
+          )}
+        </div>
       </div>
       <footer className={styles.actions}>{slots.actions}</footer>
     </section>

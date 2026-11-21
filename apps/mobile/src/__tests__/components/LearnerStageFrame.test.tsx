@@ -17,14 +17,31 @@ test("empty workspace still has exit and action slots", () => {
   const result = render(<LearnerStageFrame preferences={preferences} onEvent={jest.fn()} slots={{ prompt: null, workspace: null, exit: <Text>Exit</Text>, actions: <Text>Retry</Text> }} />);
   expect(result.getByText("Retry")).toBeTruthy();
 });
-test("compact header retains progress and offers the complete prompt", () => {
-  const result = render(<LearnerStageFrame minimumTarget={96} preferences={preferences} onEvent={jest.fn()} slots={{ prompt: <Text>Complete prompt</Text>, progress: <Text>2 / 11</Text>, workspace: null, exit: <Text>Exit</Text>, actions: null }} />);
-  const prompt = result.getByRole("button");
-  expect(StyleSheet.flatten(prompt.props.style).minHeight).toBe(96);
+test("compact header retains progress, phaseTrack, full visible prompt and reachable help target", () => {
+  const onEvent = jest.fn();
+  const result = render(
+    <LearnerStageFrame
+      minimumTarget={96}
+      preferences={preferences}
+      onEvent={onEvent}
+      slots={{
+        prompt: <Text>Complete prompt with both clauses</Text>,
+        phaseTrack: <Text>Learn · Practice · Check</Text>,
+        progress: <Text>2 / 11</Text>,
+        coach: <Text>Tutor guidance</Text>,
+        workspace: null,
+        exit: <Text>Exit</Text>,
+        actions: null,
+      }}
+    />,
+  );
   expect(result.getByText("2 / 11")).toBeTruthy();
-  fireEvent.press(prompt);
-  expect(result.getAllByText("Complete prompt")).toHaveLength(2);
-  expect(result.getByRole("button").props.accessibilityState.expanded).toBe(true);
+  expect(result.getByText("Learn · Practice · Check")).toBeTruthy();
+  expect(result.getByText("Complete prompt with both clauses")).toBeTruthy();
+  const helpButton = result.getByTestId("stage-jump-help");
+  expect(StyleSheet.flatten(helpButton.props.style).minHeight).toBe(96);
+  fireEvent.press(helpButton);
+  expect(onEvent).toHaveBeenCalledWith({ type: "HELP_REQUESTED", actionId: "stage-jump-help" });
 });
 test("keeps all four safe-area edges clear, including landscape notches", () => {
   const result = render(<SafeAreaInsetsContext.Provider value={{ top: 40, bottom: 30, left: 60, right: 50 }}><LearnerStageFrame preferences={preferences} onEvent={jest.fn()} slots={{ prompt: <Text>Prompt</Text>, workspace: null, exit: <Text>Exit</Text>, actions: <Text>Next</Text> }} /></SafeAreaInsetsContext.Provider>);

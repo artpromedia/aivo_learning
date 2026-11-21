@@ -18,14 +18,15 @@ export function StageAction({ actionId, children, label, primary, disabled, busy
       try { await onPress({ actionId, source }); }
       finally { pending.current = false; setBusy(false); }
   };
-  return <ScanTarget asChild enabled={!disabled && !operationBusy} onActivate={() => void activate("assistive")} label={label} radius={RADIUS.lg}><Pressable ref={focusRef} testID={actionId} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled || !!operationBusy, busy: busy || !!operationBusy, expanded, selected }}
+  const highContrast = preferences.theme === "high-contrast";
+  return <ScanTarget asChild enabled={!disabled && !operationBusy} onActivate={() => void activate("assistive")} label={label} radius={RADIUS.pill}><Pressable ref={focusRef} testID={actionId} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled || !!operationBusy, busy: busy || !!operationBusy, expanded, selected }}
     disabled={disabled} onFocus={() => { setFocused(true); onFocus?.(); }} onBlur={() => setFocused(false)} onPress={() => activate("unknown")} style={({ pressed }) => ({ minWidth: Math.max(T.geometry.target, minimumTarget ?? 0),
       minHeight: Math.max(primary && preferences.band === "early" ? T.geometry.earlyPrimary : T.geometry.target, minimumTarget ?? 0),
-      paddingHorizontal: T.geometry.compactInset, justifyContent: "center", alignItems: "center", borderWidth: 2,
-      borderRadius: RADIUS.lg, borderColor: palette.border, backgroundColor: primary ? palette.accent : palette.card,
+      paddingHorizontal: 20, justifyContent: "center", alignItems: "center", borderWidth: primary || highContrast || selected ? 2 : 1.5,
+      borderRadius: RADIUS.pill, borderColor: primary ? palette.accent : highContrast || selected ? palette.border : palette.line, backgroundColor: primary ? palette.accent : selected ? palette.coach : palette.card,
       outlineColor: palette.border, outlineStyle: "solid", outlineWidth: focused ? T.geometry.focusWidth : 0, outlineOffset: T.geometry.focusOffset,
-      opacity: disabled ? .6 : pressed || busy ? .8 : 1 })}>
-    <Text style={{ color: primary ? palette.onAccent : palette.ink, fontFamily: "DMSans_400Regular",
+      opacity: disabled ? .55 : pressed || busy ? .82 : 1 })}>
+    <Text style={{ color: primary ? palette.onAccent : selected ? palette.accentDeep : palette.ink, fontFamily: "DMSans_700Bold",
       fontSize: T.type.control, lineHeight: T.type.controlLine }}>{children}</Text>
   </Pressable></ScanTarget>;
 }

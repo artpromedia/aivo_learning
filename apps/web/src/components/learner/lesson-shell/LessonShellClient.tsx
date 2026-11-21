@@ -3,6 +3,7 @@
 import { LearnerStageFrame } from "../stage/LearnerStageFrame";
 import { PreservedActivity } from "../stage/PreservedActivity";
 import { StageAction } from "../stage/StageAction";
+import { StagePhaseTrack } from "../stage/StagePhaseTrack";
 import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 
 /**
@@ -1427,9 +1428,7 @@ export function LessonShellClient({
       className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
       style={{
         ...readingVars,
-        background: rpFlags?.highContrast
-          ? "#FFFFFF"
-          : `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
+        background: rpFlags?.highContrast ? "#FFFFFF" : "var(--canvas)",
       }}
     >
       {stageEnabled ? <StageFrame authority={view}
@@ -1437,6 +1436,18 @@ export function LessonShellClient({
         preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: reducedMotion, soundEnabled: !sound.muted, hapticsEnabled: false, dir: locale === "ar" ? "rtl" : "ltr" }}
         onEvent={(event) => { if (event.type === "EXIT_REQUESTED") void handleExit(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }}
         slots={{
+          breadcrumb: (
+            <>
+              <span>{tutor.subject ?? tutor.name}</span>
+              {lesson.title ? (
+                <>
+                  <span aria-hidden>/</span>
+                  <span style={{ color: "var(--stage-color-accent)" }}>{lesson.title}</span>
+                </>
+              ) : null}
+            </>
+          ),
+          phaseTrack: <StagePhaseTrack stageIndex={view.stageIndex} />,
           prompt: promptText || lesson.title,
           progress: showStepCounter ? <span data-testid={LESSON_IDS.stepCounter} aria-label={t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}>{view.stepIndex + 1} / {lesson.steps.length}</span> : null,
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,

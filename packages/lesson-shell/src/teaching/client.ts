@@ -6,6 +6,7 @@
  * package root / `./server` — clients never compile or select a lesson.
  */
 export * from "./area-fraction.js";
+export * from "./fraction-comparison.js";
 export * from "./program.js";
 export * from "./wire.js";
 export * from "./validate.js";
