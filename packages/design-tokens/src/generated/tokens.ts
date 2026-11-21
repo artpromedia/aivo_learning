@@ -2068,6 +2068,7 @@ export const WEB_VARS: Readonly<Record<string, string>> = {
   "--admin-workspace-radius-panel": "28px",
   "--admin-workspace-radius-card": "22px",
   "--admin-workspace-topbar-h": "72px",
+  "--font-editorial": "Georgia, serif",
   "--font-display": "var(--font-fredoka), 'Fredoka', ui-rounded, system-ui, -apple-system, sans-serif",
   "--font-body-adult": "var(--font-nunito), 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif",
   "--font-body-learner": "var(--font-quicksand), 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif",
