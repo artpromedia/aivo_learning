@@ -12,7 +12,8 @@ import path from "node:path";
 const root = path.join(process.cwd(), "src");
 const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
 
-const ROUTES = ["app/(marketing)/pricing/page.tsx", "app/(marketing)/families/pricing/page.tsx"];
+const ROUTES = ["app/(marketing)/families/pricing/page.tsx"];
+const APPROVED_PRICING_ROUTE = "app/(approved-marketing)/pricing/page.tsx";
 const HOMEPAGE = "components/marketing/home/PriceTeaserSection.tsx";
 const SURFACES = [
   ...ROUTES,
@@ -36,6 +37,13 @@ describe("public pricing routes share one implementation", () => {
       expect(src).not.toMatch(/t\.raw\("tiers"\)|marketing\.pricing\.tiers|pricing\.sibling|sibling\./);
     });
   }
+
+  it(`${APPROVED_PRICING_ROUTE} renders ApprovedFamilySite and binds structured offers from getFamilyPricingViewModel`, () => {
+    const src = read(APPROVED_PRICING_ROUTE);
+    expect(src).toMatch(/import ApprovedFamilySite from "@\/components\/marketing\/approved-family\/ApprovedFamilySite"/);
+    expect(src).toMatch(/import \{ getFamilyPricingViewModel \} from "@\/lib\/marketing\/family-pricing"/);
+    expect(src).toMatch(/familyPlanSoftwareOffers\(vm, PATH\)/);
+  });
 
   it("the homepage price teaser is bound to the same view model", () => {
     const src = read(HOMEPAGE);
