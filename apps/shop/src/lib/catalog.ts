@@ -1,9 +1,9 @@
 import productMedia from './product-media.json';
 export const currency = 'USD';
 export const palettes = [
-  { id: 'navy-sage', name: 'Navy & Sage', hex: '#273a4c', accent: '#a6b49a' },
-  { id: 'ocean-teal', name: 'Ocean & Teal', hex: '#397eaa', accent: '#39a5ad' },
-  { id: 'lilac-rose', name: 'Lilac & Rose', hex: '#a792c7', accent: '#deb0bf' },
+  { id: 'navy-sage', name: 'Navy & Sage', hex: 'var(--shop-colourway-navy-sage)', accent: 'var(--shop-colourway-navy-sage-accent)' },
+  { id: 'ocean-teal', name: 'Ocean & Teal', hex: 'var(--shop-colourway-ocean-teal)', accent: 'var(--shop-colourway-ocean-teal-accent)' },
+  { id: 'lilac-rose', name: 'Lilac & Rose', hex: 'var(--shop-colourway-lilac-rose)', accent: 'var(--shop-colourway-lilac-rose-accent)' },
 ];
 export type Category = 'All' | 'Aivo Pad' | 'Comfort & Walking' | 'Backpacks' | 'Art & Writing';
 export type Product = { id: string; slug: string; name: string; category: Category; price: number; subtitle: string; description: string; image: string; gallery?: string; triple?: boolean; colourImages?:Record<string,string[]>; tag?: string; sizes: string[]; features: string[] };

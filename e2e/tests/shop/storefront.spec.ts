@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
 
 async function addVest(page: Page) {
   await page.goto("/products/comfort-vest/");
@@ -11,6 +13,38 @@ async function addVest(page: Page) {
 async function savedBag(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem("aivo-cart-v1") ?? "[]"));
 }
+
+test("token-backed product and collection swatches keep the original colourways", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/comfort-vest/");
+  const colourways = [
+    { name: "Navy & Sage", primary: "39, 58, 76", accent: "166, 180, 154" },
+    { name: "Ocean & Teal", primary: "57, 126, 170", accent: "57, 165, 173" },
+    { name: "Lilac & Rose", primary: "167, 146, 199", accent: "222, 176, 191" },
+  ];
+  for (const colour of colourways) {
+    const swatch = page.locator(".colour-options").getByRole("button", { name: colour.name, exact: true });
+    const gradient = `linear-gradient(135deg, rgb(${colour.primary}) 50%, rgb(${colour.accent}) 50%)`;
+    await expect(swatch).toHaveCSS("background-image", gradient);
+    await swatch.click();
+    await expect(swatch).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".selected-colour-dot")).toHaveCSS("background-image", gradient);
+  }
+  await page.locator(".colour-options").getByRole("button", { name: "Navy & Sage", exact: true }).click();
+  if (process.env.E2E_SHOP_SCREENSHOTS) {
+    await mkdir(process.env.E2E_SHOP_SCREENSHOTS, { recursive: true });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: path.join(process.env.E2E_SHOP_SCREENSHOTS, "after-product-swatches-1440.png"), fullPage: true });
+  }
+  await page.goto("/");
+  const cardSwatches = page.locator(".product-card").first().locator(".card-colours button");
+  for (const [index, colour] of colourways.entries()) {
+    await expect(cardSwatches.nth(index).locator("span")).toHaveCSS(
+      "background-image",
+      `linear-gradient(135deg, rgb(${colour.primary}) 50%, rgb(${colour.accent}) 50%)`,
+    );
+  }
+});
 
 test("one centered shop header, active category, compact menu and footer destinations", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

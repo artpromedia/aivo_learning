@@ -1960,16 +1960,6 @@
       "#10b981": 1
     }
   },
-  "apps/shop/src/lib/catalog.ts": {
-    "raw-hex": {
-      "#273a4c": 1,
-      "#a6b49a": 1,
-      "#397eaa": 1,
-      "#39a5ad": 1,
-      "#a792c7": 1,
-      "#deb0bf": 1
-    }
-  },
   "apps/platform-admin/src/app/api/platform/learners/[id]/profile/route.ts": {
     "raw-hex": {
       "#7c3aed": 3,
