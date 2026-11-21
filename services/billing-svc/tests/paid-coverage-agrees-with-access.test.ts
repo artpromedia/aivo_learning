@@ -19,7 +19,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getTutorKeyForSubject, normalizeStoredPlan } from "@aivo/billing-entitlements";
+import { getTutorKeyForSubject, normalizeStoredPlan, PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 import { resolveAccess } from "../src/lib/learner-access.js";
 import { paidCoverage } from "../src/lib/free-activation.js";
 import type { EffectivePlan } from "../src/lib/learner-assignments.js";
@@ -46,7 +46,7 @@ function effective(storedPlan: string, status: string, source: EffectivePlan["so
     learnerId: "00000000-0000-4000-8000-0000000000aa",
     tenantId: "00000000-0000-4000-8000-0000000000bb",
     planId: norm.planId,
-    planVersion: "test",
+    planVersion: PLAN_CATALOG_VERSION,
     status,
     sponsorshipType: norm.sponsorshipType as EffectivePlan["sponsorshipType"],
     storedPlan,
