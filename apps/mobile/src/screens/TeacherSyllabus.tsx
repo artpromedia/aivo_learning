@@ -2338,7 +2338,7 @@ function PublishPanel({
                   key={l.id}
                   testID={`publish-target-learner-${l.id}`}
                   accessibilityRole="checkbox"
-                  accessibilityState={{ checked: selected }}
+                  accessibilityState={{ checked: selected, selected }}
                   onPress={() => toggleLearner(l.id)}
                   style={[s.targetRow, selected && s.targetRowActive]}
                 >

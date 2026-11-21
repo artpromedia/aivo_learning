@@ -1413,21 +1413,30 @@ export function buildLiveApi(
         const j = r.json as {
           version?: { id?: unknown; title?: unknown; status?: unknown } | null;
           readOnly?: unknown;
-          units?: Array<{ objectives?: Array<{ id?: unknown; text?: unknown; sourceAnchor?: unknown }> }>;
+          source?: { extraction?: { omitted?: unknown[] } | null } | null;
+          units?: Array<{ objectives?: Array<{ id?: unknown; text?: unknown; sourceAnchor?: unknown; skillMatchStatus?: unknown }> }>;
         } | null;
         if (r.status !== 200 || !j?.version || typeof j.version.status !== "string" || !Array.isArray(j.units)) {
           throw new Error(`teacher curriculum version read failed: HTTP ${r.status}`);
         }
+        const omittedCount = Array.isArray(j.source?.extraction?.omitted) ? j.source.extraction.omitted.length : 0;
+        let skillsToConfirm = 0;
+        const units = j.units.map((u) => ({
+          objectives: (Array.isArray(u?.objectives) ? u.objectives : [])
+            .filter((o) => typeof o?.id === "string" && o.id)
+            .map((o) => {
+              if (o.skillMatchStatus === "needs_review") skillsToConfirm += 1;
+              return { id: o.id as string, text: typeof o.text === "string" ? o.text : "", sourceAnchor: o.sourceAnchor ?? null };
+            }),
+        }));
         return {
           id: typeof j.version.id === "string" ? j.version.id : versionId,
           title: typeof j.version.title === "string" ? j.version.title : "",
           status: j.version.status,
           readOnly: j.readOnly === true,
-          units: j.units.map((u) => ({
-            objectives: (Array.isArray(u?.objectives) ? u.objectives : [])
-              .filter((o) => typeof o?.id === "string" && o.id)
-              .map((o) => ({ id: o.id as string, text: typeof o.text === "string" ? o.text : "", sourceAnchor: o.sourceAnchor ?? null })),
-          })),
+          omittedCount,
+          skillsToConfirm,
+          units,
         };
       },
       async objectiveSource(session, versionId, objectiveId) {

@@ -575,7 +575,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
               shell composition rendered · role-home copy is tab/data-dependent
               and must not gate sign-in flows (run #78: login-parent signed in
               fine, then timed out on Learners-tab-only copy). */}
-          <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
+          <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
             <ScreenBody screen={screen}>{body}</ScreenBody>
           </KeyboardAwareScrollView>
         </View>
@@ -586,7 +586,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     <View style={{ flex: 1, backgroundColor: C.slateSurface }}>
       <NavGuardDialog />
       {header}
-      <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false} bottomOffset={24}>
+      <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
         <ScreenBody screen={screen}>{body}</ScreenBody>
       </KeyboardAwareScrollView>
       <BottomTabs role={role} onMore={() => setMenu(true)} />
