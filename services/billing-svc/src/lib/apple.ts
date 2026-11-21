@@ -44,7 +44,13 @@ import {
   type JWSRenewalInfoDecodedPayload,
   type ResponseBodyV2DecodedPayload,
 } from "@apple/app-store-server-library";
-import { isSelfServePlan, type AddOnId, type PlanId } from "@aivo/billing-entitlements";
+import {
+  BASELINE_CONSUMER_OFFER_VERSION,
+  FAMILY_OFFER_2026_11_VERSION,
+  isSelfServePlan,
+  type AddOnId,
+  type PlanId,
+} from "@aivo/billing-entitlements";
 import {
   STORE_ADDON_IDS,
   appleProductIdForAddOn,
@@ -80,19 +86,75 @@ const PLAN_PRODUCT_ENV: Record<AppleSelfServePlan, string> = {
   premium: "APPLE_PRODUCT_PREMIUM",
 };
 
+/**
+ * Env vars naming the App Store product of each plan under a NON-baseline
+ * consumer offer. A store product has one price, so every offer version is
+ * sold as its own product: the baseline products above keep selling the
+ * baseline offer to anyone who buys them, and a later offer is purchasable
+ * on this rail only once its products exist in App Store Connect and are
+ * named here. An offer with no product configured is not sold through the
+ * App Store; that is a rollout dependency, never a silent fallback to a
+ * product priced for another offer.
+ */
+export const APPLE_OFFER_PRODUCT_ENV: Readonly<
+  Record<string, Record<AppleSelfServePlan, string>>
+> = {
+  [FAMILY_OFFER_2026_11_VERSION]: {
+    pro: "APPLE_PRODUCT_PRO_2026_11",
+    premium: "APPLE_PRODUCT_PREMIUM_2026_11",
+  },
+};
+
+/** What a verified App Store product sells: the plan and the offer version. */
+export interface ResolvedAppleProduct {
+  plan: AppleSelfServePlan;
+  offerVersion: string;
+}
+
+/**
+ * Plan AND offer version for an App Store product id. The baseline registry
+ * and its env overrides are checked first, so a product mistakenly named for
+ * two offers resolves to the baseline one.
+ */
+export function resolveAppleProduct(
+  productId: string | null | undefined,
+): ResolvedAppleProduct | null {
+  if (!productId) return null;
+  const fromRegistry = APPLE_PRODUCT_TO_PLAN[productId];
+  if (fromRegistry && isSelfServePlan(fromRegistry)) {
+    return { plan: fromRegistry, offerVersion: BASELINE_CONSUMER_OFFER_VERSION };
+  }
+  for (const [plan, envName] of Object.entries(PLAN_PRODUCT_ENV)) {
+    if (process.env[envName] && process.env[envName] === productId) {
+      return { plan: plan as AppleSelfServePlan, offerVersion: BASELINE_CONSUMER_OFFER_VERSION };
+    }
+  }
+  for (const [offerVersion, byPlan] of Object.entries(APPLE_OFFER_PRODUCT_ENV)) {
+    for (const [plan, envName] of Object.entries(byPlan)) {
+      const configured = process.env[envName]?.trim();
+      if (configured && configured === productId) {
+        return { plan: plan as AppleSelfServePlan, offerVersion };
+      }
+    }
+  }
+  return null;
+}
+
 /** Canonical plan for an App Store product id (registry + env overrides). */
 export function getPlanForAppleProductId(
   productId: string | null | undefined,
 ): AppleSelfServePlan | null {
-  if (!productId) return null;
-  const fromRegistry = APPLE_PRODUCT_TO_PLAN[productId];
-  if (fromRegistry && isSelfServePlan(fromRegistry)) return fromRegistry;
-  for (const [plan, envName] of Object.entries(PLAN_PRODUCT_ENV)) {
-    if (process.env[envName] && process.env[envName] === productId) {
-      return plan as AppleSelfServePlan;
-    }
-  }
-  return null;
+  return resolveAppleProduct(productId)?.plan ?? null;
+}
+
+/** Whether a plan's App Store product is configured for an offer version. */
+export function appleOfferProductConfigured(
+  plan: AppleSelfServePlan,
+  offerVersion: string,
+): boolean {
+  if (offerVersion === BASELINE_CONSUMER_OFFER_VERSION) return true;
+  const envName = APPLE_OFFER_PRODUCT_ENV[offerVersion]?.[plan];
+  return !!envName && !!process.env[envName]?.trim();
 }
 
 /** App Store product id for a canonical plan (env override wins). */

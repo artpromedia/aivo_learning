@@ -33,12 +33,11 @@ import {
   isSelfServePlan,
   isTutorAddonGranting,
   isTutorSku,
-  listAmountCentsForPlan,
   normalizeStoredPlan,
   normalizeTutorSubscriptionStatus,
-  getDisplayPrice,
+  offerTermsFor,
+  planDefinitionForOffer,
   ADDON_CATALOG as CANONICAL_ADDONS,
-  PLAN_CATALOG as CANONICAL_PLANS,
   type PlanId,
   type PurchaseOrigin,
   type SubscriptionRecord,
@@ -55,10 +54,15 @@ import {
   retrieveStripeSubscription,
   stripeConfigured,
   annualPriceConfigured,
+  acquisitionOfferVersion,
+  assertStripePriceMatchesOffer,
+  offerPriceConfigured,
   stripeUnixToDate,
   StripeNotConfiguredError,
+  StripePriceMismatchError,
   type CheckoutDiscountArgs,
 } from "../lib/stripe.js";
+import { servedPlanCatalog } from "../lib/offer-catalog.js";
 import { lookupCoupon, validateCouponRow } from "../lib/coupon-store.js";
 import { priceCampaignGate } from "../lib/price-campaigns.js";
 import {
@@ -225,87 +229,9 @@ function toTutorSubRecords(rows: any[]): TutorSubscriptionRecord[] {
 
 // Four canonical, per-learner plans. Prices, inclusions, and the
 // selectable-subject pool come from @aivo/billing-entitlements (the single
-// source of truth) — never hardcode an amount here. The response stays
-// backward-compatible (id, name, price, interval, priceLabel, features)
-// and adds amountCents + per-learner selection metadata.
-// The trial line is DERIVED from the catalog's trialDays +
-// requiresPaymentMethodForTrial so the served prose can never disagree with
-// the terms Stripe Checkout is created from (the previous literal advertised a
-// 30-day card-required trial against a 14-day no-card catalog).
-function trialFeature(id: PlanId): string | null {
-  const def = CANONICAL_PLANS[id];
-  if (def.trialDays <= 0) return null;
-  return def.requiresPaymentMethodForTrial
-    ? `${def.trialDays}-day free trial (card required, not charged until the trial ends)`
-    : `${def.trialDays}-day free trial (no card required)`;
-}
-
-const BASE_PLAN_FEATURES: Record<PlanId, string[]> = {
-  free: [
-    "English Language Arts and Mathematics",
-    `${CANONICAL_PLANS.free.weeklyInstructionMinutes ?? 0} pooled instructional minutes per learner per week`,
-    "Same personalization, accessibility, and curriculum as paid plans",
-  ],
-  pro: [
-    "Unlimited English Language Arts and Mathematics",
-    `${CANONICAL_PLANS.pro.selectableSubjectLimit === 2 ? "Two" : String(CANONICAL_PLANS.pro.selectableSubjectLimit)} additional subjects you choose per learner`,
-    "Every tutor serving your included subjects",
-  ],
-  premium: [
-    "Unlimited access to all supported subjects",
-    `All ${CANONICAL_PLANS.premium.includedTutors.length} AI tutors, including Speech and SEL`,
-  ],
-  enterprise: [
-    "Contract-defined school and district access",
-    `All ${CANONICAL_PLANS.enterprise.includedTutors.length} tutors by default; custom tutor/subject packages available`,
-    "Seat-based or learner-based billing",
-    "Schools invite parents and provision children",
-  ],
-};
-
-const PLAN_FEATURES: Record<PlanId, string[]> = Object.fromEntries(
-  ALL_PLAN_IDS.map((id) => {
-    const trial = trialFeature(id);
-    return [id, trial ? [...BASE_PLAN_FEATURES[id], trial] : BASE_PLAN_FEATURES[id]];
-  }),
-) as Record<PlanId, string[]>;
-
-const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
-  const def = CANONICAL_PLANS[id];
-  return {
-    id: def.id,
-    name: def.displayName,
-    version: def.version,
-    price: def.amountCents == null ? 0 : def.amountCents / 100,
-    amountCents: def.amountCents,
-    // Annual per-learner list served as catalog data so no client embeds
-    // the annual pricing rule — computed by the ONE canonical helper.
-    annualAmountCents:
-      (def.id === "pro" || def.id === "premium") && def.amountCents != null && def.amountCents > 0
-        ? listAmountCentsForPlan(def.id, "annual")
-        : null,
-    currency: def.currency,
-    interval: def.billingInterval ?? "none",
-    priceLabel: getDisplayPrice(id),
-    pricingModel: def.pricingModel,
-    perLearner: def.pricingModel === "per_learner",
-    selectableSubjectLimit: def.selectableSubjectLimit,
-    selectableSubjects: def.selectableSubjects,
-    coreSubjects: def.coreSubjects,
-    premiumOnlySubjects: def.premiumOnlySubjects,
-    weeklyInstructionMinutes: def.weeklyInstructionMinutes,
-    selfServeCheckout: def.selfServeCheckout,
-    // Structured trial + card policy + inclusions, so plan cards render
-    // real catalog data instead of parsing prose feature strings.
-    trialDays: def.trialDays,
-    requiresPaymentMethodForTrial: def.requiresPaymentMethodForTrial,
-    learnerLimit: def.learnerLimit,
-    includedTutors: def.includedTutors,
-    includedTutorCount: def.id === "premium" || def.id === "enterprise" ? "all" : def.includedTutors.length,
-    collaborationLimits: def.collaborationLimits,
-    features: PLAN_FEATURES[id],
-  };
-});
+// source of truth) — never hardcode an amount here. The served list is built
+// per OFFER VERSION in lib/offer-catalog.ts (`servedPlanCatalog`): this route
+// serves the offer ON SALE, and each plan names the offer it was built from.
 
 // Per-learner ADD-ONS (AIVO Focus). Sourced from the canonical add-on
 // catalog in @aivo/billing-entitlements — never hardcode an amount here.
@@ -344,6 +270,15 @@ function handleStripeError(err: unknown, reply: FastifyReply) {
   if (err instanceof StripeNotConfiguredError) {
     return reply.code(503).send({ error: err.message });
   }
+  if (err instanceof StripePriceMismatchError) {
+    // The configured Stripe Price would charge an amount other than the one
+    // the offer displays. Refuse the sale; an operator must fix the Price.
+    auditLog.error({ err: err.message }, "offer price mismatch: checkout refused");
+    return reply.code(503).send({
+      error: "This plan cannot be purchased right now. Please try again later.",
+      code: "offer.price_mismatch",
+    });
+  }
   throw err;
 }
 
@@ -372,14 +307,23 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         /* public endpoint: invalid/expired bearer falls back to fleet policy */
       }
     }
+    const offerVersion = acquisitionOfferVersion();
     return {
+      // The consumer offer on sale. Every plan below was built from it.
+      offerVersion,
       // P12: annualCheckoutAvailable is read per request from the env, so
-      // setting STRIPE_PRICE_<PLAN>_ANNUAL turns the annual option on with
-      // no code change (getPriceIdForPlanInterval fails closed without it).
-      plans: PLAN_CATALOG.map((p) => ({
+      // setting the offer's annual Stripe Price turns the annual option on
+      // with no code change (getPriceIdForPlanInterval fails closed without
+      // it). checkoutAvailable is the same statement for the monthly Price:
+      // false means the offer is displayed but cannot be bought here yet.
+      plans: servedPlanCatalog(offerVersion).map((p) => ({
         ...p,
         annualCheckoutAvailable:
-          p.id === "pro" || p.id === "premium" ? annualPriceConfigured(p.id) : false,
+          p.id === "pro" || p.id === "premium" ? annualPriceConfigured(p.id, offerVersion) : false,
+        checkoutAvailable:
+          p.id === "pro" || p.id === "premium"
+            ? stripeConfigured() && offerPriceConfigured(p.id, "monthly", offerVersion)
+            : false,
       })),
       addons: ADDON_CATALOG,
       householdDiscountPolicy: {
@@ -579,8 +523,26 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         utmSource?: string;
         utmMedium?: string;
         utmCampaign?: string;
+        offerVersion?: string;
       };
       if (!ensureBillingAccess(user, body.tenantId, reply)) return;
+      // Stale offer: the client names the offer version it showed the buyer.
+      // If that is no longer the offer on sale, no session is created; the
+      // client receives the current terms and must show them before the
+      // buyer consents again. A client that sends no version (an older
+      // build) is sold the offer on sale, whose price Stripe Checkout shows.
+      const offerOnSale = acquisitionOfferVersion();
+      if (typeof body.offerVersion === "string" && body.offerVersion.trim() !== offerOnSale) {
+        const current =
+          isPlanId(body.planId) ? servedPlanCatalog(offerOnSale).find((p) => p.id === body.planId) : null;
+        return reply.code(409).send({
+          error: "This plan's terms have changed. Review the current terms before continuing.",
+          code: "offer.stale",
+          requestedOfferVersion: body.offerVersion.trim(),
+          offerVersion: offerOnSale,
+          plan: current ?? null,
+        });
+      }
       // Validate the id BEFORE indexing the catalog: an unknown value (or an
       // add-on id like "focus" — add-ons are never plans and have their own
       // checkout) must be a clean 400, not a crash.
@@ -695,6 +657,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           customerId: existing?.stripeCustomerId ?? null,
           customerEmail: user.email ?? null,
           plan: selfServePlan,
+          offerVersion: offerOnSale,
           learnerId: body.learnerId ?? null,
           selectedSubjects: body.selectedSubjects ?? [],
           successUrl: body.successUrl,
@@ -731,15 +694,29 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           resourceId: session.id,
           details: {
             plan: body.planId,
+            offerVersion: offerOnSale,
             learnerId: body.learnerId ?? null,
             termsAccepted: true,
             couponCode: body.couponCode ?? null,
             discountReservationId: discount?.reservationId ?? null,
           },
         });
+        // The terms this session was created from, so the confirmation the
+        // client shows and the receipt agree with what Checkout charges.
+        const soldPlan = planDefinitionForOffer(selfServePlan, offerOnSale);
+        const appliedTrialDays = hadPriorSubscription ? 0 : soldPlan.trialDays;
         return {
           checkoutUrl: session.url,
           sessionId: session.id,
+          offerVersion: offerOnSale,
+          plan: selfServePlan,
+          learnerId: body.learnerId ?? null,
+          amountCents: soldPlan.amountCents,
+          currency: soldPlan.currency,
+          interval: "month",
+          trialDays: appliedTrialDays,
+          // First charge: today, or the day the applied trial ends.
+          firstChargeAt: new Date(Date.now() + appliedTrialDays * 86_400_000).toISOString(),
           discount: discount
             ? { code: discount.code, reservationId: discount.reservationId, status: "checkout_created" }
             : null,
@@ -909,10 +886,21 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       }
       try {
         await authorizeEnrollment(db, { operation: "checkout", tenantId, learnerId: null, planId });
+        // An explicit plan switch is a new sale: the subscription moves to
+        // the price of the offer ON SALE, and its rights follow that offer.
+        const switchOfferVersion = acquisitionOfferVersion();
+        const newPriceId = getPriceIdForPlan(planId, switchOfferVersion);
+        await assertStripePriceMatchesOffer({
+          priceId: newPriceId,
+          plan: planId,
+          interval: "monthly",
+          offerVersion: switchOfferVersion,
+        });
         const updated = await changeSubscriptionPlan({
           stripeSubscriptionId: row.stripeSubscriptionId,
-          newPriceId: getPriceIdForPlan(planId),
+          newPriceId,
           newPlan: planId,
+          newOfferVersion: switchOfferVersion,
         });
         // Mirror locally right away (the webhook confirms moments later).
         await db
@@ -924,12 +912,19 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           tenantId,
           userId: user.sub,
           resourceId: row.stripeSubscriptionId,
-          details: { previousPlan, plan: planId, stripeStatus: updated.status },
+          details: {
+            previousPlan,
+            plan: planId,
+            offerVersion: switchOfferVersion,
+            stripeStatus: updated.status,
+          },
         });
         return {
           status: "changed",
           tenantId,
           plan: planId,
+          offerVersion: switchOfferVersion,
+          amountCents: planDefinitionForOffer(planId, switchOfferVersion).amountCents,
           previousPlan,
           stripeStatus: updated.status,
           trialEndsAt: updated.trial_end ? new Date(updated.trial_end * 1000).toISOString() : null,
@@ -1063,7 +1058,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         }
       }
 
-      const free = CANONICAL_PLANS.free;
+      // Free is not a purchase: its terms are those of the offer on sale.
+      const freeOfferVersion = acquisitionOfferVersion();
+      const free = planDefinitionForOffer("free", freeOfferVersion);
+      const freeTerms = offerTermsFor("free", freeOfferVersion);
       try {
       await withEnrollmentTransaction(db, { operation: "free", tenantId, learnerId, planId: "free", ...certificationRequestContext(user, request.headers, "free-enrollment") }, async (tx) => {
       await emitBillingAudit(tx, auditLog, {
@@ -1101,6 +1099,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         includedTutors: free.includedTutors,
         weeklyInstructionMinutes: free.weeklyInstructionMinutes,
         learnerLimit: free.learnerLimit,
+        offerVersion: freeOfferVersion,
+        collaborationLimits: free.collaborationLimits,
+        homeworkHelper: freeTerms.homeworkHelper,
+        parentIepReport: freeTerms.parentIepReport,
       };
     },
   );

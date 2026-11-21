@@ -27,8 +27,20 @@ import {
   PLAN_CATALOG,
   type HouseholdAllocationInput,
 } from "@aivo/billing-entitlements";
+import { listAmountCentsForOffer, resolveOfferVersion } from "@aivo/billing-entitlements";
 import { resolveHouseholdPolicy, householdDiscountPolicyEnabled } from "./household-billing.js";
 import { retrieveStripeSubscription, stripeConfigured } from "./stripe.js";
+
+/**
+ * The monthly list price of a paid assignment, under the offer it was BOUGHT
+ * under (`plan_version`; an unregistered stamp reads as baseline). Never the
+ * offer on sale: migrating a household must not reprice what it already pays.
+ */
+function assignmentListCents(a: { planId: string; planVersion?: string | null }): number | null {
+  if (a.planId !== "pro" && a.planId !== "premium") return null;
+  const version = resolveOfferVersion({ planId: a.planId, storedVersion: a.planVersion }).version;
+  return listAmountCentsForOffer(a.planId, version);
+}
 
 const LIVE_ASSIGNMENT_STATUSES = ["active", "trialing", "grace", "past_due"];
 
@@ -119,7 +131,8 @@ export async function buildHouseholdMigrationDryRun(
       });
       continue;
     }
-    const list = PLAN_CATALOG[a.planId as "pro" | "premium"].amountCents;
+    // The list price of the offer the assignment was BOUGHT under.
+    const list = assignmentListCents(a);
     if (list == null || list <= 0) {
       exceptions.push({
         reason: "unpriced_plan",
@@ -207,7 +220,7 @@ export async function buildHouseholdMigrationDryRun(
     const inputs: HouseholdAllocationInput[] = clean.map((a: any) => ({
       id: a.id,
       learnerId: a.learnerId,
-      listAmountCents: PLAN_CATALOG[a.planId as "pro" | "premium"].amountCents as number,
+      listAmountCents: assignmentListCents(a) as number,
       // Original paid activation: the assignment's effective date.
       paidActivatedAt: a.effectiveAt ?? a.createdAt,
     }));

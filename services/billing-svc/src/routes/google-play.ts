@@ -67,6 +67,7 @@ import {
   createGoogleVerifier,
   getAddOnForGoogleProductId,
   getPlanForGoogleProductId,
+  resolveGoogleProduct,
   googleCancelAtPeriodEnd,
   googleExpiryTime,
   googleTimeToDate,
@@ -440,6 +441,12 @@ async function reconcileLearner(
       cancelAtPeriodEnd:
         args.lifecycle === "cancelled_active" || googleCancelAtPeriodEnd(args.purchase),
       selectedSubjects: null,
+      // The verified store product is the purchase record: it names the
+      // offer version the family bought, whatever is on sale now.
+      offerVersion:
+        (args.purchase.lineItems ?? [])
+          .map((li) => resolveGoogleProduct(li.productId))
+          .find((r) => r != null)?.offerVersion ?? null,
     });
   } catch (err: any) {
     log.warn("google learner assignment reconcile failed", {

@@ -29,6 +29,7 @@ import {
 } from "@aivo/billing-entitlements";
 import { hasInternalServiceToken, matchesLegacyInternalSecret, resolveServiceIdentity } from "@aivo/security";
 import { computeMrrCents, MRR_RECOGNIZED_STATUSES } from "../domain/seats.js";
+import { monthlyListCentsForSubscription } from "../lib/offer-catalog.js";
 
 const PLAN_RANK: Record<PlanId, number> = { free: 0, pro: 1, premium: 2, enterprise: 3 };
 
@@ -49,7 +50,14 @@ async function requireServiceToken(req: any, reply: any) {
   }
 }
 
-type SubLine = { tenantId?: string; plan: string; status: string | null; stripeStatus: string | null };
+type SubLine = {
+  tenantId?: string;
+  plan: string;
+  status: string | null;
+  stripeStatus: string | null;
+  /** The billed Stripe Price: names the offer version the row pays. */
+  stripePriceId?: string | null;
+};
 type PoolLine = { planId: string; total: number; metadata: unknown };
 
 export interface TenantBillingFacts {
@@ -99,7 +107,9 @@ export function tenantBillingFacts(input: {
     };
   }
   const recognized = input.subs.filter((s) => MRR_RECOGNIZED_STATUSES.has(lifecycle(s)));
-  const amounts = recognized.map((s) => PLAN_CATALOG[normalizeStoredPlan(s.plan).planId].amountCents);
+  // Each subscription bills the list price of the offer it was BOUGHT under
+  // (read from its billed Price), not the offer on sale.
+  const amounts = recognized.map((s) => monthlyListCentsForSubscription(s));
   return {
     ...base,
     mrrCents: amounts.some((a) => a == null) ? null : computeMrrCents(
@@ -147,6 +157,7 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
               plan: subscriptions.plan,
               status: subscriptions.status,
               stripeStatus: subscriptions.stripeStatus,
+              stripePriceId: subscriptions.stripePriceId,
             })
             .from(subscriptions),
           db
@@ -184,8 +195,18 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
       const tenantId = req.query.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId is required" });
 
-      const subs: { plan: string; status: string | null; stripeStatus: string | null }[] = await db
-        .select({ plan: subscriptions.plan, status: subscriptions.status, stripeStatus: subscriptions.stripeStatus })
+      const subs: {
+        plan: string;
+        status: string | null;
+        stripeStatus: string | null;
+        stripePriceId: string | null;
+      }[] = await db
+        .select({
+          plan: subscriptions.plan,
+          status: subscriptions.status,
+          stripeStatus: subscriptions.stripeStatus,
+          stripePriceId: subscriptions.stripePriceId,
+        })
         .from(subscriptions)
         .where(eq(subscriptions.tenantId, tenantId));
 
@@ -195,7 +216,7 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
         if (!isActiveSubscription(sub)) continue;
         const { planId } = normalizeStoredPlan(sub.plan);
         if (PLAN_RANK[planId] > PLAN_RANK[topPlan]) topPlan = planId;
-        mrrCents += PLAN_CATALOG[planId].amountCents ?? 0;
+        mrrCents += monthlyListCentsForSubscription(sub) ?? 0;
       }
 
       const [pool] = await db

@@ -42,6 +42,9 @@ import { registerSalesSeatPoolRoutes } from "./routes/sales-seat-pool.js";
 import { registerAdminSubscriptionRoutes } from "./routes/admin-subscriptions.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerLearnerBillingRoutes } from "./routes/learner-billing.js";
+import { registerOfferRoutes } from "./routes/offers.js";
+import { offerSaleReadiness } from "./lib/offer-catalog.js";
+import { acquisitionOfferVersion } from "./lib/stripe.js";
 import { registerHouseholdBillingRoutes } from "./routes/household-billing.js";
 import { registerFocusAddonRoutes } from "./routes/focus-addons.js";
 import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
@@ -160,6 +163,8 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   registerSalesSeatPoolRoutes(app, db);
   registerAdminSubscriptionRoutes(app, db);
   registerLearnerBillingRoutes(app, db);
+  // Versioned consumer offers: operator readiness + stamp reconciliation.
+  registerOfferRoutes(app, db);
   // Household multi-learner billing: per-learner subscriptions with the
   // graduated additional-learner discount (server-side positions, signed
   // price previews, provider fail-closed checkout).
@@ -199,6 +204,25 @@ async function start() {
   // Typed env contract — throws BootEnvError (fatal) in production/staging.
   // P13: RTDN_PUSH_TOKEN joins it in production once BILLING_RTDN_PUSH_TOKEN_REQUIRED is on.
   assertBootEnv(billingBootEnvContract(process.env));
+
+  // Consumer offer on sale. An unregistered AIVO_CONSUMER_OFFER_VERSION throws
+  // here: the pod must not start pricing or gating against a guess. An offer
+  // whose provider prices are missing still boots (Free and every existing
+  // subscriber must keep working); its checkout answers 503 until they are
+  // configured, and this line says so.
+  const offerReadiness = offerSaleReadiness(acquisitionOfferVersion());
+  if (offerReadiness.readyForMonthlyCheckout) {
+    logger.info({ offerVersion: offerReadiness.offerVersion }, "consumer offer on sale");
+  } else {
+    logger.error(
+      {
+        offerVersion: offerReadiness.offerVersion,
+        stripe: offerReadiness.stripe,
+        problems: offerReadiness.problems,
+      },
+      "consumer offer on sale is not fully configured: paid checkout will be refused until its Stripe prices are set",
+    );
+  }
 
   const db = createDb(process.env.DATABASE_URL ?? "");
 

@@ -29,6 +29,8 @@ import {
   tenants,
 } from "@aivo/db";
 import {
+  BASELINE_CONSUMER_OFFER_VERSION,
+  getConsumerOffer,
   normalizeStoredPlan,
   validateProSubjectSelections,
   isSubjectId,
@@ -74,6 +76,60 @@ export interface ReconcileAssignmentInput {
   cancelAtPeriodEnd: boolean;
   /** Comma-separated or array of Pro additional subjects from checkout metadata. */
   selectedSubjects?: string[] | string | null;
+  /**
+   * The consumer offer version of the PURCHASE RECORD: the offer of the
+   * provider price or store product the subscription is billed on, else the
+   * offer stamped on the checkout. `null` when the provider record names
+   * none. See `assignmentPlanVersion`.
+   */
+  offerVersion?: string | null;
+}
+
+/** The existing assignment facts `assignmentPlanVersion` reads. */
+export interface ExistingAssignmentVersionFacts {
+  planId: string;
+  planVersion: string | null;
+  status: string;
+  subscriptionItemId: string | null;
+}
+
+/**
+ * The `plan_version` a reconciled assignment carries.
+ *
+ * A learner's rights are read from this stamp, so it must name the offer the
+ * family actually bought and must NOT drift when the offer on sale changes:
+ *
+ *   1. The purchase record wins. When the provider record names a registered
+ *      offer (the billed price or store product maps to one), that is the
+ *      version. This also covers an explicit switch: moving a subscription
+ *      to another offer's price moves its rights with it.
+ *   2. Otherwise the stamp is STICKY: a renewal, a status change or a replay
+ *      for the same plan keeps the version already stored. Before this rule
+ *      every provider event rewrote the stamp to the current catalog version,
+ *      which would have moved every existing subscriber onto a new offer at
+ *      their next renewal.
+ *   3. A new assignment whose purchase record names no offer is baseline. It
+ *      is never given the offer on sale by default.
+ */
+export function assignmentPlanVersion(args: {
+  planId: PlanId;
+  incomingOfferVersion: string | null | undefined;
+  incomingSubscriptionItemId: string | null | undefined;
+  existing: ExistingAssignmentVersionFacts | null | undefined;
+}): string {
+  // Enterprise assignments are contract-governed; the stamp is the catalog's.
+  if (args.planId === "enterprise") return PLAN_CATALOG.enterprise.version;
+  const incoming = getConsumerOffer(args.incomingOfferVersion)?.version ?? null;
+  if (incoming) return incoming;
+  const existing = args.existing;
+  if (existing && existing.planId === args.planId && (existing.planVersion ?? "").trim() !== "") {
+    const live = ACTIVE_ASSIGNMENT_STATUSES.includes(existing.status);
+    const sameSubscription =
+      !!existing.subscriptionItemId &&
+      existing.subscriptionItemId === (args.incomingSubscriptionItemId ?? null);
+    if (live || sameSubscription) return existing.planVersion as string;
+  }
+  return BASELINE_CONSUMER_OFFER_VERSION;
 }
 
 /**
@@ -160,7 +216,12 @@ async function reconcileLearnerAssignmentInTransaction(
 
   const values = {
     planId,
-    planVersion: PLAN_CATALOG[planId].version,
+    planVersion: assignmentPlanVersion({
+      planId,
+      incomingOfferVersion: input.offerVersion,
+      incomingSubscriptionItemId: input.subscriptionItemId,
+      existing: existing[0] ?? null,
+    }),
     subscriptionId,
     subscriptionItemId: input.subscriptionItemId ?? null,
     status,

@@ -73,6 +73,9 @@ export const listPlansSchema = {
       required: ["plans", "addons"],
       additionalProperties: true,
       properties: {
+        // The consumer offer ON SALE. Every plan in `plans` was built from
+        // it; clients render this response rather than a bundled catalog.
+        offerVersion: { type: "string" },
         // Household additional-learner discount ladder, served as
         // configuration (never embedded in clients). Preview-only: real
         // positions and prices are computed server-side.
@@ -121,6 +124,51 @@ export const listPlansSchema = {
               // configured; clients offer the annual interval only then.
               annualCheckoutAvailable: { type: "boolean" },
               features: { type: "array", items: { type: "string" } },
+              // ── offer-versioned fields (additive) ──────────────────────
+              // The consumer offer this plan entry was built from.
+              offerVersion: { type: "string" },
+              // False when the offer is displayed but its monthly Stripe
+              // Price is not configured: show the terms, hide the buy action.
+              checkoutAvailable: { type: "boolean" },
+              // `confirmed` | `pending_commercial_confirmation`. While
+              // pending, checkout applies `trialDays` but acquisition copy
+              // must not promise a trial (`trialPromotable` is false).
+              trialTermsStatus: { type: "string" },
+              trialPromotable: { type: "boolean" },
+              annualAmountCents: { type: ["integer", "null"] },
+              collaborationLimits: {
+                type: "object",
+                additionalProperties: true,
+                properties: {
+                  parent: { type: ["integer", "null"] },
+                  caregiver: { type: ["integer", "null"] },
+                  therapist: { type: ["integer", "null"] },
+                  teacher: { type: ["integer", "null"] },
+                },
+              },
+              // null for Enterprise (the contract governs it).
+              homeworkHelper: {
+                type: ["object", "null"],
+                additionalProperties: true,
+                properties: {
+                  // unavailable | limited | unlimited
+                  access: { type: "string" },
+                  monthlyActiveSeconds: { type: ["integer", "null"] },
+                  monthlyMinutes: { type: ["integer", "null"] },
+                  drawsOnWeeklyLearningPool: { type: "boolean" },
+                },
+              },
+              // null for Enterprise (institutional permissions govern it).
+              parentIepReport: {
+                type: ["object", "null"],
+                additionalProperties: true,
+                properties: {
+                  // unavailable | included
+                  access: { type: "string" },
+                  // none | on_demand | monthly | weekly
+                  cadence: { type: "string" },
+                },
+              },
             },
           },
         },
@@ -1105,6 +1153,12 @@ export const createCheckoutSessionSchema = {
       utmSource: { type: "string" },
       utmMedium: { type: "string" },
       utmCampaign: { type: "string" },
+      // The offer version the client showed the buyer (from
+      // GET /api/billing/plans). When it is no longer the offer on sale the
+      // route answers 409 `offer.stale` with the current terms and creates
+      // no session. Optional: an older client that omits it is sold the
+      // offer on sale.
+      offerVersion: { type: "string" },
     },
   },
   response: {
@@ -1115,6 +1169,17 @@ export const createCheckoutSessionSchema = {
       properties: {
         checkoutUrl: { type: "string" },
         sessionId: { type: "string" },
+        // The terms the session was created from: what Checkout charges and
+        // what the receipt will show.
+        offerVersion: { type: "string" },
+        plan: { type: "string" },
+        learnerId: { type: ["string", "null"] },
+        amountCents: { type: ["integer", "null"] },
+        currency: { type: ["string", "null"] },
+        interval: { type: "string" },
+        // Trial days actually applied (0 for a repeat purchase).
+        trialDays: { type: "integer" },
+        firstChargeAt: { type: "string" },
         // RT-01: when a DISCOUNT campaign code was applied, the session that
         // carries it and the reservation the webhook will consume.
         discount: {
@@ -1131,6 +1196,20 @@ export const createCheckoutSessionSchema = {
     400: errorResponse,
     401: bearerRefusal,
     403: errorResponse,
+    // `offer.stale`: the offer the client showed is no longer on sale. The
+    // body carries `offerVersion` (current) and `plan` (current terms).
+    409: {
+      type: "object",
+      required: ["error", "code"],
+      additionalProperties: true,
+      properties: {
+        error: { type: "string" },
+        code: { type: "string" },
+        requestedOfferVersion: { type: "string" },
+        offerVersion: { type: "string" },
+        plan: { type: ["object", "null"], additionalProperties: true },
+      },
+    },
     // Campaign code ineligible/expired/exhausted/customer-restricted —
     // stable `code` values of the form `campaign.<reason>`.
     422: errorResponse,
