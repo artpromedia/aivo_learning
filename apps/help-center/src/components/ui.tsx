@@ -8,19 +8,19 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "dark";
 type ButtonSize = "sm" | "md" | "lg";
 
 const btnBase =
-  "inline-flex items-center justify-center gap-2 select-none whitespace-nowrap rounded-pill font-semibold " +
+  "inline-flex items-center justify-center gap-2 select-none whitespace-nowrap rounded-pill font-bold " +
   "transition-all duration-fast ease-out disabled:opacity-60 disabled:pointer-events-none " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
 const btnVariants: Record<ButtonVariant, string> = {
   primary: "bg-action hover:bg-action-hover text-action-fg",
-  secondary: "bg-canvas text-primary border border-primary-light/60 hover:bg-primary/5",
+  secondary: "bg-card text-ink border border-default hover:border-primary",
   ghost: "bg-transparent text-muted hover:text-primary",
   dark: "bg-slate-900 text-action-fg hover:bg-slate-800",
 };
 
 const btnSizes: Record<ButtonSize, string> = {
-  sm: "h-10 px-4 text-sm",
+  sm: "min-h-11 px-4 text-sm",
   md: "min-h-[44px] px-[22px] py-2.5 text-base",
   lg: "min-h-[52px] px-7 text-lg",
 };
@@ -47,7 +47,7 @@ export function Button(
 
 export function Card({ className, children, as: Tag = "div", ...rest }: React.HTMLAttributes<HTMLElement> & { as?: React.ElementType }) {
   return (
-    <Tag className={cn("rounded-md border border-default bg-canvas", className)} {...rest}>
+    <Tag className={cn("rounded-card border border-default bg-card", className)} {...rest}>
       {children}
     </Tag>
   );
@@ -72,5 +72,5 @@ export function Badge({ children, tone = "neutral", className }: { children: Rea
 /* -------------------------------- Container -------------------------------- */
 
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("mx-auto w-full max-w-[1080px] px-6", className)}>{children}</div>;
+  return <div className={cn("help-container", className)}>{children}</div>;
 }

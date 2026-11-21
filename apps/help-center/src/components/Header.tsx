@@ -25,17 +25,16 @@ export async function Header() {
 
   return (
     <header className="sticky top-0 z-[60] border-b border-default bg-canvas">
-      <div className="mx-auto flex min-h-[68px] max-w-[1200px] items-center gap-2 px-4 sm:px-6 min-[834px]:gap-4">
+      <div className="help-container grid min-h-20 grid-cols-[1fr_auto] items-center gap-3 min-[1100px]:grid-cols-[1fr_auto_1fr]">
         <a href={MAIN_SITE_URL} className="shrink-0">
           <img src="/assets/aivo-logo-purple-sm.png" width={104} height={42} alt={t("logoAlt")} className="h-auto w-[88px] min-[834px]:w-[104px]" />
         </a>
-        <Link href="/" className="border-s border-default ps-2 text-xs font-semibold text-ink min-[834px]:hidden">{t("helpCenter")}</Link>
-        <nav aria-label={t("primaryAria")} className="ms-auto hidden items-center gap-6 lg:flex">
+        <nav aria-label={t("primaryAria")} className="hidden items-center gap-6 min-[1100px]:flex">
           {marketingNav.map(item => <a key={item.href} href={item.href} className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 hover:text-action">{item.label}</a>)}
         </nav>
-        <div className="ms-auto flex shrink-0 items-center gap-1 min-[834px]:gap-3 lg:ms-4">
-          <a href={SIGNIN_URL} className="hidden min-h-11 items-center text-sm font-semibold text-ink-2 min-[834px]:inline-flex">{t("logIn")}</a>
-          <a href={signupHref} className="inline-flex min-h-11 items-center rounded-pill bg-action px-3 text-sm font-semibold text-action-fg hover:bg-action-hover min-[834px]:px-4">{t("startFree")}</a>
+        <div className="flex shrink-0 items-center justify-end gap-2 min-[1100px]:gap-5">
+          <a href={SIGNIN_URL} className="hidden min-h-11 items-center text-sm font-semibold text-ink min-[1100px]:inline-flex">{t("logIn")}</a>
+          <a href={signupHref} className="inline-flex min-h-12 items-center rounded-pill bg-action px-4 text-sm font-bold text-action-fg hover:bg-action-hover min-[1100px]:px-6">{t("startFree")}</a>
           <MobileNav items={[...marketingNav, ...localNav]} signInLabel={t("logIn")} signInHref={SIGNIN_URL} contactLabel={t("contact")} startFreeLabel={t("startFree")} startFreeHref={signupHref} />
         </div>
       </div>

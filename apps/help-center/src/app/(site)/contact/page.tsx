@@ -31,9 +31,7 @@ export default async function ContactPage() {
       <Container className="py-8">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
-          <div className="rounded-md border border-default bg-canvas p-5 sm:p-6">
             <ContactForm defaults={{ name: session?.name, email: session?.email, role: audience }} />
-          </div>
         </div>
 
         <aside className="flex flex-col gap-5">

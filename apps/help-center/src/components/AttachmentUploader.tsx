@@ -186,7 +186,7 @@ export function AttachmentUploader({
     return (
       <div>
         <span className="mb-1.5 block text-sm font-semibold text-ink">{t("label")} <span className="font-normal text-muted">{t("optional")}</span></span>
-        <div className="flex items-center gap-2 rounded-md border border-dashed border-default bg-surface px-3.5 py-3 text-sm text-muted">
+        <div className="flex items-center gap-2 rounded-md border border-dashed border-default bg-canvas px-3.5 py-3 text-sm text-muted">
           <AlertCircle className="size-4 shrink-0" aria-hidden />
           {disabledReason}
         </div>
@@ -216,7 +216,7 @@ export function AttachmentUploader({
         }}
         aria-describedby="attachments-hint"
         className={`flex min-h-[64px] w-full items-center justify-center gap-2 rounded-md border border-dashed px-3.5 py-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
-          dragOver ? "border-primary bg-surface text-primary" : "border-default bg-surface text-muted hover:border-primary/60"
+          dragOver ? "border-primary bg-surface text-primary" : "border-default bg-canvas text-muted hover:border-primary/60"
         }`}
       >
         <Paperclip className="size-4" aria-hidden />
@@ -240,7 +240,7 @@ export function AttachmentUploader({
       {chips.length > 0 ? (
         <ul className="mt-2 flex flex-col gap-1.5" aria-label={t("listLabel")}>
           {chips.map((chip) => (
-            <li key={chip.key} className="rounded-md border border-default bg-canvas px-3 py-2">
+            <li key={chip.key} className="rounded-card border border-default bg-card px-3 py-2">
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
                   {chip.file.name} <span className="font-normal text-muted">· {humanSize(chip.file.size)}</span>

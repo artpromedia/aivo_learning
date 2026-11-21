@@ -36,14 +36,14 @@ export function FeedbackWidget({ slug }: { slug: string }) {
 
   if (stage === "done") {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)] px-4 py-3 text-base font-bold text-[var(--status-ok-fg)]">
+      <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-lg border border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)] px-4 py-3 text-base font-bold text-[var(--status-ok-fg)]">
         <Check className="size-5" aria-hidden /> {t("thanks")}
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-default bg-surface p-5 sm:p-6">
+    <div className="rounded-card border border-default bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-base font-extrabold text-ink">{t("question")}</span>
         <div className="flex gap-2">
@@ -51,7 +51,7 @@ export function FeedbackWidget({ slug }: { slug: string }) {
             type="button"
             disabled={submitting}
             onClick={() => { void send(true); setStage("done"); }}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default bg-canvas px-4 py-2 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-canvas px-4 py-2 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <ThumbsUp className="size-4" aria-hidden /> {t("yes")}
           </button>
@@ -60,7 +60,7 @@ export function FeedbackWidget({ slug }: { slug: string }) {
             disabled={submitting}
             onClick={() => setStage("reason")}
             aria-expanded={stage === "reason"}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default bg-canvas px-4 py-2 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-canvas px-4 py-2 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <ThumbsDown className="size-4" aria-hidden /> {t("no")}
           </button>
@@ -94,7 +94,7 @@ export function FeedbackWidget({ slug }: { slug: string }) {
               className="w-full rounded-input border border-default p-3 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
             />
           </label>
-          <button type="submit" disabled={submitting} className="min-h-[44px] self-start rounded-sm bg-action px-5 py-2 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <button type="submit" disabled={submitting} className="min-h-[44px] self-start rounded-pill bg-action px-5 py-2 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             {t("submit")}
           </button>
         </form>

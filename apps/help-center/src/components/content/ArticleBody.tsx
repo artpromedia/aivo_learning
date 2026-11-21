@@ -5,10 +5,10 @@ import { headingId } from "@/content/render";
 import { InlineText } from "./InlineText";
 
 const CALLOUT_STYLES = {
-  note: { icon: Info, cls: "border-default bg-surface text-ink-2", label: "Note" },
+  note: { icon: Info, cls: "border-default bg-[var(--brand-wash)] text-ink", label: "Note" },
   tip: { icon: Lightbulb, cls: "border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]", label: "Tip" },
   warning: { icon: AlertTriangle, cls: "border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]", label: "Warning" },
-  privacy: { icon: ShieldCheck, cls: "border-default bg-surface text-ink-2", label: "Privacy" },
+  privacy: { icon: ShieldCheck, cls: "border-default bg-[var(--help-sage-band)] text-ink", label: "Privacy" },
 } as const;
 
 /** Render a structured article body to accessible HTML. */
@@ -24,7 +24,7 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
   };
 
   return (
-    <div className="prose-help mx-auto max-w-3xl text-base leading-7 text-ink-2">
+    <div className="prose-help mx-auto">
       {blocks.map((block, i) => {
         switch (block.type) {
           case "heading": {
@@ -57,9 +57,9 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
           case "callout": {
             const { icon: Cmp, cls, label } = CALLOUT_STYLES[block.variant];
             return (
-              <div key={i} role="note" aria-label={block.title ?? label} className={`my-6 flex gap-3 rounded-md border p-5 ${cls}`}>
+              <div key={i} role="note" aria-label={block.title ?? label} className={`my-6 flex gap-3 rounded-card border p-5 ${cls}`}>
                 <Cmp className="mt-0.5 size-5 shrink-0" aria-hidden />
-                <div className="text-base leading-relaxed text-ink-2">
+                <div className="text-base leading-relaxed text-ink">
                   <span className="font-extrabold">{block.title ?? label}: </span>
                   <InlineText text={block.text} />
                 </div>

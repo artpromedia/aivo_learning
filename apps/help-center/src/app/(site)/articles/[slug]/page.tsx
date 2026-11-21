@@ -95,10 +95,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   <span key={a} className="rounded-pill border border-default px-2.5 py-1 text-xs font-bold text-muted">{AUDIENCE_LABELS[a]}</span>
                 ))}
               </div>
-              <h1 className="font-heading text-3xl font-semibold leading-tight text-ink">{article.title}</h1>
+              <h1 className="font-heading font-semibold leading-tight text-ink">{article.title}</h1>
               <p className="mt-2.5 text-lg leading-relaxed text-ink-2">{article.summary}</p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted [&>span]:rounded-pill [&>span]:border [&>span]:border-default [&>span]:px-3 [&>span]:py-1">
                 <span className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden /> {t("readingTime", { minutes })}</span>
                 {article.updatedAt ? <span>{t("updated")} {formatDate(article.updatedAt)}</span> : null}
                 {article.lastReviewedAt ? <span className="inline-flex items-center gap-1.5"><CalendarCheck className="size-4" aria-hidden /> {t("reviewed")} {formatDate(article.lastReviewedAt)}</span> : null}
@@ -109,7 +109,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
             {/* Mobile TOC */}
             {toc.length > 1 ? (
-              <details className="mb-6 rounded-lg border border-default bg-surface p-4 lg:hidden">
+              <details className="mb-6 rounded-card border border-default bg-card p-4 lg:hidden">
                 <summary className="cursor-pointer text-sm font-bold text-ink">{t("onThisPage")}</summary>
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {toc.map((e) => <li key={e.id}><a href={`#${e.id}`} className="text-sm text-muted hover:text-primary">{e.text}</a></li>)}

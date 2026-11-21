@@ -23,11 +23,11 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
   if (!session) {
     return (
       <Container className="py-12 sm:py-16">
-        <div className="mx-auto max-w-md rounded-lg border border-default bg-canvas p-6 text-center sm:p-8">
+        <div className="mx-auto max-w-md rounded-card border border-default bg-card p-6 text-center sm:p-8">
           <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-sm bg-surface-hover"><Lock className="size-6 text-primary" aria-hidden /></div>
           <h1 className="font-heading text-2xl font-bold text-ink">{t("authTitle")}</h1>
           <p className="mt-2 text-base leading-relaxed text-muted">{t("authBody")}</p>
-          <a href={SIGNIN_URL} className="mt-6 inline-flex min-h-[44px] items-center rounded-sm bg-action px-5 py-2.5 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("signIn")}</a>
+          <a href={SIGNIN_URL} className="mt-6 inline-flex min-h-[44px] items-center rounded-pill bg-action px-5 py-2.5 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("signIn")}</a>
         </div>
       </Container>
     );
@@ -40,11 +40,11 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
   if (result === "forbidden") {
     return (
       <Container className="py-12 sm:py-16">
-        <div className="mx-auto max-w-md rounded-lg border border-[var(--status-watch-fg)]/40 bg-[var(--status-watch-bg)] p-6 text-center sm:p-8">
-          <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-sm bg-canvas"><Lock className="size-6 text-[var(--status-watch-fg)]" aria-hidden /></div>
+        <div className="mx-auto max-w-md rounded-card border border-[var(--admin-status-danger-fg)]/40 bg-[var(--admin-status-danger-bg)] p-6 text-center sm:p-8">
+          <div className="mx-auto mb-5 flex size-12 items-center justify-center rounded-sm bg-canvas"><Lock className="size-6 text-[var(--admin-status-danger-fg)]" aria-hidden /></div>
           <h1 className="font-heading text-2xl font-bold text-ink">{t("forbiddenTitle")}</h1>
           <p className="mt-2 text-base leading-relaxed text-muted">{t("forbiddenBody")}</p>
-          <Link href="/contact" className="mt-6 inline-flex min-h-[44px] items-center rounded-sm bg-action px-5 py-2.5 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("contactSupport")}</Link>
+          <Link href="/contact" className="mt-6 inline-flex min-h-[44px] items-center rounded-pill bg-action px-5 py-2.5 text-sm font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("contactSupport")}</Link>
         </div>
       </Container>
     );
@@ -57,7 +57,7 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
       <Breadcrumbs items={[{ name: tc("helpHome"), href: "/" }, { name: tc("contactSupport"), href: "/contact" }, { name: requestId }]} />
       <div className="mx-auto mt-6 max-w-2xl">
         <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-        <div className="mt-5 rounded-md border border-default bg-canvas p-5 sm:p-6">
+        <div className="mt-5 rounded-card border border-default bg-card p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <span className="font-mono text-base font-bold text-ink">{result.requestId}</span>
             <span className={`inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-sm font-bold ${statusDone ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"}`}>

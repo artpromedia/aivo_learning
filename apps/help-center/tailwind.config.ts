@@ -47,7 +47,7 @@ const config: Config = {
         accent: "var(--aivo-accent)",
         success: "var(--aivo-success)",
         warning: "var(--aivo-warning)",
-        error: "var(--aivo-error)",
+        error: "var(--admin-status-danger-fg)",
         info: "var(--aivo-info)",
         canvas: "var(--canvas)",
         "canvas-cool": "var(--canvas-cool)",

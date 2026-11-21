@@ -95,7 +95,7 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
   const field = (name: string) => ({
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
-    className: `w-full min-h-[44px] rounded-sm border bg-canvas px-3.5 py-2.5 text-base text-ink outline-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${errors[name] ? "border-error focus-visible:border-error" : "border-default focus-visible:border-primary"}`,
+    className: `w-full min-h-[44px] rounded-input border bg-card px-3.5 py-2.5 text-base text-ink outline-none transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${errors[name] ? "border-error focus-visible:border-error" : "border-default focus-visible:border-primary"}`,
   });
 
   const Err = ({ name }: { name: string }) =>
@@ -104,11 +104,12 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
   const submitBlocked = submitting || uploadsPending;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 rounded-card border border-default bg-card p-5 sm:p-8">
       {formError ? (
-        <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-md border border-[var(--status-watch-fg)]/40 bg-[var(--status-watch-bg)] px-4 py-3 text-sm font-semibold text-[var(--status-watch-fg)]">
+        <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-card border border-[var(--admin-status-danger-fg)]/40 bg-[var(--admin-status-danger-bg)] px-4 py-3 text-sm font-semibold text-[var(--admin-status-danger-fg)]">
           {formError}
-          {filesStillAttached ? <span className="mt-1 block font-normal text-[var(--status-watch-fg)]">{ta("stillAttached")}</span> : null}
+          {Object.keys(errors).length > 0 ? <ul className="mt-2 list-inside list-disc">{Object.entries(errors).map(([name, message]) => <li key={name}><a className="inline-flex min-h-6 underline" href={`#${name}`} onClick={() => document.getElementById(name)?.focus()}>{message}</a></li>)}</ul> : null}
+          {filesStillAttached ? <span className="mt-1 block font-normal text-[var(--admin-status-danger-fg)]">{ta("stillAttached")}</span> : null}
         </div>
       ) : null}
 
@@ -172,7 +173,7 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
         <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="rounded-lg border border-default bg-surface p-4">
+      <div className="rounded-card border border-default bg-surface p-4">
         <label className="flex items-start gap-2.5 text-sm text-muted">
           <input type="checkbox" name="consent" value="true" required className="mt-1 size-4 accent-action" {...(errors.consent ? { "aria-invalid": true, "aria-describedby": "consent-error" } : {})} />
           <span>{t("consent")}</span>
@@ -181,7 +182,7 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={submitBlocked} className="min-h-[44px] self-start rounded-sm bg-action px-7 py-3 text-base font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60">
+        <button type="submit" disabled={submitBlocked} className="min-h-[44px] self-start rounded-pill bg-action px-7 py-3 text-base font-semibold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60">
           {submitting ? t("submitting") : t("submit")}
         </button>
         {/* Disabled-with-reason: the wait is explained, never a dead button. */}

@@ -55,6 +55,10 @@ test.describe("support", () => {
     await page.getByRole("button", { name: /Send request/i }).click();
     // Native required validation or our field errors block submission (still on /contact).
     await expect(page).toHaveURL(/\/contact$/);
+    const summary = page.getByRole("alert").filter({ has: page.locator('a[href="#name"]') });
+    await expect(summary).toBeVisible();
+    await summary.locator('a[href="#name"]').click();
+    await expect(page.getByLabel(/Your name/i)).toBeFocused();
 
     await page.getByLabel(/Your name/i).fill("E2E Tester");
     await page.getByLabel(/Email/i).fill("e2e@example.com");

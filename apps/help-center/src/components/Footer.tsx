@@ -38,7 +38,7 @@ export async function Footer() {
 
   const Col = ({ title, links }: { title: string; links: { label: string; href: string; external?: boolean }[] }) => (
     <div>
-      <div className="mb-3 text-sm font-extrabold text-ink">{title}</div>
+      <div className="mb-3 text-sm font-bold text-ink">{title}</div>
       <ul className="flex flex-col gap-2">
         {links.map((l) => (
           <li key={l.label + l.href}>
@@ -54,8 +54,8 @@ export async function Footer() {
   );
 
   return (
-    <footer className="border-t border-default bg-surface">
-      <div className="mx-auto grid max-w-[1200px] gap-8 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
+    <footer className="border-t border-default bg-canvas">
+      <div className="help-container grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
         <div>
           <a href={MAIN_SITE_URL}><img src="/assets/aivo-logo-purple-sm.png" width={104} height={42} alt={tn("logoAlt")} /></a>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">{t("tagline")}</p>
@@ -69,7 +69,7 @@ export async function Footer() {
         <Col title={t("cols.legal")} links={legal} />
       </div>
       <div className="border-t border-default">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-6 py-5 text-xs text-muted">
+        <div className="help-container flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-muted">
           <span>© {year} {t("rights")}</span>
           <LanguageSwitcher />
         </div>

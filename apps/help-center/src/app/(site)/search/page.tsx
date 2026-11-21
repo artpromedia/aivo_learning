@@ -44,7 +44,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <ol className="flex flex-col gap-3">
             {results.map((r) => (
               <li key={r.slug}>
-                <Link href={`/articles/${r.slug}`} className="group block rounded-md border border-default bg-canvas p-4 transition hover:border-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <Link href={`/articles/${r.slug}`} className="group block rounded-card border border-default bg-card p-4 transition hover:border-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-muted">
                     <span className="text-primary">{r.categoryTitle}</span>
                     {r.updatedAt ? <span>· {r.updatedAt.slice(0, 10)}</span> : null}
@@ -86,7 +86,7 @@ function NoResults({ query, t, tc }: { query: string; t: Translator; tc: Transla
   const cats = suggestedCategories(query, 6);
   return (
     <div className="mt-8">
-      <div className="flex items-start gap-3 rounded-lg border border-default bg-surface p-6">
+      <div className="flex items-start gap-3 rounded-card border border-default bg-card p-6">
         <SearchX className="mt-0.5 size-6 shrink-0 text-muted" aria-hidden />
         <div>
           <h2 className="font-heading text-lg font-bold text-ink">{t("noResultsTitle", { query })}</h2>
@@ -103,7 +103,7 @@ function NoResults({ query, t, tc }: { query: string; t: Translator; tc: Transla
         </>
       ) : null}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-default bg-surface px-5 py-4">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-card border border-default bg-card px-5 py-4">
         <div className="flex items-center gap-2 text-base font-bold text-ink"><LifeBuoy className="size-5 text-primary" aria-hidden /> {t("stillNeedHelp")}</div>
         <Link href="/contact" className="inline-flex items-center gap-1.5 rounded-pill bg-action hover:bg-action-hover px-4 py-2 text-sm font-semibold text-action-fg ">{tc("contactSupport")} <ArrowRight className="size-4" aria-hidden /></Link>
       </div>

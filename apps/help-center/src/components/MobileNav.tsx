@@ -26,7 +26,7 @@ export function MobileNav({ items, signInLabel, signInHref, contactLabel, startF
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div className="min-[1100px]:hidden">
       <button
         type="button"
         onClick={() => setOpen(true)}

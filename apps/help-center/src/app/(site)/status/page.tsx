@@ -34,7 +34,7 @@ const STATUS_STYLE: Record<ComponentStatus, { icon: LucideIcon; text: string; ch
   operational: { icon: CheckCircle2, text: "text-[var(--status-ok-fg)]", chip: "border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)]" },
   degraded_performance: { icon: AlertTriangle, text: "text-[var(--status-warn-fg)]", chip: "border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)]" },
   partial_outage: { icon: AlertTriangle, text: "text-[var(--status-warn-fg)]", chip: "border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)]" },
-  major_outage: { icon: XCircle, text: "text-[var(--status-watch-fg)]", chip: "border-[var(--status-watch-fg)] bg-[var(--status-watch-bg)]" },
+  major_outage: { icon: XCircle, text: "text-[var(--admin-status-danger-fg)]", chip: "border-[var(--admin-status-danger-fg)] bg-[var(--admin-status-danger-bg)]" },
   under_maintenance: { icon: Wrench, text: "text-ink-2", chip: "border-default bg-surface" },
 };
 
@@ -66,7 +66,7 @@ export default async function StatusPage() {
       <Container className="py-8">
 
       {summary === null ? (
-        <div className="mt-2 rounded-md border border-[var(--status-warn-fg)]/40 bg-[var(--status-warn-bg)] px-5 py-4">
+        <div className="mt-2 rounded-card border border-[var(--status-warn-fg)]/40 bg-[var(--status-warn-bg)] px-5 py-4">
           <p className="flex items-center gap-2 text-base font-bold text-[var(--status-warn-fg)]">
             <AlertTriangle className="size-5 shrink-0" aria-hidden /> {t("unavailableTitle")}
           </p>
@@ -84,7 +84,7 @@ export default async function StatusPage() {
             const overall = statusStyle(summary.overall);
             const OverallIcon = overall.icon;
             return (
-              <div className={`mt-6 flex items-center gap-2 rounded-lg border px-5 py-4 text-base font-bold ${overall.chip} ${overall.text}`}>
+              <div className={`mt-6 flex items-center gap-2 rounded-card border px-5 py-4 text-base font-bold ${overall.chip} ${overall.text}`}>
                 <OverallIcon className="size-5 shrink-0" aria-hidden /> {t(`overall.${summary.overall}`)}
               </div>
             );
@@ -97,7 +97,7 @@ export default async function StatusPage() {
               </h2>
               <ul className="mt-3 flex flex-col gap-3">
                 {summary.activeIncidents.map((incident) => (
-                  <li key={incident.id} className="rounded-lg border border-[var(--status-watch-fg)] bg-canvas px-5 py-4">
+                  <li key={incident.id} className="rounded-card border border-[var(--admin-status-danger-fg)] bg-canvas px-5 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-base font-bold text-ink">{incident.title}</span>
                       <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--status-warn-fg)]">
@@ -132,7 +132,7 @@ export default async function StatusPage() {
                 const s = statusStyle(c.status);
                 const StatusIcon = s.icon;
                 return (
-                  <li key={c.id} className="flex items-center justify-between gap-3 rounded-lg border border-default bg-canvas px-5 py-3.5">
+                  <li key={c.id} className="flex items-center justify-between gap-3 rounded-card border border-default bg-card px-5 py-3.5">
                     <span className="text-base font-semibold text-ink">{c.name}</span>
                     <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${s.text}`}>
                       <StatusIcon className="size-4 shrink-0" aria-hidden /> {t(`componentStatus.${c.status}`)}
@@ -150,7 +150,7 @@ export default async function StatusPage() {
               </h2>
               <ul className="mt-3 flex flex-col gap-2.5">
                 {summary.upcomingMaintenances.map((m) => (
-                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-default bg-surface px-5 py-3.5">
+                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-default bg-surface px-5 py-3.5">
                     <span className="inline-flex items-center gap-1.5 text-base font-semibold text-ink">
                       <CalendarClock className="size-4 shrink-0 text-ink-2" aria-hidden /> {m.title}
                     </span>

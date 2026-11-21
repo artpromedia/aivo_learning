@@ -19,11 +19,11 @@ export function ArticleActions() {
 
   return (
     <div className="flex flex-wrap gap-2 no-print">
-      <button type="button" onClick={copy} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default bg-canvas px-3.5 py-1.5 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-        {copied ? <Check className="size-4 text-emerald-600" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+      <button type="button" onClick={copy} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-canvas px-3.5 py-1.5 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+        {copied ? <Check className="size-4 text-[var(--status-ok-fg)]" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
         {copied ? t("copied") : t("copyLink")}
       </button>
-      <button type="button" onClick={() => window.print()} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-default bg-canvas px-3.5 py-1.5 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+      <button type="button" onClick={() => window.print()} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-canvas px-3.5 py-1.5 text-sm font-semibold text-ink-2 transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
         <Printer className="size-4" aria-hidden /> {t("print")}
       </button>
     </div>

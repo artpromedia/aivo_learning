@@ -19,6 +19,9 @@ const PAGES = [
 for (const p of PAGES) {
   test(`a11y: ${p.name} has no WCAG A/AA violations`, async ({ page }) => {
     await page.goto(p.path, { waitUntil: "networkidle" });
+    if (p.path === "/e2e-render-error") {
+      await expect(page.getByTestId("help-error-boundary")).toBeVisible();
+    }
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();

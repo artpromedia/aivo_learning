@@ -43,7 +43,7 @@ export default async function HomePage() {
       <JsonLd graph={[organizationSchema(), websiteSchema(), faqLd]} />
       <TrackView event={{ type: "homepage_view" }} />
 
-      <PageHeader eyebrow={tc("helpCenter")} title={t("heroTitle")} titleClassName="text-4xl lg:text-5xl" description={t("heroSubtitle")}>
+      <PageHeader hero eyebrow={tc("helpCenter")} title={t("heroTitle")} description={t("heroSubtitle")}>
         <div className="space-y-3">
           <div className="w-full max-w-2xl"><SearchBox size="lg" /></div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
@@ -78,7 +78,7 @@ export default async function HomePage() {
           {/* System status card — a real link (to the status page/service). */}
           <a
             href={STATUS_URL}
-            className="group flex flex-col rounded-lg border border-default bg-canvas p-5 transition hover:border-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-6"
+            className="group flex flex-col rounded-card border border-default bg-card p-5 transition hover:border-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-6"
             {...(STATUS_URL.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             <div className="mb-3 flex items-center gap-3">
@@ -99,12 +99,15 @@ export default async function HomePage() {
           ))}
         </div>
 
+      </Container>
+      <section className="help-role-band">
+      <Container>
         {/* Role shortcuts */}
         <h2 className="mb-1 mt-12 font-heading text-2xl font-bold text-ink">{t("rolesTitle")}</h2>
         <p className="mb-5 text-base text-muted">{t("rolesSubtitle")}</p>
         <div className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
           {ROLE_SHORTCUTS.map((role) => (
-            <div key={role.audience} className="rounded-lg border border-default bg-canvas p-5">
+            <div key={role.audience} className="rounded-card border border-default bg-card p-5">
               <h3 className="mb-2.5 font-heading text-base font-bold text-ink">{role.label}</h3>
               <ul className="flex flex-col gap-1.5">
                 {role.categorySlugs.map((slug) => {
@@ -123,6 +126,9 @@ export default async function HomePage() {
           ))}
         </div>
 
+      </Container>
+      </section>
+      <Container className="pb-12">
         {/* Recently updated */}
         <h2 className="mb-1 mt-12 font-heading text-2xl font-bold text-ink">{t("recentTitle")}</h2>
         <p className="mb-5 text-base text-muted">{t("recentSubtitle")}</p>
@@ -133,7 +139,7 @@ export default async function HomePage() {
         </div>
 
         {/* Footer utility links */}
-        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-lg border border-default bg-surface px-6 py-5 text-sm">
+        <div className="help-utility-band mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card border border-default px-6 py-5 text-sm">
           <span className="font-bold text-ink">{t("helpfulLinks")}</span>
           <a href={STATUS_URL} className="inline-flex items-center gap-1.5 font-semibold text-muted hover:text-primary" {...(STATUS_URL.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
             <Activity className="size-4" aria-hidden /> {t("statusTitle")}

@@ -13,8 +13,8 @@ export function HeaderTools({ label, children }: { label: string; children: Reac
   const isHome = pathname === "/" || pathname === `/${locale}` || pathname === `/${locale}/`;
 
   return (
-    <div className={`${isHome ? "hidden min-[834px]:block " : ""}border-t border-subtle`}>
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3 sm:px-6">
+    <div className={`${isHome ? "hidden min-[834px]:block " : ""}border-t border-subtle bg-card`}>
+      <div className="help-container flex flex-wrap items-center gap-x-5 gap-y-3 py-3">
         <Link href="/" className="hidden font-heading text-sm font-semibold text-ink min-[834px]:block">{label}</Link>
         {children}
         {!isHome && <div className="ms-auto w-full min-w-0 min-[834px]:w-64"><SearchBox size="sm" /></div>}

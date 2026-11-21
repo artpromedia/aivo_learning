@@ -79,7 +79,7 @@ export default async function CategoryPage({
         crumbs={[{ name: tc("helpHome"), href: "/" }, { name: category.title }]}
         title={
           <>
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-sm border border-default bg-canvas">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-pill border border-default bg-canvas">
               <CategoryIcon name={category.icon} className="size-5 text-ink" />
             </span>
             {category.title}
@@ -99,9 +99,9 @@ export default async function CategoryPage({
             <div className="mb-6">
               <span className="me-2 text-sm font-bold text-muted">{t("filterByAudience")}</span>
               <div className="mt-2 flex flex-wrap gap-2">
-                <Link href={`/${slug}`} aria-current={!activeAudience ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-sm border px-3.5 py-1.5 text-sm font-semibold ${!activeAudience ? "border-primary bg-surface-hover text-primary" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{t("allAudiences")}</Link>
+                <Link href={`/${slug}`} aria-current={!activeAudience ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${!activeAudience ? "border-primary bg-surface-hover text-primary" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{t("allAudiences")}</Link>
                 {audiencesInCat.map((aud) => (
-                  <Link key={aud} href={`/${slug}?audience=${aud}`} aria-current={activeAudience === aud ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-sm border px-3.5 py-1.5 text-sm font-semibold ${activeAudience === aud ? "border-primary bg-surface-hover text-primary" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{AUDIENCE_LABELS[aud]}</Link>
+                  <Link key={aud} href={`/${slug}?audience=${aud}`} aria-current={activeAudience === aud ? "true" : undefined} className={`inline-flex min-h-[40px] items-center rounded-pill border px-3.5 py-1.5 text-sm font-semibold ${activeAudience === aud ? "border-primary bg-surface-hover text-primary" : "border-default bg-canvas text-ink-2 hover:border-primary"}`}>{AUDIENCE_LABELS[aud]}</Link>
                 ))}
               </div>
             </div>
@@ -119,7 +119,7 @@ export default async function CategoryPage({
 
           {/* Grouped article lists */}
           {grouped.length === 0 ? (
-            <p className="rounded-lg border border-default bg-surface p-5 text-base text-muted">{t("noArticlesForFilter")}</p>
+            <p className="rounded-card border border-default bg-card p-5 text-base text-muted">{t("noArticlesForFilter")}</p>
           ) : grouped.map((g) => (
             <section key={g.group.id} className="mb-8">
               <h2 className="mb-3 font-heading text-xl font-bold text-ink">{g.group.title}</h2>
@@ -133,7 +133,7 @@ export default async function CategoryPage({
         {/* Sidebar */}
         <aside className="flex flex-col gap-6">
           {recent.length > 0 ? (
-            <div className="rounded-lg border border-default bg-canvas p-5">
+            <div className="rounded-card border border-default bg-card p-5">
               <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("recentlyUpdated")}</h2>
               <ul className="flex flex-col gap-2.5">
                 {recent.map((a) => (
@@ -147,7 +147,7 @@ export default async function CategoryPage({
           ) : null}
 
           {related.length > 0 ? (
-            <div className="rounded-lg border border-default bg-canvas p-5">
+            <div className="rounded-card border border-default bg-card p-5">
               <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("relatedCategories")}</h2>
               <ul className="flex flex-col gap-2">
                 {related.map((c) => (
@@ -161,7 +161,7 @@ export default async function CategoryPage({
             </div>
           ) : null}
 
-          <div className="rounded-lg border border-default bg-surface p-5">
+          <div className="rounded-card border border-default bg-card p-5">
             <div className="mb-2 flex items-center gap-2 font-heading text-base font-bold text-ink"><LifeBuoy className="size-4 text-primary" aria-hidden /> {t("needMoreHelp")}</div>
             <p className="mb-3 text-sm leading-relaxed text-muted">{t("escalateText")}</p>
             <Link href="/contact" className="inline-flex items-center gap-1.5 rounded-pill bg-action hover:bg-action-hover px-4 py-2 text-sm font-semibold text-action-fg ">{t("contactSupport")} <ArrowRight className="size-4" aria-hidden /></Link>

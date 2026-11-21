@@ -12,7 +12,7 @@ export function CategoryCard({ category, count, articlesLabel }: { category: Hel
   return (
     <Link
       href={`/${category.slug}`}
-      className="group flex flex-col rounded-lg border border-default bg-canvas p-5 transition hover:border-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-6"
+      className="group flex flex-col rounded-card border border-default bg-card p-5 transition hover:border-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-6"
     >
       <div className="mb-3 flex items-center gap-3">
         <span className="flex size-10 items-center justify-center rounded-sm bg-surface-hover text-primary" aria-hidden>
@@ -34,7 +34,7 @@ export function ArticleListItem({ article, badge }: { article: Pick<HelpArticle,
   return (
     <Link
       href={`/articles/${article.slug}`}
-      className="group flex items-start gap-3 rounded-lg border border-default bg-canvas p-4 transition hover:border-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="group flex items-start gap-3 rounded-card border border-default bg-card p-4 transition hover:border-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
