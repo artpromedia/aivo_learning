@@ -50,7 +50,7 @@ export async function FreeAssessmentExplained() {
           <ol className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4">
             {STEPS.map((step, i) => (
               <li key={step} className="rounded-card border border-subtle bg-surface p-5">
-        <span className="grid size-8 place-items-center rounded-full bg-violet-50 font-body text-sm font-extrabold text-primary">
+                <span className="grid size-8 place-items-center rounded-full bg-violet-50 font-body text-sm font-extrabold text-primary">
                   {i + 1}
                 </span>
                 <h4 className="mt-3 font-heading text-lg font-semibold text-ink">{t(`steps.steps.${step}.title`)}</h4>
@@ -58,6 +58,56 @@ export async function FreeAssessmentExplained() {
               </li>
             ))}
           </ol>
+        </div>
+
+        {/* Worked illustrative IEP progress report + optional care-team preview */}
+        <div
+          id="homework-example"
+          data-testid="home-worked-iep-preview"
+          className="mt-12 scroll-mt-24 grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5 border-t border-subtle pt-10"
+        >
+          <article className="rounded-card border border-subtle bg-surface p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-body text-xs font-extrabold uppercase tracking-wider text-muted-strong">
+                {t("reportPreview.eyebrow")}
+              </p>
+              <span className="rounded-full border border-subtle bg-card px-2.5 py-0.5 font-body text-xs font-bold text-muted-strong">
+                {t("reportPreview.badge")}
+              </span>
+            </div>
+            <h3 className="mt-3 font-heading text-lg font-bold text-ink">
+              {t("reportPreview.goalTitle")}
+            </h3>
+            <p className="mt-2 font-body text-sm font-semibold text-ink-2">
+              {t("reportPreview.evidenceLine")}
+            </p>
+            <p className="mt-2 font-body text-sm leading-relaxed text-muted-strong">
+              {t("reportPreview.nextStep")}
+            </p>
+            <p className="mt-3 border-t border-subtle pt-3 font-body text-xs font-semibold text-muted-strong">
+              {t("reportPreview.cadenceNote")}
+            </p>
+          </article>
+
+          <article className="rounded-card border border-subtle bg-surface p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-body text-xs font-extrabold uppercase tracking-wider text-muted-strong">
+                {t("careTeamPreview.eyebrow")}
+              </p>
+              <span className="rounded-full border border-subtle bg-card px-2.5 py-0.5 font-body text-xs font-bold text-muted-strong">
+                {t("careTeamPreview.badge")}
+              </span>
+            </div>
+            <h3 className="mt-3 font-heading text-lg font-bold text-ink">
+              {t("careTeamPreview.title")}
+            </h3>
+            <p className="mt-2 font-body text-sm leading-relaxed text-muted-strong">
+              {t("careTeamPreview.body")}
+            </p>
+            <p className="mt-3 border-t border-subtle pt-3 font-body text-xs font-semibold text-muted-strong">
+              {t("careTeamPreview.boundaryNote")}
+            </p>
+          </article>
         </div>
       </div>
     </section>

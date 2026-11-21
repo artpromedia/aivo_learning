@@ -132,11 +132,15 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
+const PLANS = [
+  plan({ id: "free", name: "Aivo Free", amountCents: 0 }),
+  plan({ id: "pro", name: "Aivo Pro", amountCents: 11900 }),
+  plan({ id: "premium", name: "Aivo Premium", amountCents: 14999 }),
+];
 const served: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
-  catalogVersion: "2026-08-15.1",
+  catalogVersion: "2026-11-20.1",
   plans: PLANS,
   annualAvailable: false,
   policy: {
@@ -175,7 +179,7 @@ const BANDS = [
   "home-band-audience",
   "home-band-final-cta",
 ] as const;
-const POSITIONING = "Every learner understood. Every lesson adapted. Every adult aligned.";
+const POSITIONING = "Homework help that starts where your child gets stuck.";
 const en = (key: string): string => {
   const saved = currentLocale;
   currentLocale = "en";
@@ -197,6 +201,21 @@ describe("homepage composition (rendered tree)", () => {
     expect(h1s.length).toBe(1);
     expect(h1s[0].textContent).toBe(POSITIONING);
     expect(h1s[0].closest('[data-testid="home-band-hero"]')).not.toBeNull();
+  });
+
+  it("renders a mathematically exact equal-whole fraction comparison diagram (3/4 vs 2/3) in the hero", async () => {
+    const doc = dom(await html(<HomePage />));
+    const hero = doc.querySelector('[data-testid="home-band-hero"]')!;
+    const svg = hero.querySelector('[data-testid="fraction-comparison-svg"]')!;
+    expect(svg).not.toBeNull();
+    const w34Whole = Number(hero.querySelector('[data-testid="whole-bar-3-4"]')?.getAttribute("width"));
+    const w23Whole = Number(hero.querySelector('[data-testid="whole-bar-2-3"]')?.getAttribute("width"));
+    const w34Shaded = Number(hero.querySelector('[data-testid="shaded-bar-3-4"]')?.getAttribute("width"));
+    const w23Shaded = Number(hero.querySelector('[data-testid="shaded-bar-2-3"]')?.getAttribute("width"));
+    expect(w34Whole).toBe(w23Whole);
+    expect(w34Shaded / w34Whole).toBeCloseTo(3 / 4, 6);
+    expect(w23Shaded / w23Whole).toBeCloseTo(2 / 3, 6);
+    expect(w34Shaded).toBeGreaterThan(w23Shaded);
   });
 
   it("renders six content sections in the required order", async () => {
@@ -222,7 +241,6 @@ describe("homepage composition (rendered tree)", () => {
   it("labels every synthetic card and marks the unmeasured metric honestly — never 0%", async () => {
     const doc = dom(await html(<HomePage />));
     const label = en("marketing.common.synthetic");
-    // hero proof card + example result card + example adapted-lesson card = 3 synthetic cards, 3 labels
     expect(spansWithText(doc, label).length).toBe(1);
     expect(spansWithText(doc.querySelector('[data-testid="home-band-hero"]')!, label).length).toBe(1);
     expect(text(doc)).not.toMatch(/\b0\s?%/);
@@ -251,7 +269,7 @@ describe("homepage composition (rendered tree)", () => {
     expect(hero.querySelector('a[href="/institutions/discovery"]')).toBeNull();
   });
 
-  it("assessment section explains the offer and three-step journey", async () => {
+  it("assessment section explains the offer, three-step journey, and worked IEP preview", async () => {
     const doc = dom(await html(<HomePage />));
     const band = doc.querySelector('[data-testid="home-band-free-assessment"]')!;
     expect(band.textContent).toContain(en("marketing.home.freeAssessment.includes.title"));
@@ -259,23 +277,27 @@ describe("homepage composition (rendered tree)", () => {
     expect(band.textContent).toContain(en("marketing.home.freeAssessment.includes.honestyNote"));
     expect(band.querySelectorAll("ol > li").length).toBe(3);
     expect(band.textContent).toContain(en("marketing.home.freeAssessment.steps.steps.account.title"));
+    expect(band.querySelector('[data-testid="home-worked-iep-preview"]')).not.toBeNull();
   });
 
-  it("price teaser renders live Free and lowest paid family prices, plus quoted school pricing", async () => {
+  it("price teaser renders live Free, Pro, and Premium family prices, plus quoted school pricing", async () => {
     const doc = dom(await html(<HomePage />));
     const teaser = doc.querySelector('[data-testid="home-band-price-teaser"]')!;
     expect(teaser.textContent).toContain(en("marketing.home.priceTeaser.free"));
     expect(teaser.textContent).toContain("$0");
     expect(teaser.textContent).toContain("Aivo Pro");
-    expect(teaser.textContent).toContain("$39.99");
+    expect(teaser.textContent).toContain("$119.00");
+    expect(teaser.textContent).toContain("Aivo Premium");
+    expect(teaser.textContent).toContain("$149.99");
     expect(teaser.textContent).toContain(en("marketing.home.priceTeaser.schoolQuoted"));
     expect(teaser.querySelector('a[href="/pricing"]')).not.toBeNull();
+    expect(teaser.querySelector('a[href="/testimonials"]')).not.toBeNull();
 
     vmMock.mockResolvedValue(degraded);
     const without = dom(await html(<HomePage />));
     const unavailable = without.querySelector('[data-testid="home-band-price-teaser"]')!;
     expect(unavailable.textContent).toContain(en("marketing.home.priceTeaser.unavailable"));
-    expect(unavailable.textContent).not.toContain("$39.99");
+    expect(unavailable.textContent).not.toContain("$119.00");
   });
 
   it("audience section routes families and institutions to their own pages", async () => {

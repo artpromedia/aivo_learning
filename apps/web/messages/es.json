@@ -11155,7 +11155,8 @@
         "privacy": "Privacidad",
         "terms": "Términos",
         "coppa": "Aviso de COPPA",
-        "ferpa": "Aviso de FERPA"
+        "ferpa": "Aviso de FERPA",
+        "familyExperiences": "Experiencias de familias"
       },
       "descriptions": {
         "howItWorks": "De la primera evaluación a las lecciones diarias",
@@ -14820,8 +14821,8 @@
       },
       "hero": {
         "eyebrow": "Aprendizaje adaptativo y apoyo al estudiante con enfoque neurodivergente",
-        "headline": "Cada estudiante comprendido. Cada lección adaptada. Cada adulto alineado.",
-        "body": "Aivo brinda a los estudiantes que tienen dificultades con la enseñanza convencional un apoyo diario personalizado, mantiene alineadas a las familias y a los educadores, y convierte la actividad de aprendizaje en evidencia de progreso sobre la que los adultos pueden actuar.",
+        "headline": "Ayuda con la tarea que empieza justo donde tu hijo se atasca.",
+        "body": "Asistente de tareas paso a paso, lecciones diarias adaptadas e informes claros de progreso del IEP para mantener alineados a padres y equipo de apoyo.",
         "card": {
           "title": "El plan de hoy para Maya",
           "subtitle": "De su Perfil del Estudiante · actualizado después de cada sesión",
@@ -14832,8 +14833,8 @@
           "why": "Maya confundió 3/4 y 4/3 el martes. Nova vuelve a enseñar con barras visuales de fracciones antes del material nuevo.",
           "transparency": "Los adultos también ven este razonamiento. Nada es una caja negra."
         },
-        "offerDetails": "Crea tu cuenta de madre/padre y elige Aivo Free en la pantalla de planes. Sin tarjeta de crédito.",
-        "scopeLine": "Orientación educativa, no un diagnóstico de autismo ni médico.",
+        "offerDetails": "Evaluación gratuita. No se necesita tarjeta para empezar.",
+        "scopeLine": "Orientación educativa, no un diagnóstico médico ni clínico.",
         "forSchools": "Escuelas y distritos escolares",
         "forPartners": "Para aliados",
         "coach": {
@@ -14845,6 +14846,17 @@
           "question": "¿Qué barra muestra tres cuartos?",
           "planLabel": "Plan de hoy",
           "caption": "Pantallas ilustrativas con un estudiante sintético — no son capturas del producto."
+        },
+        "fractionDiagram": {
+          "stageLabel": "Asistente de tareas",
+          "prompt": "Compara 3/4 y 2/3",
+          "tutorHint": "Ambas barras muestran el mismo entero. 3/4 llega 1/12 más lejos que 2/3.",
+          "parentNote": "Vista para padres: Comparó fracciones con una pista visual.",
+          "toggleShowLabel": "Ver pista de 1/12",
+          "toggleHideLabel": "Ocultar pista de 1/12",
+          "accessibleSummary": "Dos barras del mismo entero alineadas de 0 a 1. La superior muestra 3/4 y la inferior 2/3. 3/4 supera a 2/3 por 1/12.",
+          "wholeLabel": "1 entero",
+          "seeExample": "Ver ejemplo de tarea"
         }
       },
       "audience": {
@@ -15145,6 +15157,21 @@
             }
           },
           "ctaNote": "Crea tu cuenta de madre/padre y elige Aivo Free. Sin tarjeta de crédito. Orientación educativa, no un diagnóstico."
+        },
+        "reportPreview": {
+          "eyebrow": "Informe de progreso del IEP para padres",
+          "badge": "Ejemplo ilustrativo",
+          "goalTitle": "Meta: Comparar fracciones con distinto denominador",
+          "evidenceLine": "1 resuelto de forma independiente · 2 con pista visual",
+          "nextStep": "Siguiente paso: Ubicar 2/3 y 3/4 en la misma recta numérica.",
+          "cadenceNote": "Entrega mensual en Aivo Pro y semanal en Aivo Premium. Complementa el IEP escolar oficial sin reemplazar sus decisiones."
+        },
+        "careTeamPreview": {
+          "eyebrow": "Equipo de apoyo opcional",
+          "badge": "Controlado por padres",
+          "title": "Mantén alineados a los adultos sin repetir la tarea",
+          "body": "Agrega un segundo padre y un cuidador en Aivo Pro, o amplía a tres cuidadores adicionales, un terapeuta y un docente opcional en Aivo Premium.",
+          "boundaryNote": "Cada invitación es opcional y la administra el padre principal. Revocar el acceso surte efecto de inmediato."
         }
       },
       "ongoing": {
@@ -15194,7 +15221,8 @@
         "free": "Gratis",
         "schoolQuoted": "Escuelas y distritos: precio por asiento, con cotización",
         "seePricing": "Ver precios",
-        "unavailable": "Ver precios"
+        "unavailable": "Ver precios",
+        "readExperiences": "Experiencias de familias"
       }
     },
     "gtm": {
@@ -15935,6 +15963,14 @@
               {
                 "q": "¿Qué pasa después de la evaluación?",
                 "a": "Sigue aprendiendo con Aivo Free o elige un plan de pago si quieres más — tú decides. El perfil se sigue actualizando a medida que tu estudiante avanza, y tú decides quién más puede verlo."
+              },
+              {
+                "q": "¿Cómo gestiona los límites de tiempo el Asistente de tareas con IA?",
+                "a": "Aivo Pro incluye 120 minutos activos al mes de suscripción y guarda el trabajo en curso si se agota el saldo, manteniendo abiertas las lecciones habituales. Aivo Premium ofrece uso ilimitado."
+              },
+              {
+                "q": "¿Tengo que invitar al docente o terapeuta de mi hijo?",
+                "a": "No. Toda invitación al equipo de apoyo es opcional y está bajo el control de los padres."
               }
             ]
           }

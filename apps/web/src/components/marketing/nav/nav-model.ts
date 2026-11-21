@@ -35,8 +35,8 @@ export interface NavGroup {
 
 export interface NavLink {
   kind: "link";
-  key: "pricing";
-  href: "/pricing";
+  key: "howItWorks" | "familyExperiences" | "pricing";
+  href: "/platform" | "/testimonials" | "/pricing";
 }
 
 export type NavEntry = NavGroup | NavLink;
@@ -44,6 +44,7 @@ export type NavEntry = NavGroup | NavLink;
 export const SHOP_URL = "https://shop.aivolearning.com/";
 
 export const NAV: readonly NavEntry[] = [
+  { kind: "link", key: "howItWorks", href: "/platform" },
   {
     kind: "group",
     id: "families",
@@ -51,10 +52,13 @@ export const NAV: readonly NavEntry[] = [
     items: [
       { key: "iepNeurodiverse", href: "/families/iep-support" },
       { key: "homeschool", href: "/families/homeschool" },
+      { key: "familyExperiences", href: "/testimonials" },
       { key: "familyPricing", href: "/families/pricing" },
       { key: "getStarted", href: "/families/get-started" },
     ],
   },
+  { kind: "link", key: "familyExperiences", href: "/testimonials" },
+  { kind: "link", key: "pricing", href: "/pricing" },
   {
     kind: "group",
     id: "institutions",
@@ -67,7 +71,6 @@ export const NAV: readonly NavEntry[] = [
       { key: "implementation", href: "/institutions/implementation" },
     ],
   },
-  { kind: "link", key: "pricing", href: "/pricing" },
   {
     kind: "group",
     id: "trust",
@@ -86,6 +89,7 @@ export const NAV: readonly NavEntry[] = [
 /** Footer keeps destinations removed from the acquisition header. */
 export const FOOTER_EXTRA: readonly NavItem[] = [
   { key: "pricing", href: "/pricing" },
+  { key: "familyExperiences", href: "/testimonials" },
   { key: "howItWorks", href: "/platform", labelGroup: "platform" },
   { key: "foundations", href: "/partners", labelGroup: "partners" },
   { key: "whyAivo", href: "/why-aivo" },

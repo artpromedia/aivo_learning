@@ -14,12 +14,12 @@ export async function PriceTeaserSection() {
   }
 
   const free = vm && !vm.degraded ? vm.plans.find((plan) => plan.id === "free") : undefined;
-  const lowestPaid = vm && !vm.degraded
+  const paidPlans = vm && !vm.degraded
     ? vm.plans
         .filter((plan) => plan.selfServeCheckout && plan.amountCents > 0)
-        .sort((a, b) => a.amountCents - b.amountCents)[0]
-    : undefined;
-  const available = Boolean(free && lowestPaid);
+        .sort((a, b) => a.amountCents - b.amountCents)
+    : [];
+  const available = Boolean(free && paidPlans.length > 0);
 
   return (
     <section data-testid="home-band-price-teaser" className="bg-card">
@@ -35,13 +35,22 @@ export async function PriceTeaserSection() {
               <p className="font-body text-base font-bold text-ink">
                 {t("free")} <span className="ms-1 text-muted-strong">{free!.displayPrice}</span>
               </p>
-              <p className="font-body text-base font-bold text-ink">
-                {lowestPaid!.name} <span className="ms-1 text-muted-strong">{lowestPaid!.displayPrice}{familyPricing("perUnitMonth")}</span>
-              </p>
+              {paidPlans.map((plan) => (
+                <p key={plan.id} className="font-body text-base font-bold text-ink">
+                  {plan.name}{" "}
+                  <span className="ms-1 text-muted-strong">
+                    {plan.displayPrice}
+                    {familyPricing("perUnitMonth")}
+                  </span>
+                </p>
+              ))}
             </>
           ) : (
             <p className="font-body text-sm text-muted">{t("unavailable")}</p>
           )}
+          <Link href="/testimonials" className="inline-flex min-h-11 items-end font-body text-sm font-bold text-muted-strong underline-offset-4 hover:text-ink hover:underline">
+            {t("readExperiences")}
+          </Link>
           {/* min-h-11: 44px adult target (design/proposal.md §2). items-end keeps
               the label on the row's bottom edge, where it sat before; only the
               hit area grows upward. */}
