@@ -6,7 +6,7 @@
  * Plans (approved product policy — see docs/help-center-audit.md): four
  * customer-facing tiers — **Free, Aivo Pro, Aivo Premium, Aivo Enterprise**.
  * Paid self-serve plans (Pro, Premium) include a **14-day free trial with no
- * card required** (PLAN_CATALOG v2026-08-15.1); at trial end the family
+ * card required** (PLAN_CATALOG v2026-11.1); at trial end the family
  * chooses whether to add a payment method and continue. Free never needs a
  * card. Tutor access scales by tier: Free and Pro include a subset;
  * Premium and Enterprise include all 14 tutors.
@@ -94,8 +94,8 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
   {
     id: "pro",
     name: "Aivo Pro",
-    priceLabel: "$39.99/learner/month",
-    priceCents: 3999,
+    priceLabel: "$119.00/learner/month",
+    priceCents: 11900,
     tagline: "More learning time and your choice of additional subjects.",
     selfServe: true,
     trialDays: 14,
@@ -116,8 +116,8 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
   {
     id: "premium",
     name: "Aivo Premium",
-    priceLabel: "$59.99/learner/month",
-    priceCents: 5999,
+    priceLabel: "$149.99/learner/month",
+    priceCents: 14999,
     tagline: "Full access to all 14 tutors and subjects.",
     selfServe: true,
     trialDays: 14,
