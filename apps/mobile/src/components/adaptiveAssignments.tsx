@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text, TextInput } from "./ApprovedType";
 import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
 import {
   getAssignment,

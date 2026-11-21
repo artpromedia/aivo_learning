@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, ActivityIndicator, Image, StyleSheet } from "react-native";
+import { View, Pressable, ActivityIndicator, Image, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
 import { C, FONT, GRADIENT } from "@mobile/theme";

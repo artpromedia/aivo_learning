@@ -1,5 +1,6 @@
 import * as React from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { Text } from "../ApprovedType";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { FrameMode, FrameProps } from "../../../../../packages/stage-ui/src/learner-stage-types";

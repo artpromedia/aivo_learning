@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, View } from "react-native";
+import { Text } from "../../ApprovedType";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";

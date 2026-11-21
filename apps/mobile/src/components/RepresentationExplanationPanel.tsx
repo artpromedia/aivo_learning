@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { Card } from "@mobile/components/ui";
 import { C, FONT } from "@mobile/theme";

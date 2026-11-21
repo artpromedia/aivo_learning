@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { rubricComplete, type KResult, type KRubricReviewItem } from "./kModel";
 import { kStyles as s } from "./kStyles";

@@ -70,7 +70,7 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
 
   return (
     <>
-      <nav aria-label={t("primaryLabel")} className="hidden items-center gap-1 lg:flex">
+      <nav aria-label={t("primaryLabel")} className="hidden items-center gap-1 min-[1101px]:flex">
         {NAV.map((entry) => {
           if (entry.kind === "link") {
             return (

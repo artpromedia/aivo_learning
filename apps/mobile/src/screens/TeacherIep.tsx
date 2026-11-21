@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Pressable } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent } from "@mobile/shared";

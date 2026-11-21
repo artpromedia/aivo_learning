@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, Modal, StyleSheet, AppState as RNAppState } from "react-native";
+import { View, Pressable, Modal, StyleSheet, AppState as RNAppState } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { useFocusAgent, useFocusSession } from "@mobile/focus/FocusDeviceAgentProvider";

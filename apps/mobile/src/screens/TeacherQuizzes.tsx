@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ActivityIndicator, Share, StyleSheet } from "react-native";
+import { View, Pressable, ActivityIndicator, Share, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeacherQuiz, QuizResultRow } from "@mobile/shared";

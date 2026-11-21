@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, Switch, Share, StyleSheet } from "react-native";
+import { View, Pressable, Switch, Share, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { collectBuildInfo, fetchBackendShas, diagnosticsText, type BackendShas } from "@mobile/buildInfo";
 import { api } from "@mobile/shared";

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, View } from "react-native";
+import { Text } from "./ApprovedType";
 import { api } from "@mobile/shared";
 import type { MeasurementParticipation, MeasurementParticipationList } from "@/lib/api/measurement";
 import { C, FONT } from "@mobile/theme";

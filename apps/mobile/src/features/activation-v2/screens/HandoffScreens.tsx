@@ -7,7 +7,8 @@
  * the existing TutorSurfaceRenderer; this file owns the flow around it.
  */
 import * as React from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
+import { Text } from "../../../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { Card, Pill } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";

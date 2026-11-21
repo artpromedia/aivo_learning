@@ -18,7 +18,8 @@
  *     success.
  */
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";

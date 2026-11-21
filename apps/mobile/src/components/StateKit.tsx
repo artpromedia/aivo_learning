@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, ActivityIndicator, Pressable, StyleSheet, AccessibilityInfo } from "react-native";
+import { View, ActivityIndicator, Pressable, StyleSheet, AccessibilityInfo } from "react-native";
+import { Text } from "./ApprovedType";
 import type { StateId } from "@aivo/state-contract";
 import { C, RADIUS, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";

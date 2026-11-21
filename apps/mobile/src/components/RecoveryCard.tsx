@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, AccessibilityInfo, findNodeHandle } from "react-native";
+import { View, Pressable, StyleSheet, AccessibilityInfo, findNodeHandle } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 

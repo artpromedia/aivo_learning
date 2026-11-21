@@ -37,7 +37,8 @@
  * feature, and the app must not pretend otherwise.
  */
 import * as React from "react";
-import { AppState, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { AppState, Modal, Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { OfflineOutbox } from "@/lib/offline/offlineOutbox";
 import { readJson, writeJson } from "@/lib/offline/storage";
 import { apiUrl } from "@/lib/api/wire/base";

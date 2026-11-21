@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, Linking } from "react-native";
+import { View, Pressable, StyleSheet, Linking } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import {
   getLearnerClassworkItem,

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../ApprovedType";
 import { randomUUID } from "expo-crypto";
 import { EncouragementPresetSchema, type EncouragementPreset } from "@aivo/tutor-surface-protocol";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";

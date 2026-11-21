@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
 import { api } from "@mobile/shared";
 import {

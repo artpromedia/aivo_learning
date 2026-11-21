@@ -17,7 +17,8 @@
  * target.
  */
 import * as React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";

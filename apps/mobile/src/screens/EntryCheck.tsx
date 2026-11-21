@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import Svg, { Ellipse, Line } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useTranslations } from "@mobile/i18n";
-import { View, Text, StyleSheet, Animated, Easing, type LayoutChangeEvent } from "react-native";
+import { View, StyleSheet, Animated, Easing, type LayoutChangeEvent } from "react-native";
+import { Text } from "./ApprovedType";
 import Svg, { Defs, RadialGradient, LinearGradient, Stop, Path, Circle, Line, G } from "react-native-svg";
 import { C, FONT, ART, RADIUS, SPACE, colorWithAlpha } from "@mobile/theme";
 import type { ProfileCategory } from "@/lib/brain-clone";

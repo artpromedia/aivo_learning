@@ -20,16 +20,8 @@
  *     native name + the same worded status, hint = `switcher.footer`.
  */
 import * as React from "react";
-import {
-  AccessibilityInfo,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type GestureResponderEvent,
-} from "react-native";
+import { AccessibilityInfo, Modal, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useLocale, useTranslations, type TFn } from "@mobile/i18n";
 import {

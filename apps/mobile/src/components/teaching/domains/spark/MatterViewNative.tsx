@@ -1,6 +1,7 @@
 import * as React from "react";
 import { FormulaTextNative, type Formula } from "./FormulaTextNative";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import Svg, { Circle, G, Rect } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";

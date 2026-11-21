@@ -31,8 +31,8 @@ export function Header() {
   ];
   return <>
     <div className="announcement">{messages.announcement.notice}<a href={MAIN_SITE_URL}>{messages.announcement.explore} <Icon name="external"/></a></div>
-    <header className="header">
-      <div className="container marketing-header">
+    <header data-aivo-masthead="shop" className="header">
+      <div data-aivo-nav-row className="container marketing-header">
         <Brand/>
         <nav aria-label={t.primary} className={open?'marketing-nav is-open':'marketing-nav'}>
           {marketing.map(item=><a key={item.path} href={MAIN_SITE_URL+item.path}>{item.label}</a>)}

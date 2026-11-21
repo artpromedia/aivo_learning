@@ -1,0 +1,44 @@
+/* Isolate the approved marketing pages inside [data-aivo-family-control] from
+   app-wide workspace heading overrides (globals.css, approved-frontend.css) and
+   Tailwind v3 Preflight unlayered resets (img height: auto, small 80%) so all
+   25 reference parity checks match the approved HTML authority without altering
+   shared app stylesheets. */
+
+:root[data-aivo-app][data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"])
+  [data-aivo-family-control]
+  :is(h1, h2, h3) {
+  font-family: Manrope, sans-serif;
+  color: inherit;
+  line-height: 1.07;
+  letter-spacing: -0.052em;
+  font-weight: 750;
+}
+
+:root[data-aivo-app][data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"])
+  [data-aivo-family-control]
+  .pilot-metric
+  h4 {
+  font-family: "DM Sans", sans-serif;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+:root[data-aivo-app][data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"])
+  [data-aivo-family-control]
+  .pilot-box
+  h4 {
+  font-family: Manrope, sans-serif;
+  font-weight: 750;
+  letter-spacing: normal;
+}
+
+/* Tailwind v3 Preflight compiles unlayered `img { height: auto }` and
+   `small { font-size: 80% }`. Restore UA behavior where reference/ relies on
+   intrinsic HTML height attributes and UA `small { font-size: smaller }`. */
+[data-aivo-family-control] img.photoblock:not([src*="early-primary-"]) {
+  height: revert-layer;
+}
+
+[data-aivo-family-control] .pilot-metric small {
+  font-size: smaller;
+}

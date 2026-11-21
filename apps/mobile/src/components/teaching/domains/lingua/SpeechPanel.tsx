@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../../../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT } from "@mobile/theme";
 import type { LinguaState } from "./types";

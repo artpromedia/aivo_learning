@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
+import { View, Pressable, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
+import { Text } from "./src/components/ApprovedType";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView, KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
@@ -981,6 +982,11 @@ export default function App() {
   }, []);
 
   const [loaded] = useFonts({
+    AivoBody: require("./assets/family-editorial/AivoBody.ttf"),
+    AivoHeading: require("./assets/family-editorial/AivoHeading.ttf"),
+    AivoLabel: require("./assets/family-editorial/AivoLabel.ttf"),
+    AivoButton: require("./assets/family-editorial/AivoButton.ttf"),
+    AivoEyebrow: require("./assets/family-editorial/AivoEyebrow.ttf"),
     Fredoka_600SemiBold, Fredoka_700Bold,
     Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold,
     Manrope_500Medium, Manrope_600SemiBold,

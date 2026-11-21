@@ -9,7 +9,7 @@
 }
 
 .surface :is(h1, h2, h3, h4) { font-family: var(--font-heading); }
-.surface h1 { font-size: 32px; line-height: 1.2; font-weight: 700; }
+.surface h1 { font-size: 32px; line-height: 1.2; font-weight: 750; }
 .surface h2 { font-size: 18px; line-height: 1.4; }
 .surface :is(input, select, textarea, button, a):focus-visible {
   outline: 2px solid var(--action-bg);
@@ -19,13 +19,13 @@
 .surface :is(input, select, textarea) {
   min-width: 0;
   max-width: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-input);
   font-size: 14px;
   color: var(--ink);
 }
 .surface :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: 44px; }
 .surface :is(input, textarea)::placeholder { color: var(--fg-3); opacity: 1; }
-.surface :is(button, a)[class*="rounded"]:not([role="switch"]) { border-radius: 6px; }
+.surface :is(button, a)[class*="rounded"]:not([role="switch"]) { border-radius: var(--radius-action); }
 .surface :is(button, a)[class~="bg-primary"],
 .surface :is(button, a)[class~="bg-gradient-primary"],
 .surface :is(button, a)[class~="bg-teal-600"],
@@ -37,8 +37,8 @@
 .surface :is(button, a)[class~="bg-primary"]:hover,
 .surface :is(button, a)[class~="bg-gradient-primary"]:hover { background: var(--action-hover); }
 .surface [class*="shadow-card"], .surface [class*="shadow-purple"] { box-shadow: none; }
-.surface :is(div, section, article, li, label)[class*="rounded"]:not([class*="rounded-full"]) { border-radius: 8px; }
-.surface :is([role="dialog"], dialog) { border-radius: 12px; }
+.surface :is(div, section, article, li, label)[class*="rounded"]:not([class*="rounded-full"]) { border-radius: var(--radius-card); }
+.surface :is([role="dialog"], dialog) { border-radius: var(--radius-panel); }
 .surface [class*="border-[1.5px]"] { border-width: 1px; }
 .surface [class*="text-muted"], .surface [class*="text-slate-400"] { color: var(--fg-3); }
 .surface [class*="text-primary"], .surface [class*="text-violet-"], .surface [class*="text-purple-"], .surface [class*="text-teal-"] { color: var(--action-bg); }

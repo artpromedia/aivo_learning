@@ -19,14 +19,8 @@
  * cycle and is described to screen readers instead.
  */
 import * as React from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
-} from "react-native";
+import { Pressable, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import { Text } from "../ApprovedType";
 import Svg, { Path } from "react-native-svg";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";

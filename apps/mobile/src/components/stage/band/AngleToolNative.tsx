@@ -1,5 +1,6 @@
 import * as React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ApprovedType";
 import Svg, { Circle, Line, Path } from "react-native-svg";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import { BandActionButton, BandNumberInput, BandStatusNative, BandStepperNative, BandStepButton, clampNumber, safeNumber, useBandStatus, type BandRendererNativeProps } from "./bandNativeUi";

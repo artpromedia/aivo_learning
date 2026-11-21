@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import { TEACHING_EVIDENCE_KINDS } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
+import { View, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { nativeDestinations } from "@aivo/nav-registry";
 import { C, FONT, TYPE_MIN, TARGET, RADIUS } from "@mobile/theme";

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../ApprovedType";
 import type { EvidenceChipVM, TodayPlanItemVM } from "@aivo/adaptive-states";
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";

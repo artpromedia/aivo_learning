@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, findNodeHandle, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, findNodeHandle, ScrollView, View, useWindowDimensions } from "react-native";
+import { Text } from "../ApprovedType";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import { stageWorkspaceRegistered, stageInputKind, stageDraftEvidence, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";

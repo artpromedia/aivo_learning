@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import "@aivo/design-tokens/tokens.css";
 import "./globals.css";
+import "@aivo/design-tokens/approved-frontend.css";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
@@ -8,8 +9,8 @@ import { LanguageLiveRegion } from "@aivo/language-picker";
 import { dirForLocale } from "@/i18n/config";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 
-const manrope = localFont({ src: "./fonts/manrope.woff2", display: "swap", variable: "--font-manrope" });
-const dmSans = localFont({ src: "./fonts/dm-sans.woff2", display: "swap", variable: "--font-dm-sans" });
+const manrope = localFont({ src: "./fonts/manrope.woff2", weight: "200 800", display: "swap", variable: "--font-manrope" });
+const dmSans = localFont({ src: "./fonts/dm-sans.woff2", weight: "100 1000", display: "swap", variable: "--font-dm-sans" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("help.meta");
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dir = dirForLocale(locale);
 
   return (
-    <html lang={locale} dir={dir} data-workspace-theme="warm" className={`${manrope.variable} ${dmSans.variable}`}>
+    <html data-aivo-app="help-center" lang={locale} dir={dir} data-workspace-theme="warm" className={`${manrope.variable} ${dmSans.variable}`}>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {/* Mounted ONCE at the root: the single live-region pair every language change

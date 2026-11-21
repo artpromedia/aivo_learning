@@ -31,10 +31,10 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
   const storeLinks = resolveAppStoreLinks();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-subtle bg-header-surface backdrop-blur-lg">
+    <header data-aivo-masthead="marketing" className="sticky top-0 z-40 border-b border-subtle bg-header-surface backdrop-blur-lg">
       <SkipLink />
-      <div
-        className={`relative mx-auto grid max-w-marketing-home grid-cols-[1fr_auto] items-center gap-4 px-6 lg:grid-cols-[1fr_auto_1fr] ${
+      <div data-aivo-nav-row
+        className={`relative mx-auto grid max-w-marketing-home grid-cols-[1fr_auto] items-center gap-4 px-6 min-[1101px]:grid-cols-[1fr_auto_1fr] ${
           compact ? "h-header-h-compact" : "h-header-h"
         }`}
       >

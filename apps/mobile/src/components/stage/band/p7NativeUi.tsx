@@ -1,11 +1,6 @@
 import * as React from "react";
-import {
-  AccessibilityInfo,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { AccessibilityInfo, Pressable, View } from "react-native";
+import { Text, TextInput } from "../../ApprovedType";
 import { NATIVE_TOKENS as T } from "@aivo/design-tokens";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";

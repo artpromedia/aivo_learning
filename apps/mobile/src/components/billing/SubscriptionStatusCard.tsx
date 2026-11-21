@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "../ApprovedType";
 import { C, FONT } from "@mobile/theme";
 import type { SubscriptionLifecycleStatus } from "@aivo/billing-entitlements";
 import type { BillingState } from "@mobile/shared";

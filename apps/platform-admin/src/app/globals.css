@@ -48,11 +48,11 @@ body {
 :root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h2,
 :root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h3,
 :root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h4 {
-  font-weight: 600;
+  font-weight: 750;
   letter-spacing: -0.04em;
 }
 
 :root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) h1 {
-  font-weight: 550;
+  font-weight: 750;
   letter-spacing: -0.055em;
 }

@@ -21,6 +21,7 @@ import { metadataRobotsForDeployEnv } from "@/lib/robots-policy";
 // by @aivo/design-tokens, the same source apps/mobile compiles its theme from.
 import "@aivo/design-tokens/tokens.css";
 import "./globals.css";
+import "@aivo/design-tokens/approved-frontend.css";
 
 /**
  * Typography per the design-system decision record (03): Fredoka is the display
@@ -110,7 +111,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     clientAuthMode() !== "legacy" && Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   const tree = (
-    <html
+    <html data-aivo-app="web"
       lang={locale}
       dir={dirForLocale(locale)}
       data-workspace-theme={resolveWorkspaceTheme()}

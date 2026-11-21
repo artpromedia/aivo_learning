@@ -1,13 +1,4 @@
 .surface {
-  --font-body: var(--font-dm-sans), sans-serif;
-  --font-heading: var(--font-manrope), sans-serif;
-  --aivo-primary: var(--workspace-warm-fg-1);
-  --aivo-primary-rgb: var(--workspace-warm-fg-1-rgb);
-  --aivo-primary-dark: var(--workspace-warm-fg-2);
-  --aivo-primary-light: var(--workspace-warm-border);
-  --aivo-primary-light-rgb: var(--workspace-warm-border-rgb);
-  --action-bg: var(--workspace-warm-fg-1);
-  --action-hover: var(--workspace-warm-fg-2);
   --grad-primary-from: var(--action-bg);
   --grad-primary-to: var(--action-bg);
   --ink: var(--workspace-warm-fg-1);
@@ -23,10 +14,6 @@
   --border-subtle: var(--workspace-warm-border-subtle);
   --aivo-surface: var(--workspace-warm-pill-hover);
   --aivo-surface-hover: var(--workspace-warm-panel);
-  --focus-ring-color: var(--workspace-warm-fg-1);
-  --radius-input: 6px;
-  --radius-action: 6px;
-  --radius-card: 8px;
   width: 100%;
   min-width: 0;
   color: var(--fg-2);
@@ -64,7 +51,7 @@
   margin-inline: auto;
   padding: 32px;
   border: 1px solid var(--workspace-warm-border);
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   background: var(--workspace-warm-card);
 }
 
@@ -98,7 +85,7 @@
 }
 
 .surface :is(button, a[class*="inline-flex"]) {
-  border-radius: 6px;
+  border-radius: var(--radius-input);
   white-space: normal;
 }
 
@@ -108,7 +95,7 @@
 }
 
 .surface :is([class*="rounded-pill"], [class*="rounded-full"]):not([role="switch"]):not(img) {
-  border-radius: 6px;
+  border-radius: var(--radius-input);
 }
 
 .surface :global(.text-error) {
@@ -136,11 +123,11 @@
 }
 
 .surface :is([class*="rounded-card"], [class*="rounded-xl"], [class*="rounded-lg"]) {
-  border-radius: 8px;
+  border-radius: var(--radius-row);
 }
 
 .surface [class*="rounded-full"]:has(> svg) {
-  border-radius: 6px;
+  border-radius: var(--radius-input);
 }
 
 .surface [class*="focus-within"]:focus-within {
@@ -153,7 +140,7 @@
 }
 
 .surface [role="alert"] {
-  border-radius: 8px;
+  border-radius: var(--radius-row);
   text-align: start;
   line-height: 1.6;
 }

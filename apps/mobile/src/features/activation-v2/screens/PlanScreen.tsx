@@ -14,7 +14,8 @@
  * store rails, catalog label only off them. No price is ever hardcoded here.
  */
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../../../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { PlanStoreCard } from "@mobile/components/billing/PlanStoreCard";
 import { useTranslations } from "@mobile/i18n";

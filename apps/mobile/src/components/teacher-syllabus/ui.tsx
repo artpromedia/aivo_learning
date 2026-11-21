@@ -4,7 +4,8 @@
  * values the handoff names (banner, quote, small buttons, comparison rows).
  */
 import * as React from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 
 export type Tone = "success" | "teal" | "info" | "warning" | "primary" | "error" | "neutral";

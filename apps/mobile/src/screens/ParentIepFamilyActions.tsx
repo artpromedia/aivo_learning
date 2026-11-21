@@ -12,7 +12,8 @@
  * Offline, both stay read-only and say so — nothing is queued as if sent.
  */
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { C, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";

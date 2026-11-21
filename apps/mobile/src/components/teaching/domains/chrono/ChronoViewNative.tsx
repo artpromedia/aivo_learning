@@ -1,5 +1,6 @@
 import * as React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import Svg, { Defs, G, Line, Marker, Path, Rect, Text as SvgText } from "react-native-svg";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import type { ChronoKind, Display, Translate } from "./types";

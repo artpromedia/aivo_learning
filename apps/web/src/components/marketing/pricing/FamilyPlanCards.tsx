@@ -121,7 +121,7 @@ export function FamilyPlanCards({
           return (
             <div
               key={plan.id}
-              data-plan={plan.id}
+              data-aivo-plan-card data-plan={plan.id}
               className={`relative flex flex-col rounded-card bg-card p-7 sm:p-8 ${
                 plan.featured ? "border-2 border-primary shadow-selected" : "border border-subtle shadow-card"
               }`}

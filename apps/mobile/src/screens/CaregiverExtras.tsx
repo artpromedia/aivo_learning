@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { IEP, MasteryMap, Session, Report } from "@mobile/shared";

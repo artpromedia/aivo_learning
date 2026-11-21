@@ -1,5 +1,6 @@
 import * as React from "react";
-import { StyleSheet, Text, View, type TextProps } from "react-native";
+import { StyleSheet, View, type TextProps } from "react-native";
+import { Text } from "../ApprovedType";
 import { Icon } from "@mobile/icons";
 import { MobileButton, MobileState } from "@mobile/components/mobile-foundation";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";

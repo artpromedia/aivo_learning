@@ -11,7 +11,8 @@
  *     (audit:design), and targets are 48dp (24-ACCESSIBILITY).
  */
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "../ApprovedType";
 import type {
   CommunicationProfile,
   CoverageState,

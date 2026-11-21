@@ -25,7 +25,8 @@
  * PermissionGuarded checks). Nothing here caches a permission decision.
  */
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, RADIUS, WORKSPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";

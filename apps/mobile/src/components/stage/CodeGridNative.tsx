@@ -9,7 +9,8 @@
  * the plan stays for editing. No verdict (offline) → awaiting verification.
  */
 import * as React from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View, findNodeHandle } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, View, findNodeHandle } from "react-native";
+import { Text } from "../ApprovedType";
 // Subpath imports only (babel.config.js): the bare content-pack index pulls node:crypto.
 import { codeGridOf, simulateCodePlan, type CodeDirection } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";

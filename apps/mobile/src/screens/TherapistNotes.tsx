@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ResultState } from "@mobile/components/mobile-staff-caregiver";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent, Session } from "@mobile/shared";

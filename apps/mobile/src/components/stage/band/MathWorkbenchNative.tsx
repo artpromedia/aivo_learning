@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text, TextInput } from "../../ApprovedType";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { functionFormula, geometryDimensions, initialMathWork, mathControls, mathRows, notationText, summarizeData, type MathWorkbench, type Notation } from "../../../../../../packages/content-pack/src/math-workbench";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";

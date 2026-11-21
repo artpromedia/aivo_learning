@@ -4,7 +4,8 @@
  * Never the words "diagnosis" or "Virtual Brain" on these surfaces.
  */
 import * as React from "react";
-import { Image, Text, View } from "react-native";
+import { Image, View } from "react-native";
+import { Text } from "../../../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { GradientButton, Pill } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";

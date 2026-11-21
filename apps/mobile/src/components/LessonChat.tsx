@@ -35,16 +35,8 @@
  * an in-tree panel the root bar already covers.
  */
 import * as React from "react";
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "./ApprovedType";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { api } from "@mobile/shared";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";

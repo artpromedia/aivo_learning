@@ -11,7 +11,8 @@
  * their manual surfaces; nothing here can perform them.
  */
 import * as React from "react";
-import { View, Text, TextInput, Pressable, ScrollView, StyleSheet } from "react-native";
+import { View, Pressable, ScrollView, StyleSheet } from "react-native";
+import { Text, TextInput } from "./ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import type { Result } from "@/lib/contracts/types";

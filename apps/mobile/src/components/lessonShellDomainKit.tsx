@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text as NativeText, TextInput as NativeTextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
+import { Pressable, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
+import { Text as NativeText, TextInput as NativeTextInput } from "./ApprovedType";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import type { DomainSurfaceVariant } from "@aivo/lesson-shell/client";
 import { domainLevelForMode, domainSurfaceVariant } from "@aivo/lesson-shell/client";

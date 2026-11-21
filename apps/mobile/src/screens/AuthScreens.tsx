@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { PASSWORD_MIN_LENGTH, precheckPassword } from "@aivo/security/password-policy-shared";

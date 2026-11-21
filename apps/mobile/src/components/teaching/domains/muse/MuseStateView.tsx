@@ -1,6 +1,7 @@
 import * as React from "react";
 import { MuseWorkshopView, type WorkshopState } from "./MuseWorkshopView";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import Svg, { Circle, Ellipse, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";

@@ -1,7 +1,8 @@
 import * as React from "react";
 import { ResultState, UnavailableValue } from "@mobile/components/mobile-staff-caregiver";
 import { MobileCard, MobileButton, MobileField as ComposerField } from "@mobile/components/mobile-foundation";
-import { View, Text, Pressable, TextInput as NativeTextInput, StyleSheet, AccessibilityInfo, findNodeHandle } from "react-native";
+import { View, Pressable, StyleSheet, AccessibilityInfo, findNodeHandle } from "react-native";
+import { Text, TextInput as NativeTextInput } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Conversation, Message } from "@mobile/shared";

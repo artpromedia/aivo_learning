@@ -5,7 +5,8 @@ import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative"
 import { LessonPhaseStripNative } from "@mobile/components/LessonPhaseStripNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
-import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
+import { AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";

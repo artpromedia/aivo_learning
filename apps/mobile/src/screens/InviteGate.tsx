@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ActivityIndicator, StyleSheet, Linking } from "react-native";
+import { View, Pressable, ActivityIndicator, StyleSheet, Linking } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";

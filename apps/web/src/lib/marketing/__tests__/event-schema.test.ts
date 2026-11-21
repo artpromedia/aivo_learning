@@ -327,7 +327,7 @@ describe("schema self-checks (the catalogs stay closed and honest)", () => {
 
   it("every approved route id is a real STATIC marketing page (no dynamic segment), and partner routes are a subset", () => {
     const appDir = path.join(process.cwd(), "src/app");
-    const groups = ["(marketing)", "(campaign)"];
+    const groups = ["(marketing)", "(approved-marketing)", "(campaign)"];
     for (const route of MARKETING_ROUTE_IDS) {
       expect(route, "no dynamic segment").not.toMatch(/\[|\]/);
       // Never an authenticated app-host surface, never a query/fragment, never an id-shaped segment.
@@ -340,7 +340,7 @@ describe("schema self-checks (the catalogs stay closed and honest)", () => {
     for (const r of PARTNER_ROUTE_IDS) expect(MARKETING_ROUTE_IDS).toContain(r);
     // And every page-view call site in the app passes a catalogued route.
     const src = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
-    expect(src("src/app/(marketing)/page.tsx")).toContain('<MarketingPageView route="/" />');
+    expect(src("src/app/(approved-marketing)/page.tsx")).toContain('<MarketingPageView route="/" />');
     expect(src("src/app/(marketing)/families/get-started/page.tsx")).toContain('const PATH = "/families/get-started"');
     expect(src("src/app/(campaign)/start/page.tsx")).toContain('const PATH = "/start"');
   });

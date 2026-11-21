@@ -1,7 +1,8 @@
 import * as React from "react";
 import { CanonicalIepRoute } from "@mobile/components/mobile-foundation/CanonicalIepRoute";
 import { FamilySignatureCard, FamilyRequestsCard, FamilyReportsCard } from "@mobile/screens/ParentIepFamilyActions";
-import { View, Text, TextInput, Pressable, StyleSheet, AccessibilityInfo, Platform } from "react-native";
+import { View, Pressable, StyleSheet, AccessibilityInfo, Platform } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";

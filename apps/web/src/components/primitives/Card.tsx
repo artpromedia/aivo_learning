@@ -24,7 +24,7 @@ export function Card({
   ...rest
 }: CardProps) {
   return (
-    <Tag
+    <Tag data-aivo-card
       className={cn(
         "bg-card rounded-card border border-default",
         elevated ? "shadow-modal" : "",

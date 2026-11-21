@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, View } from "react-native";
+import { Text } from "../../ApprovedType";
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { deriveBandValues, initialBandConfig, type P4BandConfig } from "@aivo/content-pack/science-engine";
 import type { SceneBandActivity } from "@aivo/content-pack/scene-spec";

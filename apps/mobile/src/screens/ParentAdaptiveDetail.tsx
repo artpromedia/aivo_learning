@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
 import { useRouteIntent } from "@mobile/AppContext";
 import { useTranslations, useLocale } from "@mobile/i18n";

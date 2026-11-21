@@ -1,7 +1,8 @@
 import * as React from "react";
 import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
-import { AppState, View, Text, Pressable, StyleSheet } from "react-native";
+import { AppState, View, Pressable, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
 import { getTutorShell } from "@aivo/lesson-shell/client";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadowPurple } from "@mobile/theme";

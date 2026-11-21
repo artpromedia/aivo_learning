@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, type View } from "react-native";
+import { Pressable, type View } from "react-native";
+import { Text } from "../ApprovedType";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { StageActionProps, StagePreferences } from "../../../../../packages/stage-ui/src/learner-stage-types";
 import { RADIUS } from "@mobile/theme";

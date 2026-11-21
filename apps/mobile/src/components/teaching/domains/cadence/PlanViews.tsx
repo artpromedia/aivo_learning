@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useTranslations } from "@mobile/i18n";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import Svg, { G, Line, Rect, Text as SvgText, Circle } from "react-native-svg";
 import type { EnsembleState, ContextState, TrackState, RehearsalState, PracticeState, VocalState } from "./view-types";
 import { ART } from "@mobile/theme";

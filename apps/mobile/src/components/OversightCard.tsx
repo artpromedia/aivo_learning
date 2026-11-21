@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Text } from "./ApprovedType";
 import type { LearnerOversight, OversightOutcome } from "@aivo/lesson-shell/client";
 import { getLearnerOversight } from "@/lib/api/profile-visibility";
 import { C, FONT } from "@mobile/theme";
