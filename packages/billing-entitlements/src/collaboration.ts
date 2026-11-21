@@ -30,11 +30,17 @@
 import {
   PLAN_CATALOG,
   PLAN_CATALOG_VERSION,
-  getPlanCollaborationLimit,
   type CollaborationRole,
   type PlanId,
   type SponsorshipType,
 } from "./plans.js";
+import {
+  BASELINE_CONSUMER_OFFER_VERSION,
+  collaborationLimitForOffer,
+  getConsumerOffer,
+  resolveOfferVersion,
+  type OfferVersionBasis,
+} from "./offers.js";
 
 // `CollaborationRole`, `COLLABORATION_ROLES`, and `isCollaborationRole` are
 // defined in and exported from plans.ts (they are plan data); the package
@@ -276,8 +282,19 @@ export interface ResolveCollaborationEntitlementInput {
   learnerId: string;
   /** The learner's resolved plan id. */
   planId: PlanId;
-  /** Catalog/contract version stamp for the result; defaults from the catalog. */
+  /**
+   * The version stamped on the learner's purchase
+   * (`learner_plan_assignments.plan_version`). For a PAID consumer plan this
+   * selects the seat caps: a family keeps the caps of the offer it bought. A
+   * blank or unregistered stamp reads as the baseline offer.
+   */
   planVersion?: string;
+  /**
+   * The offer on sale (`resolveAcquisitionOfferVersion`). It governs Free
+   * learners, who made no purchase, and it is the offer an upgrade
+   * recommendation points at. Defaults to the baseline offer.
+   */
+  acquisitionVersion?: string;
   sponsorshipType: SponsorshipType;
   /** The role whose seat is being evaluated. */
   role: CollaborationRole;
@@ -302,6 +319,14 @@ export interface CollaborationEntitlementResult {
   learnerId: string;
   planId: PlanId;
   planVersion: string;
+  /**
+   * The consumer offer version whose caps were applied (the stored stamp for
+   * a paid plan, the offer on sale for Free). For Enterprise it is the
+   * contract's stamp and selects nothing.
+   */
+  offerVersion: string;
+  /** Why `offerVersion` applies. `baseline_default` marks an unregistered stamp. */
+  offerVersionBasis: OfferVersionBasis;
   role: CollaborationRole;
   source: RelationshipSource;
   /** Hard cap, or `null` when unlimited (only ever via a contract). */
@@ -327,19 +352,48 @@ const CONSUMER_UPGRADE_ORDER: readonly Exclude<PlanId, "free" | "enterprise">[] 
   "premium",
 ];
 
+const CONSUMER_TIER_RANK: Record<Exclude<PlanId, "enterprise">, number> = {
+  free: 0,
+  pro: 1,
+  premium: 2,
+};
+
+export interface LowestConsumerPlanOptions {
+  /**
+   * The offer a family would buy today. Recommendations always point at the
+   * offer on sale, never at the offer the family currently holds. Defaults to
+   * the baseline offer.
+   */
+  offerVersion?: string;
+  /**
+   * Only recommend a plan ABOVE this one. A family on a baseline Pro plan is
+   * never told to "upgrade to Pro" because the offer on sale gives Pro a
+   * larger cap; it is pointed at the next tier up, or at nothing.
+   */
+  abovePlanId?: PlanId;
+}
+
 /**
  * Lowest CONSUMER plan whose limit for `role` would admit one more seat past
  * `occupied` (i.e. limit >= occupied + 1). Returns `null` when no consumer
- * plan satisfies it (e.g. a third member on Premium). Never recommends Free
+ * plan satisfies it (e.g. a third parent on Premium). Never recommends Free
  * and never the Enterprise consumer-checkout.
  */
 export function lowestConsumerPlanSatisfying(
   role: CollaborationRole,
   occupied: number,
+  options: LowestConsumerPlanOptions = {},
 ): Exclude<PlanId, "free" | "enterprise"> | null {
   const needed = occupied + 1;
+  const offerVersion =
+    getConsumerOffer(options.offerVersion)?.version ?? BASELINE_CONSUMER_OFFER_VERSION;
+  const floor =
+    options.abovePlanId && options.abovePlanId !== "enterprise"
+      ? CONSUMER_TIER_RANK[options.abovePlanId]
+      : -1;
   for (const planId of CONSUMER_UPGRADE_ORDER) {
-    const limit = getPlanCollaborationLimit(planId, role);
+    if (CONSUMER_TIER_RANK[planId] <= floor) continue;
+    const limit = collaborationLimitForOffer(planId, role, offerVersion);
     if (limit === null || limit >= needed) return planId;
   }
   return null;
@@ -367,6 +421,20 @@ export function resolveLearnerCollaborationEntitlement(
 
   const planVersion =
     input.planVersion ?? PLAN_CATALOG[planId]?.version ?? PLAN_CATALOG_VERSION;
+  // Which offer's caps apply: the purchased version for a paid plan, the
+  // offer on sale for Free. Never the offer on sale for an existing payer.
+  const resolvedOffer = resolveOfferVersion({
+    planId,
+    storedVersion: input.planVersion,
+    acquisitionVersion: input.acquisitionVersion,
+  });
+  const acquisitionVersion =
+    getConsumerOffer(input.acquisitionVersion)?.version ?? BASELINE_CONSUMER_OFFER_VERSION;
+  const recommend = (occupiedSeats: number) =>
+    lowestConsumerPlanSatisfying(role, occupiedSeats, {
+      offerVersion: acquisitionVersion,
+      abovePlanId: planId,
+    });
   const occupied =
     Math.max(0, activeCount) +
     Math.max(0, pendingReservedCount) +
@@ -376,6 +444,8 @@ export function resolveLearnerCollaborationEntitlement(
     learnerId,
     planId,
     planVersion,
+    offerVersion: resolvedOffer.version,
+    offerVersionBasis: resolvedOffer.basis,
     role,
     source,
     activeCount: Math.max(0, activeCount),
@@ -436,7 +506,7 @@ export function resolveLearnerCollaborationEntitlement(
   }
 
   // ── Consumer plans (free / pro / premium) ────────────────────────────────
-  const limit = getPlanCollaborationLimit(planId, role);
+  const limit = collaborationLimitForOffer(planId, role, resolvedOffer.version);
 
   // A paid consumer plan must have an active subscription to add/keep seats.
   if ((planId === "pro" || planId === "premium") && input.subscriptionActive === false) {
@@ -445,7 +515,7 @@ export function resolveLearnerCollaborationEntitlement(
 
   // Role structurally excluded by the plan (e.g. Free caregiver/teacher).
   if (limit === 0) {
-    const recommended = lowestConsumerPlanSatisfying(role, occupied);
+    const recommended = recommend(occupied);
     return result(0, false, "role_not_included", recommended, [
       ...(recommended ? (["upgrade_plan"] as const) : []),
       "contact_support",
@@ -466,7 +536,7 @@ export function resolveLearnerCollaborationEntitlement(
   // one more, plus replace. Premium-full has no higher consumer plan, so we
   // recommend nothing (do NOT promise a consumer Enterprise plan) and offer
   // replace / contact support.
-  const recommended = lowestConsumerPlanSatisfying(role, occupied);
+  const recommended = recommend(occupied);
   const actions: CollaborationAvailableAction[] = [];
   if (recommended) actions.push("upgrade_plan");
   actions.push("replace_existing_member");

@@ -74,9 +74,14 @@ export interface PlanCollaborationLimits {
 }
 
 /**
- * Catalog version. Bump when plan economics or inclusions change; the
- * value is stamped onto every `learner_plan_assignments` row so historical
- * assignments remain interpretable after a catalog change.
+ * The BASELINE catalog version: the terms `PLAN_CATALOG` below describes.
+ *
+ * Do NOT bump this to change what is sold. Plan economics and inclusions are
+ * versioned in offers.ts (`CONSUMER_OFFERS`): append a new offer there and
+ * select it with `AIVO_CONSUMER_OFFER_VERSION`. Every purchase is stamped with
+ * the offer version it was made under (`learner_plan_assignments.plan_version`)
+ * and its rights are read from that version, so this constant keeps meaning
+ * "what every pre-existing purchase bought".
  */
 export const PLAN_CATALOG_VERSION = "2026-08-15.1";
 
@@ -275,9 +280,14 @@ export const PLAN_COLLABORATION_LIMITS: Record<
 };
 
 /**
- * The catalog seat limit for a (plan, role). Returns `null` for Enterprise
- * (contract-resolved) and for any plan that genuinely models the role as
- * unlimited. A `0` means the role is structurally excluded by the plan.
+ * The BASELINE-offer seat limit for a (plan, role). Returns `null` for
+ * Enterprise (contract-resolved) and for any plan that genuinely models the
+ * role as unlimited. A `0` means the role is structurally excluded by the plan.
+ *
+ * This reads the baseline offer only. Enforcement must use
+ * `collaborationLimitForOffer(planId, role, version)` (offers.ts) with the
+ * version stamped on the learner's purchase, so a family keeps the caps it
+ * bought and a newer offer's caps apply only to purchases made under it.
  */
 export function getPlanCollaborationLimit(
   planId: PlanId,
@@ -313,8 +323,9 @@ export function isSelfServePlan(id: PlanId): id is SelfServePlanId {
 }
 
 /**
- * Display price string sourced from the catalog. Never assemble a price
- * string from a hardcoded number elsewhere.
+ * BASELINE-offer display price string. Never assemble a price string from a
+ * hardcoded number elsewhere. For the price of a specific offer version use
+ * `displayPriceForOffer(id, version)` (offers.ts).
  */
 export function getDisplayPrice(id: PlanId): string {
   const p = PLAN_CATALOG[id];

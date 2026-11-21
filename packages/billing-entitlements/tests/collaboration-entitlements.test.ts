@@ -381,3 +381,132 @@ test("Limits are evaluated purely from the per-learner counts passed in", () => 
   assert.equal(learnerA.allowed, true);
   assert.equal(learnerB.allowed, false);
 });
+
+
+// ── versioned caps: a family keeps the seats it bought ───────────────────────
+
+import {
+  BASELINE_CONSUMER_OFFER_VERSION as BASE_OFFER,
+  FAMILY_OFFER_2026_11_VERSION as FAMILY_OFFER,
+} from "../src/index.js";
+
+function seat(
+  planId: "free" | "pro" | "premium",
+  role: "parent" | "caregiver" | "therapist" | "teacher",
+  occupied: number,
+  opts: { planVersion?: string; acquisitionVersion?: string } = {},
+) {
+  return resolveLearnerCollaborationEntitlement({
+    learnerId: "learner-v",
+    planId,
+    planVersion: opts.planVersion,
+    acquisitionVersion: opts.acquisitionVersion,
+    sponsorshipType: planId === "free" ? "free" : "consumer",
+    role,
+    source: role === "parent" && occupied === 0 ? "primary_parent" : "family_invitation",
+    requestedAction: "invite",
+    activeCount: occupied,
+    pendingReservedCount: 0,
+    suspendedCount: 0,
+    subscriptionActive: true,
+  });
+}
+
+test("a new Free family can invite a second parent and no one else", () => {
+  const opts = { acquisitionVersion: FAMILY_OFFER };
+  const second = seat("free", "parent", 1, opts);
+  assert.equal(second.allowed, true);
+  assert.equal(second.limit, 2);
+  assert.equal(second.offerVersion, FAMILY_OFFER);
+  assert.equal(second.offerVersionBasis, "acquisition");
+  const third = seat("free", "parent", 2, opts);
+  assert.equal(third.allowed, false);
+  assert.equal(third.denialReason, "relationship_limit_reached");
+  // No consumer plan admits a third parent.
+  assert.equal(third.recommendedPlanId, null);
+  const caregiver = seat("free", "caregiver", 0, opts);
+  assert.equal(caregiver.denialReason, "role_not_included");
+  assert.equal(caregiver.recommendedPlanId, "pro");
+  // Professionals are a Premium seat under the family offer.
+  assert.equal(seat("free", "therapist", 0, opts).recommendedPlanId, "premium");
+  assert.equal(seat("free", "teacher", 0, opts).recommendedPlanId, "premium");
+});
+
+test("new Pro: two parents and one caregiver; no family-invited teacher or therapist", () => {
+  const opts = { planVersion: FAMILY_OFFER, acquisitionVersion: FAMILY_OFFER };
+  assert.equal(seat("pro", "parent", 1, opts).allowed, true);
+  assert.equal(seat("pro", "parent", 2, opts).allowed, false);
+  assert.equal(seat("pro", "caregiver", 0, opts).allowed, true);
+  const secondCaregiver = seat("pro", "caregiver", 1, opts);
+  assert.equal(secondCaregiver.allowed, false);
+  assert.equal(secondCaregiver.recommendedPlanId, "premium");
+  for (const role of ["therapist", "teacher"] as const) {
+    const r = seat("pro", role, 0, opts);
+    assert.equal(r.allowed, false);
+    assert.equal(r.denialReason, "role_not_included");
+    assert.equal(r.limit, 0);
+    assert.equal(r.recommendedPlanId, "premium");
+  }
+});
+
+test("new Premium: two parents, three caregivers, one therapist, one optional teacher", () => {
+  const opts = { planVersion: FAMILY_OFFER, acquisitionVersion: FAMILY_OFFER };
+  assert.equal(seat("premium", "parent", 1, opts).allowed, true);
+  assert.equal(seat("premium", "parent", 2, opts).allowed, false);
+  assert.equal(seat("premium", "caregiver", 2, opts).allowed, true);
+  assert.equal(seat("premium", "caregiver", 3, opts).allowed, false);
+  assert.equal(seat("premium", "therapist", 0, opts).allowed, true);
+  assert.equal(seat("premium", "therapist", 1, opts).allowed, false);
+  assert.equal(seat("premium", "teacher", 0, opts).allowed, true);
+  assert.equal(seat("premium", "teacher", 1, opts).allowed, false);
+  // Skipping the teacher leaves every other seat usable.
+  assert.equal(seat("premium", "caregiver", 0, opts).availableCount, 3);
+});
+
+test("a grandfathered Pro family keeps its teacher and therapist seats after the offer changes", () => {
+  const opts = { planVersion: BASE_OFFER, acquisitionVersion: FAMILY_OFFER };
+  for (const role of ["caregiver", "therapist", "teacher"] as const) {
+    const r = seat("pro", role, 0, opts);
+    assert.equal(r.allowed, true);
+    assert.equal(r.limit, 1);
+    assert.equal(r.offerVersion, BASE_OFFER);
+    assert.equal(r.offerVersionBasis, "stamped");
+  }
+  // …and keeps the one-parent cap it bought: the second parent is an upgrade,
+  // pointed at the next tier rather than at "Pro" again.
+  const secondParent = seat("pro", "parent", 1, opts);
+  assert.equal(secondParent.allowed, false);
+  assert.equal(secondParent.limit, 1);
+  assert.equal(secondParent.recommendedPlanId, "premium");
+});
+
+test("a grandfathered Premium family keeps two of each role", () => {
+  const opts = { planVersion: BASE_OFFER, acquisitionVersion: FAMILY_OFFER };
+  assert.equal(seat("premium", "therapist", 1, opts).allowed, true);
+  assert.equal(seat("premium", "teacher", 1, opts).allowed, true);
+  assert.equal(seat("premium", "caregiver", 2, opts).allowed, false);
+  // Nothing on sale admits a third caregiver seat above Premium.
+  assert.equal(seat("premium", "caregiver", 2, opts).recommendedPlanId, null);
+});
+
+test("an unregistered stamp resolves as baseline and reports that it did", () => {
+  const r = seat("pro", "teacher", 0, { planVersion: "2026-06-25.1", acquisitionVersion: FAMILY_OFFER });
+  assert.equal(r.allowed, true);
+  assert.equal(r.offerVersion, BASE_OFFER);
+  assert.equal(r.offerVersionBasis, "baseline_default");
+  // The raw stamp is still echoed for audit.
+  assert.equal(r.planVersion, "2026-06-25.1");
+});
+
+test("without an acquisition version every reader behaves exactly as before", () => {
+  assert.equal(seat("free", "parent", 1).allowed, false);
+  assert.equal(seat("free", "parent", 1).recommendedPlanId, "premium");
+  assert.equal(seat("pro", "teacher", 0).allowed, true);
+  assert.equal(seat("premium", "caregiver", 1).allowed, true);
+});
+
+test("rolling back the offer on sale does not shrink a family-offer purchase", () => {
+  const opts = { planVersion: FAMILY_OFFER, acquisitionVersion: BASE_OFFER };
+  assert.equal(seat("pro", "parent", 1, opts).allowed, true);
+  assert.equal(seat("premium", "caregiver", 2, opts).allowed, true);
+});
