@@ -4,7 +4,7 @@
  * Replaces the legacy two-tier (`family` / `enterprise`, both all-access)
  * model with the four canonical plans. Prices shown to customers MUST come
  * from this catalog (and the verified Stripe Price); never hardcode
- * `$39.99` / `$59.99` independently in marketing, web, mobile, email, or
+ * prices independently in marketing, web, mobile, email, or
  * checkout.
  */
 
@@ -78,7 +78,10 @@ export interface PlanCollaborationLimits {
  * value is stamped onto every `learner_plan_assignments` row so historical
  * assignments remain interpretable after a catalog change.
  */
-export const PLAN_CATALOG_VERSION = "2026-08-15.1";
+export const US_FAMILY_OFFER_2026_08 = "2026-08-15.1";
+export const US_FAMILY_OFFER_2026_11 = "2026-11.1";
+export const PLAN_CATALOG_VERSION = US_FAMILY_OFFER_2026_11;
+export type OfferVersion = typeof US_FAMILY_OFFER_2026_08 | typeof US_FAMILY_OFFER_2026_11;
 
 export interface PlanDefinition {
   id: PlanId;
@@ -128,6 +131,14 @@ export interface PlanDefinition {
   includedTutors: TutorKey[];
   /** Pooled weekly active-instruction minutes, or `null` for unlimited. */
   weeklyInstructionMinutes: number | null;
+  /** null means unlimited; absent on historical/contract plans with no recorded allowance. */
+  homeworkHelperMinutesPerMonth?: number | null;
+  iepProgressReportCadence?: "none" | "monthly" | "weekly";
+  iepReportRecommendations?: boolean;
+  /** Discovery precedes Free's regular weekly learning allowance. */
+  regularInstructionAfterAssessment?: boolean;
+  /** The review does not confirm Pro's regular-instruction allowance. */
+  weeklyInstructionPendingConfirmation?: boolean;
   /** How the weekly allowance is pooled. */
   usagePooling: "all_included_subjects" | "per_subject" | null;
   /**
@@ -146,10 +157,10 @@ function tutorsForSubjects(subjects: readonly SubjectId[]): TutorKey[] {
   return Array.from(out);
 }
 
-export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
+export const HISTORICAL_PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
   free: {
     id: "free",
-    version: PLAN_CATALOG_VERSION,
+    version: US_FAMILY_OFFER_2026_08,
     displayName: "Aivo Free",
     audience: "consumer",
     currency: "USD",
@@ -174,7 +185,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
   },
   pro: {
     id: "pro",
-    version: PLAN_CATALOG_VERSION,
+    version: US_FAMILY_OFFER_2026_08,
     displayName: "Aivo Pro",
     audience: "consumer",
     currency: "USD",
@@ -200,7 +211,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
   },
   premium: {
     id: "premium",
-    version: PLAN_CATALOG_VERSION,
+    version: US_FAMILY_OFFER_2026_08,
     displayName: "Aivo Premium",
     audience: "consumer",
     currency: "USD",
@@ -225,7 +236,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
   },
   enterprise: {
     id: "enterprise",
-    version: PLAN_CATALOG_VERSION,
+    version: US_FAMILY_OFFER_2026_08,
     displayName: "Aivo Enterprise",
     audience: "enterprise",
     currency: null,
@@ -253,6 +264,54 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     active: true,
   },
 };
+
+export const PLAN_CATALOG = {
+  free: {
+    ...HISTORICAL_PLAN_CATALOG.free,
+    version: PLAN_CATALOG_VERSION,
+    homeworkHelperMinutesPerMonth: 0,
+    iepProgressReportCadence: "none",
+    iepReportRecommendations: false,
+    regularInstructionAfterAssessment: true,
+    collaborationLimits: { parent: 2, caregiver: 0, therapist: 0, teacher: 0 },
+  },
+  pro: {
+    ...HISTORICAL_PLAN_CATALOG.pro,
+    version: PLAN_CATALOG_VERSION,
+    amountCents: 11900,
+    homeworkHelperMinutesPerMonth: 120,
+    iepProgressReportCadence: "monthly",
+    iepReportRecommendations: true,
+    regularInstructionAfterAssessment: false,
+    // Preserve the prior null (unlimited) value, pending product confirmation.
+    weeklyInstructionMinutes: HISTORICAL_PLAN_CATALOG.pro.weeklyInstructionMinutes,
+    weeklyInstructionPendingConfirmation: true,
+    collaborationLimits: { parent: 2, caregiver: 1, therapist: 0, teacher: 0 },
+  },
+  premium: {
+    ...HISTORICAL_PLAN_CATALOG.premium,
+    version: PLAN_CATALOG_VERSION,
+    amountCents: 14999,
+    homeworkHelperMinutesPerMonth: null,
+    iepProgressReportCadence: "weekly",
+    iepReportRecommendations: true,
+    regularInstructionAfterAssessment: false,
+    collaborationLimits: { parent: 2, caregiver: 3, therapist: 1, teacher: 1 },
+  },
+  enterprise: { ...HISTORICAL_PLAN_CATALOG.enterprise, version: PLAN_CATALOG_VERSION },
+} satisfies Record<PlanId, PlanDefinition>;
+
+export const PLAN_CATALOG_HISTORY: Record<OfferVersion, Record<PlanId, PlanDefinition>> = {
+  [US_FAMILY_OFFER_2026_08]: HISTORICAL_PLAN_CATALOG,
+  [US_FAMILY_OFFER_2026_11]: PLAN_CATALOG,
+};
+
+export function getPlanDefinitionForVersion(id: PlanId, version: string): PlanDefinition {
+  if (!Object.hasOwn(PLAN_CATALOG_HISTORY, version)) {
+    throw new Error(`Unknown plan offer version: ${version}`);
+  }
+  return PLAN_CATALOG_HISTORY[version as OfferVersion][id];
+}
 
 export const ALL_PLAN_IDS: readonly PlanId[] = ["free", "pro", "premium", "enterprise"];
 
@@ -282,8 +341,9 @@ export const PLAN_COLLABORATION_LIMITS: Record<
 export function getPlanCollaborationLimit(
   planId: PlanId,
   role: CollaborationRole,
+  version: string = PLAN_CATALOG_VERSION,
 ): number | null {
-  return PLAN_CATALOG[planId].collaborationLimits[role];
+  return getPlanDefinitionForVersion(planId, version).collaborationLimits[role];
 }
 
 export function isPlanId(value: string): value is PlanId {

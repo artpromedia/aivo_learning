@@ -15,8 +15,10 @@
  */
 
 import {
-  PLAN_CATALOG,
   PLAN_CATALOG_VERSION,
+  US_FAMILY_OFFER_2026_08,
+  getPlanDefinitionForVersion,
+  isLegacyPlanId,
   normalizeStoredPlan,
   type PlanId,
   type SponsorshipType,
@@ -91,6 +93,7 @@ export interface EnterpriseContractAccess {
 }
 
 export interface ResolveLearnerTutorAccessInput {
+  planVersion?: string;
   learnerId?: string;
   tutorKey: TutorKey;
   subjectId: SubjectId;
@@ -157,13 +160,15 @@ export function resolveLearnerTutorAccess(
     }
   }
 
-  const selectableLimit = PLAN_CATALOG[planId].selectableSubjectLimit;
+  const version = input.planVersion ?? (isLegacyPlanId(stored) ? US_FAMILY_OFFER_2026_08 : PLAN_CATALOG_VERSION);
+  const definition = getPlanDefinitionForVersion(planId, version);
+  const selectableLimit = definition.selectableSubjectLimit;
   const selectedCount = input.selectedSubjects.length;
   const atSelectableLimit = selectedCount >= selectableLimit;
 
   const base = {
     planId,
-    planVersion: PLAN_CATALOG[planId].version ?? PLAN_CATALOG_VERSION,
+    planVersion: definition.version,
     sponsorshipType,
     tutorKey: input.tutorKey,
     subjectId: input.subjectId,
@@ -272,7 +277,7 @@ export function resolveLearnerTutorAccess(
   }
 
   // Free core subject — apply the weekly quota.
-  const limit = weeklyAllowanceSeconds("free") ?? FREE_WEEKLY_SECONDS;
+  const limit = weeklyAllowanceSeconds(definition) ?? FREE_WEEKLY_SECONDS;
   const remaining = remainingSeconds(limit, usage);
   const resetsAt = usageWeekResetsAt(input.requestedAt, input.timeZone, input.weekStartsOn);
   if (remaining != null && remaining <= 0) {

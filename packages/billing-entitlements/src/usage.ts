@@ -7,7 +7,7 @@
  * these trust a client-provided duration.
  */
 
-import { getPlanDefinition, type PlanId, type PlanDefinition } from "./plans.js";
+import { getPlanDefinitionForVersion, PLAN_CATALOG_VERSION, type PlanId, type PlanDefinition } from "./plans.js";
 import type { SubjectId } from "./subjects.js";
 
 export const SECONDS_PER_MINUTE = 60;
@@ -30,15 +30,15 @@ export const DEFAULT_TIMEZONE = "UTC";
  * the plan is unlimited (Pro / Premium / Enterprise). Reads the catalog so
  * the value is configurable in one place.
  */
-export function weeklyAllowanceSeconds(plan: PlanId | PlanDefinition): number | null {
-  const def = typeof plan === "string" ? getPlanDefinition(plan) : plan;
+export function weeklyAllowanceSeconds(plan: PlanId | PlanDefinition, version: string = PLAN_CATALOG_VERSION): number | null {
+  const def = typeof plan === "string" ? getPlanDefinitionForVersion(plan, version) : plan;
   if (def.weeklyInstructionMinutes == null) return null;
   return def.weeklyInstructionMinutes * SECONDS_PER_MINUTE;
 }
 
 /** Does the plan enforce a customer-facing weekly quota? */
-export function isUsageLimitedPlan(plan: PlanId | PlanDefinition): boolean {
-  return weeklyAllowanceSeconds(plan) != null;
+export function isUsageLimitedPlan(plan: PlanId | PlanDefinition, version: string = PLAN_CATALOG_VERSION): boolean {
+  return weeklyAllowanceSeconds(plan, version) != null;
 }
 
 function pad2(n: number): string {

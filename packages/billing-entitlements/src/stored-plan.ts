@@ -106,10 +106,12 @@ export function isFamilyTenantType(type: string | null | undefined): boolean {
 /** A tenant-level `subscriptions` row: its plan plus the columns `tenantSubscriptionStatusAt` reads. */
 export interface TenantSubscriptionRow extends TenantSubscriptionStatusRow {
   plan?: string | null;
+  planVersion?: string | null;
 }
 
 /** What a tenant row grants the learner the grandfathered fallback applies to. */
 export interface TenantRowGrant {
+  planVersion?: string | null;
   planId: PlanId;
   /** The stored plan string, as the row holds it. */
   storedPlan: string | null;
@@ -156,11 +158,18 @@ export function tenantRowGrant(
   if (norm.sponsorshipType === "enterprise" && isEnterpriseSponsorshipExpired(status) && isFamilyTenantType(tenantType)) {
     return null;
   }
-  return { planId: norm.planId, storedPlan: row.plan ?? null, status, sponsorshipType: norm.sponsorshipType };
+  return {
+    planId: norm.planId,
+    storedPlan: row.plan ?? null,
+    status,
+    sponsorshipType: norm.sponsorshipType,
+    ...(row.planVersion != null ? { planVersion: row.planVersion } : {}),
+  };
 }
 
 /** The fields of a RESOLVED learner plan (assignment → tenant row → none) that decide access. */
 export interface StoredPlanReading {
+  planVersion?: string | null;
   /** Where the plan came from; `none` means no billing record, which is Free. */
   source: "assignment" | "tenant" | "none";
   /** The stored plan string (`subscriptions.plan` / assignment `plan_id`). */
@@ -174,7 +183,7 @@ export interface StoredPlanReading {
 
 export type StoredPlanAccessInputs = Pick<
   ResolveLearnerTutorAccessInput,
-  "storedPlan" | "subscriptionStatus" | "enterpriseContract"
+  "storedPlan" | "subscriptionStatus" | "enterpriseContract" | "planVersion"
 >;
 
 /**
@@ -198,6 +207,7 @@ export function accessInputsForPlan(plan: StoredPlanReading): StoredPlanAccessIn
         }
       : null;
   return {
+    ...(plan.source !== "none" && plan.planVersion != null ? { planVersion: plan.planVersion } : {}),
     storedPlan: plan.source === "none" ? null : plan.storedPlan,
     subscriptionStatus: normalizeSubscriptionStatus(plan.status),
     enterpriseContract,

@@ -9,11 +9,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  PLAN_COLLABORATION_LIMITS,
-  getPlanCollaborationLimit,
+  HISTORICAL_PLAN_CATALOG,
+  US_FAMILY_OFFER_2026_08,
+  getPlanCollaborationLimit as catalogLimit,
   COLLABORATION_ROLES,
   resolveLearnerCollaborationEntitlement,
-  lowestConsumerPlanSatisfying,
+  lowestConsumerPlanSatisfying as lowestPlan,
   normalizeRelationshipStatus,
   statusConsumesSeat,
   seatBucketFor,
@@ -29,6 +30,15 @@ import {
 } from "../src/index.js";
 
 const L = "learner-1";
+const PLAN_COLLABORATION_LIMITS = {
+  free: HISTORICAL_PLAN_CATALOG.free.collaborationLimits,
+  pro: HISTORICAL_PLAN_CATALOG.pro.collaborationLimits,
+  premium: HISTORICAL_PLAN_CATALOG.premium.collaborationLimits,
+};
+const getPlanCollaborationLimit = (plan: Parameters<typeof catalogLimit>[0], role: CollaborationRole) =>
+  catalogLimit(plan, role, US_FAMILY_OFFER_2026_08);
+const lowestConsumerPlanSatisfying = (role: CollaborationRole, occupied: number) =>
+  lowestPlan(role, occupied, US_FAMILY_OFFER_2026_08);
 
 function call(
   partial: Partial<ResolveCollaborationEntitlementInput> & {
@@ -37,6 +47,7 @@ function call(
   },
 ) {
   return resolveLearnerCollaborationEntitlement({
+    planVersion: US_FAMILY_OFFER_2026_08,
     learnerId: L,
     sponsorshipType:
       partial.planId === "free"
@@ -56,7 +67,7 @@ function call(
 
 // ── canonical matrix sanity ──────────────────────────────────────────────────
 
-test("PLAN_COLLABORATION_LIMITS matches the canonical access matrix", () => {
+test("historical collaboration limits retain the prior access matrix", () => {
   assert.deepEqual(PLAN_COLLABORATION_LIMITS.free, {
     parent: 1,
     caregiver: 0,
