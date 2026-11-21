@@ -11104,6 +11104,7 @@
       "newBadge": "新",
       "home": "Aivo Learning 首页",
       "primaryLabel": "主菜单",
+      "menu": "菜单",
       "openMenu": "打开菜单",
       "closeMenu": "关闭菜单",
       "language": "语言",
@@ -11155,7 +11156,10 @@
         "privacy": "隐私",
         "terms": "条款",
         "coppa": "COPPA 声明",
-        "ferpa": "FERPA 声明"
+        "ferpa": "FERPA 声明",
+        "familiesOverview": "家庭概览",
+        "institutionsOverview": "学校和学区概览",
+        "familyExperiences": "家庭体验"
       },
       "descriptions": {
         "howItWorks": "从首次评估到每日课程",

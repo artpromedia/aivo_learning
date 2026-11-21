@@ -4,30 +4,29 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronDown, X } from "lucide-react";
-import { NAV, groupForRoute, isActive, type NavGroupId } from "./nav-model";
+import { ChevronDown } from "lucide-react";
+import { NAV, groupForRoute, isItemCurrent, isLinkActive, type NavGroupId } from "./nav-model";
+
+export const NAV_LINK_CLASS =
+  "inline-flex min-h-11 items-center whitespace-nowrap font-body text-[clamp(.91rem,1.05vw,1.075rem)] font-[650] leading-[1.3] text-ink underline-offset-[.36em] transition-colors hover:text-action hover:underline aria-[current]:text-action aria-[current]:underline focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-action";
 
 /**
- * Desktop mega menu.
+ * Desktop primary navigation: direct links plus one disclosure per group,
+ * each dropdown anchored under its own trigger (the reference's light menus).
  *
- * Client because it owns open/close state and keyboard behaviour. The panel is
- * a single centred sheet (620px max) rather than per-group dropdowns — matches
- * MW1 and keeps one focus context to manage instead of five.
- *
- * Keyboard contract: Enter/Space toggles, Escape closes and returns focus to
- * the trigger, Tab moves through the panel then out, clicking outside closes.
+ * Keyboard contract: Enter/Space toggles a disclosure, Escape closes it and
+ * returns focus to its trigger, Tab moves through the open panel (it follows
+ * its trigger in DOM order) and out, which closes it; clicking outside closes.
+ * Only one disclosure is open at a time and the open panel is
+ * `#marketing-megamenu`.
  */
 export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupId[] }) {
   const t = useTranslations("marketing.nav");
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const [open, setOpen] = React.useState<NavGroupId | null>(null);
   const triggers = React.useRef(new Map<NavGroupId, HTMLButtonElement | null>());
-  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const wrappers = React.useRef(new Map<NavGroupId, HTMLDivElement | null>());
   const activeGroup = groupForRoute(pathname);
-  const groups = NAV.filter(
-    (entry): entry is Extract<(typeof NAV)[number], { kind: "group" }> =>
-      entry.kind === "group" && (!visibleGroups || visibleGroups.includes(entry.id)),
-  );
 
   const close = React.useCallback(
     (restoreFocus = true) => {
@@ -47,9 +46,7 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
       }
     };
     const onPointer = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (panelRef.current?.contains(target)) return;
-      for (const el of triggers.current.values()) if (el?.contains(target)) return;
+      if (wrappers.current.get(open)?.contains(e.target as Node)) return;
       close(false);
     };
     document.addEventListener("keydown", onKey);
@@ -66,31 +63,41 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
     setOpen(null);
   }, [pathname]);
 
-  const openGroup = groups.find((g) => g.id === open) ?? null;
-
   return (
-    <>
-      <nav aria-label={t("primaryLabel")} className="hidden items-center gap-1 lg:flex">
-        {NAV.map((entry) => {
-          if (entry.kind === "link") {
-            return (
-              <Link
-                key={entry.key}
-                href={entry.href}
-                aria-current={isActive(entry.href, pathname) ? "page" : undefined}
-                className="rounded-lg px-2 py-2 font-body text-sm font-bold text-muted-strong transition duration-fast hover:text-ink
-              ">
-                {t(`items.${entry.key}`)}
-              </Link>
-            );
-          }
-          if (visibleGroups && !visibleGroups.includes(entry.id)) return null;
-          const group = entry;
-          const isOpen = open === group.id;
-          const isCurrent = activeGroup === group.id;
+    <nav
+      aria-label={t("primaryLabel")}
+      data-header-nav=""
+      className="col-start-2 row-start-1 hidden items-center justify-self-center gap-[clamp(12px,1.5vw,28px)] min-[1100px]:flex min-[1100px]:group-data-[crowded=true]/bar:hidden"
+    >
+      {NAV.map((entry) => {
+        if (entry.kind === "link") {
           return (
+            <Link
+              key={entry.key}
+              href={entry.href}
+              aria-current={isLinkActive(entry.href, pathname) ? "page" : undefined}
+              className={NAV_LINK_CLASS}
+            >
+              {t(`items.${entry.key}`)}
+            </Link>
+          );
+        }
+        if (visibleGroups && !visibleGroups.includes(entry.id)) return null;
+        const group = entry;
+        const isOpen = open === group.id;
+        const isCurrent = activeGroup === group.id;
+        return (
+          <div
+            key={group.id}
+            ref={(el) => {
+              wrappers.current.set(group.id, el);
+            }}
+            className="relative"
+            onBlur={(e) => {
+              if (isOpen && !e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(null);
+            }}
+          >
             <button
-              key={group.id}
               ref={(el) => {
                 triggers.current.set(group.id, el);
               }}
@@ -99,61 +106,41 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
               aria-controls={isOpen ? "marketing-megamenu" : undefined}
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => setOpen(isOpen ? null : group.id)}
-              className={`inline-flex items-center gap-1 rounded-lg px-2 py-2 font-body text-sm font-bold transition duration-fast ${
-                isOpen || isCurrent ? "bg-surface-hover text-ink" : "text-muted-strong hover:text-ink"
-              }`}
+              className={`${NAV_LINK_CLASS} gap-[.42em] ${isOpen ? "text-action" : ""}`}
             >
               {t(`groups.${group.key}`)}
-              <ChevronDown className={`size-3 transition ${isOpen ? "rotate-180" : ""}`} aria-hidden />
+              <ChevronDown className={`size-[.95em] transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
             </button>
-          );
-        })}
-      </nav>
-
-      {openGroup ? (
-        <div
-          id="marketing-megamenu"
-          ref={panelRef}
-          role="group"
-          aria-label={t(`groups.${openGroup.key}`)}
-          className="absolute start-1/2 top-full z-50 w-megamenu -translate-x-1/2 rounded-panel border border-subtle bg-card p-5 shadow-2xl animate-fade-in rtl:translate-x-1/2"
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <span className="font-body text-xs font-extrabold uppercase tracking-[0.1em] text-muted-strong">
-              {t(`groups.${openGroup.key}`)}
-            </span>
-            <button
-              type="button"
-              onClick={() => close()}
-              aria-label={t("closeMenu")}
-              className="grid size-7 place-items-center rounded-full bg-slate-100 text-muted transition hover:bg-slate-200"
-            >
-              <X className="size-3.5" aria-hidden />
-            </button>
+            {isOpen ? (
+              <div
+                id="marketing-megamenu"
+                role="group"
+                aria-label={t(`groups.${group.key}`)}
+                className="absolute -start-3 top-full z-50 min-w-max rounded-xl border border-default bg-card px-3 py-1.5 shadow-lg"
+              >
+                <ul className="grid">
+                  {group.items.map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        aria-current={isItemCurrent(item.href, group.items, pathname) ? "page" : undefined}
+                        className={`${NAV_LINK_CLASS} w-full gap-2`}
+                      >
+                        {t(`items.${item.key}`)}
+                        {item.note ? (
+                          <span className="whitespace-nowrap rounded-pill border border-default px-1.5 py-px text-xs font-bold text-muted-strong">
+                            {t(`notes.${item.note}`)}
+                          </span>
+                        ) : null}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-1.5">
-            {openGroup.items.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isActive(item.href, pathname) ? "page" : undefined}
-                  className="flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 font-body text-sm font-bold text-ink transition duration-fast hover:bg-surface-hover hover:text-ink
-                ">
-                  <span className="min-w-0">
-                    <span className="block">{t(`items.${item.key}`)}</span>
-                    {item.description ? <span className="mt-0.5 block text-xs font-medium text-muted-strong">{t(`descriptions.${item.description}`)}</span> : null}
-                  </span>
-                  {item.note ? (
-                    <span className="whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-1.5 py-px text-xs font-extrabold text-amber-700">
-                      {t(`notes.${item.note}`)}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-    </>
+        );
+      })}
+    </nav>
   );
 }

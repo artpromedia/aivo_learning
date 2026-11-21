@@ -35,31 +35,42 @@ export interface NavGroup {
 
 export interface NavLink {
   kind: "link";
-  key: "pricing";
-  href: "/pricing";
+  /** i18n key suffix under `marketing.nav.items`. */
+  key: "howItWorks" | "familyExperiences" | "pricing";
+  href: string;
 }
 
 export type NavEntry = NavGroup | NavLink;
 
 export const SHOP_URL = "https://shop.aivolearning.com/";
 
+/**
+ * Header order is fixed by the approved reference: How Aivo works, Families,
+ * Family experiences, Pricing, Schools & districts, Trust. Each disclosure
+ * group leads with its overview page so the group label's destination stays
+ * one activation away.
+ */
 export const NAV: readonly NavEntry[] = [
+  { kind: "link", key: "howItWorks", href: "/platform" },
   {
     kind: "group",
     id: "families",
     key: "families",
     items: [
+      { key: "familiesOverview", href: "/families" },
       { key: "iepNeurodiverse", href: "/families/iep-support" },
       { key: "homeschool", href: "/families/homeschool" },
-      { key: "familyPricing", href: "/families/pricing" },
       { key: "getStarted", href: "/families/get-started" },
     ],
   },
+  { kind: "link", key: "familyExperiences", href: "/families/experiences" },
+  { kind: "link", key: "pricing", href: "/pricing" },
   {
     kind: "group",
     id: "institutions",
     key: "institutions",
     items: [
+      { key: "institutionsOverview", href: "/institutions" },
       { key: "schoolsDistricts", href: "/institutions/schools-districts" },
       { key: "specialEducation", href: "/institutions/special-education" },
       { key: "providers", href: "/institutions/providers" },
@@ -67,7 +78,6 @@ export const NAV: readonly NavEntry[] = [
       { key: "implementation", href: "/institutions/implementation" },
     ],
   },
-  { kind: "link", key: "pricing", href: "/pricing" },
   {
     kind: "group",
     id: "trust",
@@ -85,8 +95,9 @@ export const NAV: readonly NavEntry[] = [
 
 /** Footer keeps destinations removed from the acquisition header. */
 export const FOOTER_EXTRA: readonly NavItem[] = [
+  { key: "howItWorks", href: "/platform" },
+  { key: "familyExperiences", href: "/families/experiences" },
   { key: "pricing", href: "/pricing" },
-  { key: "howItWorks", href: "/platform", labelGroup: "platform" },
   { key: "foundations", href: "/partners", labelGroup: "partners" },
   { key: "whyAivo", href: "/why-aivo" },
   { key: "aivoPad", href: "/aivo-pad" },
@@ -127,11 +138,36 @@ export function isActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * True when a direct header link owns `pathname`. A deeper direct link wins
+ * over a group overview, so /families/experiences marks "Family experiences"
+ * and not the Families group whose overview is /families.
+ */
+export function isLinkActive(href: string, pathname: string): boolean {
+  if (!isActive(href, pathname)) return false;
+  return !NAV.some(
+    (entry) => entry.kind === "link" && entry.href !== href && entry.href.startsWith(`${href}/`) && isActive(entry.href, pathname),
+  );
+}
+
 /** The group a route belongs to, for the active-group treatment in the header. */
 export function groupForRoute(pathname: string): NavGroupId | null {
+  if (NAV.some((entry) => entry.kind === "link" && isActive(entry.href, pathname))) return null;
+  let best: { id: NavGroupId; length: number } | null = null;
   for (const group of NAV) {
     if (group.kind !== "group") continue;
-    if (group.items.some((i) => isActive(i.href, pathname))) return group.id;
+    for (const item of group.items) {
+      if (isActive(item.href, pathname) && (!best || item.href.length > best.length)) {
+        best = { id: group.id, length: item.href.length };
+      }
+    }
   }
-  return null;
+  return best?.id ?? null;
+}
+
+/** Item links inside a group that mark `aria-current="page"`: exact or deepest-prefix match only. */
+export function isItemCurrent(href: string, items: readonly NavItem[], pathname: string): boolean {
+  if (!isActive(href, pathname)) return false;
+  if (NAV.some((entry) => entry.kind === "link" && isActive(entry.href, pathname))) return false;
+  return !items.some((other) => other.href !== href && other.href.startsWith(`${href}/`) && isActive(other.href, pathname));
 }

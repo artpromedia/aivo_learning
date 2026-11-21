@@ -11104,6 +11104,7 @@
       "newBadge": "신규",
       "home": "Aivo Learning 홈",
       "primaryLabel": "메인",
+      "menu": "메뉴",
       "openMenu": "메뉴 열기",
       "closeMenu": "메뉴 닫기",
       "language": "언어",
@@ -11155,7 +11156,10 @@
         "privacy": "개인정보처리방침",
         "terms": "이용약관",
         "coppa": "COPPA 고지",
-        "ferpa": "FERPA 고지"
+        "ferpa": "FERPA 고지",
+        "familiesOverview": "가족 개요",
+        "institutionsOverview": "학교 및 교육청 개요",
+        "familyExperiences": "가족 경험"
       },
       "descriptions": {
         "howItWorks": "첫 평가부터 매일의 수업까지",

@@ -41,7 +41,7 @@ import { SHOP_URL } from "../nav/nav-model";
 
 describe("marketing shop links", () => {
   it("keeps Shop out of the acquisition header", async () => {
-    const html = renderToStaticMarkup(await SiteHeader({}));
+    const html = renderToStaticMarkup(await SiteHeader());
     expect(html).not.toContain('<a href="https://shop.aivolearning.com/"');
     expect(html).not.toContain(">Shop</a>");
   });

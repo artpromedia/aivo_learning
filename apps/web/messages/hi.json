@@ -11104,6 +11104,7 @@
       "newBadge": "नया",
       "home": "Aivo Learning होम",
       "primaryLabel": "मुख्य",
+      "menu": "मेनू",
       "openMenu": "मेन्यू खोलें",
       "closeMenu": "मेन्यू बंद करें",
       "language": "भाषा",
@@ -11155,7 +11156,10 @@
         "privacy": "गोपनीयता",
         "terms": "शर्तें",
         "coppa": "COPPA सूचना",
-        "ferpa": "FERPA सूचना"
+        "ferpa": "FERPA सूचना",
+        "familiesOverview": "परिवारों के लिए अवलोकन",
+        "institutionsOverview": "स्कूलों और ज़िलों के लिए अवलोकन",
+        "familyExperiences": "परिवारों के अनुभव"
       },
       "descriptions": {
         "howItWorks": "पहले आकलन से रोज़ाना के पाठों तक",

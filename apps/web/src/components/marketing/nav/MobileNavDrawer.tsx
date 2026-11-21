@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
-import { NAV, isActive } from "./nav-model";
+import { NAV, isItemCurrent, isLinkActive } from "./nav-model";
 import { appHostUrl } from "@/lib/marketing-links";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import type { StoreLink } from "@/lib/app-store-links";
@@ -33,11 +33,14 @@ import { AivoLogo } from "@/components/brand/AivoLogo";
  * (SiteHeader resolves them); the "Get the app" group renders between the
  * CTA stack and the language section and is absent when the list is empty.
  */
+const DRAWER_ROW_CLASS =
+  "flex min-h-11 items-center px-1 py-2.5 font-body text-base font-[650] text-ink underline-offset-[.36em] hover:text-action hover:underline aria-[current]:text-action aria-[current]:underline";
+
 export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly StoreLink[] }) {
   const t = useTranslations("marketing.nav");
   const tc = useTranslations("marketing.cta");
   const ta = useTranslations("marketing.appDownload");
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "/";
   const [open, setOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
@@ -115,16 +118,17 @@ export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly Sto
         aria-expanded={open}
         aria-controls="marketing-drawer"
         aria-label={t("openMenu")}
-        className="hit-target grid size-11 place-items-center rounded-xl border border-default bg-card text-ink lg:hidden"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-default bg-canvas px-3 font-body text-base font-[650] text-ink min-[1100px]:hidden min-[1100px]:group-data-[crowded=true]/bar:inline-flex"
       >
-        <Menu className="size-5" aria-hidden />
+        <Menu className="size-4" aria-hidden />
+        {t("menu")}
       </button>
 
-      {/* Portaled to <body>: the sticky header's backdrop-filter makes it the containing
-          block for fixed descendants, which clipped the drawer to the header's height. */}
+      {/* Portaled to <body> so the drawer always spans the viewport, independent of the
+          sticky header's stacking context. */}
       {open
         ? createPortal(
-            <div className="fixed inset-0 z-[60] lg:hidden">
+            <div className="fixed inset-0 z-[60]">
               {/* Scrim: click-to-close is a convenience, Escape is the contract. */}
               <div className="absolute inset-0 bg-glass-scrim" onClick={close} aria-hidden />
               <div
@@ -133,72 +137,75 @@ export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly Sto
                 role="dialog"
                 aria-modal="true"
                 aria-label={t("primaryLabel")}
-                className="absolute end-0 top-0 flex h-full w-drawer flex-col overflow-y-auto bg-card p-5 shadow-2xl"
+                className="absolute end-0 top-0 flex h-full w-drawer flex-col overflow-y-auto border-s border-default bg-canvas p-5 text-ink shadow-lg"
               >
-                <div className="mb-4 flex items-center justify-between">
-                  <AivoLogo className="h-6 w-auto" />
+                <div className="mb-3 flex items-center justify-between border-b border-default pb-3">
+                  <AivoLogo className="h-auto w-[87px]" />
                   <button
                     type="button"
                     onClick={close}
                     aria-label={t("closeMenu")}
-                    className="hit-target grid size-11 place-items-center rounded-xl border border-default bg-card text-muted-strong"
+                    className="grid size-11 place-items-center rounded-lg border border-default bg-canvas text-ink"
                   >
                     <X className="size-5" aria-hidden />
                   </button>
                 </div>
 
                 <nav aria-label={t("primaryLabel")} className="flex-1">
-                  {NAV.map((entry) => entry.kind === "link" ? (
-                    <Link
-                      key={entry.key}
-                      href={entry.href}
-                      aria-current={isActive(entry.href, pathname) ? "page" : undefined}
-                      className="hit-target flex min-h-11 items-center px-2.5 py-2.5 font-body text-base font-bold text-ink"
-                    >
-                      {t(`items.${entry.key}`)}
-                    </Link>
-                  ) : (
-                    <div key={entry.id} className="mb-3.5">
-                      <h2 className="mb-1.5 font-body text-xs font-extrabold uppercase tracking-[0.1em] text-muted-faint">
-                        {t(`groups.${entry.key === "institutions" ? "institutions" : entry.key}`)}
-                      </h2>
-                      <ul className="flex flex-col">
-                        {entry.items.map((item) => {
-                          const current = isActive(item.href, pathname);
-                          return (
-                            <li key={item.href}>
-                              <Link
-                                href={item.href}
-                                aria-current={current ? "page" : undefined}
-                                className={`hit-target flex items-start gap-2 rounded-lg px-2.5 py-2.5 font-body text-base font-bold ${
-                                  current ? "bg-surface-hover text-ink" : "text-ink"
-                                }`}
-                              >
-                                <span className="min-w-0 flex-1">
-                                  <span className="block">{t(`items.${item.key}`)}</span>
-                                  {item.description ? <span className="mt-0.5 block  font-medium text-muted-strong">{t(`descriptions.${item.description}`)}</span> : null}
-                                </span>
-                                {item.note ? (
-                                  <span className="whitespace-nowrap rounded-full border border-amber-200 bg-amber-50 px-1.5 py-px  font-extrabold text-amber-700">
-                                    {t(`notes.${item.note}`)}
-                                  </span>
-                                ) : null}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
+                  <ul className="flex flex-col">
+                    {NAV.map((entry, index) =>
+                      entry.kind === "link" ? (
+                        <li
+                          key={entry.key}
+                          className={NAV[index - 1]?.kind === "group" ? "mt-2 border-t border-subtle pt-2" : undefined}
+                        >
+                          <Link
+                            href={entry.href}
+                            aria-current={isLinkActive(entry.href, pathname) ? "page" : undefined}
+                            className={DRAWER_ROW_CLASS}
+                          >
+                            {t(`items.${entry.key}`)}
+                          </Link>
+                        </li>
+                      ) : (
+                        <li key={entry.id} className="mt-2 border-t border-subtle pt-2">
+                          <h2 className="px-1 pb-1 pt-1.5 font-body text-xs font-bold uppercase tracking-[0.1em] text-muted">
+                            {t(`groups.${entry.key}`)}
+                          </h2>
+                          <ul className="mb-2 flex flex-col">
+                            {entry.items.map((item) => (
+                              <li key={item.href}>
+                                <Link
+                                  href={item.href}
+                                  aria-current={isItemCurrent(item.href, entry.items, pathname) ? "page" : undefined}
+                                  className={`${DRAWER_ROW_CLASS} gap-2`}
+                                >
+                                  <span className="min-w-0 flex-1">{t(`items.${item.key}`)}</span>
+                                  {item.note ? (
+                                    <span className="whitespace-nowrap rounded-pill border border-default px-1.5 py-px text-xs font-bold text-muted-strong">
+                                      {t(`notes.${item.note}`)}
+                                    </span>
+                                  ) : null}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      ),
+                    )}
+                  </ul>
                 </nav>
 
-                <div className="flex flex-col gap-2.5 border-t border-subtle pt-3.5">
-                  <a href={appHostUrl("/signin")} className="hit-target py-2 text-center font-body  font-bold text-muted-strong">
+                <div className="flex flex-col gap-2.5 border-t border-default pt-3.5">
+                  <a
+                    href={appHostUrl("/signin")}
+                    className="inline-flex min-h-11 items-center justify-center rounded-action border border-default font-body font-[650] text-ink hover:text-action hover:underline"
+                  >
                     {tc("logIn")}
                   </a>
                   <a
                     href={appHostUrl("/signup")}
-                    className="hit-target inline-flex min-h-12 items-center justify-center rounded-full bg-action px-5 font-body font-bold text-action-fg"
+                    className="inline-flex min-h-12 items-center justify-center rounded-action bg-action px-5 font-body font-bold text-action-fg hover:bg-action-hover"
                   >
                     {tc("startFree")}
                   </a>
@@ -206,8 +213,8 @@ export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly Sto
 
                 <MobileNavAppLink links={storeLinks} heading={ta("drawerHeading")} labels={appDownloadLabels(ta)} />
 
-                <div className="mt-3 border-t border-subtle pt-3.5">
-                  <h2 className="mb-2 font-body  font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+                <div className="mt-3 border-t border-default pt-3.5">
+                  <h2 className="mb-2 font-body text-xs font-bold uppercase tracking-[0.1em] text-muted">
                     {t("language")}
                   </h2>
                   {/* The shared, contract-driven switcher replaces the hand-coded English/العربية

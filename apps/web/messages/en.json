@@ -16077,6 +16077,7 @@
       "newBadge": "New",
       "home": "Aivo Learning home",
       "primaryLabel": "Main",
+      "menu": "Menu",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
       "language": "Language",
@@ -16128,7 +16129,10 @@
         "privacy": "Privacy",
         "terms": "Terms",
         "coppa": "COPPA notice",
-        "ferpa": "FERPA notice"
+        "ferpa": "FERPA notice",
+        "familiesOverview": "Families overview",
+        "institutionsOverview": "Schools & districts overview",
+        "familyExperiences": "Family experiences"
       },
       "descriptions": {
         "howItWorks": "From first assessment to daily lessons",

@@ -89,12 +89,12 @@ test.describe("keyboard-only navigation", () => {
 
   test("every primary-nav entry is reachable by Tab alone", async ({ page }) => {
     await page.goto("/");
-    // The header nav is three audience MENU BUTTONS plus the direct Pricing
-    // link — reachability means every top-level entry takes keyboard focus,
-    // and an opened menu exposes its item links to Tab.
-    const entries = page.locator("header nav > a[href], header nav > button");
+    // The header nav is the reference order: three direct links and three
+    // disclosure buttons — reachability means every top-level entry takes
+    // keyboard focus, and an opened menu exposes its item links to Tab.
+    const entries = page.locator("header nav[data-header-nav] > a[href], header nav[data-header-nav] > div > button");
     const expectedCount = await entries.count();
-    expect(expectedCount).toBeGreaterThanOrEqual(4);
+    expect(expectedCount).toBe(6);
 
     const reached = new Set<string>();
     // Tab through the header; bounded so a keyboard trap fails loudly instead
@@ -113,7 +113,7 @@ test.describe("keyboard-only navigation", () => {
     expect(reached.size).toBe(expectedCount);
 
     // A menu opened from the keyboard exposes its links to Tab.
-    await page.locator("header nav > button").first().focus();
+    await page.locator("header nav[data-header-nav] > div > button").first().focus();
     await page.keyboard.press("Enter");
     await expect(page.locator("#marketing-megamenu")).toBeVisible();
     const panelReached = new Set<string>();
@@ -128,6 +128,62 @@ test.describe("keyboard-only navigation", () => {
       if (href) panelReached.add(href);
     }
     expect(panelReached.size).toBeGreaterThanOrEqual(3);
+  });
+
+  test("header nav is geometrically centred in the reference order", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const nav = page.locator("header nav[data-header-nav]");
+    await expect(nav).toBeVisible();
+    const labels = await nav.locator(":scope > a, :scope > div > button").allInnerTexts();
+    expect(labels.map((l) => l.trim())).toEqual([
+      "How Aivo works",
+      "Families",
+      "Family experiences",
+      "Pricing",
+      "Schools & districts",
+      "Trust",
+    ]);
+    const box = await nav.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box && viewport).toBeTruthy();
+    // Equal flexible outer columns put the nav's midpoint on the viewport's.
+    expect(Math.abs(box!.x + box!.width / 2 - viewport!.width / 2)).toBeLessThanOrEqual(2);
+    // Account actions: Log in reachable, Start free visible.
+    await expect(page.locator("header [data-header-login]")).toBeVisible();
+    await expect(page.locator('header [data-cta="primary"]')).toBeVisible();
+
+    // Disclosure: Escape dismisses and returns focus to the trigger.
+    const trigger = nav.getByRole("button", { name: "Families" });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#marketing-megamenu")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#marketing-megamenu")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test("active page carries aria-current on its header link", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/platform");
+    await expect(page.locator('header nav[data-header-nav] > a[href="/platform"]')).toHaveAttribute("aria-current", "page");
+  });
+
+  test("below the reference breakpoint the compact drawer carries the nav and Log in", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.goto("/");
+    await expect(page.locator("header nav[data-header-nav]")).toBeHidden();
+    await expect(page.locator('header [data-cta="primary"]')).toBeVisible();
+    const trigger = page.locator("header button[aria-controls='marketing-drawer']");
+    await trigger.click();
+    const drawer = page.locator("#marketing-drawer");
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Log in" })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Family experiences" })).toHaveAttribute("href", "/families/experiences");
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
+    await expect(trigger).toBeFocused();
   });
 
   test("keyboard focus draws the visible focus ring on nav links", async ({ page }) => {

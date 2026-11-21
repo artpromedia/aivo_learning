@@ -11104,6 +11104,7 @@
       "newBadge": "New",
       "home": "Aivo Learning ホーム",
       "primaryLabel": "メイン",
+      "menu": "メニュー",
       "openMenu": "メニューを開く",
       "closeMenu": "メニューを閉じる",
       "language": "言語",
@@ -11155,7 +11156,10 @@
         "privacy": "プライバシー",
         "terms": "利用規約",
         "coppa": "COPPA に関する通知",
-        "ferpa": "FERPA に関する通知"
+        "ferpa": "FERPA に関する通知",
+        "familiesOverview": "ご家庭向けの概要",
+        "institutionsOverview": "学校・学区向けの概要",
+        "familyExperiences": "ご家庭の体験"
       },
       "descriptions": {
         "howItWorks": "初回アセスメントから毎日のレッスンまで",

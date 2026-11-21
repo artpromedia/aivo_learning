@@ -11104,6 +11104,7 @@
       "newBadge": "Novo",
       "home": "Página inicial da Aivo Learning",
       "primaryLabel": "Principal",
+      "menu": "Menu",
       "openMenu": "Abrir menu",
       "closeMenu": "Fechar menu",
       "language": "Idioma",
@@ -11155,7 +11156,10 @@
         "privacy": "Privacidade",
         "terms": "Termos",
         "coppa": "Aviso COPPA",
-        "ferpa": "Aviso FERPA"
+        "ferpa": "Aviso FERPA",
+        "familiesOverview": "Visão geral para famílias",
+        "institutionsOverview": "Visão geral para escolas e distritos",
+        "familyExperiences": "Experiências de famílias"
       },
       "descriptions": {
         "howItWorks": "Da primeira avaliação às aulas diárias",

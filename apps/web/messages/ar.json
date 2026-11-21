@@ -11104,6 +11104,7 @@
       "newBadge": "جديد",
       "home": "الصفحة الرئيسية لـ Aivo Learning",
       "primaryLabel": "الرئيسية",
+      "menu": "القائمة",
       "openMenu": "فتح القائمة",
       "closeMenu": "إغلاق القائمة",
       "language": "اللغة",
@@ -11155,7 +11156,10 @@
         "privacy": "الخصوصية",
         "terms": "الشروط",
         "coppa": "إشعار COPPA",
-        "ferpa": "إشعار FERPA"
+        "ferpa": "إشعار FERPA",
+        "familiesOverview": "نظرة عامة للعائلات",
+        "institutionsOverview": "نظرة عامة للمدارس والمناطق التعليمية",
+        "familyExperiences": "تجارب العائلات"
       },
       "descriptions": {
         "howItWorks": "من التقييم الأول إلى الدروس اليومية",
