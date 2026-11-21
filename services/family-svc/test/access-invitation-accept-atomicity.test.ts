@@ -41,6 +41,7 @@
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { US_FAMILY_OFFER_2026_08 } from "@aivo/billing-entitlements";
 import crypto from "node:crypto";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 
@@ -121,7 +122,7 @@ async function setupFamily(db: any) {
     tenantId: t.id,
     accountOwnerId: parent.id,
     planId: "premium",
-    planVersion: "test",
+    planVersion: US_FAMILY_OFFER_2026_08,
     status: "active",
     sponsorshipType: "consumer",
   } as any);

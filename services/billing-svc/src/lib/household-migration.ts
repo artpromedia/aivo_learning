@@ -24,7 +24,8 @@ import { learnerPlanAssignments, subscriptions } from "@aivo/db";
 import {
   computeHouseholdAllocations,
   householdTotalCents,
-  PLAN_CATALOG,
+  getPlanDefinitionForVersion,
+  PLAN_CATALOG_VERSION,
   type HouseholdAllocationInput,
 } from "@aivo/billing-entitlements";
 import { resolveHouseholdPolicy, householdDiscountPolicyEnabled } from "./household-billing.js";
@@ -119,7 +120,7 @@ export async function buildHouseholdMigrationDryRun(
       });
       continue;
     }
-    const list = PLAN_CATALOG[a.planId as "pro" | "premium"].amountCents;
+    const list = getPlanDefinitionForVersion(a.planId, a.planVersion ?? PLAN_CATALOG_VERSION).amountCents;
     if (list == null || list <= 0) {
       exceptions.push({
         reason: "unpriced_plan",
@@ -207,7 +208,7 @@ export async function buildHouseholdMigrationDryRun(
     const inputs: HouseholdAllocationInput[] = clean.map((a: any) => ({
       id: a.id,
       learnerId: a.learnerId,
-      listAmountCents: PLAN_CATALOG[a.planId as "pro" | "premium"].amountCents as number,
+      listAmountCents: getPlanDefinitionForVersion(a.planId, a.planVersion ?? PLAN_CATALOG_VERSION).amountCents as number,
       // Original paid activation: the assignment's effective date.
       paidActivatedAt: a.effectiveAt ?? a.createdAt,
     }));

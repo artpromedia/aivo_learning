@@ -53,7 +53,7 @@ async function insertIntent(overrides: Partial<typeof s.paymentIntents.$inferIns
       country: "us",
       gateway: "stripe",
       plan: "pro",
-      amountCents: 3999,
+      amountCents: 11900,
       currency: "USD",
       status: "pending",
       gatewayRef: "cs_test_A",

@@ -34,7 +34,7 @@ import {
   householdDiscountAllocations,
   billingPriceSnapshots,
 } from "@aivo/db";
-import { HOUSEHOLD_DISCOUNT_POLICY_VERSION } from "@aivo/billing-entitlements";
+import { HOUSEHOLD_DISCOUNT_POLICY_VERSION, PLAN_CATALOG, PLAN_CATALOG_VERSION, US_FAMILY_OFFER_2026_08 } from "@aivo/billing-entitlements";
 import { registerHouseholdBillingRoutes } from "../src/routes/household-billing.js";
 import { registerPlanRoutes } from "../src/routes/plans.js";
 import {
@@ -334,8 +334,7 @@ test("plan and interval changes recompute the learner's list and rebalance witho
     reason: "plan_change",
   });
   const zoe = positions(db).find((p) => p.learnerId === L.zoe)!;
-  // Still 3rd (25%), now on Premium's OWN list: 5999 − 1500 = 4499.
-  assert.deepEqual(zoe, { learnerId: L.zoe, position: 3, pct: 25, net: 4499 });
+  assert.deepEqual(zoe, { learnerId: L.zoe, position: 3, pct: 25, net: 11249 });
 
   await applyLearnerSubscriptionTransition(db, {
     learnerSubscriptionId: zoeSub.id,
@@ -343,9 +342,7 @@ test("plan and interval changes recompute the learner's list and rebalance witho
     reason: "interval_change",
   });
   const zoeAnnual = positions(db).find((p) => p.learnerId === L.zoe)!;
-  // Annual Premium list 59990, 25% off: discount 14997.5 rounds HALF-UP to
-  // 14998 → net 44992.
-  assert.equal(zoeAnnual.net, 44992);
+  assert.equal(zoeAnnual.net, 112492);
   assert.equal(zoeAnnual.position, 3);
 });
 
@@ -385,10 +382,10 @@ test("price preview computes the next position server-side and pins it for 24h",
   });
   assert.equal(preview.paidLearnerPosition, 6);
   assert.equal(preview.discountPercent, 40);
-  assert.equal(preview.listAmountCents, 3999);
-  assert.equal(preview.netAmountCents, 2399);
+  assert.equal(preview.listAmountCents, PLAN_CATALOG.pro.amountCents);
+  assert.equal(preview.netAmountCents, 7140);
   assert.equal(preview.policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
-  assert.equal(preview.projectedHouseholdTotalCents, preview.currentHouseholdTotalCents + 2399);
+  assert.equal(preview.projectedHouseholdTotalCents, preview.currentHouseholdTotalCents + 7140);
   assert.equal(preview.expiresAt, T("2026-08-16T12:00:00Z").toISOString());
   assert.match(preview.previewId, /^[0-9a-f-]{36}\.[0-9a-f]{64}$/);
 });
@@ -759,7 +756,7 @@ test("price-preview endpoint returns the signed server calculation; checkout req
   const p = preview.json();
   assert.equal(p.paidLearnerPosition, 6);
   assert.equal(p.discountPercent, 40);
-  assert.equal(p.netAmountCents, 2399);
+  assert.equal(p.netAmountCents, 7140);
   assert.equal(p.policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
   assert.ok(p.previewId.includes("."));
   assert.ok(p.expiresAt);
@@ -828,7 +825,7 @@ test("checkout consumes the preview once, creates ONE attributable pending subsc
   const rows = db.rows(learnerSubscriptions).filter((r: any) => r.learnerId === L.newbie);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].status, "pending_provider");
-  assert.equal(rows[0].netAmountCents, 2399);
+  assert.equal(rows[0].netAmountCents, 7140);
 
   // The preview is single-use: replaying the same checkout 409s.
   const replay = await app.inject({
@@ -1377,9 +1374,9 @@ test("an unverified household charges LIST, reports the held ladder, and verific
   });
   assert.equal(preview.discountState, "held_pending_verification");
   assert.equal(preview.discountPercent, 0);
-  assert.equal(preview.netAmountCents, 3999);
+  assert.equal(preview.netAmountCents, PLAN_CATALOG.pro.amountCents);
   assert.equal(preview.heldDiscountPercent, 40); // 6th paid learner
-  assert.equal(preview.heldDiscountAmountCents, 1600);
+  assert.equal(preview.heldDiscountAmountCents, 4760);
 
   // Summary: price state + the held monthly savings for the banner.
   const summary = (await buildHouseholdSummary(db, HOUSEHOLD))!;
@@ -1612,10 +1609,9 @@ test("a provider price swap (portal plan change) syncs plan/interval/list onto t
   });
   assert.equal(zoe.planId, "premium");
   assert.equal(zoe.billingInterval, "monthly");
-  assert.equal(zoe.listAmountCents, 5999);
-  // Rebalanced on the NEW list: still 3rd (25%) → 4499 on Premium's price.
+  assert.equal(zoe.listAmountCents, PLAN_CATALOG.premium.amountCents);
   const zoePos = positions(db).find((p) => p.learnerId === L.zoe)!;
-  assert.deepEqual({ pct: zoePos.pct, net: zoePos.net }, { pct: 25, net: 4499 });
+  assert.deepEqual({ pct: zoePos.pct, net: zoePos.net }, { pct: 25, net: 11249 });
   delete process.env.STRIPE_PRICE_PREMIUM;
 });
 
@@ -1661,7 +1657,7 @@ test("estimate-only previews persist nothing and cannot be checked out", async (
     estimateOnly: true,
   });
   assert.equal(est.previewId, "");
-  assert.equal(est.netAmountCents, 2399);
+  assert.equal(est.netAmountCents, 7140);
   assert.equal(db.rows(billingPriceSnapshots).length, 0, "nothing persisted");
 });
 
@@ -1693,9 +1689,8 @@ test("household totals are bucketed per billing interval — never one mislabele
   });
   assert.equal(preview.currentHouseholdTotalCents, 3999);
   assert.equal(preview.currentHouseholdAnnualTotalCents, 33991);
-  // 3rd paid learner, annual Pro: 25% of 39990 → 9998 (9997.5 half-up) → 29992.
   assert.equal(preview.projectedHouseholdTotalCents, 3999, "monthly bucket untouched by an annual add");
-  assert.equal(preview.projectedHouseholdAnnualTotalCents, 33991 + 29992);
+  assert.equal(preview.projectedHouseholdAnnualTotalCents, 33991 + 89250);
 });
 
 test("cancellation preview under a verification hold prices at LIST (never a ladder the household isn't charged)", async () => {
@@ -1810,6 +1805,7 @@ test("migration dry-run maps each paid assignment to one LearnerSubscription and
       accountOwnerId: OWNER,
       tenantId: TENANT,
       planId: "pro",
+      planVersion: US_FAMILY_OFFER_2026_08,
       status: "active",
       sponsorshipType: "consumer",
       subscriptionId: "dbsub-1",
@@ -1823,6 +1819,7 @@ test("migration dry-run maps each paid assignment to one LearnerSubscription and
       accountOwnerId: OWNER,
       tenantId: TENANT,
       planId: "premium",
+      planVersion: US_FAMILY_OFFER_2026_08,
       status: "active",
       sponsorshipType: "consumer",
       subscriptionId: "dbsub-2",
@@ -1922,4 +1919,10 @@ test("migration dry-run maps each paid assignment to one LearnerSubscription and
   const gfHouse = gf.households.find((h) => h.accountOwnerId === OWNER)!;
   assert.ok(gfHouse.learners.every((l) => l.newAmountCents === l.oldAmountCents));
   assert.ok(gfHouse.learners.every((l) => l.grandfathered));
+
+  for (const row of db.rows(learnerPlanAssignments)) row.planVersion = PLAN_CATALOG_VERSION;
+  const current = await buildHouseholdMigrationDryRun(db);
+  assert.deepEqual(current.households.find((h) => h.accountOwnerId === OWNER)!.learners.map((l) => l.oldAmountCents), [11900, 14999]);
+  db.rows(learnerPlanAssignments)[0].planVersion = "unknown";
+  await assert.rejects(buildHouseholdMigrationDryRun(db), /Unknown plan offer version/);
 });

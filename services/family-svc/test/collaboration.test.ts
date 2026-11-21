@@ -54,7 +54,7 @@ test(
     const { app, db, teardown } = await bootstrap();
     const { tenants, users, learners, learnerTeachers, learnerCaregivers, learnerTherapists, brainInsights, subscriptions, learnerPlanAssignments, learnerParents, parentNotifications } =
       await import("@aivo/db");
-    const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
+    const { US_FAMILY_OFFER_2026_08 } = await import("@aivo/billing-entitlements");
     const { eq } = await import("drizzle-orm");
     const stamp = Date.now();
 
@@ -93,14 +93,14 @@ test(
     await db
       .insert(subscriptions)
       .values({ tenantId: tenantA.id, userId: parentA.id, plan: "family", stripeStatus: "active" } as any);
-    // Per-learner plan assignment drives the CANONICAL seat resolver. Pro gives
+    // Historical per-learner assignment drives the seat resolver. Pro gives
     // a 1-teacher cap, matching this test's expectations (1 allowed, 2nd refused).
     await db.insert(learnerPlanAssignments).values({
       learnerId: learner.id,
       tenantId: tenantA.id,
       accountOwnerId: parentA.id,
       planId: "pro",
-      planVersion: PLAN_CATALOG_VERSION,
+      planVersion: US_FAMILY_OFFER_2026_08,
       status: "active",
       sponsorshipType: "consumer",
     } as any);
@@ -313,7 +313,7 @@ test(
   async () => {
     const { app, db, teardown } = await bootstrap();
     const { tenants, users, learners, learnerTeachers, subscriptions, learnerPlanAssignments, learnerParents, parentNotifications } = await import("@aivo/db");
-    const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
+    const { US_FAMILY_OFFER_2026_08 } = await import("@aivo/billing-entitlements");
     const { eq } = await import("drizzle-orm");
     const stamp = Date.now();
 
@@ -344,7 +344,7 @@ test(
       .values({ tenantId: tenant.id, userId: parent.id, plan: "family", stripeStatus: "active" } as any);
     await db.insert(learnerPlanAssignments).values({
       learnerId: learner.id, tenantId: tenant.id, accountOwnerId: parent.id,
-      planId: "pro", planVersion: PLAN_CATALOG_VERSION, status: "active", sponsorshipType: "consumer",
+      planId: "pro", planVersion: US_FAMILY_OFFER_2026_08, status: "active", sponsorshipType: "consumer",
     } as any);
 
     const teacherEmail = `sec1-teacher-${stamp}@test.local`;
@@ -432,7 +432,7 @@ test(
   async () => {
     const { app, db, teardown } = await bootstrap();
     const { tenants, users, learners, learnerTeachers, subscriptions, learnerPlanAssignments, learnerParents, parentNotifications } = await import("@aivo/db");
-    const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
+    const { US_FAMILY_OFFER_2026_08 } = await import("@aivo/billing-entitlements");
     const { eq } = await import("drizzle-orm");
     const stamp = Date.now();
 
@@ -466,7 +466,7 @@ test(
     for (const l of [learnerA, learnerB]) {
       await db.insert(learnerPlanAssignments).values({
         learnerId: l.id, tenantId: tenant.id, accountOwnerId: parent.id,
-        planId: "pro", planVersion: PLAN_CATALOG_VERSION, status: "active", sponsorshipType: "consumer",
+        planId: "pro", planVersion: US_FAMILY_OFFER_2026_08, status: "active", sponsorshipType: "consumer",
       } as any);
     }
 

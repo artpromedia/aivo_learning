@@ -82,6 +82,12 @@ describe("reference marketing primitives", () => {
     expect(css).toMatch(/@media \(max-width: 385px\)[\s\S]*font-size: 2.85rem/);
   });
 
+  it("isolates reference heading weight and tracking from warm global overrides", () => {
+    const headingRules = css.match(/\.heading\s*\{([^}]+)\}/)?.[1];
+    expect(headingRules).toContain("font-weight: 750 !important");
+    expect(headingRules).toContain("letter-spacing: -.052em !important");
+  });
+
   it("defaults to h2 and permits empty layout/heading/eyebrow slots", () => {
     const { container } = render(<Container><Eyebrow /><ReferenceHeading /></Container>);
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("");

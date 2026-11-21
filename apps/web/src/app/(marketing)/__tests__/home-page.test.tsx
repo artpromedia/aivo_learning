@@ -132,7 +132,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 11900 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 14999 })];
 const served: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
@@ -267,7 +267,7 @@ describe("homepage composition (rendered tree)", () => {
     expect(teaser.textContent).toContain(en("marketing.home.priceTeaser.free"));
     expect(teaser.textContent).toContain("$0");
     expect(teaser.textContent).toContain("Aivo Pro");
-    expect(teaser.textContent).toContain("$39.99");
+    expect(teaser.textContent).toContain("$119.00");
     expect(teaser.textContent).toContain(en("marketing.home.priceTeaser.schoolQuoted"));
     expect(teaser.querySelector('a[href="/pricing"]')).not.toBeNull();
 
@@ -275,7 +275,7 @@ describe("homepage composition (rendered tree)", () => {
     const without = dom(await html(<HomePage />));
     const unavailable = without.querySelector('[data-testid="home-band-price-teaser"]')!;
     expect(unavailable.textContent).toContain(en("marketing.home.priceTeaser.unavailable"));
-    expect(unavailable.textContent).not.toContain("$39.99");
+    expect(unavailable.textContent).not.toContain("$119.00");
   });
 
   it("audience section routes families and institutions to their own pages", async () => {

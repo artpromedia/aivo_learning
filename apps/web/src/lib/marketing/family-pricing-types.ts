@@ -31,9 +31,9 @@ export interface FamilyPlanVM {
   amountCents: number;
   /** Annual per-learner list in cents — present ONLY when annual is available. */
   annualAmountCents: number | null;
-  /** "$0" | "$39.99" — formatted once here, never re-assembled. */
+  /** "$0" | "$119.00" — formatted once here, never re-assembled. */
   displayPrice: string;
-  /** "$399.90" when annual is available, else null. */
+  /** Catalog annual price when available, else null. */
   annualDisplayPrice: string | null;
   trialDays: number;
   requiresCardForTrial: boolean;

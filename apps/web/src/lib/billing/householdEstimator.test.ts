@@ -14,7 +14,7 @@ import {
  * Household estimator math — driven entirely by SERVED configuration shapes
  * (the tiers/plans below mirror what GET /api/billing/plans returns; the
  * component embeds none of these numbers). Pinned to the design-handoff
- * fixtures, including the Rivera household ($183.95 total, $56.00 savings).
+ * fixtures, using the canonical offer for the Rivera household.
  */
 
 const TIERS: HouseholdDiscountTier[] = [
@@ -26,8 +26,8 @@ const TIERS: HouseholdDiscountTier[] = [
 ];
 
 const PLANS: EstimatorPlanOption[] = [
-  { id: "pro", name: "Pro", amountCents: 3999, annualAmountCents: 39990 },
-  { id: "premium", name: "Premium", amountCents: 5999, annualAmountCents: 59990 },
+  { id: "pro", name: "Pro", amountCents: 11900, annualAmountCents: 119000 },
+  { id: "premium", name: "Premium", amountCents: 14999, annualAmountCents: 149990 },
 ];
 
 describe("percentForPosition", () => {
@@ -66,14 +66,14 @@ describe("computeHouseholdEstimate", () => {
       TIERS,
     );
     expect(est.rows.map((r) => [r.paidLearnerPosition, r.percentOff, r.netAmountCents])).toEqual([
-      [1, 0, 3999],
-      [2, 15, 5099],
-      [3, 25, 2999],
-      [4, 35, 3899],
-      [5, 40, 2399],
+      [1, 0, 11900],
+      [2, 15, 12749],
+      [3, 25, 8925],
+      [4, 35, 9749],
+      [5, 40, 7140],
     ]);
-    expect(est.totalCents).toBe(18395);
-    expect(est.savingsCents).toBe(5600);
+    expect(est.totalCents).toBe(50463);
+    expect(est.savingsCents).toBe(15235);
     // Invoice invariant: total = Σ nets.
     expect(est.totalCents).toBe(est.rows.reduce((s, r) => s + r.netAmountCents, 0));
   });
@@ -88,9 +88,9 @@ describe("computeHouseholdEstimate", () => {
     expect(est.rows[1]).toMatchObject({
       paidLearnerPosition: 2,
       percentOff: 15,
-      listAmountCents: 39990,
-      discountAmountCents: 5999,
-      netAmountCents: 33991,
+      listAmountCents: 119000,
+      discountAmountCents: 17850,
+      netAmountCents: 101150,
     });
   });
 

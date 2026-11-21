@@ -28,6 +28,7 @@
 export * from "./tutors.js";
 export * from "./subjects.js";
 export * from "./plans.js";
+export * from "./family-offer.js";
 export * from "./addons.js";
 export * from "./status.js";
 export * from "./usage.js";

@@ -71,8 +71,8 @@ jest.mock("@mobile/shared", () => {
       listPlans: () =>
         ok([
           { id: "free", name: "Aivo Free", priceLabel: "$0", amountCents: 0, trialDays: 0, weeklyInstructionMinutes: 60, features: ["English Language Arts and Mathematics"] },
-          { id: "pro", name: "Aivo Pro", priceLabel: "$39.99/learner/month", amountCents: 3999, trialDays: 14, features: ["Unlimited English Language Arts and Mathematics"] },
-          { id: "premium", name: "Aivo Premium", priceLabel: "$59.99/learner/month", amountCents: 5999, trialDays: 14, features: ["Unlimited access to all supported subjects"] },
+          { id: "pro", name: "Aivo Pro", priceLabel: "$119.00/learner/month", amountCents: 11900, trialDays: 14, features: ["Unlimited English Language Arts and Mathematics"] },
+          { id: "premium", name: "Aivo Premium", priceLabel: "$149.99/learner/month", amountCents: 14999, trialDays: 14, features: ["Unlimited access to all supported subjects"] },
         ]),
       getLearnerPlan: () => mockGetLearnerPlan(),
     },

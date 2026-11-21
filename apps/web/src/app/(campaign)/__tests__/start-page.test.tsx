@@ -118,7 +118,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 11900 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 14999 })];
 const base: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
@@ -172,11 +172,11 @@ describe("/start campaign landing page", () => {
     expect(text(rows[0])).toContain("$0");
     expect(text(rows[1])).toContain("Aivo Pro");
     expect(text(rows[1])).not.toMatch(/trial|-day/i);
-    expect(text(rows[1])).toContain("$39.99");
+    expect(text(rows[1])).toContain("$119.00");
     expect(text(rows[2])).toContain("Aivo Premium");
     expect(text(rows[2])).toContain("All 14 tutors");
     expect(text(rows[2])).not.toMatch(/trial|-day/i);
-    expect(text(rows[2])).toContain("$59.99");
+    expect(text(rows[2])).toContain("$149.99");
 
     const plans = must(body.querySelector('[data-testid="start-plans"]'), "plans card");
     expect(text(plans)).not.toMatch(/trial|-day/i);
@@ -191,7 +191,7 @@ describe("/start campaign landing page", () => {
       ...base,
       plans: [
         plan({ id: "free", name: "Aivo Free", amountCents: 0, weeklyMinutes: null }),
-        plan({ id: "pro", name: "Aivo Pro", amountCents: 3999, trialDays: 0 }),
+        plan({ id: "pro", name: "Aivo Pro", amountCents: 11900, trialDays: 0 }),
         PLANS[2],
       ],
       facts: { ...base.facts, freeWeeklyMinutes: null },
@@ -201,7 +201,7 @@ describe("/start campaign landing page", () => {
     expect(text(rows[0])).toContain("2 tutors · unlimited time");
     expect(text(rows[0])).not.toMatch(/0 min|null/);
     expect(text(rows[1])).toContain("More subjects");
-    expect(text(rows[1])).toContain("$39.99");
+    expect(text(rows[1])).toContain("$119.00");
     expect(text(rows[1])).not.toMatch(/-day|trial|null/i);
     expect(text(rows[2])).toContain("All 14 tutors");
     expect(text(rows[2])).not.toMatch(/trial|-day/i);
@@ -225,8 +225,8 @@ describe("/start campaign landing page", () => {
     expect(text(plans)).toContain("$77.77");
     expect(text(plans)).not.toMatch(/trial|-day/i);
     expect(text(plans)).not.toContain("14");
-    expect(text(plans)).not.toContain("39.99");
-    expect(text(plans)).not.toContain("59.99");
+    expect(text(plans)).not.toContain("119.00");
+    expect(text(plans)).not.toContain("149.99");
 
     const hero = must(body.querySelector('[data-testid="start-hero"]'), "hero");
     expect(text(hero)).toContain("3 tutors · 45 minutes weekly");

@@ -119,7 +119,7 @@ const served: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
   catalogVersion: "2026-08-15.1",
-  plans: [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })],
+  plans: [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 11900 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 14999 })],
   annualAvailable: false,
   policy: null,
   policyState: "flat",

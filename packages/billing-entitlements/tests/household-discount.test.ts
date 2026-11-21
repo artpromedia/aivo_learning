@@ -51,13 +51,13 @@ test("positions 1..6 map to 0/15/25/35/40/40 percent (5+ open-ended tier)", () =
 
 test("Pro monthly ladder nets match the handoff fixtures exactly", () => {
   const pro = PLAN_CATALOG.pro.amountCents!;
-  assert.equal(pro, 3999);
+  assert.equal(pro, 11900);
   const expect = [
-    { pos: 1, discount: 0, net: 3999 },
-    { pos: 2, discount: 600, net: 3399 },
-    { pos: 3, discount: 1000, net: 2999 },
-    { pos: 4, discount: 1400, net: 2599 },
-    { pos: 5, discount: 1600, net: 2399 },
+    { pos: 1, discount: 0, net: 11900 },
+    { pos: 2, discount: 1785, net: 10115 },
+    { pos: 3, discount: 2975, net: 8925 },
+    { pos: 4, discount: 4165, net: 7735 },
+    { pos: 5, discount: 4760, net: 7140 },
   ];
   for (const e of expect) {
     const d = computeHouseholdDiscount(pro, e.pos, policy);
@@ -69,13 +69,13 @@ test("Pro monthly ladder nets match the handoff fixtures exactly", () => {
 
 test("Premium monthly ladder nets match the handoff fixtures exactly", () => {
   const premium = PLAN_CATALOG.premium.amountCents!;
-  assert.equal(premium, 5999);
+  assert.equal(premium, 14999);
   const expect = [
-    { pos: 1, discount: 0, net: 5999 },
-    { pos: 2, discount: 900, net: 5099 }, // 899.85 rounds HALF-UP to 900
-    { pos: 3, discount: 1500, net: 4499 },
-    { pos: 4, discount: 2100, net: 3899 }, // 2099.65 → 2100
-    { pos: 5, discount: 2400, net: 3599 },
+    { pos: 1, discount: 0, net: 14999 },
+    { pos: 2, discount: 2250, net: 12749 },
+    { pos: 3, discount: 3750, net: 11249 },
+    { pos: 4, discount: 5250, net: 9749 },
+    { pos: 5, discount: 6000, net: 8999 },
   ];
   for (const e of expect) {
     const d = computeHouseholdDiscount(premium, e.pos, policy);
@@ -85,8 +85,8 @@ test("Premium monthly ladder nets match the handoff fixtures exactly", () => {
 });
 
 test("annual list = monthly × 10 and the same percentages apply (fixture parity)", () => {
-  assert.equal(listAmountCentsForPlan("pro", "annual"), 39990);
-  assert.equal(listAmountCentsForPlan("premium", "annual"), 59990);
+  assert.equal(listAmountCentsForPlan("pro", "annual"), 119000);
+  assert.equal(listAmountCentsForPlan("premium", "annual"), 149990);
   // fx-pro-p2-yr: 39990 × 15% = 5998.5 → half-up 5999 → net 33991
   const proYr = computeHouseholdDiscount(39990, 2, policy);
   assert.equal(proYr.discountAmountCents, 5999);

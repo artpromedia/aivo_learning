@@ -32,9 +32,9 @@ describe("planDecision — one comparable field set", () => {
   });
 
   it("annual is carried only when the caller says it is offered and completable", () => {
-    expect(planDecision("pro", { annualAmountCents: 39990 }).charge.annualAmountCents).toBe(39990);
+    expect(planDecision("pro", { annualAmountCents: 119000 }).charge.annualAmountCents).toBe(119000);
     // A free plan never carries an annual price.
-    expect(planDecision("free", { annualAmountCents: 39990 }).charge.annualAmountCents).toBeNull();
+    expect(planDecision("free", { annualAmountCents: 119000 }).charge.annualAmountCents).toBeNull();
   });
 
   it("start: Free activates without checkout; paid plans start at checkout", () => {

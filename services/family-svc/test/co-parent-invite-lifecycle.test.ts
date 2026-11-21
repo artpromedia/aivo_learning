@@ -11,7 +11,7 @@
  *   duplicate invite → idempotent short-circuit (no second seat)
  *   accept while already holding a seat → idempotent success, duplicate
  *     invite released (uniq_learner_parents_user_active never trips)
- *   Free plan → the second parent seat is denied (recommends Premium)
+ *   Historical Free plan → the second parent seat is denied (recommends Premium)
  *   legacy /api/family/invite-guardian → reserves the canonical seat and
  *     honors the same limits
  *
@@ -75,7 +75,7 @@ async function setupLearner(
   opts: { planId?: "free" | "pro" | "premium" | "enterprise" } = {},
 ) {
   const { tenants, users, learners, learnerPlanAssignments } = await import("@aivo/db");
-  const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
+  const { PLAN_CATALOG_VERSION, US_FAMILY_OFFER_2026_08 } = await import("@aivo/billing-entitlements");
   const [t] = await db
     .insert(tenants)
     .values({ name: uniq("cop"), type: "B2C_FAMILY" } as any)
@@ -105,7 +105,7 @@ async function setupLearner(
     .returning();
 
   const planId = opts.planId ?? "free";
-  if (planId !== "free") {
+  {
     await db
       .insert(learnerPlanAssignments)
       .values({
@@ -113,7 +113,7 @@ async function setupLearner(
         tenantId: t.id,
         accountOwnerId: parent.id,
         planId,
-        planVersion: PLAN_CATALOG_VERSION,
+        planVersion: planId === "free" ? US_FAMILY_OFFER_2026_08 : PLAN_CATALOG_VERSION,
         status: "active",
         sponsorshipType: "consumer",
       } as any)

@@ -21,7 +21,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   coreSubjectCount: 2,
   includedTutorCount: 2,
   selectableSubjectLimit: 0,
-  seats: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 },
+  seats: planDecision(over.id, { annualAmountCents: null }).collaboration,
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
@@ -30,31 +30,30 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
 });
 
 const free = plan({ id: "free", name: "Aivo Free", amountCents: 0, weeklyMinutes: 60 });
-const pro = plan({ id: "pro", name: "Aivo Pro", amountCents: 3999, selectableSubjectLimit: 2, seats: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 } });
+const pro = plan({ id: "pro", name: "Aivo Pro", amountCents: 11900, selectableSubjectLimit: 2 });
 const premium = plan({
   id: "premium",
   name: "Aivo Premium",
-  amountCents: 5999,
+  amountCents: 14999,
   coreSubjectCount: 16,
   includedTutorCount: 14,
-  seats: { parent: 2, caregiver: 2, therapist: 2, teacher: 2 },
 });
 const facts: CatalogFacts = { totalTutors: 14, freeTutors: 2, freeWeeklyMinutes: 60, proSelectableSubjects: 2, trialDays: 14, trialNeedsCard: false };
 
 describe("planFeatureRows", () => {
-  it("free: core subjects, the weekly minute allowance, primary parent only", () => {
+  it("free: core subjects, the weekly minute allowance, no professional invites", () => {
     expect(planFeatureRows(free, facts)).toEqual([
       { key: "subjects", labelKey: "featureRows.subjectsCore", params: { count: 3 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyMinutes", params: { minutes: 60 } },
-      { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} },
+      { key: "careTeam", labelKey: "featureRows.seatsNone", params: { parents: 2 } },
     ]);
   });
 
-  it("pro: core + chosen subjects, unlimited time, one seat per invitable role (the parent seat not counted)", () => {
+  it("pro: core + chosen subjects, preserved regular time, one caregiver only", () => {
     expect(planFeatureRows(pro, facts)).toEqual([
       { key: "subjects", labelKey: "featureRows.subjectsPlus", params: { count: 3, selectable: 2 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
-      { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: 1 } },
+      { key: "careTeam", labelKey: "featureRows.seatsPerRole", params: { caregiver: 1, teacher: 0, therapist: 0 } },
     ]);
   });
 
@@ -62,7 +61,7 @@ describe("planFeatureRows", () => {
     expect(planFeatureRows(premium, facts)).toEqual([
       { key: "subjects", labelKey: "featureRows.subjectsAll", params: { tutors: 14 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
-      { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: 2 } },
+      { key: "careTeam", labelKey: "featureRows.seatsPerRole", params: { caregiver: 3, teacher: 1, therapist: 1 } },
     ]);
   });
 
@@ -164,6 +163,7 @@ describe("planFeatureRows", () => {
       free,
       pro,
       premium,
+      { ...pro, decision: { ...pro.decision, collaboration: { parent: 2, caregiver: 1, teacher: 1, therapist: 1 } } },
       { ...pro, selectableSubjectLimit: 0 },
       { ...free, decision: { ...free.decision, instruction: { kind: "unlimited" as const } } },
       {

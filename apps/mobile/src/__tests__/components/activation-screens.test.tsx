@@ -109,8 +109,8 @@ describe("F1 — plan placement + Free one-tap", () => {
   const baseProps = {
     learnerName: "Alex",
     planMeta: {
-      pro: { name: "AIVO Pro", priceLabel: "$39.99", trialDays: 14 },
-      premium: { name: "AIVO Premium", priceLabel: "$59.99", trialDays: 14 },
+      pro: { name: "AIVO Pro", priceLabel: "$119.00", trialDays: 14 },
+      premium: { name: "AIVO Premium", priceLabel: "$149.99", trialDays: 14 },
     },
     storePriceFor: () => null,
     storeRail: "none" as const,

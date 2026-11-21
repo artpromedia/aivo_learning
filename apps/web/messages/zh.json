@@ -17306,7 +17306,7 @@
         "subjectsAll": "所有科目，全部 {tutors} 位导师",
         "weeklyMinutes": "每周 {minutes} 分钟教学时长",
         "weeklyUnlimited": "教学时长不限",
-        "seatsNone": "仅主家长账户，不含额外的关护团队席位",
+        "seatsNone": "家长账户：{parents}，不含额外的关护团队席位",
         "seatsEach": "{each, plural, other {照护者、教师和治疗师各 # 个关护团队席位}}",
         "seatsPerRole": "关护团队席位：{caregiver, plural, other {照护者 # 个}} · {teacher, plural, other {教师 # 个}} · {therapist, plural, other {治疗师 # 个}}"
       }
@@ -22068,7 +22068,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/学习者/月 · 已生效",
+                  "sub": "$119.00/学习者/月 · 已生效",
                   "title": "家庭套餐"
                 },
                 {

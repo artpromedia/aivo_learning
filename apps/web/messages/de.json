@@ -17306,7 +17306,7 @@
         "subjectsAll": "Jedes Fach, alle {tutors} Tutoren",
         "weeklyMinutes": "{minutes} Minuten Unterricht pro Woche",
         "weeklyUnlimited": "Unbegrenzte Unterrichtszeit",
-        "seatsNone": "Nur das Hauptelternkonto – keine zusätzlichen Plätze für das Betreuungsteam",
+        "seatsNone": "Elternkonten: {parents} – keine zusätzlichen Plätze für das Betreuungsteam",
         "seatsEach": "{each, plural, one {Je ein Betreuungsteam-Platz} other {Je # Betreuungsteam-Plätze}} für eine betreuende Person, eine Lehrkraft und eine:n Therapeut:in",
         "seatsPerRole": "Betreuungsteam-Plätze: {caregiver, plural, one {# betreuende Person} other {# Betreuende}} · {teacher, plural, one {# Lehrkraft} other {# Lehrkräfte}} · {therapist, plural, one {# Therapeut:in} other {# Therapeut:innen}}"
       }
@@ -22068,7 +22068,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/Lernende:r/Monat · aktiv",
+                  "sub": "$119.00/Lernende:r/Monat · aktiv",
                   "title": "Familien-Tarif"
                 },
                 {

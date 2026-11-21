@@ -51,8 +51,8 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
 });
 const PLANS = [
   plan({ id: "free", name: "Aivo Free", amountCents: 0 }),
-  plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }),
-  plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 }),
+  plan({ id: "pro", name: "Aivo Pro", amountCents: 11900 }),
+  plan({ id: "premium", name: "Aivo Premium", amountCents: 14999 }),
 ];
 const baseVm: FamilyPricingViewModel = {
   degraded: false,
@@ -123,7 +123,7 @@ describe("familyPlanSoftwareOffers", () => {
   it("prices every plan from amountCents (never display strings) with currency, interval and per-learner basis", () => {
     const offers = familyPlanSoftwareOffers(baseVm, "/pricing") as Node[];
     expect(offers.map((o) => o.name)).toEqual(["Aivo Free", "Aivo Pro", "Aivo Premium"]);
-    expect(offers.map((o) => o.price)).toEqual(["0", "39.99", "59.99"]);
+    expect(offers.map((o) => o.price)).toEqual(["0", "119.00", "149.99"]);
     for (const o of offers) {
       expect(o.priceCurrency).toBe("USD");
       expect(o.url).toBe(`${SITE_URL}/pricing`);
@@ -133,8 +133,8 @@ describe("familyPlanSoftwareOffers", () => {
       expect(spec.billingDuration).toBe("P1M");
       expect(spec.referenceQuantity).toEqual({ "@type": "QuantitativeValue", value: 1, unitText: "learner" });
     }
-    // exact catalog math, two decimals — not a re-parse of "$39.99"
-    expect(offers[1].price).toBe((3999 / 100).toFixed(2));
+    // exact catalog math, two decimals — not a re-parse of "$119.00"
+    expect(offers[1].price).toBe((11900 / 100).toFixed(2));
   });
 
   it("keeps Free genuinely free and never zeroes or prices Enterprise (no Custom, no price-less spec)", () => {
@@ -165,7 +165,7 @@ describe("familyPlanSoftwareOffers", () => {
     const offers = familyPlanSoftwareOffers(annualVm, "/pricing") as Node[];
     expect(offers.length).toBe(5);
     const annuals = offers.filter((o) => (o.name as string).includes("(annual)"));
-    expect(annuals.map((o) => o.price)).toEqual(["399.90", "599.90"]);
+    expect(annuals.map((o) => o.price)).toEqual(["1190.00", "1499.90"]);
     for (const o of annuals) expect((o.priceSpecification as Node).billingDuration).toBe("P1Y");
     // monthly offers stay monthly
     expect(offers.filter((o) => (o.priceSpecification as Node).billingDuration === "P1M").length).toBe(3);

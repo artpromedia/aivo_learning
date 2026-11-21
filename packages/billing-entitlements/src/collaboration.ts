@@ -28,8 +28,8 @@
  */
 
 import {
-  PLAN_CATALOG,
   PLAN_CATALOG_VERSION,
+  getPlanDefinitionForVersion,
   getPlanCollaborationLimit,
   type CollaborationRole,
   type PlanId,
@@ -336,10 +336,11 @@ const CONSUMER_UPGRADE_ORDER: readonly Exclude<PlanId, "free" | "enterprise">[] 
 export function lowestConsumerPlanSatisfying(
   role: CollaborationRole,
   occupied: number,
+  version: string = PLAN_CATALOG_VERSION,
 ): Exclude<PlanId, "free" | "enterprise"> | null {
   const needed = occupied + 1;
   for (const planId of CONSUMER_UPGRADE_ORDER) {
-    const limit = getPlanCollaborationLimit(planId, role);
+    const limit = getPlanCollaborationLimit(planId, role, version);
     if (limit === null || limit >= needed) return planId;
   }
   return null;
@@ -365,8 +366,8 @@ export function resolveLearnerCollaborationEntitlement(
     suspendedCount,
   } = input;
 
-  const planVersion =
-    input.planVersion ?? PLAN_CATALOG[planId]?.version ?? PLAN_CATALOG_VERSION;
+  const planVersion = input.planVersion ?? PLAN_CATALOG_VERSION;
+  getPlanDefinitionForVersion(planId, planVersion);
   const occupied =
     Math.max(0, activeCount) +
     Math.max(0, pendingReservedCount) +
@@ -436,7 +437,7 @@ export function resolveLearnerCollaborationEntitlement(
   }
 
   // ── Consumer plans (free / pro / premium) ────────────────────────────────
-  const limit = getPlanCollaborationLimit(planId, role);
+  const limit = getPlanCollaborationLimit(planId, role, planVersion);
 
   // A paid consumer plan must have an active subscription to add/keep seats.
   if ((planId === "pro" || planId === "premium") && input.subscriptionActive === false) {
@@ -445,7 +446,7 @@ export function resolveLearnerCollaborationEntitlement(
 
   // Role structurally excluded by the plan (e.g. Free caregiver/teacher).
   if (limit === 0) {
-    const recommended = lowestConsumerPlanSatisfying(role, occupied);
+    const recommended = lowestConsumerPlanSatisfying(role, occupied, planVersion);
     return result(0, false, "role_not_included", recommended, [
       ...(recommended ? (["upgrade_plan"] as const) : []),
       "contact_support",
@@ -466,7 +467,7 @@ export function resolveLearnerCollaborationEntitlement(
   // one more, plus replace. Premium-full has no higher consumer plan, so we
   // recommend nothing (do NOT promise a consumer Enterprise plan) and offer
   // replace / contact support.
-  const recommended = lowestConsumerPlanSatisfying(role, occupied);
+  const recommended = lowestConsumerPlanSatisfying(role, occupied, planVersion);
   const actions: CollaborationAvailableAction[] = [];
   if (recommended) actions.push("upgrade_plan");
   actions.push("replace_existing_member");

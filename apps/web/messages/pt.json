@@ -17306,7 +17306,7 @@
         "subjectsAll": "Todas as matérias, com os {tutors} tutores",
         "weeklyMinutes": "{minutes} minutos de ensino por semana",
         "weeklyUnlimited": "Tempo de ensino ilimitado",
-        "seatsNone": "Apenas a conta do responsável principal — sem vagas adicionais para a equipe de apoio",
+        "seatsNone": "Contas de responsáveis: {parents} — sem vagas adicionais para a equipe de apoio",
         "seatsEach": "{each, plural, one {Uma vaga de equipe de apoio para cada um} other {# vagas de equipe de apoio para cada um}}: um cuidador, um professor e um terapeuta",
         "seatsPerRole": "Vagas de equipe de apoio: {caregiver, plural, one {# cuidador} other {# cuidadores}} · {teacher, plural, one {# professor} other {# professores}} · {therapist, plural, one {# terapeuta} other {# terapeutas}}"
       }
@@ -22068,7 +22068,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/aluno/mês · ativo",
+                  "sub": "$119.00/aluno/mês · ativo",
                   "title": "Plano Família"
                 },
                 {
