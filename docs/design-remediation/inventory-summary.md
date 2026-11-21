@@ -1,12 +1,12 @@
 # Route and native screen inventory
 
-Source HEAD (informational): 463963b01ea3e9f54b5ca79abc03369a62fda331
+Source HEAD (informational): 98ba1ccfce58c1c155578aa8caa5820763f2967d
 
 Baseline: 1915c731c11388bd4f6ccb2b15505769e3090196; web 484, native 142.
 Current pages: 484; ledger rows (including retired): 484.
 Native rows (including aliases/native-only/retired): 168.
 
-Row source_sha: fefc5f1f46183258b9556bb468feeaee08a36c93 — last commit touching apps/{web,shop,help-center,platform-admin,mobile}, from git log -1 --format=%H -- those paths. This stable source revision is not the generator/docs commit; uncommitted application edits are inventoried but not identified by a new commit SHA. baseline_sha remains the handoff revision.
+Row source_sha: 7a26226a31c2f64f9b7fcc651fbfcb99c85758e3 — last commit touching apps/{web,shop,help-center,platform-admin,mobile}, from git log -1 --format=%H -- those paths. This stable source revision is not the generator/docs commit; uncommitted application edits are inventoried but not identified by a new commit SHA. baseline_sha remains the handoff revision.
 
 ## Current pages by app
 
@@ -666,7 +666,7 @@ Run `npm run design:inventory` and `npm run design:inventory:check` with Node 24
 
 ## Host ledger
 
-362 origin/environment/kind rows from 8788 tracked source files, including explicit manual traces. Multiple kinds/protocols for one hostname are separate rows; counts are not unique DNS hosts. All rows have file:line evidence. canonical_origin in the route ledger is **production**; staging targets live here.
+362 origin/environment/kind rows from 8797 tracked source files, including explicit manual traces. Multiple kinds/protocols for one hostname are separate rows; counts are not unique DNS hosts. All rows have file:line evidence. canonical_origin in the route ledger is **production**; staging targets live here.
 
 | Kind              | Count |
 | ----------------- | ----: |
