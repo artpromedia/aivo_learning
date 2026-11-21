@@ -122,8 +122,17 @@ export interface MonitoringCheckinEvent {
 
 export type TestimonialVerificationStatus =
   | "VERIFIED_GUARDIAN_CONSENT"
-  | "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE"
-  | "COMPOSITE_PILOT_FEEDBACK_PREVIEW";
+  | "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE";
+
+export type TestimonialSource = "PILOT_PARENT_TESTIMONIAL";
+
+export type TestimonialChannel =
+  | "web_testimonials"
+  | "web_case_study"
+  | "web_pricing"
+  | "mobile_experiences"
+  | "investor_teaser"
+  | "console_monitor";
 
 export interface ParentTestimonial {
   testimonial_id: string;
@@ -135,6 +144,10 @@ export interface ParentTestimonial {
   after_snapshot: string;
   redacted_quote: string;
   is_supervision_spotlight?: boolean;
+  /** Origin of the quotation, tracked separately from channel permissions. */
+  testimonial_source?: TestimonialSource;
+  /** Approved publication channels for this de-identified parent excerpt. */
+  permitted_channels?: TestimonialChannel[];
   verification_status: TestimonialVerificationStatus;
   consent_record_hash: string;
 }
@@ -182,6 +195,8 @@ export const ALLOWED_TESTIMONIAL_KEYS = new Set<string>([
   "after_snapshot",
   "redacted_quote",
   "is_supervision_spotlight",
+  "testimonial_source",
+  "permitted_channels",
   "verification_status",
   "consent_record_hash",
 ]);
@@ -189,7 +204,6 @@ export const ALLOWED_TESTIMONIAL_KEYS = new Set<string>([
 export const VALID_TESTIMONIAL_STATUSES = new Set<TestimonialVerificationStatus>([
   "VERIFIED_GUARDIAN_CONSENT",
   "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
-  "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
 ]);
 
 export const FORBIDDEN_MARGINAL_COUNTS = new Set<number>([6, 14, 27]);
