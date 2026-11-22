@@ -211,4 +211,13 @@ describe("checkLessonConformance", () => {
     expect(graphSkillIdsMatchSkill([], skill)).toBe(false);
     expect(graphSkillIdsMatchSkill(null, skill)).toBe(false);
   });
+
+  it("the hyphenated namespace spelling binds the catalogue's dotted id (and only the first segment is read that way)", () => {
+    const catalogue = { id: "ccss.math.1.nbt.a.1", title: "x", gradeBand: "1", standardCode: null };
+    expect(graphSkillIdsMatchSkill(["ccss-math.1.NBT.A.1"], catalogue)).toBe(true);
+    expect(graphSkillIdsMatchSkill(["ccss-math.1.NBT.A.2"], catalogue)).toBe(false);
+    const dotted = { id: "aivo.art.k.mix-two-primaries", title: "x", gradeBand: "K", standardCode: null };
+    expect(graphSkillIdsMatchSkill(["aivo.art.k.mix.two-primaries"], dotted)).toBe(false);
+    expect(graphSkillIdsMatchSkill(["AIVO.art.k.mix-two-primaries"], dotted)).toBe(true);
+  });
 });
