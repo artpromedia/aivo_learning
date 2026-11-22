@@ -129,6 +129,37 @@ test("family learner reads: per-action policy matrix on the app_runtime (RLS) ro
   await runReadMatrix(app, fx, "app_runtime");
 });
 
+test("curriculum target authorization respects teacher links under RLS", { skip: SKIP }, async (t) => {
+  const { runtimeDb, ownerDb, fx, skipReason } = await bootstrap();
+  if (skipReason) return t.skip(skipReason);
+  const { verifyJWT } = await import("@aivo/security");
+  const { learnerTeachers } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { unauthorizedLearners } = await import("../src/routes/curriculum-workspace.js");
+  const teacher = await verifyJWT<{ sub: string; tenantId: string }>(fx.principals.teacher.token);
+  const revoked = await verifyJWT<{ sub: string; tenantId: string }>(fx.principals.teacherRevoked.token);
+  const expired = await verifyJWT<{ sub: string; tenantId: string }>(fx.principals.teacherExpired.token);
+  const stranger = await verifyJWT<{ sub: string; tenantId: string }>(fx.principals.stranger.token);
+  const crossTenant = await verifyJWT<{ sub: string; tenantId: string; email: string }>(fx.principals.crossTenant.token);
+  const parent = await verifyJWT<{ sub: string }>(fx.principals.parent.token);
+  assert.deepEqual(await unauthorizedLearners(runtimeDb, teacher.sub, teacher.tenantId, [fx.learnerId]), []);
+  assert.deepEqual(await unauthorizedLearners(runtimeDb, revoked.sub, revoked.tenantId, [fx.learnerId]), [fx.learnerId]);
+  assert.deepEqual(await unauthorizedLearners(runtimeDb, expired.sub, expired.tenantId, [fx.learnerId]), [fx.learnerId]);
+  assert.deepEqual(await unauthorizedLearners(runtimeDb, stranger.sub, stranger.tenantId, [fx.learnerId]), [fx.learnerId]);
+  const [link] = await ownerDb.insert(learnerTeachers).values({
+    tenantId: teacher.tenantId,
+    learnerId: fx.learnerId,
+    teacherUserId: crossTenant.sub,
+    teacherEmail: crossTenant.email,
+    invitedBy: parent.sub,
+    status: "ACCEPTED",
+    acceptedAt: new Date(),
+  }).returning();
+  assert.deepEqual(await unauthorizedLearners(runtimeDb, crossTenant.sub, crossTenant.tenantId, [fx.learnerId]), []);
+  await ownerDb.update(learnerTeachers).set({ source: "district" }).where(eq(learnerTeachers.id, link.id));
+  assert.deepEqual(await unauthorizedLearners(runtimeDb, crossTenant.sub, crossTenant.tenantId, [fx.learnerId]), [fx.learnerId]);
+});
+
 test("RLS role: tenant separation alone is not the gate — same-tenant stranger is still denied", { skip: SKIP }, async (t) => {
   const { app, fx, skipReason } = await bootstrap();
   if (skipReason) return t.skip(skipReason);

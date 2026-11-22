@@ -40,6 +40,7 @@ import {
   planningAssistantSessions,
   learners,
   parentNotifications,
+  runPrincipalScoped,
   publishCurriculumVersion,
   endCurriculumAssignments,
   classroomTimezone,
@@ -668,10 +669,9 @@ export async function unauthorizedLearners(
       bad.push(learnerId);
       continue;
     }
-    const [learner] = await db
-      .select({ tenantId: learners.tenantId })
-      .from(learners)
-      .where(eq(learners.id, learnerId));
+    const [learner] = await runPrincipalScoped(db, { sub: teacherId, tenantId, role: "TEACHER" }, (tx) =>
+      tx.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId)),
+    );
     if (!learner || !isTeacherLearnerScopeTenantAllowed(decision.relationship, tenantId, learner.tenantId)) {
       bad.push(learnerId);
     }

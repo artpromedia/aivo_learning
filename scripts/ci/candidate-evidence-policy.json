@@ -248,7 +248,7 @@
                 "test/learner-notify.test.ts": 5,
                 "test/learner-quizzes.test.ts": 1,
                 "test/learner-read-authorization.test.ts": 5,
-                "test/learner-read-policy-rls-role.test.ts": 3,
+                "test/learner-read-policy-rls-role.test.ts": 4,
                 "test/learner-read-policy-routes.test.ts": 4,
                 "test/learner-team-seats.test.ts": 11,
                 "test/mastery-normalization.test.ts": 4,
