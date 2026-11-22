@@ -13,7 +13,8 @@
  */
 import * as React from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { C, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS } from "@mobile/theme";
+import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { Card } from "@mobile/components/ui";
@@ -23,6 +24,7 @@ import { isPermissionDenied } from "@/components/family-iep/decide/shared";
 import { createVersionSignature } from "@/components/staff-iep/decide/canonicalWire";
 import {
   createFamilyRequest,
+  getFamilyProgressReport,
   getFamilyRequest,
   getFamilySignatureStatus,
   isOpenFamilyRequestState,
@@ -31,6 +33,7 @@ import {
   transitionFamilyRequest,
   acknowledgeFamilyProgressReport,
   listFamilyProgressReports,
+  type FamilyProgressReportDetailWire,
   type FamilyProgressReportSummaryWire,
   type FamilyRequestAction,
   type FamilyRequestDetailWire,
@@ -42,10 +45,24 @@ import {
 const shortHash = (h: string) => h.slice(0, 12);
 const TOPICS: FamilyRequestTopic[] = ["goal", "support", "service", "child", "meeting", "other"];
 const KNOWN_KINDS = new Set(["submitted", "amended", "family_reply", "withdrawn", "acknowledged", "review_started", "staff_response", "closed"]);
+const RECONNECT_AUTH_COPY = "Reconnect to verify your permissions before taking this action.";
 
-function Btn({ label, onPress, disabled, tone = "primary" }: { label: string; onPress: () => void; disabled?: boolean; tone?: "primary" | "outline" }) {
+function Btn({
+  label,
+  onPress,
+  disabled,
+  tone = "primary",
+  testID,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  tone?: "primary" | "outline";
+  testID?: string;
+}) {
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
@@ -62,6 +79,8 @@ function Btn({ label, onPress, disabled, tone = "primary" }: { label: string; on
 export function FamilySignatureCard({ versionId, offline }: { versionId: string | null; offline: boolean }) {
   const t = useTranslations("familyIep.decide.sign");
   const errorText = useErrorText();
+  const app = useApp();
+  const authorityUnverified = Boolean(app?.authorityUnverified);
   const res = useData<FamilySignatureStatusWire | null>(
     () => getFamilySignatureStatus(versionId!),
     [versionId],
@@ -76,6 +95,7 @@ export function FamilySignatureCard({ versionId, offline }: { versionId: string 
   let body: React.ReactNode;
   if (!versionId) body = <Text style={s.muted}>{t("noVersionBody")}</Text>;
   else if (offline) body = <Text style={s.muted}>{t("loadFailed")}</Text>;
+  else if (authorityUnverified) body = <Text style={s.muted} testID="family-signature-authority-unverified">{RECONNECT_AUTH_COPY}</Text>;
   else if (res.status === "loading") body = <Loading />;
   else if (res.status === "error" || !res.data) {
     body = isPermissionDenied(res.status === "error" ? res.error : undefined) ? (
@@ -90,7 +110,7 @@ export function FamilySignatureCard({ versionId, offline }: { versionId: string 
     const current = status.mySignatures.find((r) => r.validity === "valid" && r.versionHash === status.contentHash) ?? null;
     const stale = !current ? (status.mySignatures.find((r) => r.versionHash !== status.contentHash) ?? null) : null;
     const sign = async () => {
-      if (!canSign || !signerRole || busy) return;
+      if (!canSign || !signerRole || busy || authorityUnverified) return;
       if (!typedName.trim()) { setError(t("typedNameRequired")); return; }
       setBusy(true);
       setError(null);
@@ -169,6 +189,8 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
   const t = useTranslations("familyIep.engage.track");
   const tr = useTranslations("familyIep.engage.request");
   const errorText = useErrorText();
+  const app = useApp();
+  const authorityUnverified = Boolean(app?.authorityUnverified);
   const list = useData<{ requests: FamilyRequestWire[] }>(() => listFamilyRequests(learnerId), [learnerId], { requests: [] });
   const [topic, setTopic] = React.useState<FamilyRequestTopic | null>(null);
   const [concern, setConcern] = React.useState("");
@@ -183,7 +205,7 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
   }, [learnerId]);
 
   const send = async () => {
-    if (!topic || concern.trim() === "" || sending) return;
+    if (!topic || concern.trim() === "" || sending || offline || authorityUnverified) return;
     // Reuse the key only for the identical payload; an edit is a new request.
     const fp = JSON.stringify([topic, concern.trim(), evidence.trim(), versionId]);
     const k = key && key.for === fp ? key.id : newClientRequestId("fr");
@@ -224,7 +246,7 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
             <Text style={s.bodyStrong}>{`${r.reference} · ${t(`topic_${r.topic}`)}`}</Text>
             <Text style={s.muted}>{t(`state_${r.state}`)}</Text>
           </Pressable>
-          {openId === r.id ? <RequestDetail requestId={r.id} learnerId={learnerId} offline={offline} onChanged={list.reload} /> : null}
+          {openId === r.id ? <RequestDetail requestId={r.id} learnerId={learnerId} offline={offline || authorityUnverified} onChanged={list.reload} /> : null}
         </View>
       ))}
 
@@ -232,6 +254,8 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
         <Text style={s.bodyStrong}>{tr("title")}</Text>
         {offline ? (
           <Text style={s.muted}>{tr("sendFailed")}</Text>
+        ) : authorityUnverified ? (
+          <Text style={s.muted} testID="family-requests-authority-unverified">{RECONNECT_AUTH_COPY}</Text>
         ) : (
           <>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }} accessibilityRole="radiogroup">
@@ -270,7 +294,7 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
   const open = isOpenFamilyRequestState(request.state);
 
   const act = async (action: FamilyRequestAction, input: { body?: string }) => {
-    if (busy) return;
+    if (busy || offline) return;
     const slot = `${action}:${JSON.stringify(input)}`;
     const k = keys.current[slot] ?? newClientRequestId(`fr-${action}`);
     keys.current[slot] = k;
@@ -334,24 +358,47 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
 /* ---------------------------- released reports --------------------------- */
 
 /**
- * Progress reports the school has released to this family. Receipt binds to
- * EXACTLY the `contentHash` listed: a report corrected since is re-read and
- * offered again, never acknowledged as the older copy. A receipt is not
- * agreement, consent or a signature. Offline it is read-only and says so.
- * The full document is read on the family website (an authenticated
- * download); this card never renders report content it holds itself.
+ * Progress reports the school has released to this family. Opening a report
+ * calls `getFamilyProgressReport(report.id)` to record the separate `viewed`
+ * receipt event (distinct from receipt acknowledgment, consent, or signature).
+ * Receipt binds to EXACTLY the `contentHash` listed: a report corrected since
+ * is re-read and offered again, never acknowledged as the older copy.
  */
 export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; offline: boolean }) {
   const t = useTranslations("familyIep.engage.reports");
+  const app = useApp();
+  const authorityUnverified = Boolean(app?.authorityUnverified);
   const list = useData<{ reports: FamilyProgressReportSummaryWire[] }>(() => listFamilyProgressReports(learnerId), [learnerId], { reports: [] });
   const [busy, setBusy] = React.useState<string | null>(null);
+  const [viewingId, setViewingId] = React.useState<string | null>(null);
+  const [reportDetails, setReportDetails] = React.useState<Record<string, FamilyProgressReportDetailWire>>({});
   const [notice, setNotice] = React.useState<{ ok: boolean; text: string } | null>(null);
   const keys = React.useRef<Record<string, string>>({});
 
-  React.useEffect(() => { setNotice(null); keys.current = {}; }, [learnerId]);
+  React.useEffect(() => {
+    setNotice(null);
+    setReportDetails({});
+    keys.current = {};
+  }, [learnerId]);
+
+  const viewReport = async (report: FamilyProgressReportSummaryWire) => {
+    if (viewingId || offline || authorityUnverified) return;
+    if (typeof getFamilyProgressReport !== "function") return;
+    setViewingId(report.id);
+    setNotice(null);
+    const res = await getFamilyProgressReport(report.id).catch(() => null);
+    setViewingId(null);
+    if (res?.status === "success" && res.data) {
+      const detail = res.data;
+      setReportDetails((prev) => ({ ...prev, [report.id]: detail }));
+      list.reload();
+      return;
+    }
+    setNotice({ ok: false, text: "Could not open this progress report right now." });
+  };
 
   const acknowledge = async (report: FamilyProgressReportSummaryWire) => {
-    if (busy || offline) return;
+    if (busy || offline || authorityUnverified) return;
     const slot = `${report.id}:${report.contentHash}`;
     const key = keys.current[slot] ?? newClientRequestId("pr-ack");
     keys.current[slot] = key;
@@ -373,6 +420,7 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
 
   let body: React.ReactNode;
   if (offline) body = <Text style={s.muted}>{t("offline")}</Text>;
+  else if (authorityUnverified) body = <Text style={s.muted} testID="family-reports-authority-unverified">{RECONNECT_AUTH_COPY}</Text>;
   else if (list.status === "loading") body = <Loading />;
   else if (list.status === "error") {
     body = isPermissionDenied(list.error) ? <Text style={s.muted}>{t("deniedBody")}</Text> : <ErrorState onRetry={list.reload} />;
@@ -380,17 +428,58 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
   else {
     body = (
       <View style={{ gap: 12 }}>
-        {(list.data?.reports ?? []).map((report) => (
-          <View key={report.id} style={{ gap: 6 }} testID={`family-report-${report.id}`}>
-            <Text style={{ fontSize: 15, fontWeight: "800", color: C.ink }}>{report.periodLabel}</Text>
-            <Text style={s.muted}>{t("goalCount", { count: report.goalCount })}</Text>
-            {report.acknowledgedAt ? (
-              <Text style={s.muted} testID={`family-report-ack-${report.id}`}>{t("acknowledgedOn", { date: new Date(report.acknowledgedAt).toLocaleDateString() })}</Text>
-            ) : (
-              <Btn label={`${t("acknowledge")} — ${report.periodLabel}`} disabled={busy !== null} onPress={() => void acknowledge(report)} />
-            )}
-          </View>
-        ))}
+        {(list.data?.reports ?? []).map((report) => {
+          const detail = reportDetails[report.id] ?? null;
+          const viewedAt = detail?.viewedAt ?? report.viewedAt ?? report.delivery?.viewedAt ?? null;
+          return (
+            <View key={report.id} style={s.reportCard} testID={`family-report-${report.id}`}>
+              <Text style={s.reportTitle}>{report.periodLabel}</Text>
+              <Text style={s.muted}>{t("goalCount", { count: report.goalCount })}</Text>
+              {viewedAt ? (
+                <Text style={s.muted} testID={`family-report-viewed-${report.id}`}>
+                  {`Viewed on ${new Date(viewedAt).toLocaleDateString()} · viewing is recorded separately from receipt acknowledgment, consent, or signature`}
+                </Text>
+              ) : null}
+              <View style={s.reportActions}>
+                <Btn
+                  tone="outline"
+                  testID={`family-report-view-${report.id}`}
+                  label={viewingId === report.id ? "Opening…" : `View report — ${report.periodLabel}`}
+                  disabled={viewingId !== null || busy !== null}
+                  onPress={() => void viewReport(report)}
+                />
+                {report.acknowledgedAt ? (
+                  <Text style={s.muted} testID={`family-report-ack-${report.id}`}>
+                    {t("acknowledgedOn", { date: new Date(report.acknowledgedAt).toLocaleDateString() })}
+                  </Text>
+                ) : (
+                  <Btn
+                    label={`${t("acknowledge")} — ${report.periodLabel}`}
+                    disabled={busy !== null || viewingId !== null}
+                    onPress={() => void acknowledge(report)}
+                  />
+                )}
+              </View>
+              {detail ? (
+                <View style={s.reportDetailBox} testID={`family-report-detail-${report.id}`}>
+                  {detail.summary ? <Text style={s.body}>{detail.summary}</Text> : null}
+                  {(detail.goals ?? []).map((g, idx) => (
+                    <View key={g.goalId ?? g.id ?? String(idx)} style={s.reportGoalRow}>
+                      {g.domain ? <Text style={s.label}>{g.domain}</Text> : null}
+                      {g.statement ? <Text style={s.bodyStrong}>{g.statement}</Text> : null}
+                      {g.progress ? <Text style={s.body}>{g.progress}</Text> : null}
+                      {g.narrative ? <Text style={s.muted}>{g.narrative}</Text> : null}
+                      {g.snapshotAsOf ? <Text style={s.muted}>{`Snapshot as of ${g.snapshotAsOf}`}</Text> : null}
+                      {g.snapshotStale ? (
+                        <Text style={s.muted}>Newer observations were logged after this report snapshot.</Text>
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          );
+        })}
         <Text style={s.muted}>{t("openOnWeb")}</Text>
         <Text style={s.muted}>{t("receiptNote")}</Text>
       </View>
@@ -398,7 +487,7 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
   }
   return (
     <Card>
-      <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: "800", color: C.ink, marginBottom: 8 }}>{t("title")}</Text>
+      <Text accessibilityRole="header" style={s.reportsHead}>{t("title")}</Text>
       {notice ? <Text accessibilityLiveRegion="polite" accessibilityRole={notice.ok ? "text" : "alert"} style={[notice.ok ? s.ok : s.error, { marginBottom: 8 }]}>{notice.text}</Text> : null}
       {body}
     </Card>
@@ -406,22 +495,28 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
 }
 
 const s = StyleSheet.create({
-  head: { fontSize: 15, fontWeight: "800", color: C.ink, marginBottom: 8 },
-  body: { fontSize: 14, lineHeight: 21, color: C.ink2 },
-  bodyStrong: { fontSize: 14, fontWeight: "800", color: C.ink },
-  muted: { fontSize: 12.5, color: C.muted, lineHeight: 18 },
-  label: { fontSize: 12, fontWeight: "700", color: C.ink2 },
-  ok: { fontSize: 12.5, fontWeight: "700", color: C.ink },
-  error: { color: C.dangerInk, fontWeight: "700", fontSize: 12.5 },
+  head: { fontFamily: FONT.heading, fontSize: 15, color: C.ink, marginBottom: 8 },
+  reportsHead: { fontFamily: FONT.heading, fontSize: 16, color: C.ink, marginBottom: 8 },
+  reportCard: { gap: 6 },
+  reportTitle: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },
+  reportActions: { gap: 8, marginTop: 4 },
+  reportDetailBox: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, padding: 10, gap: 6, marginTop: 6 },
+  reportGoalRow: { borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 6, gap: 2 },
+  body: { fontFamily: FONT.adultRegular, fontSize: 14, lineHeight: 21, color: C.ink2 },
+  bodyStrong: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink },
+  muted: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, lineHeight: 18 },
+  label: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2 },
+  ok: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink },
+  error: { fontFamily: FONT.adultBold, color: C.dangerInk, fontSize: 12.5 },
   item: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.border },
-  input: { minHeight: 48, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, color: C.ink, fontSize: 14, textAlignVertical: "top" },
+  input: { minHeight: 48, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, color: C.ink, fontFamily: FONT.adultRegular, fontSize: 14, textAlignVertical: "top" },
   checkRow: { flexDirection: "row", gap: 8, alignItems: "flex-start", minHeight: 44 },
-  checkBox: { fontSize: 18, color: C.primary },
+  checkBox: { fontFamily: FONT.adult, fontSize: 18, color: C.primary },
   btn: { minHeight: 44, paddingHorizontal: 16, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   btnPrimary: { backgroundColor: C.primary },
   btnOutline: { borderWidth: 1, borderColor: C.primary },
-  btnText: { fontWeight: "800", fontSize: 13.5 },
+  btnText: { fontFamily: FONT.adultBold, fontSize: 13.5 },
   chip: { minHeight: 36, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: C.border, justifyContent: "center" },
   chipOn: { backgroundColor: C.primary, borderColor: C.primary },
-  chipText: { fontSize: 13, fontWeight: "700", color: C.ink2 },
+  chipText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink2 },
 });

@@ -28,6 +28,34 @@ export interface InkPanelProps {
 
 const INK_COLORS = ["var(--brand-600)", "#F59E0B"] as const;
 
+const SHAPE_MARKERS = [
+  { id: "circle", label: "Circle" },
+  { id: "square", label: "Square" },
+  { id: "star", label: "Star" },
+  { id: "line", label: "Line" },
+  { id: "arrow", label: "Arrow" },
+] as const;
+
+const MARKER_POSITIONS = [
+  { id: "left", label: "Left", x: 22, y: 50 },
+  { id: "center", label: "Center", x: 50, y: 50 },
+  { id: "right", label: "Right", x: 78, y: 50 },
+] as const;
+
+type ShapeMarkerId = (typeof SHAPE_MARKERS)[number]["id"];
+type MarkerPositionId = (typeof MARKER_POSITIONS)[number]["id"];
+
+interface PlacedShapeMarker {
+  id: string;
+  shape: ShapeMarkerId;
+  shapeLabel: string;
+  position: MarkerPositionId;
+  positionLabel: string;
+  x: number;
+  y: number;
+  color: string;
+}
+
 export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPanelProps) {
   const t = useTranslations("learner.lesson.stage");
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
@@ -38,6 +66,12 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
   const [colorIndex, setColorIndex] = React.useState(0);
   const [eraser, setEraser] = React.useState(false);
   const [strokeCount, setStrokeCount] = React.useState(0);
+  // Keyboard / switch-accessible equivalent mode alongside free-draw canvas.
+  const [inputMode, setInputMode] = React.useState<"draw" | "accessible">("draw");
+  const [selectedShape, setSelectedShape] = React.useState<ShapeMarkerId>("circle");
+  const [selectedPos, setSelectedPos] = React.useState<MarkerPositionId>("center");
+  const [markers, setMarkers] = React.useState<PlacedShapeMarker[]>([]);
+  const [drawingDescription, setDrawingDescription] = React.useState("");
 
   const drawSegment = React.useCallback((stroke: InkStroke, from: number) => {
     const canvas = canvasRef.current;
@@ -88,11 +122,75 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
     return [(event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height];
   };
 
+  const placeShapeMarker = () => {
+    if (awaitingNext) return;
+    const shapeMeta = SHAPE_MARKERS.find((s) => s.id === selectedShape) ?? SHAPE_MARKERS[0];
+    const posMeta = MARKER_POSITIONS.find((p) => p.id === selectedPos) ?? MARKER_POSITIONS[1];
+    const next: PlacedShapeMarker = {
+      id: `${shapeMeta.id}-${posMeta.id}-${markers.length + 1}`,
+      shape: shapeMeta.id,
+      shapeLabel: shapeMeta.label,
+      position: posMeta.id,
+      positionLabel: posMeta.label,
+      x: posMeta.x,
+      y: Math.max(18, Math.min(82, posMeta.y + ((markers.length % 3) - 1) * 16)),
+      color: INK_COLORS[colorIndex],
+    };
+    setMarkers((prev) => [...prev, next]);
+    sound.cue("snap");
+  };
+
+  const removeLastMarker = () => {
+    setMarkers((prev) => prev.slice(0, -1));
+    sound.cue("tap");
+  };
+
+  const srSummary = [
+    strokeCount > 0 ? `${strokeCount} free-draw ${strokeCount === 1 ? "stroke" : "strokes"}` : null,
+    markers.length > 0
+      ? `Placed markers: ${markers.map((m) => `${m.shapeLabel} at ${m.positionLabel}`).join(", ")}`
+      : "No shape markers placed yet",
+    drawingDescription.trim() ? `Description: ${drawingDescription.trim()}` : null,
+  ]
+    .filter(Boolean)
+    .join(". ");
+
   return (
-    <div className="space-y-3">
-      <p aria-live="polite" role="status" className="text-sm font-extrabold text-muted">
-        {scene.greet ?? scene.prompt}
-      </p>
+    <div className="space-y-3" data-testid="ink-panel" data-input-mode={inputMode}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p aria-live="polite" role="status" className="text-sm font-extrabold text-muted">
+          {scene.greet ?? scene.prompt}
+        </p>
+        <div role="group" aria-label="Drawing input method" className="inline-flex gap-1.5">
+          <button
+            type="button"
+            aria-pressed={inputMode === "draw"}
+            data-testid="ink-mode-draw"
+            onClick={() => setInputMode("draw")}
+            className={cn(
+              "min-h-[40px] rounded-input border px-3 text-xs font-bold",
+              inputMode === "draw" ? "border-action bg-surface text-ink" : "border-subtle bg-white text-muted",
+              FOCUS_RING,
+            )}
+          >
+            Free draw
+          </button>
+          <button
+            type="button"
+            aria-pressed={inputMode === "accessible"}
+            data-testid="ink-accessible-toggle"
+            onClick={() => setInputMode("accessible")}
+            className={cn(
+              "min-h-[40px] rounded-input border px-3 text-xs font-bold",
+              inputMode === "accessible" ? "border-action bg-surface text-ink" : "border-subtle bg-white text-muted",
+              FOCUS_RING,
+            )}
+          >
+            Keyboard &amp; switch builder
+          </button>
+        </div>
+      </div>
+
       <div ref={hostRef} className="relative w-full overflow-hidden rounded-lg border-2" style={{ aspectRatio: "16 / 10", borderColor: tutor.border, background: "#fff" }}>
         <canvas
           ref={canvasRef}
@@ -119,7 +217,118 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
             setStrokeCount(strokesRef.current.length);
           }}
         />
+        {markers.map((marker) => (
+          <span
+            key={marker.id}
+            data-testid={`ink-placed-marker-${marker.shape}`}
+            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-pill border-2 bg-white/95 px-2.5 py-1 text-xs font-extrabold text-ink shadow-sm"
+            style={{ left: `${marker.x}%`, top: `${marker.y}%`, borderColor: marker.color }}
+          >
+            {marker.shapeLabel}
+          </span>
+        ))}
       </div>
+
+      {inputMode === "accessible" && (
+        <div
+          data-testid="ink-equivalent-mode"
+          role="region"
+          aria-label="Keyboard and switch drawing builder"
+          className="space-y-3 rounded-lg border border-subtle bg-surface p-4"
+        >
+          <div>
+            <p className="mb-1.5 text-xs font-extrabold text-ink">1. Choose a labeled shape marker</p>
+            <div role="radiogroup" aria-label="Shape markers" className="flex flex-wrap gap-2">
+              {SHAPE_MARKERS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedShape === s.id}
+                  data-testid={`ink-shape-${s.id}`}
+                  disabled={awaitingNext}
+                  onClick={() => setSelectedShape(s.id)}
+                  className={cn(
+                    "min-h-[44px] rounded-input border px-3.5 text-xs font-bold",
+                    selectedShape === s.id ? "border-action bg-white text-ink" : "border-subtle bg-white/70 text-muted",
+                    FOCUS_RING,
+                  )}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-extrabold text-ink">2. Choose where to place it</p>
+            <div role="radiogroup" aria-label="Marker position" className="flex flex-wrap gap-2">
+              {MARKER_POSITIONS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedPos === p.id}
+                  data-testid={`ink-pos-${p.id}`}
+                  disabled={awaitingNext}
+                  onClick={() => setSelectedPos(p.id)}
+                  className={cn(
+                    "min-h-[44px] rounded-input border px-3.5 text-xs font-bold",
+                    selectedPos === p.id ? "border-action bg-white text-ink" : "border-subtle bg-white/70 text-muted",
+                    FOCUS_RING,
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="ink-place-marker"
+              disabled={awaitingNext}
+              onClick={placeShapeMarker}
+              className={cn("min-h-[44px] rounded-input bg-action px-4 text-xs font-bold text-white", FOCUS_RING)}
+            >
+              Place {SHAPE_MARKERS.find((s) => s.id === selectedShape)?.label} at {MARKER_POSITIONS.find((p) => p.id === selectedPos)?.label}
+            </button>
+            <button
+              type="button"
+              data-testid="ink-remove-marker"
+              disabled={awaitingNext || markers.length === 0}
+              onClick={removeLastMarker}
+              className={cn("min-h-[44px] rounded-input border border-subtle bg-white px-3.5 text-xs font-bold text-ink disabled:opacity-40", FOCUS_RING)}
+            >
+              Remove last marker
+            </button>
+          </div>
+          <div>
+            <label htmlFor="ink-description-input" className="block text-xs font-extrabold text-ink">
+              Describe your drawing (optional)
+            </label>
+            <textarea
+              id="ink-description-input"
+              data-testid="ink-description-input"
+              rows={2}
+              disabled={awaitingNext}
+              value={drawingDescription}
+              onChange={(e) => setDrawingDescription(e.target.value)}
+              placeholder="Describe what you drew or what your markers show..."
+              className="mt-1.5 w-full rounded-input border border-subtle bg-white p-2.5 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
+            />
+          </div>
+        </div>
+      )}
+
+      <p
+        role="status"
+        aria-live="polite"
+        data-testid="ink-sr-summary"
+        className="text-xs font-semibold text-muted"
+      >
+        {srSummary}
+      </p>
+
       <div className="flex flex-wrap items-center gap-2">
         {INK_COLORS.map((color, i) => (
           <button
@@ -166,7 +375,20 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
           onClick={() => {
             if (submittedRef.current) return;
             submittedRef.current = true;
-            onSubmit({ sceneResponse: {} }, { hintsUsed: 0 });
+            const hasAccessibleWork = markers.length > 0 || drawingDescription.trim().length > 0;
+            onSubmit(
+              {
+                sceneResponse: hasAccessibleWork
+                  ? {
+                      mode: "accessible_equivalent",
+                      markers: markers.map((m) => ({ shape: m.shape, position: m.position })),
+                      description: drawingDescription.trim(),
+                      strokes: strokeCount,
+                    }
+                  : {},
+              },
+              { hintsUsed: 0 },
+            );
           }}
           className={cn("ml-auto inline-flex h-12 items-center gap-1.5 rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
           style={PRIMARY_CTA_STYLE}

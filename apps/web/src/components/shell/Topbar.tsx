@@ -56,18 +56,23 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-default bg-card px-4 sm:px-6">
-      {accountMenuRole ? (
-        <AivoLogo className="h-7 w-auto shrink-0 min-[480px]:hidden" />
-      ) : (
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-default bg-card px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+      <div className="flex min-w-0 items-center gap-2 lg:justify-self-start">
+        {accountMenuRole ? (
+          <AivoLogo className="h-7 w-auto shrink-0 min-[480px]:hidden" />
+        ) : (
+          <span className="truncate font-heading text-lg font-bold text-ink lg:hidden">{areaLabel}</span>
+        )}
+        {isCustomerAdminRole(user.role) ? (
+          <span className="hidden rounded-pill border border-default bg-surface px-2.5 py-1 text-xs font-extrabold text-ink-2 sm:inline">
+            {roleLabel}
+          </span>
+        ) : null}
+      </div>
+      <div className="hidden min-w-0 justify-self-center lg:flex lg:items-center">
         <span className="truncate font-heading text-lg font-bold text-ink">{areaLabel}</span>
-      )}
-      {isCustomerAdminRole(user.role) ? (
-        <span className="hidden rounded-pill border border-default bg-surface px-2.5 py-1 text-xs font-extrabold text-ink-2 sm:inline">
-          {roleLabel}
-        </span>
-      ) : null}
-      <div className="ms-auto flex items-center gap-2 sm:gap-3">
+      </div>
+      <div className="ms-auto flex items-center gap-2 sm:gap-3 lg:ms-0 lg:justify-self-end">
         {isCustomerAdminRole(user.role) ? (
           <>
             <AdminScopeSwitcher />

@@ -504,3 +504,69 @@ describe("FamilyLearningProfileView — read states", () => {
     expect(text()).toContain("AIVO-FLP-503");
   });
 });
+
+describe("FamilyLearningProfileView — parent input, IEP instructions, missing evidence, and contradictions", () => {
+  it("renders reported interests, communication preferences, access needs, IEP vs parent accommodations, missing evidence distinctions, and pending contradictions", async () => {
+    getFamilyLearningProfile.mockResolvedValue({
+      status: "success",
+      data: view({
+        interestsAndMotivators: ["Space exploration", "Building trains"],
+        reportedCommunication: {
+          expressiveForms: ["Spoken words", "Picture cards"],
+          aacAvailable: true,
+          homeLanguage: "Spanish",
+          bySetting: [{ setting: "Home", forms: ["Spoken words"], sourceRole: "parent" }],
+        },
+        accessProfile: { reducedMotion: true, readAloud: "on_request" },
+        accommodations: [
+          { source: "iep", accommodation: "Extended time on assessments", required: true, confidence: 1 },
+          { source: "parent", accommodation: "Short movement breaks", required: false, confidence: 0.8 },
+        ],
+        missingEvidence: [
+          { constructId: "COM-02", domain: "communication", reason: "declared_unsure", knowledgeState: "unsure" },
+          { constructId: "SEN-03", domain: "sensory", reason: "incomplete_response" },
+        ],
+        contradictions: [
+          {
+            constructId: "COM-MODE",
+            summary: "Different communication modes reported across settings",
+            status: "pending",
+            createdAt: "2026-08-19T12:00:00.000Z",
+            positions: [
+              { sourceRole: "parent", setting: "Home", value: "Spoken words", createdAt: "2026-08-18T10:00:00.000Z" },
+              { sourceRole: "teacher", setting: "Classroom", value: "AAC tablet", createdAt: "2026-08-19T10:00:00.000Z" },
+            ],
+          },
+        ],
+      }),
+    });
+    await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
+
+    // Visual distinction between independently observed skills, approved IEP instructions, and parent input
+    expect(container!.querySelector('[data-testid="family-profile-observed-skills"]')?.textContent).toContain("Independently observed skills");
+    const iepSection = container!.querySelector('[data-testid="family-profile-iep-instructions"]')!;
+    expect(iepSection.textContent).toContain("Approved IEP instructions");
+    expect(iepSection.textContent).toContain("Extended time on assessments");
+    expect(iepSection.textContent).not.toContain("Short movement breaks");
+
+    const parentSection = container!.querySelector('[data-testid="family-profile-parent-input"]')!;
+    expect(parentSection.textContent).toContain("Space exploration");
+    expect(parentSection.textContent).toContain("Building trains");
+    expect(parentSection.textContent).toContain("Picture cards");
+    expect(parentSection.textContent).toContain("AAC available");
+    expect(parentSection.textContent).toContain("Reduced motion");
+    expect(parentSection.textContent).toContain("Short movement breaks");
+
+    // Missing evidence distinguishes declared unsure/not_observed vs incomplete response
+    const missingSection = container!.querySelector('[data-testid="family-profile-missing-evidence"]')!;
+    expect(missingSection.querySelector('[data-missing-kind="declared"]')?.textContent).toContain("Declared unsure / not observed");
+    expect(missingSection.querySelector('[data-missing-kind="incomplete"]')?.textContent).toContain("Incomplete response");
+
+    // Contradictions show pending status, contributor source, and date
+    const conflictsSection = container!.querySelector('[data-testid="family-profile-contradictions"]')!;
+    expect(conflictsSection.textContent).toContain("Pending review");
+    expect(conflictsSection.textContent).toContain("Parent input");
+    expect(conflictsSection.textContent).toContain("Teacher observation");
+    expect(conflictsSection.textContent).toContain("2026-08-19");
+  });
+});

@@ -37,7 +37,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import { FamilyCanonicalErrorState, FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import { isSessionExpiredError } from "@/components/family-iep/home/familyHomeState";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
@@ -46,6 +47,7 @@ import {
   getFamilySignatureStatus,
   isCanonicalNotEnabled,
   listConsents,
+  onCanonicalAccessDenied,
   type FamilySignatureReceiptWire,
   type FamilySignatureStatusWire,
 } from "@/lib/api/iepCanonical";
@@ -54,10 +56,17 @@ import {
 import { createVersionSignature, type SignatureRowWire } from "@/components/staff-iep/decide/canonicalWire";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { consentVersionId, fmtDateTime, isPermissionDenied, newestFirst, shortHash, signatureHandoffKey } from "./shared";
+
+function clearSignatureHandoff(learnerId: string) {
+  try {
+    sessionStorage.removeItem(signatureHandoffKey(learnerId));
+  } catch {
+    /* ignore storage errors */
+  }
+}
 
 export interface FamilySignatureViewer {
   /** The signed-in guardian's person id (server session) — used only to find THEIR line. */
@@ -68,8 +77,29 @@ export interface FamilySignatureViewer {
 export function FamilySignature({ learnerId, viewer }: { learnerId: string; viewer: FamilySignatureViewer }) {
   const t = useTranslations("familyIep.decide.sign");
   const tc = useTranslations("familyIep.decide.common");
-  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
-  const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
+  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId], {
+    identity: learnerId,
+  });
+  const consentsResult = useResult(() => listConsents(learnerId), [learnerId], {
+    identity: learnerId,
+  });
+
+  React.useEffect(() => {
+    const overviewErr = overviewResult.status === "error" ? overviewResult.error : undefined;
+    const consentsErr = consentsResult.status === "error" ? consentsResult.error : undefined;
+    if (isPermissionDenied(overviewErr) || isPermissionDenied(consentsErr)) {
+      clearSignatureHandoff(learnerId);
+    }
+  }, [learnerId, overviewResult.status, overviewResult.error, consentsResult.status, consentsResult.error]);
+
+  React.useEffect(() => {
+    if (typeof onCanonicalAccessDenied !== "function") return;
+    return onCanonicalAccessDenied((ev) => {
+      if (ev.status === 403) {
+        clearSignatureHandoff(learnerId);
+      }
+    });
+  }, [learnerId]);
 
   if (overviewResult.status === "loading" || consentsResult.status === "loading") {
     return (
@@ -92,18 +122,50 @@ export function FamilySignature({ learnerId, viewer }: { learnerId: string; view
     );
   }
 
+  const topError =
+    (overviewResult.status === "error" ? overviewResult.error : undefined) ??
+    (consentsResult.status === "error" ? consentsResult.error : undefined);
+  if (isSessionExpiredError(topError) || isPermissionDenied(topError)) {
+    return (
+      <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+        <FamilyPageHeader title={t("title")} description={t("subtitle")} backHref={`/family/${encodeURIComponent(learnerId)}/iep`} backLabel={tc("backToPlan")} />
+        <FamilyCanonicalErrorState
+          error={topError}
+          fallbackTitle={t("loadFailed")}
+          deniedTitle={t("deniedTitle")}
+          deniedBody={t("deniedBody")}
+          onRetry={() => {
+            overviewResult.reload();
+            consentsResult.reload();
+          }}
+        />
+      </div>
+    );
+  }
+
   const overview = overviewResult.status === "success" ? overviewResult.data : null;
   const consents = consentsResult.status === "success" ? (consentsResult.data ?? []) : [];
 
-  // Guardian-readable version identity, newest decision-relevant first.
+  // Guardian-readable version identity, newest decision-relevant first, with
+  // fallback to active version and scheduled upcoming version.
   const pendingVersionId = newestFirst(consents.filter((c) => c.state === "pending"), (c) => c.requestedAt)
     .map(consentVersionId)
     .find((v): v is string => !!v);
   const grantedVersionId = newestFirst(consents.filter((c) => c.state === "granted"), (c) => c.decidedAt)
     .map(consentVersionId)
     .find((v): v is string => !!v);
-  const versionId = pendingVersionId ?? grantedVersionId ?? overview?.version?.id ?? null;
-  const versionNumber = versionId && overview?.version?.id === versionId ? overview.version.versionNumber : null;
+  const versionId =
+    pendingVersionId ??
+    grantedVersionId ??
+    overview?.version?.id ??
+    overview?.scheduledVersion?.id ??
+    null;
+  const versionNumber =
+    versionId && overview?.version?.id === versionId
+      ? overview.version.versionNumber
+      : versionId && overview?.scheduledVersion?.id === versionId
+        ? overview.scheduledVersion.versionNumber
+        : null;
 
   if (!versionId) {
     // Neither a consent request nor the overview names a version — there is
@@ -113,7 +175,13 @@ export function FamilySignature({ learnerId, viewer }: { learnerId: string; view
         <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
           <FamilyPageHeader title={t("title")} description={t("subtitle")} backHref={`/family/${encodeURIComponent(learnerId)}/iep`} backLabel={tc("backToPlan")} />
           <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
-            <ErrorState title={t("loadFailed")} onRetry={overviewResult.reload} />
+            <FamilyCanonicalErrorState
+              error={overviewResult.error}
+              fallbackTitle={t("loadFailed")}
+              deniedTitle={t("deniedTitle")}
+              deniedBody={t("deniedBody")}
+              onRetry={overviewResult.reload}
+            />
           </section>
         </div>
       );
@@ -158,14 +226,30 @@ function SignatureLine({
   const tErrors = useTranslations("errors");
   const router = useRouter();
   const [status, setStatus] = React.useState<FamilySignatureStatusWire | null>(null);
-  const [loadState, setLoadState] = React.useState<"loading" | "ready" | "denied" | "error">("loading");
-  const [loadMessage, setLoadMessage] = React.useState<string | null>(null);
+  const [loadState, setLoadState] = React.useState<"loading" | "ready" | "denied" | "expired" | "error">("loading");
+  const [loadError, setLoadError] = React.useState<{ code?: string; message?: string; ref?: string } | undefined>(undefined);
   const [aff, setAff] = React.useState<Record<number, boolean>>({});
   const [typedName, setTypedName] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [signError, setSignError] = React.useState<{ code: string; message: string; ref?: string } | null>(null);
   const [recorded, setRecorded] = React.useState<SignatureRowWire | null>(null);
   const [reloadTick, setReloadTick] = React.useState(0);
+  // Synchronous double-submit guard so rapid clicks in the same React batch never fire twice.
+  const inFlightRef = React.useRef(false);
+  const targetRef = React.useRef(`${learnerId}:${versionId}`);
+
+  // Reset all local signing state whenever learnerId or versionId changes.
+  React.useEffect(() => {
+    targetRef.current = `${learnerId}:${versionId}`;
+    inFlightRef.current = false;
+    setStatus(null);
+    setTypedName("");
+    setAff({});
+    setSignError(null);
+    setRecorded(null);
+    setBusy(false);
+    setLoadError(undefined);
+  }, [learnerId, versionId]);
 
   React.useEffect(() => {
     let alive = true;
@@ -175,27 +259,36 @@ function SignatureLine({
       if (!alive) return;
       if (result.status === "success" && result.data) {
         setStatus(result.data);
+        setLoadError(undefined);
         setLoadState("ready");
         return;
       }
       const error = result.status === "error" ? result.error : undefined;
+      setLoadError(error);
+      if (isSessionExpiredError(error)) {
+        setStatus(null);
+        setLoadState("expired");
+        return;
+      }
       if (isPermissionDenied(error)) {
+        clearSignatureHandoff(learnerId);
+        setStatus(null);
         setLoadState("denied");
-        setLoadMessage(error?.message ?? null);
         return;
       }
       setLoadState("error");
-      setLoadMessage(error?.message ?? null);
     })();
     return () => {
       alive = false;
     };
-  }, [versionId, reloadTick]);
+  }, [learnerId, versionId, reloadTick]);
+
+  const resolvedVersionNumber = status?.versionNumber ?? versionNumber;
 
   if (loadState === "loading") {
     return (
       <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
-        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
+        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={resolvedVersionNumber} />
         <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
           <Loading label={t("loading")} />
         </section>
@@ -203,16 +296,25 @@ function SignatureLine({
     );
   }
 
+  if (loadState === "expired") {
+    return (
+      <div className="mx-auto w-full max-w-[720px] space-y-5 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
+        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={resolvedVersionNumber} />
+        <FamilyCanonicalErrorState error={loadError ?? { code: "SVC_401" }} fallbackTitle={t("loadFailed")} />
+      </div>
+    );
+  }
+
   if (loadState === "denied") {
     return (
       <div className="mx-auto w-full max-w-[720px] space-y-5 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
-        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
-        <div role="status" className="rounded-lg border border-default bg-surface p-4">
+        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={resolvedVersionNumber} />
+        <div role="status" data-error-kind="access-denied" className="rounded-lg border border-default bg-surface p-4">
           <h2 className="text-sm font-extrabold text-ink">{t("deniedTitle")}</h2>
           <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("deniedBody")}</p>
-          {loadMessage && (
+          {loadError?.message && (
             <p className="mt-2 text-xs text-muted">
-              {t("serverSaid")} <span className="font-bold">{loadMessage}</span>
+              {t("serverSaid")} <span className="font-bold">{loadError.message}</span>
             </p>
           )}
         </div>
@@ -224,9 +326,14 @@ function SignatureLine({
   if (loadState === "error" || !status) {
     return (
       <div className="mx-auto w-full max-w-[720px] space-y-4 px-4 py-6 sm:px-6 [--focus-ring-color:var(--action-bg)]">
-        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
+        <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={resolvedVersionNumber} />
         <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
-          <ErrorState title={t("loadFailed")} body={loadMessage ?? undefined} onRetry={() => setReloadTick((n) => n + 1)} />
+          <FamilyCanonicalErrorState
+            error={loadError}
+            fallbackTitle={t("loadFailed")}
+            fallbackBody={loadError?.message ?? undefined}
+            onRetry={() => setReloadTick((n) => n + 1)}
+          />
         </section>
       </div>
     );
@@ -241,28 +348,39 @@ function SignatureLine({
   const signedText = t("signedTextTemplate", { hash: shortHash(status.contentHash) });
 
   const sign = async () => {
-    if (!canSign || !signerRole) return;
+    if (inFlightRef.current || !canSign || !signerRole) return;
     setSignError(null);
     if (!typedName.trim()) {
       setSignError({ code: "typed_name_required", message: t("typedNameRequired") });
       return;
     }
+    const expectedTarget = `${learnerId}:${versionId}`;
+    inFlightRef.current = true;
     setBusy(true);
-    const result = await createVersionSignature(versionId, {
-      signerRole,
-      intent: "agreement",
-      // consentEstablishing is deliberately NOT sent — this signed text does
-      // not establish consent, and this client never claims it does.
-      signedText,
-      signatureKind: "typed",
-      typedName: typedName.trim(),
-      versionHash: status.contentHash, // EXACTLY the displayed hash
-    });
-    setBusy(false);
+    let result: Awaited<ReturnType<typeof createVersionSignature>>;
+    try {
+      result = await createVersionSignature(versionId, {
+        signerRole,
+        intent: "agreement",
+        // consentEstablishing is deliberately NOT sent — this signed text does
+        // not establish consent, and this client never claims it does.
+        signedText,
+        signatureKind: "typed",
+        typedName: typedName.trim(),
+        versionHash: status.contentHash, // EXACTLY the displayed hash
+      });
+    } finally {
+      inFlightRef.current = false;
+      if (targetRef.current === expectedTarget) {
+        setBusy(false);
+      }
+    }
+    if (targetRef.current !== expectedTarget) return;
     if (result.status === "success" && result.data) {
       // Success asserted only from the server's response row, then confirmed
       // against the persisted projection before handing off.
       const readback = await getFamilySignatureStatus(versionId);
+      if (targetRef.current !== expectedTarget) return;
       const persisted =
         readback.status === "success" ? readback.data?.mySignatures?.find((r) => r.id === result.data!.id) ?? null : null;
       if (readback.status === "success" && readback.data) setStatus(readback.data);
@@ -277,7 +395,7 @@ function SignatureLine({
       try {
         sessionStorage.setItem(
           signatureHandoffKey(learnerId),
-          JSON.stringify({ signature: result.data, versionNumber, learnerName }),
+          JSON.stringify({ signature: result.data, versionNumber: resolvedVersionNumber, learnerName }),
         );
         handedOff = true;
       } catch {
@@ -291,12 +409,25 @@ function SignatureLine({
       setReloadTick((n) => n + 1);
       return;
     }
+    const err = result.status === "error" ? result.error : undefined;
+    if (isSessionExpiredError(err)) {
+      setLoadError(err);
+      setLoadState("expired");
+      return;
+    }
+    if (isPermissionDenied(err)) {
+      clearSignatureHandoff(learnerId);
+      setStatus(null);
+      setLoadError(err);
+      setLoadState("denied");
+      return;
+    }
     setSignError({
-      code: (result.status === "error" && result.error?.code) || "error",
-      message: errorText(result.error, t("signFailed")),
-      ref: (result.status === "error" && result.error?.ref) || undefined,
+      code: err?.code || "error",
+      message: errorText(err, t("signFailed")),
+      ref: err?.ref || undefined,
     });
-    const code = result.status === "error" ? result.error?.code : undefined;
+    const code = err?.code;
     if (code === "version_hash_mismatch" || code === "version_not_signable") {
       // The content or state changed under us — re-read so what renders is current.
       setReloadTick((n) => n + 1);
@@ -307,7 +438,7 @@ function SignatureLine({
     <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
       <div className="grid gap-6 lg:grid-cols-12">
       <main className="space-y-5 lg:col-span-8">
-      <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={versionNumber} />
+      <Header t={t} learnerId={learnerId} learnerName={learnerName} versionNumber={resolvedVersionNumber} />
 
       <p className="text-xs font-semibold text-muted">
         {t("bindingLine")} <span className="font-mono text-xs">{shortHash(status.contentHash)}</span>

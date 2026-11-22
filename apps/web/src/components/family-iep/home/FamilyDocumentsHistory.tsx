@@ -28,24 +28,35 @@ import {
   listConsents,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
-import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { DELIVERY_STATE_META } from "@/components/iep-canonical/tokens";
 import {
-  WARM,
+  DELIVERY_FAILED_EXPLANATION,
   consentKindLabel,
   consentStateLabel,
-  deliveryStateLabel,
+  derivePlanStatus,
+  familyNoticeStatusLabel,
+  filterReleasedFamilyNotices,
   formatFamilyDate,
   formatFamilyDateTime,
+  isAccessRevokedError,
   isNoPlanError,
+  isSessionExpiredError,
   meetingStatusLabel,
   meetingTypeLabel,
   noticeTypeLabel,
 } from "./familyHomeState";
-import { BackPill, FamilyLoadingSkeleton, FamilyPageHeader, OfflineBanner, WarmCard } from "./FamilyChrome";
-import { downloadParentPackage } from "./parentPackageDownload";
+import {
+  BackPill,
+  DownloadVerificationBadge,
+  FamilyCanonicalErrorState,
+  FamilyLoadingSkeleton,
+  FamilyPageHeader,
+  OfflineBanner,
+  WarmCard,
+} from "./FamilyChrome";
+import { downloadParentPackage, type ParentPackageDownloadResult } from "./parentPackageDownload";
 
 function SectionHeading({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -67,10 +78,19 @@ function noticeDeliveryIcon(state: string) {
 export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
   const t = useTranslations("familyIep.home");
   const locale = useLocale();
-  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
-  const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
+  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId], {
+    identity: learnerId,
+  });
+  const consentsResult = useResult(() => listConsents(learnerId), [learnerId], {
+    identity: learnerId,
+  });
   const [downloadBusy, setDownloadBusy] = React.useState(false);
-  const [downloadFailed, setDownloadFailed] = React.useState(false);
+  const [downloadResult, setDownloadResult] = React.useState<ParentPackageDownloadResult | null>(null);
+
+  React.useEffect(() => {
+    setDownloadResult(null);
+    setDownloadBusy(false);
+  }, [learnerId]);
 
   if (overviewResult.status === "loading") return <FamilyLoadingSkeleton />;
 
@@ -94,7 +114,12 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
     return (
       <div className="mx-auto w-full max-w-[1080px] p-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
         <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
-          <ErrorState title={t("errorTitle")} body={t("errorBody")} onRetry={overviewResult.reload} />
+          <FamilyCanonicalErrorState
+            error={overviewResult.error}
+            fallbackTitle={t("errorTitle")}
+            fallbackBody={t("errorBody")}
+            onRetry={overviewResult.reload}
+          />
         </section>
       </div>
     );
@@ -103,10 +128,34 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
   const overview = overviewResult.data;
   if (!overview) return null;
 
+  const planStatus = derivePlanStatus(overview);
+  if (planStatus === "no_plan") {
+    return (
+      <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+        <BackPill href={`/family/${learnerId}`} label={t("backToPlanNoName")} />
+        <EmptyState variant="compact" title={t("noPlanTitle")} body={t("noPlanBody")} />
+      </div>
+    );
+  }
+
   const backLabel = overview.learnerName
     ? t("backToPlan", { name: overview.learnerName })
     : t("backToPlanNoName");
   const effectiveSince = formatFamilyDate(overview.version?.effectiveStart ?? null, locale);
+  const effectiveUntil = formatFamilyDate(overview.version?.effectiveEnd ?? null, locale);
+  const scheduled = overview.scheduledVersion ?? null;
+  const scheduledStart = formatFamilyDate(scheduled?.effectiveStart ?? null, locale);
+  const releasedNotices = filterReleasedFamilyNotices(overview.notices);
+  const downloadFailedError =
+    downloadResult && !downloadResult.ok ? { code: downloadResult.errorCode ?? undefined } : undefined;
+
+  const triggerDownload = async () => {
+    setDownloadBusy(true);
+    setDownloadResult(null);
+    const res = await downloadParentPackage(learnerId);
+    setDownloadBusy(false);
+    setDownloadResult(res);
+  };
 
   return (
     <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
@@ -117,44 +166,98 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
       <section aria-labelledby="family-docs-plan" className="flex flex-col gap-2">
         <SectionHeading id="family-docs-plan">{t("docsPlanSection")}</SectionHeading>
         {overview.version ? (
-          <WarmCard className="flex flex-wrap items-center gap-3 !p-4">
-          <BookOpen className="size-5 shrink-0 text-action" aria-hidden />
+          <WarmCard className="flex flex-wrap items-center gap-3 !p-4" data-plan-status={planStatus}>
+            <BookOpen className="size-5 shrink-0 text-action" aria-hidden />
             <div className="min-w-[180px] flex-1">
               <div className="text-sm font-semibold text-ink">
                 {t("docsPlanRowTitle", { number: overview.version.versionNumber })}
               </div>
-              {effectiveSince && (
-                <div className="text-xs font-semibold text-muted">
-                  {t("docsInEffectSince", { date: effectiveSince })}
+              {planStatus === "lapsed" ? (
+                <div className="text-xs font-semibold text-amber-900">
+                  {effectiveUntil
+                    ? `Effective period ended ${effectiveUntil} — review needed`
+                    : "Effective period ended — review needed"}
                 </div>
+              ) : (
+                effectiveSince && (
+                  <div className="text-xs font-semibold text-muted">
+                    {t("docsInEffectSince", { date: effectiveSince })}
+                  </div>
+                )
               )}
             </div>
-            <span
-              className="whitespace-nowrap rounded-sm border border-success/30 bg-success/10 px-2.5 py-1 text-xs font-semibold text-emerald-800"
-            >
-              {t("docsActiveTag")}
-            </span>
+            {planStatus === "lapsed" ? (
+              <span className="whitespace-nowrap rounded-sm border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                Lapsed / Expired
+              </span>
+            ) : (
+              <span className="whitespace-nowrap rounded-sm border border-success/30 bg-success/10 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                {t("docsActiveTag")}
+              </span>
+            )}
             <button
               type="button"
               disabled={downloadBusy}
-              onClick={async () => {
-                setDownloadBusy(true);
-                setDownloadFailed(false);
-                const ok = await downloadParentPackage(learnerId);
-                setDownloadBusy(false);
-                if (!ok) setDownloadFailed(true);
-              }}
+              onClick={() => void triggerDownload()}
               className="inline-flex min-h-[44px] items-center rounded-sm border border-default bg-card px-3.5 text-sm font-semibold text-ink hover:bg-canvas-cool disabled:opacity-60"
             >
               {t("docsDownload")}
             </button>
           </WarmCard>
-        ) : (
+        ) : !scheduled ? (
           <EmptyState variant="compact" title={t("docsNoVersionTitle")} body={t("docsNoVersionBody")} />
+        ) : null}
+
+        {scheduled && (
+          <WarmCard
+            className="flex flex-wrap items-center gap-3 !p-4 border-sky-200 bg-sky-50/40"
+            data-scheduled-version={scheduled.id}
+          >
+            <BookOpen className="size-5 shrink-0 text-sky-700" aria-hidden />
+            <div className="min-w-[180px] flex-1">
+              <div className="text-sm font-semibold text-ink">
+                {t("docsPlanRowTitle", { number: scheduled.versionNumber })}
+              </div>
+              <div className="text-xs font-semibold text-sky-900">
+                {scheduledStart
+                  ? `Scheduled to begin ${scheduledStart} — upcoming, not yet in force`
+                  : "Scheduled upcoming version — not yet in force"}
+              </div>
+            </div>
+            <span className="whitespace-nowrap rounded-sm border border-sky-300 bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-900">
+              Upcoming scheduled
+            </span>
+            {!overview.version && (
+              <button
+                type="button"
+                disabled={downloadBusy}
+                onClick={() => void triggerDownload()}
+                className="inline-flex min-h-[44px] items-center rounded-sm border border-default bg-card px-3.5 text-sm font-semibold text-ink hover:bg-canvas-cool disabled:opacity-60"
+              >
+                {t("docsDownload")}
+              </button>
+            )}
+          </WarmCard>
         )}
-        {downloadFailed && (
+
+        {overview.consentsPending.length > 0 && (
+          <div
+            role="status"
+            data-replacement-under-review="true"
+            className="rounded-md border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-950"
+          >
+            Action needed — a proposed plan update or replacement is under review in your consent center.
+          </div>
+        )}
+
+        <DownloadVerificationBadge result={downloadResult} />
+        {downloadFailedError && (
           <p role="alert" className="text-xs font-bold text-error">
-            {t("downloadFailed")}
+            {isSessionExpiredError(downloadFailedError)
+              ? "Your session has expired. Please sign in again to download records."
+              : isAccessRevokedError(downloadFailedError)
+                ? "You do not have permission to download records for this learner."
+                : t("downloadFailed")}
           </p>
         )}
         <p className="text-xs font-semibold text-muted">
@@ -165,31 +268,42 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
       {/* ------------------------------ notices ---------------------------- */}
       <section aria-labelledby="family-docs-notices" className="flex flex-col gap-2">
         <SectionHeading id="family-docs-notices">{t("docsNoticesSection")}</SectionHeading>
-        {overview.notices.length === 0 ? (
+        {releasedNotices.length === 0 ? (
           <EmptyState variant="compact" title={t("docsNoticesEmptyTitle")} body={t("docsNoticesEmptyBody")} />
         ) : (
-          overview.notices.map((n) => {
+          releasedNotices.map((n) => {
             const issued = formatFamilyDate(n.issuedAt, locale);
-            const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft;
+            const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.issued;
             const DeliveryIcon = noticeDeliveryIcon(n.deliveryState);
             return (
-              <WarmCard key={n.id} className="flex flex-wrap items-center gap-3 !p-3.5">
-                <FileText className="size-5 shrink-0 text-action" aria-hidden />
-                <div className="min-w-[180px] flex-1">
-                  <div className="text-sm font-semibold text-ink">
-                    {noticeTypeLabel(t, n.noticeType)}
+              <WarmCard key={n.id} className="flex flex-col gap-2 !p-3.5" data-notice-id={n.id}>
+                <div className="flex flex-wrap items-center gap-3">
+                  <FileText className="size-5 shrink-0 text-action" aria-hidden />
+                  <div className="min-w-[180px] flex-1">
+                    <div className="text-sm font-semibold text-ink">
+                      {noticeTypeLabel(t, n.noticeType)}
+                    </div>
+                    <div className="text-xs font-semibold text-muted">
+                      {issued ? t("docsNoticeSent", { date: issued }) : t("docsNoticeNotIssued")}
+                    </div>
                   </div>
-                  <div className="text-xs font-semibold text-muted">
-                    {issued ? t("docsNoticeSent", { date: issued }) : t("docsNoticeNotIssued")}
-                  </div>
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-semibold leading-none"
+                    style={{ color: meta.text, backgroundColor: meta.bg, borderColor: `${meta.text}40` }}
+                  >
+                    <DeliveryIcon className="size-3" aria-hidden />
+                    {familyNoticeStatusLabel(n.deliveryState)}
+                  </span>
                 </div>
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-semibold leading-none"
-                  style={{ color: meta.text, backgroundColor: meta.bg, borderColor: `${meta.text}40` }}
-                >
-                  <DeliveryIcon className="size-3" aria-hidden />
-                  {deliveryStateLabel(t, n.deliveryState)}
-                </span>
+                {n.deliveryState === "delivery_failed" && (
+                  <p
+                    role="note"
+                    data-delivery-failed-note={n.id}
+                    className="rounded-sm border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950"
+                  >
+                    {DELIVERY_FAILED_EXPLANATION}
+                  </p>
+                )}
               </WarmCard>
             );
           })
@@ -232,7 +346,11 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
           </p>
         )}
         {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
-          <ErrorState title={t("docsConsentErrorTitle")} onRetry={consentsResult.reload} />
+          <FamilyCanonicalErrorState
+            error={consentsResult.error}
+            fallbackTitle={t("docsConsentErrorTitle")}
+            onRetry={consentsResult.reload}
+          />
         )}
         {consentsResult.status === "success" &&
           ((consentsResult.data ?? []).length === 0 ? (
@@ -244,10 +362,15 @@ export function FamilyDocumentsHistory({ learnerId }: { learnerId: string }) {
               const revoked = formatFamilyDate(c.revokedAt, locale);
               return (
                 <WarmCard key={c.id} className="flex flex-wrap items-center gap-3 !p-3.5">
-                <ClipboardList className="size-5 shrink-0 text-action" aria-hidden />
+                  <ClipboardList className="size-5 shrink-0 text-action" aria-hidden />
                   <div className="min-w-[180px] flex-1">
-                    <div className="text-sm font-semibold text-ink">
-                      {consentKindLabel(t, c.kind)}
+                    <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
+                      <span>{consentKindLabel(t, c.kind)}</span>
+                      {c.state === "pending" && (
+                        <span className="rounded-sm border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-900">
+                          Action needed
+                        </span>
+                      )}
                     </div>
                     <div className="text-xs font-semibold text-muted">
                       {consentStateLabel(t, c.state)}

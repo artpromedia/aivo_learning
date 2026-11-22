@@ -313,4 +313,198 @@ describe("TeacherLearnerImplementation (F2)", () => {
     expect(text()).toContain("Your case manager J. Whitfield has been notified.");
     expect(text()).toContain("doesn't pause it");
   });
+
+  it("links directly to the learner's current authorized plan (/learners/:id/iep)", async () => {
+    getTeacherImplementationLearner.mockResolvedValue({ status: "success", data: LEARNER });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    expect(container!.querySelector(`a[href="/learners/${L1}/iep"]`)).toBeTruthy();
+  });
+
+  it("never labels scheduled_only or lapsed plans as Active version N on the detail header", async () => {
+    getTeacherImplementationLearner.mockResolvedValue({
+      status: "success",
+      data: {
+        ...LEARNER,
+        planStatus: "scheduled_only",
+        activeVersion: null,
+        scheduledVersion: { id: "v4", versionNumber: 4, effectiveStart: "2027-01-15", effectiveEnd: "2027-10-02", activatedAt: "2026-11-20T00:00:00.000Z", contentHash8: "aa11bb22" },
+      },
+    });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    expect(text()).toContain("Scheduled version 4");
+    expect(text()).toContain("aa11bb22");
+    expect(text()).not.toContain("Active version 4");
+
+    if (root) act(() => root!.unmount());
+    getTeacherImplementationLearner.mockResolvedValue({
+      status: "success",
+      data: {
+        ...LEARNER,
+        planStatus: "lapsed",
+      },
+    });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    expect(text()).toContain("Lapsed version 3");
+    expect(text()).not.toContain("Active version 3");
+  });
+
+  it("renders scheduledAccommodations with a What changed diff (added, updated, removed) and upcoming duty badges in AcknowledgeBar & BlockerEscalationForm", async () => {
+    const schedLearner: TeacherLearnerImplementationWire = {
+      ...LEARNER,
+      planStatus: "in_force",
+      scheduledVersion: { id: "v4", versionNumber: 4, effectiveStart: "2027-01-15", effectiveEnd: "2027-10-02", activatedAt: "2026-11-20T00:00:00.000Z", contentHash8: "cd34ef56" },
+      accommodations: [
+        { id: "a1", name: "Extended time — 1.5×", description: "All written assessments", contexts: ["assessment"], frequency: "every occurrence", settings: ["classroom"], responsibilityId: "r1", responsibilityState: "acknowledged", acknowledgedAt: "2026-09-02T00:00:00.000Z" },
+        { id: "a-old", name: "Preferential seating", description: "Front row", contexts: ["instruction"], frequency: "daily", settings: ["classroom"], responsibilityId: null, responsibilityState: null, acknowledgedAt: null },
+      ],
+      scheduledAccommodations: [
+        { id: "a1-v4", name: "Extended time — 1.5×", description: "All written assessments and quizzes", contexts: ["assessment"], frequency: "every occurrence", settings: ["classroom", "testing"], responsibilityId: "r-sched-1", responsibilityState: "pending_ack", acknowledgedAt: null },
+        { id: "a-new", name: "Audio read-aloud", description: "Provide audio version of passages", contexts: ["reading"], frequency: "daily", settings: ["classroom"], responsibilityId: "r-sched-2", responsibilityState: "pending_ack", acknowledgedAt: null },
+      ],
+      responsibilities: [
+        { id: "r1", subjectKind: "accommodation", subjectId: "a1", subjectSummary: "Extended time — 1.5×", classContext: "Rm 114", state: "acknowledged", acknowledgedAt: "2026-09-02T00:00:00.000Z", effectiveStart: "2026-09-22", effectiveEnd: null, assignedAt: "2026-09-01T00:00:00.000Z", revision: 1 },
+        { id: "r-sched-2", versionId: "v4", appliesFromScheduledVersion: true, subjectKind: "accommodation", subjectId: "a-new", subjectSummary: "Audio read-aloud", classContext: "Rm 114", state: "pending_ack", acknowledgedAt: null, effectiveStart: "2027-01-15", effectiveEnd: null, assignedAt: "2026-11-20T00:00:00.000Z", revision: 1 },
+      ],
+    };
+    getTeacherImplementationLearner.mockResolvedValue({ status: "success", data: schedLearner });
+    acknowledgeResponsibility.mockResolvedValue({
+      status: "success",
+      data: {
+        responsibility: { ...schedLearner.responsibilities![1], state: "acknowledged", acknowledgedAt: "2026-11-21T00:00:00.000Z", personId: "me" },
+        idempotent: false,
+        receipt: { id: "rc-sched-1", actorId: "me", authorityBasis: "teacher", policyVersion: "2026.09.1", at: "2026-11-21T00:00:00.000Z", acknowledgedAt: "2026-11-21T00:00:00.000Z", statement: ACK_STATEMENT },
+      },
+    });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    expect(text()).toContain("Scheduled update: Version 4");
+    expect(text()).toContain("cd34ef56");
+    expect(text()).toContain("What changed");
+    expect(text()).toContain("Added");
+    expect(text()).toContain("Audio read-aloud");
+    expect(text()).toContain("Updated");
+    expect(text()).toContain("Removed");
+    expect(text()).toContain("Preferential seating");
+    expect(text()).toMatch(/Applies starting .*Version 4/);
+
+    // Early acknowledgment of scheduled duty works.
+    const ack = buttons().find((b) => b.textContent === "Acknowledge received")!;
+    await act(async () => { ack.click(); });
+    await flush();
+    expect(acknowledgeResponsibility).toHaveBeenCalledWith("r-sched-2");
+
+    // Blocker form labels scheduled duties clearly.
+    const trigger = buttons().find((b) => b.textContent === "I can't implement this")!;
+    await act(async () => { trigger.click(); });
+    const options = Array.from(container!.querySelectorAll("option")).map((o) => o.textContent ?? "");
+    expect(options.some((o) => o.includes("Audio read-aloud") && o.includes("Upcoming"))).toBe(true);
+  });
+
+  it("refreshes cleanly when AcknowledgeBar encounters 409 version_superseded", async () => {
+    getTeacherImplementationLearner.mockResolvedValue({ status: "success", data: LEARNER });
+    acknowledgeResponsibility.mockResolvedValue({
+      status: "error",
+      error: { code: "version_superseded", message: "Version superseded" },
+    });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    expect(getTeacherImplementationLearner).toHaveBeenCalledTimes(1);
+    const ack = buttons().find((b) => b.textContent === "Acknowledge received")!;
+    await act(async () => { ack.click(); });
+    await flush();
+    expect(text()).toMatch(/superseded/i);
+    expect(getTeacherImplementationLearner).toHaveBeenCalledTimes(2);
+  });
+
+  it("handles 401, 410, and support-reason-required distinctly and purges local observation drafts on learnerId switch", async () => {
+    getTeacherImplementationLearner.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getTeacherImplementationLearner.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Retired" } });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    expect(text()).toMatch(/retired/i);
+    if (root) act(() => root!.unmount());
+
+    getTeacherImplementationLearner.mockResolvedValueOnce({ status: "error", error: { code: "IEP_SUPPORT_REASON_REQUIRED", message: "Support reason required" } });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    expect(text()).toMatch(/audited support reason required/i);
+    if (root) act(() => root!.unmount());
+
+    // Local draft is purged when learnerId switches.
+    const L2 = "22222222-2222-4222-8222-222222222222";
+    getTeacherImplementationLearner
+      .mockResolvedValueOnce({ status: "success", data: LEARNER })
+      .mockResolvedValueOnce({ status: "success", data: { ...LEARNER, learnerId: L2, learnerName: "Sam K." } });
+    await render(<TeacherLearnerImplementation learnerId={L1} />);
+    const record = buttons().find((b) => b.textContent === "Record observation")!;
+    await act(async () => { record.click(); });
+    expect(container!.querySelector('form[aria-label="Record observation"]')).toBeTruthy();
+
+    await act(async () => {
+      root!.render(<TeacherLearnerImplementation learnerId={L2} />);
+      for (let i = 0; i < 15; i++) await Promise.resolve();
+    });
+    expect(text()).toContain("Sam K.");
+    expect(container!.querySelector('form[aria-label="Record observation"]')).toBeNull();
+  });
+});
+
+describe("TeacherImplementationInbox (F1) — planStatus, scheduled duties, and 401/403/410/support-reason states", () => {
+  it("surfaces scheduled_only and lapsed statuses without Active version wording and separates upcoming duties in the queue", async () => {
+    getTeacherImplementation.mockResolvedValue({
+      status: "success",
+      data: {
+        generatedAt: "2026-11-21T12:00:00.000Z",
+        rosterLearnerCount: 2,
+        learners: [
+          {
+            ...INBOX.learners[0],
+            planStatus: "scheduled_only",
+            scheduledVersion: { id: "v4", versionNumber: 4, effectiveStart: "2027-01-15", effectiveEnd: "2027-10-02", activatedAt: "2026-11-20T00:00:00.000Z", contentHash8: "1234abcd" },
+            responsibilities: [
+              { id: "r-sched", versionId: "v4", appliesFromScheduledVersion: true, subjectKind: "accommodation", subjectId: "a2", subjectSummary: "Audio read-aloud", classContext: "Rm 114", state: "pending_ack", acknowledgedAt: null, effectiveStart: "2027-01-15", effectiveEnd: null, assignedAt: "2026-11-20T00:00:00.000Z", revision: 1 },
+            ],
+            openBlockers: [],
+          },
+          {
+            ...INBOX.learners[0],
+            learnerId: "22222222-2222-4222-8222-222222222222",
+            learnerName: "Alex P.",
+            planStatus: "lapsed",
+            responsibilities: [],
+            openBlockers: [],
+          },
+        ],
+      },
+    });
+    await render(<TeacherImplementationInbox />);
+    expect(text()).toContain("Scheduled version 4");
+    expect(text()).toContain("1234abcd");
+    expect(text()).toContain("1 upcoming responsibility · Maya R.");
+    expect(text()).toContain("Applies starting");
+    expect(text()).toContain("Lapsed version 3");
+    expect(text()).not.toContain("active since");
+    expect(text()).not.toMatch(/activate|sign|approve|transition|author/i);
+  });
+
+  it("handles 403, 401, 410, and support-reason-required cleanly on the inbox", async () => {
+    getTeacherImplementation.mockResolvedValueOnce({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await render(<TeacherImplementationInbox />);
+    expect(text()).toMatch(/don't have access/i);
+    if (root) act(() => root!.unmount());
+
+    getTeacherImplementation.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<TeacherImplementationInbox />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getTeacherImplementation.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Retired" } });
+    await render(<TeacherImplementationInbox />);
+    expect(text()).toMatch(/retired/i);
+    if (root) act(() => root!.unmount());
+
+    getTeacherImplementation.mockResolvedValueOnce({ status: "error", error: { code: "IEP_SUPPORT_REASON_REQUIRED", message: "Need reason" } });
+    await render(<TeacherImplementationInbox />);
+    expect(text()).toMatch(/audited support reason required/i);
+  });
 });

@@ -63,4 +63,26 @@ describe("VersionBanner", () => {
     expect(text()).toContain("SUPERSEDED");
     expect(text()).toContain("Superseded by Version 7");
   });
+
+  it("scheduled renders SCHEDULED and states it is not yet in force — never CURRENT ACTIVE", () => {
+    render(<VersionBanner state="scheduled" versionNumber={5} effectiveStart="2099-02-01" effectiveEnd="2099-12-31" />);
+    expect(text()).toContain("SCHEDULED");
+    expect(text()).toContain("Version 5");
+    expect(text()).toContain("2099-02-01");
+    expect(text()).toMatch(/not yet in force/i);
+    expect(text()).not.toContain("CURRENT ACTIVE");
+  });
+
+  it("an active version with a future effectiveStart renders SCHEDULED instead of CURRENT ACTIVE", () => {
+    render(<VersionBanner state="active" versionNumber={6} effectiveStart="2099-05-01" />);
+    expect(text()).toContain("SCHEDULED");
+    expect(text()).not.toContain("CURRENT ACTIVE");
+  });
+
+  it("lapsed renders LAPSED and names the ended effective period — never CURRENT ACTIVE", () => {
+    render(<VersionBanner state="lapsed" versionNumber={3} effectiveStart="2024-09-01" effectiveEnd="2025-09-01" />);
+    expect(text()).toContain("LAPSED");
+    expect(text()).toContain("2025-09-01");
+    expect(text()).not.toContain("CURRENT ACTIVE");
+  });
 });

@@ -243,18 +243,18 @@
     "workspaceThemes": {
       "warm": {
         "colors": {
-          "canvas": "#FFFEFA",
-          "surface": "#FAFBF7",
-          "surfaceRaised": "#F1F4EC",
-          "ink": "#203E36",
-          "inkMuted": "#56645C",
-          "line": "#DEE3D9",
-          "lineStrong": "#C5CDC0",
-          "signal": "#7949C4",
-          "signalHover": "#6336AA",
-          "signalSoft": "#F0EAF8",
+          "canvas": "#FFFAF1",
+          "surface": "#FFFFFF",
+          "surfaceRaised": "#EDF4EA",
+          "ink": "#143F35",
+          "inkMuted": "#425C52",
+          "line": "#D4DFCE",
+          "lineStrong": "#B8C9B5",
+          "signal": "#6836AA",
+          "signalHover": "#562B8F",
+          "signalSoft": "#E9DCFA",
           "signalOn": "#FFFFFF",
-          "focus": "#7949C4"
+          "focus": "#6836AA"
         }
       }
     }

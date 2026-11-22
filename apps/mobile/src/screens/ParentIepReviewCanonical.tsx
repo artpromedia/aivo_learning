@@ -28,6 +28,7 @@ import { patchChangeRows } from "@/lib/iep/patchChangeRows";
 import { isPermissionDenied } from "@/components/family-iep/decide/shared";
 import { Card, Pill } from "@mobile/components/ui";
 import { EmptyState, OfflineBanner, StaleChip, Loading, ErrorState } from "@mobile/components/StateKit";
+import { useApp } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import {
   listConsents,
@@ -35,8 +36,10 @@ import {
   revokeConsent,
   createAgentSession,
   createAgentTurn,
+  isReleasedFamilyNotice,
   type CanonicalFamilyOverview,
   type ConsentWire,
+  type IepPlanStatus,
 } from "@mobile/lib/api/iepCanonical";
 import type { AgentTurnResponse } from "@aivo/iep-contracts";
 import {
@@ -82,8 +85,25 @@ type CanonicalProps = {
   overview: CanonicalFamilyOverview;
   offline?: boolean;
   dataAsOfMs?: number;
+  expiresAtMs?: number;
   reload: () => void;
 };
+
+function resolveFamilyPlanStatus(overview: CanonicalFamilyOverview): IepPlanStatus {
+  if (overview.planStatus) return overview.planStatus;
+  if (overview.version) return "in_force";
+  if (overview.scheduledVersion) return "scheduled_only";
+  return "no_plan";
+}
+
+function filterReleasedNotices(notices: CanonicalFamilyOverview["notices"]): CanonicalFamilyOverview["notices"] {
+  const check =
+    typeof isReleasedFamilyNotice === "function"
+      ? isReleasedFamilyNotice
+      : (n: { deliveryState: string; issuedAt: string | null }) =>
+          Boolean(n.issuedAt) && n.deliveryState !== "draft";
+  return notices.filter((n) => check(n));
+}
 
 function ParentIepReviewCanonicalContent({
   learnerId,
@@ -96,10 +116,14 @@ function ParentIepReviewCanonicalContent({
   overview: CanonicalFamilyOverview;
   offline?: boolean;
   dataAsOfMs?: number;
+  expiresAtMs?: number;
   reload: () => void;
 }) {
   const t = useTranslations("iep.parentReviewCanonical");
   const staleMinutes = offline && dataAsOfMs ? Math.max(0, Math.round((Date.now() - dataAsOfMs) / 60000)) : null;
+  const planStatus = resolveFamilyPlanStatus(overview);
+  const scheduled = overview.scheduledVersion ?? null;
+  const releasedNotices = filterReleasedNotices(overview.notices);
 
   return (
     <View>
@@ -114,17 +138,56 @@ function ParentIepReviewCanonicalContent({
         </View>
       ) : null}
 
-      {overview.version ? (
-        <View style={s.versionRow} accessibilityRole="text">
-          <Text style={s.versionRowText}>
-            {overview.version.effectiveStart
-              ? t("versionInEffect", { number: overview.version.versionNumber, date: overview.version.effectiveStart })
-              : t("versionOnly", { number: overview.version.versionNumber })}
+      {planStatus === "lapsed" && overview.version ? (
+        <View style={s.lapsedBanner} accessibilityRole="text" testID="parent-iep-plan-lapsed">
+          <View style={s.rowBetween}>
+            <Text style={s.lapsedTitle}>
+              {`Plan lapsed — Version ${overview.version.versionNumber}`}
+            </Text>
+            <Pill label="◷ Plan lapsed" color={C.warnInk} bg={C.warnWash} />
+          </View>
+          <Text style={s.lapsedBody}>
+            {overview.version.effectiveEnd
+              ? `Version ${overview.version.versionNumber} ended on ${overview.version.effectiveEnd} and is no longer active. It is shown for reference until a new version takes effect.`
+              : `Version ${overview.version.versionNumber} is no longer active. It is shown for reference until a new version takes effect.`}
           </Text>
+        </View>
+      ) : planStatus === "in_force" && overview.version ? (
+        <View style={s.versionRow} accessibilityRole="text" testID="parent-iep-plan-in-force">
+          <View style={s.rowBetween}>
+            <Text style={s.versionRowText}>
+              {overview.version.effectiveStart
+                ? t("versionInEffect", { number: overview.version.versionNumber, date: overview.version.effectiveStart })
+                : t("versionOnly", { number: overview.version.versionNumber })}
+            </Text>
+            <Pill label="● In force" color={C.successInkDeep} bg={C.successWash} />
+          </View>
+          {overview.version.effectiveEnd ? (
+            <Text style={s.mutedNote}>{`Effective through ${overview.version.effectiveEnd}`}</Text>
+          ) : null}
+        </View>
+      ) : planStatus === "scheduled_only" ? (
+        <View style={s.versionRow} accessibilityRole="text" testID="parent-iep-plan-scheduled-only">
+          <Text style={s.versionRowText}>No IEP version is currently in force.</Text>
+          <Text style={s.mutedNote}>An upcoming IEP version has been scheduled below.</Text>
         </View>
       ) : (
         <EmptyState title={t("noActivePlanTitle")} body={t("noActivePlanBody")} />
       )}
+
+      {scheduled ? (
+        <View style={s.scheduledBanner} accessibilityRole="text" testID="parent-iep-scheduled-version">
+          <View style={s.rowBetween}>
+            <Text style={s.scheduledTitle}>
+              {scheduled.effectiveStart
+                ? `Upcoming Version ${scheduled.versionNumber} · takes effect ${scheduled.effectiveStart}`
+                : `Upcoming Version ${scheduled.versionNumber}`}
+            </Text>
+            <Pill label="◷ Upcoming" color={C.infoInkSky} bg={C.infoWashSky} />
+          </View>
+          <Text style={s.mutedNote}>This scheduled version is upcoming and has not taken effect yet.</Text>
+        </View>
+      ) : null}
 
       <Card style={{ marginBottom: 14 }}>
         <Text style={s.cardHead}>{t("goalsHeading")}</Text>
@@ -133,7 +196,29 @@ function ParentIepReviewCanonicalContent({
             <View key={g.id} style={s.item}>
               <Text style={s.itemEyebrow}>{g.domain}</Text>
               <Text style={s.itemTitle}>{g.statement}</Text>
-              <Text style={s.body}>{g.progress}</Text>
+              <Text style={s.body}>{g.progress && g.progress.trim() ? g.progress : "No released progress yet."}</Text>
+              {g.snapshotAsOf === null ? (
+                <Text style={s.mutedNote} testID={`goal-no-released-progress-${g.id}`}>
+                  No released progress yet.
+                </Text>
+              ) : null}
+              {g.snapshotAsOf ? (
+                <Text style={s.mutedNote} testID={`goal-snapshot-as-of-${g.id}`}>
+                  {`Snapshot as of ${g.snapshotAsOf}`}
+                </Text>
+              ) : null}
+              {g.latestObservationAt ? (
+                <Text style={s.mutedNote} testID={`goal-latest-observation-${g.id}`}>
+                  {`Latest observation ${g.latestObservationAt}`}
+                </Text>
+              ) : null}
+              {g.snapshotStale === true ? (
+                <View style={s.staleSnapshotBox} testID={`goal-snapshot-stale-${g.id}`} accessibilityRole="text">
+                  <Text style={s.staleSnapshotText}>
+                    ◷ Newer observations have been logged since this released progress snapshot. Official progress updates when the team releases the next snapshot.
+                  </Text>
+                </View>
+              ) : null}
             </View>
           ))
         ) : (
@@ -149,13 +234,20 @@ function ParentIepReviewCanonicalContent({
 
       <Card style={{ marginBottom: 14 }}>
         <Text style={s.cardHead}>{t("noticesHeading")}</Text>
-        {overview.notices.length > 0 ? (
-          overview.notices.map((n) => {
-            const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft;
+        {releasedNotices.length > 0 ? (
+          releasedNotices.map((n) => {
+            const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.issued;
             return (
-              <View key={n.id} style={s.noticeRow}>
-                <Text style={s.bodyStrong} numberOfLines={2}>{n.noticeType.replace(/_/g, " ")}</Text>
-                <Pill label={visualText(meta)} color={meta.text} bg={meta.bg} />
+              <View key={n.id} style={s.noticeItem} testID={`family-notice-${n.id}`}>
+                <View style={s.noticeRow}>
+                  <Text style={s.bodyStrong} numberOfLines={2}>{n.noticeType.replace(/_/g, " ")}</Text>
+                  <Pill label={visualText(meta)} color={meta.text} bg={meta.bg} />
+                </View>
+                {n.deliveryState === "delivery_failed" ? (
+                  <Text style={s.noticeFailedNote} testID={`notice-delivery-failed-${n.id}`}>
+                    This official notice was issued by the school and is still available here, even though automatic delivery did not go through.
+                  </Text>
+                ) : null}
               </View>
             );
           })
@@ -187,6 +279,9 @@ function ParentIepReviewCanonicalContent({
 
 function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boolean }) {
   const t = useTranslations("iep.parentReviewCanonical");
+  const app = useApp();
+  const authorityUnverified = Boolean(app?.authorityUnverified);
+  const blocked = offline || authorityUnverified;
   // The list is TAGGED with the learner it was read for, inside the fetcher
   // (D01 fix round 4, verify-3 F1, the same rule as both web pages): the
   // parent screen re-renders `<Loading />` on a learner change today, but
@@ -197,10 +292,10 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
   // revoke reason survives the refresh.
   const r = useData<LearnerConsents<ConsentWire>>(
     () =>
-      offline
+      blocked
         ? present<LearnerConsents<ConsentWire>>({ learnerId, rows: [] })
         : Promise.resolve(listConsents(learnerId)).then((res) => tagConsentsWithLearner(learnerId, res)),
-    [learnerId, offline],
+    [learnerId, blocked],
     { learnerId, rows: [] },
   );
   const [consents, setConsents] = React.useState<LearnerConsents<ConsentWire> | null>(null);
@@ -219,6 +314,10 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
       <Text style={s.cardHead}>{t("consentHeading")}</Text>
       {offline ? (
         <Text style={s.mutedNote}>{t("consentOffline")}</Text>
+      ) : authorityUnverified ? (
+        <Text style={s.mutedNote} testID="consent-authority-unverified">
+          Reconnect to verify your permissions before making consent decisions.
+        </Text>
       ) : (
         <>
           {r.status === "loading" ? <Loading /> : null}
@@ -765,73 +864,82 @@ function ResolvedAgentResponse({ response }: { response: AgentTurnResponse }) {
 const s = StyleSheet.create({
   headRow: { marginBottom: 12 },
   h1: { fontFamily: FONT.heading, fontSize: 20, color: C.ink },
-  versionRow: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  versionRowText: { fontSize: 13, fontWeight: "700", color: C.ink2 },
+  versionRow: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14, gap: 4 },
+  versionRowText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink2, flexShrink: 1 },
+  lapsedBanner: { borderWidth: 1, borderColor: C.warnInk, backgroundColor: C.warnWash, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14, gap: 6 },
+  lapsedTitle: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.warnInk, flexShrink: 1 },
+  lapsedBody: { fontFamily: FONT.adultRegular, fontSize: 12.5, lineHeight: 18, color: C.ink2 },
+  scheduledBanner: { borderWidth: 1, borderColor: C.infoInkSky, backgroundColor: C.infoWashSky, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14, gap: 4 },
+  scheduledTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.infoInkSky, flexShrink: 1 },
+  staleSnapshotBox: { marginTop: 6, borderWidth: 1, borderColor: C.warnBorder, backgroundColor: C.warnWashCream, borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 8 },
+  staleSnapshotText: { fontFamily: FONT.adult, fontSize: 12, lineHeight: 17, color: C.warnInkDeep },
   cardHead: { fontFamily: FONT.heading, fontSize: 15, color: C.ink, marginBottom: 8 },
-  body: { fontSize: 14, lineHeight: 21, color: C.ink2, marginTop: 2 },
-  bodyStrong: { fontSize: 14, fontWeight: "800", color: C.ink, flexShrink: 1 },
-  mutedNote: { fontSize: 12.5, color: C.muted, lineHeight: 18 },
+  body: { fontFamily: FONT.adultRegular, fontSize: 14, lineHeight: 21, color: C.ink2, marginTop: 2 },
+  bodyStrong: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
+  mutedNote: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, lineHeight: 18 },
   item: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.border },
-  itemEyebrow: { fontSize: 12, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
-  itemTitle: { fontSize: 14, fontWeight: "800", color: C.ink, marginTop: 2 },
+  itemEyebrow: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
+  itemTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, marginTop: 2 },
   rowBetween: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
-  noticeRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.divider },
+  noticeItem: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.divider, gap: 4 },
+  noticeRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  noticeFailedNote: { fontFamily: FONT.adultRegular, fontSize: 12, lineHeight: 17, color: C.ink2 },
   consentCard: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 12, marginTop: 12 },
   decisionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
   decisionBtn: { flexGrow: 1, minHeight: 44, borderWidth: 2, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, backgroundColor: C.card },
   decisionBtnDisabled: { opacity: 0.6 },
-  decisionBtnText: { fontWeight: "800", fontSize: 13.5 },
-  linkText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
-  smallLabel: { fontSize: 12, fontWeight: "700", color: C.ink2, marginBottom: 4 },
-  input: { minHeight: 64, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, color: C.ink, fontSize: 14, textAlignVertical: "top" },
-  errorText: { color: C.dangerInk, fontWeight: "700", fontSize: 12.5, marginTop: 6 },
+  decisionBtnText: { fontFamily: FONT.adultBold, fontSize: 13.5 },
+  linkText: { color: C.primary, fontFamily: FONT.adultBold, fontSize: 12.5 },
+  smallLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, marginBottom: 4 },
+  input: { minHeight: 64, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, color: C.ink, fontFamily: FONT.adultRegular, fontSize: 14, textAlignVertical: "top" },
+  errorText: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 12.5, marginTop: 6 },
   agentOfflineCard: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.lg, padding: 14, marginBottom: 14 },
   askOpenBtn: { alignSelf: "flex-start", backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 16, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 14 },
-  askOpenBtnText: { color: C.white, fontWeight: "800", fontSize: 13.5 },
+  askOpenBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 13.5 },
   askSendBtn: { alignSelf: "flex-start", backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 18, minHeight: 40, alignItems: "center", justifyContent: "center", marginTop: 10 },
-  askSendBtnText: { color: C.white, fontWeight: "800", fontSize: 13 },
+  askSendBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 13 },
   responseHeader: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, padding: 10, gap: 4 },
-  responseHeaderText: { fontSize: 12, fontWeight: "700", color: C.muted },
-  responseHeaderVal: { color: C.ink2, fontWeight: "800" },
+  responseHeaderText: { fontFamily: FONT.adult, fontSize: 12, color: C.muted },
+  responseHeaderVal: { fontFamily: FONT.adultBold, color: C.ink2 },
   pendingCard: { marginTop: 10, alignItems: "center", gap: 6 },
   deterministicBanner: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10 },
-  deterministicBannerText: { fontSize: 12.5, fontWeight: "800", color: C.ink2 },
+  deterministicBannerText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
   refusalCard: { borderWidth: 1, borderColor: C.dangerInkDeep, backgroundColor: C.dangerWashWarm, borderRadius: RADIUS.md, padding: 12 },
-  refusalTitle: { fontSize: 13, fontWeight: "800", color: C.dangerInkDeep },
-  refusalBody: { fontSize: 13, fontWeight: "600", color: C.dangerInkDeep, marginTop: 6 },
-  refusalMeta: { fontSize: 12.5, fontWeight: "700", color: C.dangerInkDeep, marginTop: 4 },
-  answerText: { fontSize: 13.5, lineHeight: 20, color: C.ink },
+  refusalTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.dangerInkDeep },
+  refusalBody: { fontFamily: FONT.adult, fontSize: 13, color: C.dangerInkDeep, marginTop: 6 },
+  refusalMeta: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.dangerInkDeep, marginTop: 4 },
+  answerText: { fontFamily: FONT.adultRegular, fontSize: 13.5, lineHeight: 20, color: C.ink },
   notePanel: { borderWidth: 1, borderRadius: RADIUS.md, padding: 10 },
-  notePanelHead: { fontSize: 12.5, fontWeight: "800", marginBottom: 4 },
-  notePanelItem: { fontSize: 12.5, fontWeight: "600", lineHeight: 18 },
+  notePanelHead: { fontFamily: FONT.adultBold, fontSize: 12.5, marginBottom: 4 },
+  notePanelItem: { fontFamily: FONT.adult, fontSize: 12.5, lineHeight: 18 },
   proposalCard: { borderWidth: 1.5, borderStyle: "dashed", borderColor: C.primaryBorderLight, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 12, gap: 4 },
-  proposalTitle: { fontSize: 13.5, fontWeight: "800", color: C.primary },
-  proposalKv: { fontSize: 12.5, color: C.ink2, fontWeight: "600" },
-  proposalStrike: { textDecorationLine: "line-through", fontWeight: "700", color: C.ink },
-  proposalStrong: { fontWeight: "800", color: C.ink },
-  proposalFooter: { fontSize: 11.5, fontWeight: "800", color: C.primary, marginTop: 4 },
+  proposalTitle: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.primary },
+  proposalKv: { fontFamily: FONT.adult, fontSize: 12.5, color: C.ink2 },
+  proposalStrike: { textDecorationLine: "line-through", fontFamily: FONT.adultBold, color: C.ink },
+  proposalStrong: { fontFamily: FONT.adultBold, color: C.ink },
+  proposalFooter: { fontFamily: FONT.adultBold, fontSize: 11.5, color: C.primary, marginTop: 4 },
   // D01 §3 — consent binding states (C07 `binding`).
   bindingRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 6, marginBottom: 6 },
-  bindingSuperseded: { fontSize: 12, fontWeight: "800", color: C.muted, textDecorationLine: "line-through" },
+  bindingSuperseded: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, textDecorationLine: "line-through" },
   staleNotice: { borderWidth: 1, borderColor: C.warnWashAmber, backgroundColor: C.warnWashCream, borderRadius: RADIUS.md, padding: 12, marginBottom: 8 },
-  staleTitle: { fontSize: 13, fontWeight: "800", color: C.warnInkDeep },
-  staleBody: { fontSize: 12.5, lineHeight: 18, color: C.warnInkDeepest, marginTop: 4 },
+  staleTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.warnInkDeep },
+  staleBody: { fontFamily: FONT.adultRegular, fontSize: 12.5, lineHeight: 18, color: C.warnInkDeepest, marginTop: 4 },
   staleReturnBtn: { alignSelf: "flex-start", minHeight: 44, borderWidth: 1, borderColor: C.warnWashAmber, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, justifyContent: "center", marginTop: 8 },
-  staleReturnText: { fontSize: 12.5, fontWeight: "800", color: C.warnInkDeep },
+  staleReturnText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.warnInkDeep },
   unreadableNotice: { borderWidth: 1, borderColor: C.border, backgroundColor: C.border, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 4 },
-  unreadableTitle: { fontSize: 13, fontWeight: "800", color: C.ink },
+  unreadableTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
   // D01 §3 / A08 — the exact change (from → to) above the verbatim consent text.
   changeBlock: { borderWidth: 1, borderColor: C.primaryBorderLight, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 12, marginBottom: 8, gap: 2 },
-  changeEyebrow: { fontSize: 10.5, fontWeight: "800", color: C.primaryDark, textTransform: "uppercase", letterSpacing: 0.4 },
-  changeTitle: { fontSize: 13.5, fontWeight: "800", color: C.ink, marginBottom: 4 },
-  changeRow: { fontSize: 12.5, lineHeight: 18, color: C.ink2, fontWeight: "600" },
-  changeLabel: { fontWeight: "700" },
-  changeFrom: { textDecorationLine: "line-through", color: C.muted },
-  changeTo: { fontWeight: "800", color: C.ink },
-  changeSubhead: { fontSize: 12, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4, marginTop: 8 },
-  changeFooter: { fontSize: 12, fontWeight: "700", color: C.muted, marginTop: 8, lineHeight: 17 },
+  changeEyebrow: { fontFamily: FONT.adultBold, fontSize: 10.5, color: C.primaryDark, textTransform: "uppercase", letterSpacing: 0.4 },
+  changeTitle: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.ink, marginBottom: 4 },
+  changeRow: { fontFamily: FONT.adult, fontSize: 12.5, lineHeight: 18, color: C.ink2 },
+  changeLabel: { fontFamily: FONT.adultBold },
+  changeFrom: { textDecorationLine: "line-through", fontFamily: FONT.adultRegular, color: C.muted },
+  changeTo: { fontFamily: FONT.adultBold, color: C.ink },
+  changeSubhead: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4, marginTop: 8 },
+  changeFooter: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, marginTop: 8, lineHeight: 17 },
   refusalPanel: { borderWidth: 1, borderColor: C.dangerInkDeep, backgroundColor: C.dangerWashWarm, borderRadius: RADIUS.md, padding: 12, marginTop: 10 },
-  refusalPanelText: { fontSize: 12.5, fontWeight: "700", color: C.dangerInkDeep },
+  refusalPanelText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.dangerInkDeep },
   refusalPanelCode: { fontSize: 11, color: C.dangerInkDeepest, marginTop: 2, fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace" },
-  refusalPanelHint: { fontSize: 12, lineHeight: 17, color: C.dangerInkDeepest, marginTop: 4 },
+  refusalPanelHint: { fontFamily: FONT.adultRegular, fontSize: 12, lineHeight: 17, color: C.dangerInkDeepest, marginTop: 4 },
 });

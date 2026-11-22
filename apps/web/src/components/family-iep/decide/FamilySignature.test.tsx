@@ -299,4 +299,84 @@ describe("FamilySignature", () => {
     expect(container.textContent).toContain("No signature is needed from you");
     expect(findButton("Sign my line")).toBeUndefined();
   });
+
+  it("blocks duplicate submissions in the same React batch with synchronous inFlightRef guard", async () => {
+    let resolveSign!: (v: unknown) => void;
+    createVersionSignature.mockImplementation(
+      () => new Promise((resolve) => { resolveSign = resolve; }),
+    );
+    await render();
+    await checkAffirmationsAndTypeName();
+
+    const btn = findButton("Sign my line")!;
+    await act(async () => {
+      btn.click();
+      btn.click();
+    });
+    expect(createVersionSignature).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveSign({ status: "error", error: { code: "SVC_503", message: "unavailable" } });
+    });
+  });
+
+  it("falls back to overview.scheduledVersion.id and displays status.versionNumber in header", async () => {
+    getCanonicalFamilyOverview.mockResolvedValue({
+      status: "success",
+      data: {
+        ...OVERVIEW,
+        version: null,
+        scheduledVersion: { id: "v-sched", versionNumber: 5, effectiveStart: "2027-02-01" },
+      },
+    });
+    getFamilySignatureStatus.mockResolvedValue({
+      status: "success",
+      data: { ...STATUS, versionId: "v-sched", versionNumber: 5 },
+    });
+    await render();
+    expect(getFamilySignatureStatus).toHaveBeenCalledWith("v-sched");
+    expect(container.textContent).toContain("plan version 5");
+  });
+
+  it("resets typedName and affirmations when learnerId switches", async () => {
+    await render();
+    await checkAffirmationsAndTypeName();
+    expect((container.querySelector("input") as HTMLInputElement).value).toBe("Tanya Mills");
+
+    const L2 = "22222222-2222-2222-2222-222222222222";
+    getCanonicalFamilyOverview.mockResolvedValue({
+      status: "success",
+      data: { ...OVERVIEW, learnerId: L2, learnerName: "Alex Rivera", version: { id: "v2", versionNumber: 2, effectiveStart: "2026-01-01", effectiveEnd: null } },
+    });
+    getFamilySignatureStatus.mockResolvedValue({
+      status: "success",
+      data: { ...STATUS, versionId: "v2", versionNumber: 2 },
+    });
+    await act(async () => {
+      root.render(<FamilySignature learnerId={L2} viewer={{ id: "guardian-1", name: "Tanya Mills" }} />);
+    });
+    expect((container.querySelector("input") as HTMLInputElement).value).toBe("");
+    const pressed = Array.from(container.querySelectorAll("button[aria-pressed='true']"));
+    expect(pressed).toHaveLength(0);
+  });
+
+  it("handles 401 session expired distinctly and clears sessionStorage handoff on 403", async () => {
+    sessionStorage.setItem(signatureHandoffKey(L1), JSON.stringify({ signature: SIGNATURE_ROW, versionNumber: 3 }));
+    getFamilySignatureStatus.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_403", message: "Forbidden", ref: "AIVO-IEP-CANONICAL-403" },
+    });
+    await render();
+    expect(sessionStorage.getItem(signatureHandoffKey(L1))).toBeNull();
+
+    getFamilySignatureStatus.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_401", message: "Unauthorized", ref: "AIVO-IEP-CANONICAL-401" },
+    });
+    await act(async () => {
+      root.render(<FamilySignature key="401-case" learnerId={L1} viewer={{ id: "guardian-1", name: "Tanya Mills" }} />);
+    });
+    expect(container.querySelector('[data-error-kind="session-expired"]')).toBeTruthy();
+    expect(container.textContent).toContain("Sign in again");
+  });
 });

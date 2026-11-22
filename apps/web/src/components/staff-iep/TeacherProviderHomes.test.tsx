@@ -186,4 +186,43 @@ describe("ProviderHome — composes the real /providers/me/services read", () =>
     await render(<ProviderHome />);
     expect(text()).toMatch(/isn't turned on here yet/i);
   });
+
+  it("renders upcoming scheduled prescriptions separately and handles 403/401/410 distinctly", async () => {
+    getProviderServices.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        ...PROVIDER_DATA,
+        prescriptions: [
+          ...PROVIDER_DATA.prescriptions,
+          {
+            ...PROVIDER_DATA.prescriptions[0],
+            id: "rx-sched",
+            appliesFromScheduledVersion: true,
+            serviceType: "Speech therapy (updated)",
+            startDate: "2027-02-01",
+            endDate: "2027-12-31",
+          },
+        ],
+      },
+    });
+    await render(<ProviderHome />);
+    expect(text()).toContain("Upcoming scheduled prescriptions");
+    expect(text()).toContain("Speech therapy (updated)");
+    expect(text()).toContain("2027-02-01 – 2027-12-31");
+    if (root) act(() => root!.unmount());
+
+    getProviderServices.mockResolvedValueOnce({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await render(<ProviderHome />);
+    expect(text()).toMatch(/don't have access to provider services/i);
+    if (root) act(() => root!.unmount());
+
+    getProviderServices.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<ProviderHome />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getProviderServices.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Retired" } });
+    await render(<ProviderHome />);
+    expect(text()).toMatch(/retired/i);
+  });
 });

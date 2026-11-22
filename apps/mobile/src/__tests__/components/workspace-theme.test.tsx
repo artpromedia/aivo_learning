@@ -29,9 +29,9 @@ describe("mobile workspace theme module-load selection", () => {
     expect(theme.RADIUS).toEqual(NATIVE_TOKENS.radiusWarm);
     expect(theme.radiusAction).toBe(6);
     expect(theme.radiusCard).toBe(8);
-    expect(tierTheme.TIERS.early.bg).toBe("#FFFEFA");
+    expect(tierTheme.TIERS.early.bg).toBe("#FFFAF1");
     expect(tierTheme.TIERS.early.radius).toBe(10);
-    expect(tierTheme.TIERS.high.accent).toBe("#7949C4");
+    expect(tierTheme.TIERS.high.accent).toBe("#6836AA");
     expect(tierTheme.TIERS.middle.bg).toBe("#1F1535");
     expect(tierTheme.TIERS.middle.accent).toBe("#FFB700");
   });
@@ -52,8 +52,8 @@ describe("mobile workspace theme module-load selection", () => {
 
   it("creates opacity colors from the active palette", () => {
     const { theme: warm } = loadTheme(null);
-    expect(warm.colorWithAlpha(warm.C.primary, 0.75)).toBe("rgba(121, 73, 196, 0.75)");
-    expect(warm.colorWithAlpha(warm.C.primaryTint, 0.18)).toBe("rgba(155, 120, 214, 0.18)");
+    expect(warm.colorWithAlpha(warm.C.primary, 0.75)).toBe("rgba(104, 54, 170, 0.75)");
+    expect(warm.colorWithAlpha(warm.C.primaryTint, 0.18)).toBe("rgba(147, 104, 206, 0.18)");
 
     const { theme: classic } = loadTheme("classic");
     expect(classic.colorWithAlpha(classic.C.primary, 0.75)).toBe("rgba(124, 58, 237, 0.75)");

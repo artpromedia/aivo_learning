@@ -47,13 +47,16 @@ const api = vi.hoisted(() => ({
   listConsents: vi.fn(),
 }));
 
-vi.mock("@/lib/api/iepCanonical", () => ({
-  getCanonicalFamilyOverview: api.getCanonicalFamilyOverview,
-  listConsents: api.listConsents,
-  isCanonicalNotEnabled: (e?: { code?: string }) => e?.code === "IEP_CANONICAL_NOT_ENABLED",
-  createAgentSession: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
-  createAgentTurn: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
-}));
+vi.mock("@/lib/api/iepCanonical", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
+  return {
+    ...actual,
+    getCanonicalFamilyOverview: api.getCanonicalFamilyOverview,
+    listConsents: api.listConsents,
+    createAgentSession: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
+    createAgentTurn: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
+  };
+});
 
 import { FamilyHome } from "./FamilyHome";
 import { isNoPlanError, upcomingMeeting } from "./familyHomeState";
@@ -204,6 +207,137 @@ describe("FamilyHome — states derive only from real overview fields", () => {
       (a.textContent ?? "").includes("Read grade-level text with fluency"),
     );
     expect(link?.getAttribute("href")).toBe("/family/l1/goals/g1");
+  });
+
+  it("planStatus === 'lapsed' never labels the plan 'Active' or 'Signed and active' while still showing the plan record", async () => {
+    api.getCanonicalFamilyOverview.mockResolvedValue(
+      ok({
+        ...activeOverview,
+        planStatus: "lapsed",
+        version: { id: "v3", versionNumber: 3, effectiveStart: "2025-09-01", effectiveEnd: "2026-08-31" },
+      }),
+    );
+    await render(<FamilyHome learnerId="l1" />);
+    expect(text()).toContain("Plan lapsed / expired");
+    expect(text()).not.toContain("Signed and active");
+    expect(text()).not.toContain("Version 3 of the plan is active");
+    // Plan record (goals) remains visible for reference.
+    expect(text()).toContain("Read grade-level text with fluency");
+  });
+
+  it("distinguishes scheduled_only and in_force + scheduledVersion with effectiveStart shown separately", async () => {
+    api.getCanonicalFamilyOverview.mockResolvedValue(
+      ok({
+        ...activeOverview,
+        planStatus: "scheduled_only",
+        version: null,
+        scheduledVersion: { id: "v4", versionNumber: 4, effectiveStart: "2027-01-15" },
+        goals: [],
+      }),
+    );
+    await render(<FamilyHome learnerId="l1" />);
+    expect(text()).toContain("Upcoming agreed plan — Version 4");
+    expect(text()).toContain("2027");
+    expect(text()).not.toContain("Signed and active");
+
+    api.getCanonicalFamilyOverview.mockResolvedValue(
+      ok({
+        ...activeOverview,
+        planStatus: "in_force",
+        scheduledVersion: { id: "v4", versionNumber: 4, effectiveStart: "2027-01-15" },
+      }),
+    );
+    await render(<FamilyHome learnerId="l1" />);
+    expect(text()).toContain("Version 3 of the plan is active");
+    expect(text()).toContain("Upcoming scheduled replacement — Version 4");
+    expect(container!.querySelector('[data-scheduled-version="v4"]')).toBeTruthy();
+  });
+
+  it("displays goal snapshotAsOf, latestObservationAt, stale indicator, and 'No released progress yet'", async () => {
+    api.getCanonicalFamilyOverview.mockResolvedValue(
+      ok({
+        ...activeOverview,
+        goals: [
+          {
+            id: "g1",
+            statement: "Read grade-level text with fluency",
+            domain: "reading",
+            progress: "on track",
+            snapshotAsOf: "2026-09-10T00:00:00Z",
+            latestObservationAt: "2026-09-25T00:00:00Z",
+            snapshotStale: true,
+          },
+          {
+            id: "g2",
+            statement: "Write a structured paragraph",
+            domain: "written_expression",
+            progress: "no progress data has been recorded yet",
+            snapshotAsOf: null,
+            latestObservationAt: null,
+            snapshotStale: false,
+          },
+        ],
+      }),
+    );
+    await render(<FamilyHome learnerId="l1" />);
+    expect(container!.querySelector('[data-snapshot-as-of="2026-09-10T00:00:00Z"]')).toBeTruthy();
+    expect(container!.querySelector('[data-latest-observation-at="2026-09-25T00:00:00Z"]')).toBeTruthy();
+    expect(container!.querySelector('[data-snapshot-stale="true"]')).toBeTruthy();
+    expect(text()).toContain("No released progress yet");
+  });
+
+  it("displays downloaded copy contentHash and redacted receipt ID after downloading parent package", async () => {
+    api.getCanonicalFamilyOverview.mockResolvedValue(ok(activeOverview));
+    const origFetch = globalThis.fetch;
+    const origCreateObjectURL = URL.createObjectURL;
+    const origRevokeObjectURL = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn(() => "blob:test");
+    URL.revokeObjectURL = vi.fn();
+    globalThis.fetch = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers({
+        "content-type": "application/json",
+        "x-iep-content-hash": "sha256-deadbeef1234567890",
+        "x-export-receipt-id": "rcpt-1234567890-abcd",
+      }),
+      text: async () => JSON.stringify({ activeVersion: { contentHash: "sha256-deadbeef1234567890" }, receiptId: "rcpt-1234567890-abcd" }),
+    })) as unknown as typeof fetch;
+
+    try {
+      await render(<FamilyHome learnerId="l1" />);
+      const downloadBtn = Array.from(container!.querySelectorAll("button")).find((b) =>
+        (b.textContent ?? "").includes("Download your records"),
+      );
+      expect(downloadBtn).toBeTruthy();
+      await act(async () => {
+        downloadBtn!.click();
+      });
+      expect(text()).toContain("sha256-deadbeef1234567890");
+      expect(text()).toContain("rcpt…abcd");
+      expect(text()).not.toContain("rcpt-1234567890-abcd");
+    } finally {
+      globalThis.fetch = origFetch;
+      URL.createObjectURL = origCreateObjectURL;
+      URL.revokeObjectURL = origRevokeObjectURL;
+    }
+  });
+
+  it("distinguishes 401 session expired, 403 access revoked, and 503 service unavailable", async () => {
+    api.getCanonicalFamilyOverview.mockResolvedValue(err("SVC_401", "Unauthorized", "AIVO-IEP-CANONICAL-401"));
+    await render(<FamilyHome learnerId="l1" />);
+    expect(container!.querySelector('[data-error-kind="session-expired"]')).toBeTruthy();
+    expect(text()).toContain("Sign in again");
+
+    api.getCanonicalFamilyOverview.mockResolvedValue(err("SVC_403", "Forbidden", "AIVO-IEP-CANONICAL-403"));
+    await render(<FamilyHome learnerId="l1" />);
+    expect(container!.querySelector('[data-error-kind="access-denied"]')).toBeTruthy();
+    expect(text()).toContain("Access not permitted");
+
+    api.getCanonicalFamilyOverview.mockResolvedValue(err("SERVICE_UNREACHABLE", "Down", "AIVO-IEP-CANONICAL-503"));
+    await render(<FamilyHome learnerId="l1" />);
+    expect(container!.querySelector('[data-error-kind="service-unavailable"]')).toBeTruthy();
+    expect(text()).toContain("Service temporarily unavailable");
   });
 });
 

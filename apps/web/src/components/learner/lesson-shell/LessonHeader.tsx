@@ -74,10 +74,12 @@ export function LessonHeader({
       className="sticky top-0 z-30 bg-white/95 backdrop-blur"
       style={{ borderBottom: "1px solid var(--learner-warm-divider)" }}
     >
-      <div className="mx-auto flex max-w-[1280px] items-center gap-3 px-4 py-2.5 lg:px-6">
-        <TutorAvatar name={tutor.name} src={avatarSrc} tintColor={tutor.tint} size={46} />
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 px-4 py-2.5 sm:flex sm:gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-6">
+        <div className="flex items-center gap-2 lg:justify-self-start">
+          <TutorAvatar name={tutor.name} src={avatarSrc} tintColor={tutor.tint} size={46} />
+        </div>
+        <div className="order-3 col-span-2 min-w-0 text-center sm:order-none sm:col-span-1 sm:text-start lg:justify-self-center lg:text-center">
+          <div className="flex items-center justify-center gap-2 sm:justify-start lg:justify-center">
             {/* The shell's one h1: the tutor owns this room, and the name is
                 present in every step state (the prompt heading changes per
                 step and is absent on welcome). */}
@@ -97,7 +99,7 @@ export function LessonHeader({
             {tutor.promise ?? lessonTitle ?? ""}
           </div>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center justify-end gap-2 lg:ml-0 lg:justify-self-end">
           {focusSession !== undefined && <FocusStatusChip session={focusSession} />}
           {minutesLeft != null && (
             <span role="status" className="whitespace-nowrap rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">

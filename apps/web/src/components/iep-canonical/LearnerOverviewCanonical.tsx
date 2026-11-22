@@ -5,17 +5,42 @@ import Link from "next/link";
 import { Sparkles, Microscope } from "lucide-react";
 import {
   getCanonicalLearnerOverview,
+  getLearnerImplementation,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
+  isSupportReasonRequired,
   type CanonicalLearnerOverview,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { EmptyState } from "@/components/states/EmptyState";
-import { StaffPage, StaffPageHeader, StaffSection, StaffStateBlock, STAFF_PRIMARY_BUTTON, STAFF_SECONDARY_BUTTON } from "@/components/staff-iep/ui/StaffPage";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { StaffNotice, StaffPage, StaffPageHeader, StaffSection, StaffStateBlock, STAFF_PRIMARY_BUTTON, STAFF_SECONDARY_BUTTON } from "@/components/staff-iep/ui/StaffPage";
 import { NotEnabledState } from "./NotEnabledState";
 import { VersionBanner } from "./VersionBanner";
 import { GoalProgressStatusCard } from "./GoalProgress";
 import { Pill } from "./Pill";
 import { CONSENT_STATE_META, DELIVERY_STATE_META } from "./tokens";
+
+function isUnauthorizedError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+function isForbiddenError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  if (isSupportReasonRequired(error)) return false;
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "IEP_CAPABILITY_REQUIRED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
+}
 
 /** The version that amends/supersedes the rendered one, if the wire data names one. */
 function successorNumber(overview: CanonicalLearnerOverview): number | null {
@@ -25,12 +50,67 @@ function successorNumber(overview: CanonicalLearnerOverview): number | null {
 }
 
 export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
-  const r = useResult(() => getCanonicalLearnerOverview(learnerId), [learnerId]);
+  const r = useResult(() => getCanonicalLearnerOverview(learnerId), [learnerId], { identity: learnerId });
+  const implR = useResult(() => getLearnerImplementation(learnerId), [learnerId], { identity: learnerId });
 
   if (r.status === "loading") return <StaffPage><StaffPageHeader title="IEP overview — canonical" /><StaffStateBlock kind="loading" title="Loading canonical IEP overview…" /></StaffPage>;
 
   if (r.status === "error") {
     if (isCanonicalNotEnabled(r.error)) return <StaffPage><NotEnabledState /></StaffPage>;
+    if (isCanonicalRetired(r.error)) {
+      return (
+        <StaffPage>
+          <StaffPageHeader title="IEP overview — canonical" />
+          <StaffNotice role="alert" tone="warning">
+            {r.error?.message || "This canonical IEP overview route has been retired."}
+          </StaffNotice>
+        </StaffPage>
+      );
+    }
+    if (isSupportReasonRequired(r.error)) {
+      return (
+        <StaffPage>
+          <StaffPageHeader title="IEP overview — canonical" />
+          <PermissionDenied
+            title="Audited support reason required"
+            body="Viewing this learner's canonical IEP overview under an administrative or support role requires a recorded purpose."
+            actionLabel="Back to caseload"
+            actionHref="/staff/me/caseload"
+          />
+        </StaffPage>
+      );
+    }
+    if (isUnauthorizedError(r.error)) {
+      return (
+        <StaffPage>
+          <StaffPageHeader title="IEP overview — canonical" />
+          <StaffNotice
+            role="alert"
+            tone="warning"
+            action={
+              <Link href="/signin" className={STAFF_PRIMARY_BUTTON}>
+                Log in again
+              </Link>
+            }
+          >
+            Your session has expired. Please log in again to load this learner&apos;s IEP overview.
+          </StaffNotice>
+        </StaffPage>
+      );
+    }
+    if (isForbiddenError(r.error)) {
+      return (
+        <StaffPage>
+          <StaffPageHeader title="IEP overview — canonical" />
+          <PermissionDenied
+            title="You don't have access to this learner's IEP overview"
+            body="Your account is not assigned to this learner's IEP team or authorized caseload. This access attempt was logged."
+            actionLabel="Back to caseload"
+            actionHref="/staff/me/caseload"
+          />
+        </StaffPage>
+      );
+    }
     if (r.error?.code === "IEP_CANONICAL_NO_PLAN") {
       return (
         <StaffPage>
@@ -50,10 +130,23 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
   const overview = r.data;
   if (!overview) return null;
 
+  const impl = implR.status === "success" ? implR.data : null;
+  const scheduledVersion = impl?.scheduledVersion ?? null;
+  const planStatus = impl?.planStatus;
+  const renderedSummary = overview.renderedVersion
+    ? overview.versions.find((v) => v.id === overview.renderedVersion!.id)
+    : undefined;
+
   const versionState = overview.renderedVersion
-    ? overview.renderedVersion.id === overview.plan.activeVersionId
-      ? "active"
-      : "draft"
+    ? scheduledVersion && overview.renderedVersion.id === scheduledVersion.id
+      ? "scheduled"
+      : planStatus === "scheduled_only"
+        ? "scheduled"
+        : planStatus === "lapsed" && overview.renderedVersion.id === overview.plan.activeVersionId
+          ? "lapsed"
+          : overview.renderedVersion.id === overview.plan.activeVersionId
+            ? "active"
+            : overview.renderedVersion.state
     : "historical";
 
   const unsigned = overview.signatureStatus?.required.filter((s) => !s.signed) ?? [];
@@ -63,6 +156,27 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
     <StaffPage width="wide">
       <StaffPageHeader
         title="IEP overview — canonical"
+        meta={
+          planStatus ? (
+            <span
+              className={
+                planStatus === "in_force"
+                  ? "rounded-pill bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800"
+                  : planStatus === "scheduled_only"
+                    ? "rounded-pill bg-sky-100 px-2.5 py-0.5 text-xs font-extrabold text-sky-900"
+                    : "rounded-pill bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-900"
+              }
+            >
+              {planStatus === "in_force"
+                ? "Plan status: In force"
+                : planStatus === "scheduled_only"
+                  ? "Plan status: Scheduled only"
+                  : planStatus === "lapsed"
+                    ? "Plan status: Lapsed"
+                    : `Plan status: ${planStatus.replace(/_/g, " ")}`}
+            </span>
+          ) : undefined
+        }
         actions={
           <>
           <Link
@@ -85,12 +199,23 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
         <VersionBanner
           state={versionState}
           versionNumber={overview.renderedVersion.versionNumber}
+          effectiveStart={renderedSummary?.effectiveStart ?? overview.plan.effectiveStart}
+          effectiveEnd={renderedSummary?.effectiveEnd ?? overview.plan.effectiveEnd}
           supersededByVersionNumber={successorNumber(overview)}
         />
       ) : (
         <div role="status" className="rounded-input border border-default bg-surface px-4 py-3 text-sm font-bold text-muted">
           No version has been created for this plan yet.
         </div>
+      )}
+
+      {scheduledVersion && scheduledVersion.id !== overview.renderedVersion?.id && (
+        <VersionBanner
+          state="scheduled"
+          versionNumber={scheduledVersion.versionNumber}
+          effectiveStart={scheduledVersion.effectiveStart}
+          effectiveEnd={scheduledVersion.effectiveEnd}
+        />
       )}
 
       <StaffSection headingId="goals-heading" title="Goals" bodyClassName="flex flex-col gap-2.5">

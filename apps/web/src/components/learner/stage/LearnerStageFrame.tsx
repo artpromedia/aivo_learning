@@ -46,13 +46,17 @@ export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget =
       dir={preferences.dir} className={styles.frame} aria-labelledby="learner-stage-prompt"
       style={{ "--stage-access-target": `${minimumTarget}px`, "--stage-workspace": `${T.geometry.workspacePercent}fr`, "--stage-coach": `${T.geometry.coachPercent}fr` } as React.CSSProperties}>
       <header className={styles.header}>
-        <div className={styles.exit}>{slots.exit}</div>
-        {slots.promptAudio != null && <div className={styles.exit}>{slots.promptAudio}</div>}
+        <div className={styles.headerStart}>
+          <div className={styles.exit}>{slots.exit}</div>
+          {slots.promptAudio != null && <div className={styles.exit}>{slots.promptAudio}</div>}
+        </div>
         <details className={styles.prompt}>
           <summary id="learner-stage-prompt">{slots.prompt}</summary>
           <div className={styles.fullPrompt} tabIndex={0}>{slots.prompt}</div>
         </details>
-        {slots.progress != null && <div className={styles.progress}>{slots.progress}</div>}
+        <div className={styles.headerEnd}>
+          {slots.progress != null && <div className={styles.progress}>{slots.progress}</div>}
+        </div>
       </header>
       <div className={styles.board}>
         <div className={styles.workspace} tabIndex={0}>{slots.workspace}</div>

@@ -5,6 +5,7 @@ import { FamilyReleasedReports } from "./FamilyReleasedReports";
 
 const canonical = vi.hoisted(() => ({
   listFamilyProgressReports: vi.fn(),
+  getFamilyProgressReport: vi.fn(),
   acknowledgeFamilyProgressReport: vi.fn(),
 }));
 
@@ -26,6 +27,7 @@ const report = (over: Record<string, unknown> = {}) => ({
   releasedAt: "2026-11-01T15:00:00.000Z",
   deliveryState: "delivered",
   contentHash: "hash-v1",
+  viewedAt: null,
   acknowledgedAt: null,
   goalCount: 3,
   ...over,
@@ -46,6 +48,58 @@ describe("FamilyReleasedReports", () => {
     expect(link.getAttribute("href")).toContain("/api/iep-canonical/progress-reports/report-1/download");
     expect(link.hasAttribute("download")).toBe(true);
     expect(screen.getByText(`${R}.receiptNote`)).toBeTruthy();
+  });
+
+  it("View report calls getFamilyProgressReport, renders preview, and displays viewedAt separately from acknowledgedAt", async () => {
+    canonical.getFamilyProgressReport.mockResolvedValue(
+      ok({
+        id: "report-1",
+        periodLabel: "Fall 2026",
+        releasedAt: "2026-11-01T15:00:00.000Z",
+        contentHash: "hash-v1",
+        viewedAt: "2026-11-02T09:15:00.000Z",
+        acknowledgedAt: null,
+        summary: "Steady gains in oral reading fluency.",
+        goals: [
+          { goalId: "g1", domain: "reading", statement: "Read grade-level passages", progress: "on track", snapshotAsOf: "2026-10-30T00:00:00.000Z" },
+        ],
+      }),
+    );
+    canonical.listFamilyProgressReports
+      .mockResolvedValueOnce(ok({ reports: [report()] }))
+      .mockResolvedValue(ok({ reports: [report({ viewedAt: "2026-11-02T09:15:00.000Z", acknowledgedAt: null })] }));
+
+    render(<FamilyReleasedReports learnerId="learner-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /View report/i }));
+
+    expect(canonical.getFamilyProgressReport).toHaveBeenCalledWith("report-1");
+    expect(await screen.findByText("Steady gains in oral reading fluency.")).toBeTruthy();
+    expect(document.querySelector('[data-viewed-report="report-1"]')).toBeTruthy();
+    // Separate viewed receipt shown, while acknowledge button remains independent (not acknowledged yet).
+    await waitFor(() => expect(document.querySelector("[data-viewed]")).toBeTruthy());
+    expect(document.querySelector("[data-acknowledged]")).toBeNull();
+    expect(screen.getByRole("button", { name: new RegExp(`${R}.acknowledge`) })).toBeTruthy();
+  });
+
+  it("resets viewed report preview when learnerId switches", async () => {
+    canonical.getFamilyProgressReport.mockResolvedValue(
+      ok({
+        id: "report-1",
+        periodLabel: "Fall 2026",
+        releasedAt: "2026-11-01T15:00:00.000Z",
+        contentHash: "hash-v1",
+        viewedAt: "2026-11-02T09:15:00.000Z",
+        summary: "Learner 1 confidential summary",
+      }),
+    );
+    const view = render(<FamilyReleasedReports learnerId="learner-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: /View report/i }));
+    expect(await screen.findByText("Learner 1 confidential summary")).toBeTruthy();
+
+    canonical.listFamilyProgressReports.mockResolvedValue(ok({ reports: [] }));
+    view.rerender(<FamilyReleasedReports learnerId="learner-2" />);
+    await waitFor(() => expect(document.querySelector("[data-viewed-report]")).toBeNull());
+    expect(screen.queryByText("Learner 1 confidential summary")).toBeNull();
   });
 
   it("says so when nothing has been released, without implying a report exists", async () => {
@@ -101,7 +155,7 @@ describe("FamilyReleasedReports", () => {
     expect(keys[0]).toBe(keys[1]);
   });
 
-  it("shows the not-enabled state for a district that has not cut over, and a plain refusal when access is denied", async () => {
+  it("shows not-enabled, 403 denied, 401 session expired, and 503 unavailable states distinctly", async () => {
     canonical.listFamilyProgressReports.mockResolvedValue({ status: "error", error: { code: "IEP_CANONICAL_NOT_ENABLED", message: "not enabled" } });
     const first = render(<FamilyReleasedReports learnerId="learner-1" />);
     await waitFor(() => expect(first.container.textContent).not.toContain("familyIep.engage.common.loading"));
@@ -112,5 +166,15 @@ describe("FamilyReleasedReports", () => {
     canonical.listFamilyProgressReports.mockResolvedValue({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
     render(<FamilyReleasedReports learnerId="learner-1" />);
     expect(await screen.findByText(`${R}.deniedTitle`)).toBeTruthy();
+    cleanup();
+
+    canonical.listFamilyProgressReports.mockResolvedValue({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    render(<FamilyReleasedReports learnerId="learner-1" />);
+    expect(await screen.findByText(/Your session has expired/i)).toBeTruthy();
+    cleanup();
+
+    canonical.listFamilyProgressReports.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "Down" } });
+    render(<FamilyReleasedReports learnerId="learner-1" />);
+    expect(await screen.findByText(/Service temporarily unavailable/i)).toBeTruthy();
   });
 });

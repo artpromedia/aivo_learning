@@ -42,13 +42,16 @@ vi.mock("next/link", () => ({
 
 const api = vi.hoisted(() => ({ getCanonicalFamilyOverview: vi.fn() }));
 
-vi.mock("@/lib/api/iepCanonical", () => ({
-  getCanonicalFamilyOverview: api.getCanonicalFamilyOverview,
-  listConsents: vi.fn(async () => ({ status: "success", data: [] })),
-  isCanonicalNotEnabled: (e?: { code?: string }) => e?.code === "IEP_CANONICAL_NOT_ENABLED",
-  createAgentSession: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
-  createAgentTurn: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
-}));
+vi.mock("@/lib/api/iepCanonical", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
+  return {
+    ...actual,
+    getCanonicalFamilyOverview: api.getCanonicalFamilyOverview,
+    listConsents: vi.fn(async () => ({ status: "success", data: [] })),
+    createAgentSession: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
+    createAgentTurn: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
+  };
+});
 
 import { FamilyProgressExplanation } from "./FamilyProgressExplanation";
 
@@ -119,5 +122,30 @@ describe("FamilyProgressExplanation — worded record only", () => {
     api.getCanonicalFamilyOverview.mockResolvedValue(ok({ ...overview, goals: [] }));
     await render(<FamilyProgressExplanation learnerId="l1" />);
     expect(text()).toContain("No goals recorded yet");
+  });
+
+  it("renders lapsed banner while keeping goals visible, and displays snapshot freshness and stale indicator", async () => {
+    api.getCanonicalFamilyOverview.mockResolvedValue(
+      ok({
+        ...overview,
+        planStatus: "lapsed",
+        goals: [
+          {
+            id: "g1",
+            statement: "Read grade-level text with fluency",
+            domain: "reading",
+            progress: "on track",
+            snapshotAsOf: "2026-09-01T00:00:00Z",
+            latestObservationAt: "2026-09-20T00:00:00Z",
+            snapshotStale: true,
+          },
+        ],
+      }),
+    );
+    await render(<FamilyProgressExplanation learnerId="l1" />);
+    expect(text()).toContain("Plan lapsed / expired");
+    expect(container!.querySelector('[data-snapshot-stale="true"]')).toBeTruthy();
+    expect(container!.querySelector('[data-snapshot-as-of="2026-09-01T00:00:00Z"]')).toBeTruthy();
+    expect(container!.querySelector('[data-latest-observation-at="2026-09-20T00:00:00Z"]')).toBeTruthy();
   });
 });

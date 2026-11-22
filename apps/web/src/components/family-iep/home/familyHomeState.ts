@@ -29,9 +29,23 @@
  * version list are staff-gated reads (`requireStaffOnLearner`) with no field
  * in the family overview — deriving them would mean fabricating.
  */
-import type { CanonicalFamilyOverview, MeetingSummaryWire } from "@/lib/api/iepCanonical";
+import {
+  isReleasedFamilyNotice,
+  type CanonicalFamilyOverview,
+  type FamilyOverviewGoalWire,
+  type IepPlanStatus,
+  type MeetingSummaryWire,
+} from "@/lib/api/iepCanonical";
 
-export type FamilyPlanPhase = "noPlan" | "preparing" | "active";
+export type FamilyPlanPhase = "noPlan" | "preparing" | "scheduled" | "active" | "lapsed";
+
+const FALLBACK_RELEASED_NOTICE_STATES = new Set([
+  "issued",
+  "delivered",
+  "viewed",
+  "acknowledged",
+  "delivery_failed",
+]);
 
 /**
  * True when the overview read failed because no canonical plan exists for
@@ -39,13 +53,161 @@ export type FamilyPlanPhase = "noPlan" | "preparing" | "active";
  * case; the typed client surfaces it as code `SVC_404` /
  * ref `AIVO-IEP-CANONICAL-404` (see lib/api/iepCanonical.ts callCanonical).
  */
-export function isNoPlanError(error: { code: string; ref?: string } | undefined): boolean {
-  return error?.code === "SVC_404" || error?.ref === "AIVO-IEP-CANONICAL-404";
+export function isNoPlanError(error: { code?: string; ref?: string } | undefined): boolean {
+  return (
+    error?.code === "SVC_404" ||
+    error?.code === "IEP_CANONICAL_NO_PLAN" ||
+    error?.ref === "AIVO-IEP-CANONICAL-404"
+  );
 }
 
-/** Phase for a LOADED overview (the noPlan phase never has an overview). */
-export function derivePhase(overview: Pick<CanonicalFamilyOverview, "version">): Exclude<FamilyPlanPhase, "noPlan"> {
-  return overview.version ? "active" : "preparing";
+/** True when the canonical plane rejected the request because the session expired (401). */
+export function isSessionExpiredError(error: { code?: string; ref?: string } | undefined): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHORIZED" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "SESSION_EXPIRED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+/** True when access to this learner's canonical records was denied/revoked (403). */
+export function isAccessRevokedError(error: { code?: string; ref?: string } | undefined): boolean {
+  if (!error) return false;
+  if (error.code === "IEP_CANONICAL_NOT_ENABLED") return false;
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "CONSENT_DECISION_DENIED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
+}
+
+/** True when the canonical service is temporarily unavailable or unreachable (502/503/504). */
+export function isServiceUnavailableError(error: { code?: string; ref?: string } | undefined): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_503" ||
+    error.code === "SVC_502" ||
+    error.code === "SVC_504" ||
+    error.code === "SERVICE_UNREACHABLE" ||
+    error.code === "SERVICE_UNAVAILABLE" ||
+    error.ref === "AIVO-IEP-CANONICAL-503" ||
+    error.ref === "AIVO-IEP-CANONICAL-502"
+  );
+}
+
+/**
+ * Effective plan status derived solely from the server's `planStatus` field,
+ * with backwards-compatible fallback for payloads that predate `planStatus`.
+ */
+export function derivePlanStatus(
+  overview: Pick<CanonicalFamilyOverview, "planStatus" | "version" | "scheduledVersion">,
+): IepPlanStatus {
+  if (overview.planStatus) return overview.planStatus;
+  if (overview.version) return "in_force";
+  if (overview.scheduledVersion) return "scheduled_only";
+  return "none_in_force";
+}
+
+/** Phase for a LOADED overview (a 404 or `planStatus: "no_plan"` yields `"noPlan"`). */
+export function derivePhase(
+  overview: Pick<CanonicalFamilyOverview, "planStatus" | "version" | "scheduledVersion">,
+): FamilyPlanPhase {
+  const status = derivePlanStatus(overview);
+  if (status === "no_plan") return "noPlan";
+  if (status === "lapsed") return "lapsed";
+  if (status === "scheduled_only") return "scheduled";
+  if (status === "in_force") return "active";
+  return "preparing";
+}
+
+/**
+ * Defensive family-release allowlist: unpublished drafts (`draft` or missing
+ * `issuedAt`) never render on family screens.
+ */
+export function filterReleasedFamilyNotices<T extends { deliveryState: string; issuedAt: string | null }>(
+  notices: readonly T[] | null | undefined,
+): T[] {
+  if (!Array.isArray(notices)) return [];
+  const check =
+    typeof isReleasedFamilyNotice === "function"
+      ? isReleasedFamilyNotice
+      : (n: { deliveryState: string; issuedAt: string | null }) =>
+          Boolean(n.issuedAt) && FALLBACK_RELEASED_NOTICE_STATES.has(n.deliveryState);
+  return notices.filter((n) => check(n));
+}
+
+export const DELIVERY_FAILED_EXPLANATION =
+  "This official notice was issued by the school and is still available here despite a channel delivery failure.";
+
+/** Plain-language notice delivery status derived solely from server `deliveryState`. */
+export function familyNoticeStatusLabel(deliveryState: string): string {
+  switch (deliveryState) {
+    case "issued":
+      return "Sent";
+    case "delivered":
+      return "Received";
+    case "viewed":
+      return "Received · Viewed";
+    case "acknowledged":
+      return "Received · Acknowledged";
+    case "delivery_failed":
+      return "Sent · Delivery issue";
+    default:
+      return humanize(deliveryState);
+  }
+}
+
+/** Plain-language family request status derived solely from server request state. */
+export function familyRequestPlainStatus(state: string): string {
+  switch (state) {
+    case "submitted":
+    case "acknowledged":
+    case "in_review":
+      return "Awaiting school response";
+    case "responded":
+      return "Received";
+    case "closed":
+      return "Closed";
+    case "withdrawn":
+      return "Withdrawn";
+    default:
+      return humanize(state);
+  }
+}
+
+export interface GoalFreshnessInfo {
+  snapshotAsOfLabel: string | null;
+  latestObservationLabel: string | null;
+  isStale: boolean;
+  noReleasedProgress: boolean;
+}
+
+/** Derive honest freshness metadata from the goal's server-served snapshot fields. */
+export function describeGoalFreshness(
+  goal: Pick<FamilyOverviewGoalWire, "progress" | "snapshotAsOf" | "latestObservationAt" | "snapshotStale">,
+  locale = "en",
+): GoalFreshnessInfo {
+  const snapshotAsOfLabel = formatFamilyDate(goal.snapshotAsOf, locale);
+  const latestObservationLabel = formatFamilyDate(goal.latestObservationAt, locale);
+  const isStale = goal.snapshotStale === true;
+  const noReleasedProgress =
+    !snapshotAsOfLabel &&
+    !latestObservationLabel &&
+    (goal.snapshotAsOf === null ||
+      !goal.progress?.trim() ||
+      /no (released )?progress/i.test(goal.progress));
+  return { snapshotAsOfLabel, latestObservationLabel, isStale, noReleasedProgress };
+}
+
+/** Redacts an export receipt identifier for display while keeping prefix/suffix verifiable. */
+export function redactReceiptId(receiptId: string): string {
+  const trimmed = receiptId.trim();
+  if (trimmed.length <= 8) return trimmed;
+  return `${trimmed.slice(0, 4)}…${trimmed.slice(-4)}`;
 }
 
 /**

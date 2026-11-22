@@ -37,11 +37,13 @@ import {
 import {
   getProviderServices,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
   type ServiceDeliveryWire,
   type ServicePrescriptionWire,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { useLearnerNames } from "@/lib/api/useLearnerNames";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { WorkQueueTile } from "@/components/iep-canonical/WorkQueueTile";
 import { Pill } from "@/components/iep-canonical/Pill";
@@ -49,9 +51,30 @@ import { SERVICE_SESSION_OUTCOME_META } from "@/components/iep-canonical/tokens"
 import { Freshness } from "@/components/iep-canonical/Freshness";
 import { StaffKpiGrid } from "./StaffHomeChrome";
 
+function isUnauthorizedError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+function isForbiddenError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "IEP_CAPABILITY_REQUIRED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
+}
+
 export function ProviderHome() {
   const t = useTranslations("staffIep.homes.provider");
   const tCommon = useTranslations("common");
+  const tName = useTranslations("iep.canonical");
   const r = useResult(() => getProviderServices(), []);
   const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
   React.useEffect(() => {
@@ -82,6 +105,45 @@ export function ProviderHome() {
         </StaffPage>
       );
     }
+    if (isCanonicalRetired(r.error)) {
+      return (
+        <StaffPage width="default">
+          <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+          <StaffNotice role="alert" tone="warning">
+            {r.error?.message || "This canonical provider route has been retired."}
+          </StaffNotice>
+        </StaffPage>
+      );
+    }
+    if (isUnauthorizedError(r.error)) {
+      return (
+        <StaffPage width="default">
+          <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+          <StaffNotice
+            role="alert"
+            tone="warning"
+            action={
+              <Link href="/signin" className={STAFF_PRIMARY_BUTTON}>
+                Log in again
+              </Link>
+            }
+          >
+            Your session has expired. Please log in again to load your provider services.
+          </StaffNotice>
+        </StaffPage>
+      );
+    }
+    if (isForbiddenError(r.error)) {
+      return (
+        <StaffPage width="default">
+          <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+          <PermissionDenied
+            title="You don't have access to provider services"
+            body="Your account does not currently hold service provider access. Contact your school administrator if you believe this is an error."
+          />
+        </StaffPage>
+      );
+    }
     return (
       <StaffPage width="default">
         <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
@@ -95,6 +157,7 @@ export function ProviderHome() {
 
   const minutesLogged = data.sessions.reduce((sum, s) => sum + s.deliveredMinutes, 0);
   const prescriptionsById = new Map(data.prescriptions.map((p) => [p.id, p]));
+  const scheduledPrescriptions = data.prescriptions.filter((p) => p.appliesFromScheduledVersion === true);
 
   return (
     <StaffPage>
@@ -127,6 +190,35 @@ export function ProviderHome() {
           <WorkQueueTile label={t("kpi.learners")} count={learnerIds.length} deepLink="#staff-provider-sessions" />
         </StaffKpiGrid>
       </StaffSection>
+
+      {scheduledPrescriptions.length > 0 && (
+        <StaffSection
+          id="staff-provider-upcoming"
+          headingId="staff-provider-upcoming-heading"
+          title="Upcoming scheduled prescriptions"
+          description="Prescriptions from scheduled IEP versions not yet in effect. Do not log current sessions against these future lines."
+          bodyClassName="min-w-0"
+        >
+          <ul className="flex min-w-0 flex-col gap-1.5">
+            {scheduledPrescriptions.map((p) => (
+              <li
+                key={p.id}
+                className="flex min-w-0 flex-wrap items-center gap-2 rounded-card border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-xs"
+              >
+                <StaffChip tone="info">Upcoming (scheduled)</StaffChip>
+                <span className="font-bold text-ink">{nameFor(p.learnerId) ?? tName("nameUnavailable")}</span>
+                <span className="font-bold text-ink-2">{p.serviceType}</span>
+                <span className="text-muted-strong">
+                  ({p.startDate} – {p.endDate})
+                </span>
+                <Link href={`/learners/${encodeURIComponent(p.learnerId)}/iep`} className={STAFF_LINK}>
+                  {t("openLearnerIep")}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </StaffSection>
+      )}
 
       <StaffSection id="staff-provider-sessions" headingId="staff-provider-sessions-heading" title={t("queueTitle")} description={t("queueSubtitle")} bodyClassName="min-w-0">
         {data.sessions.length === 0 ? (

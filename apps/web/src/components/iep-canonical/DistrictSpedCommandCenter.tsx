@@ -31,6 +31,7 @@ import {
   getDistrictSpedSummary,
   getDistrictRecommendationPipeline,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
   type DistrictSpedSummaryWire,
   type DistrictRecommendationPipelineWire,
 } from "@/lib/api/iepCanonical";
@@ -52,9 +53,19 @@ function perLearnerDrilldownEnabled(d: DistrictSettings): boolean {
   return raw === true || raw === "true";
 }
 
-function isForbidden(error?: { code: string; message?: string }): boolean {
+function isUnauthorized(error?: { code: string; ref?: string }): boolean {
   if (!error) return false;
-  if (/^SVC_403$/.test(error.code)) return true;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+function isForbidden(error?: { code: string; message?: string; ref?: string }): boolean {
+  if (!error) return false;
+  if (/^SVC_403$/.test(error.code) || error.code === "FORBIDDEN" || error.code === "IEP_CAPABILITY_REQUIRED" || error.ref === "AIVO-IEP-CANONICAL-403") return true;
   return /forbidden/i.test(error.message ?? "");
 }
 
@@ -88,8 +99,8 @@ function lifecycleRows(summary: DistrictSpedSummaryWire): QueueRow[] {
 }
 
 export function DistrictSpedCommandCenter({ districtId }: { districtId: string }) {
-  const summaryR = useResult(() => getDistrictSpedSummary(districtId), [districtId]);
-  const pipelineR = useResult(() => getDistrictRecommendationPipeline(districtId), [districtId]);
+  const summaryR = useResult(() => getDistrictSpedSummary(districtId), [districtId], { identity: districtId });
+  const pipelineR = useResult(() => getDistrictRecommendationPipeline(districtId), [districtId], { identity: districtId });
   const settingsR = useResult(() => getDistrictSettings(), []);
   const [summaryFetchedAt, setSummaryFetchedAt] = React.useState<number | null>(null);
 
@@ -107,6 +118,36 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
 
   if (summaryR.status === "error") {
     if (isCanonicalNotEnabled(summaryR.error)) return <NotEnabledState />;
+    if (isCanonicalRetired(summaryR.error)) {
+      return (
+        <div className="mx-auto max-w-lg p-5">
+          <div role="alert" className="rounded-lg border border-default bg-card p-5">
+            <h1 className="text-sm font-extrabold text-ink">This district SPED summary route has been retired</h1>
+            <p className="mt-1.5 text-xs text-ink-2">
+              {summaryR.error?.message || "This canonical route has been retired."}
+            </p>
+          </div>
+        </div>
+      );
+    }
+    if (isUnauthorized(summaryR.error)) {
+      return (
+        <div className="mx-auto max-w-lg p-5">
+          <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-5">
+            <h1 className="text-sm font-extrabold text-amber-950">Your session has expired</h1>
+            <p className="mt-1.5 text-xs text-amber-900">
+              Please log in again to load the district SPED command center.
+            </p>
+            <Link
+              href="/signin"
+              className="mt-3 inline-flex min-h-[40px] items-center rounded-pill bg-action px-4 text-xs font-extrabold text-white"
+            >
+              Log in again
+            </Link>
+          </div>
+        </div>
+      );
+    }
     if (isForbidden(summaryR.error)) {
       return (
         <div className="mx-auto max-w-lg p-5">
@@ -136,10 +177,40 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
   const drilldownPending = settingsR.status === "loading";
 
   const lifecycle = lifecycleRows(summary);
+  const reviewsDue30 = summary.reviewsDueIn30Days;
   const complianceRows: QueueRow[] = [
-    { key: "overdue-annual-reviews", label: "Overdue annual reviews", count: summary.overdueAnnualReviews.count, unavailableReason: summary.overdueAnnualReviews.unavailableReason === "suppressed_small_cohort" ? "suppressed (fewer than 10 learners)" : undefined },
-    { key: "unsigned-active-versions", label: "Unsigned active versions", count: summary.unsignedActiveVersions.count, unavailableReason: summary.unsignedActiveVersions.unavailableReason === "suppressed_small_cohort" ? "suppressed (fewer than 10 learners)" : undefined },
-    { key: "consents-pending", label: "Consents pending", count: summary.consentsPending.count, unavailableReason: summary.consentsPending.unavailableReason === "suppressed_small_cohort" ? "suppressed (fewer than 10 learners)" : undefined },
+    {
+      key: "overdue-annual-reviews",
+      label: "Overdue annual reviews",
+      count: summary.overdueAnnualReviews.count,
+      unavailableReason: summary.overdueAnnualReviews.unavailableReason === "suppressed_small_cohort" ? "suppressed (fewer than 10 learners)" : undefined,
+      detail: summary.overdueAnnualReviews.unavailableReason ? "Counts under 10 are suppressed to protect learner privacy." : undefined,
+    },
+    {
+      key: "reviews-due-in-30-days",
+      label: "Annual reviews due in 30 days",
+      count: reviewsDue30 ? reviewsDue30.count : null,
+      unavailableReason: reviewsDue30
+        ? reviewsDue30.unavailableReason === "suppressed_small_cohort"
+          ? "suppressed (fewer than 10 learners)"
+          : undefined
+        : "not reported by this service",
+      detail: reviewsDue30?.unavailableReason ? "Counts under 10 are suppressed to protect learner privacy." : undefined,
+    },
+    {
+      key: "unsigned-active-versions",
+      label: "Unsigned active versions",
+      count: summary.unsignedActiveVersions.count,
+      unavailableReason: summary.unsignedActiveVersions.unavailableReason === "suppressed_small_cohort" ? "suppressed (fewer than 10 learners)" : undefined,
+      detail: summary.unsignedActiveVersions.unavailableReason ? "Counts under 10 are suppressed to protect learner privacy." : undefined,
+    },
+    {
+      key: "consents-pending",
+      label: "Consents pending",
+      count: summary.consentsPending.count,
+      unavailableReason: summary.consentsPending.unavailableReason === "suppressed_small_cohort" ? "suppressed (fewer than 10 learners)" : undefined,
+      detail: summary.consentsPending.unavailableReason ? "Counts under 10 are suppressed to protect learner privacy." : undefined,
+    },
   ];
 
   return (
@@ -178,6 +249,48 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
         </div>
       )}
 
+      {/* Explicit governance boundaries: Invitations vs Professional Assignments vs IEP Decision Rights */}
+      <section aria-labelledby="governance-boundaries-heading" className="rounded-md border border-default bg-card p-4">
+        <h2 id="governance-boundaries-heading" className="font-heading text-sm font-bold text-ink">
+          Governance &amp; authority boundaries
+        </h2>
+        <p className="mt-1 text-xs text-muted-strong">
+          Account access, school administration, and legal IEP decision authority are managed separately and never conflated:
+        </p>
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-input border border-default bg-surface p-3 text-xs">
+            <div className="font-extrabold text-ink">Invitations</div>
+            <p className="mt-1 text-muted-strong">
+              Onboards staff accounts only. Accepting an invitation does not grant school caseload scope or IEP decision rights.
+            </p>
+            <Link
+              href="/admin/district/invitations"
+              className="mt-2 inline-block font-bold text-action underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              Manage invitations →
+            </Link>
+          </div>
+          <div className="rounded-input border border-default bg-surface p-3 text-xs">
+            <div className="font-extrabold text-ink">Professional Assignments</div>
+            <p className="mt-1 text-muted-strong">
+              Grants durable school or district administrative assignments. Oversight scope alone never grants IEP signing or approval authority.
+            </p>
+            <Link
+              href="/admin/district/admins"
+              className="mt-2 inline-block font-bold text-action underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              Manage professional assignments →
+            </Link>
+          </div>
+          <div className="rounded-input border border-default bg-surface p-3 text-xs">
+            <div className="font-extrabold text-ink">IEP Decision Rights</div>
+            <p className="mt-1 text-muted-strong">
+              Plan team memberships govern who may review, approve, sign, or consent on an individual plan — assigned per plan, never inherited from district admin roles.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="lifecycle-heading" className="flex flex-col gap-2.5">
         <h2 id="lifecycle-heading" className="font-heading text-base font-bold text-ink">IEP lifecycle pipeline</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -190,7 +303,7 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
 
       <section aria-labelledby="compliance-heading" className="flex flex-col gap-2.5">
         <h2 id="compliance-heading" className="font-heading text-base font-bold text-ink">Compliance &amp; consent</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {complianceRows.map((r) => (
             <WorkQueueTile
               key={r.key}

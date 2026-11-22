@@ -60,6 +60,8 @@ export interface CachedLearningProfile {
   /** Device clock time this snapshot was cached — the ONLY timestamp the
    *  offline banner shows as "last synced". */
   cachedAt: number;
+  /** Epoch ms when this offline snapshot expires and must be purged (24h max or earlier server-provided expiry). */
+  expiresAt: number;
 }
 
 export interface LearningProfileCacheOptions {
@@ -67,6 +69,31 @@ export interface LearningProfileCacheOptions {
 }
 
 const DEFAULT_KEY = "@aivo/learning-profile-cache";
+
+/** Maximum offline lifetime for a cached learning-profile projection (24 hours). */
+export const DEFAULT_LEARNING_PROFILE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function resolveExpiry(
+  cachedAt: number,
+  explicit?: number | string | null,
+  ttlMs: number = DEFAULT_LEARNING_PROFILE_CACHE_TTL_MS,
+): number {
+  const maxExpiry = cachedAt + Math.max(0, ttlMs);
+  if (typeof explicit === "number" && Number.isFinite(explicit)) {
+    return Math.min(explicit, maxExpiry);
+  }
+  if (typeof explicit === "string" && explicit.trim()) {
+    const parsed = Date.parse(explicit);
+    if (Number.isFinite(parsed)) return Math.min(parsed, maxExpiry);
+  }
+  return maxExpiry;
+}
+
+function entryExpiresAt(entry: Partial<CachedLearningProfile> & { cachedAt: number }): number {
+  return typeof entry.expiresAt === "number" && Number.isFinite(entry.expiresAt)
+    ? entry.expiresAt
+    : entry.cachedAt + DEFAULT_LEARNING_PROFILE_CACHE_TTL_MS;
+}
 
 export class LearningProfileCache {
   private readonly store: KeyValueStore;
@@ -94,40 +121,68 @@ export class LearningProfileCache {
 
   /** Replace the cached snapshot for one learner (one entry per learner). */
   async put(
-    entry: { learnerId: string; projection: LearningProfileProjection },
+    entry: {
+      learnerId: string;
+      projection: LearningProfileProjection;
+      expiresAt?: number | string | null;
+      ttlMs?: number;
+    },
     now: () => number = Date.now,
   ): Promise<void> {
     const owner = this.owner();
+    const cachedAt = now();
+    const expiresAt = resolveExpiry(cachedAt, entry.expiresAt, entry.ttlMs);
     const entries = await this.all();
-    const next = entries.filter((e) => e.learnerId !== entry.learnerId);
-    next.push({
-      learnerId: entry.learnerId,
-      ...(owner ? { accountId: owner } : {}),
-      projection: entry.projection,
-      cachedAt: now(),
-    });
+    const next = entries.filter((e) => e.learnerId !== entry.learnerId && entryExpiresAt(e) > cachedAt);
+    if (expiresAt > cachedAt) {
+      next.push({
+        learnerId: entry.learnerId,
+        ...(owner ? { accountId: owner } : {}),
+        projection: entry.projection,
+        cachedAt,
+        expiresAt,
+      });
+    }
     try {
-      await writeJson(this.store, this.key, next);
+      if (next.length === 0) await this.store.removeItem(this.key);
+      else await writeJson(this.store, this.key, next);
     } catch {
       /* a failed write degrades to "no offline copy" — never crashes a render */
     }
   }
 
-  /** The last-cached snapshot for one learner (current account only), or null. */
-  async get(learnerId: string): Promise<CachedLearningProfile | null> {
+  /**
+   * The last-cached non-expired snapshot for one learner (current account only),
+   * or null on miss/expiry. Expired entries are automatically purged.
+   */
+  async get(learnerId: string, now: () => number = Date.now): Promise<CachedLearningProfile | null> {
     const owner = this.owner();
+    const currentNow = now();
     const entries = await this.all();
-    return entries.find((e) => e.learnerId === learnerId && LearningProfileCache.ownedBy(e, owner)) ?? null;
+    const live = entries.filter((e) => entryExpiresAt(e) > currentNow);
+    if (live.length !== entries.length) {
+      try {
+        if (live.length === 0) await this.store.removeItem(this.key);
+        else await writeJson(this.store, this.key, live);
+      } catch {
+        /* ignore purge write failure */
+      }
+    }
+    const found = live.find((e) => e.learnerId === learnerId && LearningProfileCache.ownedBy(e, owner));
+    if (!found) return null;
+    return { ...found, expiresAt: entryExpiresAt(found) };
   }
 
   /** Drop one learner's cached snapshot (any 401/403, or a child switch). */
   async remove(learnerId: string): Promise<void> {
     const entries = await this.all();
     const next = entries.filter((e) => e.learnerId !== learnerId);
-    if (next.length !== entries.length) await writeJson(this.store, this.key, next);
+    if (next.length === entries.length) return;
+    if (next.length === 0) await this.store.removeItem(this.key);
+    else await writeJson(this.store, this.key, next);
   }
 
-  /** Drop everything (sign-out / account switch hygiene). */
+  /** Drop everything (sign-out / account switch / role switch hygiene). */
   async clear(): Promise<void> {
     await this.store.removeItem(this.key);
   }

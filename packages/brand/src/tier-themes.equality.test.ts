@@ -86,29 +86,29 @@ describe("tier-theme token consolidation equivalence", () => {
 describe("warm tier-theme variants", () => {
   const warmColorOverrides = {
     EARLY: {
-      bg: "#FFFEFA",
-      surface: "#FAFBF7",
-      surfaceAlt: "#F1F4EC",
-      primary: "#7949C4",
-      primarySoft: "#F0EAF8",
+      bg: "#FFFAF1",
+      surface: "#FFFFFF",
+      surfaceAlt: "#EDF4EA",
+      primary: "#6836AA",
+      primarySoft: "#E9DCFA",
     },
     MIDDLE: {
-      primary: "#7949C4",
-      primarySoft: "#F0EAF8",
+      primary: "#6836AA",
+      primarySoft: "#E9DCFA",
     },
     HIGH: {
-      bg: "#FFFEFA",
-      surface: "#FAFBF7",
-      surfaceAlt: "#F1F4EC",
-      primary: "#7949C4",
-      primarySoft: "#F0EAF8",
+      bg: "#FFFAF1",
+      surface: "#FFFFFF",
+      surfaceAlt: "#EDF4EA",
+      primary: "#6836AA",
+      primarySoft: "#E9DCFA",
     },
   } as const;
 
   const warmMobileOverrides = {
-    EARLY: { tabBar: "#FAFBF7", tabBarActive: "#7949C4", border: "#DEE3D9" },
+    EARLY: { tabBar: "#FFFFFF", tabBarActive: "#6836AA", border: "#D4DFCE" },
     MIDDLE: {},
-    HIGH: { tabBar: "#FAFBF7", tabBarActive: "#7949C4", border: "#DEE3D9" },
+    HIGH: { tabBar: "#FFFFFF", tabBarActive: "#6836AA", border: "#D4DFCE" },
   } as const;
 
   for (const tier of ["EARLY", "MIDDLE", "HIGH"] as const) {

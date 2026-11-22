@@ -16,11 +16,13 @@
  */
 import {
   getGoalProgress,
+  getLearnerImplementation,
   getLearnerTimeline,
   getSignatureStatus,
   getStaffCaseload,
   getVersion,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
   listConsents,
   listLearnerNotices,
   listLearnerPlans,
@@ -36,6 +38,7 @@ import {
   type CanonicalVersionSummaryWire,
   type ConsentWire,
   type GoalProgressSnapshotWire,
+  type LearnerImplementationWire,
   type LearnerTimelineWire,
   type MeetingDetailWire,
   type MeetingSummaryWire,
@@ -100,6 +103,8 @@ export interface CaseRecord {
   notices: CaseSlice<NoticeWire[]>;
   team: CaseSlice<TeamMembershipWire[]>;
   timeline: CaseSlice<LearnerTimelineWire>;
+  /** Live implementation view: in-force + scheduled versions and responsibilities. */
+  implementation: CaseSlice<LearnerImplementationWire>;
   /** When this client-side composition finished — not a server timestamp. */
   assembledAt: string;
 }
@@ -115,8 +120,18 @@ const MEETING_DETAIL_CAP = 8;
  */
 export function isCaseAccessDenied(error: CaseError | undefined): boolean {
   if (!error) return false;
-  if (error.code === "SVC_403" || error.code === "SVC_404") return true;
+  if (error.code === "SVC_403" || error.code === "SVC_404" || error.code === "FORBIDDEN" || error.code === "IEP_CAPABILITY_REQUIRED") return true;
   return error.ref === "AIVO-IEP-CANONICAL-403" || error.ref === "AIVO-IEP-CANONICAL-404";
+}
+
+export function isCaseUnauthorized(error: CaseError | undefined): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
 }
 
 export async function loadCaseRecord(learnerId: string): Promise<Result<CaseRecord>> {
@@ -136,7 +151,7 @@ export async function loadCaseRecord(learnerId: string): Promise<Result<CaseReco
     };
   }
 
-  const [versionsR, consentsR, meetingsR, recommendationsR, noticesR, teamR, timelineR, caseloadR] =
+  const [versionsR, consentsR, meetingsR, recommendationsR, noticesR, teamR, timelineR, caseloadR, implementationR] =
     await Promise.all([
       listPlanVersions(plan.id),
       listConsents(learnerId),
@@ -149,6 +164,7 @@ export async function loadCaseRecord(learnerId: string): Promise<Result<CaseReco
       // learner names server-side for the caller's own caseload. A learner
       // the caller serves in another capacity simply stays unresolved.
       getStaffCaseload(),
+      getLearnerImplementation(learnerId),
     ]);
 
   const versions = toSlice(versionsR);
@@ -229,9 +245,10 @@ export async function loadCaseRecord(learnerId: string): Promise<Result<CaseReco
       notices: toSlice(noticesR),
       team: toSlice(teamR),
       timeline: toSlice(timelineR),
+      implementation: toSlice(implementationR),
       assembledAt: new Date().toISOString(),
     },
   };
 }
 
-export { isCanonicalNotEnabled };
+export { isCanonicalNotEnabled, isCanonicalRetired };

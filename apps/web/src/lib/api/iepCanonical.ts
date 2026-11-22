@@ -55,17 +55,45 @@ const PROXY = "/api/iep-canonical";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
+type AccessDeniedListener = (event: { status: number; code: string; path: string }) => void;
+const accessDeniedListeners = new Set<AccessDeniedListener>();
+
+/**
+ * Subscribe to canonical 401/403 access denials so protected client caches
+ * (e.g. mobile scoped caches, web session/local drafts) purge immediately
+ * when authority is revoked or expires.
+ */
+export function onCanonicalAccessDenied(listener: AccessDeniedListener): () => void {
+  accessDeniedListeners.add(listener);
+  return () => {
+    accessDeniedListeners.delete(listener);
+  };
+}
+
+function notifyCanonicalAccessDenied(status: number, code: string, path: string): void {
+  if (status !== 401 && status !== 403) return;
+  for (const listener of accessDeniedListeners) {
+    try {
+      listener({ status, code, path });
+    } catch {
+      /* listener isolation */
+    }
+  }
+}
+
 async function callCanonical<T>(
   path: string,
-  init?: { method?: Method; body?: unknown },
+  init?: { method?: Method; body?: unknown; supportReason?: string },
 ): Promise<Result<T>> {
   let res: Response;
   try {
+    const reason = init?.supportReason?.trim();
     res = await fetch(apiUrl(`${PROXY}${path}`), {
       method: init?.method ?? "GET",
       headers: {
         accept: "application/json",
         ...(init?.body !== undefined ? { "content-type": "application/json" } : {}),
+        ...(reason ? { "x-support-reason": reason } : {}),
         ...authHeaders(),
       },
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
@@ -107,10 +135,12 @@ async function callCanonical<T>(
   const errField = raw?.error;
   if (errField && typeof errField === "object") {
     const e = errField as { code?: string; message?: string; ref?: string };
+    const code = e.code ?? `SVC_${res.status}`;
+    notifyCanonicalAccessDenied(res.status, code, path);
     return {
       status: "error",
       error: {
-        code: e.code ?? `SVC_${res.status}`,
+        code,
         message: e.message ?? "Request failed",
         ref: e.ref ?? `AIVO-IEP-CANONICAL-${res.status}`,
       },
@@ -120,6 +150,7 @@ async function callCanonical<T>(
   // iep-svc's own raw error shape: { error: "Forbidden", code?: "..." }.
   const message = typeof errField === "string" ? errField : "Request failed";
   const code = typeof raw?.code === "string" ? raw.code : `SVC_${res.status}`;
+  notifyCanonicalAccessDenied(res.status, code, path);
   return { status: "error", error: { code, message, ref: `AIVO-IEP-CANONICAL-${res.status}`, details: raw ?? undefined } };
 }
 
@@ -131,6 +162,11 @@ export function isCanonicalNotEnabled(error: { code: string } | undefined): bool
 /** True when the canonical proxy (or, eventually, iep-svc itself) answered with a typed 410. */
 export function isCanonicalRetired(error: { code: string } | undefined): boolean {
   return error?.code === "IEP_CANONICAL_RETIRED";
+}
+
+/** True when a canonical read requires a purpose-audited x-support-reason header. */
+export function isSupportReasonRequired(error: { code: string } | undefined): boolean {
+  return error?.code === "IEP_SUPPORT_REASON_REQUIRED" || error?.code === "support_reason_required";
 }
 
 /* ----------------------------- Agent workspace --------------------------- */
@@ -1429,11 +1465,24 @@ export async function getCanonicalLearnerOverview(learnerId: string): Promise<Re
 
 /* -------------------------- Family (parent) overview ----------------------- */
 
+export type IepPlanStatus = "in_force" | "lapsed" | "scheduled_only" | "none_in_force" | "no_plan";
+
+export interface ScheduledVersionSummaryWire {
+  id: string;
+  versionNumber: number;
+  effectiveStart: string | null;
+  effectiveEnd?: string | null;
+  activatedAt?: string | null;
+  contentHash8?: string;
+}
+
 export interface FamilyOverviewVersionWire {
   id: string;
   versionNumber: number;
   effectiveStart: string | null;
   effectiveEnd: string | null;
+  contentHash?: string | null;
+  contentHash8?: string | null;
 }
 
 export interface FamilyOverviewGoalWire {
@@ -1442,6 +1491,9 @@ export interface FamilyOverviewGoalWire {
   domain: string;
   /** Already worded server-side — never a bare number. */
   progress: string;
+  snapshotAsOf?: string | null;
+  latestObservationAt?: string | null;
+  snapshotStale?: boolean;
 }
 
 export interface FamilyOverviewConsentWire {
@@ -1457,11 +1509,31 @@ export interface FamilyOverviewNoticeWire {
   issuedAt: string | null;
 }
 
+/**
+ * Positive release allowlist matching backend `family-release.ts`: families
+ * may only ever see notices that have been issued (never unpublished drafts).
+ */
+export const FAMILY_RELEASED_NOTICE_STATES = new Set<string>([
+  "issued",
+  "delivered",
+  "viewed",
+  "acknowledged",
+  "delivery_failed",
+]);
+
+export function isReleasedFamilyNotice(notice: { deliveryState: string; issuedAt: string | null }): boolean {
+  return Boolean(notice.issuedAt) && FAMILY_RELEASED_NOTICE_STATES.has(notice.deliveryState);
+}
+
 export interface CanonicalFamilyOverview {
   learnerId: string;
   /** Resolved from `learners.name`, tenant-scoped to the same authz boundary as the row — `null` renders honestly, never a placeholder name. */
   learnerName: string | null;
+  /** Effective-version status from the shared backend selector. */
+  planStatus?: IepPlanStatus;
   version: FamilyOverviewVersionWire | null;
+  /** Upcoming activated version whose effectiveStart is in the future. Show as upcoming, never as current. */
+  scheduledVersion?: ScheduledVersionSummaryWire | null;
   goals: FamilyOverviewGoalWire[];
   consentsPending: FamilyOverviewConsentWire[];
   notices: FamilyOverviewNoticeWire[];
@@ -1470,6 +1542,22 @@ export interface CanonicalFamilyOverview {
 
 export function getCanonicalFamilyOverview(learnerId: string): Promise<Result<CanonicalFamilyOverview>> {
   return callCanonical(`/family/${encodeURIComponent(learnerId)}/overview`);
+}
+
+export interface ParentPackageWire {
+  generatedAt: string;
+  learnerId: string;
+  receiptId?: string;
+  planStatus?: IepPlanStatus;
+  activeVersion: (FamilyOverviewVersionWire & { contentHash?: string | null }) | null;
+  scheduledVersion?: ScheduledVersionSummaryWire | null;
+  goals: FamilyOverviewGoalWire[];
+  accommodations?: { id: string; name?: string; description: string; contexts?: string[]; frequency?: string | null }[];
+  notices?: FamilyOverviewNoticeWire[];
+}
+
+export function getParentPackage(learnerId: string): Promise<Result<ParentPackageWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/export/parent-package`);
 }
 
 /* ---------------------- Oversight read models (district/school/staff) ------ */
@@ -1491,7 +1579,7 @@ export interface CohortCount {
 
 /**
  * `GET /api/iep/district/:districtId/summary` — cohort-suppressed counts by
- * ADR 0010 lifecycle state plus three compliance aggregates. Contains NO
+ * ADR 0010 lifecycle state plus compliance aggregates. Contains NO
  * learner identifiers anywhere (server-side projection, not client
  * filtering) — see `read-models.ts` `getIepDistrictSummary`.
  */
@@ -1499,6 +1587,7 @@ export interface DistrictSpedSummaryWire {
   districtId: string;
   byLifecycle: Record<string, CohortCount>;
   overdueAnnualReviews: CohortCount;
+  reviewsDueIn30Days?: CohortCount;
   unsignedActiveVersions: CohortCount;
   consentsPending: CohortCount;
 }
@@ -1687,13 +1776,15 @@ export interface SchoolCaseloadWire {
 
 export function getSchoolSpedCaseload(
   schoolId: string,
-  opts?: { limit?: number; offset?: number },
+  opts?: { limit?: number; offset?: number; supportReason?: string },
 ): Promise<Result<SchoolCaseloadWire>> {
   const params = new URLSearchParams();
   if (opts?.limit != null) params.set("limit", String(opts.limit));
   if (opts?.offset != null) params.set("offset", String(opts.offset));
   const qs = params.toString();
-  return callCanonical(`/schools/${encodeURIComponent(schoolId)}/sped/caseload${qs ? `?${qs}` : ""}`);
+  return callCanonical(`/schools/${encodeURIComponent(schoolId)}/sped/caseload${qs ? `?${qs}` : ""}`, {
+    supportReason: opts?.supportReason,
+  });
 }
 
 /** One goal's evidence status (`read-models.ts` `getIepEvidenceReadiness`). */
@@ -1730,6 +1821,7 @@ export interface ServicePrescriptionWire {
   learnerId: string;
   planId: string;
   versionId: string;
+  appliesFromScheduledVersion?: boolean;
   serviceType: string;
   category: "special_education" | "related_service" | "supplementary" | string;
   providerRole: string;
@@ -2018,6 +2110,8 @@ export type ResponsibilitySubjectKind =
 
 export interface ResponsibilityWire {
   id: string;
+  versionId?: string;
+  appliesFromScheduledVersion?: boolean;
   subjectKind: ResponsibilitySubjectKind;
   subjectId: string;
   subjectSummary: string;
@@ -2057,6 +2151,8 @@ export interface TeacherImplementationLearnerWire {
   learnerName: string | null;
   planId: string;
   activeVersion: ActiveVersionSummaryWire;
+  scheduledVersion?: ActiveVersionSummaryWire | null;
+  planStatus?: IepPlanStatus;
   caseManager: CaseManagerContactWire | null;
   upcomingMeeting: UpcomingMeetingWire | null;
   accommodationCount: number;
@@ -2079,6 +2175,7 @@ export function getTeacherImplementation(): Promise<Result<TeacherImplementation
 
 export interface AccommodationCardWire {
   id: string;
+  versionId?: string;
   name: string;
   description: string;
   contexts: string[];
@@ -2126,10 +2223,13 @@ export interface TeacherLearnerImplementationWire {
   /** `active` or `no_active_version` (draft only / superseded / no plan). */
   state: "active" | "no_active_version" | string;
   planId?: string;
+  planStatus?: IepPlanStatus;
   activeVersion: ActiveVersionSummaryWire | null;
+  scheduledVersion?: ActiveVersionSummaryWire | null;
   caseManager?: CaseManagerContactWire | null;
   upcomingMeeting?: UpcomingMeetingWire | null;
   accommodations?: AccommodationCardWire[];
+  scheduledAccommodations?: AccommodationCardWire[];
   responsibilities?: ResponsibilityWire[];
   measures?: AssignedMeasureWire[];
   blockers?: ImplementationBlockerWire[];
@@ -2138,6 +2238,46 @@ export interface TeacherLearnerImplementationWire {
 /** One learner's active-version implementation view in THIS teacher's class context. */
 export function getTeacherImplementationLearner(learnerId: string): Promise<Result<TeacherLearnerImplementationWire>> {
   return callCanonical(`/teachers/me/implementation/${encodeURIComponent(learnerId)}`);
+}
+
+export interface LearnerImplementationWire {
+  learnerId?: string;
+  planStatus?: IepPlanStatus;
+  version: ActiveVersionSummaryWire | null;
+  scheduledVersion: ActiveVersionSummaryWire | null;
+  responsibilities: (ResponsibilityWire & { personId: string; staffRole?: string | null })[];
+  goals: { id: string; domain: string; statement: string; versionId?: string }[];
+  accommodations: { id: string; versionId?: string; name?: string; description: string; contexts?: string[]; frequency?: string | null }[];
+}
+
+/** Case-manager / staff tenant-scoped learner implementation view (in-force + scheduled versions and live duties). */
+export function getLearnerImplementation(
+  learnerId: string,
+  opts?: { supportReason?: string },
+): Promise<Result<LearnerImplementationWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/implementation`, {
+    supportReason: opts?.supportReason,
+  });
+}
+
+export function reassignResponsibility(
+  responsibilityId: string,
+  input: { personId: string; staffRole?: string; reason?: string; idempotencyKey?: string },
+): Promise<Result<AssignResponsibilityWire>> {
+  return callCanonical(`/responsibilities/${encodeURIComponent(responsibilityId)}/reassign`, {
+    method: "POST",
+    body: input,
+  });
+}
+
+export function respondToBlocker(
+  blockerId: string,
+  input: { response: string; resolve?: boolean; idempotencyKey?: string },
+): Promise<Result<{ blocker: ImplementationBlockerWire; idempotent?: boolean }>> {
+  return callCanonical(`/blockers/${encodeURIComponent(blockerId)}/respond`, {
+    method: "POST",
+    body: input,
+  });
 }
 
 export interface AcknowledgeReceiptWire {
@@ -2420,19 +2560,52 @@ export function contributionFromConflict(error: { details?: unknown } | undefine
 
 /* ---------------------- Family released progress reports ----------------- */
 
+export interface FamilyProgressReportDeliveryWire {
+  state: string;
+  method?: string | null;
+  deliveredAt?: string | null;
+  viewedAt?: string | null;
+  acknowledgedAt?: string | null;
+}
+
 export interface FamilyProgressReportSummaryWire {
   id: string;
   periodLabel: string;
+  reportingPeriod?: string | null;
   releasedAt: string | null;
   deliveryState: string;
+  delivery?: FamilyProgressReportDeliveryWire | null;
   /** The exact content an acknowledgement is a receipt for. */
   contentHash: string;
+  viewedAt?: string | null;
   acknowledgedAt: string | null;
   goalCount: number;
 }
 
+export interface FamilyProgressReportDetailWire {
+  id: string;
+  periodLabel?: string;
+  reportingPeriod?: string | null;
+  releasedAt: string | null;
+  contentHash: string;
+  deliveryState?: string;
+  viewedAt?: string | null;
+  acknowledgedAt?: string | null;
+  summary?: string | null;
+  goals?: { goalId?: string; id?: string; domain?: string; statement?: string; progress?: string; narrative?: string | null; snapshotAsOf?: string | null; snapshotStale?: boolean }[];
+}
+
 export function listFamilyProgressReports(learnerId: string): Promise<Result<{ reports: FamilyProgressReportSummaryWire[] }>> {
   return callCanonical(`/family/${encodeURIComponent(learnerId)}/progress-reports`);
+}
+
+/**
+ * Opens the family copy of a released progress report and records the
+ * separate server-side `viewed` receipt event (distinct from acknowledgement,
+ * consent, or signature).
+ */
+export function getFamilyProgressReport(reportId: string): Promise<Result<FamilyProgressReportDetailWire>> {
+  return callCanonical(`/family/progress-reports/${encodeURIComponent(reportId)}`);
 }
 
 export function acknowledgeFamilyProgressReport(

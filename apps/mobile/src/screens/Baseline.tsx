@@ -11,9 +11,11 @@ import {
   finalizeFailureFrom,
   classifyRunWriteFailure,
   ADULT_BASELINE_UNSUPPORTED,
+  BASELINE_ACCESS_CONTEXT_UNAVAILABLE,
   BASELINE_BANK_INSUFFICIENT,
   BASELINE_BANK_UNAVAILABLE,
   BASELINE_MODE_NOT_AVAILABLE,
+  type BaselineAccessContextWire,
   type FinalizeFailure,
   type RenderItem,
 } from "@/lib/api/baseline-new";
@@ -35,6 +37,9 @@ import { speak } from "@mobile/speak";
 
 type Phase =
   | "intro" | "loading" | "item" | "finalizing" | "result" | "done" | "error" | "finalizeError" | "waiting"
+  // 503 access_context_unavailable: required access sources could not be read
+  // and no unexpired authorized snapshot is available. Retryable; nothing scored.
+  | "accessContextUnavailable"
   // COPPA ordering (M06): the guardian consents before the child's own
   // responses are collected — the server refuses the run otherwise.
   | "guardianConsent"
@@ -44,6 +49,17 @@ type Phase =
   // continues onboarding and the discovery unlocks when reviewed content for
   // the grade ships. Mirrors the web runner's "unsupported" state.
   | "unsupported";
+
+function isAccessContextUnavailable(error: { code?: string; details?: Record<string, unknown> } | undefined): boolean {
+  if (!error) return false;
+  const target = BASELINE_ACCESS_CONTEXT_UNAVAILABLE || "access_context_unavailable";
+  return (
+    error.code === target ||
+    error.code === "access_context_unavailable" ||
+    error.details?.code === "access_context_unavailable" ||
+    error.details?.error === "access_context_unavailable"
+  );
+}
 
 /**
  * Server-authoritative adaptive baseline ("discovery") — mobile parity with web's
@@ -113,6 +129,7 @@ function BaselineRunner({
   // Four-area Discovery: the bundle's four-area coverage (per-area progress) and
   // the section-boundary break overlay. Null on a legacy session (no strip, no
   // extra break).
+  const [accessContext, setAccessContext] = React.useState<BaselineAccessContextWire | null>(null);
   const [discovery, setDiscovery] = React.useState<DiscoveryBundleCoverage | null>(null);
   const [showBreak, setShowBreak] = React.useState(false);
   React.useEffect(() => {
@@ -155,7 +172,7 @@ function BaselineRunner({
   });
   React.useEffect(() => {
     if (phase === "result") void focus.complete();
-    else if (phase === "error" || phase === "unsupported") void focus.exit();
+    else if (phase === "error" || phase === "unsupported" || phase === "accessContextUnavailable") void focus.exit();
   }, [phase, focus]);
 
   /**
@@ -267,6 +284,7 @@ function BaselineRunner({
     });
     if (r.status === "success" && r.data) {
       setSessionId(r.data.sessionId);
+      setAccessContext(r.data.accessContext ?? null);
       if (r.data.discovery) setDiscovery(r.data.discovery);
       if (r.data.resumed) {
         setAnswered(r.data.itemsAnswered ?? 0);
@@ -284,6 +302,10 @@ function BaselineRunner({
         pauseStartedAt.current = null;
         setPhase("item");
       }
+    } else if (r.status === "error" && isAccessContextUnavailable(r.error)) {
+      // 503 access_context_unavailable: required access sources could not be read
+      // and no unexpired authorized snapshot is available. Retryable; nothing started or scored.
+      setPhase("accessContextUnavailable");
     } else if (r.status === "error" && r.error?.code === BASELINE_MODE_NOT_AVAILABLE) {
       // The chosen way to answer is not available by server truth (pending an
       // adult's confirmation, the speech service down, the microphone not
@@ -324,13 +346,17 @@ function BaselineRunner({
   // is never applied to a decoding item — the server's `readAloudSuppressed`
   // flag on the served item, or the local construct guard.
   const { responseMode, readAloud } = access;
+  const reducedMotion = accessContext?.sensory?.reducedMotion === true;
+  const reducedAudio = accessContext?.sensory?.reducedAudio === true;
   const readAloudBlocked = item?.readAloudSuppressed === "construct_restricted" || isDecodingConstruct(item);
   const canReadAloud = readAloud !== "off" && !readAloudBlocked && Boolean(item?.prompt);
-  // Held while a break is offered; the prompt is spoken when the learner resumes.
+  // Held while a break is offered or reducedAudio is enabled (independent of reducedMotion);
+  // the prompt is spoken automatically only when readAloud === "always" and reducedAudio is off.
   React.useEffect(() => {
     if (item?.readAloudSuppressed === "construct_restricted") return;
+    if (reducedAudio) return;
     if (readAloud === "always" && !showBreak && !isDecodingConstruct(item) && item?.prompt) speak(item.prompt);
-  }, [item, readAloud, showBreak]);
+  }, [item, readAloud, showBreak, reducedAudio]);
   const pick = async (choiceId: string) => {
     if (busy || !item || !sessionId) return;
     setBusy(true);
@@ -370,6 +396,10 @@ function BaselineRunner({
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
+      if (isAccessContextUnavailable(r.status === "error" ? r.error : undefined)) {
+        setPhase("accessContextUnavailable");
+        return;
+      }
       // A refusal that is a state, not an error. These used to show the
       // generic error card: a consent withdrawn mid-run looked like a broken
       // service.
@@ -614,6 +644,31 @@ function BaselineRunner({
     );
   }
 
+  // 503 access_context_unavailable: recoverable retryable pause when access
+  // sources cannot be read and no unexpired snapshot is available. Never a
+  // wrong answer, dead-end error, or finished run.
+  if (phase === "accessContextUnavailable") {
+    return (
+      <MobileThemeProvider tone={tone}>
+        <View style={s.center}>
+          <MobileCard style={s.card} testID="baseline-access-context-unavailable">
+            <Text style={s.title}>Getting your support settings ready</Text>
+            <Text style={s.sub}>
+              We could not confirm your accessibility settings right now, so nothing was started or scored. Try again in a moment.
+            </Text>
+            <MobileButton label={t("tryAgain")} onPress={start} testID="baseline-access-context-retry" />
+            <MobileButton
+              label={t("saveLater")}
+              onPress={() => onOutcome({ kind: "savedForLater", learnerId, sessionId, pause: "not_started" })}
+              variant="outline"
+              testID="baseline-access-context-later"
+            />
+          </MobileCard>
+        </View>
+      </MobileThemeProvider>
+    );
+  }
+
   if (phase === "error") {
     return (
       <MobileThemeProvider tone={tone}>
@@ -661,11 +716,35 @@ function BaselineRunner({
     );
   }
 
+  const snapshotAvailability =
+    accessContext?.availability?.state === "last_authorized_snapshot" ? accessContext.availability : null;
+
   // phase === "item"
   return (
     <MobileThemeProvider tone={tone}>
       <View style={s.itemWrap}>
         {discovery ? <DiscoveryProgress coverage={discovery} currentArea={item?.section ?? null} t={t} /> : null}
+        {snapshotAvailability ? (
+          <View style={s.itemTop} testID="baseline-access-snapshot-banner" accessibilityRole="text">
+            <View style={s.warmup}>
+              <Text style={s.warmupText}>
+                {snapshotAvailability.expiresAt
+                  ? `Using your last authorized access settings · expires ${snapshotAvailability.expiresAt}`
+                  : "Using your last authorized access settings"}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+        {reducedMotion || reducedAudio ? (
+          <View style={s.itemTop}>
+            {reducedMotion ? (
+              <Text style={s.progress} testID="baseline-reduced-motion">Reduced motion on</Text>
+            ) : null}
+            {reducedAudio ? (
+              <Text style={s.progress} testID="baseline-reduced-audio">Reduced audio on</Text>
+            ) : null}
+          </View>
+        ) : null}
         <View style={s.itemTop}>
           <View style={s.warmup}>
             <Icon name="calm" size={16} color={C.primaryDeep} strokeWidth={1.75} />
@@ -702,7 +781,7 @@ function BaselineRunner({
                 disabled={busy}
                 accessibilityRole="button"
                 accessibilityLabel={c.label}
-                style={({ pressed }) => [s.choice, pressed && s.choicePressed, busy && { opacity: 0.6 }]}
+                style={({ pressed }) => [s.choice, pressed && !reducedMotion && s.choicePressed, busy && { opacity: 0.6 }]}
               >
                 <Text style={s.choiceText}>{c.label}</Text>
               </Pressable>

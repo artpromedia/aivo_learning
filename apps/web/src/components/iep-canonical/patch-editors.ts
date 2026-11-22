@@ -212,7 +212,15 @@ function fieldsFor(patch: IepPatch): FieldSpec[] | null {
     case "update_transportation":
       return [{ path: "to.required", label: "Specialized transportation required", kind: "boolean" }];
     case "set_effective_start":
-      return [{ path: "to.effectiveStart", label: "Takes effect on", kind: "date" }];
+      return [
+        {
+          path: "to.effectiveStart",
+          label: "Takes effect on",
+          kind: "date",
+          required: true,
+          hint: "Effective start cannot precede the base version's effective start or fall after the plan's effective end.",
+        },
+      ];
     case "update_measurement_plan":
     case "update_assessment_participation":
     case "update_transition_plan":
@@ -377,6 +385,17 @@ export function validateFields(spec: PatchEditorSpec, patch: IepPatch): FieldPro
     if (field.kind === "date" && typeof value === "string") {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(new Date(value).getTime())) {
         problems.push({ path: field.path, label: field.label, message: `${field.label} must be a real date.` });
+      } else if (
+        patch.kind === "set_effective_start" &&
+        field.path === "to.effectiveStart" &&
+        patch.from.effectiveStart &&
+        value < patch.from.effectiveStart
+      ) {
+        problems.push({
+          path: field.path,
+          label: field.label,
+          message: `${field.label} cannot precede the base effective start (${patch.from.effectiveStart}).`,
+        });
       }
     }
   }

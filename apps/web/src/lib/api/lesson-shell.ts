@@ -582,6 +582,7 @@ export interface AgentOpenInput {
   lessonRunId?: string;
   deliveryLevel?: string;
   gradeBand?: string;
+  iepGoalId?: string;
   consents?: { aiPersonalization?: boolean };
 }
 

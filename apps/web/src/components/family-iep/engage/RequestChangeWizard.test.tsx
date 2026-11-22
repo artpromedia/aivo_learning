@@ -242,4 +242,57 @@ describe("RequestChangeWizard — honest no-endpoint review step", () => {
     // Back on step 1 after clearing.
     expect(text()).toContain("What would you like to discuss?");
   });
+
+  it("resets topic/concern/evidence on learner switch without leaking learner 1 draft into learner 2 localStorage", async () => {
+    await toReview();
+    expect(window.localStorage.getItem("aivo.familyIep.engage.requestDraft.v1.l1")).toBeTruthy();
+
+    getCanonicalFamilyOverview.mockResolvedValue({
+      status: "success",
+      data: { ...OVERVIEW, learnerId: "l2", learnerName: "Alex Rivera" },
+    });
+    await act(async () => {
+      root!.render(<RequestChangeWizard learnerId="l2" />);
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+
+    // Learner 2 has no saved draft — must NEVER inherit learner 1's draft in memory or localStorage.
+    expect(window.localStorage.getItem("aivo.familyIep.engage.requestDraft.v1.l2")).toBeNull();
+    expect(text()).toContain("What would you like to discuss?");
+    expect(text()).not.toContain("My concern in my own words.");
+  });
+
+  it("purges localStorage draft immediately on 403 error", async () => {
+    await toReview();
+    expect(window.localStorage.getItem("aivo.familyIep.engage.requestDraft.v1.l1")).toBeTruthy();
+
+    createFamilyRequest.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_403", message: "Forbidden", ref: "AIVO-IEP-CANONICAL-403" },
+    });
+    await act(async () => button(/^Send to the school$/).click());
+    expect(window.localStorage.getItem("aivo.familyIep.engage.requestDraft.v1.l1")).toBeNull();
+    expect(container!.querySelector("[data-send-error]")?.textContent).toContain("cleared");
+  });
+
+  it("distinguishes 401 session expired and 403 access revoked on overview load (purging local draft on 403)", async () => {
+    window.localStorage.setItem(
+      "aivo.familyIep.engage.requestDraft.v1.l1",
+      JSON.stringify({ topic: "goal", concern: "Secret draft", evidence: "", clientRequestId: null, savedAt: "" }),
+    );
+    getCanonicalFamilyOverview.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_403", message: "Forbidden", ref: "AIVO-IEP-CANONICAL-403" },
+    });
+    await render(<RequestChangeWizard learnerId="l1" />);
+    expect(container!.querySelector('[data-error-kind="access-denied"]')).toBeTruthy();
+    expect(window.localStorage.getItem("aivo.familyIep.engage.requestDraft.v1.l1")).toBeNull();
+
+    getCanonicalFamilyOverview.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_401", message: "Unauthorized", ref: "AIVO-IEP-CANONICAL-401" },
+    });
+    await render(<RequestChangeWizard learnerId="l1" />);
+    expect(container!.querySelector('[data-error-kind="session-expired"]')).toBeTruthy();
+  });
 });

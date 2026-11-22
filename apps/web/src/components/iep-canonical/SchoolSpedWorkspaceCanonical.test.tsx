@@ -388,3 +388,89 @@ describe("SchoolSpedWorkspaceCanonical — first case-manager assignment (Surfac
     expect(container!.textContent).not.toContain("Case manager assigned.");
   });
 });
+
+describe("SchoolSpedWorkspaceCanonical — purpose-audited support reason & 403/401/410 states", () => {
+  it("prompts for a purpose/support reason on IEP_SUPPORT_REASON_REQUIRED and re-runs getSchoolSpedCaseload with supportReason", async () => {
+    getSchoolSpedQueues.mockResolvedValue({ status: "success", data: ALL_ZERO_QUEUES });
+    getSchoolSpedCaseload
+      .mockResolvedValueOnce({
+        status: "error",
+        error: { code: "IEP_SUPPORT_REASON_REQUIRED", message: "Support reason required" },
+      })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: caseload([
+          {
+            learnerId: "11111111-1111-1111-1111-111111111111",
+            learnerName: "Priya Nair",
+            planId: "p1",
+            caseManager: { personId: "staff-1" },
+            caseManagerUnavailableReason: null,
+            lifecycleState: "active",
+            activeVersion: null,
+            openItems: { pendingConsents: 0, unsignedRequiredSignatures: 0, overdueDeadlines: 0 },
+            evidenceGapCount: 0,
+          },
+        ]),
+      });
+
+    await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
+    expect(text()).toContain("Purpose-audited drill-down required");
+    expect(text()).toContain("x-support-reason");
+
+    const form = container!.querySelector<HTMLFormElement>('form[aria-label="Purpose-audited caseload drill-down"]')!;
+    expect(form).toBeTruthy();
+
+    // Blank submission is blocked with validation error.
+    await act(async () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(getSchoolSpedCaseload).toHaveBeenCalledTimes(1);
+    expect(text()).toMatch(/Enter a clear operational or audit purpose/i);
+
+    // Entering a valid reason re-runs getSchoolSpedCaseload with { supportReason }.
+    const textarea = container!.querySelector<HTMLTextAreaElement>("#school-support-reason")!;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(textarea, "Annual IDEA compliance audit — ticket #4182");
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(async () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      for (let i = 0; i < 15; i++) await Promise.resolve();
+    });
+
+    expect(getSchoolSpedCaseload).toHaveBeenCalledTimes(2);
+    expect(getSchoolSpedCaseload).toHaveBeenLastCalledWith(
+      "s1",
+      expect.objectContaining({ limit: 200, supportReason: "Annual IDEA compliance audit — ticket #4182" }),
+    );
+    expect(text()).toContain("Audited drill-down active");
+    expect(text()).toContain("Priya Nair");
+  });
+
+  it("handles 403 PermissionDenied, 401 expired session, and 410 retired route distinctly on both queues and caseload", async () => {
+    getSchoolSpedQueues.mockResolvedValueOnce({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
+    expect(text()).toMatch(/don't have access to this school SPED workspace/i);
+    if (root) act(() => root!.unmount());
+
+    getSchoolSpedQueues.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getSchoolSpedQueues.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Retired" } });
+    await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
+    expect(text()).toMatch(/retired/i);
+    if (root) act(() => root!.unmount());
+
+    // Caseload-specific 403 renders PermissionDenied while keeping queues visible.
+    getSchoolSpedQueues.mockResolvedValue({ status: "success", data: ALL_ZERO_QUEUES });
+    getSchoolSpedCaseload.mockResolvedValueOnce({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
+    expect(text()).toMatch(/all clear/i);
+    expect(text()).toMatch(/don't have access to this school's caseload roster/i);
+  });
+});

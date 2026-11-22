@@ -249,4 +249,142 @@ describe("ProviderWorkspace — global states", () => {
     await render(<ProviderWorkspace />);
     expect(text()).toMatch(/no prescriptions assigned to you yet/i);
   });
+
+  it("handles 403, 401, and 410 distinctly", async () => {
+    getProviderServices.mockResolvedValueOnce({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await render(<ProviderWorkspace />);
+    expect(text()).toMatch(/don't have access to the provider service workspace/i);
+    if (root) act(() => root!.unmount());
+
+    getProviderServices.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<ProviderWorkspace />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getProviderServices.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Route retired" } });
+    await render(<ProviderWorkspace />);
+    expect(text()).toMatch(/retired/i);
+  });
+});
+
+describe("ProviderWorkspace — scheduled prescriptions, goals, make-up linking, receipt & learner links", () => {
+  const RX_SCHED = "rx-sched-1";
+  const WITH_SCHEDULED: ProviderServicesWire = {
+    ...DATA,
+    prescriptions: [
+      { ...DATA.prescriptions[0], goalIds: ["goal-a", "goal-b"] },
+      DATA.prescriptions[1],
+      {
+        id: RX_SCHED,
+        tenantId: "t1",
+        learnerId: L1,
+        planId: "p1",
+        versionId: "v2-sched",
+        appliesFromScheduledVersion: true,
+        serviceType: "Speech therapy (intensive)",
+        category: "related_service",
+        providerRole: "slp",
+        providerId: "me",
+        frequencyCount: 3,
+        frequencyPeriod: "weekly",
+        sessionMinutes: 45,
+        location: "resource room",
+        groupSize: "individual",
+        startDate: "2027-01-15",
+        endDate: "2027-06-30",
+        goalIds: ["goal-a"],
+      },
+    ],
+  };
+
+  it("separates in-force and scheduled prescriptions with dates/badges and links each learner to /learners/:id/iep", async () => {
+    getProviderServices.mockResolvedValue({ status: "success", data: WITH_SCHEDULED });
+    await render(<ProviderWorkspace />);
+    expect(text()).toContain("Current (in force)");
+    expect(text()).toContain("Upcoming (scheduled version)");
+    expect(text()).toContain("2027-01-15 – 2027-06-30");
+    expect(container!.querySelector(`a[href="/learners/${L1}/iep"]`)).toBeTruthy();
+    expect(container!.querySelector(`a[href="/learners/${L2}/iep"]`)).toBeTruthy();
+
+    // Selecting a scheduled prescription warns the provider.
+    const rx = container!.querySelector<HTMLSelectElement>("#pw-rx")!;
+    const optgroups = Array.from(rx.querySelectorAll("optgroup")).map((g) => g.label);
+    expect(optgroups.some((l) => /Current \(in-force\)/i.test(l))).toBe(true);
+    expect(optgroups.some((l) => /Upcoming \(scheduled version/i.test(l))).toBe(true);
+    await act(async () => {
+      setSelectValue(rx, RX_SCHED);
+    });
+    expect(text()).toMatch(/Confirm you are not logging a current session against a future prescription/i);
+  });
+
+  it("submits selected goalIds and makeupOfDeliveryId and renders the server delivery receipt ID", async () => {
+    getProviderServices.mockResolvedValue({
+      status: "success",
+      data: {
+        ...WITH_SCHEDULED,
+        makeupLedger: [
+          ...DATA.makeupLedger,
+          {
+            id: "deliv-owed-99",
+            tenantId: "t1",
+            learnerId: L1,
+            planId: "p1",
+            versionId: "v1",
+            servicePrescriptionId: RX1,
+            providerId: "me",
+            supervisorId: null,
+            scheduledFor: "2026-08-05T14:00:00Z",
+            outcome: "missed_provider_cancelled",
+            deliveredMinutes: 0,
+            learnerAttended: true,
+            providerAttended: false,
+            cancellationReason: "provider illness",
+            makeupRequired: true,
+            makeupOfDeliveryId: null,
+            note: null,
+            goalIds: [],
+            sourceEventId: "e99",
+            createdAt: "2026-08-05T14:00:00Z",
+          },
+        ],
+      },
+    });
+    logServiceDelivery.mockResolvedValue({
+      status: "success",
+      data: { ...DATA.sessions[0], id: "deliv-receipt-777", makeupRequired: false, createdAt: "2026-08-12T09:30:00Z" },
+    });
+    await render(<ProviderWorkspace />);
+
+    const rx = container!.querySelector<HTMLSelectElement>("#pw-rx")!;
+    const scheduled = container!.querySelector<HTMLInputElement>("#pw-scheduled")!;
+    await act(async () => {
+      setSelectValue(rx, RX1);
+      setInputValue(scheduled, "2026-08-12T09:00");
+    });
+
+    const goalCheckbox = container!.querySelector<HTMLInputElement>('input[type="checkbox"][value="goal-b"]')!;
+    expect(goalCheckbox).toBeTruthy();
+    const makeupSelect = container!.querySelector<HTMLSelectElement>("#pw-makeup-of")!;
+    expect(makeupSelect).toBeTruthy();
+    await act(async () => {
+      goalCheckbox.click();
+      setSelectValue(makeupSelect, "deliv-owed-99");
+    });
+
+    const form = container!.querySelector("form")!;
+    await act(async () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+
+    expect(logServiceDelivery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        servicePrescriptionId: RX1,
+        goalIds: ["goal-b"],
+        makeupOfDeliveryId: "deliv-owed-99",
+      }),
+    );
+    expect(text()).toContain("Delivery receipt");
+    expect(text()).toContain("deliv-receipt-777");
+  });
 });

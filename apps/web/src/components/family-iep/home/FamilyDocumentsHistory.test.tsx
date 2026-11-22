@@ -46,13 +46,16 @@ const api = vi.hoisted(() => ({
   listConsents: vi.fn(),
 }));
 
-vi.mock("@/lib/api/iepCanonical", () => ({
-  getCanonicalFamilyOverview: api.getCanonicalFamilyOverview,
-  listConsents: api.listConsents,
-  isCanonicalNotEnabled: (e?: { code?: string }) => e?.code === "IEP_CANONICAL_NOT_ENABLED",
-  createAgentSession: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
-  createAgentTurn: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
-}));
+vi.mock("@/lib/api/iepCanonical", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
+  return {
+    ...actual,
+    getCanonicalFamilyOverview: api.getCanonicalFamilyOverview,
+    listConsents: api.listConsents,
+    createAgentSession: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
+    createAgentTurn: vi.fn(async () => ({ status: "error", error: { code: "TEST", message: "not under test" } })),
+  };
+});
 
 import { FamilyDocumentsHistory } from "./FamilyDocumentsHistory";
 
@@ -105,7 +108,7 @@ const consentBase: Omit<ConsentWire, "id" | "kind" | "state"> = {
 };
 
 describe("FamilyDocumentsHistory — family-readable slices only", () => {
-  it("renders the active plan row with its real download, plain-language notice titles with delivery state, and meeting history", async () => {
+  it("renders the active plan row with its real download, released notices only (filtering out drafts), and meeting history", async () => {
     api.getCanonicalFamilyOverview.mockResolvedValue(ok(overview));
     api.listConsents.mockResolvedValue(ok([]));
     await render(<FamilyDocumentsHistory learnerId="l1" />);
@@ -115,14 +118,48 @@ describe("FamilyDocumentsHistory — family-readable slices only", () => {
     const download = Array.from(container!.querySelectorAll("button")).find((b) => b.textContent === "Download");
     expect(download).toBeTruthy();
 
-    // Closed NOTICE_TYPES vocabulary → authored plain-language titles.
+    // Released notice renders with plain-language "Received"; draft notice NEVER renders.
     expect(text()).toContain("Notice about a proposed or refused change (PWN)");
-    expect(text()).toContain("Meeting notice");
-    expect(text()).toContain("Delivered");
-    expect(text()).toContain("Being prepared — not sent yet");
+    expect(text()).toContain("Received");
+    expect(text()).not.toContain("Meeting notice");
+    expect(text()).not.toContain("Being prepared — not sent yet");
 
     expect(text()).toContain("Annual review");
     expect(text()).toContain("Held");
+  });
+
+  it("explains delivery_failed notices clearly while keeping them available", async () => {
+    api.getCanonicalFamilyOverview.mockResolvedValue(
+      ok({
+        ...overview,
+        notices: [
+          { id: "n-fail", noticeType: "prior_written_notice", deliveryState: "delivery_failed", issuedAt: "2026-08-12T00:00:00Z" },
+        ],
+      }),
+    );
+    api.listConsents.mockResolvedValue(ok([]));
+    await render(<FamilyDocumentsHistory learnerId="l1" />);
+
+    expect(container!.querySelector('[data-delivery-failed-note="n-fail"]')).toBeTruthy();
+    expect(text()).toContain("official notice was issued by the school and is still available here despite a channel delivery failure");
+  });
+
+  it("renders lapsed plan as 'Lapsed / Expired' (never 'Active') and renders scheduledVersion separately", async () => {
+    api.getCanonicalFamilyOverview.mockResolvedValue(
+      ok({
+        ...overview,
+        planStatus: "lapsed",
+        version: { id: "v3", versionNumber: 3, effectiveStart: "2025-09-01", effectiveEnd: "2026-08-31" },
+        scheduledVersion: { id: "v4", versionNumber: 4, effectiveStart: "2026-10-01" },
+      }),
+    );
+    api.listConsents.mockResolvedValue(ok([]));
+    await render(<FamilyDocumentsHistory learnerId="l1" />);
+
+    expect(text()).toContain("Lapsed / Expired");
+    expect(text()).not.toContain("Active");
+    expect(container!.querySelector('[data-scheduled-version="v4"]')).toBeTruthy();
+    expect(text()).toContain("Upcoming scheduled");
   });
 
   it("says honestly what this view does not carry (older versions, signature record) instead of inventing rows", async () => {
@@ -134,7 +171,7 @@ describe("FamilyDocumentsHistory — family-readable slices only", () => {
     expect(text()).not.toContain("IEP — version 2");
   });
 
-  it("renders the full consent record with dates; a pending consent links into the consent center", async () => {
+  it("renders the full consent record with dates; a pending consent links into the consent center with Action needed", async () => {
     api.getCanonicalFamilyOverview.mockResolvedValue(ok(overview));
     api.listConsents.mockResolvedValue(
       ok([
@@ -146,6 +183,7 @@ describe("FamilyDocumentsHistory — family-readable slices only", () => {
     expect(text()).toContain("Consent to begin services");
     expect(text()).toContain("Consent given");
     expect(text()).toContain("Consent for a plan change");
+    expect(text()).toContain("Action needed");
     expect(text()).toContain("Waiting for your decision");
     const cta = Array.from(container!.querySelectorAll("a")).find(
       (a) => a.textContent === "Decide in the consent center",

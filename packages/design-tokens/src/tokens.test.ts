@@ -262,24 +262,24 @@ describe("web ↔ native parity", () => {
 
   it("mirrors warm workspace tokens across web and native", () => {
     const warm = NATIVE_TOKENS.workspaceWarm;
-    expect(warm.canvas).toBe("#FFFEFA");
-    expect(warm.panel).toBe("#E7EDDF");
-    expect(warm.panelStrong).toBe("#D8E3CB");
-    expect(warm.border).toBe("#DEE3D9");
-    expect(warm.pillActive).toBe("#E7EDDF");
-    expect(warm.pillActiveFg).toBe("#203E36");
-    expect(warm.pillHover).toBe("#F1F4EC");
+    expect(warm.canvas).toBe("#FFFAF1");
+    expect(warm.panel).toBe("#D9E9D5");
+    expect(warm.panelStrong).toBe("#C8DEC3");
+    expect(warm.border).toBe("#D4DFCE");
+    expect(warm.pillActive).toBe("#D9E9D5");
+    expect(warm.pillActiveFg).toBe("#143F35");
+    expect(warm.pillHover).toBe("#EDF4EA");
     expect(warm.seriesPrimary).toBe("#7C3AED");
     expect(warm.seriesSecondary).toBe("#DB2777");
     expect(warm.radiusPanel).toBe(22);
     expect(warm.radiusCard).toBe(16);
     expect(warm.radiusRow).toBe(12);
-    expect(warm.ink).toBe("#203E36");
-    expect(warm.muted).toBe("#56645C");
+    expect(warm.ink).toBe("#143F35");
+    expect(warm.muted).toBe("#425C52");
     expect(warm.muted).toBe(WEB_VARS["--workspace-warm-fg-3"]);
-    expect(warm.primary).toBe("#7949C4");
-    expect(warm.primaryDark).toBe("#6336AA");
-    expect(warm.primaryLight).toBe("#9B78D6");
+    expect(warm.primary).toBe("#6836AA");
+    expect(warm.primaryDark).toBe("#562B8F");
+    expect(warm.primaryLight).toBe("#9368CE");
     expect(warm.card).toBe("#FFFFFF");
     expect(NATIVE_TOKENS.workspace.canvas).toBe("#FFFFFF");
     expect(NATIVE_TOKENS.workspace.panel).toBe("#F6F5FB");
@@ -347,14 +347,14 @@ describe("web ↔ native parity", () => {
   ])("keeps warm %s at AA on the sage panel and panel-strong", (_label, variable) => {
     const foreground = warmVariable(variable);
     expect(foreground).toBeDefined();
-    for (const background of ["#E7EDDF", "#D8E3CB"]) {
+    for (const background of ["#D9E9D5", "#C8DEC3"]) {
       expect(contrastRatio(foreground!, background), `${variable} on ${background}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it("keeps every native muted equivalent at AA on both sage panels", () => {
     for (const key of ["muted", "muted2", "slateMuted", "slateMutedLight"] as const) {
-      for (const background of ["#E7EDDF", "#D8E3CB"]) {
+      for (const background of ["#D9E9D5", "#C8DEC3"]) {
         expect(
           contrastRatio(NATIVE_TOKENS.colorWarm[key], background),
           `native colorWarm.${key} on ${background}`,
@@ -368,11 +368,11 @@ describe("web ↔ native parity", () => {
 
   it("keeps learner, marketing-footer, and admin muted text at AA on warm surfaces", () => {
     const warmMuted = warmVariable("--fg-3")!;
-    expect(contrastRatio(warmVariable("--learner-warm-ink-faint")!, "#FFFEFA")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmVariable("--learner-warm-ink-faint")!, "#FFFAF1")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(warmVariable("--marketing-footer-fg")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(warmVariable("--admin-muted")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(warmVariable("--admin-faint")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(warmMuted, "#E7EDDF")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmMuted, "#D9E9D5")).toBeGreaterThanOrEqual(4.5);
   });
 
   it("orders warm contrast and focus overrides after the warm workspace selector", () => {
@@ -409,17 +409,17 @@ describe("web ↔ native parity", () => {
   });
 
   it("uses the approved warm action palette and shape tokens", () => {
-    expect(warmVariable("--action-bg")).toBe("#203E36");
-    expect(warmVariable("--action-hover")).toBe("#34594A");
-    expect(warmVariable("--action-fg")).toBe("#FFFEFA");
+    expect(warmVariable("--action-bg")).toBe("#143F35");
+    expect(warmVariable("--action-hover")).toBe("#24574A");
+    expect(warmVariable("--action-fg")).toBe("#FFFAF1");
     expect(warmVariable("--radius-action")).toBe("6px");
     expect(warmVariable("--radius-chip")).toBe("6px");
     expect(warmVariable("--workspace-warm-radius-panel")).toBe("12px");
     expect(warmVariable("--workspace-warm-radius-card")).toBe("8px");
     expect(warmVariable("--workspace-warm-radius-row")).toBe("8px");
-    expect(NATIVE_TOKENS.colorWarm.actionBg).toBe("#203E36");
-    expect(NATIVE_TOKENS.colorWarm.actionHover).toBe("#34594A");
-    expect(NATIVE_TOKENS.colorWarm.actionFg).toBe("#FFFEFA");
+    expect(NATIVE_TOKENS.colorWarm.actionBg).toBe("#143F35");
+    expect(NATIVE_TOKENS.colorWarm.actionHover).toBe("#24574A");
+    expect(NATIVE_TOKENS.colorWarm.actionFg).toBe("#FFFAF1");
     expect(NATIVE_TOKENS.color.actionBg).toBe("#7C3AED");
     expect(NATIVE_TOKENS.color.actionHover).toBe("#5B21B6");
     expect(NATIVE_TOKENS.color.actionFg).toBe("#FFFFFF");
@@ -436,8 +436,8 @@ describe("web ↔ native parity", () => {
     const focusRing = warmVariable("--focus-ring-color")!;
     expect(contrastRatio(actionForeground, actionBackground)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(actionForeground, actionHover)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(focusRing, "#FFFEFA")).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(focusRing, "#E7EDDF")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(focusRing, "#FFFAF1")).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(focusRing, "#D9E9D5")).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps warm typography before accessibility-mode selectors", () => {
