@@ -593,6 +593,29 @@ async function buildFromAuthority(
   };
 }
 
+export type HeldIepGoalReconciliation =
+  | { action: "keep" }
+  | { action: "rebind"; goalId: string }
+  | { action: "refuse"; reason: "no_iep_version_in_force" | "iep_goal_removed_by_amendment" };
+
+/**
+ * Pure: is a held canonical goal binding still the school's current goal?
+ * Amendments copy goals forward as NEW rows that record `continuesGoalId`.
+ * A held goal that the version in force continues is rebound to its
+ * successor (with the new version's provenance); a goal the amendment did
+ * not carry forward stops governing the lesson. Legacy-plane bindings carry
+ * no `iepSourceVersionId` and are left alone.
+ */
+export function reconcileHeldIepGoalBinding(binding: SessionIepGoalBinding, supports: GovernedIepSupports): HeldIepGoalReconciliation {
+  if (!binding.iepSourceVersionId) return { action: "keep" };
+  if (!supports.source) return { action: "refuse", reason: "no_iep_version_in_force" };
+  if (supports.source.versionId === binding.iepSourceVersionId) return { action: "keep" };
+  const successor =
+    supports.goals.find((g) => g.goalId === binding.goalId) ??
+    supports.goals.find((g) => g.continuesGoalId === binding.goalId);
+  return successor ? { action: "rebind", goalId: successor.goalId } : { action: "refuse", reason: "iep_goal_removed_by_amendment" };
+}
+
 /**
  * Re-resolve authority and the required-support version before a NEW turn,
  * on resume, on another device, or after a mid-session change.
@@ -610,11 +633,27 @@ export async function refreshSessionTeaching(
   const lookup = await lookupGoverningProfile(db, { tenantId: args.tenantId, learnerId: args.learnerId });
   if (lookup.status === "authority_withdrawn" || lookup.status === "temporarily_unavailable") return refusalFor(lookup);
   const held = args.held;
+
+  // A held canonical goal binding is re-checked against the school version
+  // in force on every turn. The governing-profile authority key does not
+  // move when the school amends the IEP, so without this a session kept
+  // teaching to V1's goal after V2 took effect.
+  let reboundGoalId: string | null = null;
+  if (held?.iepGoalBinding?.iepSourceVersionId) {
+    const supports = await (args.loadCanonicalIepSupports ?? readEffectiveCanonicalIepSupports)(db, { tenantId: args.tenantId, learnerId: args.learnerId });
+    const verdict = reconcileHeldIepGoalBinding(held.iepGoalBinding, supports);
+    if (verdict.action === "refuse") {
+      return { status: "refused", code: "iep_goal_not_found_or_inactive", httpStatus: 409, retryable: false, reason: verdict.reason };
+    }
+    if (verdict.action === "rebind") reboundGoalId = verdict.goalId;
+  }
+
   const surfaceChanged =
     args.offeredResponseModes !== undefined &&
     !sameModes(args.offeredResponseModes, held?.offeredResponseModes ?? null);
   if (
     held &&
+    !reboundGoalId &&
     !surfaceChanged &&
     held.authorityKey === teachingAuthorityKey(lookup) &&
     isTeachingContractFresh(held.contract, now)
@@ -626,6 +665,9 @@ export async function refreshSessionTeaching(
     ...args,
     now,
     lookup,
+    // The successor goal is re-validated through the same canonical check
+    // as a fresh binding, so the new provenance is recorded.
+    ...(reboundGoalId ? { iepGoalId: reboundGoalId } : {}),
     offeredResponseModes:
       args.offeredResponseModes !== undefined
         ? args.offeredResponseModes

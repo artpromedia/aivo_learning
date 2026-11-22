@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { GovernedIepSupports } from "@aivo/db";
-import { resolveApprovedIepGoalObjective } from "../src/lib/teaching-contract.js";
+import { reconcileHeldIepGoalBinding, resolveApprovedIepGoalObjective, type SessionIepGoalBinding } from "../src/lib/teaching-contract.js";
 
 const lookup = {
   status: "approved",
@@ -114,4 +114,38 @@ test("legacy tenant: the existing iep_goals binding is unchanged", async () => {
   if (result.status !== "ok") return;
   assert.equal(result.binding.iepProfileId, "p");
   assert.equal(result.binding.iepSourceVersionId, undefined);
+});
+
+const heldV1: SessionIepGoalBinding = {
+  goalId: V1_GOAL,
+  iepProfileId: null,
+  domain: "math",
+  baseline: null,
+  targetCriteria: null,
+  planRevisionId: "rev-1",
+  profileVersion: 3,
+  permittedSupports: [],
+  iepSourceVersionId: "v1",
+  iepSourceContentHash: "hash-v1",
+  continuesGoalId: null,
+};
+
+test("held binding: unchanged school version keeps the binding", () => {
+  const verdict = reconcileHeldIepGoalBinding(heldV1, supportsFor("v1", [{ goalId: V1_GOAL, domain: "math", standardRefs: [], skillRefs: [], continuesGoalId: null }]));
+  assert.deepEqual(verdict, { action: "keep" });
+});
+
+test("held binding: after an amendment the successor goal is rebound through lineage", () => {
+  const verdict = reconcileHeldIepGoalBinding(heldV1, supportsFor("v2", [{ goalId: V2_GOAL, domain: "math", standardRefs: [], skillRefs: [], continuesGoalId: V1_GOAL }]));
+  assert.deepEqual(verdict, { action: "rebind", goalId: V2_GOAL });
+});
+
+test("held binding: a goal the amendment did not carry forward stops governing", () => {
+  const verdict = reconcileHeldIepGoalBinding(heldV1, supportsFor("v2", [{ goalId: V2_GOAL, domain: "reading", standardRefs: [], skillRefs: [], continuesGoalId: null }]));
+  assert.deepEqual(verdict, { action: "refuse", reason: "iep_goal_removed_by_amendment" });
+});
+
+test("held binding: nothing in force refuses; legacy bindings are untouched", () => {
+  assert.deepEqual(reconcileHeldIepGoalBinding(heldV1, { ...supportsFor("v1", []), source: null }), { action: "refuse", reason: "no_iep_version_in_force" });
+  assert.deepEqual(reconcileHeldIepGoalBinding({ ...heldV1, iepSourceVersionId: undefined }, { ...supportsFor("v1", []), source: null }), { action: "keep" });
 });
