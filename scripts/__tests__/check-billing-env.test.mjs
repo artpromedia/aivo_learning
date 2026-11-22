@@ -75,8 +75,12 @@ test("the removed STRIPE_PRICE_FAMILY fallback no longer satisfies Pro or Premiu
   assert.deepEqual(family.map((f) => f.severity), ["INFO"], "the legacy price is reported, never required");
   // The BFF resolver the preflight mirrors is per-plan only.
   const route = source("apps", "web", "src", "app", "api", "billing", "checkout", "session", "route.ts");
-  const resolver = route.slice(route.indexOf("function priceIdForPlan"), route.indexOf("function appBaseUrl"));
-  assert.match(resolver, /STRIPE_PRICE_PRO/);
+  const prices = route.slice(route.indexOf("const OFFER_PRICE_ENV:"), route.indexOf("const verifiedOfferPrices"));
+  const resolver = route.slice(route.indexOf("function priceEnvForOfferPlan"), route.indexOf("/**\n * Verify that the configured Stripe Price"));
+  assert.match(prices, /pro:\s*"STRIPE_PRICE_PRO"/);
+  assert.match(prices, /premium:\s*"STRIPE_PRICE_PREMIUM"/);
+  assert.match(resolver, /priceEnvForOfferPlan\(planId, offerVersion\)/);
+  assert.doesNotMatch(prices, /STRIPE_PRICE_FAMILY/);
   assert.doesNotMatch(resolver, /STRIPE_PRICE_FAMILY/);
 });
 

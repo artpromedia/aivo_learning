@@ -271,11 +271,13 @@ env:
   # entries render nothing until set at deploy time).
   BILLING_TEST_MODE: "true"
   STRIPE_PRICE_FAMILY: ""
-  STRIPE_PRICE_PRO: ""
-  STRIPE_PRICE_PREMIUM: ""
+  STRIPE_PRICE_PRO: "price_1UeOg7Gfp5ieRP4ZTRqsqnHM"
+  STRIPE_PRICE_PRO_ANNUAL: "price_1UeOgtGfp5ieRP4ZdfFZz6QH"
+  STRIPE_PRICE_PREMIUM: "price_1UeOi2Gfp5ieRP4ZB6mvQi6y"
+  STRIPE_PRICE_PREMIUM_ANNUAL: "price_1UeOieGfp5ieRP4Zg7P8yZQv"
   # AIVO Focus add-on TEST price id ($9.99/learner/mo — must match
   # ADDON_CATALOG in @aivo/billing-entitlements; Focus checkout 503s until set).
-  STRIPE_PRICE_FOCUS: ""
+  STRIPE_PRICE_FOCUS: "price_1UeOjZGfp5ieRP4ZYFjzGDGG"
   # ── Staging fixture-control routes (docs/ops/staging-fixture-routes.md) ──
   # Registers /api/__test__/* fixture routes in the five services the Mobile
   # E2E fixture controller converges through. Triple-gated: these flags,
