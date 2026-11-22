@@ -56,6 +56,22 @@ test("a real key resolves to its translated text", () => {
   assert.notEqual(resolveMessage(CATALOGS, "es", "common.states.loading"), "Loading…");
 });
 
+test("family-offer mobile copy resolves in every locale with its values", () => {
+  for (const locale of LOCALES) {
+    const overlay = JSON.parse(readFileSync(join(import.meta.dirname, "..", "messages", `${locale}.json`), "utf8"));
+    const catalogs = { en: mergeCatalogOverlay(CATALOGS.en, JSON.parse(readFileSync(join(import.meta.dirname, "..", "messages", "en.json"), "utf8"))), [locale]: mergeCatalogOverlay(CATALOGS[locale], overlay) };
+    for (const [key, values] of [
+      ["homeworkReset", { date: "2030-01-02" }],
+      ["lessonProgress", { phase: "TEST_PHASE" }],
+    ] as const) {
+      const message = resolveMessage(catalogs, locale, `familyOfferCopy.${key}`, values);
+      assert.ok(message.includes(Object.values(values)[0]), `${locale}.${key} did not interpolate`);
+      assert.ok(!/[{}]/.test(message), `${locale}.${key} leaked a placeholder`);
+    }
+    assert.ok(resolveMessage(catalogs, locale, "familyOfferCopy.iepDisclaimer"));
+  }
+});
+
 test("a missing key NEVER renders as namespace.key", () => {
   const key = "parent.curriculum.thisDoesNotExist";
   asDevelopment(() => assert.throws(() => resolveMessage(CATALOGS, "en", key), /missing-key/));

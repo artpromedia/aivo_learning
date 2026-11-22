@@ -1,4 +1,17 @@
 {
+  "familyOfferCopy": {
+    "learn": "Apprendre",
+    "practice": "S'entraîner",
+    "check": "Vérifier",
+    "lessonProgress": "Progression de la leçon : {phase}",
+    "homeworkPaused": "L'aide aux devoirs est en pause pour ce mois",
+    "homeworkReset": "Ton travail est enregistré et tes leçons habituelles restent accessibles. Tes minutes mensuelles d'aide aux devoirs seront renouvelées le {date}. Un parent peut consulter les détails de l'offre à tout moment.",
+    "homeworkResetUnknown": "Ton travail est enregistré et tes leçons habituelles restent accessibles. Un parent peut consulter la date de renouvellement mensuel ou les options de l'offre à tout moment.",
+    "regularLessons": "Accéder aux leçons habituelles",
+    "savedNotes": "Garder mes notes enregistrées ici",
+    "iepCadence": "Rapports de progression IEP : mensuels avec Aivo Pro · hebdomadaires avec Aivo Premium",
+    "iepDisclaimer": "Complète l'IEP scolaire officiel de votre enfant ; ne remplace pas les décisions de l'équipe scolaire responsable de l'IEP."
+  },
   "learnerOutcome": {
     "hearIt": "Écouter",
     "phaseLabel": "Étape de la leçon",

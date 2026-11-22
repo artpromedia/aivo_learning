@@ -85,6 +85,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const { navigate, setScreen: setAppScreen } = useApp();
   const { t } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
+  const offer = useTranslations("familyOfferCopy");
   const tFull = useTranslations();
   const { locale } = useLocale();
   const errorText = useErrorText();
@@ -654,12 +655,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             }}
           >
             <Text style={{ fontFamily: FONT.heading, fontSize: 18, fontWeight: "700", color: C.ink }}>
-              Homework Helper is paused for this month
+              {offer("homeworkPaused")}
             </Text>
             <Text style={{ fontFamily: FONT.body, fontSize: 14, color: C.ink2, lineHeight: 20 }}>
               {screen.resetAt
-                ? `Your work is saved, and your regular lessons are still open. Your monthly Homework Helper minutes reset on ${new Date(screen.resetAt).toLocaleDateString()}. A parent can check plan details anytime.`
-                : "Your work is saved, and your regular lessons are still open. A parent can check your monthly reset date or plan options anytime."}
+                ? offer("homeworkReset", { date: new Date(screen.resetAt).toLocaleDateString(locale) })
+                : offer("homeworkResetUnknown")}
             </Text>
             <Pressable
               onPress={() => setAppScreen("home")}
@@ -675,7 +676,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               }}
             >
               <Text style={{ fontFamily: FONT.body, fontSize: 15, fontWeight: "700", color: C.white }}>
-                Go to regular lessons
+                {offer("regularLessons")}
               </Text>
             </Pressable>
             <Pressable
@@ -692,7 +693,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               }}
             >
               <Text style={{ fontFamily: FONT.body, fontSize: 14, fontWeight: "700", color: C.ink }}>
-                Keep my saved notes here
+                {offer("savedNotes")}
               </Text>
             </Pressable>
           </View>

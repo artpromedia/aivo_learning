@@ -1,4 +1,17 @@
 {
+  "familyOfferCopy": {
+    "learn": "Aprender",
+    "practice": "Praticar",
+    "check": "Conferir",
+    "lessonProgress": "Progresso da lição: {phase}",
+    "homeworkPaused": "O assistente de tarefas está pausado neste mês",
+    "homeworkReset": "Seu trabalho está salvo e suas lições regulares continuam disponíveis. Seus minutos mensais do assistente de tarefas serão renovados em {date}. Um responsável pode consultar os detalhes do plano a qualquer momento.",
+    "homeworkResetUnknown": "Seu trabalho está salvo e suas lições regulares continuam disponíveis. Um responsável pode consultar a data de renovação mensal ou as opções do plano a qualquer momento.",
+    "regularLessons": "Ir para as lições regulares",
+    "savedNotes": "Manter minhas anotações salvas aqui",
+    "iepCadence": "Relatórios de progresso do IEP: mensais no Aivo Pro · semanais no Aivo Premium",
+    "iepDisclaimer": "Complementa o IEP escolar oficial de seu filho; não substitui as decisões da equipe escolar do IEP."
+  },
   "learnerOutcome": {
     "hearIt": "Ouvir",
     "phaseLabel": "Etapa da aula",

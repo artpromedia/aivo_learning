@@ -117,6 +117,7 @@ type RequestNote = { kind: "ok" } | { kind: "error"; text: string } | null;
  *  the OS share sheet) and the custom-report request. */
 export function ParentReports() {
   const t = useTranslations("mobile.pages.parentReports");
+  const offer = useTranslations("familyOfferCopy");
   const errorText = useErrorText();
   const ta = useTranslations("mobile.actions");
   // Shared web catalog (parent.reports.*) — the exact labels/desc/feedback the
@@ -233,10 +234,10 @@ export function ParentReports() {
         }}
       >
         <Text style={{ fontFamily: FONT.body, fontSize: 12.5, fontWeight: "700", color: C.ink }}>
-          IEP progress reports: monthly on Aivo Pro · weekly on Aivo Premium
+          {offer("iepCadence")}
         </Text>
         <Text style={{ fontFamily: FONT.body, fontSize: 11.5, color: C.muted, marginTop: 3, lineHeight: 16 }}>
-          Supplements your child&apos;s official school IEP; does not replace school IEP team decisions.
+          {offer("iepDisclaimer")}
         </Text>
       </View>
       <OptionalReadState result={mastery} />

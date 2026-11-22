@@ -4,9 +4,21 @@ import { render, fireEvent, act } from "@testing-library/react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LearnerStageFrame } from "@mobile/components/learner-stage/LearnerStageFrame.native";
 import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
+import { StagePhaseTrackNative } from "@mobile/components/learner-stage/StagePhaseTrack.native";
+import { LocaleProvider } from "@mobile/i18n";
 import type { StagePreferences } from "../../../../../packages/stage-ui/src/learner-stage-types";
 
 const preferences: StagePreferences = { theme: "high-contrast", band: "early", reducedMotion: true, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: "rtl" };
+test("stage help and phase progress follow the selected language", () => {
+  const result = render(
+    <LocaleProvider initialLocale="es">
+      <LearnerStageFrame preferences={preferences} onEvent={jest.fn()} slots={{ prompt: null, workspace: null, coach: <Text>Coach</Text>, exit: null, actions: null }} />
+      <StagePhaseTrackNative stageIndex={2} />
+    </LocaleProvider>,
+  );
+  expect(result.getByRole("button", { name: "Obtener ayuda" })).toBeTruthy();
+  expect(result.getByLabelText("Progreso de la lección: Practicar")).toBeTruthy();
+});
 test("frame retains prompt, local workspace, persistent actions and exit", () => {
   const result = render(<LearnerStageFrame preferences={preferences} onEvent={jest.fn()} slots={{ prompt: <Text>Prompt</Text>, workspace: <Text>Workspace</Text>, coach: <Text>Coach</Text>, exit: <Text>Exit</Text>, actions: <Text>Next</Text> }} />);
   expect(result.getByTestId("learner-stage-workspace")).toBeTruthy();

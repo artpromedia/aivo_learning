@@ -3,12 +3,9 @@ import { View } from "react-native";
 import { Text } from "../ApprovedType";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { StageTheme } from "../../../../../packages/stage-ui/src/learner-stage-types";
+import { useTranslations } from "@mobile/i18n";
 
-const PHASES = [
-  { id: "learn", label: "Learn" },
-  { id: "practice", label: "Practice" },
-  { id: "check", label: "Check" },
-] as const;
+const PHASES = ["learn", "practice", "check"] as const;
 
 export function phaseGroupIndexNative(stageIndex: number): 0 | 1 | 2 {
   if (stageIndex <= 1) return 0;
@@ -25,18 +22,19 @@ export function StagePhaseTrackNative({
 }) {
   const palette = T.themes[theme];
   const active = phaseGroupIndexNative(stageIndex);
+  const t = useTranslations("familyOfferCopy");
   return (
     <View
       testID="stage-phase-track"
       accessible
-      accessibilityLabel={`Lesson progress: ${PHASES[active].label}`}
+      accessibilityLabel={t("lessonProgress", { phase: t(PHASES[active]) })}
       style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, flexWrap: "wrap" }}
     >
       {PHASES.map((phase, idx) => {
         const isCurrent = idx === active;
         const isPast = idx < active;
         return (
-          <View key={phase.id} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <View key={phase} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {idx > 0 && (
               <View style={{ width: 16, height: 1, backgroundColor: palette.line }} />
             )}
@@ -57,7 +55,7 @@ export function StagePhaseTrackNative({
                 color: isCurrent ? palette.accent : palette.muted,
               }}
             >
-              {phase.label}
+              {t(phase)}
             </Text>
           </View>
         );

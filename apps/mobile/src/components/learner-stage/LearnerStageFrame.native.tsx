@@ -5,8 +5,10 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { FrameMode, FrameProps } from "../../../../../packages/stage-ui/src/learner-stage-types";
 import { StageLayoutContext } from "./StageLayoutContext";
+import { useTranslations } from "@mobile/i18n";
 
 export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget = 0 }: FrameProps<React.ReactNode> & { minimumTarget?: number }) {
+  const t = useTranslations("common.actions");
   const { width, height, fontScale } = useWindowDimensions();
   const setStageOnly = React.useContext(StageLayoutContext);
   const scrollRef = React.useRef<ScrollView>(null);
@@ -59,7 +61,7 @@ export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget =
           <Pressable
             testID="stage-jump-help"
             accessibilityRole="button"
-            accessibilityLabel="Get help"
+            accessibilityLabel={t("getHelp")}
             onPress={() => {
               if (coachY > 0) {
                 scrollRef.current?.scrollTo({ y: coachY, animated: !preferences.reducedMotion && !preferences.quiet });
@@ -79,7 +81,7 @@ export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget =
               justifyContent: "center",
             }}
           >
-            <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 15, color: palette.accentDeep }}>Get help</Text>
+            <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 15, color: palette.accentDeep }}>{t("getHelp")}</Text>
           </Pressable>
         )}
       </View>
