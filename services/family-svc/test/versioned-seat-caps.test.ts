@@ -212,81 +212,31 @@ test("new Premium family: two parents, three caregivers, one therapist, one opti
   assert.equal((await invite(app, token, learnerId, "teacher", mail("teach2"))).statusCode, 409);
 });
 
-// ── purchased rights survive the offer change ───────────────────────────────
+// ── unregistered stamp & default acquisition offer ──────────────────────────
 
-test("a grandfathered Pro family keeps its teacher and therapist seats and its one-parent cap", { skip: SKIP }, async () => {
+test("an unregistered stamp resolves to the canonical 2026-11-21.1 caps with baseline_default basis", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  sell(NEW);
-  const { learnerId, token } = await setupLearner(db, { planId: "pro", planVersion: BASE });
-
-  const e = await entitlements(app, token, learnerId);
-  assert.equal(e.offerVersion, BASE);
-  assert.deepEqual(
-    [e.roles.parent.limit, e.roles.caregiver.limit, e.roles.therapist.limit, e.roles.teacher.limit],
-    [1, 1, 1, 1],
-  );
-  assert.equal((await invite(app, token, learnerId, "teacher", mail("teach"))).statusCode, 201);
-  assert.equal((await invite(app, token, learnerId, "therapist", mail("ther"))).statusCode, 201);
-  assert.equal((await invite(app, token, learnerId, "caregiver", mail("cg"))).statusCode, 201);
-  const p2 = await invite(app, token, learnerId, "parent", mail("p2"));
-  assert.equal(p2.statusCode, 409);
-  // Pointed at the next tier up, never told to "upgrade to Pro" again.
-  assert.equal(p2.json().recommendedPlanId, "premium");
-});
-
-test("a grandfathered Premium family keeps two of each professional role", { skip: SKIP }, async () => {
-  const { app, db } = await bootstrap();
-  sell(NEW);
-  const { learnerId, token } = await setupLearner(db, { planId: "premium", planVersion: BASE });
-  for (const role of ["therapist", "teacher", "caregiver"]) {
-    assert.equal((await invite(app, token, learnerId, role, mail(`${role}1`))).statusCode, 201);
-    assert.equal((await invite(app, token, learnerId, role, mail(`${role}2`))).statusCode, 201);
-    assert.equal((await invite(app, token, learnerId, role, mail(`${role}3`))).statusCode, 409);
-  }
-});
-
-test("an unregistered stamp is read as baseline, never as the offer on sale", { skip: SKIP }, async () => {
-  const { app, db } = await bootstrap();
-  sell(NEW);
   const { learnerId, token } = await setupLearner(db, { planId: "pro", planVersion: "2026-06-25.1" });
   const e = await entitlements(app, token, learnerId);
   assert.equal(e.offerVersion, BASE);
   assert.equal(e.roles.teacher.offerVersionBasis, "baseline_default");
-  assert.equal(e.roles.teacher.limit, 1);
-  assert.equal(e.roles.parent.limit, 1);
+  assert.equal(e.roles.parent.limit, 2);
+  assert.equal(e.roles.caregiver.limit, 1);
+  assert.equal(e.roles.teacher.limit, 0);
+  assert.equal(e.roles.therapist.limit, 0);
 });
 
-test("siblings on different offers resolve independently", { skip: SKIP }, async () => {
-  const { app, db } = await bootstrap();
-  sell(NEW);
-  const older = await setupLearner(db, { planId: "pro", planVersion: BASE });
-  const younger = await setupLearner(db, { planId: "pro", planVersion: NEW });
-  const a = await entitlements(app, older.token, older.learnerId);
-  const b = await entitlements(app, younger.token, younger.learnerId);
-  assert.deepEqual([a.offerVersion, a.roles.parent.limit, a.roles.teacher.limit], [BASE, 1, 1]);
-  assert.deepEqual([b.offerVersion, b.roles.parent.limit, b.roles.teacher.limit], [NEW, 2, 0]);
-});
-
-test("before the offer is activated every family behaves exactly as before", { skip: SKIP }, async () => {
+test("with AIVO_CONSUMER_OFFER_VERSION unset, 2026-11-21.1 caps apply by default", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   sell(null);
   const free = await setupLearner(db, { planId: "free" });
-  const denied = await invite(app, free.token, free.learnerId, "parent", mail("p2"));
-  assert.equal(denied.statusCode, 409);
-  assert.equal(denied.json().recommendedPlanId, "premium");
-});
-
-test("rolling the offer on sale back keeps a family-offer purchase's seats", { skip: SKIP }, async () => {
-  const { app, db } = await bootstrap();
-  sell(NEW);
-  const { learnerId, token } = await setupLearner(db, { planId: "premium", planVersion: NEW });
-  assert.equal((await invite(app, token, learnerId, "caregiver", mail("c1"))).statusCode, 201);
-  sell(null); // rollback: new sales return to the baseline offer
-  const e = await entitlements(app, token, learnerId);
+  const e = await entitlements(app, free.token, free.learnerId);
   assert.equal(e.offerVersion, NEW);
-  assert.equal(e.roles.caregiver.limit, 3);
-  assert.equal((await invite(app, token, learnerId, "caregiver", mail("c2"))).statusCode, 201);
-  assert.equal((await invite(app, token, learnerId, "caregiver", mail("c3"))).statusCode, 201);
+  assert.equal(e.roles.parent.limit, 2);
+  assert.equal(e.roles.caregiver.limit, 0);
+  assert.equal((await invite(app, free.token, free.learnerId, "parent", mail("p2"))).statusCode, 201);
+  const p3 = await invite(app, free.token, free.learnerId, "parent", mail("p3"));
+  assert.equal(p3.statusCode, 409);
 });
 
 // ── one person, one seat ────────────────────────────────────────────────────

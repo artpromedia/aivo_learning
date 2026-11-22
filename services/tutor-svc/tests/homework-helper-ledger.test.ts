@@ -406,30 +406,22 @@ test("upgrading Pro to Premium lifts the cap at once; downgrading starts a fresh
   assert.equal(rows[0].committedSeconds, 7200);
 });
 
-test("a baseline purchase is not metered here, whatever is on sale", { skip: SKIP }, async () => {
-  const db = await database();
-  sell(NEW);
-  const { startHomeworkHelperUsage, beatHomeworkHelperUsage, readHomeworkHelperBalance } = await runtime();
-  const who = await seedLearner(db, { planId: "pro", planVersion: BASE });
-  const session = randomUUID();
-  const start = await startHomeworkHelperUsage(db, { ...who, homeworkSessionId: session, surface: "tutor_homework", at: t(0) });
-  assert.deepEqual([start.allowed, start.usageSessionId, start.balance.metered, start.balance.state], [true, null, false, "unlimited"]);
-  assert.equal(start.balance.drawsOnWeeklyLearningPool, true);
-  const beat = await beatHomeworkHelperUsage(db, { ...who, homeworkSessionId: session, at: t(300) });
-  assert.deepEqual([beat.ok, beat.metered, beat.chargedSeconds], [true, false, 0]);
-  assert.equal((await readHomeworkHelperBalance(db, { ...who, at: t(300) })).allowed, true);
-  assert.equal((await periodRows(db, who.learnerId)).length, 0);
-});
-
-test("before activation nothing is metered or denied for anyone", { skip: SKIP }, async () => {
+test("with AIVO_CONSUMER_OFFER_VERSION unset, 2026-11-21.1 metering applies by default", { skip: SKIP }, async () => {
   const db = await database();
   sell(null);
   const { startHomeworkHelperUsage } = await runtime();
-  for (const planId of ["free", "pro", "premium"] as const) {
-    const who = await seedLearner(db, { planId, planVersion: BASE });
-    const start = await startHomeworkHelperUsage(db, { ...who, homeworkSessionId: randomUUID(), surface: "tutor_homework", at: t(0) });
-    assert.deepEqual([start.allowed, start.balance.metered], [true, false], planId);
-  }
+
+  const free = await seedLearner(db, { planId: "free" });
+  const freeStart = await startHomeworkHelperUsage(db, { ...free, homeworkSessionId: randomUUID(), surface: "tutor_homework", at: t(0) });
+  assert.deepEqual([freeStart.allowed, freeStart.balance.state], [false, "unavailable"]);
+
+  const pro = await seedLearner(db, { planId: "pro", planVersion: BASE });
+  const proStart = await startHomeworkHelperUsage(db, { ...pro, homeworkSessionId: randomUUID(), surface: "tutor_homework", at: t(0) });
+  assert.deepEqual([proStart.allowed, proStart.balance.metered, proStart.balance.limitSeconds], [true, true, 7200]);
+
+  const premium = await seedLearner(db, { planId: "premium", planVersion: BASE });
+  const premStart = await startHomeworkHelperUsage(db, { ...premium, homeworkSessionId: randomUUID(), surface: "tutor_homework", at: t(0) });
+  assert.deepEqual([premStart.allowed, premStart.balance.state, premStart.balance.limitSeconds], [true, "unlimited", null]);
 });
 
 test("school-granted access is neither limited nor denied by the family offer", { skip: SKIP }, async () => {

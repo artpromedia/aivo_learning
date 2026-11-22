@@ -399,6 +399,10 @@
           "minCases": 8
         },
         {
+          "file": "test/parent-iep-reports.test.ts",
+          "minCases": 15
+        },
+        {
           "file": "test/pg-error-fields.test.ts",
           "minCases": 5
         },
@@ -581,6 +585,10 @@
         {
           "file": "test/tutor-entitlement-unlock.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/versioned-seat-caps.test.ts",
+          "minCases": 11
         },
         {
           "file": "test/weekly-plan-parse-bridge.test.ts",
@@ -2322,6 +2330,8 @@
         { "file": "tests/homework-district-admin-rls-role.test.ts", "minCases": 4 },
         { "file": "tests/homework-fixture-helper.test.ts", "minCases": 6 },
         { "file": "tests/homework-governed-safety.test.ts", "minCases": 3 },
+        { "file": "tests/homework-helper-gate.test.ts", "minCases": 7 },
+        { "file": "tests/homework-helper-ledger.test.ts", "minCases": 13 },
         { "file": "tests/homework-parent-route-admin-fence.db.test.ts", "minCases": 6 },
         { "file": "tests/homework-upload-gate.test.ts", "minCases": 2 },
         { "file": "tests/ix03-answer-requests.test.ts", "minCases": 13 },

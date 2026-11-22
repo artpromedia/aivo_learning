@@ -214,6 +214,15 @@ test("caregiver without a grant gets a typed denial from every learner-scoped re
       })),
     ]);
     await db.insert(dbm.learners).values({ id: learnerId, tenantId, userId: learnerUserId, name: "Kid", parentId });
+    await db.insert(dbm.learnerPlanAssignments).values({
+      tenantId,
+      learnerId,
+      accountOwnerId: parentId,
+      planId: "premium",
+      planVersion: "2026-11-21.1",
+      status: "active",
+      sponsorshipType: "consumer",
+    });
     await db.insert(dbm.learnerCaregivers).values([
       { tenantId, learnerId, caregiverUserId: cg.legacyRevoked, caregiverEmail: `${cg.legacyRevoked}@t.test`, status: "REVOKED", invitedBy: parentId },
       { tenantId, learnerId, caregiverUserId: cg.active, caregiverEmail: `${cg.active}@t.test`, status: "ACCEPTED", acceptedAt: new Date(), invitedBy: parentId },

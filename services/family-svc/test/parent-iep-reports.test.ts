@@ -648,27 +648,20 @@ test("paid family plans read the existing IEP routes", { skip: SKIP }, async () 
   }
 });
 
-test("a baseline purchase and an unactivated deployment keep on-demand access and no schedule", { skip: SKIP }, async () => {
+test("with AIVO_CONSUMER_OFFER_VERSION unset, 2026-11-21.1 IEP gating and schedule apply by default", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
 
-  // The family offer is on sale, but this family bought the baseline offer.
-  sell(NEW);
-  const kept = await setupFamily(db, { planId: "pro", planVersion: BASE });
-  assert.equal((await get(app, kept.token, `/api/family/iep/${kept.learnerId}/goals`)).statusCode, 200);
-  const access = (await get(app, kept.token, `/api/family/learners/${kept.learnerId}/iep-access`)).json();
-  assert.deepEqual([access.allowed, access.cadence, access.offerVersion, access.schedule.nextDueAt], [true, "on_demand", BASE, null]);
-  await tick(db, kept.learnerId, d("2027-03-01T00:00:00Z"));
-  assert.equal((await bundlesFor(db, kept.learnerId)).length, 0, "no scheduled bundle was promised");
-  const list = await get(app, kept.token, `/api/family/learners/${kept.learnerId}/iep-reports`);
-  assert.equal(list.statusCode, 200);
-  assert.deepEqual(list.json().bundles, []);
-
-  // Before activation a Free family reads its goals exactly as before.
   sell(null);
+  const pro = await setupFamily(db, { planId: "pro", planVersion: BASE });
+  assert.equal((await get(app, pro.token, `/api/family/iep/${pro.learnerId}/goals`)).statusCode, 200);
+  const access = (await get(app, pro.token, `/api/family/learners/${pro.learnerId}/iep-access`)).json();
+  assert.deepEqual([access.allowed, access.cadence, access.offerVersion], [true, "monthly", NEW]);
+  assert.ok(access.schedule.nextDueAt, "Pro has a monthly schedule by default");
+
   const free = await setupFamily(db, { planId: "free" });
-  assert.equal((await get(app, free.token, `/api/family/iep/${free.learnerId}/goals`)).statusCode, 200);
+  assert.equal((await get(app, free.token, `/api/family/iep/${free.learnerId}/goals`)).statusCode, 403);
   const reports = await get(app, free.token, `/api/family/learners/${free.learnerId}/reports`);
-  assert.ok(reports.json().some((r: any) => r.type === "iep"));
+  assert.ok(!reports.json().some((r: any) => r.type === "iep"));
 });
 
 test("a school-sponsored learner is not gated by the family offer and gets no family schedule", { skip: SKIP }, async () => {

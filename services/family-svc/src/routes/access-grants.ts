@@ -716,6 +716,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
           source: source === "district" ? "district_roster" : "family_invitation",
           action: "invite",
           userId: claims.sub,
+          excludeIdentity: { email, userId: existingUser?.id ?? null },
         },
       );
     } catch (e) {

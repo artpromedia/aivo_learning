@@ -217,30 +217,29 @@ test("a replayed turn is not charged twice", { skip: SKIP }, async () => {
   }
 });
 
-test("Premium, a baseline purchase and an unactivated deployment pass through", { skip: SKIP }, async () => {
+test("Premium passes through unlimited, and 2026-11-21.1 gating applies when env var is unset", { skip: SKIP }, async () => {
   const db = await database();
   const { checkHomeworkHelper, openHomeworkHelperMeter, chargeHomeworkHelperTurn } = await gate();
 
-  sell(NEW);
+  sell(null);
   const premium = await seedLearner(db, { planId: "premium" });
   const p = await openHomeworkHelperMeter({ ...premium, homeworkSessionId: randomUUID() });
   assert.equal(p.kind, "allowed");
   if (p.kind === "allowed") assert.deepEqual([p.usage!.state, p.usage!.remainingSeconds], ["unlimited", null]);
 
-  // A family that bought the baseline offer: allowed, and not metered here.
-  const grandfathered = await seedLearner(db, { planId: "pro", planVersion: BASE });
+  // Pro is metered at 7,200 seconds/month by default.
+  const pro = await seedLearner(db, { planId: "pro", planVersion: BASE });
   const session = randomUUID();
-  const g = await openHomeworkHelperMeter({ ...grandfathered, homeworkSessionId: session });
+  const g = await openHomeworkHelperMeter({ ...pro, homeworkSessionId: session });
   assert.equal(g.kind, "allowed");
-  if (g.kind === "allowed") assert.equal(g.usage!.metered, false);
-  const gt = await chargeHomeworkHelperTurn({ ...grandfathered, homeworkSessionId: session });
-  assert.deepEqual([gt.kind, gt.kind === "allowed" ? gt.usage : "x"], ["allowed", null]);
+  if (g.kind === "allowed") assert.deepEqual([g.usage!.metered, g.usage!.limitSeconds], [true, 7200]);
+  const gt = await chargeHomeworkHelperTurn({ ...pro, homeworkSessionId: session });
+  assert.equal(gt.kind, "allowed");
 
-  // Before activation: every plan, Free included, behaves as it did.
-  sell(null);
+  // Free is refused Homework Helper by default.
   const free = await seedLearner(db, { planId: "free" });
-  assert.equal((await checkHomeworkHelper(free)).kind, "allowed");
-  assert.equal((await openHomeworkHelperMeter({ ...free, homeworkSessionId: randomUUID() })).kind, "allowed");
+  assert.equal((await checkHomeworkHelper(free)).kind, "refused");
+  assert.equal((await openHomeworkHelperMeter({ ...free, homeworkSessionId: randomUUID() })).kind, "refused");
 });
 
 // ── fail closed ─────────────────────────────────────────────────────────────

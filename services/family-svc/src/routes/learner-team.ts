@@ -1099,7 +1099,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
             .where(
               and(
                 eq((table as any).learnerId, learnerId),
-                eq((table as any)[emailCol], email),
+                sql`lower(${(table as any)[emailCol]}) = ${email}`,
                 inArray((table as any).status, ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"]),
               ),
             )
@@ -1218,6 +1218,43 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           return reply.code(201).send({ ...record, emailDelivery });
         } catch (e) {
           if (e instanceof SeatLimitError) {
+            const liveByEmail = await runScoped(db, claims, (tx) =>
+              tx
+                .select()
+                .from(table as any)
+                .where(
+                  and(
+                    eq((table as any).learnerId, learnerId),
+                    sql`lower(${(table as any)[emailCol]}) = ${email}`,
+                    inArray((table as any).status, LIVE_SEAT_STATUSES),
+                  ),
+                )
+                .limit(1),
+            );
+            if (liveByEmail.length > 0) {
+              return reply.code(200).send({ ...liveByEmail[0], idempotent: true });
+            }
+            if (existingUser?.id) {
+              const liveByUser = await runScoped(db, claims, (tx) =>
+                tx
+                  .select()
+                  .from(table as any)
+                  .where(
+                    and(
+                      eq((table as any).learnerId, learnerId),
+                      eq((table as any)[userIdColumnFor(role)], existingUser.id),
+                      inArray((table as any).status, LIVE_SEAT_STATUSES),
+                    ),
+                  )
+                  .limit(1),
+              );
+              if (liveByUser.length > 0) {
+                return reply.code(409).send({
+                  error: "This person already has a seat on this learner's team.",
+                  code: "team_seat_exists",
+                });
+              }
+            }
             return handleSeatDenial(reply, db, app, request, {
               tenantId,
               learnerId,

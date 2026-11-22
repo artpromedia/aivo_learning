@@ -163,7 +163,7 @@ test("a Pro and Premium purchase are stamped 2026-11-21.1 and expose canonical s
     ["limited", true, 7200, 7200],
   );
   assert.ok(ua.homeworkHelper.resetsAt, "the reset is stated for a limited allowance");
-  assert.deepEqual([ub.homeworkHelper.state, ub.homeworkHelper.metered], ["unlimited", false]);
+  assert.deepEqual([ub.homeworkHelper.state, ub.homeworkHelper.limitSeconds], ["unlimited", null]);
   assert.equal(ua.usageLimited, false);
 });
 
