@@ -116,6 +116,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     quiz: seed.quiz ?? null, // { id, published, assigned, submitted }
     pinConfigured: new Set(),
     plans: ["free", "pro", "premium"],
+    // Teacher seats per plan, as the SERVED catalog states them (offer
+    // 2026-11-21.1: only Premium carries a teacher seat).
+    teacherSeatsByPlan: { free: 0, pro: 0, premium: 1 },
     // PRODUCTION-LIKE billing: NO plan assignment exists until the staging
     // entitlement fixture converges one; subject options carry {id,name}
     // like the real subjects API, and nothing is selectable off-Pro.
@@ -497,7 +500,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
           String(m.role).toLowerCase() === "teacher" &&
           ["pending", "accepted", "active", "suspended"].includes(String(m.status).toLowerCase()),
         ).length;
-        const teacherAvailableCount = planId === "pro" ? Math.max(0, 1 - occupied) : 0;
+        const teacherAvailableCount = Math.max(0, (state.teacherSeatsByPlan[planId] ?? 0) - occupied);
         calls.teamEntitlements.push({ learnerId, teacherAvailableCount });
         return { teacherAvailableCount };
       },
@@ -575,6 +578,12 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     billing: {
       async planIds() {
         return [...state.plans];
+      },
+      async teacherSeatPlanId() {
+        for (const id of ["pro", "premium"]) {
+          if (state.plans.includes(id) && (state.teacherSeatsByPlan[id] ?? 0) >= 1) return id;
+        }
+        return null;
       },
       // PRODUCTION-LIKE wire shape: planId + {id,name} option lists; the
       // eligible catalogue is served regardless of plan (like billing-svc),
@@ -1261,8 +1270,10 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   assert.equal(calls.proEntitlement.length, 3, "converge establishes separate Pro entitlements for Alpha, Beta and Collab");
   assert.equal(calls.proEntitlementLocal.length, 3, "converge mirrors all three entitlements into the web-local store");
   const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
-  assert.deepEqual(calls.proEntitlement.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "pro" });
-  assert.deepEqual(calls.proEntitlementLocal.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "pro" });
+  // learner.beta takes the cheapest served plan with a teacher seat: Premium
+  // under the current offer (Pro carries none).
+  assert.deepEqual(calls.proEntitlement.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "premium" });
+  assert.deepEqual(calls.proEntitlementLocal.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "premium" });
   assert.equal(entryOf(result.manifest, "care-team.beta.teacher-seat").expectedState.teacherAvailableCount, 1);
   assert.equal(entryOf(result.manifest, "care-team.beta.teacher-seat").verification.status, "verified");
   assert.equal(entryOf(result.manifest, "billing.pro_upgrade_subject").verification.status, "verified");
@@ -1655,6 +1666,34 @@ test("Beta seat cleanup removes only the exact non-revoked teacher invite and ve
   assert.equal(state.careTeamMembers.find((m) => m.id === "other-role").status, "PENDING");
   assert.equal(calls.teamEntitlements.at(-1).teacherAvailableCount, 1);
   assert.equal(pcOf(seat, "care-team.beta.teacher-seat.free").status, "pass");
+});
+
+test("Beta seat follows the served catalog: an offer whose Pro carries the teacher seat keeps learner.beta on Pro", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  state.teacherSeatsByPlan = { free: 0, pro: 1, premium: 1 };
+  const result = await runController(...opts("verify", api, { env }));
+  const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
+  const seat = await runController(...opts("converge", api, {
+    env,
+    only: ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"],
+    leaseResources: ["learner.beta.care-team", "tenant.entitlements"],
+  }));
+  assert.equal(entryOf(seat.manifest, "care-team.beta.teacher-seat").verification.status, "verified", JSON.stringify(entryOf(seat.manifest, "care-team.beta.teacher-seat").verification));
+  assert.equal(calls.proEntitlement.filter((c) => c.learnerId === betaId).at(-1).planId, "pro");
+  assert.equal(pcOf(seat, "care-team.beta.teacher-seat.free").status, "pass");
+});
+
+test("Beta seat fails closed, naming the cause, when no served family plan carries a teacher seat", async () => {
+  const { api, state, env } = await convergedFixture();
+  state.teacherSeatsByPlan = { free: 0, pro: 0, premium: 0 };
+  const seat = await runController(...opts("converge", api, {
+    env,
+    only: ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"],
+    leaseResources: ["learner.beta.care-team", "tenant.entitlements"],
+  }));
+  const v = entryOf(seat.manifest, "care-team.beta.teacher-seat").verification;
+  assert.equal(v.status, "failed");
+  assert.match(v.detail, /no family plan in the served catalog .* includes a teacher seat/);
 });
 
 test("Beta seat verification fails closed and names another teacher without removing them", async () => {
@@ -2194,12 +2233,12 @@ test("provision with the fixtures capability converges every alias with the cont
   assert.deepEqual(calls.proEntitlement, [
     { learnerId: collaborationId, planId: "pro" },
     { learnerId: alphaId, planId: "pro" },
-    { learnerId: betaId, planId: "pro" },
+    { learnerId: betaId, planId: "premium" },
   ]);
   assert.deepEqual(calls.proEntitlementLocal, [
     { learnerId: collaborationId, planId: "pro" },
     { learnerId: alphaId, planId: "pro" },
-    { learnerId: betaId, planId: "pro" },
+    { learnerId: betaId, planId: "premium" },
   ]);
   assert.deepEqual(calls.focusEntitlement, [{ learnerId: alphaId }]);
   assert.equal(entryOf(result.manifest, "focus.entitlement").verification.status, "verified");
@@ -6421,7 +6460,7 @@ const CONTROLLER_READ_OPS = {
   invites: ["list"],
   notifications: ["list"],
   grants: ["list"],
-  billing: ["planIds", "subjects"],
+  billing: ["planIds", "teacherSeatPlanId", "subjects"],
   resources: ["slugs"],
   language: ["read"],
   lessonShell: ["summaries", "parentSessions"],

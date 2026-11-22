@@ -45,7 +45,7 @@ export const FIXTURE_ALIASES = [
   "learner.collaboration", // isolated learner for single-seat collaboration invitation leases
   "learner.baseline_handoff", // per-namespace transient learner for baseline handoff
   "learner.foreign", // learner under a DIFFERENT tenant (isolation tests)
-  "care-team.beta.teacher-seat", // learner.beta has a genuinely available Pro teacher seat
+  "care-team.beta.teacher-seat", // learner.beta is on the cheapest served plan with a teacher seat, and that seat is free
   // ── content state ─────────────────────────────────────────────────────────
   "quiz.assigned_unsubmitted", // published, assigned to learner.alpha, not submitted
   "homework.ready", // READY assignment for learner.alpha with ≥1 adapted problem

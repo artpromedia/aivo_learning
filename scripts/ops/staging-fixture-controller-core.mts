@@ -1101,6 +1101,15 @@ export interface ControllerApi {
     /** GET /api/billing/plans (billing-svc via BFF) — catalog plan ids. */
     planIds(session: Session): Promise<string[]>;
     /**
+     * GET /api/billing/plans — the cheapest family plan (free → pro →
+     * premium) whose served collaborationLimits include at least one teacher
+     * seat, or null when none does. Read from the SERVED catalog so a pricing
+     * change moves the care-team fixture with it (offer 2026-11-21.1 moved
+     * the teacher seat from Pro to Premium and the fixture, which hard-coded
+     * Pro, could never pass again).
+     */
+    teacherSeatPlanId?(session: Session): Promise<"pro" | "premium" | null>;
+    /**
      * GET /api/billing/learners/:id/subjects — the ordinary read the app
      * uses (billing-svc via the BFF, web-local fallback). Returns the REAL
      * wire shape: planId + {id,name} eligible/selected lists.
@@ -4317,16 +4326,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  const convergeProEntitlement = async (learnerId: string, leaseResource: "tenant.entitlements" | "invite.collaboration") => {
+  const convergeProEntitlement = async (
+    learnerId: string,
+    leaseResource: "tenant.entitlements" | "invite.collaboration",
+    planId: "pro" | "premium" = "pro",
+  ) => {
     if (!api.billing) throw new Error("ordinary billing subjects read is not wired");
     let subjects = await api.billing.subjects(session!, learnerId);
     let repaired = false;
-    if (subjects.planId !== "pro" && convergesMutable && holdsResource(leaseResource)) {
+    if (subjects.planId !== planId && convergesMutable && holdsResource(leaseResource)) {
       if (!api.fixtures?.proEntitlement || !api.fixtures.proEntitlementLocal) {
         throw new Error("Pro fixture operations are not wired (family-svc + web stores)");
       }
-      await api.fixtures.proEntitlement({ learnerId, planId: "pro" });
-      await api.fixtures.proEntitlementLocal({ learnerId, planId: "pro" });
+      await api.fixtures.proEntitlement({ learnerId, planId });
+      await api.fixtures.proEntitlementLocal({ learnerId, planId });
       subjects = await api.billing.subjects(session!, learnerId);
       repaired = true;
     }
@@ -5107,26 +5120,33 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── care-team.beta.teacher-seat — Pro entitlement + genuinely free seat ────
+  // ── care-team.beta.teacher-seat — a plan WITH a teacher seat + a free seat ─
+  // The plan is the cheapest family plan the served catalog gives a teacher
+  // seat (Premium under offer 2026-11-21.1; Pro under earlier offers). Only
+  // this alias sets learner.beta's plan.
   diagAlias("care-team.beta.teacher-seat");
   if (!sel("care-team.beta.teacher-seat")) {
     /* excluded by --only */
   } else if (!session || !betaId) {
     put("care-team.beta.teacher-seat", "reused", failedV("blocked: parent.primary session or learner.beta unresolved"));
-  } else if (!api.billing || !api.team?.entitlements || !api.team.careMembers || !api.team.revokeCareMember) {
-    put("care-team.beta.teacher-seat", "reused", failedV("ordinary billing subjects, team members, seat entitlements, and member removal routes must all be wired"));
+  } else if (!api.billing?.teacherSeatPlanId || !api.team?.entitlements || !api.team.careMembers || !api.team.revokeCareMember) {
+    put("care-team.beta.teacher-seat", "reused", failedV("ordinary billing plans + subjects, team members, seat entitlements, and member removal routes must all be wired"));
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      const { subjects, repaired } = await convergeProEntitlement(betaId, "tenant.entitlements");
+      const seatPlan = await api.billing.teacherSeatPlanId(session);
+      if (!seatPlan) {
+        throw new Error("no family plan in the served catalog (GET /api/billing/plans) includes a teacher seat — the care-team teacher journey cannot run under this offer");
+      }
+      const { subjects, repaired } = await convergeProEntitlement(betaId, "tenant.entitlements", seatPlan);
       if (repaired) action = "created";
-      const hasPro = subjects.planId === "pro";
+      const hasPro = subjects.planId === seatPlan;
       postcondition(
         "beta.entitlement.exact",
         hasPro,
         hasPro
-          ? "learner.beta holds the non-chargeable Pro entitlement (ordinary billing subjects read)"
-          : `learner.beta ordinary billing subjects read reports planId=${subjects.planId}; requires pro`,
+          ? `learner.beta holds the non-chargeable ${seatPlan} entitlement, the cheapest served plan with a teacher seat (ordinary billing subjects read)`
+          : `learner.beta ordinary billing subjects read reports planId=${subjects.planId}; requires ${seatPlan} (the cheapest served plan with a teacher seat)`,
       );
 
       const configuredEmail = env.MAESTRO_CARE_TEAM_INVITE_EMAIL;
@@ -5200,7 +5220,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           "care-team.beta.teacher-seat",
           action,
           verified(
-            `learner.beta is Pro and has a genuinely free teacher seat (ordinary member and roles.teacher.availableCount reads); removed ${staleFixtureMembers.length} exact-email fixture member(s)`,
+            `learner.beta is ${seatPlan} and has a genuinely free teacher seat (ordinary member and roles.teacher.availableCount reads); removed ${staleFixtureMembers.length} exact-email fixture member(s)`,
           ),
           { learnerId: betaId },
           { ...seatState, exactEmailRowsRemoved: staleFixtureMembers.length },
@@ -5212,7 +5232,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           failedV(
             teacherConflict
               ? teacherConflictDetail
-              : `learner.beta ordinary plan=${subjects.planId}, teacher.availableCount=${String(seat.teacherAvailableCount)}; requires Pro and at least one free seat`,
+              : `learner.beta ordinary plan=${subjects.planId}, teacher.availableCount=${String(seat.teacherAvailableCount)}; requires ${seatPlan} and at least one free seat`,
           ),
           { learnerId: betaId },
           seatState,

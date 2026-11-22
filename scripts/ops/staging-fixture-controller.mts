@@ -1624,6 +1624,25 @@ export function buildLiveApi(
         if (r.status !== 200 || !arr) throw new Error(`plan catalog read failed: HTTP ${r.status}`);
         return arr.map((p) => p?.id).filter((id): id is string => Boolean(id));
       },
+      async teacherSeatPlanId(session) {
+        type ServedPlan = { id?: string; collaborationLimits?: { teacher?: number | null } };
+        const r = await req("GET", "/api/bff/billing/api/billing/plans", undefined, session);
+        const j = r.json as { plans?: ServedPlan[] } | Envelope<ServedPlan[]> | null;
+        const arr = Array.isArray((j as { plans?: unknown })?.plans)
+          ? (j as { plans: ServedPlan[] }).plans
+          : Array.isArray((j as Envelope<ServedPlan[]>)?.data)
+            ? (j as Envelope<ServedPlan[]>).data!
+            : null;
+        if (r.status !== 200 || !arr) throw new Error(`plan catalog read failed: HTTP ${r.status}`);
+        // Cheapest first. A null teacher limit means unlimited; a plan that
+        // omits collaborationLimits is not assumed to carry a seat.
+        for (const id of ["pro", "premium"] as const) {
+          const plan = arr.find((p) => p?.id === id);
+          const teacher = plan?.collaborationLimits ? plan.collaborationLimits.teacher : 0;
+          if (plan && (teacher === null || (typeof teacher === "number" && teacher >= 1))) return id;
+        }
+        return null;
+      },
       // Subjects use the SAME surface the app does (apps/web/src/lib/api
       // getLearnerSubjects/setLearnerSubjects): billing-svc through the BFF
       // first, web-local fallback only when the BFF hop itself is
