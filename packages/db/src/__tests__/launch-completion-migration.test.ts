@@ -176,3 +176,108 @@ test.skipIf(!db)(
     );
   },
 );
+test.skipIf(!db)(
+  "0425 family_plan_trials carries the erasure fence, blocks fenced subjects, and anonymizes cleanly on erasure",
+  async () => {
+    const up = await readFile(
+      new URL("../../drizzle/0425_family_plan_trials.sql", import.meta.url),
+      "utf8",
+    );
+    const down = await readFile(
+      new URL("../../drizzle/down/0425_family_plan_trials.down.sql", import.meta.url),
+      "utf8",
+    );
+    await db!.transaction(async (tx) => {
+      const hasFence = async () => {
+        const rows = await tx.execute(sql`
+          SELECT count(*)::int AS n
+            FROM pg_trigger t
+            JOIN pg_class c ON c.oid = t.tgrelid
+            JOIN pg_namespace n ON n.oid = c.relnamespace
+           WHERE n.nspname = 'public'
+             AND c.relname = 'family_plan_trials'
+             AND t.tgname = 'aivo_privacy_erasure_fence'
+             AND t.tgenabled = 'O'
+             AND NOT t.tgisinternal
+             AND t.tgfoid = 'public.aivo_check_privacy_fence()'::regprocedure
+        `);
+        return Number(rows[0].n);
+      };
+      assert.equal(await hasFence(), 1);
+      await tx.execute(sql.raw(down));
+      assert.equal(await hasFence(), 0);
+      for (const stmt of up.split("--> statement-breakpoint").map((s) => s.trim()).filter(Boolean)) {
+        await tx.execute(sql.raw(stmt));
+      }
+      assert.equal(await hasFence(), 1);
+
+      // Verify a fenced learner or fenced account owner cannot start a trial,
+      // while deleting the erased learner/owner clears learner_id and
+      // account_owner_id via ON DELETE SET NULL and retains the household's
+      // anonymized one-trial eligibility row.
+      const tenant = (
+        await tx.execute(sql`INSERT INTO tenants (name, type, status) VALUES ('fpt-erasure', 'B2C_FAMILY', 'active') RETURNING id`)
+      )[0].id as string;
+      const owner = (
+        await tx.execute(sql`INSERT INTO users (tenant_id, name, role, email, email_verified) VALUES (${tenant}::uuid, 'Owner', 'PARENT', 'fpt-owner@test.local', true) RETURNING id`)
+      )[0].id as string;
+      const kidUser = (
+        await tx.execute(sql`INSERT INTO users (tenant_id, name, role, email, email_verified) VALUES (${tenant}::uuid, 'Kid', 'LEARNER', 'fpt-kid@test.local', true) RETURNING id`)
+      )[0].id as string;
+      const learner = (
+        await tx.execute(sql`INSERT INTO learners (tenant_id, user_id, parent_id, name) VALUES (${tenant}::uuid, ${kidUser}::uuid, ${owner}::uuid, 'Kid') RETURNING id`)
+      )[0].id as string;
+
+      const started = await tx.execute(
+        sql`SELECT outcome FROM start_family_plan_trial(${tenant}::uuid, ${learner}::uuid, ${owner}::uuid, 'pro', '2026-11-22.1')`,
+      );
+      assert.equal(started[0].outcome, "started");
+
+      // Place an active privacy erasure fence on the learner without a lease:
+      // direct updates referencing the fenced learner_id must fail with 23514.
+      const policy = (
+        await tx.execute(sql`
+          INSERT INTO privacy_execution_policies (version, manifest_json, manifest_hash, proposed_by)
+          VALUES ('fpt-test-v1', '{"classes":[]}'::jsonb, 'hash-fpt-test', ${owner}::uuid)
+          RETURNING id
+        `)
+      )[0].id as string;
+      const job = (
+        await tx.execute(sql`
+          INSERT INTO privacy_execution_jobs (tenant_id, subject_id, operation, policy_id, requested_by, operation_hash, request_hash, status, plan_json)
+          VALUES (${tenant}::uuid, ${learner}::uuid, 'erase', ${policy}::uuid, ${owner}::uuid, 'op-fpt-1', 'req-fpt-1', 'running', '{}'::jsonb)
+          RETURNING id
+        `)
+      )[0].id as string;
+      await tx.execute(sql`SELECT set_config('app.tenant_id', ${tenant}, true)`);
+      await tx.execute(sql`INSERT INTO privacy_erasure_fences (tenant_id, subject_id, job_id) VALUES (${tenant}::uuid, ${learner}::uuid, ${job}::uuid)`);
+
+      await tx.execute(sql`SAVEPOINT fenced_write`);
+      let fencedBlocked = false;
+      try {
+        await tx.execute(sql`UPDATE family_plan_trials SET plan_id = 'premium' WHERE tenant_id = ${tenant}::uuid`);
+      } catch (err: any) {
+        const msg = `${String(err)} ${String(err?.cause ?? "")}`;
+        fencedBlocked = err?.cause?.code === "23514" || err?.code === "23514" || /subject_erasure_fenced/.test(msg);
+      }
+      await tx.execute(sql`ROLLBACK TO SAVEPOINT fenced_write`);
+      assert.equal(fencedBlocked, true, "expected aivo_privacy_erasure_fence to reject write for fenced learner");
+
+      // Deleting the learner row triggers ON DELETE SET NULL -> NEW.learner_id IS NULL -> succeeds
+      // and leaves the anonymized household eligibility row intact.
+      await tx.execute(sql`DELETE FROM learners WHERE id = ${learner}::uuid`);
+      const afterErase = await tx.execute(
+        sql`SELECT tenant_id, learner_id, account_owner_id, plan_id FROM family_plan_trials WHERE tenant_id = ${tenant}::uuid`,
+      );
+      assert.equal(afterErase.length, 1);
+      assert.equal(afterErase[0].learner_id, null);
+      assert.equal(afterErase[0].plan_id, "pro");
+
+      // Roll back the test transaction cleanly.
+      await tx.execute(sql`SELECT set_config('app.tenant_id', '', true)`);
+      throw new Error("__rollback_test_tx__");
+    }).catch((err: any) => {
+      if (!/rollback_test_tx/.test(String(err))) throw err;
+    });
+  },
+);

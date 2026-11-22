@@ -190,7 +190,7 @@ describe("2026-11-21.1 versioned consumer offer frontend integration", () => {
   it("toLearnerPlanInfo resolves canonical 2026-11-21.1 paid stamps and Free acquisition terms", () => {
     const freeInfo = toLearnerPlanInfo("learner-free", null);
     expect(freeInfo.planId).toBe("free");
-    expect(freeInfo.offerVersion).toBe(FAMILY_OFFER_2026_11_VERSION);
+    expect(freeInfo.offerVersion).toBe(BASELINE_CONSUMER_OFFER_VERSION);
     expect(freeInfo.offerVersionBasis).toBe("acquisition");
     expect(freeInfo.collaborationLimits).toEqual({ parent: 2, caregiver: 0, therapist: 0, teacher: 0 });
     expect(freeInfo.homeworkHelper?.access).toBe("unavailable");

@@ -19,7 +19,8 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   BASELINE_CONSUMER_OFFER_VERSION as OFFER,
-  FAMILY_OFFER_2026_11_VERSION as NEW,
+  FAMILY_OFFER_2026_11_VERSION as LEGACY_NOV,
+  FAMILY_TRIAL_OFFER_VERSION as NEW,
   PLAN_CATALOG,
   getDisplayPrice,
 } from "@aivo/billing-entitlements";
@@ -58,6 +59,10 @@ const ENV_NAMES = [
   "STRIPE_PRICE_PREMIUM",
   "STRIPE_PRICE_PRO_ANNUAL",
   "STRIPE_PRICE_PREMIUM_ANNUAL",
+  "STRIPE_PRICE_PRO_TRIAL30",
+  "STRIPE_PRICE_PREMIUM_TRIAL30",
+  "STRIPE_PRICE_PRO_ANNUAL_TRIAL30",
+  "STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30",
   "APPLE_PRODUCT_PRO",
   "APPLE_PRODUCT_PREMIUM",
   "GOOGLE_PRODUCT_PRO",
@@ -74,6 +79,9 @@ beforeEach(() => {
   process.env.STRIPE_PRICE_PRO = "price_pro_m";
   process.env.STRIPE_PRICE_PREMIUM = "price_premium_m";
   process.env.STRIPE_PRICE_PRO_ANNUAL = "price_pro_y";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_pro_t30_m";
+  process.env.STRIPE_PRICE_PREMIUM_TRIAL30 = "price_premium_t30_m";
+  process.env.STRIPE_PRICE_PRO_ANNUAL_TRIAL30 = "price_pro_t30_y";
   process.env.APP_BILLING_SUCCESS_URL = "https://app.test/billing/success";
   process.env.APP_BILLING_CANCEL_URL = "https://app.test/billing/cancel";
   resetVerifiedOfferPricesForTests();
@@ -96,7 +104,7 @@ describe("assignmentPlanVersion", () => {
     subscriptionItemId: item,
   });
 
-  it("a renewal that names no offer keeps the canonical stamp", () => {
+  it("a renewal that names no offer keeps the stored stamp (including historical 2026-11-21.1)", () => {
     assert.equal(OFFER, NEW);
     assert.equal(
       assignmentPlanVersion({
@@ -112,9 +120,9 @@ describe("assignmentPlanVersion", () => {
         planId: "premium",
         incomingOfferVersion: null,
         incomingSubscriptionItemId: "si_1",
-        existing: live("premium", NEW),
+        existing: live("premium", LEGACY_NOV),
       }),
-      NEW,
+      LEGACY_NOV,
     );
   });
 
@@ -127,6 +135,15 @@ describe("assignmentPlanVersion", () => {
         existing: null,
       }),
       NEW,
+    );
+    assert.equal(
+      assignmentPlanVersion({
+        planId: "pro",
+        incomingOfferVersion: LEGACY_NOV,
+        incomingSubscriptionItemId: "si_8",
+        existing: null,
+      }),
+      LEGACY_NOV,
     );
   });
 
@@ -157,16 +174,16 @@ describe("assignmentPlanVersion", () => {
         planId: "pro",
         incomingOfferVersion: null,
         incomingSubscriptionItemId: "si_1",
-        existing: { planId: "pro", planVersion: NEW, status: "inactive", subscriptionItemId: "si_1" },
+        existing: { planId: "pro", planVersion: LEGACY_NOV, status: "inactive", subscriptionItemId: "si_1" },
       }),
-      NEW,
+      LEGACY_NOV,
     );
     assert.equal(
       assignmentPlanVersion({
         planId: "pro",
         incomingOfferVersion: null,
         incomingSubscriptionItemId: "si_2",
-        existing: { planId: "pro", planVersion: NEW, status: "canceled", subscriptionItemId: "si_1" },
+        existing: { planId: "pro", planVersion: LEGACY_NOV, status: "canceled", subscriptionItemId: "si_1" },
       }),
       OFFER,
     );
@@ -180,7 +197,16 @@ describe("assignmentPlanVersion", () => {
         incomingSubscriptionItemId: "si_1",
         existing: live("pro", "2026-06-25.1"),
       }),
-      OFFER,
+      LEGACY_NOV,
+    );
+    assert.equal(
+      assignmentPlanVersion({
+        planId: "pro",
+        incomingOfferVersion: resolveStripePrice("price_pro_t30_m")!.offerVersion,
+        incomingSubscriptionItemId: "si_2",
+        existing: live("pro", "2026-06-25.1", "si_2"),
+      }),
+      NEW,
     );
   });
 
@@ -200,23 +226,25 @@ describe("assignmentPlanVersion", () => {
 // ── prices ──────────────────────────────────────────────────────────────────
 
 describe("offer Stripe Prices", () => {
-  it("an unconfigured deployment sells 2026-11-21.1 directly on STRIPE_PRICE_PRO / PREMIUM", () => {
+  it("an unconfigured deployment sells 2026-11-22.1 directly on STRIPE_PRICE_*_TRIAL30 while retaining 2026-11-21.1 Prices", () => {
     assert.equal(acquisitionOfferVersion(), NEW);
-    assert.equal(getPriceIdForPlan("pro"), "price_pro_m");
-    assert.equal(getPriceIdForPlan("premium"), "price_premium_m");
-    assert.equal(getPriceIdForPlanInterval("pro", "annual"), "price_pro_y");
+    assert.equal(getPriceIdForPlan("pro"), "price_pro_t30_m");
+    assert.equal(getPriceIdForPlan("premium"), "price_premium_t30_m");
+    assert.equal(getPriceIdForPlanInterval("pro", "annual"), "price_pro_t30_y");
+    assert.equal(getPriceIdForPlan("pro", LEGACY_NOV), "price_pro_m");
+    assert.equal(getPriceIdForPlan("premium", LEGACY_NOV), "price_premium_m");
   });
 
   it("a missing Price fails loud with the exact env var name", () => {
-    delete process.env.STRIPE_PRICE_PRO;
+    delete process.env.STRIPE_PRICE_PRO_TRIAL30;
     assert.throws(
       () => getPriceIdForPlan("pro"),
-      (e: unknown) => e instanceof StripeNotConfiguredError && /STRIPE_PRICE_PRO/.test(String(e)),
+      (e: unknown) => e instanceof StripeNotConfiguredError && /STRIPE_PRICE_PRO_TRIAL30/.test(String(e)),
     );
     assert.throws(
       () => getPriceIdForPlanInterval("premium", "annual"),
       (e: unknown) =>
-        e instanceof StripeNotConfiguredError && /STRIPE_PRICE_PREMIUM_ANNUAL/.test(String(e)),
+        e instanceof StripeNotConfiguredError && /STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30/.test(String(e)),
     );
     assert.equal(annualPriceConfigured("premium"), false);
     assert.equal(annualPriceConfigured("pro"), true);
@@ -229,22 +257,30 @@ describe("offer Stripe Prices", () => {
     assert.throws(() => acquisitionOfferVersion(), /not a registered consumer offer version/);
   });
 
-  it("a billed Price names its plan, offer and interval", () => {
-    assert.deepEqual(resolveStripePrice("price_pro_m"), { plan: "pro", offerVersion: NEW, interval: "monthly" });
-    assert.deepEqual(resolveStripePrice("price_pro_y"), { plan: "pro", offerVersion: NEW, interval: "annual" });
-    assert.deepEqual(resolveStripePrice("price_premium_m"), {
+  it("a billed Price names its plan, offer and interval for both 2026-11-22.1 and historical 2026-11-21.1", () => {
+    assert.deepEqual(resolveStripePrice("price_pro_t30_m"), { plan: "pro", offerVersion: NEW, interval: "monthly" });
+    assert.deepEqual(resolveStripePrice("price_pro_t30_y"), { plan: "pro", offerVersion: NEW, interval: "annual" });
+    assert.deepEqual(resolveStripePrice("price_premium_t30_m"), {
       plan: "premium",
       offerVersion: NEW,
       interval: "monthly",
     });
+    assert.deepEqual(resolveStripePrice("price_pro_m"), { plan: "pro", offerVersion: LEGACY_NOV, interval: "monthly" });
+    assert.deepEqual(resolveStripePrice("price_pro_y"), { plan: "pro", offerVersion: LEGACY_NOV, interval: "annual" });
+    assert.deepEqual(resolveStripePrice("price_premium_m"), {
+      plan: "premium",
+      offerVersion: LEGACY_NOV,
+      interval: "monthly",
+    });
     assert.equal(resolveStripePrice("price_unknown"), null);
+    assert.equal(getPlanForPriceId("price_pro_t30_m"), "pro");
     assert.equal(getPlanForPriceId("price_pro_m"), "pro");
   });
 
   it("a Price configured for two plan slots is reported and blocks readiness", () => {
-    process.env.STRIPE_PRICE_PREMIUM = "price_pro_m";
+    process.env.STRIPE_PRICE_PREMIUM_TRIAL30 = "price_pro_t30_m";
     assert.deepEqual(offerPriceConfigProblems(), [
-      "STRIPE_PRICE_PREMIUM reuses the Stripe Price configured in STRIPE_PRICE_PRO",
+      "STRIPE_PRICE_PREMIUM_TRIAL30 reuses the Stripe Price configured in STRIPE_PRICE_PRO_TRIAL30",
     ]);
     assert.equal(offerSaleReadiness(NEW).readyForMonthlyCheckout, false);
   });
@@ -253,9 +289,9 @@ describe("offer Stripe Prices", () => {
     const r = offerSaleReadiness(NEW);
     assert.equal(r.readyForMonthlyCheckout, true);
     assert.equal(r.onSale, true);
-    assert.deepEqual(r.stripe.pro.annual, { env: "STRIPE_PRICE_PRO_ANNUAL", configured: true });
-    assert.deepEqual(r.stripe.premium.annual, { env: "STRIPE_PRICE_PREMIUM_ANNUAL", configured: false });
-    delete process.env.STRIPE_PRICE_PREMIUM;
+    assert.deepEqual(r.stripe.pro.annual, { env: "STRIPE_PRICE_PRO_ANNUAL_TRIAL30", configured: true });
+    assert.deepEqual(r.stripe.premium.annual, { env: "STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30", configured: false });
+    delete process.env.STRIPE_PRICE_PREMIUM_TRIAL30;
     assert.equal(offerSaleReadiness(NEW).readyForMonthlyCheckout, false);
   });
 });
@@ -295,24 +331,24 @@ function stripeWithPrices(prices: Record<string, { unit_amount: number; currency
 
 describe("assertStripePriceMatchesOffer", () => {
   it("passes a Price that charges what the offer displays, and remembers it", async () => {
-    const { retrieved } = stripeWithPrices({ price_pro_m: { unit_amount: 11900 } });
-    const args = { priceId: "price_pro_m", plan: "pro" as const, interval: "monthly" as const, offerVersion: NEW };
+    const { retrieved } = stripeWithPrices({ price_pro_t30_m: { unit_amount: 11900 } });
+    const args = { priceId: "price_pro_t30_m", plan: "pro" as const, interval: "monthly" as const, offerVersion: NEW };
     await assertStripePriceMatchesOffer(args);
     await assertStripePriceMatchesOffer(args);
-    assert.deepEqual(retrieved, ["price_pro_m"]);
+    assert.deepEqual(retrieved, ["price_pro_t30_m"]);
   });
 
   it("refuses a Price that charges the removed $39.99 or $59.99 amounts", async () => {
     stripeWithPrices({
-      price_pro_m: { unit_amount: 3999 },
-      price_premium_m: { unit_amount: 5999 },
+      price_pro_t30_m: { unit_amount: 3999 },
+      price_premium_t30_m: { unit_amount: 5999 },
     });
     await assert.rejects(
-      assertStripePriceMatchesOffer({ priceId: "price_pro_m", plan: "pro", interval: "monthly", offerVersion: NEW }),
+      assertStripePriceMatchesOffer({ priceId: "price_pro_t30_m", plan: "pro", interval: "monthly", offerVersion: NEW }),
       (e: unknown) => e instanceof StripePriceMismatchError && /unit_amount 3999 != 11900/.test(String(e)),
     );
     await assert.rejects(
-      assertStripePriceMatchesOffer({ priceId: "price_premium_m", plan: "premium", interval: "monthly", offerVersion: NEW }),
+      assertStripePriceMatchesOffer({ priceId: "price_premium_t30_m", plan: "premium", interval: "monthly", offerVersion: NEW }),
       (e: unknown) => e instanceof StripePriceMismatchError && /unit_amount 5999 != 14999/.test(String(e)),
     );
   });
@@ -345,33 +381,42 @@ describe("createPlanCheckoutSession", () => {
     customerEmail: "parent@example.test",
     plan: "pro" as const,
     learnerId: "learner-1",
-    termsAcceptedAt: new Date("2026-11-21T10:00:00Z"),
+    termsAcceptedAt: new Date("2026-11-22T10:00:00Z"),
   };
 
-  it("sells 2026-11-21.1 by default on STRIPE_PRICE_PRO with its stamp and consent version", async () => {
-    const { created } = stripeWithPrices({ price_pro_m: { unit_amount: 11900 } });
+  it("sells 2026-11-22.1 by default on STRIPE_PRICE_PRO_TRIAL30 with 0 provider trial days and its stamp", async () => {
+    const { created } = stripeWithPrices({ price_pro_t30_m: { unit_amount: 11900 } });
     await createPlanCheckoutSession(args);
     assert.equal(created.length, 1);
     const { params, opts } = created[0];
-    assert.equal(params.line_items[0].price, "price_pro_m");
+    assert.equal(params.line_items[0].price, "price_pro_t30_m");
     assert.equal(params.line_items[0].quantity, 1);
     for (const md of [params.metadata, params.subscription_data.metadata]) {
       assert.equal(md[STRIPE_METADATA_OFFER_VERSION_KEY], NEW);
       assert.equal(md[STRIPE_METADATA_CONSENT_VERSION_KEY], NEW);
       assert.equal(md.aivo_learner_id, "learner-1");
     }
-    assert.equal(params.subscription_data.trial_period_days, 14);
+    assert.equal(params.subscription_data.trial_period_days, undefined);
     assert.equal(opts.idempotencyKey, "checkout:plan:tenant-1:pro:user-1:learner-1");
   });
 
-  it("creates no session when STRIPE_PRICE_PRO would charge the wrong amount", async () => {
-    const { created } = stripeWithPrices({ price_pro_m: { unit_amount: 3999 } });
+  it("can still sell historical 2026-11-21.1 when configured via AIVO_CONSUMER_OFFER_VERSION", async () => {
+    process.env.AIVO_CONSUMER_OFFER_VERSION = LEGACY_NOV;
+    const { created } = stripeWithPrices({ price_pro_m: { unit_amount: 11900 } });
+    await createPlanCheckoutSession(args);
+    assert.equal(created.length, 1);
+    assert.equal(created[0].params.line_items[0].price, "price_pro_m");
+    assert.equal(created[0].params.subscription_data.trial_period_days, 14);
+  });
+
+  it("creates no session when STRIPE_PRICE_PRO_TRIAL30 would charge the wrong amount", async () => {
+    const { created } = stripeWithPrices({ price_pro_t30_m: { unit_amount: 3999 } });
     await assert.rejects(createPlanCheckoutSession(args), StripePriceMismatchError);
     assert.equal(created.length, 0);
   });
 
   it("a repeat purchase carries no trial", async () => {
-    const { created } = stripeWithPrices({ price_pro_m: { unit_amount: 11900 } });
+    const { created } = stripeWithPrices({ price_pro_t30_m: { unit_amount: 11900 } });
     await createPlanCheckoutSession({ ...args, skipTrial: true });
     assert.equal(created[0].params.subscription_data.trial_period_days, undefined);
     assert.equal(created[0].params.payment_method_collection, "always");
@@ -381,7 +426,7 @@ describe("createPlanCheckoutSession", () => {
 // ── the served catalog ──────────────────────────────────────────────────────
 
 describe("servedPlanCatalog", () => {
-  it("serves 2026-11-21.1 prices, seats, Homework Helper and IEP terms by default", () => {
+  it("serves 2026-11-22.1 prices, seats, Homework Helper, IEP terms, and non-renewing familyTrial by default", () => {
     const plans = servedPlanCatalog();
     assert.deepEqual(plans.map((p) => p.id), ["free", "pro", "premium", "enterprise"]);
     const [free, pro, premium, enterprise] = plans;
@@ -415,6 +460,13 @@ describe("servedPlanCatalog", () => {
     assert.equal(free.weeklyInstructionMinutes, 60);
     assert.equal(enterprise.amountCents, null);
     assert.equal(enterprise.homeworkHelper, null);
+    assert.deepEqual(pro.familyTrial, {
+      durationDays: 30,
+      autoRenews: false,
+      requiresPaymentMethod: false,
+      nextPlan: "free",
+    });
+    assert.equal(free.familyTrial, null);
   });
 
   it("derives family-language feature lines from the terms", () => {
@@ -430,8 +482,8 @@ describe("servedPlanCatalog", () => {
     assert.ok(premium.features.includes("Weekly parent IEP progress report with recommendations"));
   });
 
-  it("does not advertise a trial whose commercial terms are unconfirmed", () => {
-    const [, pro, premium] = servedPlanCatalog(NEW);
+  it("does not advertise an unconfirmed provider trial on retained 2026-11-21.1", () => {
+    const [, pro, premium] = servedPlanCatalog(LEGACY_NOV);
     for (const p of [pro, premium]) {
       assert.equal(p.trialDays, 14);
       assert.equal(p.trialTermsStatus, "pending_commercial_confirmation");
@@ -458,7 +510,9 @@ describe("servedPlanCatalog", () => {
 // ── what an existing subscription pays ──────────────────────────────────────
 
 describe("monthlyListCentsForSubscription", () => {
-  it("prices rows from the canonical 2026-11-21.1 offer", () => {
+  it("prices rows from both 2026-11-22.1 and historical 2026-11-21.1 offers", () => {
+    assert.equal(monthlyListCentsForSubscription({ plan: "pro", stripePriceId: "price_pro_t30_m" }), 11900);
+    assert.equal(monthlyListCentsForSubscription({ plan: "premium", stripePriceId: "price_premium_t30_m" }), 14999);
     assert.equal(monthlyListCentsForSubscription({ plan: "pro", stripePriceId: "price_pro_m" }), 11900);
     assert.equal(monthlyListCentsForSubscription({ plan: "premium", stripePriceId: "price_premium_m" }), 14999);
     assert.equal(monthlyListCentsForSubscription({ plan: "pro", stripePriceId: null }), 11900);
@@ -471,12 +525,12 @@ describe("monthlyListCentsForSubscription", () => {
 // ── store rails ─────────────────────────────────────────────────────────────
 
 describe("store products", () => {
-  it("canonical store products sell 2026-11-21.1 directly", () => {
+  it("canonical store products resolve to the active offer version", () => {
     assert.deepEqual(resolveAppleProduct("aivo.pro.monthly"), { plan: "pro", offerVersion: NEW });
     assert.deepEqual(resolveGoogleProduct("aivo.premium.monthly"), { plan: "premium", offerVersion: NEW });
   });
 
-  it("env overrides for store products also resolve to 2026-11-21.1", () => {
+  it("env overrides for store products also resolve to the active offer version", () => {
     process.env.APPLE_PRODUCT_PRO = "aivo.pro.monthly.custom";
     process.env.GOOGLE_PRODUCT_PREMIUM = "aivo.premium.monthly.custom";
     assert.deepEqual(resolveAppleProduct("aivo.pro.monthly.custom"), { plan: "pro", offerVersion: NEW });

@@ -26,6 +26,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { learnerPlanAssignments, subscriptions } from "@aivo/db";
 import {
+  BASELINE_CONSUMER_OFFER_VERSION,
   CONSUMER_OFFERS,
   CONSUMER_OFFER_VERSIONS,
   CONSUMER_OFFER_VERSION_ENV,
@@ -111,7 +112,7 @@ export async function listUnreconciledAssignments(
       planId: r.planId,
       storedVersion: r.planVersion,
       status: r.status,
-      appliedOfferVersion: CONSUMER_OFFER_VERSIONS[0],
+      appliedOfferVersion: BASELINE_CONSUMER_OFFER_VERSION,
       purchaseRecordOfferVersion,
       resolution: purchaseRecordOfferVersion ? "backfillable" : "manual_review",
     };

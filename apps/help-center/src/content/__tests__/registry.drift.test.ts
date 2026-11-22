@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 // Canonical sources of truth, resolved to their TypeScript SOURCE by vitest
 // aliases (see vitest.config.ts) — no prior package build required.
 import {
-  FAMILY_OFFER_2026_11_VERSION,
+  FAMILY_TRIAL,
+  FAMILY_TRIAL_OFFER_VERSION,
   PLAN_CATALOG,
   ALL_PLAN_IDS as CANON_PLAN_IDS,
   ADDON_CATALOG,
@@ -27,15 +28,15 @@ import {
 /**
  * Drift gates: the help center's local registry snapshot MUST stay consistent
  * with the AIVO sources of truth. Tutor data is validated against @aivo/brand;
- * plan facts are validated field-by-field against the canonical 2026-11-21.1
+ * plan facts are validated field-by-field against the canonical 2026-11-22.1
  * family offer catalog in @aivo/billing-entitlements — ids, prices, trial
  * length, card-required trial policy, weekly minutes, and tutor counts. Any
  * help article claim derived from PLAN_REGISTRY is therefore pinned to the
  * same catalog checkout charges from.
  */
-const ACTIVE_OFFER_CATALOG = planCatalogForOffer(FAMILY_OFFER_2026_11_VERSION);
+const ACTIVE_OFFER_CATALOG = planCatalogForOffer(FAMILY_TRIAL_OFFER_VERSION);
 
-describe("plan registry drift (vs @aivo/billing-entitlements 2026-11-21.1 offer)", () => {
+describe("plan registry drift (vs @aivo/billing-entitlements 2026-11-22.1 offer)", () => {
   it("models exactly the canonical plan ids, in catalog order", () => {
     expect([...ALL_PLAN_IDS]).toEqual([...CANON_PLAN_IDS]);
     expect([...ALL_PLAN_IDS]).toEqual(["free", "pro", "premium", "enterprise"]);
@@ -49,7 +50,7 @@ describe("plan registry drift (vs @aivo/billing-entitlements 2026-11-21.1 offer)
         expect(plan.priceCents).toBe(canon.amountCents);
         // Paid per-learner tiers must show the catalog's display price verbatim.
         if (canon.pricingModel === "per_learner" && (canon.amountCents ?? 0) > 0) {
-          expect(plan.priceLabel).toBe(displayPriceForOffer(plan.id, FAMILY_OFFER_2026_11_VERSION));
+          expect(plan.priceLabel).toBe(displayPriceForOffer(plan.id, FAMILY_TRIAL_OFFER_VERSION));
         }
         // Contract tiers must not display a number at all.
         if (canon.pricingModel === "contract") {
@@ -79,13 +80,18 @@ describe("plan registry drift (vs @aivo/billing-entitlements 2026-11-21.1 offer)
     });
   }
 
-  it("paid trials are 14 days with NO card required (catalog v2026-11-21.1: the family chooses whether to continue at trial end)", () => {
-    const paid = PLAN_REGISTRY.filter((p) => p.trialDays > 0);
-    expect(paid.map((p) => p.id)).toEqual(["pro", "premium"]);
-    for (const plan of paid) {
-      expect(plan.trialDays).toBe(14);
+  it("opt-in family trials are 30 days with NO card required and do not auto-renew (catalog v2026-11-22.1)", () => {
+    const trialEligible = PLAN_REGISTRY.filter((p) => p.familyTrialDays > 0);
+    expect(trialEligible.map((p) => p.id)).toEqual(["pro", "premium"]);
+    for (const plan of trialEligible) {
+      expect(plan.trialDays).toBe(0);
+      expect(plan.familyTrialDays).toBe(FAMILY_TRIAL.durationDays);
+      expect(plan.familyTrialDays).toBe(30);
+      expect(plan.trialCardRequired).toBe(FAMILY_TRIAL.requiresPaymentMethod);
       expect(plan.trialCardRequired).toBe(false);
     }
+    expect(FAMILY_TRIAL.autoRenews).toBe(false);
+    expect(FAMILY_TRIAL.nextPlan).toBe("free");
     // Free never needs a card, in both the registry and the catalog.
     const free = PLAN_REGISTRY.find((p) => p.id === "free")!;
     expect(free.trialCardRequired).toBe(false);

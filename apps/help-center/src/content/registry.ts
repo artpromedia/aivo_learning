@@ -5,9 +5,11 @@
  *
  * Plans (approved product policy — see docs/help-center-audit.md): four
  * customer-facing tiers — **Free, Aivo Pro, Aivo Premium, Aivo Enterprise**.
- * Paid self-serve plans (Pro, Premium) include a **14-day free trial with no
- * card required** (PLAN_CATALOG v2026-11-21.1); at trial end the family
- * chooses whether to add a payment method and continue. Free never needs a
+ * Eligible households can try **Aivo Pro or Aivo Premium free for 30 days**
+ * for one learner with **no card required** (PLAN_CATALOG v2026-11-22.1);
+ * the family trial does not auto-renew and returns the learner to Free after
+ * 30 days unless the family chooses a separate paid subscription. Provider
+ * checkout subscriptions themselves have `trialDays = 0`. Free never needs a
  * card. Tutor access scales by tier: Free and Pro include a subset;
  * Premium and Enterprise include all 14 tutors.
  *
@@ -25,8 +27,9 @@
  *
  * Validated by drift gates (src/content/__tests__/registry.drift.test.ts):
  *   • Tutor display data → @aivo/brand TUTORS (names/domains/emoji)
- *   • Plan ids, prices, trialDays, trialCardRequired, weekly minutes, and
- *     tutor counts → @aivo/billing-entitlements PLAN_CATALOG (direct equality)
+ *   • Plan ids, prices, trialDays, familyTrialDays, trialCardRequired, weekly
+ *     minutes, and tutor counts → @aivo/billing-entitlements PLAN_CATALOG &
+ *     FAMILY_TRIAL (direct equality)
  *   • Add-on ids, prices, trial, eligibility → @aivo/billing-entitlements
  *     ADDON_CATALOG (direct equality)
  */
@@ -47,12 +50,13 @@ export interface PlanFacts {
   tagline: string;
   /** Self-serve signup available? Enterprise is contact-sales only. */
   selfServe: boolean;
-  /** Trial in days (0 = none / not applicable). Paid plans = 30. */
+  /** Payment-provider introductory trial in days (0 under 2026-11-22.1; family trial is separate). */
   trialDays: number;
+  /** Opt-in non-renewing family trial length in days (30 for Pro/Premium; 0 for Free/Enterprise). */
+  familyTrialDays: number;
   /**
-   * Does the trial require a payment method up front? Approved policy: YES for
-   * paid plans — the card is collected at checkout but NOT charged until the
-   * trial ends (auto-converts to paid unless cancelled). Free never needs one.
+   * Does the trial require a payment method up front? Approved policy: NO —
+   * the 30-day family trial requires no card and never auto-renews. Free never needs one.
    */
   trialCardRequired: boolean;
   /** Tutor access for this tier. */
@@ -77,6 +81,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     tagline: "Start learning at no cost, with a weekly usage allowance.",
     selfServe: true,
     trialDays: 0,
+    familyTrialDays: 0,
     trialCardRequired: false,
     tutorAccess: "limited",
     includesAllTutors: false,
@@ -98,7 +103,8 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     priceCents: 11900,
     tagline: "Core plus 2 selected additional subjects, 120 active min/mo AI Homework Helper, and monthly IEP progress reports.",
     selfServe: true,
-    trialDays: 14,
+    trialDays: 0,
+    familyTrialDays: 30,
     trialCardRequired: false,
     tutorAccess: "selected",
     includesAllTutors: false,
@@ -106,7 +112,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     weeklyUsageLimited: false,
     weeklyInstructionMinutes: null,
     features: [
-      "14-day free trial — no card required",
+      "Optional 30-day family trial (one learner per eligible household; no card required; does not auto-renew)",
       "Unlimited regular instruction in core Reading, Writing, and Math",
       "Choose 2 additional subjects (Pro additional-subject selection)",
       "AI Homework Helper: 120 active engaged minutes per subscription month",
@@ -122,7 +128,8 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     priceCents: 14999,
     tagline: "Unlimited AI Homework Helper, all 14 tutors and released family features, weekly IEP reports, and full care-team seats.",
     selfServe: true,
-    trialDays: 14,
+    trialDays: 0,
+    familyTrialDays: 30,
     trialCardRequired: false,
     tutorAccess: "all",
     includesAllTutors: true,
@@ -130,7 +137,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     weeklyUsageLimited: false,
     weeklyInstructionMinutes: null,
     features: [
-      "14-day free trial — no card required",
+      "Optional 30-day family trial (one learner per eligible household; no card required; does not auto-renew)",
       "Unlimited AI Homework Helper",
       "All 14 AI tutors and all released family learning features unlocked",
       "Weekly parent IEP progress report + recommendations",
@@ -146,6 +153,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     tagline: "For schools and districts — sponsored seats, billed by contract.",
     selfServe: false,
     trialDays: 0,
+    familyTrialDays: 0,
     trialCardRequired: false,
     tutorAccess: "all",
     includesAllTutors: true,

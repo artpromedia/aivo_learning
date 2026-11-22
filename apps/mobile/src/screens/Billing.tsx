@@ -1,3 +1,4 @@
+import { FamilyTrialButton } from "../components/FamilyTrialButton";
 import * as React from "react";
 import { MobileButton } from "@mobile/components/mobile-foundation";
 import { View, StyleSheet, Platform, Linking, AppState, ActivityIndicator } from "react-native";
@@ -73,10 +74,22 @@ function trialEndsOn(days: number, locale: string): string {
   }
 }
 
+function formatTrialEndsAt(iso: string | null | undefined, locale: string): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
+  } catch {
+    return date.toLocaleString();
+  }
+}
+
 export function Billing({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const { locale } = useLocale();
   const t = useTranslations("mobile.pages.billing");
+  const tf = useTranslations("billing.familyTrial");
   const foundation = useTranslations("mobileFoundation");
   const errorText = useErrorText();
   const tr = useTranslations("mobile.components.recovery");
@@ -982,6 +995,17 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
         </View>
       ) : null}
 
+      {needsCheckout && checkoutLearner && chosenDef?.trialDays === 0 && (chosen === "pro" || chosen === "premium") ? (
+        <FamilyTrialButton
+          key={checkoutLearner + chosen}
+          learnerId={checkoutLearner}
+          planId={chosen}
+          canManagePlan={learnerPlanR.data?.canManagePlan !== false}
+          hasSeparateCoverage={learnerPlanR.data?.sponsorshipType === "enterprise"}
+          onContinue={() => setScreen("settings")}
+        />
+      ) : null}
+
       {/* Free → paid consent block (all purchase rails). The checkbox is a
           REAL affordance — the CTA stays disabled until it's checked, mirroring
           the web's per-plan consent checkbox semantics. */}
@@ -1172,7 +1196,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
               <View style={{ flex: 1 }}>
                 <Text style={s.learnerCardKicker}>{learner ? t("learnerPlanKicker", { name: learner.firstName }) : t("currentPlan")}</Text>
                 <Text style={s.learnerCardName}>{p!.displayName}</Text>
-                <Text style={s.learnerCardPrice}>{p!.priceLabel}</Text>
+                <Text style={s.learnerCardPrice}>{p!.isFamilyTrial ? tf("freeDuringTrial") : p!.priceLabel}</Text>
               </View>
               <StatusPill
                 label={p!.status === "trialing" ? t("trial") : p!.status.replace(/_/g, " ")}
@@ -1180,7 +1204,14 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
               />
             </View>
             {p!.status === "trialing" ? (
-              <Text style={s.planTrialNote}>{t("trialNote", { date: periodEnd ?? t("trialEndFallback") })}</Text>
+              <Text style={s.planTrialNote}>
+                {p!.isFamilyTrial
+                  ? tf("activeNotice", {
+                      plan: p!.displayName,
+                      endsAt: formatTrialEndsAt(p!.currentPeriodEnd, locale) ?? periodEnd ?? t("trialEndFallback"),
+                    })
+                  : t("trialNote", { date: periodEnd ?? t("trialEndFallback") })}
+              </Text>
             ) : null}
             {p!.cancelAtPeriodEnd ? (
               <Text style={s.cancelNote}>{t("cancelNote", { date: periodEnd ?? t("currentPeriodFallback") })}</Text>

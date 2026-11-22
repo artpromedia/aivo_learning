@@ -8,7 +8,7 @@ import {
   accessInvitations,
   learnerAccessGrants,
   learnerParents,
-  learnerPlanAssignments,
+  effectiveLearnerPlanAssignments as learnerPlanAssignments,
   learnerRecordLinks,
   learners,
   schools,

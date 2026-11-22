@@ -60,6 +60,7 @@ export function isSignupPlanId(value: string | null | undefined): value is Signu
  * `?plan=` query param on the post-signup returnTo covers cross-tab ones.
  */
 export const SIGNUP_PLAN_STORAGE_KEY = "aivo.signup.plan";
+export const SIGNUP_TRIAL_INTENT_STORAGE_KEY = "aivo.signup.trialIntent";
 
 export function rememberSignupPlan(plan: SignupPlanId): void {
   try {
@@ -81,8 +82,26 @@ export function recallSignupPlan(): SignupPlanId | null {
 export function clearSignupPlan(): void {
   try {
     window.sessionStorage.removeItem(SIGNUP_PLAN_STORAGE_KEY);
+    window.sessionStorage.removeItem(SIGNUP_TRIAL_INTENT_STORAGE_KEY);
   } catch {
     /* ignore */
+  }
+}
+
+export function rememberSignupTrialIntent(intent: "trial" | "paid"): void {
+  try {
+    window.sessionStorage.setItem(SIGNUP_TRIAL_INTENT_STORAGE_KEY, intent);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function recallSignupTrialIntent(): "trial" | "paid" | null {
+  try {
+    const v = window.sessionStorage.getItem(SIGNUP_TRIAL_INTENT_STORAGE_KEY);
+    return v === "trial" || v === "paid" ? v : null;
+  } catch {
+    return null;
   }
 }
 

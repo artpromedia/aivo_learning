@@ -1113,18 +1113,17 @@
         "seo_metadata"
       ],
       "status": "verified",
-      "publicText": "Free is $0 forever with no card. Pro is $39.99 per learner per month and Premium is $59.99 per learner per month, each with a 14-day free trial and no card required. Every subscription covers exactly one learner; families add any number of learners, each billed on their own plan. Aivo Focus is a $9.99 per learner per month add-on.",
+      "publicText": "Free is $0 forever with no card. Pro is $119 per learner per month and Premium is $149.99 per learner per month. Eligible family accounts may start one non-renewing 30-day family trial for one learner with no payment card required; the trial ends on Free at no charge. Every subscription covers exactly one learner; families add any number of learners, each billed on their own plan.",
       "prohibitedAlternatives": [
         "Up to 3 learners",
         "Up to 5 learners",
         "Up to 4 learners",
-        "30-day free trial",
         "card required up front",
         "a card is required to start the trial"
       ],
       "owner": "billing",
       "approvers": [
-        "design-handoff-2026-08-15"
+        "legal-release-handoff-2026-11-22"
       ],
       "evidenceRefs": [
         "repo:packages/billing-entitlements/src/plans.ts",
@@ -1133,26 +1132,26 @@
       "evidenceType": "code_control",
       "affirmation": "internally_tested",
       "independentValidator": null,
-      "effectiveAt": "2026-08-15",
-      "verifiedAt": "2026-08-15",
+      "effectiveAt": "2026-11-22",
+      "verifiedAt": "2026-11-22",
       "expiresAt": null,
-      "nextReviewAt": "2026-11-15",
+      "nextReviewAt": "2027-02-22",
       "locales": [
         "en"
       ],
       "localizedText": {
         "en": [
-          "14-day free trial",
-          "$39.99",
-          "$59.99",
-          "$9.99",
+          "30-day family trial",
+          "30-day trial",
+          "$119",
+          "$149.99",
           "per learner per month",
           "/learner/month",
           "every subscription covers a single learner",
           "each billed per learner"
         ]
       },
-      "disclosure": "All pricing prose derives from PLAN_CATALOG v2026-08-15.1; the drift test pins it.",
+      "disclosure": "All pricing and trial prose derives from PLAN_CATALOG v2026-11-22.1; drift tests pin it.",
       "reportAvailability": "none",
       "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
     },

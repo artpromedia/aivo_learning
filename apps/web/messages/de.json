@@ -1031,7 +1031,7 @@
       "districtAdminRole": "Bezirksadministrator",
       "districtAdminRoleSub": "Für Administratoren auf Bezirksebene.",
       "planStarting": "Start mit: {plan}",
-      "planPaidSummary": "14 Tage kostenlos testen — ohne Karte. Danach {price}/Lernende:r/Monat.",
+      "planPaidSummary": "30 Tage kostenlos testen — ohne Karte. Danach {price}/Lernende:r/Monat.",
       "planFreeSummary": "Für immer kostenlos — ohne Karte, niemals. 2 Tutoren (Sage & Nova) und 60 Lernminuten pro Woche.",
       "planChangeNote": "Sie bestätigen oder ändern das während der Einrichtung."
     },
@@ -2117,7 +2117,7 @@
       "mostPopular": "Am beliebtesten",
       "perLearnerMonth": "/Lernende:r/Monat",
       "freeForever": "Für immer kostenlos",
-      "trialBadge": "14 Tage kostenlos testen",
+      "trialBadge": "30 Tage kostenlos testen",
       "cardRequiredNote": "Karte erforderlich — heute wird nichts abgebucht",
       "noCardNote": "Keine Karte nötig — niemals",
       "learnerLimitOne": "1 Lernenden-Profil",
@@ -11998,7 +11998,7 @@
       },
       "cta": {
         "title": "Starten Sie kostenlos für Ihre Familie",
-        "body": "Ein sanfterer Weg zu lernen — starten Sie kostenlos ohne Karte oder testen Sie einen Bezahltarif 14 Tage gratis.",
+        "body": "Ein sanfterer Weg zu lernen — starten Sie kostenlos ohne Karte oder testen Sie einen Bezahltarif 30 Tage gratis.",
         "primary": "Mit Free starten",
         "primaryHref": "/signup",
         "secondary": "Preise ansehen",
@@ -12762,7 +12762,7 @@
           },
           {
             "q": "Wie viel kostet es?",
-            "a": "Familien können kostenlos ohne Karte starten oder einen Bezahltarif 14 Tage gratis testen — ganz ohne Karte. Preise für Schulen und Schulbezirke sind individuell — siehe Preisseite."
+            "a": "Familien können kostenlos ohne Karte starten oder einen Bezahltarif 30 Tage gratis testen — ganz ohne Karte. Preise für Schulen und Schulbezirke sind individuell — siehe Preisseite."
           }
         ]
       },
@@ -17356,7 +17356,9 @@
         "seatsFullTeam": "{parent} Elternkonten + {caregiver} Betreuungspersonen + {therapist} Therapiefachkraft + {teacher} optionale Lehrkraft"
       },
       "proPremiumDiffBanner": "Aivo Premium kostet {diff} mehr pro Monat als Aivo Pro — mit unbegrenzter KI-Hausaufgabenhilfe, wöchentlichen IEP-Elternberichten, allen Fächern sowie Plätzen für Therapiefachkraft, optionale Lehrkraft und weitere Betreuungspersonen.",
-      "readExperiencesLink": "Anonymisierte Familienerfahrungen aus dem Aivo-Pilotprojekt lesen →"
+      "readExperiencesLink": "Anonymisierte Familienerfahrungen aus dem Aivo-Pilotprojekt lesen →",
+      "tryPlanFree": "{name} {days} Tage kostenlos testen",
+      "trialCardNote": "Ein Lernender pro berechtigtem Haushalt · Keine Karte erforderlich · Nach {days} Tagen zurück zu Free ohne Abo."
     },
     "appDownload": {
       "prompt": "Lieber die App? Weiter auf iOS oder Android.",
@@ -33805,6 +33807,20 @@
           "household_pending_verification": "Ihr Haushalt wird noch verifiziert, daher gilt für dieses Angebot noch kein Rabatt."
         }
       }
+    },
+    "familyTrial": {
+      "cta": "{plan} {days} Tage kostenlos testen",
+      "starting": "Wird gestartet…",
+      "continue": "Weiter",
+      "summary": "Ein Lernender pro berechtigtem Haushalt. Keine Karte erforderlich. Nach {days} Tagen kehrt der Lernende zu Free zurück, sofern kein separates Abo abgeschlossen wird.",
+      "confirmed": "Ihr {plan}-Test endet am {endsAt}. Danach kehrt dieser Lernende zu Free zurück, sofern Sie kein Abo abschließen.",
+      "activeNotice": "Ihr {plan}-Test endet am {endsAt}. Danach kehrt dieser Lernende zu Free zurück, sofern Sie kein Abo abschließen.",
+      "freeDuringTrial": "Kostenlos während Ihres 30-Tage-Tests",
+      "coParentNotice": "Nur der Hauptkontoinhaber kann den 30-Tage-Familientest starten oder verwalten.",
+      "separateCoverageNotice": "Dieser Lernende ist bereits über einen separaten Tarif abgedeckt.",
+      "trialUsedError": "Dieser Haushalt ist nicht für einen weiteren 30-Tage-Test berechtigt. Sie können Free nutzen oder separat abonnieren.",
+      "ownerRequiredError": "Der Hauptkontoinhaber kann den 30-Tage-Test für diesen Lernenden starten.",
+      "unavailableError": "Der Test konnte derzeit nicht bestätigt werden. Bitte versuchen Sie es erneut oder fahren Sie mit Free fort."
     }
   },
   "provision": {

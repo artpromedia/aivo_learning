@@ -78,7 +78,7 @@ export interface PlanCollaborationLimits {
  * Pro $119/learner/month, Premium $149.99/learner/month). The outgoing
  * 2026-08-15.1 ($39.99 / $59.99) packages had no subscribers and were removed.
  */
-export const PLAN_CATALOG_VERSION = "2026-11-21.1";
+export const PLAN_CATALOG_VERSION = "2026-11-22.1";
 
 export interface PlanDefinition {
   id: PlanId;
@@ -180,7 +180,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     amountCents: 11900,
     billingInterval: "month",
     pricingModel: "per_learner",
-    trialDays: 14,
+    trialDays: 0,
     requiresPaymentMethodForTrial: false,
     learnerLimit: null,
     coreSubjects: [...CORE_SUBJECT_IDS],
@@ -205,7 +205,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     amountCents: 14999,
     billingInterval: "month",
     pricingModel: "per_learner",
-    trialDays: 14,
+    trialDays: 0,
     requiresPaymentMethodForTrial: false,
     learnerLimit: null,
     coreSubjects: [...ALL_SUBJECT_IDS],

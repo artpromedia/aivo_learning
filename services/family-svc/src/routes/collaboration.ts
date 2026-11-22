@@ -31,7 +31,7 @@ import {
   schools,
   tenants,
   subscriptions,
-  learnerPlanAssignments,
+  effectiveLearnerPlanAssignments as learnerPlanAssignments,
   parentNotifications,
   enqueueAdaptiveEvent,
   withTenantContext,

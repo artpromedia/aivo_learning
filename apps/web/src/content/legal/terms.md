@@ -140,7 +140,7 @@ Optional add‑ons (for example, **Aivo Focus**) are selected and billed separat
 <a id="7"></a>
 ## 7. Free Trials
 
-A paid plan may offer a free trial; the trial length in effect for a plan is shown at sign‑up (paid consumer plans currently offer a 14‑day trial). Unless stated otherwise at sign‑up, a trial does not require a payment method up front. If you do provide a payment method for a trial that converts to a paid Subscription, **you authorize the applicable processor to charge the fee when the trial ends unless you cancel before then**; a trial never charges you without a payment arrangement you agreed to. We may limit eligibility for, modify, or withdraw trials at any time, and limit one trial per person or household. **The Free plan is not a trial** — it is a $0 subscription option that does not expire and does not convert to a paid plan.
+An eligible family account owner may choose one 30-day trial of Aivo Pro or Aivo Premium for one learner. The trial starts when Aivo confirms activation and ends at the time shown in the confirmation. No payment method is required. Keeping a card on file does not authorize a trial charge. If you take no action, the learner returns to Free when the trial ends and you owe nothing for the trial. Your learner’s work stays on the account. To continue paid access, choose a subscription separately and confirm its price, billing interval, and payment terms at checkout. An existing paid or school-sponsored plan continues under its own terms. Earlier subscriptions remain subject to the terms accepted at purchase.
 
 ---
 
@@ -385,7 +385,7 @@ Minneapolis, MN 55413, USA
 
 | Scenario | What happens |
 |---|---|
-| **Start paid plan after trial** | Charged the then‑current fee + tax on the day the trial ends, unless canceled before then. |
+| **Start paid plan after trial** | The trial ends on Free at no charge. A separate purchase is billed under the price and terms confirmed at checkout. |
 | **Upgrade mid‑cycle** | New plan takes effect immediately; you are charged a **prorated** amount for the remainder of the current period; full new rate applies at next renewal. |
 | **Downgrade mid‑cycle** | Lower tier takes effect at the **next renewal**; no partial‑period credit for the current cycle. |
 | **Cancel mid‑cycle** | Access continues until the end of the paid period; no partial‑period refund except where required by law. |

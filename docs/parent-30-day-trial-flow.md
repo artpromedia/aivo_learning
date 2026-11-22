@@ -1,5 +1,19 @@
 # Parent 30-day trial flow
 
+## Family offer 2026-11-22.1
+
+The account owner starts Pro or Premium for one named learner. One trial is available to a new family household. Two parents can use the plan’s parent access. Starting the trial requires no card and never calls a payment provider. The authenticated start receipt shows the server’s end time, exactly 720 hours after activation. At that instant the complimentary entitlement stops. Free allows Discovery and 60 minutes of learning per week, with no Homework Helper or family IEP view. Learning and school records stay in place.
+
+The owner can buy a plan during or after the trial. Purchase begins on the terms accepted at checkout. A verified paid assignment supersedes the complimentary grant, including when a purchase is later canceled. A school’s independent permissions and sponsorship follow their own contract. A second request for the same active trial returns the original receipt. Switching plans, choosing another learner or retrying after expiry cannot restart it.
+
+Apply migration 0425 before deploying readers. Configure distinct Stripe Price IDs for the new offer in billing and web checkout: `STRIPE_PRICE_PRO_TRIAL30` and `STRIPE_PRICE_PREMIUM_TRIAL30` at $119.00 and $149.99 monthly. Configure the corresponding `STRIPE_PRICE_PRO_ANNUAL_TRIAL30` and `STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30` if annual billing is offered. Preserve historical Price IDs. The alternative of pinning `AIVO_CONSUMER_OFFER_VERSION` to 2026-11-21.1 keeps the old offer on sale until configuration is ready. Validate offer readiness in staging, then switch the consumers together. Verify the iOS and Android purchase screens disclose the actual store price and renewal timing and that store introductory offers are configured consistently. Roll back application readers first. Retain the trial ledger on any production rollback to preserve used-trial history.
+
+Before release, exercise both plans on web, iOS and Android using a parent with a saved payment method. Observe zero payment-provider calls on trial start. Verify expiry denies the next paid operation, including a previously invited caregiver or professional opening private reports, while preserving school-granted rights. Verify completion of a separate sandbox purchase before and after expiry, then retry the same webhook or store receipt. Capture server receipts, relative timestamps, provider sandbox ledger and final household entitlement. Current and former paid households remain on their existing purchase path.
+
+## Previously authorized provider subscriptions
+
+The following historical lifecycle applies to provider trials already accepted under earlier offers.
+
 The lifecycle of a paid-plan trial, from Checkout to conversion, cancellation, plan change, or payment failure. Provider mechanics: `docs/payment-provider-trial-integration.md`; webhook/state mapping: `docs/subscription-webhook-idempotency.md`; entry UX: `docs/parent-signup-plan-selection.md`.
 
 ## States

@@ -22,6 +22,7 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { authorizeEnrollment, hasEnrollmentPolicy, withEnrollmentTransaction } from "./enrollment-qualification.js";
 import {
+  effectiveLearnerPlanAssignments,
   learnerPlanAssignments,
   learnerSubjectSelections,
   subscriptions,
@@ -373,6 +374,7 @@ export async function applyLearnerSubjectSelections(
 }
 
 export interface EffectivePlan {
+  isFamilyTrial?: boolean;
   source: "assignment" | "tenant" | "none";
   learnerId: string;
   tenantId: string | null;
@@ -399,9 +401,9 @@ export async function loadLearnerEffectivePlan(
 ): Promise<EffectivePlan> {
   const [assignment] = await db
     .select()
-    .from(learnerPlanAssignments)
-    .where(eq(learnerPlanAssignments.learnerId, learnerId))
-    .orderBy(desc(learnerPlanAssignments.createdAt))
+    .from(effectiveLearnerPlanAssignments)
+    .where(eq(effectiveLearnerPlanAssignments.learnerId, learnerId))
+    .orderBy(desc(effectiveLearnerPlanAssignments.createdAt))
     .limit(1);
 
   const selections = await loadActiveSelections(db, learnerId);
@@ -413,6 +415,7 @@ export async function loadLearnerEffectivePlan(
       tenantId: assignment.tenantId ?? tenantId,
       planId: assignment.planId as PlanId,
       planVersion: assignment.planVersion,
+      isFamilyTrial: assignment.isFamilyTrial === true,
       status: assignment.status,
       sponsorshipType: (assignment.sponsorshipType ?? "consumer") as EffectivePlan["sponsorshipType"],
       storedPlan: assignment.planId,

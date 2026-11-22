@@ -14,6 +14,7 @@ import { appendAudit } from "@aivo/db";
 import type { Logger } from "@aivo/observability";
 
 export type BillingAuditEventType =
+  | "family.trial_started"
   | "billing.subscription.created"
   | "billing.subscription.updated"
   | "billing.subscription.canceled"

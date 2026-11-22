@@ -1031,7 +1031,7 @@
       "districtAdminRole": "学区管理员",
       "districtAdminRoleSub": "面向学区级管理员。",
       "planStarting": "即将开始:{plan}",
-      "planPaidSummary": "14 天免费试用——无需绑定银行卡。之后为 {price}/学习者/月。",
+      "planPaidSummary": "30 天免费试用——无需绑定银行卡。之后为 {price}/学习者/月。",
       "planFreeSummary": "永久免费——永远无需银行卡。含 2 位导师(Sage 和 Nova)和每周 60 分钟学习时间。",
       "planChangeNote": "您可以在设置过程中确认或更改。"
     },
@@ -1612,7 +1612,7 @@
       "howWeProtect": "我们如何保护 →",
       "cta": "添加学习者并继续",
       "doneTitle": "{name} 已添加！🎉",
-      "doneBody": "接下来,选择适合您家庭的方案——从 Free 开始,或开启 14 天免费试用。然后,一次简短平和的评估将为孩子量身打造起步计划。",
+      "doneBody": "接下来,选择适合您家庭的方案——从 Free 开始,或开启 30 天免费试用。然后,一次简短平和的评估将为孩子量身打造起步计划。",
       "later": "我稍后再做",
       "createError": "无法添加学习者——请重试。",
       "creating": "正在添加…",
@@ -2110,14 +2110,14 @@
     "plan": {
       "eyebrow": "选择您的方案",
       "title": "挑选合适的方案",
-      "subtitle": "从 Free 开始,或开启付费方案的 14 天免费试用。在您确认选择之前,不会开始任何计费。",
+      "subtitle": "从 Free 开始,或开启付费方案的 30 天免费试用。在您确认选择之前,不会开始任何计费。",
       "fallbackNotice": "无法加载实时价格——正在显示内置方案目录。",
       "fromSignup": "注册时已选",
       "catalogMismatch": "我们无法确认当前价格，因此付费套餐暂不可用。您可以从 Free 套餐开始。",
       "mostPopular": "最受欢迎",
       "perLearnerMonth": "/学习者/月",
       "freeForever": "永久免费",
-      "trialBadge": "14 天免费试用",
+      "trialBadge": "30 天免费试用",
       "cardRequiredNote": "需绑定银行卡——今天不会扣款",
       "noCardNote": "永远无需银行卡",
       "learnerLimitOne": "1 个学习者档案",
@@ -2138,7 +2138,7 @@
       "freeDoneTitle": "Aivo Free 已就绪",
       "freeDoneBody": "以下是今天即可使用的内容——您可以随时在「设置 → 账单」中升级。",
       "freeDoneCta": "继续前往评估",
-      "trialTitle": "开始 {plan} 的 14 天免费试用",
+      "trialTitle": "开始 {plan} 的 30 天免费试用",
       "trialLength": "您的免费试用为期 {days} 天。",
       "trialIncludes": "{plan} 卡片上列出的所有内容从第一天起即可使用。",
       "trialCard": "现在需要绑定银行卡——今天不会扣款。",
@@ -17356,7 +17356,9 @@
         "seatsFullTeam": "{parent} 个家长账号 + {caregiver} 位照护者 + {therapist} 位治疗师 + {teacher} 位可选教师"
       },
       "proPremiumDiffBanner": "Aivo Premium 每月比 Aivo Pro 多 {diff}，包含不限时 AI 作业助手、每周家长 IEP 进展报告、全部学科，以及治疗师、可选教师和更多照护者席位。",
-      "readExperiencesLink": "阅读来自 Aivo 试点的匿名家庭使用体验 →"
+      "readExperiencesLink": "阅读来自 Aivo 试点的匿名家庭使用体验 →",
+      "tryPlanFree": "免费试用 {name} {days} 天",
+      "trialCardNote": "每个符合条件的家庭限一名学习者 · 无需银行卡 · 若未另行订阅，{days} 天后恢复为 Free。"
     },
     "appDownload": {
       "prompt": "更喜欢用应用？在 iOS 或 Android 上继续。",
@@ -33805,6 +33807,20 @@
           "household_pending_verification": "您的家庭仍在验证中，因此此报价暂不适用任何折扣。"
         }
       }
+    },
+    "familyTrial": {
+      "cta": "免费试用 {plan} {days} 天",
+      "starting": "正在启动…",
+      "continue": "继续",
+      "summary": "每个符合条件的家庭限一名学习者。无需银行卡。若未另行选择付费订阅，{days} 天后该学习者将恢复为 Free。",
+      "confirmed": "您的 {plan} 试用将于 {endsAt} 结束。之后若未订阅，该学习者将恢复为 Free。",
+      "activeNotice": "您的 {plan} 试用将于 {endsAt} 结束。之后若未订阅，该学习者将恢复为 Free。",
+      "freeDuringTrial": "30 天试用期间免费",
+      "coParentNotice": "仅主家长可以启动或管理 30 天家庭试用。",
+      "separateCoverageNotice": "该学习者已由其他方案覆盖。",
+      "trialUsedError": "此家庭不符合再次享受 30 天试用的条件。您可以继续使用 Free 或单独订阅。",
+      "ownerRequiredError": "主家长可为该学习者启动 30 天试用。",
+      "unavailableError": "目前无法确认试用状态。请重试或继续使用 Free。"
     }
   },
   "provision": {

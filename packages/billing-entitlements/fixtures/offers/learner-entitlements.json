@@ -408,7 +408,7 @@
         "homeworkUsedSeconds": 0
       },
       "offer": {
-        "version": "2026-11-21.1",
+        "version": "2026-11-22.1",
         "basis": "baseline_default",
         "needsReconciliation": true,
         "storedVersion": "2026-06-25.1"
@@ -416,7 +416,7 @@
       "homeworkHelper": {
         "planId": "pro",
         "downgradedFromPlanId": null,
-        "offerVersion": "2026-11-21.1",
+        "offerVersion": "2026-11-22.1",
         "source": "family_plan",
         "usedSeconds": 0,
         "drawsOnWeeklyLearningPool": false,
@@ -436,7 +436,7 @@
         "denialReason": "none",
         "planId": "pro",
         "downgradedFromPlanId": null,
-        "offerVersion": "2026-11-21.1",
+        "offerVersion": "2026-11-22.1",
         "source": "family_plan",
         "recommendedPlanId": null
       },
@@ -556,7 +556,7 @@
         "homeworkUsedSeconds": 0
       },
       "offer": {
-        "version": "2026-11-21.1",
+        "version": "2026-11-22.1",
         "basis": "stamped",
         "needsReconciliation": false,
         "storedVersion": ""
@@ -567,7 +567,7 @@
         "denialReason": "none",
         "planId": "enterprise",
         "downgradedFromPlanId": null,
-        "offerVersion": "2026-11-21.1",
+        "offerVersion": "2026-11-22.1",
         "source": "organization",
         "limitSeconds": null,
         "usedSeconds": 0,
@@ -584,7 +584,7 @@
         "denialReason": "none",
         "planId": "enterprise",
         "downgradedFromPlanId": null,
-        "offerVersion": "2026-11-21.1",
+        "offerVersion": "2026-11-22.1",
         "source": "organization",
         "recommendedPlanId": null
       },

@@ -12,15 +12,30 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { getPlanForPriceId, getPriceIdForPlanInterval } from "../src/lib/stripe.js";
 
-const NAMES = ["STRIPE_PRICE_PRO", "STRIPE_PRICE_PREMIUM", "STRIPE_PRICE_PRO_ANNUAL", "STRIPE_PRICE_PREMIUM_ANNUAL"] as const;
+const NAMES = [
+  "AIVO_CONSUMER_OFFER_VERSION",
+  "STRIPE_PRICE_PRO",
+  "STRIPE_PRICE_PREMIUM",
+  "STRIPE_PRICE_PRO_ANNUAL",
+  "STRIPE_PRICE_PREMIUM_ANNUAL",
+  "STRIPE_PRICE_PRO_TRIAL30",
+  "STRIPE_PRICE_PREMIUM_TRIAL30",
+  "STRIPE_PRICE_PRO_ANNUAL_TRIAL30",
+  "STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30",
+] as const;
 let saved: Record<string, string | undefined> = {};
 
 beforeEach(() => {
   saved = Object.fromEntries(NAMES.map((n) => [n, process.env[n]]));
+  delete process.env.AIVO_CONSUMER_OFFER_VERSION;
   process.env.STRIPE_PRICE_PRO = "price_test_pro_month";
   process.env.STRIPE_PRICE_PREMIUM = "price_test_premium_month";
   process.env.STRIPE_PRICE_PRO_ANNUAL = "price_test_pro_year";
   process.env.STRIPE_PRICE_PREMIUM_ANNUAL = "price_test_premium_year";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_test_pro_t30_month";
+  process.env.STRIPE_PRICE_PREMIUM_TRIAL30 = "price_test_premium_t30_month";
+  process.env.STRIPE_PRICE_PRO_ANNUAL_TRIAL30 = "price_test_pro_t30_year";
+  process.env.STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30 = "price_test_premium_t30_year";
 });
 afterEach(() => {
   for (const n of NAMES) {

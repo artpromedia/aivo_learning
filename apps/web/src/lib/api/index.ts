@@ -1974,7 +1974,7 @@ export const getTeamEntitlements = (id: ID) =>
         learnerId: id,
         planId: "free",
         sponsorshipType: "free",
-        offerVersion: "2026-11-21.1",
+        offerVersion: "2026-11-22.1",
         offerVersionBasis: "acquisition",
         roles: {
           parent: emptySeat("parent", 2),

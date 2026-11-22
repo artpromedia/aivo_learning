@@ -1031,7 +1031,7 @@
       "districtAdminRole": "Administrador de distrito",
       "districtAdminRoleSub": "Para administradores de nível distrital.",
       "planStarting": "Começando: {plan}",
-      "planPaidSummary": "Teste grátis de 14 dias — sem necessidade de cartão. Depois, {price}/aluno/mês.",
+      "planPaidSummary": "Teste grátis de 30 dias — sem necessidade de cartão. Depois, {price}/aluno/mês.",
       "planFreeSummary": "Grátis para sempre — sem cartão, nunca. 2 tutores (Sage e Nova) e 60 minutos de aprendizagem por semana.",
       "planChangeNote": "Você confirma ou muda isso durante a configuração."
     },
@@ -1612,7 +1612,7 @@
       "howWeProtect": "Como protegemos →",
       "cta": "Adicionar aluno e continuar",
       "doneTitle": "{name} foi adicionado! 🎉",
-      "doneBody": "Agora, escolha o plano certo para a sua família — comece com o Free ou inicie um teste grátis de 14 dias. Depois, uma avaliação curta e tranquila monta um plano inicial sob medida.",
+      "doneBody": "Agora, escolha o plano certo para a sua família — comece com o Free ou inicie um teste grátis de 30 dias. Depois, uma avaliação curta e tranquila monta um plano inicial sob medida.",
       "later": "Farei isso mais tarde",
       "createError": "Não foi possível adicionar o aluno — tente novamente.",
       "creating": "Adicionando…",
@@ -2110,14 +2110,14 @@
     "plan": {
       "eyebrow": "Escolha seu plano",
       "title": "Escolha o plano certo",
-      "subtitle": "Comece com o Free ou inicie um teste grátis de 14 dias de um plano pago. Nada começa até você confirmar sua escolha.",
+      "subtitle": "Comece com o Free ou inicie um teste grátis de 30 dias de um plano pago. Nada começa até você confirmar sua escolha.",
       "fallbackNotice": "Não foi possível carregar os preços ao vivo — mostrando o catálogo de planos integrado.",
       "fromSignup": "Escolhido no cadastro",
       "catalogMismatch": "Não foi possível confirmar os preços atuais, então os planos pagos estão indisponíveis no momento. Você pode começar pelo Free.",
       "mostPopular": "Mais popular",
       "perLearnerMonth": "/aluno/mês",
       "freeForever": "Grátis para sempre",
-      "trialBadge": "Teste grátis de 14 dias",
+      "trialBadge": "Teste grátis de 30 dias",
       "cardRequiredNote": "Cartão obrigatório — nada é cobrado hoje",
       "noCardNote": "Sem cartão — nunca",
       "learnerLimitOne": "1 perfil de aluno",
@@ -2138,7 +2138,7 @@
       "freeDoneTitle": "Tudo pronto no Aivo Free",
       "freeDoneBody": "Veja o que está incluído hoje — você pode fazer upgrade a qualquer momento em Configurações → Cobrança.",
       "freeDoneCta": "Continuar para a avaliação",
-      "trialTitle": "Comece seu teste grátis de 14 dias do {plan}",
+      "trialTitle": "Comece seu teste grátis de 30 dias do {plan}",
       "trialLength": "Seu teste grátis dura {days} dias.",
       "trialIncludes": "Tudo o que está no cartão do {plan} fica incluído desde o primeiro dia.",
       "trialCard": "Cartão obrigatório agora — você NÃO será cobrado hoje.",
@@ -11998,7 +11998,7 @@
       },
       "cta": {
         "title": "Comece grátis para a sua família",
-        "body": "Um jeito mais gentil de aprender para o seu filho — comece grátis sem cartão, ou experimente um plano pago grátis por 14 dias.",
+        "body": "Um jeito mais gentil de aprender para o seu filho — comece grátis sem cartão, ou experimente um plano pago grátis por 30 dias.",
         "primary": "Começar com Free",
         "primaryHref": "/signup",
         "secondary": "Ver preços",
@@ -12762,7 +12762,7 @@
           },
           {
             "q": "Quanto custa?",
-            "a": "As famílias podem começar grátis sem cartão, ou experimentar um plano pago grátis por 14 dias, também sem necessidade de cartão. Os preços para escolas e redes de ensino são sob medida — veja a página de preços."
+            "a": "As famílias podem começar grátis sem cartão, ou experimentar um plano pago grátis por 30 dias, também sem necessidade de cartão. Os preços para escolas e redes de ensino são sob medida — veja a página de preços."
           }
         ]
       },
@@ -17356,7 +17356,9 @@
         "seatsFullTeam": "{parent} contas de pais + {caregiver} cuidadores + {therapist} terapeuta + {teacher} professor opcional"
       },
       "proPremiumDiffBanner": "O Aivo Premium custa {diff} a mais por mês que o Aivo Pro — incluindo Assistente de tarefas com IA ilimitado, relatórios semanais de IEP para pais, todas as matérias e vagas para terapeuta, professor opcional e cuidadores extras.",
-      "readExperiencesLink": "Ler experiências anonimizadas de famílias do piloto Aivo →"
+      "readExperiencesLink": "Ler experiências anonimizadas de famílias do piloto Aivo →",
+      "tryPlanFree": "Experimente {name} grátis por {days} dias",
+      "trialCardNote": "Um estudante por família elegível · Sem cartão · Volta ao Free após {days} dias salvo assinatura."
     },
     "appDownload": {
       "prompt": "Prefere o app? Continue no iOS ou Android.",
@@ -33805,6 +33807,20 @@
           "household_pending_verification": "sua família ainda está sendo verificada, então nenhum desconto se aplica a esta cotação ainda."
         }
       }
+    },
+    "familyTrial": {
+      "cta": "Experimente {plan} grátis por {days} dias",
+      "starting": "Iniciando…",
+      "continue": "Continuar",
+      "summary": "Um estudante por família elegível. Sem cartão. Após {days} dias este estudante volta ao Free salvo assinatura paga separada.",
+      "confirmed": "Seu teste do {plan} termina em {endsAt}. Depois este estudante volta ao Free salvo assinatura.",
+      "activeNotice": "Seu teste do {plan} termina em {endsAt}. Depois este estudante volta ao Free salvo assinatura.",
+      "freeDuringTrial": "Grátis durante o teste de 30 dias",
+      "coParentNotice": "Apenas o responsável principal pode iniciar ou gerenciar o teste familiar de 30 dias.",
+      "separateCoverageNotice": "Este estudante já possui cobertura de outro plano.",
+      "trialUsedError": "Esta família não é elegível para outro teste de 30 dias. Você pode manter o Free ou assinar separadamente.",
+      "ownerRequiredError": "O responsável principal pode iniciar o teste de 30 dias para este estudante.",
+      "unavailableError": "Não foi possível confirmar o teste agora. Tente novamente ou continue no Free."
     }
   },
   "provision": {

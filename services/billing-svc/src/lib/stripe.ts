@@ -5,6 +5,7 @@ import {
   BASELINE_CONSUMER_OFFER_VERSION,
   CONSUMER_OFFER_VERSIONS,
   FAMILY_OFFER_2026_11_VERSION,
+  FAMILY_TRIAL_OFFER_VERSION,
   PLAN_CATALOG,
   getConsumerOffer,
   listAmountCentsForOffer,
@@ -171,6 +172,10 @@ export const OFFER_PRICE_ENV: Record<
   [FAMILY_OFFER_2026_11_VERSION]: {
     pro: { monthly: "STRIPE_PRICE_PRO", annual: "STRIPE_PRICE_PRO_ANNUAL" },
     premium: { monthly: "STRIPE_PRICE_PREMIUM", annual: "STRIPE_PRICE_PREMIUM_ANNUAL" },
+  },
+  [FAMILY_TRIAL_OFFER_VERSION]: {
+    pro: { monthly: "STRIPE_PRICE_PRO_TRIAL30", annual: "STRIPE_PRICE_PRO_ANNUAL_TRIAL30" },
+    premium: { monthly: "STRIPE_PRICE_PREMIUM_TRIAL30", annual: "STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30" },
   },
 };
 

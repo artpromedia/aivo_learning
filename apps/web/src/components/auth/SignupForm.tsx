@@ -9,7 +9,7 @@ import { PLAN_CATALOG } from "@aivo/billing-entitlements";
 import { minLengthFor, precheckPassword } from "@aivo/security/password-policy-shared";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
-import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
+import { rememberSignupPlan, rememberSignupTrialIntent, type SignupPlanId } from "@/lib/api/signupPlan";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { PasswordInput } from "./PasswordInput";
 import { RoleSelect } from "./RoleSelect";
@@ -47,6 +47,10 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
   // is lost along the verify-email → sign-in hops (same-tab journeys).
   React.useEffect(() => {
     if (plan) rememberSignupPlan(plan);
+    if (typeof window !== "undefined") {
+      const intent = new URLSearchParams(window.location.search).get("intent");
+      if (intent === "trial") rememberSignupTrialIntent("trial");
+    }
   }, [plan]);
 
   // The signup hint and pre-submit check run the SAME policy the server

@@ -12,6 +12,9 @@ function tutorCell(p: (typeof PLAN_REGISTRY)[number]): string {
 }
 function trialCell(p: (typeof PLAN_REGISTRY)[number]): string {
   if (p.id === "free") return "Free to use — no card";
+  if (p.familyTrialDays > 0) {
+    return `${p.familyTrialDays}-day family trial (no card; non-renewing)`;
+  }
   if (p.trialDays > 0) {
     return p.trialCardRequired
       ? `${p.trialDays}-day free trial (card required)`
@@ -41,7 +44,7 @@ export const billingArticles = [
     blocks: [
       p(`Aivo has **four plans**: **${FREE.name}**, **${PRO.name}**, **${PREMIUM.name}**, and **${ENTERPRISE.name}**. This table is generated from the current plan registry, so it matches what you'll see at checkout. For current prices, see the [pricing page](pricing).`),
       table(["Plan", "Price", "Tutors", "Trial"], planRows),
-      note(`Paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial — no card is required to start**. Billing begins only if you add a payment method; without one, the plan pauses at trial end and you keep ${FREE.name}-level access. ${FREE.name} never needs a card. ${PREMIUM.name} and ${ENTERPRISE.name} include all ${TUTOR_COUNT} tutors; ${FREE.name} and ${PRO.name} include a subset.`, "Trials & tutor access"),
+      note(`Eligible households can start an optional **${PRO.familyTrialDays}-day free family trial** of ${PRO.name} or ${PREMIUM.name} for one learner — **no card is required and the trial does not auto-renew**. After ${PRO.familyTrialDays} days, the learner returns to ${FREE.name} unless you choose a separate paid subscription. ${FREE.name} never needs a card. ${PREMIUM.name} and ${ENTERPRISE.name} include all ${TUTOR_COUNT} tutors; ${FREE.name} and ${PRO.name} include a subset.`, "Trials & tutor access"),
       h2(FREE.name),
       ul(...FREE.features),
       h2(PRO.name),
@@ -76,7 +79,7 @@ export const billingArticles = [
   defineArticle({
     slug: "aivo-pro",
     title: "Aivo Pro",
-    summary: "More learning time and your choice of additional subjects, with a 14-day free trial and no card required.",
+    summary: "More learning time and your choice of additional subjects, with an optional non-renewing 30-day family trial and no card required.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent", "public"],
@@ -88,7 +91,7 @@ export const billingArticles = [
       ul(...PRO.features),
       h2("Choosing your subjects"),
       p("Pro lets you select additional subjects beyond the Free starter set — see [Choosing Pro subjects](article:pro-additional-subject-selection). Want every subject and tutor instead? See [Aivo Premium](article:aivo-premium)."),
-      note(`Pro includes a **${PRO.trialDays}-day free trial** — **no card is required to start** — see [Trial policy](article:trial-policy).`),
+      note(`Eligible households can try Pro free for **${PRO.familyTrialDays} days** for one learner — **no card required, does not auto-renew** — see [Trial policy](article:trial-policy).`),
     ],
   }),
 
@@ -116,7 +119,7 @@ export const billingArticles = [
   defineArticle({
     slug: "aivo-premium",
     title: "Aivo Premium",
-    summary: "Full access to all 14 tutors and every subject, with a 14-day free trial and no card required.",
+    summary: "Full access to all 14 tutors and every subject, with an optional non-renewing 30-day family trial and no card required.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent", "public"],
@@ -126,7 +129,7 @@ export const billingArticles = [
     blocks: [
       p(`**${PREMIUM.name}** unlocks everything: **all ${TUTOR_COUNT} tutors** and every subject (Premium tutor access).`),
       ul(...PREMIUM.features),
-      note(`Premium includes a **${PREMIUM.trialDays}-day free trial** — **no card is required to start** — see [Trial policy](article:trial-policy).`),
+      note(`Eligible households can try Premium free for **${PREMIUM.familyTrialDays} days** for one learner — **no card required, does not auto-renew** — see [Trial policy](article:trial-policy).`),
       p(`See the full tutor lineup in [Overview of all ${TUTOR_COUNT} tutors](article:overview-of-all-14-tutors).`),
     ],
   }),
@@ -229,7 +232,7 @@ export const billingArticles = [
   defineArticle({
     slug: "start-checkout",
     title: "Starting checkout",
-    summary: "Start on Free with no card, or begin a 14-day trial of Pro or Premium with no card required.",
+    summary: "Start on Free with no card, try Pro or Premium free for 30 days with no card required, or subscribe separately.",
     categoryId: CAT,
     subcategoryId: "checkout",
     audiences: ["parent", "public"],
@@ -237,37 +240,37 @@ export const billingArticles = [
     tags: ["checkout", "subscribe", "start", "buy", "free", "trial"],
     related: ["trial-policy", "payment-methods", "plans-and-entitlements"],
     blocks: [
-      p("You can start on **Free** with no credit card, or begin a **14-day free trial** of Pro or Premium — no card is required to start the trial."),
+      p(`You can start on **Free** with no credit card, start an optional **${PRO.familyTrialDays}-day free family trial** of Pro or Premium for one learner (eligible households; no card required; does not auto-renew), or choose a separate paid subscription.`),
       steps(
         { title: "Choose a plan", text: "Pick Free, Pro, or Premium — see [plans and what's included](article:plans-and-entitlements)." },
         { title: "Add your learner(s)", text: "Confirm who you're setting up. You can mix plans across children." },
-        { title: "Start", text: "Free starts immediately with no card. Paid trials start with no card required today — billing begins only if you add a payment method when the 14-day trial ends." },
+        { title: "Start", text: `Free starts immediately with no card. The optional ${PRO.familyTrialDays}-day family trial requires no card and returns the learner to Free after ${PRO.familyTrialDays} days unless you choose a separate paid subscription.` },
       ),
-      note("Read the [Trial policy](article:trial-policy) so you know exactly when billing begins and how to cancel before it does."),
+      note("Read the [Trial policy](article:trial-policy) so you know how the 30-day family trial works and when paid subscriptions begin."),
     ],
   }),
 
   defineArticle({
     slug: "trial-policy",
     title: "Trial policy",
-    summary: "Paid plans include a 14-day free trial — no card required.",
+    summary: "Eligible households can start one non-renewing 30-day free trial of Pro or Premium for one learner — no card required.",
     categoryId: CAT,
     subcategoryId: "checkout",
     audiences: ["parent", "public"],
     productAreas: ["billing"],
-    tags: ["trial", "free trial", "14 day", "credit card", "no card", "when am i charged"],
+    tags: ["trial", "free trial", "30 day", "credit card", "no card", "when am i charged"],
     related: ["start-checkout", "cancellation", "free-plan"],
     blocks: [
-      p(`Aivo's paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial**. **No card is required to start the trial** — you can explore full features before any payment.`),
+      p(`Eligible households can start an optional **${PRO.familyTrialDays}-day free family trial** of ${PRO.name} or ${PREMIUM.name} for one learner. **No card is required to start the trial, and it does not auto-renew.**`),
       ul(
-        `The trial lasts ${PRO.trialDays} days from when you start.`,
-        "Checkout does not ask for a card to start the trial, and nothing is charged during the trial.",
-        "If you add a payment method before the trial ends, the plan continues as a paid subscription when the trial ends.",
-        "If no payment method is on file when the trial ends, the plan pauses instead of charging you, and your learner keeps Free-level access.",
-        "Cancel anytime before the trial ends (Settings → Billing) — see [Cancellation](article:cancellation).",
-        "Prefer no card at all? The [Free plan](article:free-plan) never requires one and has no time limit (it has a weekly usage allowance).",
+        `The family trial lasts ${PRO.familyTrialDays} days from when the primary parent starts it.`,
+        "Eligibility is one family trial for one learner per eligible household.",
+        "No payment method is collected to start the trial, and nothing is charged during or after the trial.",
+        `After ${PRO.familyTrialDays} days, the learner returns to ${FREE.name} automatically unless you choose a separate paid subscription.`,
+        "If you choose a separate paid subscription during the trial, paid coverage applies immediately for that learner.",
+        "Prefer no trial or payment at all? The [Free plan](article:free-plan) never requires a card and has no time limit (it includes a weekly usage allowance).",
       ),
-      tip("Not sure when your trial ends? Check your subscription status on the dashboard."),
+      tip("Not sure when your trial ends? Check the learner's plan status in Billing — the exact end date and time are shown there."),
     ],
   }),
 
@@ -383,7 +386,7 @@ export const billingArticles = [
     blocks: [
       steps(
         { title: "Open billing", text: "From the dashboard, go to **Billing**." },
-        { title: "Choose a plan", text: "Pick Pro or Premium (or add a learner). Paid plans start with a 14-day free trial, no card required." },
+        { title: "Choose a plan", text: `Pick Pro or Premium (or add a learner). Eligible households can start an optional ${PRO.familyTrialDays}-day family trial for one learner with no card required, or subscribe directly.` },
         { title: "Confirm", text: "Access updates immediately." },
       ),
       note("If your learner asked you to unlock something, you'll see their request here. Learners can send one via [Asking a parent to upgrade](article:ask-a-parent-to-upgrade)."),
@@ -468,7 +471,7 @@ export const billingArticles = [
       p("If you were charged in error or have a billing concern, contact support and we'll help."),
       ul(
         "Have your invoice or receipt handy — see [Invoices and receipts](article:invoices-and-receipts).",
-        "The 14-day trial is designed so you can try paid plans before any charge — no card is required to start — see [Trial policy](article:trial-policy).",
+        `The optional ${PRO.familyTrialDays}-day family trial lets eligible households try Pro or Premium for one learner before any charge — no card is required and it does not auto-renew — see [Trial policy](article:trial-policy).`,
       ),
       note("Specific refund eligibility follows current Aivo policy and your local consumer protections. [Contact Support](contact) for your situation."),
     ],

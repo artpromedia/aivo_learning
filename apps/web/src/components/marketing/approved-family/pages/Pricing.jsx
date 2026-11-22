@@ -163,6 +163,12 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
                     }
                   </li>
                 </ul>
+                <ApprovedLink
+                  className={"btn sm"}
+                  href={"https://app.aivolearning.com/signup?plan=pro&intent=trial"}
+                >
+                  {"Try Pro free for 30 days"}
+                </ApprovedLink>
               </article>
               <article className={"plan premium"}>
                 <h2>{"Aivo Premium"}</h2>
@@ -187,11 +193,17 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
                     {"Unlimited access to released family learning features"}
                   </li>
                 </ul>
+                <ApprovedLink
+                  className={"btn sm"}
+                  href={"https://app.aivolearning.com/signup?plan=premium&intent=trial"}
+                >
+                  {"Try Premium free for 30 days"}
+                </ApprovedLink>
               </article>
             </div>
             <p className={"fine"}>
               {
-                "This preview shows proposed U.S. plan terms. Paid checkout for these plans opens after launch."
+                "Eligible households may start one non-renewing 30-day trial of Pro or Premium for one learner with no card required. After 30 days the learner returns to Free unless you choose a separate paid subscription."
               }
             </p>
           </div>

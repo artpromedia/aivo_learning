@@ -11,7 +11,10 @@
  */
 import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { FAMILY_OFFER_2026_11_VERSION as OFFER } from "@aivo/billing-entitlements";
+import {
+  FAMILY_OFFER_2026_11_VERSION as LEGACY_NOV,
+  FAMILY_TRIAL_OFFER_VERSION as OFFER,
+} from "@aivo/billing-entitlements";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -19,6 +22,8 @@ const ENV_NAMES = [
   "AIVO_CONSUMER_OFFER_VERSION",
   "STRIPE_PRICE_PRO",
   "STRIPE_PRICE_PREMIUM",
+  "STRIPE_PRICE_PRO_TRIAL30",
+  "STRIPE_PRICE_PREMIUM_TRIAL30",
 ] as const;
 let saved: Record<string, string | undefined> = {};
 
@@ -116,6 +121,8 @@ beforeEach(() => {
   for (const n of ENV_NAMES) delete process.env[n];
   process.env.STRIPE_PRICE_PRO = `price_pro_${stamp}`;
   process.env.STRIPE_PRICE_PREMIUM = `price_premium_${stamp}`;
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = `price_pro_t30_${stamp}`;
+  process.env.STRIPE_PRICE_PREMIUM_TRIAL30 = `price_premium_t30_${stamp}`;
 });
 afterEach(() => {
   for (const n of ENV_NAMES) {
@@ -124,11 +131,11 @@ afterEach(() => {
   }
 });
 
-test("a Pro and Premium purchase are stamped 2026-11-21.1 and expose canonical seats, Homework Helper and IEP terms", { skip: SKIP }, async () => {
+test("a Pro and Premium purchase are stamped 2026-11-22.1 and expose canonical seats, Homework Helper and IEP terms", { skip: SKIP }, async () => {
   const proKid = await newLearner("sibling-pro");
   const premKid = await newLearner("sibling-premium");
-  await reconcile(proKid, `si_pro_${stamp}`, "pro", process.env.STRIPE_PRICE_PRO!);
-  await reconcile(premKid, `si_prem_${stamp}`, "premium", process.env.STRIPE_PRICE_PREMIUM!);
+  await reconcile(proKid, `si_pro_${stamp}`, "pro", process.env.STRIPE_PRICE_PRO_TRIAL30!);
+  await reconcile(premKid, `si_prem_${stamp}`, "premium", process.env.STRIPE_PRICE_PREMIUM_TRIAL30!);
   assert.equal(await storedVersion(proKid), OFFER);
   assert.equal(await storedVersion(premKid), OFFER);
 
@@ -285,7 +292,7 @@ test("an unregistered stamp is flagged and backfilled from the purchase record o
   const mine = (await listUnreconciledAssignments(db)).filter((r) => r.tenantId === tenantId);
   const byLearner = Object.fromEntries(mine.map((r) => [r.learnerId, r]));
   assert.equal(byLearner[mapped].resolution, "backfillable");
-  assert.equal(byLearner[mapped].purchaseRecordOfferVersion, OFFER);
+  assert.equal(byLearner[mapped].purchaseRecordOfferVersion, LEGACY_NOV);
   assert.equal(byLearner[mapped].appliedOfferVersion, OFFER);
   assert.equal(byLearner[unmapped].resolution, "manual_review");
   assert.equal(byLearner[unmapped].purchaseRecordOfferVersion, null);
@@ -316,7 +323,7 @@ test("an unregistered stamp is flagged and backfilled from the purchase record o
   });
   assert.equal(applied.statusCode, 200);
   assert.ok(applied.json().updated >= 1);
-  assert.equal(await storedVersion(mapped), OFFER);
+  assert.equal(await storedVersion(mapped), LEGACY_NOV);
   assert.equal(await storedVersion(unmapped), "mystery");
   assert.equal((await getPlan(mapped, parentId)).json().needsReconciliation, false);
 
@@ -333,7 +340,7 @@ test("an unregistered stamp is flagged and backfilled from the purchase record o
   });
   assert.equal(offers.statusCode, 200);
   assert.equal(offers.json().offerOnSale, OFFER);
-  assert.deepEqual(offers.json().offers.map((o: any) => o.version), [OFFER]);
+  assert.deepEqual(offers.json().offers.map((o: any) => o.version), [LEGACY_NOV, OFFER]);
   await admin.close();
   await db.delete(schema.learnerPlanAssignments).where(eq(schema.learnerPlanAssignments.learnerId, unmapped));
 });
