@@ -1,0 +1,6673 @@
+{
+ "schema": "aivo.objective-delivery-validation/1",
+ "subject": "art",
+ "objectives": [
+  {
+   "id": "u.art.aivo.color.prek.match-color-objects",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.prek.point-named-color",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.prek.spread-chosen-color",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.prek.choose-start-making",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.prek.share-finished-work",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.prek.stay-with-piece",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.prek.make-varied-marks",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.prek.match-basic-shapes",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.prek.sort-rough-smooth",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.prek.mark-with-tools",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.prek.squeeze-roll-dough",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.prek.tear-stick-paper",
+   "subject": "art",
+   "grade": "PreK",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.k.mix-two-primaries",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.k.pick-colors-purpose",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.k.sort-light-dark",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.k.arrange-before-gluing",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.k.place-main-subject",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.k.add-second-sitting",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.k.pick-subject-first",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.k.signal-work-done",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.k.build-shape-picture",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.k.draw-named-lines",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.k.rub-paired-textures",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.k.control-paint-brush",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.k.glue-collage-flat",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.k.join-clay-pieces",
+   "subject": "art",
+   "grade": "K",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.1.match-art-purpose",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.artwork_context.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.artwork_context.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.artwork_context.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.1.spot-same-different",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.1.mix-all-secondaries",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.1.paint-warm-cool",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.1.ground-sky-line",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.1.space-items-apart",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.1.fix-not-abandon",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.1.sketch-two-ideas",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.1.list-before-liking",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.1.start-with-i-see",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.1.repeat-simple-pattern",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.print_matrix.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.print_matrix.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.print_matrix.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.1.sort-shape-families",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.1.vary-line-weight",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.1.build-standing-sculpture",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.form_builder.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.form_builder.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.form_builder.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.1.stamp-repeat-prints",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.1.vary-mark-pressure",
+   "subject": "art",
+   "grade": "1",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.2.find-community-art",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.2.make-after-learning",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.2.order-color-wheel",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.2.split-mood-zones",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.2.step-tints-shades",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.2.choose-page-orientation",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.2.overlap-for-depth",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.2.improve-one-thing",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.2.plan-then-build",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.plan_model.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.plan_model.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.plan_model.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.2.describe-then-opinion",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.2.offer-kind-specifics",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.2.complete-symmetry-half",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.2.draw-implied-texture",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.2.overlap-two-shapes",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.2.pinch-even-pot",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.2.resist-wax-wash",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.2.weave-paper-strips",
+   "subject": "art",
+   "grade": "2",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.3.link-materials-place",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.3.order-art-time",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.3.complete-twelve-wheel",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.3.paint-monochromatic-study",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.3.pair-complements-contrast",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.3.frame-with-viewfinder",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.frame_sequence.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.frame_sequence.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.frame_sequence.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.3.layer-three-grounds",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.3.brainstorm-star-choice",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.3.name-keep-change",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.3.test-on-scrap",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.3.ask-wondering-question",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.3.separate-see-arrange",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.3.blend-value-scale",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.3.grow-pattern-unit",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.3.place-near-far",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.3.draw-digitally-basics",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.layout_hierarchy.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.layout_hierarchy.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "muse.studio-practice.layout_hierarchy.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.3.print-small-edition",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.3.score-slip-joins",
+   "subject": "art",
+   "grade": "3",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.4.ask-who-where-why",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.4.compare-theme-cultures",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.4.apply-analogous-scheme",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.4.dull-with-complement",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.4.match-target-color",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.4.apply-rule-thirds",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.4.lead-with-lines",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.4.keep-sketchbook-habit",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.4.push-past-first",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.4.revise-named-problem",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.4.back-claims-evidence",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.4.walk-four-steps",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.4.lead-eye-movement",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.4.make-one-focus",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.4.model-form-light",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.4.build-form-armature",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.4.sample-watercolor-techniques",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.4.stitch-running-line",
+   "subject": "art",
+   "grade": "4",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.5.present-artist-research",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.5.trace-exchange-styles",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.5.commit-color-scheme",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.5.mix-observed-neutrals",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.5.model-with-color-value",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.5.balance-asymmetric-weights",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.5.thumbnail-three-layouts",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.5.set-check-goal",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.5.weigh-feedback-choices",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.5.claim-with-observations",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.5.feedback-to-goal",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.5.choose-balance-type",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.5.cut-notan-space",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.5.render-shadow-parts",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.5.combine-media-jobs",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.5.edit-image-versions",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.5.join-pinch-coil-slab",
+   "subject": "art",
+   "grade": "5",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.6.identify-movement-traits",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.6.read-work-context",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.6.repaint-mood-palettes",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.6.test-simultaneous-contrast",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.6.fix-edge-tangents",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.6.reserve-negative-space",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.6.iterate-three-stages",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.6.risk-and-record",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.6.compare-choices-first",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.6.restate-received-critique",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.6.compare-texture-kinds",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.6.draw-one-point",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.6.unify-with-repeats",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.6.animate-short-loop",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.6.pull-relief-edition",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.6.sample-hatching-techniques",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.6.label-store-work",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.6.select-best-three",
+   "subject": "art",
+   "grade": "6",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.7.notice-whos-missing",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.7.trace-influence-chain",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.7.limit-mixing-palette",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.7.model-within-hue",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.7.combine-depth-cues",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.7.plan-structure-armature",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.7.reflect-on-meaning",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.7.set-own-constraints",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.7.flag-taste-judgment",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.7.score-against-criteria",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.7.draw-two-point",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.7.extend-value-range",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.7.vary-rhythm-types",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.7.build-functional-clay",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.7.design-for-use",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.7.layer-acrylic-stages",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.7.caption-each-piece",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.7.photograph-work-cleanly",
+   "subject": "art",
+   "grade": "7",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.8.curate-theme-timeline",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.8.weigh-inspiration-appropriation",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.8.reverse-engineer-palette",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.8.shift-emotional-register",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.8.jump-scale-drama",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.8.recrop-shift-meaning",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.8.schedule-backwards-deadline",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.8.vary-concept-approaches",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.8.facilitate-small-critique",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.8.write-formal-analysis",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.8.abstract-with-elements",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.8.annotate-elements-mood",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.8.distort-proportion-meaning",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.8.choose-medium-fit",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.8.manage-multistep-process",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.8.push-material-limits",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.8.compare-growth-yearly",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.8.show-range-sequence",
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.9.compare-context-display",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.9.connect-movement-moment",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.9.chart-project-palette",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.9.translate-value-color",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.9.adapt-three-formats",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.9.sequence-frame-beats",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.9.link-works-question",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.9.write-project-proposal",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.9.critique-own-intent",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.9.defend-a-reading",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.9.diagram-master-principles",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.9.fade-atmospheric-depth",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.9.reverse-figure-ground",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.9.drill-technique-studies",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.9.observe-in-two-media",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.9.run-studio-safely",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.9.draft-artist-statement",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.9.organize-by-category",
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.10.follow-patronage-money",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.10.study-tradition-terms",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.10.hold-harmony-media",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.10.mix-optically-strokes",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.10.compose-from-vantage",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.10.verify-three-reads",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.10.mine-failed-piece",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.10.vary-one-variable",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.10.apply-critical-lens",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.10.revise-after-critique",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.10.isolate-dominant-principle",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.10.mass-thumbnail-values",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.10.restate-three-ways",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.10.mix-analog-digital",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.10.recover-from-failure",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.10.sustain-craft-sessions",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.10.cut-against-criteria",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.10.present-portfolio-walkthrough",
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.11.analyze-with-sources",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.11.place-own-practice",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.11.paint-colored-light",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.11.tune-signature-palette",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.11.compose-with-emptiness",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.11.push-unconventional-framing",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.11.audit-own-habits",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.11.sustain-inquiry-body",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.11.moderate-balanced-critique",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.11.write-comparative-review",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.11.break-rule-deliberately",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.11.repeat-personal-motifs",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.11.stage-viewing-order",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.11.deepen-primary-medium",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.11.test-before-committing",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.11.document-sustained-work",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.11.tailor-to-target",
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.12.argue-artistic-legacy",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.art-history-culture.12.frame-exhibition-concept",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.12.argue-color-intent",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.color.12.proof-portfolio-color",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.12.annotate-rejected-layouts",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.composition.12.unify-capstone-structure",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.12.drive-capstone-cycle",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.creative-process.12.state-artistic-philosophy",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.12.defend-capstone-choices",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.critique.12.write-exhibition-review",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.12.audit-series-language",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.elements-principles.12.set-formal-constraints",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.12.finish-exhibition-ready",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.media-making.12.write-process-spec",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.12.defend-final-selection",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.art.aivo.portfolio.12.finalize-capstone-portfolio",
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  }
+ ]
+}

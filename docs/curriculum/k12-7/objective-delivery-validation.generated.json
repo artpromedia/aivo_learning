@@ -1,0 +1,702 @@
+{
+ "schema": "aivo.objective-delivery-validation/1",
+ "note": "Static delivery validation with generation OFF. Witnessed counts only passed signed-in client receipts. model_required objectives have no lesson without a served model and are not counted as valid.",
+ "inputs": {
+  "workOrderManifestSha256": "c9df37b59833d1f18f6a2a612d9c876cbe0fb2da6d1aa946351981610124e294",
+  "rendererSources": {
+   "apps/web/src/components/learner/lesson-shell/StepActivity.tsx": "36b572f5a54096754f1c7926a73cae483b0bc207c678cb070e6b0559db2c4f10",
+   "apps/mobile/src/components/lessonShell.tsx": "d96d47853e8bd0bc768d32d645a1fdae1d9d4a769e5f2d4daa595ec20eb6da3b",
+   "apps/web/src/components/learner/stage/band/index.tsx": "5c4580269725985f82391b57a61cd3821d64df50eae488dbffe5cc453eedea94",
+   "apps/mobile/src/components/stage/band/BandActivityNative.tsx": "1d151c5a2c20a544e02539f0e96ae1f0c844bd1cb24f51f3ae48b2943d275524",
+   "apps/web/src/components/learner/kindergarten/kModel.ts": "4e5296a01e3c6dda76f3a8a25ebce35c38bcbfe048f540ffa2e75f3e66c1a6f8",
+   "apps/mobile/src/components/kindergarten/kModel.ts": "2ee74abda33eda91286ffbe972a031535ae2422ab4fea03f0e5e8e0269ca4474"
+  },
+  "receiptCount": 0
+ },
+ "renderers": {
+  "web": {
+   "stepKinds": [
+    "checkin",
+    "exit",
+    "guided",
+    "ink",
+    "intake",
+    "manipulate",
+    "mcq",
+    "move",
+    "order",
+    "pads",
+    "reflect",
+    "speak",
+    "teach",
+    "welcome"
+   ],
+   "bandKinds": [
+    "algoviz",
+    "angle",
+    "annotate",
+    "atoms",
+    "balance",
+    "casefile",
+    "circuit",
+    "classify",
+    "compose",
+    "converse",
+    "coordplot",
+    "datachart",
+    "design",
+    "evidence",
+    "fairtest",
+    "flow",
+    "forces",
+    "fracline",
+    "funcgraph",
+    "labeldiagram",
+    "lever",
+    "linkdiagram",
+    "listen",
+    "mapgrid",
+    "mathlab",
+    "novaMath",
+    "observe",
+    "orbit",
+    "organizer",
+    "particles",
+    "program",
+    "punnett",
+    "reader",
+    "rehearse",
+    "soundbox",
+    "timeline",
+    "trace",
+    "wave"
+   ],
+   "kInteractions": [
+    "drag_drop",
+    "draw",
+    "multiple_choice",
+    "narration",
+    "tap",
+    "voice"
+   ],
+   "observerSurface": true
+  },
+  "native": {
+   "stepKinds": [
+    "checkin",
+    "exit",
+    "guided",
+    "ink",
+    "intake",
+    "manipulate",
+    "mcq",
+    "move",
+    "order",
+    "pads",
+    "reflect",
+    "speak",
+    "teach",
+    "welcome"
+   ],
+   "bandKinds": [
+    "algoviz",
+    "angle",
+    "annotate",
+    "atoms",
+    "balance",
+    "casefile",
+    "circuit",
+    "classify",
+    "compose",
+    "converse",
+    "coordplot",
+    "datachart",
+    "design",
+    "evidence",
+    "fairtest",
+    "flow",
+    "forces",
+    "fracline",
+    "funcgraph",
+    "labeldiagram",
+    "lever",
+    "linkdiagram",
+    "listen",
+    "mapgrid",
+    "mathlab",
+    "novaMath",
+    "observe",
+    "orbit",
+    "organizer",
+    "particles",
+    "program",
+    "punnett",
+    "reader",
+    "rehearse",
+    "soundbox",
+    "timeline",
+    "trace",
+    "wave"
+   ],
+   "kInteractions": [
+    "drag_drop",
+    "draw",
+    "multiple_choice",
+    "narration",
+    "tap",
+    "voice"
+   ],
+   "observerSurface": true
+  }
+ },
+ "objectiveCount": 4428,
+ "totals": {
+  "web": {
+   "inventoried": 4428,
+   "validated": 637,
+   "gap": 1,
+   "model_required": 3790,
+   "no_route": 0,
+   "witnessed": 0
+  },
+  "ios": {
+   "inventoried": 4428,
+   "validated": 637,
+   "gap": 1,
+   "model_required": 3790,
+   "no_route": 0,
+   "witnessed": 0
+  },
+  "android": {
+   "inventoried": 4428,
+   "validated": 637,
+   "gap": 1,
+   "model_required": 3790,
+   "no_route": 0,
+   "witnessed": 0
+  }
+ },
+ "bySubject": {
+  "art": {
+   "web": {
+    "inventoried": 235,
+    "validated": 32,
+    "gap": 0,
+    "model_required": 203,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 235,
+    "validated": 32,
+    "gap": 0,
+    "model_required": 203,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 235,
+    "validated": 32,
+    "gap": 0,
+    "model_required": 203,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "coding": {
+   "web": {
+    "inventoried": 132,
+    "validated": 28,
+    "gap": 0,
+    "model_required": 104,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 132,
+    "validated": 28,
+    "gap": 0,
+    "model_required": 104,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 132,
+    "validated": 28,
+    "gap": 0,
+    "model_required": 104,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "engineering": {
+   "web": {
+    "inventoried": 116,
+    "validated": 19,
+    "gap": 0,
+    "model_required": 97,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 116,
+    "validated": 19,
+    "gap": 0,
+    "model_required": 97,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 116,
+    "validated": 19,
+    "gap": 0,
+    "model_required": 97,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "executive-function": {
+   "web": {
+    "inventoried": 196,
+    "validated": 28,
+    "gap": 0,
+    "model_required": 168,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 196,
+    "validated": 28,
+    "gap": 0,
+    "model_required": 168,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 196,
+    "validated": 28,
+    "gap": 0,
+    "model_required": 168,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "geography": {
+   "web": {
+    "inventoried": 252,
+    "validated": 43,
+    "gap": 0,
+    "model_required": 209,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 252,
+    "validated": 43,
+    "gap": 0,
+    "model_required": 209,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 252,
+    "validated": 43,
+    "gap": 0,
+    "model_required": 209,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "life": {
+   "web": {
+    "inventoried": 292,
+    "validated": 32,
+    "gap": 0,
+    "model_required": 260,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 292,
+    "validated": 32,
+    "gap": 0,
+    "model_required": 260,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 292,
+    "validated": 32,
+    "gap": 0,
+    "model_required": 260,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "math": {
+   "web": {
+    "inventoried": 549,
+    "validated": 74,
+    "gap": 0,
+    "model_required": 475,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 549,
+    "validated": 74,
+    "gap": 0,
+    "model_required": 475,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 549,
+    "validated": 74,
+    "gap": 0,
+    "model_required": 475,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "music": {
+   "web": {
+    "inventoried": 234,
+    "validated": 36,
+    "gap": 0,
+    "model_required": 198,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 234,
+    "validated": 36,
+    "gap": 0,
+    "model_required": 198,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 234,
+    "validated": 36,
+    "gap": 0,
+    "model_required": 198,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "physical-education": {
+   "web": {
+    "inventoried": 208,
+    "validated": 26,
+    "gap": 0,
+    "model_required": 182,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 208,
+    "validated": 26,
+    "gap": 0,
+    "model_required": 182,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 208,
+    "validated": 26,
+    "gap": 0,
+    "model_required": 182,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "reading": {
+   "web": {
+    "inventoried": 397,
+    "validated": 64,
+    "gap": 0,
+    "model_required": 333,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 397,
+    "validated": 64,
+    "gap": 0,
+    "model_required": 333,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 397,
+    "validated": 64,
+    "gap": 0,
+    "model_required": 333,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "science": {
+   "web": {
+    "inventoried": 257,
+    "validated": 38,
+    "gap": 0,
+    "model_required": 219,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 257,
+    "validated": 38,
+    "gap": 0,
+    "model_required": 219,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 257,
+    "validated": 38,
+    "gap": 0,
+    "model_required": 219,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "social": {
+   "web": {
+    "inventoried": 210,
+    "validated": 34,
+    "gap": 1,
+    "model_required": 175,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 210,
+    "validated": 34,
+    "gap": 1,
+    "model_required": 175,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 210,
+    "validated": 34,
+    "gap": 1,
+    "model_required": 175,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "social-studies": {
+   "web": {
+    "inventoried": 483,
+    "validated": 90,
+    "gap": 0,
+    "model_required": 393,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 483,
+    "validated": 90,
+    "gap": 0,
+    "model_required": 393,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 483,
+    "validated": 90,
+    "gap": 0,
+    "model_required": 393,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "speech": {
+   "web": {
+    "inventoried": 250,
+    "validated": 42,
+    "gap": 0,
+    "model_required": 208,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 250,
+    "validated": 42,
+    "gap": 0,
+    "model_required": 208,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 250,
+    "validated": 42,
+    "gap": 0,
+    "model_required": 208,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "world-languages": {
+   "web": {
+    "inventoried": 209,
+    "validated": 21,
+    "gap": 0,
+    "model_required": 188,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 209,
+    "validated": 21,
+    "gap": 0,
+    "model_required": 188,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 209,
+    "validated": 21,
+    "gap": 0,
+    "model_required": 188,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  },
+  "writing": {
+   "web": {
+    "inventoried": 408,
+    "validated": 30,
+    "gap": 0,
+    "model_required": 378,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "ios": {
+    "inventoried": 408,
+    "validated": 30,
+    "gap": 0,
+    "model_required": 378,
+    "no_route": 0,
+    "witnessed": 0
+   },
+   "android": {
+    "inventoried": 408,
+    "validated": 30,
+    "gap": 0,
+    "model_required": 378,
+    "no_route": 0,
+    "witnessed": 0
+   }
+  }
+ },
+ "gapIndex": {
+  "template_does_not_bind_objective_skill": {
+   "web": 1,
+   "ios": 1,
+   "android": 1
+  }
+ },
+ "shards": [
+  {
+   "subject": "art",
+   "file": "objective-delivery-validation/art.json",
+   "objectives": 235,
+   "sha256": "8b709e9769149fb741e9888eddc5cfd896cf12a7a1bbcd010d83e2ed5b190044"
+  },
+  {
+   "subject": "coding",
+   "file": "objective-delivery-validation/coding.json",
+   "objectives": 132,
+   "sha256": "f473aca92beb8c5a7312660d8731841364a4bd548202a8178a0e9fbb357c15b5"
+  },
+  {
+   "subject": "engineering",
+   "file": "objective-delivery-validation/engineering.json",
+   "objectives": 116,
+   "sha256": "68d1d93e209842e30d691548b34f7dd7d692ebd3d76661c0364f892f3ddeff3e"
+  },
+  {
+   "subject": "executive-function",
+   "file": "objective-delivery-validation/executive-function.json",
+   "objectives": 196,
+   "sha256": "32d9df9a7f756149c7d074ca9fe900bc3cbbab2ca6a7443171ab32dafb4a3ea0"
+  },
+  {
+   "subject": "geography",
+   "file": "objective-delivery-validation/geography.json",
+   "objectives": 252,
+   "sha256": "b9c8a16146612bdef184b703a384c9f046f185100374a73b4a19bc3a2fe86ce2"
+  },
+  {
+   "subject": "life",
+   "file": "objective-delivery-validation/life.json",
+   "objectives": 292,
+   "sha256": "2b0160f61c94c65cb963036aab73ebb9bff2780628fd001edc3c29666a6f7119"
+  },
+  {
+   "subject": "math",
+   "file": "objective-delivery-validation/math.json",
+   "objectives": 549,
+   "sha256": "a5a9f6471cb0dd027077861b7f83fafe5b8f6b4862228e89054f57d0608e5925"
+  },
+  {
+   "subject": "music",
+   "file": "objective-delivery-validation/music.json",
+   "objectives": 234,
+   "sha256": "6baccc7833f12a9912910bc3128ec6c33039cb702a299fb53e1c9b6fa9f1ef7e"
+  },
+  {
+   "subject": "physical-education",
+   "file": "objective-delivery-validation/physical-education.json",
+   "objectives": 208,
+   "sha256": "e962e05e2f7a399b9a7f9f8e6f903361a3d52cb21855daca06564beb19160a0d"
+  },
+  {
+   "subject": "reading",
+   "file": "objective-delivery-validation/reading.json",
+   "objectives": 397,
+   "sha256": "5c2b94d35ae049eb2643ac65c8dbb6e48ecc8e806d93dba6c8d6ec49270416b0"
+  },
+  {
+   "subject": "science",
+   "file": "objective-delivery-validation/science.json",
+   "objectives": 257,
+   "sha256": "a11badd09a71774f8b47478f9ccc95c0034d3f4f06bc9d000be7b42c9191a9d9"
+  },
+  {
+   "subject": "social",
+   "file": "objective-delivery-validation/social.json",
+   "objectives": 210,
+   "sha256": "b55fb9c147de6db3bc3196d8887b9585d0f2e86ff19f53abb521f982ddca9486"
+  },
+  {
+   "subject": "social-studies",
+   "file": "objective-delivery-validation/social-studies.json",
+   "objectives": 483,
+   "sha256": "ca6efb0548556d049bf5e593e2d57694e4350bd05057e618279c9869e69285b3"
+  },
+  {
+   "subject": "speech",
+   "file": "objective-delivery-validation/speech.json",
+   "objectives": 250,
+   "sha256": "b4ad97b6293e7ecbb29f21961520a9326a244af6e329e35a63cb203bc92f8e83"
+  },
+  {
+   "subject": "world-languages",
+   "file": "objective-delivery-validation/world-languages.json",
+   "objectives": 209,
+   "sha256": "0b662b0b883a2cf48d8c111cd5c5bbf0dbb5d86d24f692f2b8c7c20f7cc37b81"
+  },
+  {
+   "subject": "writing",
+   "file": "objective-delivery-validation/writing.json",
+   "objectives": 408,
+   "sha256": "aa0850d408e9e2d301fa286b64c14a16e2076e6ecb93a65725fa13688b5f8dca"
+  }
+ ]
+}
