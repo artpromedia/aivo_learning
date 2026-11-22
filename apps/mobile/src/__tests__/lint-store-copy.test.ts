@@ -4,7 +4,7 @@ import { test } from "node:test";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { checkStoreCopy, parseStoreCopy } from "../../scripts/lint-store-copy.mjs";
 
-const description = "AIVO Pro (USD $39.99/learner/month) AIVO Premium (USD $59.99/learner/month) 14-day free trial renew automatically aivolearning.com/terms aivolearning.com/privacy";
+const description = "AIVO Pro (USD $119.00/learner/month) AIVO Premium (USD $149.99/learner/month) 14-day free trial renew automatically aivolearning.com/terms aivolearning.com/privacy";
 const block = (text: string) => `\n\n\`\`\`\n${text}\n\`\`\`\n`;
 const apple = (copy = "Calm lessons") => `# Listing\nGuardrails: Focus Android diagnostic kids app\n**Name (30 max):** AIVO\n**Subtitle (30 max):** Learning\n**Keywords (100 max):**${block("learning")}\n## Promotional text (170 max)${block(copy)}\n## Description (4,000 max)${block(description)}\n## What's New (current)${block("Updates")}\n## What's New (previous)${block("More updates")}`;
 const play = (copy = "Calm lessons") => `# Listing\n**App name (30 characters max)**\n\nAIVO\n\n**Short description (80 characters max)**\n\n${copy}\n\n**Full description (4,000 characters max)**\n\nLessons\n\n## Listing fields\nFocus Android diagnostic kids app\n## Initial release notes\n\nUpdates\n\n## Release notes — resubmission\n\nMore updates`;
@@ -42,7 +42,7 @@ test("missing fields, absent fences and required tokens fail closed", () => {
   assert.equal(checkStoreCopy("", "").passed, false);
   assert.equal(checkStoreCopy(apple().replace("**Subtitle (30 max):** Learning", ""), play()).passed, false);
   assert.equal(checkStoreCopy(apple().replace(block("learning"), "\nlearning\n"), play()).passed, false);
-  for (const token of ["AIVO Pro (USD $39.99/learner/month)", "AIVO Premium (USD $59.99/learner/month)", "14-day free trial", "renew automatically", "aivolearning.com/terms", "aivolearning.com/privacy"]) {
+  for (const token of ["AIVO Pro (USD $119.00/learner/month)", "AIVO Premium (USD $149.99/learner/month)", "14-day free trial", "renew automatically", "aivolearning.com/terms", "aivolearning.com/privacy"]) {
     assert.equal(checkStoreCopy(apple().replace(token, ""), play()).passed, false, token);
   }
 });

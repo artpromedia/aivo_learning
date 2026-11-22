@@ -47,6 +47,8 @@ import {
   type StorePlanId,
 } from "@aivo/mobile-store-contract";
 import {
+  BASELINE_CONSUMER_OFFER_VERSION,
+  FAMILY_OFFER_2026_11_VERSION,
   isSelfServePlan,
   type AddOnId,
   type PlanId,
@@ -90,17 +92,65 @@ export const GOOGLE_PRODUCT_TO_PLAN: Readonly<Record<string, GoogleSelfServePlan
     Object.fromEntries(STORE_PLAN_IDS.map((plan) => [GOOGLE_PRODUCT_IDS[plan], plan])),
   ) as Readonly<Record<string, GoogleSelfServePlan>>;
 
+/**
+ * Env vars naming additional Play product overrides for future non-baseline
+ * consumer offers. Currently `2026-11-21.1` is the sole consumer offer, sold
+ * directly on `aivo.pro.monthly` / `aivo.premium.monthly` (or `GOOGLE_PRODUCT_PRO`
+ * / `GOOGLE_PRODUCT_PREMIUM`).
+ */
+export const GOOGLE_OFFER_PRODUCT_ENV: Readonly<
+  Record<string, Record<GoogleSelfServePlan, string>>
+> = {};
+
+/** What a verified Play product sells: the plan and the offer version. */
+export interface ResolvedGoogleProduct {
+  plan: GoogleSelfServePlan;
+  offerVersion: string;
+}
+
+/**
+ * Plan AND offer version for a Play product id. The baseline contract
+ * registry and its env overrides are checked first.
+ */
+export function resolveGoogleProduct(
+  productId: string | null | undefined,
+): ResolvedGoogleProduct | null {
+  if (!productId) return null;
+  const fromRegistry = GOOGLE_PRODUCT_TO_PLAN[productId];
+  if (fromRegistry && isSelfServePlan(fromRegistry)) {
+    return { plan: fromRegistry, offerVersion: BASELINE_CONSUMER_OFFER_VERSION };
+  }
+  for (const plan of STORE_PLAN_IDS) {
+    if (googleProductIdFor(plan, process.env) === productId) {
+      return { plan: plan as GoogleSelfServePlan, offerVersion: BASELINE_CONSUMER_OFFER_VERSION };
+    }
+  }
+  for (const [offerVersion, byPlan] of Object.entries(GOOGLE_OFFER_PRODUCT_ENV)) {
+    for (const [plan, envName] of Object.entries(byPlan)) {
+      const configured = process.env[envName]?.trim();
+      if (configured && configured === productId) {
+        return { plan: plan as GoogleSelfServePlan, offerVersion };
+      }
+    }
+  }
+  return null;
+}
+
 /** Canonical plan for a Play product id (contract registry + env overrides). */
 export function getPlanForGoogleProductId(
   productId: string | null | undefined,
 ): GoogleSelfServePlan | null {
-  if (!productId) return null;
-  const fromRegistry = GOOGLE_PRODUCT_TO_PLAN[productId];
-  if (fromRegistry && isSelfServePlan(fromRegistry)) return fromRegistry;
-  for (const plan of STORE_PLAN_IDS) {
-    if (googleProductIdFor(plan, process.env) === productId) return plan as GoogleSelfServePlan;
-  }
-  return null;
+  return resolveGoogleProduct(productId)?.plan ?? null;
+}
+
+/** Whether a plan's Play product is configured for an offer version. */
+export function googleOfferProductConfigured(
+  plan: GoogleSelfServePlan,
+  offerVersion: string,
+): boolean {
+  if (offerVersion === BASELINE_CONSUMER_OFFER_VERSION) return true;
+  const envName = GOOGLE_OFFER_PRODUCT_ENV[offerVersion]?.[plan];
+  return !!envName && !!process.env[envName]?.trim();
 }
 
 /** Play product id for a canonical plan (env override wins, contract default). */

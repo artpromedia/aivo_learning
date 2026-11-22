@@ -41,12 +41,12 @@ export async function SiteFooter() {
   const gridStyle = { "--footer-cols": `1.4fr repeat(${linkColumns}, minmax(0, 1fr))` } as React.CSSProperties;
 
   return (
-    <footer className="border-t border-subtle bg-footer">
+    <footer className="border-t border-default bg-canvas">
       {/* xl pins brand + link groups to ONE row inside the 1200px container —
           auto-fit alone wraps "More" onto a second line; min() keeps 320px clean. */}
       <div className={`mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-x-5 gap-y-7 px-6 pb-5 pt-12 xl:grid-cols-[var(--footer-cols)]`} style={gridStyle}>
         <div className="min-w-0">
-          <AivoLogo className="h-[26px] w-auto" />
+          <AivoLogo className="h-[34px] w-auto" />
           <p className="mt-3 max-w-[240px] font-body text-sm leading-relaxed text-muted">{tf("tagline")}</p>
         </div>
 
@@ -56,7 +56,7 @@ export async function SiteFooter() {
             <ul className="flex flex-col">
               {group.items.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-sm text-muted transition hover:text-ink">
+                  <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-sm text-muted transition hover:text-ink hover:underline underline-offset-4">
                     {t(`items.${item.key}`)}
                   </Link>
                 </li>
@@ -70,7 +70,7 @@ export async function SiteFooter() {
           <ul className="flex flex-col">
             {FOOTER_EXTRA.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-sm text-muted transition hover:text-ink">
+                <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-sm text-muted transition hover:text-ink hover:underline underline-offset-4">
                   {item.labelGroup ? t(`groups.${item.labelGroup}`) : t(`items.${item.key}`)}
                 </Link>
               </li>
@@ -78,8 +78,8 @@ export async function SiteFooter() {
             <li>
               <a
                 href={appHostUrl("/signin")}
-                className="inline-flex min-h-11 min-w-11 items-center font-body text-sm text-muted transition hover:text-ink
-              ">
+                className="inline-flex min-h-11 min-w-11 items-center font-body text-sm text-muted transition hover:text-ink hover:underline underline-offset-4"
+              >
                 {t("items.logIn")}
               </a>
             </li>
@@ -88,8 +88,8 @@ export async function SiteFooter() {
                 href="https://help.aivolearning.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 min-w-11 items-center font-body text-sm text-muted transition hover:text-ink
-              ">
+                className="inline-flex min-h-11 min-w-11 items-center font-body text-sm text-muted transition hover:text-ink hover:underline underline-offset-4"
+              >
                 {t("items.helpCenter")}
               </a>
             </li>
@@ -99,7 +99,7 @@ export async function SiteFooter() {
         <MarketingFooterAppLinks links={storeLinks} heading={ta("footerHeading")} labels={appDownloadLabels(ta)} />
       </div>
 
-      <div className="border-t border-subtle">
+      <div className="border-t border-default">
         {/* The persistent language control for widths where the header cannot carry one
             (below xl the header shows the drawer or nothing) — and a conventional footer
             affordance everywhere else. Same shared picker, same contract-driven rows. */}
@@ -109,13 +109,13 @@ export async function SiteFooter() {
         <div className="mx-auto flex max-w-marketing-home flex-wrap items-center justify-between gap-2 px-6 py-4">
           <span className="font-body text-xs text-footer-fg">
             {tf("rights", { year })} · {tf("assurance")}{" "}
-            <Link href="/trust" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-ink hover:underline">
+            <Link href="/trust" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-action hover:underline underline-offset-4">
               {tf("assuranceLink")}
             </Link>
           </span>
           <span className="flex flex-wrap items-center gap-3">
             {FOOTER_LEGAL.map((item) => (
-              <Link key={item.href} href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-xs text-footer-fg hover:text-ink">
+              <Link key={item.href} href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-xs text-footer-fg hover:text-ink hover:underline underline-offset-4">
                 {t(`items.${item.key}`)}
               </Link>
             ))}

@@ -10,7 +10,7 @@ import type { CatalogFacts, FamilyPlanVM } from "./family-pricing-types";
  * share this.
  */
 
-export type FeatureRowKey = "subjects" | "weeklyTime" | "careTeam";
+export type FeatureRowKey = "homework" | "iepReports" | "subjects" | "weeklyTime" | "careTeam";
 
 export interface FeatureRow {
   key: FeatureRowKey;
@@ -21,22 +21,68 @@ export interface FeatureRow {
 }
 
 /**
- * Care-team seats are the invitable roles; the primary parent seat is not one
- * of them. The caps are PER ROLE (a family cannot spend a teacher seat on a
- * second caregiver), so the row never pools them into one number: equal caps
- * read "one seat each for …", unequal caps list every role. Any unset cap
- * is shown as unspecified rather than guessed.
+ * Care-team seats are per role (a family cannot spend a teacher seat on a
+ * second caregiver), so the row never pools them into one number. Any unset
+ * cap is shown as unspecified rather than guessed.
  */
 function careTeamRow(seats: FamilyPlanVM["decision"]["collaboration"]): FeatureRow {
-  const { caregiver, therapist, teacher } = seats;
-  if (seats.parent === null || caregiver === null || therapist === null || teacher === null) {
+  const { parent, caregiver, therapist, teacher } = seats;
+  if (parent === null || caregiver === null || therapist === null || teacher === null) {
     return { key: "careTeam", labelKey: "featureRows.seatsUnspecified", params: {} };
   }
-  if (caregiver + therapist + teacher === 0) return { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} };
+  if (parent <= 1 && caregiver + therapist + teacher === 0) {
+    return { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} };
+  }
+  if (caregiver + therapist + teacher === 0) {
+    return {
+      key: "careTeam",
+      labelKey: "featureRows.seatsParentsOnly",
+      params: { parent },
+    };
+  }
+  if (therapist === 0 && teacher === 0) {
+    return {
+      key: "careTeam",
+      labelKey: "featureRows.seatsParentsAndCaregivers",
+      params: { parent, caregiver },
+    };
+  }
+  if (parent > 1 && caregiver > 0 && therapist > 0 && teacher > 0) {
+    return {
+      key: "careTeam",
+      labelKey: "featureRows.seatsFullTeam",
+      params: { parent, caregiver, therapist, teacher },
+    };
+  }
   if (caregiver === therapist && therapist === teacher) {
     return { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: caregiver } };
   }
   return { key: "careTeam", labelKey: "featureRows.seatsPerRole", params: { caregiver, teacher, therapist } };
+}
+
+function homeworkRow(plan: FamilyPlanVM): FeatureRow {
+  const hw = plan.decision.homeworkAllowance;
+  if (hw.kind === "unlimited") {
+    return { key: "homework", labelKey: "featureRows.homeworkUnlimited", params: {} };
+  }
+  if (hw.kind === "monthly_cap") {
+    return {
+      key: "homework",
+      labelKey: "featureRows.homeworkMonthlyMinutes",
+      params: { minutes: hw.minutesPerMonth },
+    };
+  }
+  return { key: "homework", labelKey: "featureRows.homeworkNotIncluded", params: {} };
+}
+
+function iepReportsRow(plan: FamilyPlanVM): FeatureRow {
+  if (plan.decision.iepReportCadence === "weekly") {
+    return { key: "iepReports", labelKey: "featureRows.iepReportsWeekly", params: {} };
+  }
+  if (plan.decision.iepReportCadence === "monthly") {
+    return { key: "iepReports", labelKey: "featureRows.iepReportsMonthly", params: {} };
+  }
+  return { key: "iepReports", labelKey: "featureRows.iepReportsNone", params: {} };
 }
 
 function subjectsRow(plan: FamilyPlanVM): FeatureRow {
@@ -54,11 +100,15 @@ function subjectsRow(plan: FamilyPlanVM): FeatureRow {
 }
 
 /**
- * Rows in display order: subjects → weekly time → care team. An unset
- * collaboration allowance is rendered explicitly, never guessed.
+ * Rows in display order: AI Homework Helper → Parent IEP reports → subjects →
+ * weekly time → care team. Every figure arrives from the view model via ICU.
  */
 export function planFeatureRows(plan: FamilyPlanVM, _facts: CatalogFacts): FeatureRow[] {
-  const rows: FeatureRow[] = [subjectsRow(plan)];
+  const rows: FeatureRow[] = [
+    homeworkRow(plan),
+    iepReportsRow(plan),
+    subjectsRow(plan),
+  ];
   rows.push(
     plan.decision.instruction.kind === "unlimited"
       ? { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} }

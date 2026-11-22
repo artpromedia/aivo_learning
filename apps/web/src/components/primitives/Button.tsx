@@ -70,6 +70,7 @@ export function Button(props: ButtonProps) {
 
   const classes = cn(
     base,
+    "aivo-control",
     variants[variant],
     sizes[size],
     shapes[shape],

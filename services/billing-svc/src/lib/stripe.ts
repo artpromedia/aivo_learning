@@ -2,8 +2,14 @@ import Stripe from "stripe";
 import {
   ADDON_CATALOG,
   ADDON_CATALOG_VERSION,
+  BASELINE_CONSUMER_OFFER_VERSION,
+  CONSUMER_OFFER_VERSIONS,
+  FAMILY_OFFER_2026_11_VERSION,
   PLAN_CATALOG,
-  PLAN_CATALOG_VERSION,
+  getConsumerOffer,
+  listAmountCentsForOffer,
+  planDefinitionForOffer,
+  resolveAcquisitionOfferVersion,
   type AddOnId,
   type PlanId,
 } from "@aivo/billing-entitlements";
@@ -118,6 +124,7 @@ export function getReturnUrl(kind: "billing_success" | "billing_cancel" | "porta
 }
 
 const returnUrlLog = createLogger("billing-svc.return-urls");
+const offerLog = createLogger("billing-svc.offers");
 
 /**
  * The return URL a Stripe session may redirect to: the caller's only when it
@@ -135,32 +142,225 @@ export function callerReturnUrl(raw: string | undefined, kind: ReturnUrlKind): s
 /** Plans that have a self-serve Stripe recurring price. */
 export type SelfServePlan = Extract<PlanId, "pro" | "premium">;
 
-const SELF_SERVE_PRICE_ENV: Record<SelfServePlan, string> = {
-  pro: "STRIPE_PRICE_PRO",
-  premium: "STRIPE_PRICE_PREMIUM",
-};
+export type StripeBillingInterval = "monthly" | "annual";
 
 /**
- * Stripe Price ID for a self-serve consumer plan, sourced from env (never
- * a hardcoded amount). Pro is $39.99 and Premium is $59.99 per learner per
- * month — the displayed prices come from the canonical plan catalog and
- * must match the configured Stripe Price. Free needs no subscription and
- * Enterprise is a contract sale, so neither has a self-serve price.
+ * The offer version new purchases are made under
+ * (`AIVO_CONSUMER_OFFER_VERSION`; the baseline offer when unset). Read per
+ * call: it is one env lookup, and tests flip it.
+ */
+export function acquisitionOfferVersion(): string {
+  return resolveAcquisitionOfferVersion(process.env);
+}
+
+/**
+ * Env vars holding the Stripe Prices of each OFFER VERSION. Every offer has
+ * its own Prices: an offer is sold by pointing checkout at its Prices, and a
+ * subscription's offer is read back from the Price it is billed on. The
+ * baseline offer keeps the env names it has always had, so no existing
+ * deployment needs reconfiguring.
+ *
+ * A Price is never shared between offers. A missing Price fails loud
+ * (`StripeNotConfiguredError`); checkout never falls back to another offer's
+ * Price, because that would charge one amount while showing another.
+ */
+export const OFFER_PRICE_ENV: Record<
+  string,
+  Record<SelfServePlan, Record<StripeBillingInterval, string>>
+> = {
+  [FAMILY_OFFER_2026_11_VERSION]: {
+    pro: { monthly: "STRIPE_PRICE_PRO", annual: "STRIPE_PRICE_PRO_ANNUAL" },
+    premium: { monthly: "STRIPE_PRICE_PREMIUM", annual: "STRIPE_PRICE_PREMIUM_ANNUAL" },
+  },
+};
+
+const SELF_SERVE_PRICE_ENV: Record<SelfServePlan, string> = {
+  pro: OFFER_PRICE_ENV[FAMILY_OFFER_2026_11_VERSION].pro.monthly,
+  premium: OFFER_PRICE_ENV[FAMILY_OFFER_2026_11_VERSION].premium.monthly,
+};
+
+function isSelfServePlanId(plan: string): plan is SelfServePlan {
+  return plan === "pro" || plan === "premium";
+}
+
+/** The env var naming the Stripe Price of (plan, interval) under an offer. */
+export function priceEnvForOffer(
+  plan: SelfServePlan,
+  interval: StripeBillingInterval,
+  offerVersion: string = acquisitionOfferVersion(),
+): string {
+  const byPlan = OFFER_PRICE_ENV[getConsumerOffer(offerVersion)?.version ?? ""];
+  if (!byPlan) {
+    throw new StripeNotConfiguredError(`Stripe prices for offer version "${offerVersion}"`);
+  }
+  return byPlan[plan][interval];
+}
+
+/** Whether the Stripe Price of (plan, interval) under an offer is configured. */
+export function offerPriceConfigured(
+  plan: SelfServePlan,
+  interval: StripeBillingInterval,
+  offerVersion: string = acquisitionOfferVersion(),
+): boolean {
+  const byPlan = OFFER_PRICE_ENV[getConsumerOffer(offerVersion)?.version ?? ""];
+  if (!byPlan) return false;
+  const v = process.env[byPlan[plan][interval]];
+  return typeof v === "string" && v.trim().length > 0;
+}
+
+/**
+ * Stripe Price ID for a self-serve consumer plan under an offer version (the
+ * offer on sale by default), sourced from env (never a hardcoded amount).
+ * The displayed price comes from the offer registry and must match the
+ * configured Stripe Price; `assertStripePriceMatchesOffer` checks that before
+ * a checkout is created. Free needs no subscription and Enterprise is a
+ * contract sale, so neither has a self-serve price.
  *
  * Legacy `family` subscriptions keep their existing Stripe price
  * (`STRIPE_PRICE_FAMILY`) for grandfathered all-access; new checkouts use
- * the Pro/Premium prices.
+ * the Pro/Premium prices of the offer on sale.
  */
-export function getPriceIdForPlan(plan: PlanId): string {
-  const envName = (SELF_SERVE_PRICE_ENV as Record<string, string>)[plan];
-  if (!envName) {
+export function getPriceIdForPlan(
+  plan: PlanId,
+  offerVersion: string = acquisitionOfferVersion(),
+): string {
+  if (!isSelfServePlanId(plan)) {
     throw new StripeNotConfiguredError(
       `no self-serve Stripe price for plan "${plan}" (only Pro and Premium are purchasable; Free needs no subscription and Enterprise is contact-sales)`,
     );
   }
-  const v = process.env[envName];
+  const envName = priceEnvForOffer(plan, "monthly", offerVersion);
+  const v = process.env[envName]?.trim();
   if (!v) throw new StripeNotConfiguredError(envName);
   return v;
+}
+
+/** What a configured Stripe Price sells: the plan, the offer and the interval. */
+export interface ResolvedStripePrice {
+  plan: SelfServePlan;
+  offerVersion: string;
+  interval: StripeBillingInterval;
+}
+
+/**
+ * Map a Stripe Price id back to the plan, OFFER VERSION and interval it
+ * sells, via the configured STRIPE_PRICE_* env vars of every registered
+ * offer. This is the purchase record: a subscription's rights follow the
+ * offer of the Price it is billed on, whatever its metadata says.
+ *
+ * Offers are scanned oldest first, so a Price mistakenly configured for two
+ * offers resolves to the OLDER one. `offerPriceConfigProblems` reports that
+ * misconfiguration; it must never silently grant a newer offer's terms.
+ */
+export function resolveStripePrice(priceId: string | null | undefined): ResolvedStripePrice | null {
+  const id = (priceId ?? "").trim();
+  if (!id) return null;
+  for (const offerVersion of CONSUMER_OFFER_VERSIONS) {
+    const byPlan = OFFER_PRICE_ENV[offerVersion];
+    if (!byPlan) continue;
+    for (const interval of ["monthly", "annual"] as const) {
+      for (const plan of ["pro", "premium"] as const) {
+        const configured = process.env[byPlan[plan][interval]]?.trim();
+        if (configured && configured === id) return { plan, offerVersion, interval };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Configuration errors in the offer Price env vars: a Price id configured
+ * under more than one (offer, plan, interval). Empty when the configuration
+ * is sound. Reported at boot and by the offer readiness endpoint.
+ */
+export function offerPriceConfigProblems(): string[] {
+  const seen = new Map<string, string>();
+  const problems: string[] = [];
+  for (const offerVersion of CONSUMER_OFFER_VERSIONS) {
+    const byPlan = OFFER_PRICE_ENV[offerVersion];
+    if (!byPlan) continue;
+    for (const plan of ["pro", "premium"] as const) {
+      for (const interval of ["monthly", "annual"] as const) {
+        const envName = byPlan[plan][interval];
+        const configured = process.env[envName]?.trim();
+        if (!configured) continue;
+        const earlier = seen.get(configured);
+        if (earlier) problems.push(`${envName} reuses the Stripe Price configured in ${earlier}`);
+        else seen.set(configured, envName);
+      }
+    }
+  }
+  return problems;
+}
+
+/** A configured Stripe Price does not charge what its offer displays. */
+export class StripePriceMismatchError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "StripePriceMismatchError";
+  }
+}
+
+const verifiedOfferPrices = new Set<string>();
+
+/** Test hook: forget which Prices have been verified. */
+export function resetVerifiedOfferPricesForTests(): void {
+  verifiedOfferPrices.clear();
+}
+
+/**
+ * Verify that a configured Stripe Price charges exactly what its offer
+ * displays: the offer's list amount (annual = monthly list x 10), in USD, on
+ * the expected recurring interval. Called before a checkout session is
+ * created, so a Price id pasted into the wrong env var can never charge a
+ * family an amount other than the one it was shown.
+ *
+ * A mismatch THROWS and no checkout is created. A verified Price is remembered
+ * for the process.
+ */
+export async function assertStripePriceMatchesOffer(args: {
+  priceId: string;
+  plan: SelfServePlan;
+  interval: StripeBillingInterval;
+  offerVersion: string;
+}): Promise<void> {
+  const key = `${args.offerVersion}|${args.plan}|${args.interval}|${args.priceId}`;
+  if (verifiedOfferPrices.has(key)) return;
+  const stripe = getStripe() as Stripe & {
+    prices?: { retrieve?: (id: string) => Promise<Stripe.Price> };
+  };
+  // A stand-in client without the Prices API (unit-test fakes) cannot be
+  // verified against; the real SDK always has it.
+  if (typeof stripe.prices?.retrieve !== "function") return;
+  const price = await stripe.prices.retrieve(args.priceId);
+  const monthly = listAmountCentsForOffer(args.plan, args.offerVersion);
+  const expectedAmount = args.interval === "annual" ? monthly * 10 : monthly;
+  const expectedInterval = args.interval === "annual" ? "year" : "month";
+  const problems: string[] = [];
+  if (price.unit_amount !== expectedAmount) {
+    problems.push(`unit_amount ${price.unit_amount} != ${expectedAmount}`);
+  }
+  if ((price.currency ?? "").toLowerCase() !== "usd") {
+    problems.push(`currency ${price.currency} != usd`);
+  }
+  if (price.recurring?.interval !== expectedInterval) {
+    problems.push(`interval ${price.recurring?.interval ?? "none"} != ${expectedInterval}`);
+  }
+  if (price.active === false) problems.push("price is archived");
+  if (problems.length === 0) {
+    verifiedOfferPrices.add(key);
+    return;
+  }
+  const message =
+    `Stripe Price ${args.priceId} does not match ${args.plan} (${args.interval}) of offer ` +
+    `${args.offerVersion}: ${problems.join("; ")}`;
+  offerLog.error("configured Stripe price differs from the active offer; refusing checkout", {
+    priceId: args.priceId,
+    plan: args.plan,
+    interval: args.interval,
+    problems,
+  });
+  throw new StripePriceMismatchError(message);
 }
 
 /**
@@ -198,6 +398,13 @@ export const STRIPE_METADATA_TUTOR_SKU_KEY = "aivo_tutor_sku";
  */
 export const STRIPE_METADATA_CONSENT_AT_KEY = "aivo_terms_accepted_at";
 export const STRIPE_METADATA_CONSENT_VERSION_KEY = "aivo_terms_version";
+/**
+ * The consumer OFFER VERSION the subscription was bought under. Stamped at
+ * Checkout creation on the session and the subscription. The webhook prefers
+ * the offer of the billed Price (`resolveStripePrice`) and falls back to this
+ * stamp when the Price is not one it can map.
+ */
+export const STRIPE_METADATA_OFFER_VERSION_KEY = "aivo_offer_version";
 /**
  * Per-learner ADD-ON purchases (AIVO Focus). `aivo_purchase_kind=addon` +
  * `aivo_addon_id` mark a subscription as an add-on so the webhook projector
@@ -289,6 +496,11 @@ export interface CheckoutForPlanArgs {
   customerEmail?: string | null;
   /** Pro and Premium are self-serve; Free needs none, Enterprise is contact-sales. */
   plan: SelfServePlan;
+  /**
+   * The offer version being bought. Defaults to the offer on sale; callers
+   * that showed the buyer a quote pass the version that quote was built from.
+   */
+  offerVersion?: string;
   /** Learner this subscription is for (per-learner subscription model). */
   learnerId?: string | null;
   /** Pro additional-subject selections captured at checkout. */
@@ -331,10 +543,11 @@ function attributionMetadata(args: CheckoutForPlanArgs): Record<string, string> 
 }
 
 /** Canonical metadata applied to both the session and the subscription. */
-function checkoutMetadata(args: CheckoutForPlanArgs): Record<string, string> {
+function checkoutMetadata(args: CheckoutForPlanArgs, offerVersion: string): Record<string, string> {
   const out: Record<string, string> = {
     [STRIPE_METADATA_TENANT_KEY]: args.tenantId,
     [STRIPE_METADATA_PLAN_KEY]: args.plan,
+    [STRIPE_METADATA_OFFER_VERSION_KEY]: offerVersion,
     userId: args.userId,
     ...attributionMetadata(args),
   };
@@ -344,7 +557,8 @@ function checkoutMetadata(args: CheckoutForPlanArgs): Record<string, string> {
   }
   if (args.termsAcceptedAt) {
     out[STRIPE_METADATA_CONSENT_AT_KEY] = args.termsAcceptedAt.toISOString();
-    out[STRIPE_METADATA_CONSENT_VERSION_KEY] = PLAN_CATALOG_VERSION;
+    // The terms the parent accepted are the terms of the offer being bought.
+    out[STRIPE_METADATA_CONSENT_VERSION_KEY] = offerVersion;
   }
   if (args.discount) {
     out[STRIPE_METADATA_DISCOUNT_CODE_KEY] = args.discount.code;
@@ -357,8 +571,18 @@ export async function createPlanCheckoutSession(
   args: CheckoutForPlanArgs,
 ): Promise<Stripe.Checkout.Session> {
   const stripe = getStripe();
-  const catalog = PLAN_CATALOG[args.plan];
+  const offerVersion =
+    getConsumerOffer(args.offerVersion)?.version ?? acquisitionOfferVersion();
+  const catalog = planDefinitionForOffer(args.plan, offerVersion);
   const trialDays = args.skipTrial ? 0 : catalog.trialDays;
+  const priceId = getPriceIdForPlan(args.plan, offerVersion);
+  await assertStripePriceMatchesOffer({
+    priceId,
+    plan: args.plan,
+    interval: "monthly",
+    offerVersion,
+  });
+  const metadata = checkoutMetadata(args, offerVersion);
   return stripe.checkout.sessions.create(
     {
       mode: "subscription",
@@ -368,7 +592,7 @@ export async function createPlanCheckoutSession(
       customer_email: args.customerId ? undefined : (args.customerEmail ?? undefined),
       line_items: [
         {
-          price: getPriceIdForPlan(args.plan),
+          price: priceId,
           // ALWAYS 1. Subscriptions are strictly per learner: one checkout
           // covers exactly the learner in `aivo_learner_id`. Quantity must
           // never represent several learners — a quantity of N would charge
@@ -378,7 +602,7 @@ export async function createPlanCheckoutSession(
         },
       ],
       client_reference_id: args.tenantId,
-      metadata: checkoutMetadata(args),
+      metadata,
       // Card policy comes from the catalog. Today no trial-bearing plan
       // requires a card up front (`requiresPaymentMethodForTrial: false`),
       // so a trial checkout collects a payment method only if required; if
@@ -395,7 +619,7 @@ export async function createPlanCheckoutSession(
               },
             }
           : {}),
-        metadata: checkoutMetadata(args),
+        metadata,
       },
       // Non-stacking policy (RT-01/RT-02): a campaign discount travels as a
       // verified Stripe Coupon on the session — visible in the authoritative
@@ -411,7 +635,9 @@ export async function createPlanCheckoutSession(
       // learner A's cached session (which carries learner A's metadata).
       // The reservation id joins the key so a changed campaign/quote can
       // never resurrect a stale-priced session (C07).
-      idempotencyKey: `checkout:plan:${args.tenantId}:${args.plan}:${args.userId}:${args.learnerId ?? "tenant"}${args.discount ? `:disc:${args.discount.reservationId}` : ""}`,
+      // A non-baseline offer joins the key too: a session minted before the
+      // offer on sale changed must not be replayed at the earlier price.
+      idempotencyKey: `checkout:plan:${args.tenantId}:${args.plan}:${args.userId}:${args.learnerId ?? "tenant"}${args.discount ? `:disc:${args.discount.reservationId}` : ""}${offerVersion === BASELINE_CONSUMER_OFFER_VERSION ? "" : `:offer:${offerVersion}`}`,
     },
   );
 }
@@ -424,31 +650,34 @@ export async function createPlanCheckoutSession(
  * configured Price — a missing annual price fails loud, never bills the
  * monthly price for an annual consent.
  */
-/** Env var holding each self-serve plan's annual Stripe Price. */
+/** Env var holding each self-serve plan's BASELINE-offer annual Stripe Price. */
 export const ANNUAL_PRICE_ENV: Record<SelfServePlan, string> = {
-  pro: "STRIPE_PRICE_PRO_ANNUAL",
-  premium: "STRIPE_PRICE_PREMIUM_ANNUAL",
+  pro: OFFER_PRICE_ENV[BASELINE_CONSUMER_OFFER_VERSION].pro.annual,
+  premium: OFFER_PRICE_ENV[BASELINE_CONSUMER_OFFER_VERSION].premium.annual,
 };
 
 /**
  * P12 (owner accepted the recommended default on 2026-11-15): whether an
- * annual checkout can be priced for this plan, i.e. its annual Price is
- * configured. GET /api/billing/plans serves it so the web add-learner
- * journey offers the annual option only when checkout can honour it;
- * setting the Price re-enables the option with no code change.
+ * annual checkout can be priced for this plan, i.e. the annual Price of the
+ * offer on sale is configured. GET /api/billing/plans serves it so the web
+ * add-learner journey offers the annual option only when checkout can honour
+ * it; setting the Price re-enables the option with no code change.
  */
-export function annualPriceConfigured(plan: SelfServePlan): boolean {
-  const v = process.env[ANNUAL_PRICE_ENV[plan]];
-  return typeof v === "string" && v.trim().length > 0;
+export function annualPriceConfigured(
+  plan: SelfServePlan,
+  offerVersion: string = acquisitionOfferVersion(),
+): boolean {
+  return offerPriceConfigured(plan, "annual", offerVersion);
 }
 
 export function getPriceIdForPlanInterval(
   plan: SelfServePlan,
   interval: "monthly" | "annual",
+  offerVersion: string = acquisitionOfferVersion(),
 ): string {
-  if (interval === "monthly") return getPriceIdForPlan(plan);
-  const envName = ANNUAL_PRICE_ENV[plan];
-  const v = process.env[envName];
+  if (interval === "monthly") return getPriceIdForPlan(plan, offerVersion);
+  const envName = priceEnvForOffer(plan, "annual", offerVersion);
+  const v = process.env[envName]?.trim();
   if (!v) throw new StripeNotConfiguredError(envName);
   return v;
 }
@@ -475,6 +704,12 @@ export interface HouseholdCheckoutArgs {
   interval: "monthly" | "annual";
   /** Exactly ONE learner — household checkout never sells learner quantity. */
   learnerId: string;
+  /**
+   * The offer version the consented quote was built from (the version the
+   * new learner subscription row is stamped with). Defaults to the offer on
+   * sale.
+   */
+  offerVersion?: string;
   householdId: string;
   /** The consumed signed price snapshot this consent was given on. */
   priceSnapshotId: string;
@@ -496,16 +731,20 @@ export interface HouseholdCheckoutArgs {
   campaignDiscount?: CheckoutDiscountArgs | null;
 }
 
-function householdCheckoutMetadata(args: HouseholdCheckoutArgs): Record<string, string> {
+function householdCheckoutMetadata(
+  args: HouseholdCheckoutArgs,
+  offerVersion: string,
+): Record<string, string> {
   const out: Record<string, string> = {
     [STRIPE_METADATA_PLAN_KEY]: args.plan,
+    [STRIPE_METADATA_OFFER_VERSION_KEY]: offerVersion,
     [STRIPE_METADATA_LEARNER_KEY]: args.learnerId,
     [STRIPE_METADATA_HOUSEHOLD_KEY]: args.householdId,
     [STRIPE_METADATA_SNAPSHOT_KEY]: args.priceSnapshotId,
     [STRIPE_METADATA_LEARNER_SUBSCRIPTION_KEY]: args.learnerSubscriptionId,
     [STRIPE_METADATA_POLICY_VERSION_KEY]: args.discountPolicyVersion,
     [STRIPE_METADATA_CONSENT_AT_KEY]: args.termsAcceptedAt.toISOString(),
-    [STRIPE_METADATA_CONSENT_VERSION_KEY]: PLAN_CATALOG_VERSION,
+    [STRIPE_METADATA_CONSENT_VERSION_KEY]: offerVersion,
     userId: args.userId,
   };
   if (args.tenantId) out[STRIPE_METADATA_TENANT_KEY] = args.tenantId;
@@ -541,7 +780,9 @@ export async function createHouseholdLearnerCheckoutSession(
   args: HouseholdCheckoutArgs,
 ): Promise<Stripe.Checkout.Session> {
   const stripe = getStripe();
-  const catalog = PLAN_CATALOG[args.plan];
+  const offerVersion =
+    getConsumerOffer(args.offerVersion)?.version ?? acquisitionOfferVersion();
+  const catalog = planDefinitionForOffer(args.plan, offerVersion);
   const trialDays = args.skipTrial ? 0 : catalog.trialDays;
   // RT-02 non-stacking invariant: the provider accepts one discount per
   // session, and the signed quote only ever selects a campaign when the
@@ -556,7 +797,14 @@ export async function createHouseholdLearnerCheckoutSession(
     ? args.campaignDiscount.stripeCouponId
     : getHouseholdCouponIdForPercent(args.discountPercent);
   if (couponId === null) throw new HouseholdDiscountNotRepresentableError(args.discountPercent);
-  const metadata = householdCheckoutMetadata(args);
+  const priceId = getPriceIdForPlanInterval(args.plan, args.interval, offerVersion);
+  await assertStripePriceMatchesOffer({
+    priceId,
+    plan: args.plan,
+    interval: args.interval,
+    offerVersion,
+  });
+  const metadata = householdCheckoutMetadata(args, offerVersion);
   return stripe.checkout.sessions.create(
     {
       mode: "subscription",
@@ -567,7 +815,7 @@ export async function createHouseholdLearnerCheckoutSession(
       // ONE item, quantity 1: this checkout is attributable to exactly one
       // learner. Never a quantity — several learners means several
       // subscriptions, each with its own position and price.
-      line_items: [{ price: getPriceIdForPlanInterval(args.plan, args.interval), quantity: 1 }],
+      line_items: [{ price: priceId, quantity: 1 }],
       ...(couponId ? { discounts: [{ coupon: couponId }] } : { allow_promotion_codes: false }),
       client_reference_id: args.tenantId ?? args.householdId,
       metadata,
@@ -706,6 +954,8 @@ export async function changeSubscriptionPlan(args: {
   newPriceId: string;
   /** Canonical plan the new price belongs to; stamped onto metadata. */
   newPlan?: PlanId;
+  /** Offer version the new price belongs to; stamped onto metadata. */
+  newOfferVersion?: string;
   /** Stripe spreads or charges the proration immediately by default. */
   prorationBehavior?: Stripe.SubscriptionUpdateParams.ProrationBehavior;
 }): Promise<Stripe.Subscription> {
@@ -723,7 +973,15 @@ export async function changeSubscriptionPlan(args: {
       items: [{ id: firstItem.id, price: args.newPriceId }],
       proration_behavior: args.prorationBehavior ?? "create_prorations",
       ...(args.newPlan
-        ? { metadata: { ...sub.metadata, [STRIPE_METADATA_PLAN_KEY]: args.newPlan } }
+        ? {
+            metadata: {
+              ...sub.metadata,
+              [STRIPE_METADATA_PLAN_KEY]: args.newPlan,
+              ...(args.newOfferVersion
+                ? { [STRIPE_METADATA_OFFER_VERSION_KEY]: args.newOfferVersion }
+                : {}),
+            },
+          }
         : {}),
     },
     { idempotencyKey: `sub:planChange:${args.stripeSubscriptionId}:${args.newPriceId}` },
@@ -737,23 +995,9 @@ export async function changeSubscriptionPlan(args: {
  * a metadata update must not leave the local plan stale.
  */
 export function getPlanForPriceId(priceId: string | null | undefined): SelfServePlan | null {
-  if (!priceId) return null;
-  // Monthly AND annual prices name a plan. The annual Prices
-  // (STRIPE_PRICE_PRO_ANNUAL / STRIPE_PRICE_PREMIUM_ANNUAL) were missing
-  // here: a subscription billed annually resolved its plan from checkout
-  // metadata only, so a portal swap between annual plans left the stored
-  // plan stale, and a subscription with no plan metadata fell through to
-  // the unmapped-price rule (no paid plan, O40). Callers that need the
-  // interval read it from the Stripe price itself (recurring.interval).
-  for (const envByPlan of [SELF_SERVE_PRICE_ENV, ANNUAL_PRICE_ENV]) {
-    for (const [plan, envName] of Object.entries(envByPlan)) {
-      const configured = process.env[envName]?.trim();
-      if (configured && configured === priceId) {
-        return plan as SelfServePlan;
-      }
-    }
-  }
-  return null;
+  // Monthly AND annual prices of EVERY registered offer name a plan. Callers
+  // that also need the offer version or the interval use `resolveStripePrice`.
+  return resolveStripePrice(priceId)?.plan ?? null;
 }
 
 // ── Per-learner add-on checkout (AIVO Focus) ─────────────────────────────────

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
+import { View, Pressable, ScrollView, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, RADIUS, shadow, ART } from "@mobile/theme";
 import { api } from "@mobile/shared";

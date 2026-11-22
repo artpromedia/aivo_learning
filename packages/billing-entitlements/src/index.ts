@@ -23,6 +23,12 @@
  *                    period-end expiry, status + enterprise-contract reading)
  *   - legacy.ts    — backwards-compatible SKU-level helpers
  *   - seat-rates.ts — per-seat monthly list rates for seat-priced plans
+ *   - offers.ts    — versioned consumer offers: price, trial, seat caps,
+ *                    Homework Helper and parent IEP report terms per version;
+ *                    which version governs a learner's plan
+ *   - homework-helper.ts — Homework Helper allowance (monthly, separate from
+ *                    the weekly regular-learning pool)
+ *   - parent-iep-report.ts — parent IEP report entitlement and period math
  */
 
 export * from "./tutors.js";
@@ -39,3 +45,6 @@ export * from "./collaboration.js";
 export * from "./household-discount.js";
 export * from "./legacy.js";
 export * from "./seat-rates.js";
+export * from "./offers.js";
+export * from "./homework-helper.js";
+export * from "./parent-iep-report.js";

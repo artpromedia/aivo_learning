@@ -23,7 +23,8 @@
  *     another scope.
  */
 import * as React from "react";
-import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { Card } from "@mobile/components/ui";
 import { useLocale, useTranslations } from "@mobile/i18n";

@@ -17,7 +17,7 @@ export default async function TeacherWillTeachPage({
   searchParams,
 }: {
   searchParams?: Promise<{ on?: string }>;
-} = {}) {
+}) {
   const session = await getSession();
   const enabled = await isWebTenantFlagEnabled(session?.tenantId, "teacherWillTeachPreview");
   if (!enabled) {

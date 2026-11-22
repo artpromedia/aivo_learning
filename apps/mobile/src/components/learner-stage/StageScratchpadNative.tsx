@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, findNodeHandle, Modal, ScrollView, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Modal, ScrollView, View } from "react-native";
+import { Text, TextInput } from "../ApprovedType";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import { appendStroke, EMPTY_INK, eraseInk, undoInk, type InkDraft } from "@aivo/stage-runtime/learner";
 import type { StagePreferences } from "../../../../../packages/stage-ui/src/learner-stage-types";

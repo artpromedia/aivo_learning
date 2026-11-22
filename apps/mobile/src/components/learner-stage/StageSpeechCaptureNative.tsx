@@ -1,6 +1,7 @@
 import * as React from "react";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import type { CaptureReason, StageCaptureController } from "@aivo/stage-runtime/learner";
 import type { CapturePolicy, StageIdentity } from "@aivo/tutor-surface-protocol";

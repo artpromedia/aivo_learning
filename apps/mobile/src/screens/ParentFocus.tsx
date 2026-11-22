@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, StyleSheet, Platform } from "react-native";
+import { View, StyleSheet, Platform } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";

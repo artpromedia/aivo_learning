@@ -24,11 +24,16 @@ import type { Result } from "../contracts/types";
 import { apiUrl, authHeaders } from "./wire/base";
 import { normalizeFreeActivation } from "./wire/free-activation";
 import {
-  PLAN_CATALOG,
   ALL_PLAN_IDS,
   ALL_TUTOR_KEYS,
-  getDisplayPrice,
+  BASELINE_CONSUMER_OFFER_VERSION,
+  PLAN_CATALOG,
   PLAN_CATALOG_VERSION,
+  displayPriceForOffer,
+  getConsumerOffer,
+  isConsumerPlanId,
+  offerTermsFor,
+  planDefinitionForOffer,
   type PlanId,
 } from "@aivo/billing-entitlements";
 
@@ -81,17 +86,21 @@ export function clearSignupPlan(): void {
   }
 }
 
-/** Catalog facts a plan card renders. Sourced from the live endpoint or PLAN_CATALOG. */
+/** Catalog facts a plan card renders. Sourced from the live endpoint or the canonical offer registry. */
 export interface SignupPlanView {
   id: PlanId;
   name: string;
   /** null = contract pricing (enterprise). */
   amountCents: number | null;
   currency: string | null;
-  /** Display string from the catalog, e.g. "$39.99/learner/month". */
+  /** Display string from the catalog, e.g. "$119/learner/month" or "$149.99/learner/month". */
   priceLabel: string;
   trialDays: number;
   requiresPaymentMethodForTrial: boolean;
+  /** Whether acquisition copy may advertise the trial under this offer version. */
+  trialPromotable?: boolean;
+  /** Consumer offer version this plan card was built from. */
+  offerVersion?: string;
   learnerLimit: number | null;
   /** Pooled weekly minutes, or null = unlimited. */
   weeklyInstructionMinutes: number | null;
@@ -102,18 +111,24 @@ export interface SignupPlanView {
   contactSales: boolean;
 }
 
-/** Render the canonical catalog (the offline source of truth) as plan views. */
-export function catalogSignupPlans(): SignupPlanView[] {
+/** Render the canonical catalog for `offerVersion` (baseline by default) as plan views. */
+export function catalogSignupPlans(
+  offerVersion: string = BASELINE_CONSUMER_OFFER_VERSION,
+): SignupPlanView[] {
+  const version = getConsumerOffer(offerVersion)?.version ?? BASELINE_CONSUMER_OFFER_VERSION;
   return ALL_PLAN_IDS.map((id) => {
-    const def = PLAN_CATALOG[id];
+    const def = planDefinitionForOffer(id, version);
+    const terms = isConsumerPlanId(id) ? offerTermsFor(id, version) : null;
     return {
       id,
       name: def.displayName,
       amountCents: def.amountCents,
       currency: def.currency,
-      priceLabel: getDisplayPrice(id),
+      priceLabel: displayPriceForOffer(id, version),
       trialDays: def.trialDays,
       requiresPaymentMethodForTrial: def.requiresPaymentMethodForTrial,
+      trialPromotable: (terms?.trialTermsStatus ?? "confirmed") === "confirmed" && def.trialDays > 0,
+      offerVersion: version,
       learnerLimit: def.learnerLimit,
       weeklyInstructionMinutes: def.weeklyInstructionMinutes,
       includedTutorCount: def.includedTutors.length,
@@ -128,12 +143,16 @@ export function catalogSignupPlans(): SignupPlanView[] {
 export interface PlanWire {
   id?: string;
   name?: string;
+  version?: string;
+  offerVersion?: string;
   amountCents?: number | null;
   currency?: string | null;
   priceLabel?: string;
   pricingModel?: string;
   trialDays?: number;
   requiresPaymentMethodForTrial?: boolean;
+  trialTermsStatus?: string;
+  trialPromotable?: boolean;
   learnerLimit?: number | null;
   weeklyInstructionMinutes?: number | null;
   includedTutors?: string[];
@@ -144,14 +163,33 @@ function isPlanIdValue(v: string | undefined): v is PlanId {
   return v === "free" || v === "pro" || v === "premium" || v === "enterprise";
 }
 
-/** Adapt the wire catalog, falling back to PLAN_CATALOG per missing field. */
-function adaptWirePlans(wire: PlanWire[]): SignupPlanView[] | null {
+/**
+ * Resolve the single consumer offer version carried by the wire plan array.
+ * Returns `null` if any consumer plan names an unregistered offer version or
+ * if consumer plans disagree with each other. Omitted `offerVersion` reads as
+ * the baseline offer for backward compatibility.
+ */
+export function resolveWireOfferVersion(wire: readonly PlanWire[]): string | null {
+  const versions = new Set<string>();
+  for (const id of CONSISTENCY_PLAN_IDS) {
+    const w = wire.find((p) => p.id === id);
+    const v = typeof w?.offerVersion === "string" ? w.offerVersion.trim() : "";
+    if (v) versions.add(v);
+  }
+  if (versions.size === 0) return BASELINE_CONSUMER_OFFER_VERSION;
+  if (versions.size > 1) return null;
+  const [version] = versions;
+  return getConsumerOffer(version)?.version ?? null;
+}
+
+/** Adapt the wire catalog, falling back to the offer's canonical catalog per missing field. */
+function adaptWirePlans(wire: PlanWire[], offerVersion: string): SignupPlanView[] | null {
   const byId = new Map<PlanId, PlanWire>();
   for (const w of wire) if (isPlanIdValue(w.id)) byId.set(w.id, w);
   // A usable catalog must cover every canonical plan; otherwise render the
   // built-in catalog rather than a partial (and therefore misleading) lineup.
   if (!ALL_PLAN_IDS.every((id) => byId.has(id))) return null;
-  return catalogSignupPlans().map((base) => {
+  return catalogSignupPlans(offerVersion).map((base) => {
     const w = byId.get(base.id)!;
     return {
       ...base,
@@ -164,6 +202,12 @@ function adaptWirePlans(wire: PlanWire[]): SignupPlanView[] | null {
         typeof w.requiresPaymentMethodForTrial === "boolean"
           ? w.requiresPaymentMethodForTrial
           : base.requiresPaymentMethodForTrial,
+      trialPromotable:
+        typeof w.trialPromotable === "boolean" ? w.trialPromotable : base.trialPromotable,
+      offerVersion:
+        typeof w.offerVersion === "string" && w.offerVersion.trim()
+          ? w.offerVersion.trim()
+          : base.offerVersion,
       learnerLimit: w.learnerLimit !== undefined ? w.learnerLimit : base.learnerLimit,
       weeklyInstructionMinutes:
         w.weeklyInstructionMinutes !== undefined ? w.weeklyInstructionMinutes : base.weeklyInstructionMinutes,
@@ -180,8 +224,8 @@ function adaptWirePlans(wire: PlanWire[]): SignupPlanView[] | null {
 
 /** Both envelope styles the plans catalog may arrive in. */
 type PlansPayload =
-  | { plans?: PlanWire[] }
-  | { status?: string; data?: { plans?: PlanWire[] } | PlanWire[] };
+  | { plans?: PlanWire[]; offerVersion?: string }
+  | { status?: string; data?: { plans?: PlanWire[]; offerVersion?: string } | PlanWire[] };
 
 function extractWirePlans(payload: PlansPayload | null): PlanWire[] | null {
   if (!payload || typeof payload !== "object") return null;
@@ -196,10 +240,11 @@ function extractWirePlans(payload: PlansPayload | null): PlanWire[] | null {
 
 /**
  * How the plan views relate to the canonical catalog:
- *   - "live"             — served by billing and consistent with PLAN_CATALOG;
- *   - "catalog_fallback" — billing unreadable; the canonical catalog renders;
+ *   - "live"             — served by billing and consistent with the served offer's canonical catalog;
+ *   - "catalog_fallback" — billing unreadable; the canonical baseline catalog renders;
  *   - "catalog_mismatch" — billing SERVED economics (price, trial length, card
- *     policy) that disagree with PLAN_CATALOG. The public pricing surface
+ *     policy, or unregistered/conflicting offerVersion) that disagree with
+ *     `planCatalogForOffer(served.offerVersion)`. The public pricing surface
  *     degrades to no figures in this case (family-pricing `catalog_mismatch`),
  *     so the plan step must not render a price either surface disagrees on:
  *     the views fall back to the catalog and the UI withholds paid figures.
@@ -210,14 +255,17 @@ export type SignupPlanConsistency = "live" | "catalog_fallback" | "catalog_misma
 const CONSISTENCY_PLAN_IDS: readonly PlanId[] = ["free", "pro", "premium"];
 
 /**
- * Served wire plans agree with PLAN_CATALOG on every customer-visible economic
- * fact both surfaces render (mirrors family-pricing `servedMatchesCanonical`).
+ * Served wire plans agree with `planDefinitionForOffer(id, servedOfferVersion)`
+ * on every customer-visible economic fact both surfaces render (mirrors
+ * family-pricing `servedMatchesCanonical`).
  */
 export function wirePlansMatchCanonical(wire: readonly PlanWire[]): boolean {
+  const offerVersion = resolveWireOfferVersion(wire);
+  if (!offerVersion) return false;
   for (const id of CONSISTENCY_PLAN_IDS) {
     const w = wire.find((p) => p.id === id);
     if (!w) return false;
-    const def = PLAN_CATALOG[id];
+    const def = planDefinitionForOffer(id, offerVersion);
     if (w.amountCents !== undefined && w.amountCents !== def.amountCents) return false;
     if (typeof w.trialDays === "number" && w.trialDays !== def.trialDays) return false;
     if (typeof w.requiresPaymentMethodForTrial === "boolean" && w.requiresPaymentMethodForTrial !== def.requiresPaymentMethodForTrial) {
@@ -229,14 +277,16 @@ export function wirePlansMatchCanonical(wire: readonly PlanWire[]): boolean {
 
 /**
  * Fetch the live plan catalog. Tries the same-origin BFF route first, then the
- * BFF service proxy; on any failure returns the canonical PLAN_CATALOG so the
- * plan step keeps working in self-contained mode. `live` tells the UI whether
- * to show the "built-in catalog" notice; `consistency` says why it is not live.
+ * BFF service proxy; on any failure returns the canonical baseline catalog so
+ * the plan step keeps working in self-contained mode. `live` tells the UI
+ * whether to show the "built-in catalog" notice; `consistency` says why it is
+ * not live; `offerVersion` names the offer the returned plans represent.
  */
 export async function fetchSignupPlans(): Promise<{
   plans: SignupPlanView[];
   live: boolean;
   consistency: SignupPlanConsistency;
+  offerVersion: string;
 }> {
   const paths = ["/api/billing/plans", "/api/bff/billing/api/billing/plans"];
   for (const path of paths) {
@@ -249,18 +299,29 @@ export async function fetchSignupPlans(): Promise<{
       const payload = (await res.json().catch(() => null)) as PlansPayload | null;
       const wire = extractWirePlans(payload);
       if (!wire) continue;
-      // A served catalog that disagrees with the canonical one is a
+      // A served catalog that disagrees with the canonical offer is a
       // cross-system drift, not a source to render from (UX pack M-2).
       if (!wirePlansMatchCanonical(wire)) {
-        return { plans: catalogSignupPlans(), live: false, consistency: "catalog_mismatch" };
+        return {
+          plans: catalogSignupPlans(),
+          live: false,
+          consistency: "catalog_mismatch",
+          offerVersion: BASELINE_CONSUMER_OFFER_VERSION,
+        };
       }
-      const plans = adaptWirePlans(wire);
-      if (plans) return { plans, live: true, consistency: "live" };
+      const offerVersion = resolveWireOfferVersion(wire) ?? BASELINE_CONSUMER_OFFER_VERSION;
+      const plans = adaptWirePlans(wire, offerVersion);
+      if (plans) return { plans, live: true, consistency: "live", offerVersion };
     } catch {
       /* fall through to the next source */
     }
   }
-  return { plans: catalogSignupPlans(), live: false, consistency: "catalog_fallback" };
+  return {
+    plans: catalogSignupPlans(),
+    live: false,
+    consistency: "catalog_fallback",
+    offerVersion: BASELINE_CONSUMER_OFFER_VERSION,
+  };
 }
 
 /** Envelope both the Next BFF routes and billing-svc responses can be read from. */
@@ -284,10 +345,25 @@ function resultFromBody<T>(
     if (picked !== null) return { status: "success", data: picked };
   }
   const err = (body?.error ?? null) as { code?: string; message?: string; ref?: string } | string | null;
-  const code = typeof err === "object" && err?.code ? err.code : res.status === 503 ? "SERVICE_UNAVAILABLE" : `SVC_${res.status}`;
+  const topCode = typeof body?.code === "string" && body.code ? body.code : null;
+  const code =
+    typeof err === "object" && err?.code
+      ? err.code
+      : topCode ?? (res.status === 503 ? "SERVICE_UNAVAILABLE" : `SVC_${res.status}`);
   const message =
     typeof err === "string" ? err : typeof err === "object" && err?.message ? err.message : "Request failed";
-  return { status: "error", error: { code, message, ref: `AIVO-SIGNUP-PLAN-${res.status}` } };
+  const details =
+    code === "offer.stale" && body
+      ? {
+          requestedOfferVersion: body.requestedOfferVersion,
+          offerVersion: body.offerVersion,
+          plan: body.plan,
+        }
+      : undefined;
+  return {
+    status: "error",
+    error: { code, message, ref: `AIVO-SIGNUP-PLAN-${res.status}`, ...(details ? { details } : {}) },
+  };
 }
 
 export interface FreeActivation {
@@ -386,6 +462,7 @@ export async function activateFreePlan(
 export const CHECKOUT_UNAVAILABLE_CODES: ReadonlySet<string> = new Set([
   "CHECKOUT_UNCONFIGURED",
   "STRIPE_PRICE_UNCONFIGURED",
+  "offer.price_mismatch",
   "SERVICE_UNAVAILABLE",
   "SERVICE_UNCONFIGURED",
   "SERVICE_UNREACHABLE",
@@ -395,6 +472,11 @@ export const CHECKOUT_UNAVAILABLE_CODES: ReadonlySet<string> = new Set([
 
 export function isCheckoutUnavailable(result: Result<unknown>): boolean {
   return result.status === "error" && CHECKOUT_UNAVAILABLE_CODES.has(result.error?.code ?? "");
+}
+
+/** True when the server refused checkout because the displayed offer version changed. */
+export function isStaleOfferError(result: Result<unknown>): boolean {
+  return result.status === "error" && result.error?.code === "offer.stale";
 }
 
 /**
@@ -408,12 +490,15 @@ export async function startSignupCheckout(args: {
   learnerId: string;
   successUrl: string;
   cancelUrl: string;
+  /** Consumer offer version displayed to the parent (validated by the server). */
+  offerVersion?: string;
 }): Promise<Result<{ checkoutUrl: string }>> {
   const body = JSON.stringify({
     ...(args.tenantId ? { tenantId: args.tenantId } : {}),
     planId: args.planId,
     learnerId: args.learnerId,
     termsAccepted: true,
+    ...(args.offerVersion ? { offerVersion: args.offerVersion } : {}),
     successUrl: args.successUrl,
     cancelUrl: args.cancelUrl,
   });

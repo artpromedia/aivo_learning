@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../ApprovedType";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { stepperReducer } from "@aivo/lesson-shell/client";
 import { KitNativeButton, useKitTranslations } from "./kitNativeUi";

@@ -45,7 +45,8 @@ import {
 import {
   COLLABORATION_ROLES,
   isCollaborationRole,
-  getPlanCollaborationLimit,
+  collaborationLimitForOffer,
+  resolveAcquisitionOfferVersion,
   normalizeRelationshipStatus,
   toCollaborationLimitError,
   relationshipUpgradeReason,
@@ -1006,6 +1007,9 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
         learnerId,
         planId: result.planCtx?.planId ?? "free",
         planVersion: result.planCtx?.planVersion,
+        // The consumer offer whose caps apply to this learner: the offer the
+        // family bought for a paid plan, the offer on sale for Free.
+        offerVersion: result.roles.parent?.offerVersion ?? null,
         sponsorshipType: result.planCtx?.sponsorshipType ?? "free",
         roles: result.roles,
       };
@@ -1095,7 +1099,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
             .where(
               and(
                 eq((table as any).learnerId, learnerId),
-                eq((table as any)[emailCol], email),
+                sql`lower(${(table as any)[emailCol]}) = ${email}`,
                 inArray((table as any).status, ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"]),
               ),
             )
@@ -1214,6 +1218,43 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           return reply.code(201).send({ ...record, emailDelivery });
         } catch (e) {
           if (e instanceof SeatLimitError) {
+            const liveByEmail = await runScoped(db, claims, (tx) =>
+              tx
+                .select()
+                .from(table as any)
+                .where(
+                  and(
+                    eq((table as any).learnerId, learnerId),
+                    sql`lower(${(table as any)[emailCol]}) = ${email}`,
+                    inArray((table as any).status, LIVE_SEAT_STATUSES),
+                  ),
+                )
+                .limit(1),
+            );
+            if (liveByEmail.length > 0) {
+              return reply.code(200).send({ ...liveByEmail[0], idempotent: true });
+            }
+            if (existingUser?.id) {
+              const liveByUser = await runScoped(db, claims, (tx) =>
+                tx
+                  .select()
+                  .from(table as any)
+                  .where(
+                    and(
+                      eq((table as any).learnerId, learnerId),
+                      eq((table as any)[userIdColumnFor(role)], existingUser.id),
+                      inArray((table as any).status, LIVE_SEAT_STATUSES),
+                    ),
+                  )
+                  .limit(1),
+              );
+              if (liveByUser.length > 0) {
+                return reply.code(409).send({
+                  error: "This person already has a seat on this learner's team.",
+                  code: "team_seat_exists",
+                });
+              }
+            }
             return handleSeatDenial(reply, db, app, request, {
               tenantId,
               learnerId,
@@ -1574,12 +1615,15 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       if (!targetPlan || !["free", "pro", "premium", "enterprise"].includes(targetPlan))
         return reply.code(400).send({ error: "targetPlan must be free|pro|premium|enterprise" });
 
+      const targetOfferVersion = resolveAcquisitionOfferVersion(process.env);
       const impact = await runScoped(db, claims, async (tx) => {
         const members = await loadAllMembers(tx, learnerId);
         const perRole: Record<string, unknown> = {};
         for (const role of COLLABORATION_ROLES) {
-          // The target-plan limit for this role (consumer plans only).
-          const limit = getPlanCollaborationLimit(targetPlan as PlanId, role);
+          // The target-plan limit for this role (consumer plans only). Moving
+          // to another plan is a new sale, so the target's caps are those of
+          // the offer ON SALE, not of the offer the family holds today.
+          const limit = collaborationLimitForOffer(targetPlan as PlanId, role, targetOfferVersion);
           const occupying = members.filter(
             (m) =>
               m.role === role &&
@@ -1602,7 +1646,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
         return perRole;
       });
 
-      return { learnerId, targetPlan, impact };
+      return { learnerId, targetPlan, targetOfferVersion, impact };
     },
   );
 

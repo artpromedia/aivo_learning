@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Text } from "react-native";
+import { Text } from "../../../ApprovedType";
 
 export interface Formula { formula: string; parts: { text: string; subscript: boolean }[] }
 const SUBSCRIPT_TEST_ID = "chemical-subscript";

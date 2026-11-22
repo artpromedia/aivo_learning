@@ -12,7 +12,8 @@ import path from "node:path";
 const root = path.join(process.cwd(), "src");
 const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
 
-const ROUTES = ["app/(marketing)/pricing/page.tsx", "app/(marketing)/families/pricing/page.tsx"];
+const ROUTES = ["app/(marketing)/families/pricing/page.tsx"];
+const APPROVED_PRICING_ROUTE = "app/(approved-marketing)/pricing/page.tsx";
 const HOMEPAGE = "components/marketing/home/PriceTeaserSection.tsx";
 const SURFACES = [
   ...ROUTES,
@@ -37,6 +38,14 @@ describe("public pricing routes share one implementation", () => {
     });
   }
 
+  it(`${APPROVED_PRICING_ROUTE} renders ApprovedFamilySite and binds structured offers from getFamilyPricingViewModel`, () => {
+    const src = read(APPROVED_PRICING_ROUTE);
+    expect(src).toMatch(/import ApprovedFamilySite from "@\/components\/marketing\/approved-family\/ApprovedMarketingPage"/);
+    expect(src).toMatch(/import \{ getFamilyPricingViewModel \} from "@\/lib\/marketing\/family-pricing"/);
+    expect(src).toMatch(/familyPlanSoftwareOffers\(vm, PATH\)/);
+    expect(src).toMatch(/<FamilyPricingExperience vm=\{vm\}/);
+  });
+
   it("the homepage price teaser is bound to the same view model", () => {
     const src = read(HOMEPAGE);
     expect(src).toMatch(/getFamilyPricingViewModel/);
@@ -45,7 +54,7 @@ describe("public pricing routes share one implementation", () => {
   });
 
   it("no pricing surface embeds a price, ladder percentage, trial length, or store URL", () => {
-    const forbidden = /\$\s?\d|\b(3999|5999|999|39\.99|59\.99|9\.99)\b|\b(15|25|35|40)\s?%|\b14-day\b|trialDays:\s*\d|apps\.apple\.com|play\.google\.com/;
+    const forbidden = /\$\s?\d|\b(3999|5999|999|11900|14999|39\.99|59\.99|9\.99|119\.00|149\.99)\b|\b(15|25|35|40)\s?%|\b14-day\b|trialDays:\s*\d|apps\.apple\.com|play\.google\.com/;
     for (const f of SURFACES) {
       const src = read(f)
         .split("\n")

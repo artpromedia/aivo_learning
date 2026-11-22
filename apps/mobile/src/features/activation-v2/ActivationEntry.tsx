@@ -19,7 +19,8 @@ import {
   playBillingSupported,
   type PlaySubscriptionProduct,
 } from "@mobile/lib/googlePlayBilling";
-import { APPLE_SKU, GOOGLE_SKU } from "@mobile/lib/storeIdentity";
+import { getAndroidDistribution } from "@mobile/lib/distribution";
+import { ACTIVE_STORE_OFFER_VERSION, APPLE_SKU, GOOGLE_SKU } from "@mobile/lib/storeIdentity";
 import type { IapProduct } from "@mobile/lib/iap";
 import { AccessibilityInfo } from "react-native";
 import { ActivationFlow, secureProgressStore, SNAPSHOT_ANSWER_KEYS } from "./ActivationFlow";
@@ -149,7 +150,7 @@ export function ActivationEntry() {
     ? iapSupported()
       ? "storekit"
       : "none"
-    : playBillingSupported()
+    : Platform.OS === "android" && getAndroidDistribution() === "play" && playBillingSupported()
       ? "play"
       : "none";
   React.useEffect(() => {
@@ -182,9 +183,6 @@ export function ActivationEntry() {
     () => ({
       pro: {
         name: PLAN_CATALOG.pro.displayName,
-        // amountCents is null only for contract-priced enterprise plans; the
-        // consumer catalog always carries it — fall back to an empty label
-        // rather than inventing a number.
         priceLabel:
           PLAN_CATALOG.pro.amountCents != null ? `$${(PLAN_CATALOG.pro.amountCents / 100).toFixed(2)}` : "",
         trialDays: PLAN_CATALOG.pro.trialDays,
@@ -212,13 +210,8 @@ export function ActivationEntry() {
       storePriceFor={storePriceFor}
       onPrivacyPolicy={() => setScreen("privacy")}
       onChoosePaid={(learnerId, plan) => {
-        // The existing Billing screen owns purchase + server verification.
-        // Preselection travels the SAME ?learnerId&plan contract the web
-        // upgrade route declares (routeParity billing/upgrade), resolved
-        // through the parity table as an internal-link intent so Billing's
-        // useRouteIntent consumes it exactly like a deep link would.
         const resolved = resolveDeepRoute("parent", ["billing", "upgrade"], {
-          query: { learnerId, plan },
+          query: { learnerId, plan, offerVersion: ACTIVE_STORE_OFFER_VERSION },
           source: "internal_link",
         });
         if (resolved?.status === "match") navigate(resolved.intent.screen, { intent: resolved.intent });

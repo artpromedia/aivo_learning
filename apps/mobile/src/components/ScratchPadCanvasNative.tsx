@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet, LayoutChangeEvent, GestureResponderEvent } from "react-native";
+import { View, Pressable, StyleSheet, LayoutChangeEvent, GestureResponderEvent } from "react-native";
+import { Text, TextInput } from "./ApprovedType";
 import Svg, { Path, Line, Circle, Text as SvgText } from "react-native-svg";
 import {
   canvasReducer,

@@ -1967,6 +1967,9 @@ importers:
       '@aivo/enterprise-core':
         specifier: workspace:*
         version: link:../../packages/enterprise-core
+      '@aivo/entitlement-runtime':
+        specifier: workspace:*
+        version: link:../../packages/entitlement-runtime
       '@aivo/feature-flags':
         specifier: workspace:*
         version: link:../../packages/feature-flags
@@ -2302,6 +2305,9 @@ importers:
       '@aivo/enterprise-core':
         specifier: workspace:*
         version: link:../../packages/enterprise-core
+      '@aivo/entitlement-runtime':
+        specifier: workspace:*
+        version: link:../../packages/entitlement-runtime
       '@aivo/events':
         specifier: workspace:*
         version: link:../../packages/events

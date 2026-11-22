@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import * as ImagePicker from "expo-image-picker";
 import { C, FONT } from "@mobile/theme";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";

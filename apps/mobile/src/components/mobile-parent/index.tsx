@@ -1,14 +1,6 @@
 import * as React from "react";
-import {
-  Pressable as NativePressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type PressableProps,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { Pressable as NativePressable, ScrollView, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import { Text } from "../ApprovedType";
 import {
   MobileState,
   MobileConnectionBanner,

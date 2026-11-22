@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, ScrollView, TextInput, Modal, StyleSheet } from "react-native";
+import { View, ScrollView, Modal, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun, HomeworkAssignment } from "@mobile/shared";

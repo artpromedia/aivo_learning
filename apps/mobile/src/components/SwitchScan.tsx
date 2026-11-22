@@ -1,6 +1,7 @@
 import * as React from "react";
 import { switchScanKeyboardAction } from "./switchScanKeyboard";
-import { View, Text, Pressable, Platform, StyleSheet, type PressableProps } from "react-native";
+import { View, Pressable, Platform, StyleSheet, type PressableProps } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak } from "@mobile/speak";

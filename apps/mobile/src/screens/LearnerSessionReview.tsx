@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Pressable } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C } from "@mobile/theme";
 import { getLessonShellSummary, type LessonShellSummaryRow } from "@/lib/api/lesson-shell";
 import { LearnerSkillProgress } from "@mobile/components/LearnerSkillProgress";

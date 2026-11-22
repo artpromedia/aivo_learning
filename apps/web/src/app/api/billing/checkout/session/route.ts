@@ -19,12 +19,17 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import {
-  PLAN_CATALOG,
   ADDON_CATALOG,
   ADDON_CATALOG_VERSION,
+  BASELINE_CONSUMER_OFFER_VERSION,
+  FAMILY_OFFER_2026_11_VERSION,
+  displayPriceForOffer,
+  isAddOnEligibleForBasePlan,
   isPlanId,
   isSelfServePlan,
-  isAddOnEligibleForBasePlan,
+  listAmountCentsForOffer,
+  planDefinitionForOffer,
+  resolveAcquisitionOfferVersion,
   type PlanId,
   type SelfServePlanId,
 } from "@aivo/billing-entitlements";
@@ -57,10 +62,22 @@ const STRIPE_METADATA_TENANT_KEY = "aivo_tenant_id";
 const STRIPE_METADATA_PLAN_KEY = "aivo_plan_id";
 const STRIPE_METADATA_LEARNER_KEY = "aivo_learner_id";
 const STRIPE_METADATA_SUBJECTS_KEY = "aivo_selected_subjects";
+const STRIPE_METADATA_CONSENT_AT_KEY = "aivo_terms_accepted_at";
+const STRIPE_METADATA_CONSENT_VERSION_KEY = "aivo_terms_version";
+const STRIPE_METADATA_OFFER_VERSION_KEY = "aivo_offer_version";
 // Add-on attribution keys (billing-svc + the BFF webhook read the same set).
 const STRIPE_METADATA_ADDON_KEY = "aivo_addon_id";
 const STRIPE_METADATA_PURCHASE_KIND_KEY = "aivo_purchase_kind";
 const STRIPE_METADATA_CATALOG_VERSION_KEY = "aivo_catalog_version";
+
+const OFFER_PRICE_ENV: Readonly<Record<string, Readonly<Record<SelfServePlanId, string>>>> = {
+  [FAMILY_OFFER_2026_11_VERSION]: {
+    pro: "STRIPE_PRICE_PRO",
+    premium: "STRIPE_PRICE_PREMIUM",
+  },
+};
+
+const verifiedOfferPrices = new Set<string>();
 
 const Body = z.object({
   tenantId: z.string().min(1).optional(),
@@ -71,6 +88,8 @@ const Body = z.object({
   learnerId: z.string().min(1),
   selectedSubjects: z.array(z.string()).max(20).default([]),
   termsAccepted: z.boolean().optional(),
+  /** Consumer offer version shown to the buyer; rejected with 409 offer.stale if outdated. */
+  offerVersion: z.string().min(1).optional(),
   /**
    * Where Stripe returns the parent (plan purchase only). The signup journey
    * (onboarding PlanStep) passes the step AFTER plan selection so a new
@@ -84,15 +103,84 @@ const Body = z.object({
 });
 
 /**
- * Resolve the Stripe Price id for a self-serve plan from env. Per-plan ONLY
- * (STRIPE_PRICE_PRO / STRIPE_PRICE_PREMIUM) — there is no shared "family"
- * fallback: silently billing Pro and Premium from one legacy price charges the
- * wrong amount, so a missing per-plan price fails loud instead.
+ * Resolve the Stripe Price id for a self-serve plan under a specific offer
+ * version. Prices are strictly offer-scoped and per-plan — never fall back
+ * across offers or to a shared legacy price.
  */
-function priceIdForPlan(planId: SelfServePlanId): string | null {
-  const perPlan = planId === "pro" ? process.env.STRIPE_PRICE_PRO : process.env.STRIPE_PRICE_PREMIUM;
-  const price = (perPlan || "").trim();
-  return price || null;
+function priceEnvForOfferPlan(planId: SelfServePlanId, offerVersion: string): string | null {
+  return OFFER_PRICE_ENV[offerVersion]?.[planId] ?? null;
+}
+
+function priceIdForPlan(planId: SelfServePlanId, offerVersion: string): { envName: string; priceId: string | null } {
+  const envName = priceEnvForOfferPlan(planId, offerVersion) ?? `STRIPE_PRICE_${planId.toUpperCase()}`;
+  const price = (process.env[envName] || "").trim();
+  return { envName, priceId: price || null };
+}
+
+/**
+ * Verify that the configured Stripe Price charges exactly the active offer's
+ * list amount in USD on a monthly recurring interval. Mirrors billing-svc
+ * `assertStripePriceMatchesOffer`.
+ */
+async function verifyStripePriceMatchesOffer(args: {
+  secretKey: string;
+  priceId: string;
+  planId: SelfServePlanId;
+  offerVersion: string;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const cacheKey = `${args.offerVersion}|${args.planId}|monthly|${args.priceId}`;
+  if (verifiedOfferPrices.has(cacheKey)) return { ok: true };
+
+  let res: Response;
+  try {
+    res = await fetch(`https://api.stripe.com/v1/prices/${encodeURIComponent(args.priceId)}`, {
+      method: "GET",
+      headers: { authorization: `Bearer ${args.secretKey}` },
+    });
+  } catch (err) {
+    return {
+      ok: false,
+      message: `Unable to verify Stripe Price ${args.priceId}: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+  const price = (await res.json().catch(() => null)) as
+    | {
+        unit_amount?: number | null;
+        currency?: string | null;
+        active?: boolean;
+        recurring?: { interval?: string | null } | null;
+        error?: { message?: string };
+      }
+    | null;
+  if (!res.ok || !price) {
+    return {
+      ok: false,
+      message: `Stripe Price lookup failed for ${args.priceId}: ${price?.error?.message ?? `HTTP ${res.status}`}`,
+    };
+  }
+
+  const expectedAmount = listAmountCentsForOffer(args.planId, args.offerVersion);
+  const problems: string[] = [];
+  if (price.unit_amount !== expectedAmount) {
+    problems.push(`unit_amount ${price.unit_amount} != ${expectedAmount}`);
+  }
+  if ((price.currency ?? "").toLowerCase() !== "usd") {
+    problems.push(`currency ${price.currency} != usd`);
+  }
+  if (price.recurring?.interval !== "month") {
+    problems.push(`interval ${price.recurring?.interval ?? "none"} != month`);
+  }
+  if (price.active === false) {
+    problems.push("price is archived");
+  }
+  if (problems.length > 0) {
+    return {
+      ok: false,
+      message: `Stripe Price ${args.priceId} does not match ${args.planId} (monthly) of offer ${args.offerVersion}: ${problems.join("; ")}`,
+    };
+  }
+  verifiedOfferPrices.add(cacheKey);
+  return { ok: true };
 }
 
 /** Absolute base URL for Stripe success/cancel redirects. */
@@ -115,7 +203,7 @@ async function createStripeCheckoutSession(args: {
   clientReferenceId: string;
   idempotencyKey: string;
   metadata: Record<string, string>;
-  /** Catalog trial policy (@aivo/billing-entitlements PLAN_CATALOG). */
+  /** Catalog trial policy (@aivo/billing-entitlements). */
   trialDays: number;
   requiresPaymentMethodForTrial: boolean;
 }): Promise<{ id: string; url: string }> {
@@ -126,10 +214,9 @@ async function createStripeCheckoutSession(args: {
   form.set("success_url", args.successUrl);
   form.set("cancel_url", args.cancelUrl);
   form.set("client_reference_id", args.clientReferenceId);
-  // Trial policy comes from the canonical catalog (v2026-08-15.1: 14-day
-  // trial, no card required). Stripe's subscription-mode default is "always",
-  // so a no-card trial must set "if_required" explicitly; if a card is ever
-  // required again the catalog flag flips this back. Pause rather than
+  // Trial policy comes from the canonical offer registry. Stripe's subscription-mode
+  // default is "always", so a no-card trial must set "if_required" explicitly; if a
+  // card is ever required again the catalog flag flips this back. Pause rather than
   // silently lapse when no payment method exists at trial end.
   // Mirrors billing-svc's createPlanCheckoutSession.
   form.set(
@@ -198,6 +285,47 @@ export async function POST(req: Request) {
       return fail("PLAN_NOT_SELF_SERVE", `Plan "${planId ?? ""}" cannot be purchased self-serve`, 400);
     }
 
+    let offerOnSale: string;
+    try {
+      offerOnSale = resolveAcquisitionOfferVersion(process.env);
+    } catch (err) {
+      return fail(
+        "OFFER_UNCONFIGURED",
+        err instanceof Error ? err.message : "Invalid consumer offer configuration.",
+        503,
+      );
+    }
+
+    // Stale offer guard: mirrors billing-svc POST /api/billing/checkout/session.
+    // If the buyer consented to an older offer version, refuse with 409 offer.stale
+    // and return the current offer's terms so the client can re-prompt consent.
+    if (typeof parsed.data.offerVersion === "string" && parsed.data.offerVersion.trim() !== offerOnSale) {
+      const currentDef = planDefinitionForOffer(planId, offerOnSale);
+      return NextResponse.json(
+        {
+          status: "error",
+          error: {
+            code: "offer.stale",
+            message: "This plan's terms have changed. Review the current terms before continuing.",
+          },
+          code: "offer.stale",
+          requestedOfferVersion: parsed.data.offerVersion.trim(),
+          offerVersion: offerOnSale,
+          plan: {
+            id: currentDef.id,
+            name: currentDef.displayName,
+            offerVersion: offerOnSale,
+            amountCents: currentDef.amountCents,
+            currency: currentDef.currency,
+            priceLabel: displayPriceForOffer(planId, offerOnSale),
+            trialDays: currentDef.trialDays,
+            requiresPaymentMethodForTrial: currentDef.requiresPaymentMethodForTrial,
+          },
+        },
+        { status: 409 },
+      );
+    }
+
     const secretKey = (process.env.STRIPE_SECRET_KEY || "").trim();
     const billingSvcConfigured = !!(process.env.BILLING_SVC_URL || "").trim();
 
@@ -205,9 +333,10 @@ export async function POST(req: Request) {
     // If Stripe is ALSO unconfigured there is no way to take a real payment, so
     // we surface an actionable error instead of a silent 503 / fake success.
     if (!secretKey) {
+      const { envName } = priceIdForPlan(planId, offerOnSale);
       const hint = billingSvcConfigured
-        ? "billing-svc is configured — route checkout through it, or set STRIPE_SECRET_KEY (+ STRIPE_PRICE_PRO/STRIPE_PRICE_PREMIUM) to enable the in-app checkout fallback."
-        : "Set STRIPE_SECRET_KEY (+ STRIPE_PRICE_PRO/STRIPE_PRICE_PREMIUM) to enable checkout, or configure BILLING_SVC_URL.";
+        ? `billing-svc is configured — route checkout through it, or set STRIPE_SECRET_KEY (+ ${envName}) to enable the in-app checkout fallback.`
+        : `Set STRIPE_SECRET_KEY (+ ${envName}) to enable checkout, or configure BILLING_SVC_URL.`;
       return fail(
         "CHECKOUT_UNCONFIGURED",
         `Checkout is unavailable: no payment provider is configured. ${hint}`,
@@ -215,13 +344,13 @@ export async function POST(req: Request) {
       );
     }
 
-    // Per-plan price ONLY — like billing-svc, a plan without its own Stripe
-    // Price fails loud rather than billing from a shared legacy price.
-    const priceId = priceIdForPlan(planId);
+    // Offer-scoped per-plan price ONLY — never fall back across offers or to a
+    // shared legacy price.
+    const { envName, priceId } = priceIdForPlan(planId, offerOnSale);
     if (!priceId) {
       return fail(
         "STRIPE_PRICE_UNCONFIGURED",
-        `No Stripe Price configured for the "${planId}" plan. Set STRIPE_PRICE_${planId.toUpperCase()}.`,
+        `No Stripe Price configured for the "${planId}" plan under offer "${offerOnSale}". Set ${envName}.`,
         503,
       );
     }
@@ -236,13 +365,26 @@ export async function POST(req: Request) {
       if (error instanceof UnsupportedEnrollmentError) return fail(error.code, error.message, error.statusCode);
       throw error;
     }
-    // Canonical plan economics — the persisted payment_intent is stamped from
-    // the catalog; the amount actually charged is Stripe's Price.
-    const plan = PLAN_CATALOG[planId];
+
+    // Verify that Stripe's configured Price matches the offer being sold before
+    // opening a session (blocks non-baseline offers on amount/currency/interval drift).
+    const verified = await verifyStripePriceMatchesOffer({
+      secretKey,
+      priceId,
+      planId,
+      offerVersion: offerOnSale,
+    });
+    if (!verified.ok) {
+      return fail("offer.price_mismatch", verified.message, 503);
+    }
+
+    // Canonical plan economics for the offer on sale — persisted payment_intent
+    // and Stripe session metadata both carry the same offer version.
+    const plan = planDefinitionForOffer(planId, offerOnSale);
     const currency = plan.currency ?? "USD";
     const amountCents = plan.amountCents ?? 0;
 
-    // Idempotent per (tenant, actor, learner, plan, day) so a double-click on the
+    // Idempotent per (tenant, actor, learner, plan, offer, day) so a double-click on the
     // upgrade CTA reuses the same Checkout Session instead of opening two.
     const day = new Date().toISOString().slice(0, 10);
     const baseUrl = appBaseUrl(req);
@@ -258,13 +400,15 @@ export async function POST(req: Request) {
       journeyCancel ??
       `${baseUrl}/parent/billing/upgrade?learnerId=${encodeURIComponent(learnerId)}&plan=${encodeURIComponent(planId)}&canceled=1`;
     // Stripe rejects an idempotency key reused with different parameters, so
-    // journey-specific return URLs get their own key suffix; the default
-    // flow keeps its historical key unchanged.
+    // journey-specific return URLs and non-baseline offers get their own key suffix;
+    // the default baseline flow keeps its historical key unchanged.
     const returnSuffix =
       journeySuccess || journeyCancel
         ? `:${createHash("sha256").update(`${successUrl}|${cancelUrl}`).digest("hex").slice(0, 12)}`
         : "";
-    const idempotencyKey = `bff-checkout:${actor.tenantId}:${actor.id}:${learnerId}:${planId}:${day}${returnSuffix}`;
+    const offerSuffix = offerOnSale === BASELINE_CONSUMER_OFFER_VERSION ? "" : `:${offerOnSale}`;
+    const idempotencyKey = `bff-checkout:${actor.tenantId}:${actor.id}:${learnerId}:${planId}:${day}${offerSuffix}${returnSuffix}`;
+    const termsAcceptedAt = new Date().toISOString();
 
     let session: { id: string; url: string };
     try {
@@ -284,6 +428,9 @@ export async function POST(req: Request) {
           [STRIPE_METADATA_TENANT_KEY]: actor.tenantId,
           [STRIPE_METADATA_PLAN_KEY]: planId,
           [STRIPE_METADATA_LEARNER_KEY]: learnerId,
+          [STRIPE_METADATA_OFFER_VERSION_KEY]: offerOnSale,
+          [STRIPE_METADATA_CONSENT_AT_KEY]: termsAcceptedAt,
+          [STRIPE_METADATA_CONSENT_VERSION_KEY]: offerOnSale,
           ...(selectedSubjects.length > 0
             ? { [STRIPE_METADATA_SUBJECTS_KEY]: selectedSubjects.join(",") }
             : {}),
@@ -292,6 +439,7 @@ export async function POST(req: Request) {
           tenantId: actor.tenantId,
           learnerId,
           planId,
+          offerVersion: offerOnSale,
           selectedSubjects: selectedSubjects.join(","),
           source: "bff-checkout-fallback",
         },
@@ -343,10 +491,25 @@ export async function POST(req: Request) {
       action: "start_learner_checkout",
       resource: "billing/stripe",
       subjectId: learnerId,
-      details: { planId, sessionId: session.id, selectedSubjects, source: "bff-checkout-fallback" },
+      details: {
+        planId,
+        offerVersion: offerOnSale,
+        amountCents,
+        sessionId: session.id,
+        selectedSubjects,
+        source: "bff-checkout-fallback",
+      },
     });
 
-    return ok({ checkoutUrl: session.url, sessionId: session.id });
+    return ok({
+      checkoutUrl: session.url,
+      sessionId: session.id,
+      offerVersion: offerOnSale,
+      plan: planId,
+      amountCents,
+      currency,
+      trialDays: plan.trialDays,
+    });
   });
 }
 

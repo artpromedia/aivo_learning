@@ -138,22 +138,28 @@ function invite(app: any, token: string, learnerId: string, role: string, email:
 
 // ── Free ─────────────────────────────────────────────────────────────────────
 
-test("Free: caregiver/teacher/therapist denied (role_not_included → Pro); 2nd parent → Premium", { skip: SKIP }, async () => {
+test("Free: 2 parents included (3rd denied); caregiver → Pro; teacher/therapist → Premium", { skip: SKIP }, async () => {
   const { app, db, teardown } = await bootstrap();
   try {
     const { learnerId, token } = await setupLearner(db, { planId: "free" });
-    for (const role of ["caregiver", "teacher", "therapist"]) {
+    const cg = await invite(app, token, learnerId, "caregiver", `${uniq("caregiver")}@x.local`);
+    assert.equal(cg.statusCode, 409, "caregiver should be denied on Free");
+    assert.equal(cg.json().code, "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED");
+    assert.equal(cg.json().recommendedPlanId, "pro");
+
+    for (const role of ["teacher", "therapist"]) {
       const res = await invite(app, token, learnerId, role, `${uniq(role)}@x.local`);
       assert.equal(res.statusCode, 409, `${role} should be denied on Free`);
       const b = res.json();
       assert.equal(b.code, "LEARNER_RELATIONSHIP_ROLE_NOT_INCLUDED");
-      assert.equal(b.recommendedPlanId, "pro", `${role} recommends Pro`);
+      assert.equal(b.recommendedPlanId, "premium", `${role} recommends Premium`);
     }
-    // The primary parent occupies the only parent seat → a co-parent is denied,
-    // and Pro still allows only one parent, so the recommendation is Premium.
+    // Primary parent occupies seat 1; 1 co-parent is included on Free (seat 2); a 3rd parent is denied.
     const coParent = await invite(app, token, learnerId, "parent", `${uniq("coparent")}@x.local`);
-    assert.equal(coParent.statusCode, 409);
-    assert.equal(coParent.json().recommendedPlanId, "premium");
+    assert.equal(coParent.statusCode, 201);
+    const thirdParent = await invite(app, token, learnerId, "parent", `${uniq("coparent2")}@x.local`);
+    assert.equal(thirdParent.statusCode, 409);
+    assert.equal(thirdParent.json().recommendedPlanId, null);
   } finally {
     await teardown();
   }
@@ -161,20 +167,24 @@ test("Free: caregiver/teacher/therapist denied (role_not_included → Pro); 2nd 
 
 // ── Pro ──────────────────────────────────────────────────────────────────────
 
-test("Pro: one caregiver/teacher/therapist allowed; the second denied → Premium", { skip: SKIP }, async () => {
+test("Pro: 2 parents + 1 caregiver allowed; 2nd caregiver and teacher/therapist denied → Premium", { skip: SKIP }, async () => {
   const { app, db, teardown } = await bootstrap();
   try {
     const { learnerId, token } = await setupLearner(db, { planId: "pro" });
-    for (const role of ["caregiver", "teacher", "therapist"]) {
-      const first = await invite(app, token, learnerId, role, `${uniq(role + "1")}@x.local`);
-      assert.equal(first.statusCode, 201, `first ${role} allowed`);
-      const second = await invite(app, token, learnerId, role, `${uniq(role + "2")}@x.local`);
-      assert.equal(second.statusCode, 409, `second ${role} denied`);
-      assert.equal(second.json().recommendedPlanId, "premium");
+    const firstCg = await invite(app, token, learnerId, "caregiver", `${uniq("cg1")}@x.local`);
+    assert.equal(firstCg.statusCode, 201, "first caregiver allowed");
+    const secondCg = await invite(app, token, learnerId, "caregiver", `${uniq("cg2")}@x.local`);
+    assert.equal(secondCg.statusCode, 409, "second caregiver denied");
+    assert.equal(secondCg.json().recommendedPlanId, "premium");
+
+    for (const role of ["teacher", "therapist"]) {
+      const denied = await invite(app, token, learnerId, role, `${uniq(role + "1")}@x.local`);
+      assert.equal(denied.statusCode, 409, `${role} denied on Pro`);
+      assert.equal(denied.json().recommendedPlanId, "premium");
     }
-    // No second parent on Pro.
-    const coParent = await invite(app, token, learnerId, "parent", `${uniq("coparent")}@x.local`);
-    assert.equal(coParent.statusCode, 409);
+    // 1 co-parent allowed (seat 2); 3rd parent denied.
+    assert.equal((await invite(app, token, learnerId, "parent", `${uniq("coparent")}@x.local`)).statusCode, 201);
+    assert.equal((await invite(app, token, learnerId, "parent", `${uniq("coparent2")}@x.local`)).statusCode, 409);
   } finally {
     await teardown();
   }
@@ -182,15 +192,21 @@ test("Pro: one caregiver/teacher/therapist allowed; the second denied → Premiu
 
 // ── Premium ──────────────────────────────────────────────────────────────────
 
-test("Premium: two caregivers allowed, third denied; one co-parent allowed, second denied", { skip: SKIP }, async () => {
+test("Premium: 3 caregivers, 1 therapist, 1 teacher, and 1 co-parent allowed; next of each denied", { skip: SKIP }, async () => {
   const { app, db, teardown } = await bootstrap();
   try {
     const { learnerId, token } = await setupLearner(db, { planId: "premium" });
     assert.equal((await invite(app, token, learnerId, "caregiver", `${uniq("c1")}@x.local`)).statusCode, 201);
     assert.equal((await invite(app, token, learnerId, "caregiver", `${uniq("c2")}@x.local`)).statusCode, 201);
-    const third = await invite(app, token, learnerId, "caregiver", `${uniq("c3")}@x.local`);
-    assert.equal(third.statusCode, 409);
-    assert.equal(third.json().recommendedPlanId, null); // no consumer plan above Premium
+    assert.equal((await invite(app, token, learnerId, "caregiver", `${uniq("c3")}@x.local`)).statusCode, 201);
+    const fourth = await invite(app, token, learnerId, "caregiver", `${uniq("c4")}@x.local`);
+    assert.equal(fourth.statusCode, 409);
+    assert.equal(fourth.json().recommendedPlanId, null); // no consumer plan above Premium
+
+    assert.equal((await invite(app, token, learnerId, "therapist", `${uniq("th1")}@x.local`)).statusCode, 201);
+    assert.equal((await invite(app, token, learnerId, "therapist", `${uniq("th2")}@x.local`)).statusCode, 409);
+    assert.equal((await invite(app, token, learnerId, "teacher", `${uniq("t1")}@x.local`)).statusCode, 201);
+    assert.equal((await invite(app, token, learnerId, "teacher", `${uniq("t2")}@x.local`)).statusCode, 409);
 
     // Primary occupies parent seat 1; one co-parent allowed (seat 2); a second denied.
     assert.equal((await invite(app, token, learnerId, "parent", `${uniq("cop1")}@x.local`)).statusCode, 201);
@@ -259,19 +275,21 @@ test("Limits are per learner; a district teacher does not consume a consumer sea
     assert.equal((await invite(app, a.token, a.learnerId, "caregiver", `${uniq("sa2")}@x.local`)).statusCode, 409);
     assert.equal((await invite(app, b.token, b.learnerId, "caregiver", `${uniq("sb")}@x.local`)).statusCode, 201);
 
-    // A district-rostered teacher row does NOT consume the parent-invited seat.
+    // On Premium (1 optional parent-invited teacher seat), a district-rostered
+    // teacher row does NOT consume the parent-invited seat.
+    const prem = await setupLearner(db, { planId: "premium" });
     const { learnerTeachers } = await import("@aivo/db");
     await db.insert(learnerTeachers).values({
-      tenantId: a.tenantId,
-      learnerId: a.learnerId,
+      tenantId: prem.tenantId,
+      learnerId: prem.learnerId,
       teacherEmail: `${uniq("dist")}@school.local`,
-      invitedBy: a.parentId,
+      invitedBy: prem.parentId,
       status: "ACCEPTED",
       source: "district",
       countsTowardPlan: false,
     } as any);
     // The single parent-invited teacher seat is still fully available.
-    const parentTeacher = await invite(app, a.token, a.learnerId, "teacher", `${uniq("pt")}@x.local`);
+    const parentTeacher = await invite(app, prem.token, prem.learnerId, "teacher", `${uniq("pt")}@x.local`);
     assert.equal(parentTeacher.statusCode, 201, "district teacher must not consume the consumer seat");
   } finally {
     await teardown();

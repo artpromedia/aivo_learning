@@ -1,6 +1,7 @@
 import * as React from "react";
 import { literacyTileStyle } from "./literacyTileStyle";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../../ApprovedType";
 import Svg, { Polyline } from "react-native-svg";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";

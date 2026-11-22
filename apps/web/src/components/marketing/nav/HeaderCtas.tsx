@@ -15,11 +15,11 @@ export function HeaderCtas() {
   const t = useTranslations("marketing.cta");
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-4">
       <a
         href={appHostUrl("/signin")}
-        className="hidden font-body text-sm font-bold text-muted-strong transition hover:text-ink sm:inline
-      ">
+        className="hidden min-h-11 items-center whitespace-nowrap font-body text-[clamp(0.91rem,1.05vw,1.05rem)] font-semibold text-ink transition hover:text-action hover:underline underline-offset-[0.36em] min-[1101px]:inline-flex"
+      >
         {t("logIn")}
       </a>
       {/* The header's single primary CTA. `data-cta="primary"` is the stable
@@ -29,7 +29,7 @@ export function HeaderCtas() {
       <Link
         href={appHostUrl("/signup")}
         data-cta="primary"
-        className="inline-flex min-h-11 items-center justify-center rounded-sm bg-action px-4 font-body text-sm font-bold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+        className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-action px-5 font-body text-[0.95rem] font-bold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
       >
         {t("startFree")}
       </Link>

@@ -67,7 +67,7 @@ test("seed-team-fixture creates a UUID parent/learner/plan; the parent reads ent
   for (const role of ["parent", "caregiver", "therapist", "teacher"]) {
     assert.ok(body.roles[role], `roles.${role} present`);
   }
-  assert.equal(body.roles.caregiver.limit, 2, "premium caregiver limit");
+  assert.equal(body.roles.caregiver.limit, 3, "premium caregiver limit");
   assert.equal(body.roles.parent.activeCount, 1, "primary parent counted");
 
   // Idempotent: a second seed call succeeds and the read still works.

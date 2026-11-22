@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
+import { View, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Kpi, Report, MasteryMap, IEP, Session, TeacherReportData } from "@mobile/shared";

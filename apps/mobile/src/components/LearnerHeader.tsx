@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, Image, Modal, ScrollView, StyleSheet } from "react-native";
+import { View, Pressable, Image, Modal, ScrollView, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";

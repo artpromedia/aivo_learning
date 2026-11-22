@@ -81,6 +81,13 @@ import {
 } from "@aivo/entitlement-runtime";
 import { getTutorKeyForTutorSku, isTutorSku, type SubjectId } from "@aivo/billing-entitlements";
 import {
+  chargeHomeworkHelperTurn,
+  checkHomeworkHelper,
+  closeHomeworkHelperMeter,
+  openHomeworkHelperMeter,
+  type HomeworkHelperUsageView,
+} from "../lib/homework-helper-gate.js";
+import {
   tutorsHomeworkUploadSchema,
   getTutorsHomeworkCapabilitiesSchema,
   tutorsHomeworkCorrectionSchema,
@@ -1242,6 +1249,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const uploadRefusal = uploadLookup ? refusalForLookup(uploadLookup) : null;
       if (uploadRefusal) return reply.code(uploadRefusal.status).send(uploadRefusal.body);
 
+      // Homework Helper gate, BEFORE any recognition is spent: a learner whose
+      // plan has no Homework Helper, or whose month is used, is told so here
+      // instead of after the upload has been read. Nothing is charged for an
+      // upload or for recognition time.
+      if (authUser.role !== "service") {
+        const uploadGate = await checkHomeworkHelper({ db, learnerId, tenantId: uploadTenantId });
+        if (uploadGate.kind === "refused") {
+          return reply.code(uploadGate.refusal.status).send(uploadGate.refusal.body);
+        }
+      }
+
       const uploadIdemKey = homeworkIdempotencyKey(request);
       const uploadIdemRoute = `homework-upload:${learnerId}`;
       const uploadRequestHash = homeworkRequestHash({ learnerId, imageBase64: imageBase64 ?? null, textInput: textInput ?? null, mimeType: mimeType ?? null });
@@ -2208,6 +2226,29 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               })
             : null;
           if (openMatch) {
+            // Resuming is tutoring too: reopen the meter (which re-checks the
+            // plan and the allowance) before handing the session back. An
+            // open session used to be returned ahead of every gate.
+            let resumedHelperUsage: HomeworkHelperUsageView | null = null;
+            if (authUser.role !== "service") {
+              const resumeGate = await openHomeworkHelperMeter({
+                db,
+                learnerId,
+                tenantId: startTenantId,
+                homeworkSessionId: openMatch.id,
+                sourcePlatform: "homework_tutor",
+              });
+              if (resumeGate.kind === "refused") {
+                if (startIdemKey) {
+                  await homeworkIdempotencyRelease(db, { tenantId: startTenantId, route: startIdemRoute, key: startIdemKey });
+                }
+                return reply.code(resumeGate.refusal.status).send({
+                  ...resumeGate.refusal.body,
+                  sessionId: openMatch.id,
+                });
+              }
+              resumedHelperUsage = resumeGate.usage;
+            }
             const resumedPayload = {
               sessionId: openMatch.id,
               assignmentId,
@@ -2221,6 +2262,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
               messages: openMatch.messages || [],
               runtimeState: sanitizeClientRuntimeState(openMatch.runtimeState),
+              ...(resumedHelperUsage ? { homeworkHelper: resumedHelperUsage } : {}),
             };
             if (startIdemKey) {
               await homeworkIdempotencyComplete(db, {
@@ -2233,6 +2275,18 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               });
             }
             return resumedPayload;
+          }
+        }
+
+        // Homework Helper gate (read-only) before a session row exists, so a
+        // learner without Homework Helper never gets a session to resume.
+        if (authUser.role !== "service") {
+          const preGate = await checkHomeworkHelper({ db, learnerId, tenantId: startTenantId });
+          if (preGate.kind === "refused") {
+            if (startIdemKey) {
+              await homeworkIdempotencyRelease(db, { tenantId: startTenantId, route: startIdemRoute, key: startIdemKey });
+            }
+            return reply.code(preGate.refusal.status).send(preGate.refusal.body);
           }
         }
 
@@ -2298,6 +2352,28 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             runtimeState: initialRuntimeState,
           })
           .returning();
+
+        // Open the Homework Helper meter for the new session. If it cannot be
+        // opened the learner is NOT tutored unmetered: the session row stays
+        // (nothing is lost; a retry resumes it and opens the meter then) and
+        // the route answers a retryable 503.
+        let helperUsage: HomeworkHelperUsageView | null = null;
+        if (authUser.role !== "service") {
+          const meter = await openHomeworkHelperMeter({
+            db,
+            learnerId,
+            tenantId: startTenantId,
+            homeworkSessionId: session.id,
+            sourcePlatform: "homework_tutor",
+          });
+          if (meter.kind === "refused") {
+            if (startIdemKey) {
+              await homeworkIdempotencyRelease(db, { tenantId: startTenantId, route: startIdemRoute, key: startIdemKey });
+            }
+            return reply.code(meter.refusal.status).send({ ...meter.refusal.body, sessionId: session.id });
+          }
+          helperUsage = meter.usage;
+        }
 
         let usage: Awaited<ReturnType<typeof meterTutorSessionStart>> = null;
         if (gate?.access.allowed && gate.access.usageLimited && tutorSku !== null && isTutorSku(tutorSku)) {
@@ -2678,6 +2754,36 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             ...(priorAssistant.policyOutcome ? { policyOutcome: priorAssistant.policyOutcome } : {}),
           };
         }
+      }
+
+      // Homework Helper: charge the active interval since the last turn and
+      // make sure this turn may be answered. A turn that was already answered
+      // returned above without being charged again. If the meter cannot be
+      // reached the turn is NOT answered (retryable 503): nothing the learner
+      // typed is stored yet, so nothing is lost, and no unmetered tutoring is
+      // given. The turn that spends the last second is answered; the next is
+      // refused with the reset date.
+      let helperTurn: { usage: HomeworkHelperUsageView | null; exhausted: boolean } = {
+        usage: null,
+        exhausted: false,
+      };
+      if (authUser.role !== "service") {
+        const [helperTenant] = await db
+          .select({ tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.id, session.learnerId));
+        const turnGate = await chargeHomeworkHelperTurn({
+          db,
+          learnerId: session.learnerId,
+          tenantId: helperTenant?.tenantId ?? null,
+          homeworkSessionId: sessionId,
+          idempotencyKey: clientEventId ? `hh-turn:${sessionId}:${clientEventId}` : null,
+          sourcePlatform: "homework_tutor",
+        });
+        if (turnGate.kind === "refused") {
+          return reply.code(turnGate.refusal.status).send({ ...turnGate.refusal.body, sessionId });
+        }
+        helperTurn = { usage: turnGate.usage, exhausted: turnGate.exhausted === true };
       }
 
       const assignmentProblems =
@@ -3105,6 +3211,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           adaptationStale,
           ...(data.presentation ? { presentation: data.presentation } : {}),
           ...(usage ? { usage } : {}),
+          // The monthly Homework Helper balance after this turn. When
+          // `exhausted` is true this was the last turn of the month: the
+          // client shows `resetsAt` and keeps the work.
+          ...(helperTurn.usage
+            ? { homeworkHelper: { ...helperTurn.usage, exhausted: helperTurn.exhausted } }
+            : {}),
         };
       } catch (err: any) {
         logger.error("homework chat model call failed", { err: String(err?.message ?? err), sessionId });
@@ -3231,6 +3343,18 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         logger.warn("homework LMS activity event not enqueued: session not attributable", { sessionId });
       }
 
+      // Close the Homework Helper meter (charges the tail). Completion is
+      // never blocked by the meter: the learner's work is being saved.
+      const helperAtCompletion =
+        authUser.role !== "service"
+          ? await closeHomeworkHelperMeter({
+              db,
+              learnerId: session.learnerId,
+              tenantId: hwCompleteTenant?.tenantId ?? null,
+              homeworkSessionId: session.id,
+            })
+          : null;
+
       // Reconcile the weekly usage ledger for metered (Free) sessions.
       try {
         await completeUsageForLessonSession(db, {
@@ -3277,6 +3401,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         sessionId,
         durationSeconds,
         xpEarned: Math.min(completed * 10, 50),
+        ...(helperAtCompletion ? { homeworkHelper: helperAtCompletion } : {}),
       };
     },
   );

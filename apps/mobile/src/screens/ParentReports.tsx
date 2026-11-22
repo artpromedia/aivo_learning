@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Modal, ScrollView, StyleSheet } from "react-native";
+import { View, Modal, ScrollView, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Report, MasteryMap, IEP, LessonRun } from "@mobile/shared";
@@ -116,6 +117,7 @@ type RequestNote = { kind: "ok" } | { kind: "error"; text: string } | null;
  *  the OS share sheet) and the custom-report request. */
 export function ParentReports() {
   const t = useTranslations("mobile.pages.parentReports");
+  const offer = useTranslations("familyOfferCopy");
   const errorText = useErrorText();
   const ta = useTranslations("mobile.actions");
   // Shared web catalog (parent.reports.*) — the exact labels/desc/feedback the
@@ -158,6 +160,14 @@ export function ParentReports() {
   const [shareNote, setShareNote] = React.useState<ShareNote>(null);
   const [requesting, setRequesting] = React.useState(false);
   const [requestNote, setRequestNote] = React.useState<RequestNote>(null);
+
+  // Clear preview and transient status whenever the parent switches learners
+  // so one child's cached report never remains visible under another child.
+  React.useEffect(() => {
+    setPreview(null);
+    setShareNote(null);
+    setRequestNote(null);
+  }, [learner?.id]);
 
   const linesFor = (rep: Report) =>
     buildParentReportLines(rep, {
@@ -211,6 +221,25 @@ export function ParentReports() {
       <Text style={s.sub}>{learner ? t("reportsFor", { name: learner.firstName }) : t("generatedReports")}</Text>
       <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
       {summaryBits.length ? <Text style={s.strip}>{summaryBits.join(" · ")}</Text> : null}
+      <View
+        testID="mobile-iep-cadence-note"
+        style={{
+          marginTop: 8,
+          marginBottom: 10,
+          padding: 12,
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: C.border,
+          backgroundColor: C.card,
+        }}
+      >
+        <Text style={{ fontFamily: FONT.body, fontSize: 12.5, fontWeight: "700", color: C.ink }}>
+          {offer("iepCadence")}
+        </Text>
+        <Text style={{ fontFamily: FONT.body, fontSize: 11.5, color: C.muted, marginTop: 3, lineHeight: 16 }}>
+          {offer("iepDisclaimer")}
+        </Text>
+      </View>
       <OptionalReadState result={mastery} />
       <OptionalReadState result={iep} />
       <OptionalReadState result={runs} />

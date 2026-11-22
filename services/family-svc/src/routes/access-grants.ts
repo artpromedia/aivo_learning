@@ -462,7 +462,17 @@ export async function acceptAccessInvitation(
       });
 
       return { ok: true as const, grant: g, invitation: locked };
-    }, { source, action: "accept", excludeId: invite.id, userId: acceptingUserId });
+    }, {
+      source,
+      action: "accept",
+      excludeId: invite.id,
+      // Accepting converts the invitee's reservation into their seat. Every
+      // row that belongs to this person (the invitation's twin on a legacy
+      // table, or the seat they already accepted there) IS that seat, so it
+      // is not counted against them a second time.
+      excludeIdentity: { userId: acceptingUserId, email: invite.recipientEmail ?? null },
+      userId: acceptingUserId,
+    });
   } catch (err) {
     // The transaction has rolled back (no grant, invitation untouched). An
     // active grant for this relationship already exists from another
@@ -706,6 +716,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
           source: source === "district" ? "district_roster" : "family_invitation",
           action: "invite",
           userId: claims.sub,
+          excludeIdentity: { email, userId: existingUser?.id ?? null },
         },
       );
     } catch (e) {

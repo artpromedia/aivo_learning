@@ -39,6 +39,10 @@ export type FamilyAuditEventType =
   | "RELATIONSHIP_INVITE_DENIED_LIMIT"
   | "RELATIONSHIP_SUSPENDED"
   | "RELATIONSHIP_SUSPENDED_PLAN_LIMIT"
+  // Parent IEP progress report bundles (family offer): a parent opened or
+  // exported one. Disclosure rows; the bundle id is the resource.
+  | "PARENT_IEP_REPORT_VIEWED"
+  | "PARENT_IEP_REPORT_EXPORTED"
   | "RELATIONSHIP_REACTIVATED"
   | "RELATIONSHIP_LIMIT_RECALCULATED"
   | "RELATIONSHIP_UPGRADE_REQUESTED"

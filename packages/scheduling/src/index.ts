@@ -629,6 +629,13 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     periodMs: 60 * 60_000,
   },
   {
+    // PARENT_IEP_REPORTS_PERIOD_MS can override the period; defaults to 1 hour.
+    jobName: "parent-iep-report-bundles",
+    service: "family-svc",
+    description: "Generate and deliver scheduled parent IEP progress report bundles (monthly on Pro, weekly on Premium).",
+    periodMs: 60 * 60_000,
+  },
+  {
     jobName: "identity.clerk-deactivation-reconcile",
     service: "identity-svc",
     description: "Revoke sessions of users deactivated in Clerk.",

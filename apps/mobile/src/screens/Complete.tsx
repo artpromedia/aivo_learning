@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import Svg, { Circle } from "react-native-svg";
 import { C, FONT } from "@mobile/theme";
 import { lastLessonRewards } from "@mobile/lib/lastLessonRewards";

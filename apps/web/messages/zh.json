@@ -11155,7 +11155,8 @@
         "privacy": "隐私",
         "terms": "条款",
         "coppa": "COPPA 声明",
-        "ferpa": "FERPA 声明"
+        "ferpa": "FERPA 声明",
+        "familyExperiences": "家庭使用体验"
       },
       "descriptions": {
         "howItWorks": "从首次评估到每日课程",
@@ -14820,8 +14821,8 @@
       },
       "hero": {
         "eyebrow": "神经多样性优先的自适应学习与学习者支持",
-        "headline": "理解每一位学习者。适配每一节课程。协同每一位成年人。",
-        "body": "Aivo 为在传统教学中遇到困难的学习者提供个性化的每日支持，让家庭与教育者保持一致，并将学习活动转化为成年人可据以行动的进步证据。",
+        "headline": "从孩子卡住的那一步开始的作业辅导。",
+        "body": "分步式作业助手、个性化每日课程以及清晰的 IEP 进展报告，让家长与支持团队保持同步。",
         "card": {
           "title": "Maya 今天的计划",
           "subtitle": "来自她的学习者档案 · 每次学习后更新",
@@ -14832,8 +14833,8 @@
           "why": "Maya 在周二混淆了 3/4 和 4/3。Nova 会先用可视化分数条重新讲解，再进入新内容。",
           "transparency": "成年人也能看到这些推理过程。没有任何黑箱。"
         },
-        "offerDetails": "创建家长账户，并在方案页面选择 Aivo Free。无需信用卡。",
-        "scopeLine": "教育性指导，并非自闭症或医学诊断。",
+        "offerDetails": "免费评估。开始使用无需绑定银行卡。",
+        "scopeLine": "教育学习指导，而非医学或临床诊断。",
         "forSchools": "学校与学区",
         "forPartners": "面向合作伙伴",
         "coach": {
@@ -14845,6 +14846,17 @@
           "question": "哪一条表示四分之三？",
           "planLabel": "今天的计划",
           "caption": "使用合成学习者的示意界面——并非产品实际截图。"
+        },
+        "fractionDiagram": {
+          "stageLabel": "作业助手",
+          "prompt": "比较 3/4 和 2/3",
+          "tutorHint": "两条长度代表同一个整体。3/4 比 2/3 长出 1/12。",
+          "parentNote": "家长视图：借助视觉提示完成了分数比较。",
+          "toggleShowLabel": "显示 1/12 提示",
+          "toggleHideLabel": "隐藏 1/12 提示",
+          "accessibleSummary": "从 0 到 1 对齐的两条等长整体条。上方显示 3/4，下方显示 2/3，3/4 比 2/3 大 1/12。",
+          "wholeLabel": "1 个整体",
+          "seeExample": "查看作业示例"
         }
       },
       "audience": {
@@ -15145,6 +15157,21 @@
             }
           },
           "ctaNote": "创建家长账户并选择 Aivo Free。无需信用卡。教育性指导，并非诊断。"
+        },
+        "reportPreview": {
+          "eyebrow": "家长 IEP 进展报告",
+          "badge": "示意示例",
+          "goalTitle": "目标：比较异分母分数",
+          "evidenceLine": "独立完成 1 题 · 借助视觉提示完成 2 题",
+          "nextStep": "下一步：在同一数轴上标出 2/3 和 3/4 的位置。",
+          "cadenceNote": "Aivo Pro 每月发送，Aivo Premium 每周发送。作为学校正式 IEP 的补充，不替代学校 IEP 决定。"
+        },
+        "careTeamPreview": {
+          "eyebrow": "可选照护团队共享",
+          "badge": "家长可控",
+          "title": "无需反复解释作业，让所有照护成人保持同步",
+          "body": "Aivo Pro 支持添加第二位家长和 1 位照护者；Aivo Premium 支持最多 3 位额外照护者、1 位治疗师和 1 位可选教师。",
+          "boundaryNote": "每项邀请均为可选并由主家长管理，撤销权限立即生效。"
         }
       },
       "ongoing": {
@@ -15194,7 +15221,8 @@
         "free": "免费",
         "schoolQuoted": "学校与学区：按席位报价",
         "seePricing": "查看价格",
-        "unavailable": "查看价格"
+        "unavailable": "查看价格",
+        "readExperiences": "家庭使用体验"
       }
     },
     "gtm": {
@@ -15935,6 +15963,14 @@
               {
                 "q": "评估之后会怎样？",
                 "a": "可以继续使用 Aivo Free 学习，如需更多功能也可以选择付费方案——由您决定。档案会随着孩子的学习持续更新，谁还能查看由您决定。"
+              },
+              {
+                "q": "AI 作业助手如何处理时长限制？",
+                "a": "Aivo Pro 每订阅月包含 120 分钟活跃辅导时长，用完后会安全保存未完成进度且常规课程保持开放。Aivo Premium 不限时长。"
+              },
+              {
+                "q": "我必须邀请孩子的老师或治疗师吗？",
+                "a": "不需要。所有照护团队邀请均由家长自主决定并随时管理。"
               }
             ]
           }
@@ -17307,9 +17343,20 @@
         "weeklyMinutes": "每周 {minutes} 分钟教学时长",
         "weeklyUnlimited": "教学时长不限",
         "seatsNone": "仅主家长账户，不含额外的关护团队席位",
+        "seatsParentsOnly": "{parent} 个家长账号 — 无额外照护团队席位",
         "seatsEach": "{each, plural, other {照护者、教师和治疗师各 # 个关护团队席位}}",
-        "seatsPerRole": "关护团队席位：{caregiver, plural, other {照护者 # 个}} · {teacher, plural, other {教师 # 个}} · {therapist, plural, other {治疗师 # 个}}"
-      }
+        "seatsPerRole": "关护团队席位：{caregiver, plural, other {照护者 # 个}} · {teacher, plural, other {教师 # 个}} · {therapist, plural, other {治疗师 # 个}}",
+        "homeworkNotIncluded": "AI 作业助手包含在付费方案中",
+        "homeworkMonthlyMinutes": "AI 作业助手：每月 {minutes} 分钟活跃时长",
+        "homeworkUnlimited": "不限时 AI 作业助手",
+        "iepReportsNone": "家长 IEP 进展报告包含在付费方案中",
+        "iepReportsMonthly": "每月家长 IEP 进展报告与建议",
+        "iepReportsWeekly": "每周家长 IEP 进展报告与建议",
+        "seatsParentsAndCaregivers": "{parent} 个家长账号 + {caregiver} 位额外照护者",
+        "seatsFullTeam": "{parent} 个家长账号 + {caregiver} 位照护者 + {therapist} 位治疗师 + {teacher} 位可选教师"
+      },
+      "proPremiumDiffBanner": "Aivo Premium 每月比 Aivo Pro 多 {diff}，包含不限时 AI 作业助手、每周家长 IEP 进展报告、全部学科，以及治疗师、可选教师和更多照护者席位。",
+      "readExperiencesLink": "阅读来自 Aivo 试点的匿名家庭使用体验 →"
     },
     "appDownload": {
       "prompt": "更喜欢用应用？在 iOS 或 Android 上继续。",
@@ -22068,7 +22115,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/学习者/月 · 已生效",
+                  "sub": "查看当前方案、按学习者计费与付款方式",
                   "title": "家庭套餐"
                 },
                 {

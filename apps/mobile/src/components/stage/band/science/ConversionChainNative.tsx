@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import { cancelUnitFractions, convertUnit, UNIT_TABLE } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
 import { KitNativeButton } from "../../kit/kitNativeUi";

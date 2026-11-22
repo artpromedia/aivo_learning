@@ -1019,6 +1019,19 @@ export interface HomeworkHelpReplyPayload {
   adaptedProblems?: HomeworkAdaptedProblemPayload[];
   presentation?: unknown;
   usage?: TutorUsagePayload;
+  /** Monthly Homework Helper balance, when the meter is available. */
+  homeworkHelper?: {
+    state: "unavailable" | "limited" | "unlimited";
+    metered: boolean;
+    limitSeconds: number | null;
+    usedSeconds: number;
+    remainingSeconds: number | null;
+    periodStart: string | null;
+    resetsAt: string | null;
+    planId: string;
+    offerVersion: string;
+    exhausted: boolean;
+  };
 }
 
 /** The safety route (no model call): neither answerWithholding nor rung. */

@@ -859,7 +859,15 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       }
     }
     const versionId = uuidish("cv");
-    state.curriculumVersions.push({ id: versionId, ownerUserId: doc.ownerUserId, title: doc.title, status: "NEEDS_REVIEW", units });
+    state.curriculumVersions.push({
+      id: versionId,
+      ownerUserId: doc.ownerUserId,
+      title: doc.title,
+      status: "NEEDS_REVIEW",
+      omittedCount: doc.omittedCount ?? 0,
+      skillsToConfirm: 0,
+      units,
+    });
     doc.parseJob = { status: "succeeded", resultVersionId: versionId, lastError: null };
   };
   api.teacherCurriculum = {
@@ -883,7 +891,15 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     async version(session, versionId) {
       const v = ownVersion(session, versionId);
       if (!v) return null;
-      return { id: v.id, title: v.title, status: v.status, readOnly: v.status === "PUBLISHED", units: structuredClone(v.units) };
+      return {
+        id: v.id,
+        title: v.title,
+        status: v.status,
+        readOnly: v.status === "PUBLISHED",
+        ...(v.omittedCount !== undefined ? { omittedCount: v.omittedCount } : {}),
+        ...(v.skillsToConfirm !== undefined ? { skillsToConfirm: v.skillsToConfirm } : {}),
+        units: structuredClone(v.units),
+      };
     },
     async objectiveSource(session, versionId, objectiveId) {
       const v = ownVersion(session, versionId);
@@ -914,11 +930,24 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       calls.curriculumUpload.push({ ...input });
       const acc = bySession(session);
       if (acc.role !== "TEACHER") throw new Error("teacher curriculum upload failed: HTTP 403 Teacher role required");
+      const raw = Buffer.from(input.contentBase64, "base64");
+      let text = raw.toString("utf8");
+      let omittedCount = 0;
+      if (raw.length >= 4 && raw.readUInt32LE(0) === 0x04034b50) {
+        // Minimal stored-entry DOCX mirror of family-svc readDocx().
+        omittedCount = (text.match(/<(?:w:drawing|w:pict)\b/g) ?? []).length;
+        const lines = [];
+        for (const m of text.replace(/<\/w:p>/g, "<w:t>\n</w:t>").matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)) {
+          lines.push(m[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'"));
+        }
+        text = lines.join("").trim();
+      }
       const doc = {
         id: uuidish("doc"),
         ownerUserId: acc.userId,
         title: input.title,
-        text: Buffer.from(input.contentBase64, "base64").toString("utf8"),
+        text,
+        omittedCount,
         fileName: input.filename,
         uploadedAt: new Date().toISOString(),
         pollsLeft: state.curriculumParsePolls,
@@ -4933,7 +4962,11 @@ test("curriculum: converge on a teacher with no fixture drafts uploads ONE per f
   assert.equal(calls.curriculumUpload.length, CURRICULUM_DRAFTS.length, "exactly one pasted-text upload per draft");
   assert.deepEqual(calls.curriculumUpload.map((u) => u.title).sort(), CURRICULUM_DRAFTS.map((d) => d.title).sort());
   for (const upload of calls.curriculumUpload) {
-    assert.equal(upload.contentType, "text/plain");
+    const isHandoff = / curriculum handoff /.test(upload.title);
+    assert.equal(
+      upload.contentType,
+      isHandoff ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "text/plain",
+    );
     const source = Buffer.from(upload.contentBase64, "base64").toString("utf8");
     assert.doesNotMatch(source, /Compare fractions using fraction strips\./, "objective 1-1 must differ from the text the flows type");
   }
@@ -4945,12 +4978,34 @@ test("curriculum: converge on a teacher with no fixture drafts uploads ONE per f
     assert.equal(version.title, d.title);
     assert.equal(version.status, "NEEDS_REVIEW");
     assert.equal(version.ownerUserId, state.accounts.get(TEACHER_EMAIL).userId, "owned by the fixture teacher");
+    if (d.slot === "handoff") assert.equal(version.omittedCount, 1, "handoff slot carries an omitted embedded image for WebHandoffCard");
     assert.equal(first.manifest.resolvedEnv[d.env], ids[d.idKey], `${d.env} bridges the ${d.slot} ${d.platform} draft`);
     assert.equal(first.manifest.resolvedEnv[d.plainEnv], undefined, "the plain name is the adopting lane's, never the manifest's");
   }
   assert.equal(first.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, undefined, "the shared draft name is retired");
   assert.equal(pcOf(first, "curriculum-version.publishable").status, "pass");
   assert.equal(pcOf(first, "curriculum-version.one-draft-per-flow").status, "pass");
+});
+
+test("curriculum: a handoff draft with 0 omitted sections and 0 skills to confirm is re-armed as DOCX so WebHandoffCard renders", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const ids = curriculumIds(first.manifest);
+  const target = draftOf("handoff", "android");
+  const staleVersion = state.curriculumVersions.find((v) => v.id === ids[target.idKey]);
+  staleVersion.omittedCount = 0;
+  staleVersion.skillsToConfirm = 0;
+  calls.curriculumUpload.length = 0;
+
+  const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
+  const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.action, "reset");
+  assert.equal(calls.curriculumUpload.length, 1);
+  assert.equal(calls.curriculumUpload[0].title, target.title);
+  assert.equal(calls.curriculumUpload[0].contentType, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+  const after = curriculumIds(result.manifest);
+  assert.notEqual(after[target.idKey], ids[target.idKey]);
+  assert.equal(state.curriculumVersions.find((v) => v.id === after[target.idKey]).omittedCount, 1);
 });
 
 test("curriculum: already-publishable fixture drafts are reused by converge with NO write", async () => {

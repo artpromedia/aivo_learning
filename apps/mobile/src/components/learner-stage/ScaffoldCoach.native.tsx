@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Animated, Easing, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Easing, View, useWindowDimensions } from "react-native";
+import { Text } from "../ApprovedType";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import { canRestoreOriginalView } from "@aivo/stage-runtime/learner";
 import type { LearnerStagePresentation } from "@/lib/lesson-shell/useLearnerStageSession";

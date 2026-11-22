@@ -29,17 +29,8 @@
  *     graded — which is exactly what the homeworkHelper.scratch copy claims.
  */
 import * as React from "react";
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
-} from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import { Text, TextInput } from "./ApprovedType";
 import Svg, { Path } from "react-native-svg";
 import type { HomeworkHintStepSpec, HomeworkItemState } from "@aivo/lesson-shell/client";
 import type { HomeworkChatMessage } from "@/lib/contracts/types";

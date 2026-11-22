@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, AppState, Text, View } from "react-native";
+import { AccessibilityInfo, AppState, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import { createStageAudio, createStageCapture, type AudioPlayContext, type MediaPort, type StageAudioController, type StageCaptureController } from "@aivo/stage-runtime/learner";
 import type { AudioGuidance, StageIdentity } from "@aivo/tutor-surface-protocol";

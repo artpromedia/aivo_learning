@@ -4,7 +4,6 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { ogLocale } from "@/i18n/config";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Cta } from "@/components/marketing/primitives/Cta";
-import { Eyebrow, LilacWash } from "@/components/marketing/primitives/Editorial";
 import {
   SITE_URL,
   SITE_NAME,
@@ -176,11 +175,6 @@ export async function gtmMetadata(ns: string, path: string): Promise<Metadata> {
   };
 }
 
-const GLOW: Record<"violet" | "cyan", string> = {
-  violet: "bg-hero-glow-violet-soft",
-  cyan: "bg-hero-glow-cyan-soft",
-};
-
 export async function GtmSubPage({
   ns,
   path,
@@ -195,22 +189,23 @@ export async function GtmSubPage({
   ns: string;
   path: string;
   audience: GtmAudience;
-  /** Dark hero for institutional/partner/trust surfaces, light for family/platform. */
+  /** Retained for caller compatibility; all GTM sub-pages render on the approved warm paper hero. */
   surface?: "light" | "dark";
+  /** Retained for caller compatibility; neon glow blobs are retired. */
   glow?: "violet" | "cyan";
-  /**
-   * `editorial` is the bright white / pale-lilac layer (pill eyebrow, soft
-   * washes, rounded lilac-rimmed cards). It always renders a light hero, so
-   * `surface` is ignored for the hero; the close band stays dark.
-   */
+  /** Retained for caller compatibility; editorial pages may still supply `heroAside`. */
   tone?: "standard" | "editorial";
-  /** Visual beside the hero copy (editorial tone only), e.g. a product frame. */
+  /** Optional visual beside the hero copy, e.g. a product frame. */
   heroAside?: React.ReactNode;
   /** Bespoke content rendered between the hero and the structured sections. */
   children?: React.ReactNode;
   /** Bespoke content rendered after the structured sections, before FAQ/close. */
   afterSections?: React.ReactNode;
 }) {
+  void surface;
+  void glow;
+  void tone;
+
   const t = await getTranslations(`marketing.gtm.${ns}`);
   const tc = await getTranslations("marketing.common");
   const hero = t.raw("hero") as GtmHero;
@@ -218,9 +213,6 @@ export async function GtmSubPage({
   const faq = (t.has("faq") ? t.raw("faq") : null) as GtmFaq | null;
   const close = t.raw("close") as GtmClose;
   const breadcrumb = t("breadcrumb");
-  const editorial = tone === "editorial";
-  const dark = surface === "dark" && !editorial;
-  const heroSurface = dark ? "dark" : "light";
 
   const graph = [
     organizationSchema(),
@@ -244,77 +236,52 @@ export async function GtmSubPage({
     <>
       <JsonLd graph={graph} />
 
-      {/* Hero */}
-      <section
-        className={`@container relative overflow-hidden ${dark ? "bg-hero" : editorial ? "bg-card" : "bg-canvas"}`}
-      >
-        {dark ? (
-          <div
-            aria-hidden
-            className={`pointer-events-none absolute -top-[120px] -end-24 size-[460px] rounded-full blur-[70px] ${GLOW[glow]}`}
-          />
-        ) : null}
-        {editorial ? <LilacWash variant={glow === "cyan" ? "cyan" : "hero"} /> : null}
+      {/* Hero — approved warm paper canvas */}
+      <section className="@container relative border-b border-default bg-canvas">
         <div
           className={`relative mx-auto max-w-marketing-page px-6 py-hero-y-sub ${
-            editorial && heroAside
+            heroAside
               ? "grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-center gap-[clamp(28px,4cqw,56px)]"
               : ""
           }`}
         >
           <div>
-            {editorial ? (
-              <Eyebrow>{hero.eyebrow}</Eyebrow>
-            ) : (
-              <p
-                className={`font-body text-sm font-extrabold uppercase tracking-[0.12em] ${
-                  dark ? "text-ink-inverse" : "text-muted-strong"
-                }`}
-              >
-                {hero.eyebrow}
-              </p>
-            )}
-            <h1
-              className={`${editorial ? "mt-5" : "mt-3"} max-w-[720px] font-heading text-page-h1 font-bold ${
-                dark ? "text-ink-inverse" : "text-ink"
-              }`}
-            >
+            <p className="font-body text-sm font-bold text-action">
+              {hero.eyebrow}
+            </p>
+            <h1 className="mt-3 max-w-[760px] font-heading text-[clamp(2.4rem,4.8vw,4.25rem)] font-bold leading-[1.07] tracking-[-0.052em] text-ink">
               {hero.title}
             </h1>
-            <p
-              className={`mt-4 max-w-[640px] font-body text-hero-body ${
-                dark ? "text-glass-fg" : "text-muted-strong"
-              }`}
-            >
+            <p className="mt-4 max-w-[640px] font-body text-hero-body leading-relaxed text-muted">
               {hero.lede}
             </p>
             <div className="mt-7">
-              <CtaRow audience={audience} surface={heroSurface} path={path} />
+              <CtaRow audience={audience} surface="light" size="hero" path={path} />
             </div>
             {hero.note ? (
-              <p className={`mt-4 font-body text-sm ${dark ? "text-glass-fg-faint" : "text-muted-strong"}`}>
+              <p className="mt-4 font-body text-sm text-muted">
                 {hero.note}
               </p>
             ) : null}
           </div>
-          {editorial && heroAside ? <div className="flex justify-center">{heroAside}</div> : null}
+          {heroAside ? <div className="flex justify-center">{heroAside}</div> : null}
         </div>
       </section>
 
       {children}
 
-      {/* Structured sections — alternating bands */}
+      {/* Structured sections — clean alternating warm paper & white bands */}
       {sections.map((section, i) => (
         <section
           key={section.title}
-          className={`@container ${i % 2 ? (editorial ? "bg-violet-50/50" : "bg-surface") : editorial ? "bg-card" : "bg-canvas"}`}
+          className={`@container border-b border-default ${i % 2 ? "bg-surface" : "bg-card"}`}
         >
           <div className="mx-auto max-w-marketing-page px-6 py-section-y-sub">
-            <h2 className="max-w-[640px] font-heading text-section-h2-sub font-bold text-ink">
+            <h2 className="max-w-[680px] font-heading text-[clamp(1.8rem,3.2vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.048em] text-ink">
               {section.title}
             </h2>
             {section.body ? (
-              <p className="mt-3 max-w-[680px] font-body text-base leading-relaxed text-muted-strong">
+              <p className="mt-3 max-w-[680px] font-body text-base leading-relaxed text-muted">
                 {section.body}
               </p>
             ) : null}
@@ -323,19 +290,17 @@ export async function GtmSubPage({
                 {section.items.map((item) => (
                   <div
                     key={item.title}
-                    className={`border bg-card p-6 ${
-                      editorial ? "rounded-lg border-violet-100 shadow-[var(--shadow-card-cool)]" : "rounded-card border-subtle shadow-card"
-                    }`}
+                    className="rounded-panel border border-default bg-card p-6"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-body text-base font-extrabold text-ink">{item.title}</h3>
+                      <h3 className="font-heading text-lg font-bold tracking-[-0.02em] text-ink">{item.title}</h3>
                       {item.chip ? (
-                        <span className="rounded-pill border border-amber-300 bg-amber-50 px-2 py-px font-body text-xs font-extrabold uppercase tracking-[0.08em] text-amber-700">
+                        <span className="rounded-full border border-default bg-surface px-2.5 py-0.5 font-body text-xs font-bold text-action">
                           {item.chip}
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-2 font-body text-sm leading-relaxed text-muted-strong">{item.body}</p>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-muted">{item.body}</p>
                   </div>
                 ))}
               </div>
@@ -346,18 +311,21 @@ export async function GtmSubPage({
 
       {afterSections}
 
-      {/* FAQ */}
+      {/* FAQ — hairline disclosure rows matching approved marketing FAQ */}
       {faq ? (
-        <section className="@container bg-canvas">
+        <section className="@container border-b border-default bg-canvas">
           <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub">
-            <h2 className="font-heading text-section-h2-sub font-bold text-ink">{faq.title}</h2>
-            <div className="mt-6 space-y-3">
+            <h2 className="font-heading text-[clamp(1.8rem,3.2vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.048em] text-ink">
+              {faq.title}
+            </h2>
+            <div className="mt-6 border-t border-default">
               {faq.items.map((item) => (
-                <details key={item.q} className="group rounded-2xl border border-subtle bg-card p-5">
-                  <summary className="cursor-pointer list-none font-body text-base font-bold text-ink marker:content-none">
-                    {item.q}
+                <details key={item.q} className="group border-b border-default py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-body text-base font-bold text-ink marker:content-none">
+                    <span>{item.q}</span>
+                    <span className="text-lg font-normal text-action transition group-open:rotate-45" aria-hidden>+</span>
                   </summary>
-                  <p className="mt-2.5 font-body text-sm leading-relaxed text-muted-strong">{item.a}</p>
+                  <p className="mt-3 max-w-[64ch] font-body text-sm leading-relaxed text-muted">{item.a}</p>
                 </details>
               ))}
             </div>
@@ -365,19 +333,17 @@ export async function GtmSubPage({
         </section>
       ) : null}
 
-      {/* Close band — audience-consistent CTAs, dark */}
-      <section className="@container relative overflow-hidden bg-hero">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-[140px] -start-20 size-[420px] rounded-full bg-hero-glow-violet blur-[70px]"
-        />
-        <div className="relative mx-auto max-w-marketing-narrow px-6 py-section-y-sub text-center">
-          <h2 className="font-heading text-section-h2-sub font-bold text-ink-inverse">{close.title}</h2>
-          <p className="mx-auto mt-3 max-w-[520px] font-body text-base leading-relaxed text-glass-fg">
+      {/* Close band — approved solid violet .bandend with cream inverse pill CTA */}
+      <section className="@container bg-action">
+        <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub text-center">
+          <h2 className="font-heading text-[clamp(1.9rem,3.4vw,2.9rem)] font-bold leading-[1.08] tracking-[-0.048em] text-white">
+            {close.title}
+          </h2>
+          <p className="mx-auto mt-3 max-w-[560px] font-body text-base leading-relaxed text-white/90">
             {close.body}
           </p>
           <div className="mt-7 flex justify-center">
-            <CtaRow audience={audience} surface="dark" path={path} />
+            <CtaRow audience={audience} surface="dark" size="hero" path={path} />
           </div>
         </div>
       </section>

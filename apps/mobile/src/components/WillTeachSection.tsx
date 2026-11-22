@@ -7,7 +7,8 @@
  * block, never fabricated rows.
  */
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { SUBJECT_IDS, SUBJECT_NAME_KEYS, type SubjectId } from "@/lib/subjects/canonical";
 import { useErrorText } from "@mobile/lib/useErrorText";

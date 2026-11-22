@@ -110,6 +110,7 @@ export async function seedMatrix(db: any): Promise<MatrixFixture> {
     learnerTherapists,
     learnerTeachers,
     learnerParents,
+    learnerPlanAssignments,
     caseloadAssignments,
     brainStates,
     iepGoals,
@@ -147,6 +148,16 @@ export async function seedMatrix(db: any): Promise<MatrixFixture> {
       dateOfBirth: "2016-01-15",
     } as any)
     .returning();
+
+  await db.insert(learnerPlanAssignments).values({
+    tenantId: tA.id,
+    learnerId: learner.id,
+    accountOwnerId: parent.id,
+    planId: "premium",
+    planVersion: "2026-11-21.1",
+    status: "active",
+    sponsorshipType: "consumer",
+  } as any);
 
   // Data domains so every report/activity/session entry has a real row.
   await db.insert(brainStates).values({ tenantId: tA.id, learnerId: learner.id } as any);

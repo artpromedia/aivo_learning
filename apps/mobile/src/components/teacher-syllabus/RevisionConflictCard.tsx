@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { MobileCard } from "@mobile/components/mobile-foundation";
 import { useTranslations } from "@mobile/i18n";
 import type { FieldDiff } from "@mobile/lib/api/curriculumRevision";

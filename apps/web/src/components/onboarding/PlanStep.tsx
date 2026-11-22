@@ -24,7 +24,7 @@ import {
 } from "@/lib/api/signupPlan";
 import { getLearnerPlan } from "@/lib/api";
 import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
-import { isLivePaidCoverage } from "@aivo/billing-entitlements";
+import { isLivePaidCoverage, PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
@@ -64,7 +64,9 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   const learnerId = params.get("learnerId") ?? "";
   const learnerName = params.get("name") ?? "";
   const qpPlan = params.get("plan");
+  const qpOfferVersion = params.get("offerVersion");
   const checkoutCancelled = params.get("checkout") === "cancelled";
+  const staleOfferVersion = Boolean(qpOfferVersion && qpOfferVersion !== PLAN_CATALOG_VERSION);
 
   const [plans, setPlans] = React.useState<SignupPlanView[] | null>(null);
   const [live, setLive] = React.useState(true);
@@ -304,6 +306,15 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                 {tp("canceledNotice")}
               </p>
             )}
+            {staleOfferVersion && (
+              <p
+                data-testid="stale-offer-version-notice"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold leading-relaxed text-amber-900"
+              >
+                <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+                Plan details have been refreshed to the latest offer ({PLAN_CATALOG_VERSION}). Please review the current pricing and inclusions below before confirming.
+              </p>
+            )}
             {!live && plans && (
               <p className="mb-4 flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -398,7 +409,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden />
                         {tp("trialIncludes", { plan: selectedPlan.name })}
                       </li>
-                      {/* Trial payment terms derive from the catalog (v2026-08-15.1:
+                      {/* Trial payment terms derive from the catalog (v2026-11-21.1:
                           no card required). The card-required copy renders only if the
                           catalog flag ever flips back. */}
                       <li className="flex items-start gap-2 font-bold text-ink">

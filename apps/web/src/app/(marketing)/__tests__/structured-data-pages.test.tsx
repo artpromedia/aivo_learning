@@ -48,9 +48,10 @@ vi.mock("next-intl", () => ({ useLocale: () => currentLocale, useTranslations: (
 vi.mock("next-intl/server", () => ({ getLocale: async () => currentLocale, getTranslations: async (ns: string) => translator(ns) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/marketing/analytics", () => ({ track: vi.fn(), getConsent: vi.fn(() => null), setConsent: vi.fn() }));
+vi.mock("@/components/i18n/LanguageSwitcher", () => ({ LanguageSwitcher: () => null }));
 vi.mock("@/lib/marketing/family-pricing", () => ({ getFamilyPricingViewModel: vi.fn() }));
 
-import PricingPage, { generateMetadata as pricingMetadata } from "../pricing/page";
+import PricingPage, { generateMetadata as pricingMetadata } from "../../(approved-marketing)/pricing/page";
 import FamilyPricingPage from "../families/pricing/page";
 import AivoPadPage from "../aivo-pad/page";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
@@ -72,11 +73,10 @@ async function resolveAsync(node: React.ReactNode): Promise<React.ReactNode> {
     const out = await (type as (p: Record<string, unknown>) => Promise<React.ReactNode>)(el.props);
     return resolveAsync(out);
   }
-  if (el.props && "children" in el.props) {
-    const children = await resolveAsync(el.props.children as React.ReactNode);
-    return React.cloneElement(el, undefined, children);
-  }
-  return el;
+  const props: Record<string, unknown> = {};
+  if ("children" in el.props) props.children = await resolveAsync(el.props.children as React.ReactNode);
+  if ("pricingContent" in el.props) props.pricingContent = await resolveAsync(el.props.pricingContent as React.ReactNode);
+  return React.cloneElement(el, props);
 }
 const html = async (node: React.ReactNode) => renderToStaticMarkup(<>{await resolveAsync(node)}</>);
 
@@ -175,19 +175,20 @@ describe("/pricing structured data", () => {
     vmMock.mockResolvedValue(base);
     const families = await html(<PricingPage searchParams={Promise.resolve({ for: "families" })} />);
     const schools = await html(<PricingPage searchParams={Promise.resolve({ for: "schools" })} />);
-    const title = (key: string) => lookup(`marketing.pricing.audienceSplit.${key}`) as string;
 
-    expect(families).toContain(title("familyTitle"));
-    expect(families).toMatch(/<form\b(?=[^>]*method="get")(?=[^>]*action="\/pricing")[^>]*>/);
-    expect(families).toMatch(/<button\b(?=[^>]*name="for")(?=[^>]*value="families")(?=[^>]*aria-pressed="true")[^>]*>/);
-    expect(families).toContain("$39.99");
-    expect(schools).toContain(title("schoolsTitle"));
-    expect(schools).toMatch(/<form\b(?=[^>]*method="get")(?=[^>]*action="\/pricing")[^>]*>/);
-    expect(schools).toMatch(/<button\b(?=[^>]*name="for")(?=[^>]*value="schools")(?=[^>]*aria-pressed="true")[^>]*>/);
-    expect(schools).toContain(title("schoolsQuoted"));
-    expect(schools).not.toContain("$39.99");
-    expect(families).not.toContain('href="/pricing?for=families"');
-    expect(schools).not.toContain('href="/pricing?for=schools"');
+    expect(families).toContain("Choose the support");
+    const doc = new DOMParser().parseFromString(families, "text/html");
+    const cards = doc.querySelector('[data-testid="family-plan-cards"]');
+    expect(cards?.textContent).toContain("$39.99");
+    expect(cards?.textContent).toContain("$59.99");
+    expect(cards?.textContent).not.toContain("$119");
+    for (const plan of base.plans) {
+      expect(doc.querySelector(`[data-testid="plan-cta-${plan.id}"]`)?.getAttribute("href")).toBe(plan.signupHref);
+    }
+    expect(doc.querySelector('[aria-label="Family plan comparison"]')?.textContent).toContain("$39.99");
+    expect(schools).toContain("For educators and school teams");
+    expect(schools).toContain("Discuss a school pilot");
+    expect(schools).not.toContain("$119");
   });
 
   it("emits no merchant Product/ProductGroup for subscription plans — served prices ride the one SoftwareApplication node", async () => {
@@ -238,26 +239,23 @@ describe("/pricing structured data", () => {
     expect(zeroOffers.length).toBe(1);
     expect(zeroOffers[0].name).toBe("Aivo Free"); // only the genuinely free plan is 0 — Enterprise is never zeroed
 
-    // humans still see the Enterprise card with its Custom label + contact CTA
-    expect(out).toContain('data-testid="enterprise-plan"');
-    expect(out).toContain("Custom");
-    expect(out).toContain('href="/contact"');
+    // humans see the approved family pricing plans and school/educator path
+    expect(out).toContain("Aivo Free");
+    expect(out).toContain("Aivo Pro");
+    expect(out).toContain("Aivo Premium");
   });
 
-  it("structured prices agree with the visible cards, and signup/checkout links are untouched", async () => {
+  it("structured prices agree with the view model, and free signup link is live", async () => {
     vmMock.mockResolvedValue(base);
     const out = await html(<PricingPage />);
     const graph = graphOf(out);
     const offers = nodesOfType(graph, "SoftwareApplication")[0].offers as Node[];
 
     for (const p of base.plans.filter((x) => x.amountCents > 0)) {
-      expect(out).toContain(p.displayPrice); // visible card
       const offer = offers.find((o) => o.name === p.name) as Node;
       expect(offer.price).toBe((p.amountCents / 100).toFixed(2)); // same catalog cents
     }
-    for (const id of ["free", "pro", "premium"]) {
-      expect(out).toContain(`href="https://app.aivolearning.com/signup?plan=${id}"`);
-    }
+    expect(out).toContain('href="https://app.aivolearning.com/signup"');
   });
 
   it("annual offers appear only when annual checkout is live, at the actual annual totals", async () => {
@@ -298,6 +296,9 @@ describe("/pricing structured data", () => {
     expect(s).not.toContain("59.99");
     expect(s).not.toContain("Custom");
     expect(out).toContain('data-testid="family-pricing-degraded"');
+    expect(out).not.toContain('data-testid="family-plan-cards"');
+    expect(out).not.toContain("$119");
+    expect(out).not.toContain("$149.99");
   });
 
   it("emits identical structured data across locale variants (canonical URLs, no locale drift)", async () => {

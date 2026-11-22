@@ -6,7 +6,8 @@
  * authority (409 → restart on currentVersion / withdrawn note).
  */
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { useData } from "@mobile/useData";
 import { listLearnerAssignments, type LearnerAssignment } from "@/lib/api/lesson-shell";
 import { formatDate } from "../i18n-format";

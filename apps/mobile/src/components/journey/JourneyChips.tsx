@@ -13,7 +13,8 @@
  * Never colour-only: the glyph is decorative and the localized word is the
  * accessible text, exactly as on web.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { JOURNEY, FONT, RADIUS } from "@mobile/theme";
 import { ROLE_GLYPH, type JourneyRole } from "@/lib/journey/roles";

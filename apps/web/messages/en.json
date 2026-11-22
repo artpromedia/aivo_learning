@@ -343,7 +343,11 @@
     "finishedCount": "{count} done",
     "deferred": "Rest time. Your next task will be ready later."
   },
-  "learnerStage": { "exit": "Save & exit", "help": "Help", "next": "Next" },
+  "learnerStage": {
+    "exit": "Save & exit",
+    "help": "Help",
+    "next": "Next"
+  },
   "teachingRuntime": {
     "pictureChosenForYou": "Picture chosen for you.",
     "resumeOutcomeNotResumed": "We couldn't resume that lesson, so a new one is ready.",
@@ -16128,7 +16132,8 @@
         "privacy": "Privacy",
         "terms": "Terms",
         "coppa": "COPPA notice",
-        "ferpa": "FERPA notice"
+        "ferpa": "FERPA notice",
+        "familyExperiences": "Family experiences"
       },
       "descriptions": {
         "howItWorks": "From first assessment to daily lessons",
@@ -19764,8 +19769,8 @@
       },
       "hero": {
         "eyebrow": "Sensory-aware adaptive learning and learner support",
-        "headline": "Every learner understood. Every lesson adapted. Every adult aligned.",
-        "body": "Aivo gives learners who struggle with conventional instruction personalized daily support, keeps families and educators aligned, and turns learning activity into progress evidence adults can act on.",
+        "headline": "Homework help that starts where your child gets stuck.",
+        "body": "Step-by-step Homework Helper, adapted daily lessons, and clear IEP progress updates so you and your child's care team stay aligned.",
         "card": {
           "title": "Today's plan for Maya",
           "subtitle": "From her Learner Profile · updated after every session",
@@ -19776,8 +19781,8 @@
           "why": "Maya mixed up 3/4 and 4/3 on Tuesday. Nova re-teaches with visual fraction bars before new material.",
           "transparency": "Adults see this reasoning too. Nothing is a black box."
         },
-        "offerDetails": "Create your parent account and choose Aivo Free on the plan screen. No credit card.",
-        "scopeLine": "Educational guidance, not an autism or medical diagnosis.",
+        "offerDetails": "Free assessment. No card needed to start.",
+        "scopeLine": "Educational guidance, not a medical or clinical diagnosis.",
         "forSchools": "Schools & districts",
         "forPartners": "For partners",
         "coach": {
@@ -19789,6 +19794,17 @@
           "question": "Which bar shows three quarters?",
           "planLabel": "Today's plan",
           "caption": "Illustrative screens with a synthetic learner — not product captures."
+        },
+        "fractionDiagram": {
+          "stageLabel": "Homework Helper",
+          "prompt": "Compare 3/4 and 2/3",
+          "tutorHint": "Both bars show the same whole. 3/4 reaches 1/12 farther than 2/3.",
+          "parentNote": "Parent view: Compared fractions with a visual hint.",
+          "toggleShowLabel": "Show 1/12 hint",
+          "toggleHideLabel": "Hide 1/12 hint",
+          "accessibleSummary": "Two equal-sized whole bars aligned from 0 to 1. The top bar shows 3/4 (3 of 4 equal quarters). The bottom bar shows 2/3 (2 of 3 equal thirds). 3/4 reaches 1/12 farther than 2/3.",
+          "wholeLabel": "1 whole",
+          "seeExample": "See a homework example"
         }
       },
       "audience": {
@@ -20089,6 +20105,21 @@
             }
           },
           "ctaNote": "Create your parent account and choose Aivo Free. No credit card. Educational guidance, not a diagnosis."
+        },
+        "reportPreview": {
+          "eyebrow": "Parent IEP progress report",
+          "badge": "Illustrative example",
+          "goalTitle": "Goal: Compare fractions with unlike denominators",
+          "evidenceLine": "1 solved independently · 2 solved with a visual hint",
+          "nextStep": "Next step: Practice placing 2/3 and 3/4 on the same number line before moving to mixed numbers.",
+          "cadenceNote": "Delivered monthly on Aivo Pro and weekly on Aivo Premium. Supplements your child's official school IEP; does not replace school IEP decisions."
+        },
+        "careTeamPreview": {
+          "eyebrow": "Optional care-team sharing",
+          "badge": "Parent-controlled",
+          "title": "Keep every adult aligned without re-explaining homework",
+          "body": "Add a second parent or caregiver on Aivo Pro, or expand to three additional caregivers, one therapist, and one optional teacher on Aivo Premium.",
+          "boundaryNote": "Every invitation is optional and managed by the primary parent. Revoking access takes effect immediately."
         }
       },
       "ongoing": {
@@ -20138,7 +20169,8 @@
         "free": "Free",
         "schoolQuoted": "Schools & districts: per-seat, quoted",
         "seePricing": "See pricing",
-        "unavailable": "See pricing"
+        "unavailable": "See pricing",
+        "readExperiences": "Family experiences"
       }
     },
     "gtm": {
@@ -20879,6 +20911,14 @@
               {
                 "q": "What happens after the assessment?",
                 "a": "Keep learning on Aivo Free, or choose a paid plan if you want more — it is your choice. The profile keeps updating as your learner works, and you decide who else can see it."
+              },
+              {
+                "q": "How does AI Homework Helper handle time limits?",
+                "a": "Aivo Pro includes 120 active engaged minutes per subscription month for AI Homework Helper and pauses cleanly while preserving unfinished work if the monthly balance runs out. Regular adapted lessons remain open. Aivo Premium includes unlimited AI Homework Helper."
+              },
+              {
+                "q": "Do I have to invite my child's teacher or therapist?",
+                "a": "No. Every care-team invitation is optional and parent-controlled. You can share summaries privately yourself, invite a caregiver on Aivo Pro, or invite caregivers, a therapist, and an optional teacher on Aivo Premium whenever you choose."
               }
             ]
           }
@@ -22251,9 +22291,20 @@
         "weeklyMinutes": "{minutes} minutes of instruction a week",
         "weeklyUnlimited": "Unlimited instruction time",
         "seatsNone": "Primary parent account only — no additional care-team seats",
+        "seatsParentsOnly": "{parent} parent accounts — no additional care-team seats",
         "seatsEach": "{each, plural, one {One care-team seat each} other {# care-team seats each}} for a caregiver, a teacher and a therapist",
-        "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}"
-      }
+        "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}",
+        "homeworkNotIncluded": "AI Homework Helper available on paid plans",
+        "homeworkMonthlyMinutes": "AI Homework Helper: {minutes} active minutes a month",
+        "homeworkUnlimited": "Unlimited AI Homework Helper",
+        "iepReportsNone": "Parent IEP progress reports included on paid plans",
+        "iepReportsMonthly": "Monthly parent IEP progress report & recommendations",
+        "iepReportsWeekly": "Weekly parent IEP progress report & recommendations",
+        "seatsParentsAndCaregivers": "{parent} parent accounts + {caregiver} additional caregiver",
+        "seatsFullTeam": "{parent} parent accounts + {caregiver} caregivers + {therapist} therapist + {teacher} optional teacher"
+      },
+      "proPremiumDiffBanner": "Aivo Premium is {diff} more each month than Aivo Pro — adding unlimited AI Homework Helper, weekly parent IEP progress reports, all subjects, and therapist + optional teacher + extra caregiver seats.",
+      "readExperiencesLink": "Read de-identified family experiences from the Aivo pilot →"
     },
     "appDownload": {
       "prompt": "Prefer the app? Continue on iOS or Android.",
@@ -22921,7 +22972,7 @@
                 {
                   "icon": "💳",
                   "title": "Aivo Pro",
-                  "sub": "$39.99/learner/mo · active"
+                  "sub": "View active plan, per-learner billing, and payment method"
                 },
                 {
                   "icon": "🛡️",

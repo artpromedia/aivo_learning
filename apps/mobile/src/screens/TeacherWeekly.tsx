@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, Linking, AppState } from "react-native";
+import { View, Pressable, StyleSheet, Linking, AppState } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
 import { createWeeklyPlan, correctWeeklyPlan, getLearningContexts, listWeeklyPlans, resolveWeeklyPlanConflict, withdrawWeeklyPlan, type LearningContext, type WeeklyPlan } from "@/lib/api/weekly-plans";
 import { getClassSyncOverview, type ClassSyncOverviewData } from "@/lib/api/class-sync";

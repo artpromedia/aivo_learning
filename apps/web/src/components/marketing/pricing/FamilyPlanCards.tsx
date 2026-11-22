@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, BookOpen, Check, Clock, Home, Sparkles, Users, UsersRound } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ClipboardCheck, Clock, FileText, Home, Sparkles, Users, UsersRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CatalogFacts, FamilyPlanId, FamilyPlanVM } from "@/lib/marketing/family-pricing-types";
 import { catalogFactsFromPlans, planFeatureRows, type FeatureRowKey } from "@/lib/marketing/plan-feature-rows";
@@ -30,6 +30,8 @@ const ICONS: Record<FamilyPlanId, React.ComponentType<{ className?: string }>> =
 };
 
 const ROW_ICONS: Record<FeatureRowKey, React.ComponentType<{ className?: string }>> = {
+  homework: ClipboardCheck,
+  iepReports: FileText,
   subjects: BookOpen,
   weeklyTime: Clock,
   careTeam: UsersRound,
@@ -62,6 +64,13 @@ export function FamilyPlanCards({
     return months > 0 ? months : null;
   }, [plans]);
 
+  const proPremiumDiff = React.useMemo(() => {
+    const pro = plans.find((p) => p.id === "pro" && p.amountCents > 0);
+    const premium = plans.find((p) => p.id === "premium" && p.amountCents > 0);
+    if (!pro || !premium || premium.amountCents <= pro.amountCents) return null;
+    return formatCents(premium.amountCents - pro.amountCents);
+  }, [plans]);
+
   const intervalBtn = (active: boolean) =>
     [
       "hit-target rounded-pill px-4 py-2 font-body text-sm font-bold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none",
@@ -84,6 +93,15 @@ export function FamilyPlanCards({
         </div>
       ) : null}
 
+      {proPremiumDiff ? (
+        <div
+          data-testid="pro-premium-diff-banner"
+          className="mb-6 rounded-2xl border border-subtle bg-surface px-5 py-3.5 text-center font-body text-sm font-semibold text-ink-2"
+        >
+          {t("proPremiumDiffBanner", { diff: proPremiumDiff })}
+        </div>
+      ) : null}
+
       <div className="grid items-stretch gap-[22px] md:grid-cols-2 xl:grid-cols-3">
         {plans.map((plan) => {
           const Icon = ICONS[plan.id];
@@ -103,7 +121,7 @@ export function FamilyPlanCards({
           return (
             <div
               key={plan.id}
-              data-plan={plan.id}
+              data-aivo-plan-card data-plan={plan.id}
               className={`relative flex flex-col rounded-card bg-card p-7 sm:p-8 ${
                 plan.featured ? "border-2 border-primary shadow-selected" : "border border-subtle shadow-card"
               }`}

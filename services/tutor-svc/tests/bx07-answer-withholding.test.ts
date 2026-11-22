@@ -25,7 +25,9 @@ import {
   learners,
   tutorSessions,
   learnerInterestSignals,
+  learnerPlanAssignments,
 } from "@aivo/db";
+import { FAMILY_OFFER_2026_11_VERSION } from "@aivo/billing-entitlements";
 import { exportMetrics } from "@aivo/observability";
 import { LADDER_LINES } from "@aivo/answer-withholding";
 
@@ -171,6 +173,7 @@ describe("BX07 homework helper", () => {
         [{ id: ASSIGNMENT, learnerId: LEARNER, subject: "math", detectedSubject: "MATH", status: "READY", homeworkMode: "STANDARD", extractedProblems: [{ number: 1, text: "What is 6 × 7?" }], adaptedProblems: structuredClone(PROBLEMS) }],
       ],
       [learners, [{ id: LEARNER, tenantId: null, parentId: null, userId: null }]],
+      [learnerPlanAssignments, [{ learnerId: LEARNER, planId: "premium", planVersion: FAMILY_OFFER_2026_11_VERSION, status: "active", sponsorshipType: "consumer" }]],
       [
         learnerInterestSignals,
         [{ slug: "dinosaurs", source: "self_report", polarity: 1, confidence: 1, observedAt: new Date() }],

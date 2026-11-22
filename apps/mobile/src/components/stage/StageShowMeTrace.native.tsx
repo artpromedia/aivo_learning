@@ -1,5 +1,6 @@
 import * as React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { placeItem, type ShowMePlan } from "@aivo/stage-engine/scene-engine";
 import { C, RADIUS } from "@mobile/theme";
 

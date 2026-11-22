@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { MobileButton, MobileCard, MobileState } from "@mobile/components/mobile-foundation";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import {

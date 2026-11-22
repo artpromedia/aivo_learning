@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "../ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
 import type { TodayPlanItemVM } from "@aivo/adaptive-states";
 import { C, FONT, GRADIENT_CTA, RADIUS, TARGET, shadow, shadowPurple } from "@mobile/theme";

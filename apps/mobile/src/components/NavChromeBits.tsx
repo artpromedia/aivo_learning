@@ -11,7 +11,8 @@
  *                       old behaviour of losing it silently.
  */
 import * as React from "react";
-import { View, Text, Pressable, Modal, StyleSheet } from "react-native";
+import { View, Pressable, Modal, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";

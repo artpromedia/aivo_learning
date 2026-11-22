@@ -6,7 +6,7 @@ import { Check, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { SignupPlanView } from "@/lib/api/signupPlan";
 
-/** "$39.99" from catalog cents — never a hardcoded literal. */
+/** "$119.00" from catalog cents — never a hardcoded literal. */
 export function formatMonthlyPrice(amountCents: number | null): string {
   return `$${((amountCents ?? 0) / 100).toFixed(2)}`;
 }

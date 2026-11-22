@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { learnerAccessGrants, learners } from "@aivo/db";
 import { buildApp } from "../server.js";
 import { requireLearnerAccess } from "../lib/learner-access.js";
+// These suites stub the database, so the plan cannot be resolved: they
+// exercise the routes with the Homework Helper gate open. The gate itself
+// is covered by homework-helper-gate.test.ts.
+import { permissiveHomeworkHelperGate } from "../lib/homework-helper.js";
 
 // Build a tiny in-memory DB stub that supports the single learners.id lookup
 // used by lib/learner-access.ts. requireLearnerAccess only calls
@@ -60,7 +64,7 @@ describe("homework-svc requireLearnerAccess scope check", () => {
 
   it("rejects POST /api/homework-sessions when caller does not own the learner", async () => {
     const db = makeDb([{ id: learnerId, userId: learnerUserId, parentId, tenantId }]);
-    const app = await buildApp({ skipAuth: true, db });
+    const app = await buildApp({ skipAuth: true, homeworkHelperGate: permissiveHomeworkHelperGate, db });
     // Inject a stranger's identity via the enterprise-core context. The
     // server.ts wires registerEnterpriseAuthHook only when !skipAuth — when
     // skipped, we attach the context manually so the scope check still has
@@ -85,7 +89,7 @@ describe("homework-svc requireLearnerAccess scope check", () => {
 
   it("allows POST /api/homework-sessions when the parent owns the learner", async () => {
     const db = makeDb([{ id: learnerId, userId: learnerUserId, parentId, tenantId }]);
-    const app = await buildApp({ skipAuth: true, db });
+    const app = await buildApp({ skipAuth: true, homeworkHelperGate: permissiveHomeworkHelperGate, db });
     app.addHook("onRequest", async (req) => {
       (req as any).enterpriseContext = {
         actorId: parentId,
@@ -112,7 +116,7 @@ describe("homework-svc requireLearnerAccess scope check", () => {
     // a different tenant, the scope check uses the resolved learner's
     // tenant.
     const db = makeDb([{ id: learnerId, userId: learnerUserId, parentId, tenantId }]);
-    const app = await buildApp({ skipAuth: true, db });
+    const app = await buildApp({ skipAuth: true, homeworkHelperGate: permissiveHomeworkHelperGate, db });
     app.addHook("onRequest", async (req) => {
       (req as any).enterpriseContext = {
         actorId: otherUserId,
@@ -238,7 +242,7 @@ describe("homework-svc requireLearnerAccess relationship policy", () => {
   });
 
   it("nonexistent learner over the wire → 403, never 404", async () => {
-    const app = await buildApp({ skipAuth: true, db: seed(false) });
+    const app = await buildApp({ skipAuth: true, homeworkHelperGate: permissiveHomeworkHelperGate, db: seed(false) });
     app.addHook("onRequest", async (req) => {
       (req as any).enterpriseContext = { ...teacher, sourceService: "test" };
     });

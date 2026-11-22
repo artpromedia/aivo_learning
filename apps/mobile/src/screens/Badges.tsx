@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, View, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { EngagementState } from "@mobile/shared";

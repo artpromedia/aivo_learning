@@ -353,7 +353,7 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   const quotesUrl = `/api/admin-svc/deals/${deal0.id}/quotes`;
   const draft = {
     expectedVersion: 1,
-    lines: [{ offerId: "enterprise", offerVersion: "2026-08-15.1", seats: 500 }],
+    lines: [{ offerId: "enterprise", offerVersion: "2026-11-21.1", seats: 500 }],
     ...term,
     billing: "invoice_net_terms",
     netTermsDays: 30,
@@ -616,7 +616,7 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   assert.equal(ent.retryable, true);
   assert.equal(ent.errorCode, "temporarily_unavailable");
   const lim = order.fulfillment.find((f: any) => f.step === "collaboration_limits");
-  assert.equal(lim.outcome.source, "catalog:premium@2026-08-15.1");
+  assert.equal(lim.outcome.source, "catalog:premium@2026-11-21.1");
   assert.equal(flaky.calls.seatPool, 1);
   assert.equal(flaky.calls.entitlements, 5);
   assert.ok(read.json().deal.capabilities.includes("sales.fulfillment.retry"));
@@ -690,9 +690,9 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   // The limits the issued quote carried (the catalog default, Premium's caps).
   assert.equal(contracts[0].collaborationLimitsProvisioned, true);
   assert.equal(contracts[0].parentsPerLearner, 2);
-  assert.equal(contracts[0].caregiversPerLearner, 2);
-  assert.equal(contracts[0].parentInvitedTherapistsPerLearner, 2);
-  assert.equal(contracts[0].parentInvitedTeachersPerLearner, 2);
+  assert.equal(contracts[0].caregiversPerLearner, 3);
+  assert.equal(contracts[0].parentInvitedTherapistsPerLearner, 1);
+  assert.equal(contracts[0].parentInvitedTeachersPerLearner, 1);
   assert.equal(contracts[0].collaborationLimitsReference, order.reference);
   const contractId = order.enterpriseContractId;
   const pools = await db.select().from(seatPools).where(eq(seatPools.tenantId, tenant.id));
@@ -768,7 +768,7 @@ test("S1: partner deal — transient billing failure stays pending, inventory is
       method: "POST",
       url: `/api/admin-svc/deals/${deal.id}/quotes`,
       headers: sales.auth,
-      payload: { expectedVersion: 1, lines: [{ offerId: "enterprise", offerVersion: "2026-08-15.1", seats: 60 }], ...term, billing: "card", netTermsDays: null, poReference: null },
+      payload: { expectedVersion: 1, lines: [{ offerId: "enterprise", offerVersion: "2026-11-21.1", seats: 60 }], ...term, billing: "card", netTermsDays: null, poReference: null },
     })
   ).json().quote;
   await app.inject({
@@ -889,7 +889,7 @@ test("S1: cross-lead isolation, cursor pagination and typed 404/422", { skip: SK
     method: "POST",
     url: `/api/admin-svc/deals/${crypto.randomUUID()}/quotes`,
     headers: sales.auth,
-    payload: { expectedVersion: 1, lines: [{ offerId: "enterprise", offerVersion: "2026-08-15.1", seats: 1 }], ...futureTerm(), billing: "card" },
+    payload: { expectedVersion: 1, lines: [{ offerId: "enterprise", offerVersion: "2026-11-21.1", seats: 1 }], ...futureTerm(), billing: "card" },
   });
   assert.equal(noDeal.statusCode, 404);
   assert.equal(noDeal.json().code, "deal_not_found");
@@ -912,7 +912,7 @@ test("S1: issue re-prices the draft — a stale price or an invalid draft is nev
   const { sql } = await import("drizzle-orm");
   const lead = await makeLead(db, { company: "Stale Prices Ltd" });
   const deal = (await app.inject({ method: "POST", url: "/api/admin-svc/deals", headers: sales.auth, payload: { leadId: lead.id } })).json().deal;
-  const body = { lines: [{ offerId: "enterprise", offerVersion: "2026-08-15.1", seats: 5 }], ...futureTerm(), billing: "card" };
+  const body = { lines: [{ offerId: "enterprise", offerVersion: "2026-11-21.1", seats: 5 }], ...futureTerm(), billing: "card" };
   const q1 = (await app.inject({ method: "POST", url: `/api/admin-svc/deals/${deal.id}/quotes`, headers: sales.auth, payload: { ...body, expectedVersion: 1 } })).json().quote;
   // Simulate a catalog price change after the draft was saved.
   await db.execute(sql`UPDATE sales_quotes SET price_digest = ${"0".repeat(64)} WHERE id = ${q1.id}`);
@@ -995,7 +995,7 @@ test("S1: quote pricing — term months, validation issues, client prices refuse
   assert.equal(termMonths("2027-08-15", "2027-09-20"), 2, "a partial month counts as one");
   assert.equal(termMonths("2027-01-01", "2027-01-10"), 1);
   const draft = parseQuoteDraft({
-    lines: [{ offerId: "enterprise", offerVersion: "2026-08-15.1", seats: 10 }],
+    lines: [{ offerId: "enterprise", offerVersion: "2026-11-21.1", seats: 10 }],
     termStart: "2020-01-01",
     termEnd: "2020-12-31",
     billing: "card",
@@ -1020,7 +1020,7 @@ test("S1: quote pricing — term months, validation issues, client prices refuse
 
 // ── round 2 follow-up: new customers, expansion/renewal, lifecycle endings ──
 
-const OFFER = { offerId: "enterprise", offerVersion: "2026-08-15.1" };
+const OFFER = { offerId: "enterprise", offerVersion: "2026-11-21.1" };
 
 /** quote → issue → accept → authorize for a deal; returns the order. */
 async function quoteToAuthorized(

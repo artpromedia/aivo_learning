@@ -1774,6 +1774,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/billing/admin/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/offers/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/billing/admin/offers/reconciliation/backfill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/billing/households/mine/summary": {
         parameters: {
             query?: never;
@@ -3052,6 +3151,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        offerVersion?: string;
                         householdDiscountPolicy?: {
                             version?: string;
                             tiers?: ({
@@ -3082,6 +3182,33 @@ export interface operations {
                             selfServeCheckout?: boolean;
                             annualCheckoutAvailable?: boolean;
                             features?: string[];
+                            offerVersion?: string;
+                            checkoutAvailable?: boolean;
+                            trialTermsStatus?: string;
+                            trialPromotable?: boolean;
+                            annualAmountCents?: null | number;
+                            collaborationLimits?: {
+                                parent?: null | number;
+                                caregiver?: null | number;
+                                therapist?: null | number;
+                                teacher?: null | number;
+                            } & {
+                                [key: string]: unknown;
+                            };
+                            homeworkHelper?: null | ({
+                                access?: string;
+                                monthlyActiveSeconds?: null | number;
+                                monthlyMinutes?: null | number;
+                                drawsOnWeeklyLearningPool?: boolean;
+                            } & {
+                                [key: string]: unknown;
+                            });
+                            parentIepReport?: null | ({
+                                access?: string;
+                                cadence?: string;
+                            } & {
+                                [key: string]: unknown;
+                            });
                         } & {
                             [key: string]: unknown;
                         })[];
@@ -3313,6 +3440,7 @@ export interface operations {
                     utmSource?: string;
                     utmMedium?: string;
                     utmCampaign?: string;
+                    offerVersion?: string;
                 } & {
                     [key: string]: unknown;
                 };
@@ -3328,6 +3456,14 @@ export interface operations {
                     "application/json": {
                         checkoutUrl: string;
                         sessionId?: string;
+                        offerVersion?: string;
+                        plan?: string;
+                        learnerId?: null | string;
+                        amountCents?: null | number;
+                        currency?: null | string;
+                        interval?: string;
+                        trialDays?: number;
+                        firstChargeAt?: string;
                         discount?: null | ({
                             code?: string;
                             reservationId?: string;
@@ -3376,6 +3512,25 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code: string;
+                        requestedOfferVersion?: string;
+                        offerVersion?: string;
+                        plan?: null | {
+                            [key: string]: unknown;
+                        };
                     } & {
                         [key: string]: unknown;
                     };

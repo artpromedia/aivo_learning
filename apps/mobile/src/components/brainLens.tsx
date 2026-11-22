@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations, useLocale } from "@mobile/i18n";

@@ -1,6 +1,7 @@
 import { useScienceTranslations } from "../mathMessagesNative";
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { DataTableChartNative } from "../../kit/DataTableChartNative";

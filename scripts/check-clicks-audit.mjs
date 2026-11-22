@@ -35,6 +35,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isApprovedMarketingBoundButton } from "./approved-marketing-click-bindings.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,6 +47,9 @@ const QUIET = args.has("--quiet");
 
 const SCRIPT_NAME = "check-clicks-audit";
 const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
+const approvedMarketingDir = path.join(ROOT, "apps/web/src/components/marketing/approved-family");
+const approvedBehavior = fs.readFileSync(path.join(approvedMarketingDir, "behaviors.js"), "utf8");
+const approvedMount = fs.readFileSync(path.join(approvedMarketingDir, "MarketingView.jsx"), "utf8");
 
 // ---------------------------------------------------------------------------
 // Allowlist — keep tight. Each entry needs a comment justifying why it's safe.
@@ -910,7 +914,8 @@ function scanFile(file, text) {
     }
 
     // ------- Inert button: no onClick, no submit-in-form, no link wrapper -------
-    if (tag.tagName === "button" && isInertButton(tag, ancestry)) {
+    if (tag.tagName === "button" && isInertButton(tag, ancestry) &&
+        !isApprovedMarketingBoundButton(rel0, attrs, approvedBehavior, approvedMount)) {
       pushFinding(
         "P1",
         file,

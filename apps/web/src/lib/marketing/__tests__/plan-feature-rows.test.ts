@@ -25,44 +25,50 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   selfServeCheckout: over.amountCents > 0,
   featured: over.id === "pro",
   signupHref: `https://app.aivolearning.com/signup?plan=${over.id}`,
-  decision: planDecision(over.id, { annualAmountCents: null }),
+  decision: planDecision(over.id, { annualAmountCents: null, offerVersion: "2026-11-21.1" }),
   ...over,
 });
 
-const free = plan({ id: "free", name: "Aivo Free", amountCents: 0, weeklyMinutes: 60 });
-const pro = plan({ id: "pro", name: "Aivo Pro", amountCents: 3999, selectableSubjectLimit: 2, seats: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 } });
+const free = plan({ id: "free", name: "Aivo Free", amountCents: 0, weeklyMinutes: 60, seats: { parent: 2, caregiver: 0, therapist: 0, teacher: 0 } });
+const pro = plan({ id: "pro", name: "Aivo Pro", amountCents: 11900, selectableSubjectLimit: 2, seats: { parent: 2, caregiver: 1, therapist: 0, teacher: 0 } });
 const premium = plan({
   id: "premium",
   name: "Aivo Premium",
-  amountCents: 5999,
+  amountCents: 14999,
   coreSubjectCount: 16,
   includedTutorCount: 14,
-  seats: { parent: 2, caregiver: 2, therapist: 2, teacher: 2 },
+  seats: { parent: 2, caregiver: 3, therapist: 1, teacher: 1 },
 });
 const facts: CatalogFacts = { totalTutors: 14, freeTutors: 2, freeWeeklyMinutes: 60, proSelectableSubjects: 2, trialDays: 14, trialNeedsCard: false };
 
 describe("planFeatureRows", () => {
-  it("free: core subjects, the weekly minute allowance, primary parent only", () => {
+  it("free (2026-11-21.1): homework paid-only, IEP reports paid-only, core subjects, weekly minute allowance, 2 parents only", () => {
     expect(planFeatureRows(free, facts)).toEqual([
+      { key: "homework", labelKey: "featureRows.homeworkNotIncluded", params: {} },
+      { key: "iepReports", labelKey: "featureRows.iepReportsNone", params: {} },
       { key: "subjects", labelKey: "featureRows.subjectsCore", params: { count: 3 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyMinutes", params: { minutes: 60 } },
-      { key: "careTeam", labelKey: "featureRows.seatsNone", params: {} },
+      { key: "careTeam", labelKey: "featureRows.seatsParentsOnly", params: { parent: 2 } },
     ]);
   });
 
-  it("pro: core + chosen subjects, unlimited time, one seat per invitable role (the parent seat not counted)", () => {
+  it("pro: 120 active min/mo homework, monthly IEP reports, core + 2 chosen subjects, unlimited regular time, 2 parents + 1 caregiver", () => {
     expect(planFeatureRows(pro, facts)).toEqual([
+      { key: "homework", labelKey: "featureRows.homeworkMonthlyMinutes", params: { minutes: 120 } },
+      { key: "iepReports", labelKey: "featureRows.iepReportsMonthly", params: {} },
       { key: "subjects", labelKey: "featureRows.subjectsPlus", params: { count: 3, selectable: 2 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
-      { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: 1 } },
+      { key: "careTeam", labelKey: "featureRows.seatsParentsAndCaregivers", params: { parent: 2, caregiver: 1 } },
     ]);
   });
 
-  it("premium: every subject with the catalog's total tutors, unlimited time, the larger care team", () => {
+  it("premium: unlimited homework, weekly IEP reports, all subjects/tutors, unlimited time, full care team with optional teacher", () => {
     expect(planFeatureRows(premium, facts)).toEqual([
+      { key: "homework", labelKey: "featureRows.homeworkUnlimited", params: {} },
+      { key: "iepReports", labelKey: "featureRows.iepReportsWeekly", params: {} },
       { key: "subjects", labelKey: "featureRows.subjectsAll", params: { tutors: 14 } },
       { key: "weeklyTime", labelKey: "featureRows.weeklyUnlimited", params: {} },
-      { key: "careTeam", labelKey: "featureRows.seatsEach", params: { each: 2 } },
+      { key: "careTeam", labelKey: "featureRows.seatsFullTeam", params: { parent: 2, caregiver: 3, therapist: 1, teacher: 1 } },
     ]);
   });
 
@@ -77,20 +83,20 @@ describe("planFeatureRows", () => {
         instruction: { kind: "weekly_cap", minutesPerWeek: 45, pooledAcrossSubjects: true },
       },
     }, facts);
-    expect(rows[0].params).toEqual({ count: 3 });
-    expect(rows[1].params).toEqual({ minutes: 45 });
+    expect(rows.find((r) => r.key === "subjects")?.params).toEqual({ count: 3 });
+    expect(rows.find((r) => r.key === "weeklyTime")?.params).toEqual({ minutes: 45 });
     expect(
       planFeatureRows({
         ...pro,
         selectableSubjectLimit: 99,
         decision: { ...pro.decision, subjects: { ...pro.decision.subjects, chooseUpTo: 4 } },
-      }, facts)[0].params,
+      }, facts).find((r) => r.key === "subjects")?.params,
     ).toEqual({ count: 3, selectable: 4 });
-    expect(planFeatureRows(premium, { ...facts, totalTutors: 16 })[0].params).toEqual({ tutors: 14 });
+    expect(planFeatureRows(premium, { ...facts, totalTutors: 16 }).find((r) => r.key === "subjects")?.params).toEqual({ tutors: 14 });
   });
 
   it("premium uses its decision's catalog-wide tutor count", () => {
-    expect(planFeatureRows(premium, { ...facts, totalTutors: null })[0]).toEqual({
+    expect(planFeatureRows(premium, { ...facts, totalTutors: null }).find((r) => r.key === "subjects")).toEqual({
       key: "subjects",
       labelKey: "featureRows.subjectsAll",
       params: { tutors: 14 },
@@ -102,7 +108,7 @@ describe("planFeatureRows", () => {
       ...pro,
       selectableSubjectLimit: 0,
       decision: { ...pro.decision, subjects: { ...pro.decision.subjects, chooseUpTo: 0 } },
-    }, facts)[0]).toEqual({
+    }, facts).find((r) => r.key === "subjects")).toEqual({
       key: "subjects",
       labelKey: "featureRows.subjectsCore",
       params: { count: 3 },
@@ -143,8 +149,6 @@ describe("planFeatureRows", () => {
   });
 
   it("unequal per-role caps list every role instead of pooling them into one number", () => {
-    // A family cannot spend a teacher seat on a second caregiver, so 2/1/1 is
-    // never "4 seats": each role keeps its own figure.
     expect(planFeatureRows({
       ...pro,
       decision: {
@@ -170,7 +174,21 @@ describe("planFeatureRows", () => {
         ...free,
         decision: {
           ...free.decision,
+          collaboration: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 },
+        },
+      },
+      {
+        ...free,
+        decision: {
+          ...free.decision,
           collaboration: { parent: 1, caregiver: null, therapist: 0, teacher: 0 },
+        },
+      },
+      {
+        ...pro,
+        decision: {
+          ...pro.decision,
+          collaboration: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 },
         },
       },
       {
@@ -195,7 +213,26 @@ describe("planFeatureRows", () => {
         seen.add(name);
       }
     }
-    expect([...seen].sort()).toEqual(["seatsEach", "seatsNone", "seatsPerRole", "seatsUnspecified", "subjectsAll", "subjectsCore", "subjectsPlus", "weeklyMinutes", "weeklyUnlimited"]);
+    expect([...seen].sort()).toEqual([
+      "homeworkMonthlyMinutes",
+      "homeworkNotIncluded",
+      "homeworkUnlimited",
+      "iepReportsMonthly",
+      "iepReportsNone",
+      "iepReportsWeekly",
+      "seatsEach",
+      "seatsFullTeam",
+      "seatsNone",
+      "seatsParentsAndCaregivers",
+      "seatsParentsOnly",
+      "seatsPerRole",
+      "seatsUnspecified",
+      "subjectsAll",
+      "subjectsCore",
+      "subjectsPlus",
+      "weeklyMinutes",
+      "weeklyUnlimited",
+    ]);
   });
 });
 

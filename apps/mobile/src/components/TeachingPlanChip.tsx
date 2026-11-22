@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import type { RepresentationState } from "@/lib/lesson-shell/representations";

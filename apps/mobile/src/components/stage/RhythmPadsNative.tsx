@@ -6,7 +6,8 @@
  * get the oops copy, a replay and a reset — never a red X.
  */
 import * as React from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View, findNodeHandle } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, View, findNodeHandle } from "react-native";
+import { Text } from "../ApprovedType";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { isAnswerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";

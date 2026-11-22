@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { useRouteIntent } from "@mobile/AppContext";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";

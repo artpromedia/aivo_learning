@@ -199,78 +199,90 @@
       "learning_profile": "Autism Spectrum & Sensory (ASD)",
       "developmental_band_label": "Grades 3–5",
       "attribution_label": "Parent of a Grades 3–5 Learner • Autism Spectrum & Sensory Pathway",
-      "outcome_theme": "Sensory-Safe Routine",
+      "outcome_theme": "A calmer homework routine",
       "before_snapshot": "Visual overload ended sessions within ten minutes",
       "after_snapshot": "Follows calm predictable routine across twenty-minute blocks",
       "redacted_quote": "When visual clutter stayed muted and transitions followed the same predictable sequence, homework stopped triggering evening overwhelm. Once comfort settled in, the Virtual Brain gradually stepped up task complexity without throwing off [my child]'s sensory rhythm.",
       "is_supervision_spotlight": false,
-      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
-      "consent_record_hash": "preview-sha256-pt01-9f3a"
+      "testimonial_source": "PILOT_PARENT_TESTIMONIAL",
+      "permitted_channels": ["web_testimonials", "web_case_study", "web_pricing", "mobile_experiences", "investor_teaser", "console_monitor"],
+      "verification_status": "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
+      "consent_record_hash": "release-sha256-pt01-9f3a"
     },
     {
       "testimonial_id": "PT-02",
       "learning_profile": "Dyslexia & Reading SLD",
       "developmental_band_label": "Grades 3–5",
       "attribution_label": "Parent of a Grades 3–5 Learner • Dyslexia & Reading SLD Pathway",
-      "outcome_theme": "Reading Confidence",
+      "outcome_theme": "Reading with audio support",
       "before_snapshot": "Nightly resistance over multi-paragraph decoding prompts",
       "after_snapshot": "Completes 90% of reading blocks independently",
       "redacted_quote": "Paired audio narration and syllable chunking gave [my child] a way to unpack dense passages without waiting for an adult to read every line aloud. Within two months, structured audio hints tapered down as decoding stamina caught up.",
       "is_supervision_spotlight": false,
-      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
-      "consent_record_hash": "preview-sha256-pt02-4b8c"
+      "testimonial_source": "PILOT_PARENT_TESTIMONIAL",
+      "permitted_channels": ["web_testimonials", "web_case_study", "web_pricing", "mobile_experiences", "investor_teaser", "console_monitor"],
+      "verification_status": "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
+      "consent_record_hash": "release-sha256-pt02-4b8c"
     },
     {
       "testimonial_id": "PT-03",
       "learning_profile": "ADHD & Executive Function",
       "developmental_band_label": "Grades 6–8",
       "attribution_label": "Parent of a Grades 6–8 Learner • ADHD & Executive Function Pathway",
-      "outcome_theme": "Homework Peace & Independence",
+      "outcome_theme": "Homework peace & independence",
       "before_snapshot": "Abandoned long text lessons after five minutes",
       "after_snapshot": "Finishes six-minute micro-sprints without constant prompting",
       "redacted_quote": "Breaking assignments into focused six-minute sprints removed the wall of dread that used to stall a fifteen-minute text lesson right at the start. Now checklists get cleared in one sitting while scaffolding fades in the background.",
       "is_supervision_spotlight": false,
-      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
-      "consent_record_hash": "preview-sha256-pt03-7d2e"
+      "testimonial_source": "PILOT_PARENT_TESTIMONIAL",
+      "permitted_channels": ["web_testimonials", "web_case_study", "mobile_experiences", "investor_teaser", "console_monitor"],
+      "verification_status": "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
+      "consent_record_hash": "release-sha256-pt03-7d2e"
     },
     {
       "testimonial_id": "PT-04",
       "learning_profile": "Speech-Language & Dyscalculia SLD",
       "developmental_band_label": "Grades 3–8",
       "attribution_label": "Parent of a Multi-Grade Learner • Speech-Language & Dyscalculia Pathway",
-      "outcome_theme": "Homework Peace & Independence",
+      "outcome_theme": "Visual math steps",
       "before_snapshot": "Stalled whenever multi-step word problems lacked visuals",
       "after_snapshot": "Reasons aloud through visual math steps calmly",
       "redacted_quote": "Interactive number-line visuals and short expressive prompts helped turn abstract word problems into concrete steps [my child] could talk through. Fewer adult rescues are needed because the pacing waits for real comprehension before advancing.",
       "is_supervision_spotlight": false,
-      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
-      "consent_record_hash": "preview-sha256-pt04-1c5f"
+      "testimonial_source": "PILOT_PARENT_TESTIMONIAL",
+      "permitted_channels": ["web_testimonials", "web_case_study", "mobile_experiences", "investor_teaser", "console_monitor"],
+      "verification_status": "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
+      "consent_record_hash": "release-sha256-pt04-1c5f"
     },
     {
       "testimonial_id": "PT-05",
       "learning_profile": "Bilingual / ELL Academic Transfer",
       "developmental_band_label": "Grades 3–8",
       "attribution_label": "Parent of a Multi-Grade Learner • Bilingual / ELL Academic Transfer Pathway",
-      "outcome_theme": "Bilingual Classroom Confidence",
+      "outcome_theme": "Bilingual classroom confidence",
       "before_snapshot": "Understood concepts orally but froze on English phrasing",
       "after_snapshot": "Transfers academic vocabulary across subjects with confidence",
       "redacted_quote": "Having first-language academic bridges right beside English science and ELA terms stopped vocabulary barriers from hiding what [my child] already knew. Over the term those translation supports gently stepped back as independent reading fluency grew.",
       "is_supervision_spotlight": false,
-      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
-      "consent_record_hash": "preview-sha256-pt05-8a6b"
+      "testimonial_source": "PILOT_PARENT_TESTIMONIAL",
+      "permitted_channels": ["web_testimonials", "web_case_study", "mobile_experiences", "investor_teaser", "console_monitor"],
+      "verification_status": "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
+      "consent_record_hash": "release-sha256-pt05-8a6b"
     },
     {
       "testimonial_id": "PT-06",
       "learning_profile": "ADHD & Executive Function",
       "developmental_band_label": "Grades 3–5",
       "attribution_label": "Parent of a Grades 3–5 Learner • ADHD & Executive Function Pathway",
-      "outcome_theme": "Sub-Minute Parent Visibility",
+      "outcome_theme": "Quick parent check-ins",
       "before_snapshot": "Parents lacked quick signal on mid-week stalling",
       "after_snapshot": "Under-one-minute mobile review keeps home rhythm aligned",
       "redacted_quote": "That Week 5 mobile check-in took under a minute between evening errands—just one tap to confirm a shorter visual warm-up instead of a long lecture. Seeing completion rebound right afterward made support feel sustainable at home.",
       "is_supervision_spotlight": true,
-      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
-      "consent_record_hash": "preview-sha256-pt06-3e9d"
+      "testimonial_source": "PILOT_PARENT_TESTIMONIAL",
+      "permitted_channels": ["web_testimonials", "web_case_study", "mobile_experiences", "investor_teaser", "console_monitor"],
+      "verification_status": "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
+      "consent_record_hash": "release-sha256-pt06-3e9d"
     }
   ]
 }

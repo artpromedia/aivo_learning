@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, AccessibilityInfo, ActivityIndicator } from "react-native";
+import { View, Pressable, StyleSheet, AccessibilityInfo, ActivityIndicator } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";

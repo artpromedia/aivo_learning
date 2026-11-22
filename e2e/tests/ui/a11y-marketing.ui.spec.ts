@@ -89,40 +89,38 @@ test.describe("keyboard-only navigation", () => {
 
   test("every primary-nav entry is reachable by Tab alone", async ({ page }) => {
     await page.goto("/");
-    // The header nav is three audience MENU BUTTONS plus the direct Pricing
-    // link — reachability means every top-level entry takes keyboard focus,
-    // and an opened menu exposes its item links to Tab.
-    const entries = page.locator("header nav > a[href], header nav > button");
-    const expectedCount = await entries.count();
+    const nav = page.locator('header nav[aria-label="Primary"]');
+    const entries = nav.locator(":scope > a[href], :scope > details > summary");
+    const allEntries = await entries.all();
+    const expectedIndices: number[] = [];
+    for (const [index, entry] of allEntries.entries()) {
+      if (await entry.isVisible()) expectedIndices.push(index);
+    }
+    const expectedCount = expectedIndices.length;
     expect(expectedCount).toBeGreaterThanOrEqual(4);
 
-    const reached = new Set<string>();
+    const reached = new Set<number>();
     // Tab through the header; bounded so a keyboard trap fails loudly instead
     // of hanging.
     for (let presses = 0; presses < 40 && reached.size < expectedCount; presses++) {
       await page.keyboard.press("Tab");
-      const id = await page.evaluate(() => {
-        const el = document.activeElement as HTMLElement | null;
-        if (!el || !el.closest("header nav")) return null;
-        if (el.tagName === "A") return `a:${el.getAttribute("href")}`;
-        if (el.tagName === "BUTTON") return `b:${el.textContent?.trim()}`;
-        return null;
-      });
-      if (id) reached.add(id);
+      const index = await entries.evaluateAll((els) => els.findIndex((el) => el === document.activeElement));
+      if (expectedIndices.includes(index)) reached.add(index);
     }
     expect(reached.size).toBe(expectedCount);
 
     // A menu opened from the keyboard exposes its links to Tab.
-    await page.locator("header nav > button").first().focus();
+    const group = nav.locator(":scope > details").first();
+    await group.locator("summary").focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator("#marketing-megamenu")).toBeVisible();
+    await expect(group).toHaveAttribute("open", "");
     const panelReached = new Set<string>();
     for (let presses = 0; presses < 30; presses++) {
       await page.keyboard.press("Tab");
-      const href = await page.evaluate(() => {
-        const el = document.activeElement as HTMLElement | null;
-        return el && el.tagName === "A" && el.closest("#marketing-megamenu")
-          ? el.getAttribute("href")
+      const href = await group.evaluate((el) => {
+        const focused = document.activeElement;
+        return focused instanceof HTMLAnchorElement && el.contains(focused)
+          ? focused.getAttribute("href")
           : null;
       });
       if (href) panelReached.add(href);

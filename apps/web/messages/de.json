@@ -11155,7 +11155,8 @@
         "privacy": "Datenschutz",
         "terms": "Nutzungsbedingungen",
         "coppa": "COPPA-Hinweis",
-        "ferpa": "FERPA-Hinweis"
+        "ferpa": "FERPA-Hinweis",
+        "familyExperiences": "Familienerfahrungen"
       },
       "descriptions": {
         "howItWorks": "Vom ersten Lerncheck zu täglichen Lektionen",
@@ -14820,8 +14821,8 @@
       },
       "hero": {
         "eyebrow": "Neurodivers-orientiertes adaptives Lernen und Lernendenunterstützung",
-        "headline": "Jeder Lernende verstanden. Jede Lektion angepasst. Alle Erwachsenen auf einer Linie.",
-        "body": "Aivo bietet Lernenden, die mit herkömmlichem Unterricht Schwierigkeiten haben, personalisierte tägliche Unterstützung, hält Familien und Lehrkräfte auf einer Linie und verwandelt Lernaktivitäten in Fortschrittsnachweise, auf die Erwachsene reagieren können.",
+        "headline": "Hausaufgabenhilfe, die genau dort ansetzt, wo Ihr Kind feststeckt.",
+        "body": "Schrittweise Hausaufgabenhilfe, angepasste tägliche Lektionen und verständliche IEP-Fortschrittsberichte halten Eltern und Begleitpersonen auf dem gleichen Stand.",
         "card": {
           "title": "Mayas Plan für heute",
           "subtitle": "Aus ihrem Lernendenprofil · nach jeder Sitzung aktualisiert",
@@ -14832,8 +14833,8 @@
           "why": "Maya hat am Dienstag 3/4 und 4/3 verwechselt. Nova erklärt es mit visuellen Bruchbalken neu, bevor neuer Stoff kommt.",
           "transparency": "Auch Erwachsene sehen diese Begründung. Nichts ist eine Blackbox."
         },
-        "offerDetails": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free auf dem Tarif-Bildschirm. Keine Kreditkarte.",
-        "scopeLine": "Pädagogische Orientierung, keine Autismus- oder medizinische Diagnose.",
+        "offerDetails": "Kostenlose Einschätzung. Keine Karte zum Starten nötig.",
+        "scopeLine": "Pädagogische Orientierung, keine medizinische oder klinische Diagnose.",
         "forSchools": "Schulen & Schulbezirke",
         "forPartners": "Für Partner",
         "coach": {
@@ -14845,6 +14846,17 @@
           "question": "Welcher Balken zeigt drei Viertel?",
           "planLabel": "Plan für heute",
           "caption": "Illustrative Ansichten mit einem synthetischen Lernenden — keine Produktaufnahmen."
+        },
+        "fractionDiagram": {
+          "stageLabel": "Hausaufgabenhilfe",
+          "prompt": "Vergleiche 3/4 und 2/3",
+          "tutorHint": "Beide Balken zeigen dasselbe Ganze. 3/4 reicht 1/12 weiter als 2/3.",
+          "parentNote": "Elternansicht: Brüche mit einem visuellen Hinweis verglichen.",
+          "toggleShowLabel": "1/12-Hinweis zeigen",
+          "toggleHideLabel": "1/12-Hinweis ausblenden",
+          "accessibleSummary": "Zwei gleich große Ganzheitsbalken von 0 bis 1. Oben 3/4 (3 von 4 Vierteln), unten 2/3 (2 von 3 Dritteln). 3/4 ist um 1/12 größer als 2/3.",
+          "wholeLabel": "1 Ganzes",
+          "seeExample": "Hausaufgabenbeispiel ansehen"
         }
       },
       "audience": {
@@ -15145,6 +15157,21 @@
             }
           },
           "ctaNote": "Erstellen Sie Ihr Elternkonto und wählen Sie Aivo Free. Keine Kreditkarte. Pädagogische Orientierung, keine Diagnose."
+        },
+        "reportPreview": {
+          "eyebrow": "IEP-Fortschrittsbericht für Eltern",
+          "badge": "Beispielansicht",
+          "goalTitle": "Ziel: Brüche mit ungleichen Nennern vergleichen",
+          "evidenceLine": "1 selbstständig gelöst · 2 mit visuellem Hinweis gelöst",
+          "nextStep": "Nächster Schritt: 2/3 und 3/4 gemeinsam auf einem Zahlenstrahl einordnen.",
+          "cadenceNote": "Monatlich in Aivo Pro und wöchentlich in Aivo Premium. Ergänzt den offiziellen Schul-IEP und ersetzt keine schulischen Entscheidungen."
+        },
+        "careTeamPreview": {
+          "eyebrow": "Optionale Einbindung des Begleitteams",
+          "badge": "Elterngesteuert",
+          "title": "Alle Erwachsenen abstimmen, ohne Hausaufgaben neu zu erklären",
+          "body": "Fügen Sie in Aivo Pro ein zweites Elternteil und eine Betreuungsperson hinzu oder erweitern Sie in Aivo Premium um drei Betreuungspersonen, eine Therapiefachkraft und eine optionale Lehrkraft.",
+          "boundaryNote": "Jede Einladung ist optional und wird vom Hauptelternteil verwaltet. Ein Widerruf wirkt sofort."
         }
       },
       "ongoing": {
@@ -15194,7 +15221,8 @@
         "free": "Kostenlos",
         "schoolQuoted": "Schulen & Schulbezirke: Preise pro Sitzplatz auf Anfrage",
         "seePricing": "Preise ansehen",
-        "unavailable": "Preise ansehen"
+        "unavailable": "Preise ansehen",
+        "readExperiences": "Familienerfahrungen"
       }
     },
     "gtm": {
@@ -15935,6 +15963,14 @@
               {
                 "q": "Was passiert nach der Einstufung?",
                 "a": "Lernen Sie mit Aivo Free weiter oder wählen Sie einen kostenpflichtigen Tarif, wenn Sie mehr möchten — Sie entscheiden. Das Profil aktualisiert sich, während Ihr Kind lernt, und Sie bestimmen, wer es noch sehen darf."
+              },
+              {
+                "q": "Wie geht die KI-Hausaufgabenhilfe mit Zeitlimits um?",
+                "a": "Aivo Pro enthält 120 aktive Minuten pro Abomonat für die KI-Hausaufgabenhilfe und sichert angefangene Aufgaben beim Pausieren. Reguläre Lektionen bleiben offen. Aivo Premium bietet unbegrenzte KI-Hausaufgabenhilfe."
+              },
+              {
+                "q": "Muss ich die Lehrkraft oder Therapiefachkraft einladen?",
+                "a": "Nein. Alle Einladungen sind optional und werden vollständig von den Eltern gesteuert."
               }
             ]
           }
@@ -17307,9 +17343,20 @@
         "weeklyMinutes": "{minutes} Minuten Unterricht pro Woche",
         "weeklyUnlimited": "Unbegrenzte Unterrichtszeit",
         "seatsNone": "Nur das Hauptelternkonto – keine zusätzlichen Plätze für das Betreuungsteam",
+        "seatsParentsOnly": "{parent} Elternkonten — keine zusätzlichen Betreuungsteam-Plätze",
         "seatsEach": "{each, plural, one {Je ein Betreuungsteam-Platz} other {Je # Betreuungsteam-Plätze}} für eine betreuende Person, eine Lehrkraft und eine:n Therapeut:in",
-        "seatsPerRole": "Betreuungsteam-Plätze: {caregiver, plural, one {# betreuende Person} other {# Betreuende}} · {teacher, plural, one {# Lehrkraft} other {# Lehrkräfte}} · {therapist, plural, one {# Therapeut:in} other {# Therapeut:innen}}"
-      }
+        "seatsPerRole": "Betreuungsteam-Plätze: {caregiver, plural, one {# betreuende Person} other {# Betreuende}} · {teacher, plural, one {# Lehrkraft} other {# Lehrkräfte}} · {therapist, plural, one {# Therapeut:in} other {# Therapeut:innen}}",
+        "homeworkNotIncluded": "KI-Hausaufgabenhilfe in den kostenpflichtigen Tarifen enthalten",
+        "homeworkMonthlyMinutes": "KI-Hausaufgabenhilfe: {minutes} aktive Minuten pro Monat",
+        "homeworkUnlimited": "Unbegrenzte KI-Hausaufgabenhilfe",
+        "iepReportsNone": "IEP-Fortschrittsberichte für Eltern in kostenpflichtigen Tarifen enthalten",
+        "iepReportsMonthly": "Monatlicher IEP-Fortschrittsbericht & Empfehlungen für Eltern",
+        "iepReportsWeekly": "Wöchentlicher IEP-Fortschrittsbericht & Empfehlungen für Eltern",
+        "seatsParentsAndCaregivers": "{parent} Elternkonten + {caregiver} weitere Betreuungsperson",
+        "seatsFullTeam": "{parent} Elternkonten + {caregiver} Betreuungspersonen + {therapist} Therapiefachkraft + {teacher} optionale Lehrkraft"
+      },
+      "proPremiumDiffBanner": "Aivo Premium kostet {diff} mehr pro Monat als Aivo Pro — mit unbegrenzter KI-Hausaufgabenhilfe, wöchentlichen IEP-Elternberichten, allen Fächern sowie Plätzen für Therapiefachkraft, optionale Lehrkraft und weitere Betreuungspersonen.",
+      "readExperiencesLink": "Anonymisierte Familienerfahrungen aus dem Aivo-Pilotprojekt lesen →"
     },
     "appDownload": {
       "prompt": "Lieber die App? Weiter auf iOS oder Android.",
@@ -22068,7 +22115,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/Lernende:r/Monat · aktiv",
+                  "sub": "Aktiven Tarif, Abrechnung pro Kind und Zahlungsmethode ansehen",
                   "title": "Familien-Tarif"
                 },
                 {

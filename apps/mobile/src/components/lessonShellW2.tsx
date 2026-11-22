@@ -36,7 +36,8 @@
  *     zero animation). Tile words come from learner.lesson.presym.tiles.*.
  */
 import * as React from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Text } from "./ApprovedType";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell/client";

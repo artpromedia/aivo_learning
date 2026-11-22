@@ -28,6 +28,8 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/for-special-education", priority: 0.8, changeFrequency: "monthly" },
   { path: "/for-iep-integration", priority: 0.7, changeFrequency: "monthly" },
   { path: "/pricing", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/families/pricing", priority: 0.8, changeFrequency: "weekly" },
+  { path: "/testimonials", priority: 0.8, changeFrequency: "monthly" },
   { path: "/about", priority: 0.5, changeFrequency: "monthly" },
   { path: "/blog", priority: 0.5, changeFrequency: "weekly" },
   { path: "/careers", priority: 0.4, changeFrequency: "weekly" },

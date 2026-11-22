@@ -6,7 +6,7 @@
  * Plans (approved product policy — see docs/help-center-audit.md): four
  * customer-facing tiers — **Free, Aivo Pro, Aivo Premium, Aivo Enterprise**.
  * Paid self-serve plans (Pro, Premium) include a **14-day free trial with no
- * card required** (PLAN_CATALOG v2026-08-15.1); at trial end the family
+ * card required** (PLAN_CATALOG v2026-11-21.1); at trial end the family
  * chooses whether to add a payment method and continue. Free never needs a
  * card. Tutor access scales by tier: Free and Pro include a subset;
  * Premium and Enterprise include all 14 tutors.
@@ -94,9 +94,9 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
   {
     id: "pro",
     name: "Aivo Pro",
-    priceLabel: "$39.99/learner/month",
-    priceCents: 3999,
-    tagline: "More learning time and your choice of additional subjects.",
+    priceLabel: "$119/learner/month",
+    priceCents: 11900,
+    tagline: "Core plus 2 selected additional subjects, 120 active min/mo AI Homework Helper, and monthly IEP progress reports.",
     selfServe: true,
     trialDays: 14,
     trialCardRequired: false,
@@ -107,18 +107,20 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     weeklyInstructionMinutes: null,
     features: [
       "14-day free trial — no card required",
-      "Unlimited core Reading, Writing, and Math",
+      "Unlimited regular instruction in core Reading, Writing, and Math",
       "Choose 2 additional subjects (Pro additional-subject selection)",
-      "Full Virtual Brain and parent dashboard",
-      "Cancel anytime — cancel during the trial and you're never charged",
+      "AI Homework Helper: 120 active engaged minutes per subscription month",
+      "Monthly parent IEP progress report + recommendations",
+      "2 parent accounts (including primary) + 1 additional caregiver seat",
+      "Aivo Focus add-on sold separately",
     ],
   },
   {
     id: "premium",
     name: "Aivo Premium",
-    priceLabel: "$59.99/learner/month",
-    priceCents: 5999,
-    tagline: "Full access to all 14 tutors and subjects.",
+    priceLabel: "$149.99/learner/month",
+    priceCents: 14999,
+    tagline: "Unlimited AI Homework Helper, all 14 tutors and released family features, weekly IEP reports, and full care-team seats.",
     selfServe: true,
     trialDays: 14,
     trialCardRequired: false,
@@ -129,10 +131,11 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     weeklyInstructionMinutes: null,
     features: [
       "14-day free trial — no card required",
-      "All 14 AI tutors included (Premium tutor access)",
-      "All subjects unlocked",
-      "Full Virtual Brain, parent dashboard, and care-team invitations",
-      "Cancel anytime — cancel during the trial and you're never charged",
+      "Unlimited AI Homework Helper",
+      "All 14 AI tutors and all released family learning features unlocked",
+      "Weekly parent IEP progress report + recommendations",
+      "2 parent accounts + 3 additional caregivers + 1 therapist + 1 optional teacher seat",
+      "Aivo Focus add-on sold separately",
     ],
   },
   {

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, TextInput } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";

@@ -1,4 +1,17 @@
 {
+  "familyOfferCopy": {
+    "learn": "Learn",
+    "practice": "Practice",
+    "check": "Check",
+    "lessonProgress": "Lesson progress: {phase}",
+    "homeworkPaused": "Homework Helper is paused for this month",
+    "homeworkReset": "Your work is saved, and your regular lessons are still open. Your monthly Homework Helper minutes reset on {date}. A parent can check plan details anytime.",
+    "homeworkResetUnknown": "Your work is saved, and your regular lessons are still open. A parent can check your monthly reset date or plan options anytime.",
+    "regularLessons": "Go to regular lessons",
+    "savedNotes": "Keep my saved notes here",
+    "iepCadence": "IEP progress reports: monthly on Aivo Pro · weekly on Aivo Premium",
+    "iepDisclaimer": "Supplements your child's official school IEP; does not replace school IEP team decisions."
+  },
   "learnerOutcome": {
     "hearIt": "Hear it",
     "phaseLabel": "Lesson step",

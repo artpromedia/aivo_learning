@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Pressable, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { MobileCard, MobileButton } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";

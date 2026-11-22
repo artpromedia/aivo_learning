@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Alert, Linking, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Alert, Linking, ScrollView, View, useWindowDimensions } from "react-native";
+import { Text } from "../ApprovedType";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { TodayTask } from "@aivo/tutor-surface-protocol";

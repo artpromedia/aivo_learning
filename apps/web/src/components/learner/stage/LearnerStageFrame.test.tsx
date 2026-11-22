@@ -16,15 +16,15 @@ afterEach(async () => { await act(async () => root.unmount()); root = createRoot
 vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
 
 describe("LearnerStageFrame", () => {
-  it("keeps prompt, workspace, coach, exit and actions in semantic order", async () => {
+  it("keeps prompt, workspace, coach, exit and actions in semantic order without truncating the prompt", async () => {
     await act(async () => root.render(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
       slots={{ prompt: "مرحبا", workspace: "Workspace", coach: "Coach", exit: <button>Exit</button>, actions: <button>Next</button> }} />));
     const frame = host.querySelector("section")!;
     expect(frame.dir).toBe("rtl");
     expect(frame.getAttribute("aria-labelledby")).toBe("learner-stage-prompt");
     expect(frame.querySelector("header button")!.textContent).toBe("Exit");
-    expect(frame.querySelector("summary")!.textContent).toBe("مرحبا");
-    expect(frame.querySelector("details")!.open).toBe(false);
+    expect(frame.querySelector("#learner-stage-prompt")!.textContent).toBe("مرحبا");
+    expect(frame.querySelector("details")).toBeNull();
     expect(frame.querySelector("aside")!.textContent).toBe("Coach");
     expect(frame.querySelector("footer")!.textContent).toBe("Next");
     expect(document.documentElement.style.overflow).toBe("hidden");
@@ -35,15 +35,26 @@ describe("LearnerStageFrame", () => {
     expect(host.querySelector("aside")).toBeNull();
     expect(host.querySelectorAll("button")).toHaveLength(2);
   });
-  it("places progress in the same header and exposes the full prompt on disclosure", async () => {
+  it("places progress and phaseTrack in the header and renders full multi-clause prompts visibly", async () => {
     await act(async () => root.render(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
-      slots={{ prompt: "A complete long prompt", progress: "2 / 11", workspace: null, exit: <button>Exit</button>, actions: null }} />));
+      slots={{
+        prompt: "These pizzas started the same size. Compare how much pizza is left at the same speed.",
+        phaseTrack: <ol><li>Learn</li><li>Practice</li><li>Check</li></ol>,
+        progress: "2 / 11",
+        workspace: null,
+        coach: <div>Tutor guidance</div>,
+        exit: <button>Exit</button>,
+        actions: null,
+      }} />));
     expect(host.querySelector("header")!.textContent).toContain("2 / 11");
-    const disclosure = host.querySelector("details")!;
-    await act(async () => disclosure.querySelector("summary")!.click());
-    expect(disclosure.open).toBe(true);
-    expect(disclosure.querySelector("div")!.textContent).toBe("A complete long prompt");
-    expect(host.querySelector("aside")).toBeNull();
+    expect(host.querySelector("header")!.textContent).toContain("Learn");
+    expect(host.querySelector("#learner-stage-prompt")!.textContent).toBe(
+      "These pizzas started the same size. Compare how much pizza is left at the same speed.",
+    );
+    const helpBtn = Array.from(host.querySelectorAll("button")).find((b) => b.textContent === "Get help")!;
+    expect(helpBtn).toBeTruthy();
+    await act(async () => helpBtn.click());
+    expect(document.activeElement).toBe(host.querySelector("aside"));
   });
   it("ignores an identical in-flight activation without blocking exit", async () => {
     let resolve!: () => void;

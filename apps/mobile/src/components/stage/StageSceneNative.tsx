@@ -21,15 +21,8 @@
  * Incorrect answers never clear the learner's work.
  */
 import * as React from "react";
-import {
-  AccessibilityInfo,
-  PanResponder,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { AccessibilityInfo, PanResponder, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
 import { speakStageText } from "./stageSpeech";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";

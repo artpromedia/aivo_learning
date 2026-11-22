@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AppState, Platform, ScrollView, Text } from "react-native";
+import { AppState, Platform, ScrollView } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { currentDurableAccount } from "@mobile/lib/offline";

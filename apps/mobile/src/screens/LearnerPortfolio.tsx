@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ScrollView, Text } from "react-native";
+import { ScrollView } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { useSessionUserId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { lxStyles as styles } from "@mobile/components/learning-experience/ui";

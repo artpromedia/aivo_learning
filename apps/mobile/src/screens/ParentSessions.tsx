@@ -1,5 +1,6 @@
 import * as React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { api } from "@mobile/shared";
 import type { LessonRun, Session, MasteryMap, IEP, Report } from "@mobile/shared";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";

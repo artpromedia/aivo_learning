@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, ActivityIndicator, Image, StyleSheet } from "react-native";
+import { View, Pressable, ActivityIndicator, Image, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
 import { C, FONT, GRADIENT } from "@mobile/theme";
@@ -44,7 +45,8 @@ type Screen =
   | { kind: "review"; assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection } }
   | { kind: "ocrError" }
   | { kind: "unavailable" }
-  | { kind: "subLock"; detectedSubject: string | null };
+  | { kind: "subLock"; detectedSubject: string | null }
+  | { kind: "minutesPaused"; resetAt: string | null };
 
 /** Wire error codes that mean "tutor-svc is absent", rendered truthfully. */
 const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
@@ -83,6 +85,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const { navigate, setScreen: setAppScreen } = useApp();
   const { t } = useHomeworkMsg("learner.lesson.homework");
   const tm = useTranslations("mobile.pages.homework");
+  const offer = useTranslations("familyOfferCopy");
   const tFull = useTranslations();
   const { locale } = useLocale();
   const errorText = useErrorText();
@@ -174,7 +177,21 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         return { kind: "review", assignment };
       }
       const code = res.error?.code ?? "";
-      const details = (res.error?.details ?? {}) as { locked?: boolean; detectedSubject?: string };
+      const details = (res.error?.details ?? {}) as {
+        locked?: boolean;
+        detectedSubject?: string;
+        reason?: string;
+        resetAt?: string;
+      };
+      if (
+        code === "HOMEWORK_MINUTES_EXHAUSTED" ||
+        details.reason === "homework_monthly_minutes_exhausted"
+      ) {
+        return {
+          kind: "minutesPaused",
+          resetAt: typeof details.resetAt === "string" ? details.resetAt : null,
+        };
+      }
       if (code === "SUBSCRIPTION_REQUIRED" || details.locked === true) {
         return { kind: "subLock", detectedSubject: details.detectedSubject ?? null };
       }
@@ -623,6 +640,63 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             subjectLabel={subjectLabel}
             onPickAnother={goCapture}
           />
+        ) : null}
+
+        {screen.kind === "minutesPaused" ? (
+          <View
+            testID="homework-minutes-paused-card"
+            style={{
+              backgroundColor: C.card,
+              borderRadius: 18,
+              borderWidth: 1,
+              borderColor: C.border,
+              padding: 18,
+              gap: 10,
+            }}
+          >
+            <Text style={{ fontFamily: FONT.heading, fontSize: 18, fontWeight: "700", color: C.ink }}>
+              {offer("homeworkPaused")}
+            </Text>
+            <Text style={{ fontFamily: FONT.body, fontSize: 14, color: C.ink2, lineHeight: 20 }}>
+              {screen.resetAt
+                ? offer("homeworkReset", { date: new Date(screen.resetAt).toLocaleDateString(locale) })
+                : offer("homeworkResetUnknown")}
+            </Text>
+            <Pressable
+              onPress={() => setAppScreen("home")}
+              accessibilityRole="button"
+              testID="homework-paused-regular-lessons"
+              style={{
+                minHeight: 48,
+                borderRadius: 14,
+                backgroundColor: C.primary,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 16,
+              }}
+            >
+              <Text style={{ fontFamily: FONT.body, fontSize: 15, fontWeight: "700", color: C.white }}>
+                {offer("regularLessons")}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={goCapture}
+              accessibilityRole="button"
+              style={{
+                minHeight: 44,
+                borderRadius: 14,
+                borderWidth: 1,
+                borderColor: C.border,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 16,
+              }}
+            >
+              <Text style={{ fontFamily: FONT.body, fontSize: 14, fontWeight: "700", color: C.ink }}>
+                {offer("savedNotes")}
+              </Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {screen.kind === "capture" ? (

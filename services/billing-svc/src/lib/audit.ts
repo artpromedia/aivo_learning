@@ -96,6 +96,9 @@ export type BillingAuditEventType =
   | "learner.plan_assigned"
   | "learner.plan_upgraded"
   | "learner.plan_downgrade_scheduled"
+  // A paid assignment's unregistered plan_version was restamped from its
+  // purchase record (routes/offers.ts reconciliation backfill).
+  | "learner.plan_version_reconciled"
   | "learner.subject_selected"
   | "learner.subject_removed"
   | "learner.upgrade_requested"

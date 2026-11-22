@@ -67,6 +67,14 @@ export interface EffectivePlan {
   source: "assignment" | "tenant" | "none";
   /** The seat assignment's contract id, when there is one (billing-svc carries the same). */
   enterpriseContractId: string | null;
+  /**
+   * Start of the current billing period of a per-learner assignment, and the
+   * moment the assignment took effect. A monthly allowance (Homework Helper)
+   * is anchored on these. Both `null` when the plan did not come from an
+   * assignment.
+   */
+  currentPeriodStart: Date | null;
+  effectiveAt: Date | null;
 }
 
 /**
@@ -126,6 +134,8 @@ export async function loadLearnerPlan(
       selectedSubjects,
       source: "assignment",
       enterpriseContractId: assignment.enterpriseContractId ?? null,
+      currentPeriodStart: assignment.currentPeriodStart ?? null,
+      effectiveAt: assignment.effectiveAt ?? assignment.createdAt ?? null,
     };
   }
 
@@ -175,6 +185,8 @@ export async function loadLearnerPlan(
           selectedSubjects,
           source: "tenant",
           enterpriseContractId: null,
+          currentPeriodStart: null,
+          effectiveAt: null,
         };
       }
     }
@@ -189,5 +201,7 @@ export async function loadLearnerPlan(
     selectedSubjects,
     source: "none",
     enterpriseContractId: null,
+    currentPeriodStart: null,
+    effectiveAt: null,
   };
 }

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "../ApprovedType";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 
@@ -49,7 +50,7 @@ export function PlanStoreCard({
   storePriceLoadingLabel: string;
   /** Localized Play intro-offer line ("Intro offer: {price}"), or null. */
   offerChip: string | null;
-  /** Catalog price line (e.g. "$39.99") — rendered ONLY off store rails. */
+  /** Catalog price line (e.g. "$119") — rendered ONLY off store rails. */
   catalogPrice: string;
   /** Cadence suffix ("/month"), empty for free plans. */
   perMonthLabel: string;

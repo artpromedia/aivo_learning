@@ -972,6 +972,29 @@ const ENTITLEMENT_CALL_RES = [
   // sales pricing. Reading it is reading the catalog, like PLAN_CATALOG.
   /\bSEAT_LIST_RATE_CENTS\b/,
   /\benterpriseSeatListRateCents\s*\(/,
+  // Versioned consumer offers (packages/billing-entitlements/src/offers.ts,
+  // homework-helper.ts, parent-iep-report.ts). A paid learner's price, seat
+  // caps, Homework Helper allowance and parent IEP report cadence are read
+  // from the offer version stamped on the purchase; reading the offer
+  // registry or resolving one of those entitlements IS consulting the
+  // contract, like PLAN_CATALOG above.
+  /\bCONSUMER_OFFERS\b/,
+  /\bCONSUMER_OFFER_VERSIONS\b/,
+  /\bresolveOfferVersion\s*\(/,
+  /\bresolveAcquisitionOfferVersion\s*\(/,
+  /\bofferTermsFor\s*\(/,
+  /\bofferTermsForLearnerPlan\s*\(/,
+  /\bplanDefinitionForOffer\s*\(/,
+  /\bplanCatalogForOffer\s*\(/,
+  /\bcollaborationLimitForOffer\s*\(/,
+  /\blistAmountCentsForOffer\s*\(/,
+  /\bdisplayPriceForOffer\s*\(/,
+  /\bresolveHomeworkHelperEntitlement\s*\(/,
+  /\bresolveParentIepReportEntitlement\s*\(/,
+  // family-svc's parent IEP gate resolves the learner's plan and the
+  // entitlement above in one call (lib/parent-iep-reports.ts).
+  /\bresolveParentIepAccess\s*\(/,
+  /\bfamilyIepAccessDenial\s*\(/,
 ];
 
 function checkEntitlementGating(file, text) {

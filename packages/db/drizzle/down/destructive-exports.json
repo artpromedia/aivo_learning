@@ -1,4 +1,18 @@
 {
+  "0424_billing_snapshot_plan_version": [
+    {
+      "table": "billing_price_snapshots",
+      "columns": ["id", "plan_version"],
+      "where": "plan_version IS NOT NULL"
+    }
+  ],
+  "0423_family_offer_metering_and_reports": [
+    { "table": "homework_helper_usage_periods" },
+    { "table": "homework_helper_usage_sessions" },
+    { "table": "homework_helper_usage_events" },
+    { "table": "parent_iep_report_bundles" },
+    { "table": "parent_iep_report_deliveries" }
+  ],
   "0421_learner_experience_occurrences_and_enrichment": [
     { "table": "learner_plan_task_occurrences" },
     { "table": "learner_enrichment_sessions" },

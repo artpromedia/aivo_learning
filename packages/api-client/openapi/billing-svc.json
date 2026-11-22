@@ -62,6 +62,9 @@
                   ],
                   "additionalProperties": true,
                   "properties": {
+                    "offerVersion": {
+                      "type": "string"
+                    },
                     "householdDiscountPolicy": {
                       "type": "object",
                       "additionalProperties": true,
@@ -174,6 +177,96 @@
                             "type": "array",
                             "items": {
                               "type": "string"
+                            }
+                          },
+                          "offerVersion": {
+                            "type": "string"
+                          },
+                          "checkoutAvailable": {
+                            "type": "boolean"
+                          },
+                          "trialTermsStatus": {
+                            "type": "string"
+                          },
+                          "trialPromotable": {
+                            "type": "boolean"
+                          },
+                          "annualAmountCents": {
+                            "type": [
+                              "null",
+                              "integer"
+                            ]
+                          },
+                          "collaborationLimits": {
+                            "type": "object",
+                            "additionalProperties": true,
+                            "properties": {
+                              "parent": {
+                                "type": [
+                                  "null",
+                                  "integer"
+                                ]
+                              },
+                              "caregiver": {
+                                "type": [
+                                  "null",
+                                  "integer"
+                                ]
+                              },
+                              "therapist": {
+                                "type": [
+                                  "null",
+                                  "integer"
+                                ]
+                              },
+                              "teacher": {
+                                "type": [
+                                  "null",
+                                  "integer"
+                                ]
+                              }
+                            }
+                          },
+                          "homeworkHelper": {
+                            "type": [
+                              "null",
+                              "object"
+                            ],
+                            "additionalProperties": true,
+                            "properties": {
+                              "access": {
+                                "type": "string"
+                              },
+                              "monthlyActiveSeconds": {
+                                "type": [
+                                  "null",
+                                  "integer"
+                                ]
+                              },
+                              "monthlyMinutes": {
+                                "type": [
+                                  "null",
+                                  "integer"
+                                ]
+                              },
+                              "drawsOnWeeklyLearningPool": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "parentIepReport": {
+                            "type": [
+                              "null",
+                              "object"
+                            ],
+                            "additionalProperties": true,
+                            "properties": {
+                              "access": {
+                                "type": "string"
+                              },
+                              "cadence": {
+                                "type": "string"
+                              }
                             }
                           }
                         }
@@ -660,6 +753,9 @@
                   },
                   "utmCampaign": {
                     "type": "string"
+                  },
+                  "offerVersion": {
+                    "type": "string"
                   }
                 }
               }
@@ -682,6 +778,39 @@
                       "type": "string"
                     },
                     "sessionId": {
+                      "type": "string"
+                    },
+                    "offerVersion": {
+                      "type": "string"
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "learnerId": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "amountCents": {
+                      "type": [
+                        "null",
+                        "integer"
+                      ]
+                    },
+                    "currency": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    },
+                    "interval": {
+                      "type": "string"
+                    },
+                    "trialDays": {
+                      "type": "integer"
+                    },
+                    "firstChargeAt": {
                       "type": "string"
                     },
                     "discount": {
@@ -766,6 +895,42 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "requestedOfferVersion": {
+                      "type": "string"
+                    },
+                    "offerVersion": {
+                      "type": "string"
+                    },
+                    "plan": {
+                      "type": [
+                        "null",
+                        "object"
+                      ],
+                      "additionalProperties": true
                     }
                   }
                 }
@@ -5974,6 +6139,33 @@
             "required": true
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/billing/admin/offers": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/billing/admin/offers/reconciliation": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/billing/admin/offers/reconciliation/backfill": {
+      "post": {
         "responses": {
           "200": {
             "description": "Default Response"

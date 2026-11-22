@@ -1,5 +1,6 @@
 import * as React from "react";
-import { StyleSheet, Text, View, type TextProps } from "react-native";
+import { StyleSheet, View, type TextProps } from "react-native";
+import { Text } from "../../../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import type { HarmonySceneModel } from "@aivo/lesson-shell/client";

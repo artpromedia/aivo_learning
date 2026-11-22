@@ -1,5 +1,6 @@
 import * as React from "react";
-import { TextInput, type TextInputProps } from "react-native";
+import { type TextInputProps } from "react-native";
+import { TextInput } from "./ApprovedType";
 
 type Props = Pick<TextInputProps, "accessibilityLabel" | "editable" | "keyboardType" | "style"> & {
   value: number;

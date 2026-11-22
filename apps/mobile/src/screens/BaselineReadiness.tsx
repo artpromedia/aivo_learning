@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, TextInput, Modal, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Modal, ActivityIndicator, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import Svg, { Path } from "react-native-svg";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";

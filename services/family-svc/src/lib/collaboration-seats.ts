@@ -42,6 +42,7 @@ import {
   isPlanId,
   normalizeStoredPlan,
   PLAN_CATALOG_VERSION,
+  resolveAcquisitionOfferVersion,
   type CollaborationRole,
   type RelationshipSource,
   type CollaborationAction,
@@ -58,7 +59,16 @@ const ACTIVE_ASSIGNMENT_STATUSES = ["active", "trialing", "grace", "past_due"] a
 
 export interface LearnerPlanContext {
   planId: PlanId;
+  /**
+   * The version stamped on the learner's purchase. For a paid plan this is
+   * the offer whose seat caps apply: a family keeps the caps it bought.
+   */
   planVersion: string;
+  /**
+   * The consumer offer on sale (`AIVO_CONSUMER_OFFER_VERSION`). It governs a
+   * Free learner, who made no purchase, and upgrade recommendations.
+   */
+  acquisitionVersion: string;
   sponsorshipType: SponsorshipType;
   subscriptionActive: boolean;
   enterpriseContractId: string | null;
@@ -165,10 +175,13 @@ export async function resolveLearnerPlanContext(
     )
     .limit(1);
 
+  const acquisitionVersion = resolveAcquisitionOfferVersion(process.env);
+
   if (!a) {
     return {
       planId: "free",
       planVersion: PLAN_CATALOG_VERSION,
+      acquisitionVersion,
       sponsorshipType: "free",
       subscriptionActive: true, // Free needs no subscription.
       enterpriseContractId: null,
@@ -200,6 +213,7 @@ export async function resolveLearnerPlanContext(
   return {
     planId,
     planVersion: a.planVersion ?? PLAN_CATALOG_VERSION,
+    acquisitionVersion,
     sponsorshipType,
     subscriptionActive,
     enterpriseContractId: a.enterpriseContractId ?? null,
@@ -251,6 +265,10 @@ interface SeatRow {
   countsTowardPlan: boolean | null;
   /** The relationship holder, for cross-representation de-duplication. */
   userId?: string | null;
+  /** The invitee's email: identifies a person before they have a user id. */
+  email?: string | null;
+  /** When a pending invitation lapses and stops reserving a seat. */
+  expiresAt?: Date | null;
 }
 
 /**
@@ -308,6 +326,8 @@ async function selectRoleRows(
           source: learnerParents.source,
           countsTowardPlan: learnerParents.countsTowardPlan,
           userId: learnerParents.userId,
+          email: learnerParents.parentEmail,
+          expiresAt: learnerParents.expiresAt,
         })
         .from(learnerParents)
         .where(eq(learnerParents.learnerId, learnerId));
@@ -319,6 +339,8 @@ async function selectRoleRows(
           source: learnerCaregivers.source,
           countsTowardPlan: learnerCaregivers.countsTowardPlan,
           userId: learnerCaregivers.caregiverUserId,
+          email: learnerCaregivers.caregiverEmail,
+          expiresAt: learnerCaregivers.expiresAt,
         })
         .from(learnerCaregivers)
         .where(eq(learnerCaregivers.learnerId, learnerId));
@@ -330,6 +352,8 @@ async function selectRoleRows(
           source: learnerTeachers.source,
           countsTowardPlan: learnerTeachers.countsTowardPlan,
           userId: learnerTeachers.teacherUserId,
+          email: learnerTeachers.teacherEmail,
+          expiresAt: learnerTeachers.expiresAt,
         })
         .from(learnerTeachers)
         .where(eq(learnerTeachers.learnerId, learnerId));
@@ -341,6 +365,8 @@ async function selectRoleRows(
           source: learnerTherapists.source,
           countsTowardPlan: learnerTherapists.countsTowardPlan,
           userId: learnerTherapists.therapistUserId,
+          email: learnerTherapists.therapistEmail,
+          expiresAt: learnerTherapists.expiresAt,
         })
         .from(learnerTherapists)
         .where(eq(learnerTherapists.learnerId, learnerId));
@@ -351,6 +377,17 @@ export interface SeatCounts {
   activeCount: number;
   pendingReservedCount: number;
   suspendedCount: number;
+}
+
+/** The person a seat row belongs to, for "one person, one seat" counting. */
+export interface SeatIdentity {
+  userId?: string | null;
+  email?: string | null;
+}
+
+function normEmail(email: string | null | undefined): string | null {
+  const v = (email ?? "").trim().toLowerCase();
+  return v === "" ? null : v;
 }
 
 /**
@@ -367,21 +404,36 @@ export interface SeatCounts {
  * Rows are considered when they (a) count toward the plan, (b) have a
  * family-managed source (district/school/enterprise assignments never
  * consume a consumer seat), and (c) are in a seat-consuming canonical
- * status. Active/suspended occupancy is de-duplicated BY USER across the two
- * representations (a grant transition is mirrored onto matching legacy rows
- * in the same transaction, so one person never counts twice). Pending
- * reservations are counted per outstanding invitation.
+ * status.
+ *
+ * ONE PERSON, ONE SEAT. A person is identified by user id and by invitee
+ * email, across both representations:
+ *   - active and suspended occupancy is de-duplicated by person;
+ *   - a pending invitation reserves a seat once per invitee. One co-parent
+ *     invitation writes a `learner_parents` PENDING row AND an
+ *     `access_invitations` PENDING row; counting both made a single invite
+ *     hold two seats, so under a two-parent cap the invitee could never be
+ *     accepted;
+ *   - a pending row for someone who already holds a seat reserves nothing
+ *     more (the lingering twin of an invitation accepted through the other
+ *     representation).
+ *
+ * A pending invitation past its `expires_at` no longer reserves a seat: an
+ * invitation carries an expiry so that a lapsed one cannot hold a seat open.
  *
  * `excludeId` drops the row currently being acted upon — a legacy row id,
  * a grant id, or an access-invitation id (e.g. the invitation being
  * accepted, so acceptance converts its own reservation rather than needing
- * a second seat).
+ * a second seat). `excludeIdentity` drops EVERY row of the person being
+ * acted upon, so accepting converts all of that person's reservations.
  */
 export async function countRoleSeats(
   tx: TenantTransaction,
   learnerId: string,
   role: CollaborationRole,
   excludeId?: string | null,
+  excludeIdentity?: SeatIdentity | null,
+  now: Date = new Date(),
 ): Promise<SeatCounts> {
   const legacyRows = await selectRoleRows(tx, learnerId, role);
   const relationships = relationshipsForRole(role);
@@ -409,6 +461,8 @@ export async function countRoleSeats(
       source: accessInvitations.invitationSource,
       countsTowardPlan: sql<boolean>`true`,
       userId: accessInvitations.recipientUserId,
+      email: accessInvitations.recipientEmail,
+      expiresAt: accessInvitations.expiresAt,
     })
     .from(accessInvitations)
     .where(
@@ -419,37 +473,56 @@ export async function countRoleSeats(
       ),
     );
 
+  const excludedUser = excludeIdentity?.userId ?? null;
+  const excludedEmail = normEmail(excludeIdentity?.email);
+  const considered = [...legacyRows, ...grantRows, ...inviteRows].filter((r) => {
+    if (excludeId && r.id === excludeId) return false;
+    if (r.countsTowardPlan === false) return false;
+    if (!isFamilyManagedSource(normalizeRelationshipSource(r.source))) return false;
+    if (excludedUser && r.userId === excludedUser) return false;
+    if (excludedEmail && normEmail(r.email) === excludedEmail) return false;
+    return true;
+  });
+
   let activeCount = 0;
   let pendingReservedCount = 0;
   let suspendedCount = 0;
-  const seenActiveUsers = new Set<string>();
-  const seenSuspendedUsers = new Set<string>();
+  // A person is "seen" under their user id and under their email.
+  const seenActive = new Set<string>();
+  const seenSuspended = new Set<string>();
+  const seatHolders = new Set<string>();
+  const keysOf = (r: SeatRow): string[] => {
+    const keys: string[] = [];
+    if (r.userId) keys.push(`u:${r.userId}`);
+    const email = normEmail(r.email);
+    if (email) keys.push(`e:${email}`);
+    return keys;
+  };
 
-  for (const r of [...legacyRows, ...grantRows, ...inviteRows]) {
-    if (excludeId && r.id === excludeId) continue;
-    if (r.countsTowardPlan === false) continue;
-    if (!isFamilyManagedSource(normalizeRelationshipSource(r.source))) continue;
-    switch (seatBucketFor(r.status)) {
-      case "active":
-        if (r.userId) {
-          if (seenActiveUsers.has(r.userId)) break;
-          seenActiveUsers.add(r.userId);
-        }
-        activeCount += 1;
-        break;
-      case "pending":
-        pendingReservedCount += 1;
-        break;
-      case "suspended":
-        if (r.userId) {
-          if (seenSuspendedUsers.has(r.userId)) break;
-          seenSuspendedUsers.add(r.userId);
-        }
-        suspendedCount += 1;
-        break;
-      default:
-        break; // released — no seat
+  // Pass 1: people who hold a seat (active or suspended).
+  for (const r of considered) {
+    const bucket = seatBucketFor(r.status);
+    if (bucket !== "active" && bucket !== "suspended") continue;
+    const keys = keysOf(r);
+    const seen = bucket === "active" ? seenActive : seenSuspended;
+    if (keys.some((k) => seen.has(k))) continue;
+    for (const k of keys) {
+      seen.add(k);
+      seatHolders.add(k);
     }
+    if (bucket === "active") activeCount += 1;
+    else suspendedCount += 1;
+  }
+
+  // Pass 2: outstanding invitations, once per invitee.
+  const seenPending = new Set<string>();
+  for (const r of considered) {
+    if (seatBucketFor(r.status) !== "pending") continue;
+    if (r.expiresAt && new Date(r.expiresAt).getTime() < now.getTime()) continue; // lapsed
+    const keys = keysOf(r);
+    if (keys.some((k) => seatHolders.has(k) || seenPending.has(k))) continue;
+    for (const k of keys) seenPending.add(k);
+    pendingReservedCount += 1;
   }
   return { activeCount, pendingReservedCount, suspendedCount };
 }
@@ -459,6 +532,8 @@ export interface ResolveEntitlementArgs {
   source?: RelationshipSource;
   action?: CollaborationAction;
   excludeId?: string | null;
+  /** See `countRoleSeats`: drop every row of the person being acted upon. */
+  excludeIdentity?: SeatIdentity | null;
 }
 
 /**
@@ -475,11 +550,20 @@ export async function resolveEntitlementForLearner(
   // before counting so it is never silently uncounted.
   await ensurePrimaryParentSeat(tx, learnerId);
   const planCtx = await resolveLearnerPlanContext(tx, learnerId);
-  const counts = await countRoleSeats(tx, learnerId, args.role, args.excludeId);
+  const counts = await countRoleSeats(
+    tx,
+    learnerId,
+    args.role,
+    args.excludeId,
+    args.excludeIdentity,
+  );
   const entitlement = resolveLearnerCollaborationEntitlement({
     learnerId,
     planId: planCtx.planId,
+    // Caps come from the offer the family BOUGHT (the stamp), or from the
+    // offer on sale for a Free learner.
     planVersion: planCtx.planVersion,
+    acquisitionVersion: planCtx.acquisitionVersion,
     sponsorshipType: planCtx.sponsorshipType,
     role: args.role,
     source: args.source ?? "family_invitation",
@@ -506,6 +590,8 @@ export interface SeatReservationOptions {
   userId?: string;
   /** Exclude this relationship id from the occupancy count (reactivation). */
   excludeId?: string | null;
+  /** Exclude every row of this person (the invitee being accepted). */
+  excludeIdentity?: SeatIdentity | null;
 }
 
 /**
@@ -537,6 +623,7 @@ export async function withSeatReservation<T>(
         source: opts.source,
         action: opts.action,
         excludeId: opts.excludeId,
+        excludeIdentity: opts.excludeIdentity,
       });
       if (!entitlement.allowed) {
         throw new SeatLimitError(entitlement);

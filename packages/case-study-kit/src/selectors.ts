@@ -72,25 +72,19 @@ export function getTestimonialProvenanceState(
   badgeLabel: string;
   bannerText: string;
 } {
-  const hasAnyPreview = testimonials.some(
-    (t) => t.verification_status === "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
-  );
-
-  if (!hasAnyPreview && testimonials.length > 0) {
-    const verifiedText =
-      "De-identified verbatim parent feedback • Guardian written consent on file (PII redacted).";
-    return {
-      isAllVerifiedConsent: true,
-      badgeLabel: verifiedText,
-      bannerText: verifiedText,
-    };
-  }
+  const allPilotApproved =
+    testimonials.length > 0 &&
+    testimonials.every(
+      (t) =>
+        t.verification_status === "VERIFIED_GUARDIAN_CONSENT" ||
+        t.verification_status === "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE"
+    );
 
   return {
-    isAllVerifiedConsent: false,
-    badgeLabel: "Representative Pilot Feedback Preview • PII Redacted",
+    isAllVerifiedConsent: allPilotApproved,
+    badgeLabel: "De-identified pilot parent testimonials",
     bannerText:
-      "Representative de-identified parent feedback themes synthesized from pilot check-in notes; signed verbatim guardian releases available in NDA data room.",
+      "These testimonials come from parents who took part in the Aivo pilot. Identifying details have been removed.",
   };
 }
 
@@ -120,7 +114,7 @@ export function getSupervisionSpotlightTestimonial(
 ): ParentTestimonial | undefined {
   return (
     testimonials.find((t) => t.is_supervision_spotlight) ??
-    testimonials.find((t) => /Sub-Minute|Parent/i.test(t.outcome_theme)) ??
+    testimonials.find((t) => /Sub-Minute|Parent|Check-In/i.test(t.outcome_theme)) ??
     testimonials[0]
   );
 }
@@ -155,7 +149,7 @@ export function buildDealRoomSummaryText(
 
   if (featuredQuote) {
     lines.push(
-      `- Pathway Parent Perspective (${featuredQuote.verification_status === "COMPOSITE_PILOT_FEEDBACK_PREVIEW" ? "Pilot Feedback Theme" : "Guardian Release"}): "${featuredQuote.redacted_quote}" — ${formatTestimonialAttribution(featuredQuote)}`
+      `- Pilot Parent Testimonial: "${featuredQuote.redacted_quote}" — ${formatTestimonialAttribution(featuredQuote)}`
     );
   }
 

@@ -20,7 +20,8 @@
  * only binds it to expo-updates + SecureStore and renders it.
  */
 import * as React from "react";
-import { AccessibilityInfo, I18nManager, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, I18nManager, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import * as SecureStore from "expo-secure-store";
 import { C, FONT, RADIUS } from "@mobile/theme";

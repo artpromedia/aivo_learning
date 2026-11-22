@@ -74,7 +74,7 @@ export function PlatformShell({
   const env = resolvePlatformEnv(process.env);
 
   return (
-    <div className="min-h-screen bg-ws-canvas">
+    <div data-aivo-workspace="staff" className="min-h-screen bg-ws-canvas">
       <a
         href="#platform-main"
         className="sr-only z-[200] rounded-md bg-ws-pill px-4 py-2 text-sm font-bold text-white focus:not-sr-only focus:fixed focus:start-3 focus:top-3"

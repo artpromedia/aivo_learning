@@ -19,9 +19,24 @@ describe("learner stage tokens", () => {
     expect(T.type.earlyPrompt).toBe(30);
     expect(T.motion).toEqual({ press: 90, panel: 180, reduced: 80, easing: "cubic-bezier(.2,.8,.2,1)" });
   });
+  it("maps the approved light stage palette and separates decorative line from control border", () => {
+    expect(T.themes.light.background).toBe("#FFFAF1");
+    expect(T.themes.light.card).toBe("#FFFFFF");
+    expect(T.themes.light.ink).toBe("#143F35");
+    expect(T.themes.light.muted).toBe("#425C52");
+    expect(T.themes.light.accent).toBe("#6836AA");
+    expect(T.themes.light.coach).toBe("#E9DCFA");
+    expect(T.themes.light.modelA).toBe("#D9E9D5");
+    expect(T.themes.light.modelB).toBe("#FFD7B9");
+    expect(T.themes.light.line).toBe("#CED6C9");
+    expect(T.themes.light.line).not.toBe(T.themes.light.border);
+  });
   for (const [theme, palette] of Object.entries(T.themes)) {
     it(`${theme} meets text and component boundary contrast`, () => {
       expect(contrast(palette.ink, palette.card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(palette.muted, palette.card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(palette.ink, palette.coach)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(palette.accentDeep, palette.coach)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(palette.onAccent, palette.accent)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(palette.border, palette.card)).toBeGreaterThanOrEqual(3);
     });

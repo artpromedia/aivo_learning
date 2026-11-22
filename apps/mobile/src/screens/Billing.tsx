@@ -1,6 +1,7 @@
 import * as React from "react";
 import { MobileButton } from "@mobile/components/mobile-foundation";
-import { View, Text, StyleSheet, Platform, Linking, AppState, ActivityIndicator } from "react-native";
+import { View, StyleSheet, Platform, Linking, AppState, ActivityIndicator } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type {
@@ -101,6 +102,11 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     intent?.query.plan === "pro" || intent?.query.plan === "premium" ? (intent.query.plan as PlanId) : null;
 
   const [selected, setSelected] = React.useState<PlanId | null>(intentPlan);
+  React.useEffect(() => {
+    if (intentPlan) {
+      setSelected(intentPlan);
+    }
+  }, [intentPlan, intentLearnerId]);
   const [switching, setSwitching] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
   const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);

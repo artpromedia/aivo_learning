@@ -1,0 +1,76 @@
+{
+  "version": "2026-11-21.1",
+  "label": "U.S. family offer, November 2026",
+  "approvedAt": "2026-11-21T00:00:00.000Z",
+  "plans": {
+    "free": {
+      "amountCents": 0,
+      "trialDays": 0,
+      "requiresPaymentMethodForTrial": false,
+      "trialTermsStatus": "confirmed",
+      "collaborationLimits": {
+        "parent": 2,
+        "caregiver": 0,
+        "therapist": 0,
+        "teacher": 0
+      },
+      "weeklyInstructionMinutes": 60,
+      "homeworkHelper": {
+        "access": "unavailable",
+        "monthlyActiveSeconds": null,
+        "drawsOnWeeklyLearningPool": false
+      },
+      "parentIepReport": {
+        "access": "unavailable",
+        "cadence": "none"
+      },
+      "priceLabel": "$0"
+    },
+    "pro": {
+      "amountCents": 11900,
+      "trialDays": 14,
+      "requiresPaymentMethodForTrial": false,
+      "trialTermsStatus": "pending_commercial_confirmation",
+      "collaborationLimits": {
+        "parent": 2,
+        "caregiver": 1,
+        "therapist": 0,
+        "teacher": 0
+      },
+      "weeklyInstructionMinutes": null,
+      "homeworkHelper": {
+        "access": "limited",
+        "monthlyActiveSeconds": 7200,
+        "drawsOnWeeklyLearningPool": false
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "monthly"
+      },
+      "priceLabel": "$119/learner/month"
+    },
+    "premium": {
+      "amountCents": 14999,
+      "trialDays": 14,
+      "requiresPaymentMethodForTrial": false,
+      "trialTermsStatus": "pending_commercial_confirmation",
+      "collaborationLimits": {
+        "parent": 2,
+        "caregiver": 3,
+        "therapist": 1,
+        "teacher": 1
+      },
+      "weeklyInstructionMinutes": null,
+      "homeworkHelper": {
+        "access": "unlimited",
+        "monthlyActiveSeconds": null,
+        "drawsOnWeeklyLearningPool": false
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "weekly"
+      },
+      "priceLabel": "$149.99/learner/month"
+    }
+  }
+}

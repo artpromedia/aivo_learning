@@ -208,17 +208,19 @@ test("RT-05: a Free learner's caregiver invitation is denied with the entitlemen
   assert.equal(rows.length, 0, "the denied invitation must not be persisted");
 });
 
-test("RT-05: pending /api/access invitations reserve seats — Premium's 2 caregiver seats refuse a 3rd invitation", { skip: SKIP }, async () => {
+test("RT-05: pending /api/access invitations reserve seats — Premium's 3 caregiver seats refuse a 4th invitation", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const { parentJwt, learner } = await setupFamily(db, "premium");
   const a = await issueCaregiverInvite(app, parentJwt, learner.id, `${uniq("cg-a")}@test.local`);
   const b = await issueCaregiverInvite(app, parentJwt, learner.id, `${uniq("cg-b")}@test.local`);
+  const c = await issueCaregiverInvite(app, parentJwt, learner.id, `${uniq("cg-c")}@test.local`);
   assert.equal(a.statusCode, 201, a.body);
   assert.equal(b.statusCode, 201, b.body);
-  const c = await issueCaregiverInvite(app, parentJwt, learner.id, `${uniq("cg-c")}@test.local`);
-  assert.equal(c.statusCode, 409, c.body);
-  assert.equal((c.json() as any).code, "LEARNER_RELATIONSHIP_LIMIT_REACHED");
-  assert.equal((c.json() as any).pendingReservedCount, 2);
+  assert.equal(c.statusCode, 201, c.body);
+  const d = await issueCaregiverInvite(app, parentJwt, learner.id, `${uniq("cg-d")}@test.local`);
+  assert.equal(d.statusCode, 409, d.body);
+  assert.equal((d.json() as any).code, "LEARNER_RELATIONSHIP_LIMIT_REACHED");
+  assert.equal((d.json() as any).pendingReservedCount, 3);
 });
 
 test("RT-05: the shared entitlement counting SEES /api/access reservations (no divergent team counts)", { skip: SKIP }, async () => {

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 // Namespace import on purpose, mirroring web RecognitionClient: the mobile/web
 // parity auditor compares `api.<method>(` call shapes across surfaces, and

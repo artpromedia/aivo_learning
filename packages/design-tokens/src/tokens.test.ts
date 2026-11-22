@@ -89,16 +89,10 @@ describe("token build", () => {
     expect(warmVariable("--radius-xl")).toBe("12px");
     expect(warmVariable("--radius-2xl")).toBe("12px");
     expect(warmVariable("--radius-3xl")).toBe("12px");
-    expect(warmVariable("--radius-input")).toBe("6px");
-    expect(warmVariable("--radius-pill")).toBe("6px");
-    expect(warmVariable("--radius-sm")).toBe("6px");
-    expect(warmVariable("--radius-md")).toBe("8px");
-    expect(warmVariable("--radius-lg")).toBe("12px");
-    expect(warmVariable("--radius-xl")).toBe("12px");
-    expect(warmVariable("--radius-2xl")).toBe("12px");
-    expect(warmVariable("--radius-3xl")).toBe("12px");
-    expect(warmVariable("--radius-action")).toBe("6px");
-    expect(warmVariable("--radius-card")).toBe("8px");
+    expect(warmVariable("--radius-input")).toBe("10px");
+    expect(warmVariable("--radius-pill")).toBe("999px");
+    expect(warmVariable("--radius-action")).toBe("999px");
+    expect(warmVariable("--radius-card")).toBe("16px");
   });
 });
 
@@ -262,24 +256,23 @@ describe("web ↔ native parity", () => {
 
   it("mirrors warm workspace tokens across web and native", () => {
     const warm = NATIVE_TOKENS.workspaceWarm;
-    expect(warm.canvas).toBe("#FFFEFA");
-    expect(warm.panel).toBe("#E7EDDF");
-    expect(warm.panelStrong).toBe("#D8E3CB");
-    expect(warm.border).toBe("#DEE3D9");
-    expect(warm.pillActive).toBe("#E7EDDF");
-    expect(warm.pillActiveFg).toBe("#203E36");
-    expect(warm.pillHover).toBe("#F1F4EC");
+    expect(warm.canvas).toBe(WEB_VARS["--workspace-warm-canvas"]);
+    expect(warm.panel).toBe(WEB_VARS["--workspace-warm-panel"]);
+    expect(warm.panelStrong).toBe(WEB_VARS["--workspace-warm-panel-strong"]);
+    expect(warm.border).toBe(WEB_VARS["--workspace-warm-border"]);
+    expect(warm.pillActive).toBe(WEB_VARS["--workspace-warm-pill-active"]);
+    expect(warm.pillActiveFg).toBe(WEB_VARS["--workspace-warm-pill-active-fg"]);
+    expect(warm.pillHover).toBe(WEB_VARS["--workspace-warm-pill-hover"]);
     expect(warm.seriesPrimary).toBe("#7C3AED");
     expect(warm.seriesSecondary).toBe("#DB2777");
-    expect(warm.radiusPanel).toBe(22);
+    expect(warm.radiusPanel).toBe(20);
     expect(warm.radiusCard).toBe(16);
-    expect(warm.radiusRow).toBe(12);
-    expect(warm.ink).toBe("#203E36");
-    expect(warm.muted).toBe("#56645C");
+    expect(warm.radiusRow).toBe(10);
+    expect(warm.ink).toBe(WEB_VARS["--workspace-warm-fg-1"]);
     expect(warm.muted).toBe(WEB_VARS["--workspace-warm-fg-3"]);
-    expect(warm.primary).toBe("#7949C4");
-    expect(warm.primaryDark).toBe("#6336AA");
-    expect(warm.primaryLight).toBe("#9B78D6");
+    expect(warm.primary).toBe(WEB_VARS["--workspace-warm-primary"]);
+    expect(warm.primaryDark).toBe(WEB_VARS["--workspace-warm-primary-dark"]);
+    expect(warm.primaryLight).toBe(WEB_VARS["--workspace-warm-primary-light"]);
     expect(warm.card).toBe("#FFFFFF");
     expect(NATIVE_TOKENS.workspace.canvas).toBe("#FFFFFF");
     expect(NATIVE_TOKENS.workspace.panel).toBe("#F6F5FB");
@@ -305,12 +298,12 @@ describe("web ↔ native parity", () => {
     expect(warmVariable("--canvas")).toBe(NATIVE_TOKENS.colorWarm.bg);
     expect(warmVariable("--fg-1")).toBe(NATIVE_TOKENS.colorWarm.ink);
     expect(warmVariable("--brand-400")).toBe(NATIVE_TOKENS.colorWarm.primaryLight);
-    expect(warmVariable("--brand-600")).toBe(NATIVE_TOKENS.colorWarm.primary);
+    expect(warmVariable("--workspace-warm-primary")).toBe(NATIVE_TOKENS.colorWarm.primary);
     expect(warmVariable("--brand-wash")).toBe(NATIVE_TOKENS.colorWarm.primaryWash);
     expect(warmVariable("--journey-ink")).toBe(WEB_VARS["--journey-ink"]);
-    expect(warmVariable("--slate-500")).toBe(NATIVE_TOKENS.colorWarm.muted);
-    expect(warmVariable("--slate-500")).toBe(NATIVE_TOKENS.colorWarm.muted2);
-    expect(warmVariable("--marketing-footer-surface")).toBe("#FAFBF7");
+    expect(warmVariable("--fg-3")).toBe(NATIVE_TOKENS.colorWarm.muted);
+    expect(warmVariable("--fg-4")).toBe(NATIVE_TOKENS.colorWarm.muted2);
+    expect(warmVariable("--marketing-footer-surface")).toBe("#FFFAF1");
     expect(warmVariable("--admin-plane-50")).toBe("#FAFBF7");
   });
 
@@ -409,24 +402,24 @@ describe("web ↔ native parity", () => {
   });
 
   it("uses the approved warm action palette and shape tokens", () => {
-    expect(warmVariable("--action-bg")).toBe("#203E36");
-    expect(warmVariable("--action-hover")).toBe("#34594A");
-    expect(warmVariable("--action-fg")).toBe("#FFFEFA");
-    expect(warmVariable("--radius-action")).toBe("6px");
-    expect(warmVariable("--radius-chip")).toBe("6px");
-    expect(warmVariable("--workspace-warm-radius-panel")).toBe("12px");
-    expect(warmVariable("--workspace-warm-radius-card")).toBe("8px");
-    expect(warmVariable("--workspace-warm-radius-row")).toBe("8px");
-    expect(NATIVE_TOKENS.colorWarm.actionBg).toBe("#203E36");
-    expect(NATIVE_TOKENS.colorWarm.actionHover).toBe("#34594A");
-    expect(NATIVE_TOKENS.colorWarm.actionFg).toBe("#FFFEFA");
+    expect(warmVariable("--action-bg")).toBe("#6836AA");
+    expect(warmVariable("--action-hover")).toBe("#42256D");
+    expect(warmVariable("--action-fg")).toBe("#FFFFFF");
+    expect(warmVariable("--radius-action")).toBe("999px");
+    expect(warmVariable("--radius-chip")).toBe("12px");
+    expect(warmVariable("--workspace-warm-radius-panel")).toBe("20px");
+    expect(warmVariable("--workspace-warm-radius-card")).toBe("16px");
+    expect(warmVariable("--workspace-warm-radius-row")).toBe("10px");
+    expect(NATIVE_TOKENS.colorWarm.actionBg).toBe(warmVariable("--action-bg"));
+    expect(NATIVE_TOKENS.colorWarm.actionHover).toBe(warmVariable("--action-hover"));
+    expect(NATIVE_TOKENS.colorWarm.actionFg).toBe(warmVariable("--action-fg"));
     expect(NATIVE_TOKENS.color.actionBg).toBe("#7C3AED");
     expect(NATIVE_TOKENS.color.actionHover).toBe("#5B21B6");
     expect(NATIVE_TOKENS.color.actionFg).toBe("#FFFFFF");
     expect(warmVariable("--marketing-home-hero-surface-warm")).toBe("#E8EDDE");
-    expect(NATIVE_TOKENS.radiusWarm.action).toBe(6);
-    expect(NATIVE_TOKENS.radiusWarm.chip).toBe(6);
-    expect(NATIVE_TOKENS.radiusWarm.card).toBe(8);
+    expect(NATIVE_TOKENS.radiusWarm.action).toBe(99);
+    expect(NATIVE_TOKENS.radiusWarm.chip).toBe(12);
+    expect(NATIVE_TOKENS.radiusWarm.card).toBe(16);
   });
 
   it("keeps warm action and focus-ring contrast above WCAG thresholds", () => {

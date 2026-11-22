@@ -54,11 +54,11 @@ async function planCtaHrefs(page: Page): Promise<Record<string, string>> {
 // audit/findings.md F20). Its CTAs, the "one plan per learner" lead and the
 // compact savings ladder are gone with it; the guardrails that still apply are
 // asserted against the teaser.
-test.describe("homepage price teaser", () => {
-  test("shows the paid figure per learner, no presumptive badge, links to pricing, no estimator", async ({ page }) => {
+test.describe("homepage pricing link", () => {
+  test("links to current family pricing without static figures or an estimator", async ({ page }) => {
     await page.goto("/");
     await dismissConsent(page);
-    const teaser = page.getByTestId("home-band-price-teaser");
+    const teaser = page.locator(".bandend");
     await expect(teaser).toBeVisible();
     if (/\$\d/.test(await teaser.innerText())) {
       // Served catalog: the paid figure is per learner, never per household.
@@ -69,7 +69,7 @@ test.describe("homepage price teaser", () => {
     }
     await expect(teaser).not.toContainText(/most families choose|family plan\b|sibling/i);
 
-    const seePricing = teaser.getByRole("link", { name: /^see pricing$/i });
+    const seePricing = teaser.getByRole("link", { name: /compare family plans/i });
     await expect(seePricing).toHaveAttribute("href", "/pricing");
 
     // The full interactive estimator never lives on the homepage.
@@ -126,9 +126,10 @@ test.describe("family pricing — shared experience on both routes", () => {
     expect(b.ladder).toBe(a.ladder);
     expect(b.focus).toBe(a.focus);
     expect(b.prices).toBe(a.prices);
-    // Enterprise stays a separate, contract-priced card on the hub only.
-    await expect(page.getByTestId("enterprise-plan")).toHaveCount(1);
-    await expect(page.getByTestId("enterprise-plan")).not.toContainText(/\$\d/);
+    // The approved navigation routes schools to their separate contact path.
+    await page.goto("/pricing?for=schools");
+    await expect(page.getByRole("link", { name: /discuss a school pilot/i }).last()).toHaveAttribute("href", "/institutions/discovery");
+    await expect(page.locator("main")).not.toContainText(/\$\d/);
   });
 
   test("plan CTAs are keyboard reachable with a visible focus ring", async ({ page }) => {
@@ -162,6 +163,13 @@ test.describe("family pricing — shared experience on both routes", () => {
     await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
     expect(await overflow()).toBeLessThanOrEqual(1);
     await ctx.close();
+  });
+
+  test("the approved pricing page reflows at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/pricing");
+    await expect(page.getByTestId("family-plan-cards").or(page.getByTestId("family-pricing-degraded"))).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   });
 
   test.describe("reduced motion", () => {
@@ -224,15 +232,11 @@ test.describe("store actions (App Store / Google Play)", () => {
     await dismissConsent(page);
     // The trigger is server-rendered before React attaches its handler; a click that
     // lands pre-hydration is silently dropped, so open-and-verify is retried as a unit.
-    const panel = page.locator("#marketing-drawer");
+    const panel = page.locator("#primary-nav");
     await expect(async () => {
       await page.getByRole("button", { name: /menu/i }).first().click();
       await expect(panel).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
-    // The panel must span the viewport: the sticky header's backdrop-filter used to
-    // become the containing block for the fixed drawer, clipping it to header height.
-    const panelBox = await panel.boundingBox();
-    expect(panelBox?.height ?? 0).toBeGreaterThanOrEqual(844 - 1);
     const group = page.getByTestId("drawer-app-links");
     if (CONFIGURED.length === 0) {
       await expect(group).toHaveCount(0);

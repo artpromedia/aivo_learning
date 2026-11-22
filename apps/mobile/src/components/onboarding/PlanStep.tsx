@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ActivityIndicator, StyleSheet, Platform, Linking, AppState } from "react-native";
+import { View, Pressable, ActivityIndicator, StyleSheet, Platform, Linking, AppState } from "react-native";
+import { Text } from "../ApprovedType";
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations, useLocale } from "@mobile/i18n";
@@ -177,7 +178,11 @@ export function PlanStep({
   const playPriceFor = (plan: "pro" | "premium"): string | null =>
     playProducts.find((p) => p.sku === GOOGLE_SKU[plan])?.localizedPrice || null;
 
-  const trialDays = chosenDef?.trialDays ?? 30;
+  const isStoreRail = (isIos && iapOk) || playOk;
+  const storePriceFor = (plan: "pro" | "premium"): string | null =>
+    playOk ? playPriceFor(plan) : isIos && iapOk ? applePriceFor(plan) : null;
+
+  const trialDays = chosenDef?.trialDays ?? 14;
   const billingStartLabel = React.useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() + trialDays);
@@ -187,8 +192,19 @@ export function PlanStep({
       return d.toDateString();
     }
   }, [locale, trialDays]);
-  const monthlyPrice = (p: BillingPlan | null): string =>
-    p?.amountCents != null ? `$${(p.amountCents / 100).toFixed(2)}` : p?.priceLabel ?? "";
+  const monthlyPrice = (p: BillingPlan | null): string => {
+    if (p && (p.id === "pro" || p.id === "premium") && isStoreRail) {
+      return storePriceFor(p.id) ?? tb("storePriceLoading");
+    }
+    return p?.amountCents != null ? `$${(p.amountCents / 100).toFixed(2)}` : p?.priceLabel ?? "";
+  };
+  const cardPriceLabel = (p: BillingPlan): string => {
+    if ((p.id === "pro" || p.id === "premium") && isStoreRail) {
+      const sp = storePriceFor(p.id);
+      return sp ? `${sp} ${tb("perMonth")}` : tb("storePriceLoading");
+    }
+    return p.priceLabel;
+  };
 
   const pick = (id: SelfServeId) => {
     setSelected(id);
@@ -525,7 +541,7 @@ export function PlanStep({
                         {on ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}
                       </View>
                     </View>
-                    <Text style={s.planPrice}>{p.priceLabel}</Text>
+                    <Text style={s.planPrice}>{cardPriceLabel(p)}</Text>
                     <View style={{ marginTop: 8, gap: 5 }}>
                       {p.features.slice(0, 4).map((f) => (
                         <View key={f} style={s.featRow}>
