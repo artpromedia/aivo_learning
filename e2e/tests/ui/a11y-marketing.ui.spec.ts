@@ -104,7 +104,7 @@ test.describe("keyboard-only navigation", () => {
     // of hanging.
     for (let presses = 0; presses < 40 && reached.size < expectedCount; presses++) {
       await page.keyboard.press("Tab");
-      const index = await entries.evaluateAll((els) => els.indexOf(document.activeElement!));
+      const index = await entries.evaluateAll((els) => els.findIndex((el) => el === document.activeElement));
       if (expectedIndices.includes(index)) reached.add(index);
     }
     expect(reached.size).toBe(expectedCount);
