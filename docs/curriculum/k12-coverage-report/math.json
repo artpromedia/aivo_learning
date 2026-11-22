@@ -1261,8 +1261,10 @@
     },
     "instruction": {
      "complete": true,
-     "binding": "pack_bound",
-     "templateIds": [],
+     "binding": "template_and_pack",
+     "templateIds": [
+      "nova.all-tutors.v1"
+     ],
      "packLoops": [
       {
        "packId": "math-k-lessons-fall-2026",
@@ -1287,24 +1289,34 @@
       "pack:pointing",
       "pack:selection",
       "pack:single_word",
-      "pack:verbal"
+      "pack:verbal",
+      "template:exit",
+      "template:guided",
+      "template:manipulate",
+      "template:mcq"
      ]
     },
     "scoring": {
      "complete": true
     },
     "reviewed": {
-     "complete": true
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
     },
     "runtime": {
      "complete": true,
+     "templatesInGuardRange": [
+      "nova.all-tutors.v1"
+     ],
      "resolverBoundPacks": [
       "math-k-lessons-fall-2026"
      ]
     },
     "lesson": {
-     "complete": false,
-     "reason": "no authored template binds a covering skill"
+     "complete": true,
+     "templateIds": [
+      "nova.all-tutors.v1"
+     ]
     },
     "quality": {
      "complete": true
@@ -7247,6 +7259,8 @@
      "complete": true,
      "binding": "template_and_pack",
      "templateIds": [
+      "nova.comparing-fractions.v1",
+      "nova.fractions-number-line.v1",
       "nova.unit-fractions.v1"
      ],
      "packLoops": [
@@ -7275,7 +7289,9 @@
       "pack:single_word",
       "pack:switch_scan",
       "pack:verbal",
+      "template:exit",
       "template:guided",
+      "template:manipulate",
       "template:mcq",
       "template:speak"
      ]
@@ -7290,6 +7306,8 @@
     "runtime": {
      "complete": true,
      "templatesInGuardRange": [
+      "nova.comparing-fractions.v1",
+      "nova.fractions-number-line.v1",
       "nova.unit-fractions.v1"
      ],
      "resolverBoundPacks": [
@@ -7299,6 +7317,8 @@
     "lesson": {
      "complete": true,
      "templateIds": [
+      "nova.comparing-fractions.v1",
+      "nova.fractions-number-line.v1",
       "nova.unit-fractions.v1"
      ]
     },
@@ -14121,8 +14141,10 @@
     },
     "instruction": {
      "complete": true,
-     "binding": "pack_bound",
-     "templateIds": [],
+     "binding": "template_and_pack",
+     "templateIds": [
+      "nova.coordinate-plane.v1"
+     ],
      "packLoops": [
       {
        "packId": "math-5-fall-2026",
@@ -14143,14 +14165,19 @@
       "pack:drawing",
       "pack:eye_gaze",
       "pack:pointing",
-      "pack:selection"
+      "pack:selection",
+      "template:exit",
+      "template:guided",
+      "template:manipulate",
+      "template:mcq"
      ]
     },
     "scoring": {
      "complete": true
     },
     "reviewed": {
-     "complete": true
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
     },
     "runtime": {
      "complete": true,
@@ -14159,8 +14186,10 @@
      ]
     },
     "lesson": {
-     "complete": false,
-     "reason": "no authored template binds a covering skill"
+     "complete": true,
+     "templateIds": [
+      "nova.coordinate-plane.v1"
+     ]
     },
     "quality": {
      "complete": true
@@ -16705,8 +16734,10 @@
     },
     "instruction": {
      "complete": true,
-     "binding": "pack_bound",
-     "templateIds": [],
+     "binding": "template_and_pack",
+     "templateIds": [
+      "nova.balance-equations.v1"
+     ],
      "packLoops": [
       {
        "packId": "math-g6-lessons-fall-2026",
@@ -16732,24 +16763,34 @@
       "pack:selection",
       "pack:single_word",
       "pack:switch_scan",
-      "pack:verbal"
+      "pack:verbal",
+      "template:exit",
+      "template:guided",
+      "template:manipulate",
+      "template:mcq"
      ]
     },
     "scoring": {
      "complete": true
     },
     "reviewed": {
-     "complete": true
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
     },
     "runtime": {
      "complete": true,
+     "templatesInGuardRange": [
+      "nova.balance-equations.v1"
+     ],
      "resolverBoundPacks": [
       "math-g6-lessons-fall-2026"
      ]
     },
     "lesson": {
-     "complete": false,
-     "reason": "no authored template binds a covering skill"
+     "complete": true,
+     "templateIds": [
+      "nova.balance-equations.v1"
+     ]
     },
     "quality": {
      "complete": true
@@ -28762,8 +28803,10 @@
     },
     "instruction": {
      "complete": true,
-     "binding": "pack_bound",
-     "templateIds": [],
+     "binding": "template_and_pack",
+     "templateIds": [
+      "nova.linear-functions.v1"
+     ],
      "packLoops": [
       {
        "packId": "math-g9-functions-lessons-fall-2026",
@@ -28811,24 +28854,34 @@
       "pack:selection",
       "pack:single_word",
       "pack:switch_scan",
-      "pack:verbal"
+      "pack:verbal",
+      "template:exit",
+      "template:guided",
+      "template:manipulate",
+      "template:mcq"
      ]
     },
     "scoring": {
      "complete": true
     },
     "reviewed": {
-     "complete": true
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
     },
     "runtime": {
      "complete": true,
+     "templatesInGuardRange": [
+      "nova.linear-functions.v1"
+     ],
      "resolverBoundPacks": [
       "math-g9-functions-lessons-fall-2026"
      ]
     },
     "lesson": {
-     "complete": false,
-     "reason": "no authored template binds a covering skill"
+     "complete": true,
+     "templateIds": [
+      "nova.linear-functions.v1"
+     ]
     },
     "quality": {
      "complete": true
