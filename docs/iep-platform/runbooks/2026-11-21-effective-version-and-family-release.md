@@ -168,7 +168,7 @@ The synthetic `run_full_evaluation.py review-demo` runs and reports `HOLD`; it p
 
 ### Still open
 
-- **Ceiling and auth denials can still reach the hosted fallback** (see the 2026-11-21 note). This is awaiting an owner decision.
+- **Ceiling and auth denials can still reach the hosted fallback** (see the 2026-11-21 note). Owner decision, 2026-11-22: keep this behaviour while the in-house models are updated and brought to serving. Revisit when an owned model holds a qualified serving cell.
 - **Signed-in client journeys** on web, iOS and Android need devices and staging accounts. The validator reads their receipts with `--receipts-dir`.
 - **External SIS/Ed-Fi exchange** needs a district test endpoint.
 - **`grade-learner-coverage.generated.json`** is stale against its generator on the original code too. Its `--check` is not wired into CI.
