@@ -97,6 +97,7 @@ export const IEP_PATCH_KINDS = [
   "update_behavior_support",
   "update_esy_decision",
   "update_transportation",
+  "set_effective_start",
 ] as const;
 export type IepPatchKind = (typeof IEP_PATCH_KINDS)[number];
 
@@ -264,6 +265,19 @@ export interface UpdateEsyDecisionPatch {
   to: IepEsyDecisionDraft;
 }
 
+/**
+ * When the amended version takes effect. Without it an amendment governs
+ * from activation. With a later date, the version in force stays in force
+ * for families, staff and instruction until this day (`@aivo/db`
+ * selectEffectiveIepVersion), and the new version is shown as scheduled.
+ * `from` is the base version's start, for the stale check.
+ */
+export interface SetEffectiveStartPatch {
+  kind: "set_effective_start";
+  from: { effectiveStart: string | null };
+  to: { effectiveStart: string };
+}
+
 export interface UpdateTransportationPatch {
   kind: "update_transportation";
   transportationId: Uuid;
@@ -274,6 +288,7 @@ export interface UpdateTransportationPatch {
 /* -------------------------------- Union ---------------------------------- */
 
 export type IepPatch =
+  | SetEffectiveStartPatch
   | UpdateGoalTargetPatch
   | UpdateGoalStatementPatch
   | AddGoalPatch

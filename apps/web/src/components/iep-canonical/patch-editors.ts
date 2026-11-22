@@ -211,6 +211,8 @@ function fieldsFor(patch: IepPatch): FieldSpec[] | null {
       ];
     case "update_transportation":
       return [{ path: "to.required", label: "Specialized transportation required", kind: "boolean" }];
+    case "set_effective_start":
+      return [{ path: "to.effectiveStart", label: "Takes effect on", kind: "date" }];
     case "update_measurement_plan":
     case "update_assessment_participation":
     case "update_transition_plan":

@@ -165,6 +165,8 @@ function patchToDiff(patch: IepPatch): { label: string; rows: DiffRow[]; reason?
       return { label, rows: [{ field: "Eligible", current: fmt(patch.from.eligible), proposed: fmt(patch.to.eligible) }] };
     case "update_transportation":
       return { label, rows: [{ field: "Required", current: fmt(patch.from.required), proposed: fmt(patch.to.required) }] };
+    case "set_effective_start":
+      return { label, rows: [{ field: "Takes effect", current: fmt(patch.from.effectiveStart), proposed: fmt(patch.to.effectiveStart) }] };
     default:
       // GL-F12 / D06: "Unknown patch types get a safe read-only summary —
       // never raw editable JSON." This printed JSON.stringify(patch) into the

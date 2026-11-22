@@ -107,7 +107,8 @@ describe("closed vocabularies", () => {
     expect(METRIC_TYPES).toHaveLength(15);
     expect(OBSERVATION_CHANNELS).toHaveLength(2);
     expect(GOAL_PROGRESS_STATUSES).toHaveLength(10);
-    expect(IEP_PATCH_KINDS).toHaveLength(23);
+    // 24 since 2026-11-22: `set_effective_start` (additive, ADR 0019 §2).
+    expect(IEP_PATCH_KINDS).toHaveLength(24);
   });
 
   it("keeps the write-tool list a subset of the tool vocabulary", () => {

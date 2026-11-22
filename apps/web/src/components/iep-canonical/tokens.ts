@@ -293,6 +293,7 @@ export const PATCH_KIND_LABELS: Record<string, string> = {
   update_behavior_support: "Update behavior support",
   update_esy_decision: "Update extended school year decision",
   update_transportation: "Update transportation",
+  set_effective_start: "Set the date the amendment takes effect",
 };
 
 /** METRIC_TYPES (@aivo/iep-contracts) — human labels for the measurement-plan builder. */
