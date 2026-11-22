@@ -360,7 +360,7 @@
         },
         {
           "file": "test/learner-read-policy-rls-role.test.ts",
-          "minCases": 3
+          "minCases": 4
         },
         {
           "file": "test/learner-read-policy-routes.test.ts",
