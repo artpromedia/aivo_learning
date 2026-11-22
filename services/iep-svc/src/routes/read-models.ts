@@ -51,6 +51,7 @@ import { assembleVersionContent } from "../lib/version-content.js";
 import { listOwnPlanConsents } from "../lib/consent-binding.js";
 import { familyReleasedNoticeWhere } from "../lib/family-release.js";
 import { loadFamilyGoalProgress } from "../lib/goal-progress-view.js";
+import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
 import { toIdeaEvent } from "./idea-events.js";
 import {
   getIepCaseloadActionsSchema,
@@ -186,22 +187,43 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       const access = await requireStaffOnLearner(db, claims, learnerId, "iep_implementation_read", { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
 
-      const [plan] = await db.select({ id: spedIepPlans.id, activeVersionId: spedIepPlans.activeVersionId }).from(spedIepPlans).where(eq(spedIepPlans.learnerId, learnerId)).orderBy(desc(spedIepPlans.createdAt)).limit(1);
-      if (!plan?.activeVersionId) return reply.send({ responsibilities: [], goals: [], accommodations: [] });
+      // The version in force (shared selector), tenant-scoped. Before: the
+      // newest plan CREATED with no tenant filter, so a second draft plan
+      // head blanked this view, and duties included superseded rows.
+      if (!access.learner) return reply.status(403).send({ error: "Forbidden" });
+      const tenantId = access.learner.tenantId;
+      const selection = await loadEffectiveIepVersion(db, { tenantId, learnerId });
+      const inForceId = selection.version?.id ?? (selection.status === "scheduled_only" ? selection.scheduled?.version.id : undefined);
+      if (!inForceId) return reply.send({ responsibilities: [], goals: [], accommodations: [], planStatus: selection.status, version: null, scheduledVersion: null });
+      const dutyVersionIds = [inForceId, ...(selection.scheduled && selection.scheduled.version.id !== inForceId ? [selection.scheduled.version.id] : [])];
 
       const [responsibilities, goals, accommodations] = await Promise.all([
         db
-          .select({ id: spedImplementationResponsibilities.id, subjectKind: spedImplementationResponsibilities.subjectKind, subjectId: spedImplementationResponsibilities.subjectId, subjectSummary: spedImplementationResponsibilities.subjectSummary, classContext: spedImplementationResponsibilities.classContext, acknowledgedAt: spedImplementationResponsibilities.acknowledgedAt })
+          .select({ id: spedImplementationResponsibilities.id, versionId: spedImplementationResponsibilities.versionId, subjectKind: spedImplementationResponsibilities.subjectKind, subjectId: spedImplementationResponsibilities.subjectId, subjectSummary: spedImplementationResponsibilities.subjectSummary, classContext: spedImplementationResponsibilities.classContext, state: spedImplementationResponsibilities.state, effectiveStart: spedImplementationResponsibilities.effectiveStart, acknowledgedAt: spedImplementationResponsibilities.acknowledgedAt })
           .from(spedImplementationResponsibilities)
-          .where(and(eq(spedImplementationResponsibilities.versionId, plan.activeVersionId), eq(spedImplementationResponsibilities.personId, claims.sub))),
-        db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(eq(spedGoals.versionId, plan.activeVersionId)),
-        db.select({ id: spedAccommodations.id, name: spedAccommodations.name, description: spedAccommodations.description, contexts: spedAccommodations.contexts }).from(spedAccommodations).where(eq(spedAccommodations.versionId, plan.activeVersionId)),
+          .where(
+            and(
+              eq(spedImplementationResponsibilities.tenantId, tenantId),
+              inArray(spedImplementationResponsibilities.versionId, dutyVersionIds),
+              eq(spedImplementationResponsibilities.personId, claims.sub),
+              inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES]),
+            ),
+          ),
+        db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(and(eq(spedGoals.tenantId, tenantId), eq(spedGoals.versionId, inForceId))),
+        db.select({ id: spedAccommodations.id, name: spedAccommodations.name, description: spedAccommodations.description, contexts: spedAccommodations.contexts }).from(spedAccommodations).where(and(eq(spedAccommodations.tenantId, tenantId), eq(spedAccommodations.versionId, inForceId))),
       ]);
 
       if (access.reason === "granted_support_access") {
         await emitIepAudit({ db, request: req, eventType: "IEP_DRILLDOWN_READ", tenantId: claims.tenantId ?? null, learnerId, details: { route: "getIepLearnerImplementation" } });
       }
-      return reply.send({ responsibilities, goals, accommodations });
+      return reply.send({
+        responsibilities,
+        goals,
+        accommodations,
+        planStatus: selection.status,
+        version: selection.version ? { id: selection.version.id, versionNumber: selection.version.versionNumber, effectiveStart: selection.version.effectiveStart } : null,
+        scheduledVersion: selection.scheduled ? { id: selection.scheduled.version.id, versionNumber: selection.scheduled.version.versionNumber, effectiveStart: selection.scheduled.version.effectiveStart } : null,
+      });
     },
   );
 
@@ -228,7 +250,23 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
           .where(and(eq(spedServiceDeliveries.tenantId, claims.tenantId), eq(spedServiceDeliveries.providerId, claims.sub), eq(spedServiceDeliveries.makeupRequired, true), isNull(spedServiceDeliveries.makeupOfDeliveryId))),
       ]);
 
-      return reply.send({ prescriptions, sessions, makeupLedger: makeupOwed });
+      // Current service lines only: prescriptions of each learner's version
+      // in force, plus a replacement activated for a later start (flagged).
+      // Before: every prescription the provider was ever named on, so a
+      // superseded V1 service kept showing beside its revised V2 line.
+      // Sessions and the makeup ledger are delivery records and stay whole.
+      const allowedVersionIds = new Map<string, "in_force" | "scheduled">();
+      for (const learnerId of new Set(prescriptions.map((p) => p.learnerId))) {
+        const selection = await loadEffectiveIepVersion(db, { tenantId: claims.tenantId, learnerId });
+        const inForce = selection.version?.id ?? (selection.status === "scheduled_only" ? selection.scheduled?.version.id : undefined);
+        if (inForce) allowedVersionIds.set(inForce, "in_force");
+        if (selection.scheduled && selection.scheduled.version.id !== inForce) allowedVersionIds.set(selection.scheduled.version.id, "scheduled");
+      }
+      const currentPrescriptions = prescriptions
+        .filter((p) => allowedVersionIds.has(p.versionId))
+        .map((p) => ({ ...p, appliesFromScheduledVersion: allowedVersionIds.get(p.versionId) === "scheduled" }));
+
+      return reply.send({ prescriptions: currentPrescriptions, sessions, makeupLedger: makeupOwed });
     },
   );
 

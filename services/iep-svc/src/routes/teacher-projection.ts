@@ -12,7 +12,9 @@
  * drops the learner from this projection on the next read; there is no
  * cached copy to revoke.
  *
- * Every figure comes from the plan's ACTIVE version: effective dates from
+ * Every figure comes from the version IN FORCE (shared selector), plus a
+ * replacement already activated for a later start date, whose duties can be
+ * acknowledged ahead of it: effective dates from
  * the version row, never inferred from a goal edit; goals/measures ONLY
  * where this person holds a live responsibility; accommodations as
  * classroom instruction cards. Drafts, present levels, meeting notes /
@@ -20,7 +22,7 @@
  * never selected. This replaces the family-svc composite's legacy
  * `iepGoals`-derived `hasIep` / review-date inference for teacher surfaces.
  */
-import { and, asc, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   learnerAccessGrants,
@@ -29,14 +31,13 @@ import {
   spedAccommodations,
   spedGoalObservations,
   spedGoals,
-  spedIepPlans,
-  spedIepVersions,
   spedImplementationBlockers,
   spedImplementationResponsibilities,
   spedMeasurementPlans,
   spedMeetings,
   spedTeamMemberships,
   users,
+  loadEffectiveIepVersion,
   type Database,
 } from "@aivo/db";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
@@ -71,28 +72,42 @@ interface ActiveVersionSummary {
   contentHash8: string;
 }
 
-async function activeVersionFor(db: Database, tenantId: string, learnerId: string): Promise<{ planId: string; version: ActiveVersionSummary } | null> {
-  const [plan] = await db
-    .select({ id: spedIepPlans.id, activeVersionId: spedIepPlans.activeVersionId })
-    .from(spedIepPlans)
-    // The plan in force is the newest plan that HAS an active version. A
-    // newer plan head that is still being drafted (no active version yet)
-    // is a proposal: it must never hide the duties of the plan the learner
-    // is actually being served under.
-    .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.learnerId, learnerId), isNotNull(spedIepPlans.activeVersionId)))
-    .orderBy(desc(spedIepPlans.createdAt))
-    .limit(1);
-  if (!plan?.activeVersionId) return null;
-  const [version] = await db
-    .select({ id: spedIepVersions.id, versionNumber: spedIepVersions.versionNumber, state: spedIepVersions.state, effectiveStart: spedIepVersions.effectiveStart, effectiveEnd: spedIepVersions.effectiveEnd, activatedAt: spedIepVersions.activatedAt, contentHash: spedIepVersions.contentHash })
-    .from(spedIepVersions)
-    .where(eq(spedIepVersions.id, plan.activeVersionId))
-    .limit(1);
-  if (!version || version.state !== "active") return null;
-  return {
-    planId: plan.id,
-    version: { id: version.id, versionNumber: version.versionNumber, effectiveStart: version.effectiveStart, effectiveEnd: version.effectiveEnd, activatedAt: version.activatedAt, contentHash8: version.contentHash.slice(0, 8) },
-  };
+interface StaffVersionView {
+  planId: string;
+  /** The version in force today (what the classroom delivers now). */
+  version: ActiveVersionSummary;
+  /** An activated replacement with a later start date: duties can be acknowledged now, supports apply from its start. */
+  scheduled: ActiveVersionSummary | null;
+  planStatus: string;
+}
+
+function summarize(v: { id: string; versionNumber: number; effectiveStart: string | null; effectiveEnd: string | null; activatedAt: Date | null; contentHash: string }): ActiveVersionSummary {
+  return { id: v.id, versionNumber: v.versionNumber, effectiveStart: v.effectiveStart, effectiveEnd: v.effectiveEnd, activatedAt: v.activatedAt, contentHash8: v.contentHash.slice(0, 8) };
+}
+
+/**
+ * The version in force (shared `@aivo/db` selector, same as the family
+ * overview and Discovery). Before: the newest plan's active pointer, so an
+ * amendment approved with a later start date showed the teacher V2's
+ * supports while V1 still governed the classroom and the family saw V1.
+ * An initial plan whose start is still ahead is shown with its scheduled
+ * version as the one to prepare for.
+ */
+async function activeVersionFor(db: Database, tenantId: string, learnerId: string): Promise<StaffVersionView | null> {
+  const selection = await loadEffectiveIepVersion(db, { tenantId, learnerId });
+  const scheduled = selection.scheduled ? summarize(selection.scheduled.version) : null;
+  if (selection.version && selection.plan && (selection.status === "in_force" || selection.status === "lapsed")) {
+    return { planId: selection.plan.id, version: summarize(selection.version), scheduled, planStatus: selection.status };
+  }
+  if (selection.status === "scheduled_only" && selection.scheduled) {
+    return { planId: selection.scheduled.plan.id, version: scheduled!, scheduled: null, planStatus: selection.status };
+  }
+  return null;
+}
+
+/** Version ids whose duties are live for staff: the one in force plus a scheduled replacement. */
+function dutyVersionIds(view: StaffVersionView): string[] {
+  return [view.version.id, ...(view.scheduled ? [view.scheduled.id] : [])];
 }
 
 async function caseManagerContact(db: Database, planId: string): Promise<{ personId: string; name: string | null } | null> {
@@ -135,7 +150,7 @@ export function registerTeacherProjectionRoutes(app: FastifyInstance, db: Databa
             db
               .select()
               .from(spedImplementationResponsibilities)
-              .where(and(eq(spedImplementationResponsibilities.versionId, active.version.id), eq(spedImplementationResponsibilities.personId, claims.sub), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES]))),
+              .where(and(inArray(spedImplementationResponsibilities.versionId, dutyVersionIds(active)), eq(spedImplementationResponsibilities.personId, claims.sub), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES]))),
             db.select({ id: spedAccommodations.id }).from(spedAccommodations).where(eq(spedAccommodations.versionId, active.version.id)),
             caseManagerContact(db, active.planId),
             upcomingMeeting(db, active.planId, now),
@@ -152,10 +167,12 @@ export function registerTeacherProjectionRoutes(app: FastifyInstance, db: Databa
             learnerName: name[0]?.name ?? null,
             planId: active.planId,
             activeVersion: active.version,
+            scheduledVersion: active.scheduled,
+            planStatus: active.planStatus,
             caseManager: cm,
             upcomingMeeting: meeting,
             accommodationCount: accommodationRows.length,
-            responsibilities: mine.map((r) => ({ id: r.id, subjectKind: r.subjectKind, subjectId: r.subjectId, subjectSummary: r.subjectSummary, classContext: r.classContext, state: r.state, acknowledgedAt: r.acknowledgedAt, effectiveStart: r.effectiveStart, effectiveEnd: r.effectiveEnd, assignedAt: r.assignedAt, revision: r.revision })),
+            responsibilities: mine.map((r) => ({ id: r.id, versionId: r.versionId, appliesFromScheduledVersion: r.versionId === active.scheduled?.id, subjectKind: r.subjectKind, subjectId: r.subjectId, subjectSummary: r.subjectSummary, classContext: r.classContext, state: r.state, acknowledgedAt: r.acknowledgedAt, effectiveStart: r.effectiveStart, effectiveEnd: r.effectiveEnd, assignedAt: r.assignedAt, revision: r.revision })),
             pendingAcknowledgmentCount: mine.filter((r) => !r.acknowledgedAt).length,
             assignedMeasureCount: mine.filter((r) => r.subjectKind === "goal_measure").length,
             openBlockers: openBlockers.map((b) => ({ id: b.id, state: b.state })),
@@ -200,15 +217,17 @@ export function registerTeacherProjectionRoutes(app: FastifyInstance, db: Databa
         db
           .select()
           .from(spedImplementationResponsibilities)
-          .where(and(eq(spedImplementationResponsibilities.versionId, active.version.id), eq(spedImplementationResponsibilities.personId, claims.sub), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES]))),
+          .where(and(inArray(spedImplementationResponsibilities.versionId, dutyVersionIds(active)), eq(spedImplementationResponsibilities.personId, claims.sub), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES]))),
         db
-          .select({ id: spedAccommodations.id, name: spedAccommodations.name, description: spedAccommodations.description, contexts: spedAccommodations.contexts, frequency: spedAccommodations.frequency, settings: spedAccommodations.settings })
+          .select({ id: spedAccommodations.id, versionId: spedAccommodations.versionId, name: spedAccommodations.name, description: spedAccommodations.description, contexts: spedAccommodations.contexts, frequency: spedAccommodations.frequency, settings: spedAccommodations.settings })
           .from(spedAccommodations)
-          .where(eq(spedAccommodations.versionId, active.version.id)),
+          .where(inArray(spedAccommodations.versionId, dutyVersionIds(active))),
         caseManagerContact(db, active.planId),
         upcomingMeeting(db, active.planId, now),
       ]);
       const mineByKey = new Map(mine.map((r) => [`${r.subjectKind}:${r.subjectId}`, r]));
+      const inForceAccommodations = accommodations.filter((a) => a.versionId === active.version.id);
+      const scheduledAccommodations = active.scheduled ? accommodations.filter((a) => a.versionId === active.scheduled!.id) : [];
 
       // Assigned measures: goals where THIS person holds a goal_measure
       // responsibility — the goal statement, its team-approved measurement
@@ -269,13 +288,21 @@ export function registerTeacherProjectionRoutes(app: FastifyInstance, db: Databa
         state: "active",
         planId: active.planId,
         activeVersion: active.version,
+        scheduledVersion: active.scheduled,
+        planStatus: active.planStatus,
         caseManager: cm,
         upcomingMeeting: meeting,
-        accommodations: accommodations.map((a) => {
+        // What the classroom delivers TODAY: the version in force.
+        accommodations: inForceAccommodations.map((a) => {
           const r = mineByKey.get(`accommodation:${a.id}`);
           return { ...a, responsibilityId: r?.id ?? null, responsibilityState: r?.state ?? null, acknowledgedAt: r?.acknowledgedAt ?? null };
         }),
-        responsibilities: mine.map((r) => ({ id: r.id, subjectKind: r.subjectKind, subjectId: r.subjectId, subjectSummary: r.subjectSummary, classContext: r.classContext, state: r.state, acknowledgedAt: r.acknowledgedAt, effectiveStart: r.effectiveStart, effectiveEnd: r.effectiveEnd, assignedAt: r.assignedAt, assignedBy: r.assignedBy, revision: r.revision })),
+        // What changes on the scheduled version's start date. Duties on it can be acknowledged now.
+        scheduledAccommodations: scheduledAccommodations.map((a) => {
+          const r = mineByKey.get(`accommodation:${a.id}`);
+          return { ...a, responsibilityId: r?.id ?? null, responsibilityState: r?.state ?? null, acknowledgedAt: r?.acknowledgedAt ?? null };
+        }),
+        responsibilities: mine.map((r) => ({ id: r.id, versionId: r.versionId, appliesFromScheduledVersion: r.versionId === active.scheduled?.id, subjectKind: r.subjectKind, subjectId: r.subjectId, subjectSummary: r.subjectSummary, classContext: r.classContext, state: r.state, acknowledgedAt: r.acknowledgedAt, effectiveStart: r.effectiveStart, effectiveEnd: r.effectiveEnd, assignedAt: r.assignedAt, assignedBy: r.assignedBy, revision: r.revision })),
         measures,
         blockers,
       });
