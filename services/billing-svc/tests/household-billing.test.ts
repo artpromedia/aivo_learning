@@ -781,6 +781,7 @@ test("checkout consumes the preview once, creates ONE attributable pending subsc
   seedLearnerRows(db);
   const app = await householdApp(db);
   process.env.STRIPE_PRICE_PRO = "price_pro_test";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_pro_t30_test";
   process.env.STRIPE_COUPON_HOUSEHOLD_40 = "coupon_household_40";
   process.env.APP_BILLING_SUCCESS_URL = "https://app.test/billing/success";
   process.env.APP_BILLING_CANCEL_URL = "https://app.test/billing/cancel";
@@ -1474,6 +1475,7 @@ test("one trial per household: any prior provider-attached subscription disquali
   seedLearnerRows(db);
   const app = await householdApp(db);
   process.env.STRIPE_PRICE_PRO = "price_pro_test";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_pro_t30_test";
   const created: any[] = [];
   setStripeClientForTests({
     checkout: {
@@ -1732,8 +1734,8 @@ test("GET /api/billing/plans serves the ladder through the SAME rollout flag pri
 
 test("P12: GET /api/billing/plans serves annualCheckoutAvailable from the configured annual prices", async () => {
   const saved = {
-    pro: process.env.STRIPE_PRICE_PRO_ANNUAL,
-    premium: process.env.STRIPE_PRICE_PREMIUM_ANNUAL,
+    pro: process.env.STRIPE_PRICE_PRO_ANNUAL_TRIAL30,
+    premium: process.env.STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30,
   };
   const app = Fastify({ logger: false });
   registerPlanRoutes(app as any, makeHouseholdDb());
@@ -1748,18 +1750,18 @@ test("P12: GET /api/billing/plans serves annualCheckoutAvailable from the config
     );
   };
   try {
-    delete process.env.STRIPE_PRICE_PRO_ANNUAL;
-    delete process.env.STRIPE_PRICE_PREMIUM_ANNUAL;
+    delete process.env.STRIPE_PRICE_PRO_ANNUAL_TRIAL30;
+    delete process.env.STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30;
     assert.deepEqual(await flags(), { free: false, pro: false, premium: false, enterprise: false });
 
     // Setting the prices turns the option on with no code change (read per request).
-    process.env.STRIPE_PRICE_PRO_ANNUAL = "price_test_pro_annual_p12";
+    process.env.STRIPE_PRICE_PRO_ANNUAL_TRIAL30 = "price_test_pro_annual_p12";
     assert.deepEqual(await flags(), { free: false, pro: true, premium: false, enterprise: false });
-    process.env.STRIPE_PRICE_PREMIUM_ANNUAL = "price_test_premium_annual_p12";
+    process.env.STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30 = "price_test_premium_annual_p12";
     assert.deepEqual(await flags(), { free: false, pro: true, premium: true, enterprise: false });
   } finally {
     for (const [plan, v] of Object.entries(saved)) {
-      const name = plan === "pro" ? "STRIPE_PRICE_PRO_ANNUAL" : "STRIPE_PRICE_PREMIUM_ANNUAL";
+      const name = plan === "pro" ? "STRIPE_PRICE_PRO_ANNUAL_TRIAL30" : "STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30";
       if (v === undefined) delete process.env[name];
       else process.env[name] = v;
     }

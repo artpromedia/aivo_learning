@@ -4,6 +4,8 @@ import {
   ADDON_CATALOG,
   ADDON_CATALOG_VERSION,
   BASELINE_CONSUMER_OFFER_VERSION,
+  FAMILY_TRIAL,
+  FAMILY_TRIAL_OFFER_VERSION,
   PLAN_CATALOG,
   getConsumerOffer,
   listAmountCentsForPlan,
@@ -220,6 +222,8 @@ function toFamilyPlan(
     annualAvailable && (plan.id === "pro" || plan.id === "premium") && amountCents > 0
       ? listAmountCentsForPlan(plan.id, "annual", offerVersion)
       : null;
+  const offersFamilyTrial =
+    (plan.id === "pro" || plan.id === "premium") && offerVersion === FAMILY_TRIAL_OFFER_VERSION;
   return {
     id: plan.id,
     name: plan.name,
@@ -230,6 +234,8 @@ function toFamilyPlan(
     trialDays: plan.trialDays,
     requiresCardForTrial: plan.requiresCardForTrial,
     trialPromotable: plan.trialPromotable,
+    familyTrial: offersFamilyTrial ? { ...FAMILY_TRIAL } : null,
+    trialHref: offersFamilyTrial ? appHostUrl(`/signup?plan=${plan.id}&intent=trial`) : null,
     offerVersion,
     weeklyMinutes: plan.weeklyMinutes,
     coreSubjectCount: plan.coreSubjectCount,

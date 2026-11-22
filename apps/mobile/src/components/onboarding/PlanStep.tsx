@@ -1,5 +1,6 @@
 import * as React from "react";
 import { View, Pressable, ActivityIndicator, StyleSheet, Platform, Linking, AppState } from "react-native";
+import { FamilyTrialButton } from "../FamilyTrialButton";
 import { Text } from "../ApprovedType";
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
@@ -182,7 +183,7 @@ export function PlanStep({
   const storePriceFor = (plan: "pro" | "premium"): string | null =>
     playOk ? playPriceFor(plan) : isIos && iapOk ? applePriceFor(plan) : null;
 
-  const trialDays = chosenDef?.trialDays ?? 14;
+  const trialDays = chosenDef?.trialDays ?? 0;
   const billingStartLabel = React.useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() + trialDays);
@@ -580,6 +581,10 @@ export function PlanStep({
             {/* ---- Paid: trial terms + explicit consent ---- */}
             {isPaid && chosenDef ? (
               <View style={s.trialBox}>
+                {chosenDef.trialDays === 0 && (selected === "pro" || selected === "premium") ? (
+                  <FamilyTrialButton key={learnerId + selected} learnerId={learnerId} planId={selected}
+                    onContinue={() => onDone({ freeChosen: false })} />
+                ) : <>
                 <Text style={s.trialTitle}>{tp("trialTitle", { plan: chosenDef.name })}</Text>
                 <View style={{ marginTop: 8, gap: 6 }}>
                   <Text style={s.trialLine}>{tp("trialLength", { days: chosenDef.trialDays })}</Text>
@@ -589,6 +594,8 @@ export function PlanStep({
                   <Text style={s.trialLine}>{tp("trialCancel")}</Text>
                 </View>
 
+                </>}
+                <Text style={s.trialTitle}>Subscribe separately</Text>
                 <Pressable
                   onPress={() => setConsented((v) => !v)}
                   accessibilityRole="checkbox"
@@ -599,7 +606,7 @@ export function PlanStep({
                     {consented ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}
                   </View>
                   <Text style={s.consentText}>
-                    {tp("consentLabel", { price: monthlyPrice(chosenDef), date: billingStartLabel })}
+                    {chosenDef.trialDays === 0 ? "I agree to start a paid subscription at the price and billing interval shown at checkout." : tp("consentLabel", { price: monthlyPrice(chosenDef), date: billingStartLabel })}
                   </Text>
                 </Pressable>
 
@@ -649,7 +656,7 @@ export function PlanStep({
                               ? tp("paidRedirecting")
                               : (isIos && iapOk) || playOk
                                 ? tb("startPlan", { plan: chosenDef.name })
-                                : tp("paidCta")
+                                : chosenDef.trialDays === 0 ? "Continue to paid checkout" : tp("paidCta")
                       }
                       onPress={
                         iapBusy || playBusy || busy

@@ -34,7 +34,7 @@
 
 import { and, desc, eq } from "drizzle-orm";
 import {
-  learnerPlanAssignments,
+  effectiveLearnerPlanAssignments as learnerPlanAssignments,
   learnerSubjectSelections,
   learners,
   subscriptions,

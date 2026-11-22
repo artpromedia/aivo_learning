@@ -14,6 +14,7 @@
  * prose can never disagree with what the plan grants.
  */
 
+import { FAMILY_TRIAL, FAMILY_TRIAL_OFFER_VERSION } from "@aivo/billing-entitlements";
 import {
   ALL_PLAN_IDS,
   BASELINE_CONSUMER_OFFER_VERSION,
@@ -156,6 +157,9 @@ function planFeatures(id: PlanId, def: PlanDefinition, offerVersion: string): st
   features.push(parentIepReportFeatureLine(terms));
   const trial = trialFeature(def, terms.trialTermsStatus === "confirmed");
   if (trial) features.push(trial);
+  if (offerVersion === FAMILY_TRIAL_OFFER_VERSION && (id === "pro" || id === "premium")) {
+    features.push("30-day family trial, then Free unless you subscribe");
+  }
   return features;
 }
 
@@ -202,6 +206,7 @@ function servedPlan(id: PlanId, offerVersion: string) {
     selfServeCheckout: def.selfServeCheckout,
     // Structured trial + card policy + inclusions, so plan cards render
     // real catalog data instead of parsing prose feature strings.
+    familyTrial: offerVersion === FAMILY_TRIAL_OFFER_VERSION && (def.id === "pro" || def.id === "premium") ? FAMILY_TRIAL : null,
     trialDays: def.trialDays,
     requiresPaymentMethodForTrial: def.requiresPaymentMethodForTrial,
     learnerLimit: def.learnerLimit,

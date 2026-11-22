@@ -1235,7 +1235,7 @@
       "districtAdminRole": "District admin",
       "districtAdminRoleSub": "For district-level administrators.",
       "planStarting": "Starting: {plan}",
-      "planPaidSummary": "14-day free trial — no card required. Then {price}/learner/month.",
+      "planPaidSummary": "30-day free trial — no card required. Then {price}/learner/month.",
       "planFreeSummary": "Free forever — no card, ever. 2 tutors (Sage & Nova) and 60 minutes of learning per week.",
       "planChangeNote": "You’ll confirm or change this during setup."
     },
@@ -1818,7 +1818,7 @@
       "creating": "Adding…",
       "createError": "Couldn’t add the learner — please try again.",
       "doneTitle": "{name} is added! 🎉",
-      "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 14-day free trial. Then a short, calm assessment builds a just-right starting plan.",
+      "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 30-day free trial. Then a short, calm assessment builds a just-right starting plan.",
       "later": "I’ll do this later",
       "choosePlan": "Choose your plan",
       "limitReached": "This account's contract seat limit has been reached, so we couldn’t add {name}. Seats come from your school or district’s contract — one seat per learner.",
@@ -2314,14 +2314,14 @@
     "plan": {
       "eyebrow": "Choose your plan",
       "title": "Pick the plan that fits",
-      "subtitle": "Start on Free, or begin a 14-day free trial of a paid plan. Nothing starts until you confirm your choice.",
+      "subtitle": "Start on Free, or try Pro or Premium free for 30 days (no card required; returns to Free unless you subscribe). Nothing starts until you confirm your choice.",
       "fallbackNotice": "Live pricing couldn’t be loaded — showing the built-in plan catalog.",
       "fromSignup": "Chosen at signup",
       "catalogMismatch": "We couldn't confirm current prices, so paid plans are unavailable right now. You can start on Free.",
       "mostPopular": "Most popular",
       "perLearnerMonth": "/learner/mo",
       "freeForever": "Free forever",
-      "trialBadge": "14-day free trial",
+      "trialBadge": "30-day free trial",
       "cardRequiredNote": "Card required — not charged today",
       "noCardNote": "No card required — ever",
       "learnerLimitOne": "1 learner profile",
@@ -2342,7 +2342,7 @@
       "freeDoneTitle": "You’re all set on Aivo Free",
       "freeDoneBody": "Here’s what’s included today — you can upgrade anytime from Settings → Billing.",
       "freeDoneCta": "Continue to assessment",
-      "trialTitle": "Start your 14-day free trial of {plan}",
+      "trialTitle": "Try {plan} free for 30 days",
       "trialLength": "Your free trial runs for {days} days.",
       "trialIncludes": "Everything listed on the {plan} card is included from day one.",
       "trialCard": "Card required now — you will NOT be charged today.",
@@ -16933,7 +16933,7 @@
       },
       "cta": {
         "title": "Start free for your family",
-        "body": "A gentler way to learn for your child — start free with no card, or try a paid plan free for 14 days.",
+        "body": "A gentler way to learn for your child — start free with no card, or try a paid plan free for 30 days.",
         "primary": "Start free",
         "primaryHref": "/signup",
         "secondary": "See pricing",
@@ -17697,7 +17697,7 @@
           },
           {
             "q": "How much does it cost?",
-            "a": "Families can start free with no card, or try a paid plan free for 14 days with no card required. School and district pricing is tailored — see the pricing page."
+            "a": "Families can start free with no card, or try a paid plan free for 30 days with no card required. School and district pricing is tailored — see the pricing page."
           }
         ]
       },
@@ -22304,7 +22304,9 @@
         "seatsFullTeam": "{parent} parent accounts + {caregiver} caregivers + {therapist} therapist + {teacher} optional teacher"
       },
       "proPremiumDiffBanner": "Aivo Premium is {diff} more each month than Aivo Pro — adding unlimited AI Homework Helper, weekly parent IEP progress reports, all subjects, and therapist + optional teacher + extra caregiver seats.",
-      "readExperiencesLink": "Read de-identified family experiences from the Aivo pilot →"
+      "readExperiencesLink": "Read de-identified family experiences from the Aivo pilot →",
+      "tryPlanFree": "Try {name} free for {days} days",
+      "trialCardNote": "One learner per eligible household · No card required · Returns to Free after {days} days unless you subscribe."
     },
     "appDownload": {
       "prompt": "Prefer the app? Continue on iOS or Android.",
@@ -33803,6 +33805,20 @@
           "household_pending_verification": "your household is still being verified, so no discount applies to this quote yet."
         }
       }
+    },
+    "familyTrial": {
+      "cta": "Try {plan} free for {days} days",
+      "starting": "Starting…",
+      "continue": "Continue",
+      "summary": "One learner per eligible household. No card required. After {days} days this learner returns to Free unless you choose a separate paid subscription.",
+      "confirmed": "Your {plan} trial ends {endsAt}. Then this learner returns to Free unless you subscribe.",
+      "activeNotice": "Your {plan} trial ends {endsAt}. This learner then returns to Free unless you subscribe.",
+      "freeDuringTrial": "Free during your 30-day trial",
+      "coParentNotice": "Only the primary parent can start or manage the 30-day family trial.",
+      "separateCoverageNotice": "This learner is already covered by a separate plan. Contact your administrator or manage existing coverage below.",
+      "trialUsedError": "This household isn’t eligible for another 30-day trial. You can keep Free or subscribe separately.",
+      "ownerRequiredError": "The primary parent can start the 30-day trial for this learner.",
+      "unavailableError": "We couldn’t confirm a trial right now. You can try again or continue on Free."
     }
   },
   "provision": {

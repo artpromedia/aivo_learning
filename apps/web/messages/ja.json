@@ -1031,7 +1031,7 @@
       "districtAdminRole": "地区管理者",
       "districtAdminRoleSub": "地区レベルの管理者向け。",
       "planStarting": "開始プラン:{plan}",
-      "planPaidSummary": "14日間の無料トライアル——カード登録は不要です。その後は {price}/学習者/月です。",
+      "planPaidSummary": "30日間の無料トライアル——カード登録は不要です。その後は {price}/学習者/月です。",
       "planFreeSummary": "ずっと無料——カードは一切不要。2人のチューター(Sage と Nova)と週60分の学習時間付き。",
       "planChangeNote": "セットアップ中に確認・変更できます。"
     },
@@ -1612,7 +1612,7 @@
       "howWeProtect": "保護方法について →",
       "cta": "学習者を追加して続ける",
       "doneTitle": "{name} を追加しました！🎉",
-      "doneBody": "次に、ご家庭に合うプランを選びましょう——Free で始めるか、14日間の無料トライアルを開始できます。その後、短くて落ち着いたアセスメントで、ぴったりのスタートプランを作ります。",
+      "doneBody": "次に、ご家庭に合うプランを選びましょう——Free で始めるか、30日間の無料トライアルを開始できます。その後、短くて落ち着いたアセスメントで、ぴったりのスタートプランを作ります。",
       "later": "あとでやる",
       "createError": "学習者を追加できませんでした。もう一度お試しください。",
       "creating": "追加中…",
@@ -2110,14 +2110,14 @@
     "plan": {
       "eyebrow": "プランを選ぶ",
       "title": "ぴったりのプランを選びましょう",
-      "subtitle": "Free で始めるか、有料プランの14日間無料トライアルを開始できます。あなたが確定するまで、何も始まりません。",
+      "subtitle": "Free で始めるか、有料プランの30日間無料トライアルを開始できます。あなたが確定するまで、何も始まりません。",
       "fallbackNotice": "最新の料金を読み込めなかったため、内蔵のプランカタログを表示しています。",
       "fromSignup": "登録時に選択済み",
       "catalogMismatch": "現在の価格を確認できなかったため、有料プランはただいまご利用いただけません。Freeから始められます。",
       "mostPopular": "いちばん人気",
       "perLearnerMonth": "/学習者/月",
       "freeForever": "ずっと無料",
-      "trialBadge": "14日間の無料トライアル",
+      "trialBadge": "30日間の無料トライアル",
       "cardRequiredNote": "カード登録が必要——本日の請求はありません",
       "noCardNote": "カードは一切不要",
       "learnerLimitOne": "学習者プロフィール 1人分",
@@ -2138,7 +2138,7 @@
       "freeDoneTitle": "Aivo Free の準備ができました",
       "freeDoneBody": "今日から使える内容はこちらです——「設定 → 請求」からいつでもアップグレードできます。",
       "freeDoneCta": "アセスメントに進む",
-      "trialTitle": "{plan} の14日間無料トライアルを開始",
+      "trialTitle": "{plan} の30日間無料トライアルを開始",
       "trialLength": "無料トライアル期間は {days} 日間です。",
       "trialIncludes": "{plan} のカードに記載の内容は、初日からすべて利用できます。",
       "trialCard": "今カードの登録が必要です——本日の請求は一切ありません。",
@@ -12762,7 +12762,7 @@
           },
           {
             "q": "料金はいくらですか？",
-            "a": "ご家庭はカード不要で無料で始めるか、有料プランをカード登録不要で14日間無料で試せます。学校・教育委員会向けの料金は個別対応です——料金ページをご覧ください。"
+            "a": "ご家庭はカード不要で無料で始めるか、有料プランをカード登録不要で30日間無料で試せます。学校・教育委員会向けの料金は個別対応です——料金ページをご覧ください。"
           }
         ]
       },
@@ -17356,7 +17356,9 @@
         "seatsFullTeam": "保護者アカウント{parent}名＋ケアギバー{caregiver}名＋セラピスト{therapist}名＋任意の先生{teacher}名"
       },
       "proPremiumDiffBanner": "Aivo PremiumはAivo Proより月額{diff}高く、無制限のAI宿題ヘルパー、毎週の保護者向けIEP進捗レポート、全教科、セラピスト・任意の先生・追加ケアギバーの席が含まれます。",
-      "readExperiencesLink": "Aivoパイロット参加家庭の匿名体験談を読む →"
+      "readExperiencesLink": "Aivoパイロット参加家庭の匿名体験談を読む →",
+      "tryPlanFree": "{name}を{days}日間無料で試す",
+      "trialCardNote": "対象世帯につき学習者1名 · カード不要 · 別途契約しない限り{days}日後にFreeへ戻ります。"
     },
     "appDownload": {
       "prompt": "アプリのほうがよいですか？iOS または Android で続けられます。",
@@ -33805,6 +33807,20 @@
           "household_pending_verification": "世帯の確認がまだ完了していないため、この見積もりにはまだ割引が適用されません。"
         }
       }
+    },
+    "familyTrial": {
+      "cta": "{plan}を{days}日間無料で試す",
+      "starting": "開始しています…",
+      "continue": "続行",
+      "summary": "対象世帯につき学習者1名。カード不要。別途有料プランを契約しない限り、{days}日後にFreeへ戻ります。",
+      "confirmed": "{plan}のトライアルは{endsAt}に終了します。別途契約しない限り、その後はFreeへ戻ります。",
+      "activeNotice": "{plan}のトライアルは{endsAt}に終了します。別途契約しない限り、その後はFreeへ戻ります。",
+      "freeDuringTrial": "30日間トライアル中は無料",
+      "coParentNotice": "30日間のファミリー向けトライアルを開始・管理できるのは主保護者のみです。",
+      "separateCoverageNotice": "この学習者はすでに別のプランでカバーされています。",
+      "trialUsedError": "この世帯は別の30日間トライアルの対象外です。Freeを継続するか、別途ご契約ください。",
+      "ownerRequiredError": "主保護者がこの学習者の30日間トライアルを開始できます。",
+      "unavailableError": "現在トライアルを確認できませんでした。再試行するか、Freeで続行してください。"
     }
   },
   "provision": {

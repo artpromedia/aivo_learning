@@ -1031,7 +1031,7 @@
       "districtAdminRole": "Administrateur de district",
       "districtAdminRoleSub": "Pour les administrateurs au niveau du district.",
       "planStarting": "Démarrage : {plan}",
-      "planPaidSummary": "Essai gratuit de 14 jours — sans carte requise. Ensuite, {price}/apprenant/mois.",
+      "planPaidSummary": "Essai gratuit de 30 jours — sans carte requise. Ensuite, {price}/apprenant/mois.",
       "planFreeSummary": "Gratuit pour toujours — sans carte, jamais. 2 tuteurs (Sage et Nova) et 60 minutes d’apprentissage par semaine.",
       "planChangeNote": "Vous pourrez confirmer ou modifier ce choix pendant la configuration."
     },
@@ -1612,7 +1612,7 @@
       "howWeProtect": "Comment nous les protégeons →",
       "cta": "Ajouter l’apprenant et continuer",
       "doneTitle": "{name} a été ajouté·e ! 🎉",
-      "doneBody": "Ensuite, choisissez le forfait qui convient à votre famille : commencez avec Free ou démarrez un essai gratuit de 14 jours. Puis une évaluation courte et sereine construit un plan de départ sur mesure.",
+      "doneBody": "Ensuite, choisissez le forfait qui convient à votre famille : commencez avec Free ou démarrez un essai gratuit de 30 jours. Puis une évaluation courte et sereine construit un plan de départ sur mesure.",
       "later": "Je le ferai plus tard",
       "createError": "Impossible d’ajouter l’apprenant — veuillez réessayer.",
       "creating": "Ajout en cours…",
@@ -2110,14 +2110,14 @@
     "plan": {
       "eyebrow": "Choisissez votre forfait",
       "title": "Choisissez le forfait qui convient",
-      "subtitle": "Commencez avec Free, ou démarrez un essai gratuit de 14 jours d’un forfait payant. Rien ne démarre tant que vous n’avez pas confirmé votre choix.",
+      "subtitle": "Commencez avec Free, ou démarrez un essai gratuit de 30 jours d’un forfait payant. Rien ne démarre tant que vous n’avez pas confirmé votre choix.",
       "fallbackNotice": "Impossible de charger les tarifs en direct — affichage du catalogue de forfaits intégré.",
       "fromSignup": "Choisi à l’inscription",
       "catalogMismatch": "Nous n’avons pas pu confirmer les prix actuels ; les forfaits payants sont donc indisponibles pour le moment. Vous pouvez commencer avec Free.",
       "mostPopular": "Le plus populaire",
       "perLearnerMonth": "/apprenant/mois",
       "freeForever": "Gratuit pour toujours",
-      "trialBadge": "Essai gratuit de 14 jours",
+      "trialBadge": "Essai gratuit de 30 jours",
       "cardRequiredNote": "Carte requise — aucun débit aujourd’hui",
       "noCardNote": "Sans carte — jamais",
       "learnerLimitOne": "1 profil d’apprenant",
@@ -2138,7 +2138,7 @@
       "freeDoneTitle": "Vous êtes prêt avec Aivo Free",
       "freeDoneBody": "Voici ce qui est inclus dès aujourd’hui — vous pourrez passer à un forfait supérieur à tout moment depuis Paramètres → Facturation.",
       "freeDoneCta": "Continuer vers l’évaluation",
-      "trialTitle": "Démarrez votre essai gratuit de 14 jours de {plan}",
+      "trialTitle": "Démarrez votre essai gratuit de 30 jours de {plan}",
       "trialLength": "Votre essai gratuit dure {days} jours.",
       "trialIncludes": "Tout ce qui figure sur la carte {plan} est inclus dès le premier jour.",
       "trialCard": "Carte requise maintenant — vous ne serez PAS débité aujourd’hui.",
@@ -11998,7 +11998,7 @@
       },
       "cta": {
         "title": "Commencez gratuitement pour votre famille",
-        "body": "Une façon plus douce d’apprendre pour votre enfant — commencez gratuitement sans carte, ou essayez un forfait payant gratuitement pendant 14 jours.",
+        "body": "Une façon plus douce d’apprendre pour votre enfant — commencez gratuitement sans carte, ou essayez un forfait payant gratuitement pendant 30 jours.",
         "primary": "Commencer avec Free",
         "primaryHref": "/signup",
         "secondary": "Voir les tarifs",
@@ -12762,7 +12762,7 @@
           },
           {
             "q": "Combien cela coûte-t-il ?",
-            "a": "Les familles peuvent commencer gratuitement sans carte, ou essayer un forfait payant gratuitement pendant 14 jours, sans carte requise. Les tarifs écoles et districts sont sur mesure — voir la page des tarifs."
+            "a": "Les familles peuvent commencer gratuitement sans carte, ou essayer un forfait payant gratuitement pendant 30 jours, sans carte requise. Les tarifs écoles et districts sont sur mesure — voir la page des tarifs."
           }
         ]
       },
@@ -17356,7 +17356,9 @@
         "seatsFullTeam": "{parent} comptes parents + {caregiver} proches aidants + {therapist} thérapeute + {teacher} enseignant optionnel"
       },
       "proPremiumDiffBanner": "Aivo Premium coûte {diff} de plus par mois qu'Aivo Pro — avec Aide aux devoirs IA illimitée, bilans IEP hebdomadaires pour les parents, toutes les matières ainsi que des accès thérapeute, enseignant optionnel et proches aidants.",
-      "readExperiencesLink": "Lire les témoignages anonymisés des familles du pilote Aivo →"
+      "readExperiencesLink": "Lire les témoignages anonymisés des familles du pilote Aivo →",
+      "tryPlanFree": "Essayez {name} gratuitement pendant {days} jours",
+      "trialCardNote": "Un élève par foyer éligible · Sans carte bancaire · Retour à Free après {days} jours sans abonnement."
     },
     "appDownload": {
       "prompt": "Vous préférez l’application ? Continuez sur iOS ou Android.",
@@ -33805,6 +33807,20 @@
           "household_pending_verification": "votre foyer est encore en cours de vérification, donc aucune remise ne s’applique encore à ce devis."
         }
       }
+    },
+    "familyTrial": {
+      "cta": "Essayez {plan} gratuitement pendant {days} jours",
+      "starting": "Démarrage…",
+      "continue": "Continuer",
+      "summary": "Un élève par foyer éligible. Sans carte bancaire. Après {days} jours, cet élève revient sur Free sauf abonnement payant distinct.",
+      "confirmed": "Votre essai {plan} se termine le {endsAt}. Ensuite, cet élève revient sur Free sauf abonnement.",
+      "activeNotice": "Votre essai {plan} se termine le {endsAt}. Ensuite, cet élève revient sur Free sauf abonnement.",
+      "freeDuringTrial": "Gratuit pendant votre essai de 30 jours",
+      "coParentNotice": "Seul le parent principal peut démarrer ou gérer l’essai familial de 30 jours.",
+      "separateCoverageNotice": "Cet élève bénéficie déjà d’une couverture distincte.",
+      "trialUsedError": "Ce foyer n’est pas éligible à un autre essai de 30 jours. Vous pouvez rester sur Free ou vous abonner séparément.",
+      "ownerRequiredError": "Le parent principal peut démarrer l’essai de 30 jours pour cet élève.",
+      "unavailableError": "Impossible de confirmer l’essai pour le moment. Réessayez ou continuez sur Free."
     }
   },
   "provision": {

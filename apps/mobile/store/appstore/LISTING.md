@@ -2,15 +2,17 @@
 
 Companion to `../playstore/LISTING.md` (same voice, Apple field limits and
 Apple-specific compliance). Facts derived from the repo: 14 tutors
-(`services/tutor-svc/src/content-packs/`), prices + 14-day trials
-(`packages/billing-entitlements/src/plans.ts` / `addons.ts`), URLs
-(`docs/release/store-submission-checklist.md` §4 — bare-domain marketing
+(`services/tutor-svc/src/content-packs/`), prices + optional non-renewing
+30-day family trial (`packages/billing-entitlements/src/plans.ts` / `offers.ts` / `addons.ts`),
+URLs (`docs/release/store-submission-checklist.md` §4 — bare-domain marketing
 origin must serve the same documents as `app.aivolearning.com`).
 
 Compliance guardrails baked into this copy (do not "improve" them away):
 
-- Subscription section states name, per-learner price, 14-day trial,
-  auto-renew and cancel mechanics + Terms/Privacy links (guideline 3.1.2).
+- Subscription section states name, per-learner price, auto-renew and cancel
+  mechanics + Terms/Privacy links (guideline 3.1.2). Paid subscriptions charge
+  at confirmation of purchase; the optional 30-day family trial is non-renewing
+  and never requires a payment method.
 - No references to other mobile platforms or stores (2.3.10); "web" is fine.
 - AIVO Focus is NOT in this release (release-scope:post-v1) and must not
   appear in this listing at all — no feature bullet, no add-on price, no
@@ -108,12 +110,14 @@ SUBSCRIPTIONS
 Some features require an eligible subscription or organization-provided
 access; available features vary by role, plan, and region. Optional
 per-learner plans: AIVO Pro (USD $119.00/learner/month) and AIVO Premium
-(USD $149.99/learner/month), each with a 14-day free trial. One
-subscription covers exactly one learner. Payment is charged to your Apple
-Account at confirmation of purchase, or at the end of the free trial.
-Subscriptions renew automatically unless cancelled at least 24 hours before
-the end of the current period; manage or cancel anytime in your App Store
-account settings. Prices shown in USD and may vary by region.
+(USD $149.99/learner/month). Eligible households may also start one
+optional non-renewing 30-day family trial for one learner with no payment
+method required; after 30 days the learner returns to Free unless you
+choose a separate paid subscription. One paid subscription covers exactly
+one learner. Payment is charged to your Apple Account at confirmation of
+purchase. Subscriptions renew automatically unless cancelled at least 24
+hours before the end of the current period; manage or cancel anytime in
+your App Store account settings. Prices shown in USD and may vary by region.
 
 Terms: https://aivolearning.com/terms
 Privacy: https://aivolearning.com/privacy

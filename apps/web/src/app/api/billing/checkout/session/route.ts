@@ -23,6 +23,7 @@ import {
   ADDON_CATALOG_VERSION,
   BASELINE_CONSUMER_OFFER_VERSION,
   FAMILY_OFFER_2026_11_VERSION,
+  FAMILY_TRIAL_OFFER_VERSION,
   displayPriceForOffer,
   isAddOnEligibleForBasePlan,
   isPlanId,
@@ -74,6 +75,10 @@ const OFFER_PRICE_ENV: Readonly<Record<string, Readonly<Record<SelfServePlanId, 
   [FAMILY_OFFER_2026_11_VERSION]: {
     pro: "STRIPE_PRICE_PRO",
     premium: "STRIPE_PRICE_PREMIUM",
+  },
+  [FAMILY_TRIAL_OFFER_VERSION]: {
+    pro: "STRIPE_PRICE_PRO_TRIAL30",
+    premium: "STRIPE_PRICE_PREMIUM_TRIAL30",
   },
 };
 

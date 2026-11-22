@@ -27,7 +27,7 @@ import {
   learnerTeachers,
   learnerCaregivers,
   learnerTherapists,
-  learnerPlanAssignments,
+  effectiveLearnerPlanAssignments as learnerPlanAssignments,
   learnerAccessGrants,
   accessInvitations,
   enterpriseContracts,

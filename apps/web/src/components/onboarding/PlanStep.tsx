@@ -17,6 +17,8 @@ import {
   isCheckoutUnavailable,
   isSignupPlanId,
   recallSignupPlan,
+  recallSignupTrialIntent,
+  rememberSignupTrialIntent,
   startSignupCheckout,
   type SignupPlanConsistency,
   type SignupPlanId,
@@ -25,6 +27,7 @@ import {
 import { getLearnerPlan } from "@/lib/api";
 import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
 import { isLivePaidCoverage, PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
+import { FamilyTrialButton } from "@/components/parent/FamilyTrialButton";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
@@ -64,6 +67,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   const learnerId = params.get("learnerId") ?? "";
   const learnerName = params.get("name") ?? "";
   const qpPlan = params.get("plan");
+  const qpIntent = params.get("intent");
   const qpOfferVersion = params.get("offerVersion");
   const checkoutCancelled = params.get("checkout") === "cancelled";
   const staleOfferVersion = Boolean(qpOfferVersion && qpOfferVersion !== PLAN_CATALOG_VERSION);
@@ -82,13 +86,20 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   // covers journeys where the param was lost across the verify/sign-in hops).
   // Resolved in an effect so SSR and hydration render identically.
   const [carriedPlan, setCarriedPlan] = React.useState<SignupPlanId | null>(null);
+  const [carriedTrialIntent, setCarriedTrialIntent] = React.useState(false);
   React.useEffect(() => {
     const carried = qpPlan && isSignupPlanId(qpPlan) ? qpPlan : recallSignupPlan();
     if (carried) {
       setCarriedPlan(carried);
       setSelected((cur) => cur ?? carried);
     }
-  }, [qpPlan]);
+    if (qpIntent === "trial") {
+      rememberSignupTrialIntent("trial");
+      setCarriedTrialIntent(true);
+    } else if (recallSignupTrialIntent() === "trial") {
+      setCarriedTrialIntent(true);
+    }
+  }, [qpPlan, qpIntent]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -112,7 +123,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   const enterprise = (plans ?? []).find((p) => p.contactSales);
   const catalogMismatch = consistency === "catalog_mismatch";
   const selectedPlan = catalogMismatch && selected !== "free" ? undefined : selectable.find((p) => p.id === selected);
-  const isPaid = !catalogMismatch && !!selectedPlan && selectedPlan.trialDays > 0 && selectedPlan.id !== "free";
+  const isPaid = !catalogMismatch && !!selectedPlan && (selectedPlan.id === "pro" || selectedPlan.id === "premium");
   const freePlan = selectable.find((p) => p.id === "free");
 
   const trialDays = selectedPlan?.trialDays;
@@ -394,7 +405,22 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                 )}
 
                 {isPaid && selectedPlan && (
-                  <div className="mt-5 rounded-2xl border border-primary/20 bg-primary/5 p-5">
+                  <div
+                    className="mt-5 rounded-2xl border border-primary/20 bg-primary/5 p-5"
+                    data-trial-intent={carriedTrialIntent ? "trial" : undefined}
+                  >
+                    {selectedPlan.trialDays === 0 && (selectedPlan.id === "pro" || selectedPlan.id === "premium") ? (
+                      <FamilyTrialButton
+                        key={learnerId + selectedPlan.id}
+                        learnerId={learnerId}
+                        planId={selectedPlan.id}
+                        serviceUnavailable={!live}
+                        onContinue={() => {
+                          clearSignupPlan();
+                          router.push(assessmentHref);
+                        }}
+                      />
+                    ) : <>
                     <h2 className="font-heading text-lg font-bold text-ink">
                       {tp("trialTitle", { plan: selectedPlan.name })}
                     </h2>
@@ -430,6 +456,8 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       </li>
                     </ul>
 
+                    </>}
+                    <h3 className="mt-4 font-bold">Subscribe separately</h3>
                     {/* Order summary with the additional-learner discount row
                         (rendered even at position 1 / 0%, never hidden) and
                         the served household ladder — no quantity stepper
@@ -451,7 +479,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         className="mt-0.5 size-4 shrink-0 accent-brand-600"
                       />
                       <span className="text-sm leading-relaxed text-muted-strong">
-                        {billingStartLabel
+                        {selectedPlan.trialDays === 0 ? `I agree to start a paid subscription at the price and billing interval shown at checkout.` : billingStartLabel
                           ? selectedPlan.requiresPaymentMethodForTrial
                             ? tp("consentLabel", {
                                 price: formatMonthlyPrice(selectedPlan.amountCents),
@@ -470,7 +498,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
                       onClick={continuePaid}
                     >
-                      {busy ? tp("paidRedirecting") : tp("paidCta")}
+                      {busy ? tp("paidRedirecting") : selectedPlan.trialDays === 0 ? "Continue to paid checkout" : tp("paidCta")}
                     </Button>
 
                     {paidError === "generic" && (

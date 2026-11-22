@@ -60,7 +60,15 @@ test("active Pro keeps monthly parent IEP reports; a lapsed plan falls back to F
     sponsorshipType: "consumer",
     subscriptionActive: true,
   });
-  assert.deepEqual([kept.allowed, kept.cadence, kept.offerVersion], [true, "monthly", NEW]);
+  assert.deepEqual([kept.allowed, kept.cadence, kept.offerVersion], [true, "monthly", BASE]);
+  const keptLegacy = resolveParentIepReportEntitlement({
+    planId: "pro",
+    storedVersion: NEW,
+    acquisitionVersion: BASE,
+    sponsorshipType: "consumer",
+    subscriptionActive: true,
+  });
+  assert.deepEqual([keptLegacy.allowed, keptLegacy.cadence, keptLegacy.offerVersion], [true, "monthly", NEW]);
   const lapsed = resolveParentIepReportEntitlement({
     planId: "pro",
     storedVersion: NEW,

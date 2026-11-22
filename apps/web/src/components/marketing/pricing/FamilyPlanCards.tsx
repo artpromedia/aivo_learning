@@ -157,19 +157,44 @@ export function FamilyPlanCards({
                   </li>
                 ))}
               </ul>
-              <a
-                href={plan.signupHref}
-                data-testid={`plan-cta-${plan.id}`}
-                className={`hit-target flex items-center justify-center gap-2 rounded-input py-3.5 font-heading text-base font-semibold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none ${
-                  plan.featured
-                    ? "bg-ink text-ink-inverse shadow-card hover:shadow-card"
-                    : "border-[1.5px] border-default bg-card text-ink hover:bg-surface-hover"
-                }`}
-              >
-                {t("startOn", { name: plan.name })}
-                <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-              </a>
+              {plan.familyTrial && plan.trialHref ? (
+                <div className="flex flex-col gap-2">
+                  <a
+                    href={plan.trialHref}
+                    data-testid={`plan-trial-cta-${plan.id}`}
+                    className={`hit-target flex items-center justify-center gap-2 rounded-input py-3.5 font-heading text-base font-semibold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                      plan.featured
+                        ? "bg-ink text-ink-inverse shadow-card hover:shadow-card"
+                        : "border-[1.5px] border-default bg-card text-ink hover:bg-surface-hover"
+                    }`}
+                  >
+                    {t("tryPlanFree", { name: plan.name.replace(/^AIVO\s+/i, ""), days: plan.familyTrial.durationDays })}
+                    <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+                  </a>
+                  <a
+                    href={plan.signupHref}
+                    data-testid={`plan-cta-${plan.id}`}
+                    className="hit-target flex items-center justify-center gap-1.5 rounded-input py-2 font-body text-xs font-bold text-muted-strong underline underline-offset-4 hover:text-ink"
+                  >
+                    {t("startOn", { name: plan.name })}
+                  </a>
+                </div>
+              ) : (
+                <a
+                  href={plan.signupHref}
+                  data-testid={`plan-cta-${plan.id}`}
+                  className={`hit-target flex items-center justify-center gap-2 rounded-input py-3.5 font-heading text-base font-semibold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                    plan.featured
+                      ? "bg-ink text-ink-inverse shadow-card hover:shadow-card"
+                      : "border-[1.5px] border-default bg-card text-ink hover:bg-surface-hover"
+                  }`}
+                >
+                  {t("startOn", { name: plan.name })}
+                  <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+                </a>
+              )}
               <p className="mt-2.5 min-h-[15px] text-center font-body text-xs text-muted">
+                {plan.familyTrial ? t("trialCardNote", { days: plan.familyTrial.durationDays }) : null}
               </p>
             </div>
           );

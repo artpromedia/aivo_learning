@@ -12,7 +12,10 @@
  */
 import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { FAMILY_OFFER_2026_11_VERSION as OFFER } from "@aivo/billing-entitlements";
+import {
+  FAMILY_OFFER_2026_11_VERSION as LEGACY_NOV,
+  FAMILY_TRIAL_OFFER_VERSION as OFFER,
+} from "@aivo/billing-entitlements";
 
 const SKIP = !process.env.DATABASE_URL;
 const ENV_NAMES = [
@@ -22,6 +25,10 @@ const ENV_NAMES = [
   "STRIPE_PRICE_PREMIUM",
   "STRIPE_PRICE_PRO_ANNUAL",
   "STRIPE_PRICE_PREMIUM_ANNUAL",
+  "STRIPE_PRICE_PRO_TRIAL30",
+  "STRIPE_PRICE_PREMIUM_TRIAL30",
+  "STRIPE_PRICE_PRO_ANNUAL_TRIAL30",
+  "STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30",
   "APP_BILLING_SUCCESS_URL",
   "APP_BILLING_CANCEL_URL",
 ] as const;
@@ -90,12 +97,16 @@ beforeEach(() => {
   saved = Object.fromEntries(ENV_NAMES.map((n) => [n, process.env[n]]));
   for (const n of ENV_NAMES) delete process.env[n];
   process.env.STRIPE_SECRET_KEY = "sk_test_catalog";
-  process.env.STRIPE_PRICE_PRO = "price_cat_pro";
-  process.env.STRIPE_PRICE_PREMIUM = "price_cat_premium";
+  process.env.STRIPE_PRICE_PRO = "price_cat_pro_legacy";
+  process.env.STRIPE_PRICE_PREMIUM = "price_cat_premium_legacy";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_cat_pro";
+  process.env.STRIPE_PRICE_PREMIUM_TRIAL30 = "price_cat_premium";
   process.env.APP_BILLING_SUCCESS_URL = "https://app.test/billing/success";
   process.env.APP_BILLING_CANCEL_URL = "https://app.test/billing/cancel";
   created = [];
   prices = {
+    price_cat_pro_legacy: 11900,
+    price_cat_premium_legacy: 14999,
     price_cat_pro: 11900,
     price_cat_premium: 14999,
   };
@@ -129,7 +140,7 @@ afterEach(() => {
   if (!SKIP) stripeLib.setStripeClientForTests(null);
 });
 
-test("the public catalog serves 2026-11-21.1 by default and names it", { skip: SKIP }, async () => {
+test("the public catalog serves 2026-11-22.1 by default and names it", { skip: SKIP }, async () => {
   const res = await app.inject({ method: "GET", url: "/api/billing/plans" });
   assert.equal(res.statusCode, 200);
   const body = res.json();
@@ -142,7 +153,8 @@ test("the public catalog serves 2026-11-21.1 by default and names it", { skip: S
   assert.equal(byId.pro.homeworkHelper.monthlyMinutes, 120);
   assert.equal(byId.premium.parentIepReport.cadence, "weekly");
   assert.equal(byId.free.homeworkHelper.access, "unavailable");
-  assert.equal(byId.pro.trialPromotable, false);
+  assert.equal(byId.pro.trialDays, 0);
+  assert.deepEqual(byId.pro.familyTrial, { durationDays: 30, autoRenews: false, requiresPaymentMethod: false, nextPlan: "free" });
   assert.equal(byId.pro.checkoutAvailable, true);
   // Annual is displayed as data but cannot be bought until its Price exists.
   assert.equal(byId.pro.annualAmountCents, 119000);
@@ -151,14 +163,14 @@ test("the public catalog serves 2026-11-21.1 by default and names it", { skip: S
 });
 
 test("an offer whose monthly Price is missing is displayed but not purchasable", { skip: SKIP }, async () => {
-  delete process.env.STRIPE_PRICE_PREMIUM;
+  delete process.env.STRIPE_PRICE_PREMIUM_TRIAL30;
   const body = (await app.inject({ method: "GET", url: "/api/billing/plans" })).json();
   const premium = body.plans.find((p: any) => p.id === "premium");
   assert.equal(premium.amountCents, 14999);
   assert.equal(premium.checkoutAvailable, false);
   const res = await checkout({ planId: "premium", offerVersion: OFFER });
   assert.equal(res.statusCode, 503);
-  assert.match(res.json().error, /STRIPE_PRICE_PREMIUM/);
+  assert.match(res.json().error, /STRIPE_PRICE_PREMIUM_TRIAL30/);
   assert.equal(created.length, 0);
 });
 
@@ -184,14 +196,15 @@ test("checkout confirms the terms it was created from", { skip: SKIP }, async ()
   assert.equal(body.amountCents, 14999);
   assert.equal(body.currency, "USD");
   assert.equal(body.interval, "month");
-  assert.equal(body.trialDays, 14);
+  assert.equal(body.trialDays, 0);
   const first = new Date(body.firstChargeAt).getTime();
-  assert.ok(Math.abs(first - (startedAt + 14 * 86_400_000)) < 60_000);
+  assert.ok(Math.abs(first - startedAt) < 60_000);
   assert.equal(created.length, 1);
   assert.equal(created[0].params.line_items[0].price, "price_cat_premium");
-  assert.equal(created[0].params.subscription_data.trial_period_days, 14);
+  assert.equal(created[0].params.subscription_data.trial_period_days, undefined);
   assert.equal(created[0].params.metadata.aivo_offer_version, OFFER);
   assert.equal(created[0].params.metadata.aivo_learner_id, learnerId);
+  void LEGACY_NOV;
 });
 
 test("a client that names no offer is sold the canonical offer", { skip: SKIP }, async () => {

@@ -404,6 +404,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  [
+    "familyPlanTrials",
+    "family_plan_trials",
+    ["learner_id"],
+    "review_required",
+  ],
   ["focusAddonEvents", "focus_addon_events", ["learner_id"], "review_required"],
   [
     "focusAddonSubscriptions",

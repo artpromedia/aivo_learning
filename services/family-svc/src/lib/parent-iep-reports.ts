@@ -39,7 +39,7 @@ import {
   iepGoals,
   iepProgressNotes,
   learnerParents,
-  learnerPlanAssignments,
+  effectiveLearnerPlanAssignments as learnerPlanAssignments,
   learners,
   lessonSessions,
   parentIepReportBundles,

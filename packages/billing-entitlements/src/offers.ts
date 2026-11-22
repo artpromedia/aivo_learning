@@ -140,8 +140,7 @@ export const PRO_HOMEWORK_HELPER_MONTHLY_SECONDS = 2 * 60 * 60;
  * Append a new version when commercial terms change in the future; never edit
  * one that has live subscribers.
  */
-export const CONSUMER_OFFERS: readonly ConsumerOffer[] = [
-  {
+const novemberFamilyOffer: ConsumerOffer = {
     version: FAMILY_OFFER_2026_11_VERSION,
     label: "U.S. family offer, November 2026",
     approvedAt: "2026-11-21T00:00:00.000Z",
@@ -196,6 +195,26 @@ export const CONSUMER_OFFERS: readonly ConsumerOffer[] = [
         },
         parentIepReport: { access: "included", cadence: "weekly" },
       },
+    },
+};
+export const FAMILY_TRIAL_OFFER_VERSION = "2026-11-22.1";
+export const FAMILY_TRIAL = Object.freeze({
+  durationDays: 30, autoRenews: false, requiresPaymentMethod: false, nextPlan: "free",
+} as const);
+
+// trialDays describes the PAYMENT PROVIDER’s introductory period. A family
+// trial is granted separately and never schedules a provider transaction.
+export const CONSUMER_OFFERS: readonly ConsumerOffer[] = [
+  novemberFamilyOffer,
+  {
+    ...novemberFamilyOffer,
+    version: FAMILY_TRIAL_OFFER_VERSION,
+    label: "Family plans with an opt-in 30-day trial",
+    approvedAt: "2026-11-22T00:00:00.000Z",
+    plans: {
+      free: novemberFamilyOffer.plans.free,
+      pro: { ...novemberFamilyOffer.plans.pro, trialDays: 0, trialTermsStatus: "confirmed" },
+      premium: { ...novemberFamilyOffer.plans.premium, trialDays: 0, trialTermsStatus: "confirmed" },
     },
   },
 ];
@@ -320,7 +339,7 @@ export function offerTermsFor(
   planId: ConsumerPlanId,
   version: string | null | undefined,
 ): ConsumerOfferPlanTerms {
-  const offer = getConsumerOffer(version) ?? CONSUMER_OFFERS[0];
+  const offer = getConsumerOffer(version) ?? getConsumerOffer(BASELINE_CONSUMER_OFFER_VERSION)!;
   return offer.plans[planId];
 }
 
@@ -354,7 +373,7 @@ export function planDefinitionForOffer(
 ): PlanDefinition {
   const base = PLAN_CATALOG[planId];
   if (!isConsumerPlanId(planId)) return base;
-  const offer = getConsumerOffer(version) ?? CONSUMER_OFFERS[0];
+  const offer = getConsumerOffer(version) ?? getConsumerOffer(BASELINE_CONSUMER_OFFER_VERSION)!;
   const terms = offer.plans[planId];
   return {
     ...base,

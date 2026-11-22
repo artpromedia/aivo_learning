@@ -1097,6 +1097,8 @@ export interface Invoice { id: ID; date: ISODate; amount: string; status: "paid"
 export type LearnerPlanId = "free" | "pro" | "premium" | "enterprise";
 
 export interface LearnerPlanInfo {
+  isFamilyTrial?: boolean;
+  canManagePlan?: boolean;
   learnerId: ID;
   planId: LearnerPlanId;
   planVersion: string;

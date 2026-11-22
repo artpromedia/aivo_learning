@@ -26,7 +26,10 @@ describe("planDecision — one comparable field set", () => {
       kind: "recurring",
       amountCents: PLAN_CATALOG.pro.amountCents,
       interval: PLAN_CATALOG.pro.billingInterval,
-      trial: { days: PLAN_CATALOG.pro.trialDays, cardRequired: PLAN_CATALOG.pro.requiresPaymentMethodForTrial },
+      trial:
+        PLAN_CATALOG.pro.trialDays > 0
+          ? { days: PLAN_CATALOG.pro.trialDays, cardRequired: PLAN_CATALOG.pro.requiresPaymentMethodForTrial }
+          : null,
     });
     expect(premium.charge.amountCents).toBe(PLAN_CATALOG.premium.amountCents);
   });

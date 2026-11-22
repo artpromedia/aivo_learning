@@ -1,7 +1,9 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+import { FamilyTrialButton } from "./FamilyTrialButton";
 import * as React from "react";
-import { PLAN_CATALOG } from "@aivo/billing-entitlements";
+import { FAMILY_TRIAL_OFFER_VERSION, PLAN_CATALOG } from "@aivo/billing-entitlements";
 import * as api from "@/lib/api";
 import type { LearnerSubjectsInfo } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
@@ -11,6 +13,17 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { CouponRedemptionCard } from "@/components/parent/CouponRedemptionCard";
 import { FocusAddonCard } from "@/components/parent/FocusAddonCard";
+
+function formatLocalDateTime(iso: string | null | undefined, locale: string): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
+  } catch {
+    return date.toLocaleString();
+  }
+}
 
 /**
  * Parent-facing, learner-scoped plan & Pro subject management.
@@ -29,6 +42,8 @@ export function LearnerPlanManager({
   tenantId?: string;
   targetPlan?: "pro" | "premium";
 }) {
+  const tf = useTranslations("billing.familyTrial");
+  const locale = useLocale();
   const plan = useResult(() => api.getLearnerPlan(learnerId), [learnerId]);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
   const subjects = useResult(() => api.getLearnerSubjects(learnerId), [learnerId]);
@@ -52,10 +67,13 @@ export function LearnerPlanManager({
   const usedMins =
     usage.status === "success" && usage.data ? Math.round(usage.data.usedSeconds / 60) : 0;
   const pct = limitMins ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
-  const periodEndDate = p.currentPeriodEnd ? new Date(p.currentPeriodEnd).toLocaleDateString() : null;
+  const periodEndDate = p.currentPeriodEnd ? new Date(p.currentPeriodEnd).toLocaleDateString(locale) : null;
+  const periodEndDateTime = formatLocalDateTime(p.currentPeriodEnd, locale);
+  const canManage = p.canManagePlan !== false;
+  const hasSeparateCoverage = p.sponsorshipType === "enterprise";
 
   async function checkout(planId: "pro" | "premium") {
-    if (!tenantId || !consent[planId]) return;
+    if (!tenantId || !consent[planId] || !canManage || hasSeparateCoverage) return;
     setCheckoutError(null);
     setCheckoutBusy(planId);
     const sel =
@@ -80,7 +98,13 @@ export function LearnerPlanManager({
   }
 
   const upgradeTargets: ("pro" | "premium")[] =
-    p.planId === "free" ? ["pro", "premium"] : p.planId === "pro" ? ["premium"] : [];
+    hasSeparateCoverage
+      ? []
+      : p.planId === "free" || p.isFamilyTrial
+        ? ["pro", "premium"]
+        : p.planId === "pro"
+          ? ["premium"]
+          : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,7 +113,7 @@ export function LearnerPlanManager({
           <div>
             <div className="text-xs font-bold uppercase tracking-wide text-muted">Current plan</div>
             <div className="font-heading text-xl font-bold text-ink">{p.displayName}</div>
-            <div className="text-sm text-muted">{p.priceLabel}</div>
+            <div className="text-sm text-muted">{p.isFamilyTrial ? tf("freeDuringTrial") : p.priceLabel}</div>
           </div>
           <span className="rounded-pill bg-surface px-3 py-1 text-xs font-bold text-muted-strong">
             {p.status === "trialing" ? "Trial" : p.status}
@@ -97,7 +121,12 @@ export function LearnerPlanManager({
         </div>
         {p.status === "trialing" && (
           <p className="mt-3 text-sm font-semibold text-sky-700">
-            Trial — ends {periodEndDate ?? "at the end of the trial period"}. You won&apos;t be charged before then.
+            {p.isFamilyTrial
+              ? tf("activeNotice", {
+                  plan: p.displayName,
+                  endsAt: periodEndDateTime ?? periodEndDate ?? "the end of the trial period",
+                })
+              : `Trial ends ${periodEndDate ?? "at the end of the trial period"}. See your subscription for renewal terms.`}
           </p>
         )}
         {p.cancelAtPeriodEnd && (
@@ -105,11 +134,14 @@ export function LearnerPlanManager({
             Won&apos;t renew after {periodEndDate ?? "the current period"}.
           </p>
         )}
-        {p.sponsorshipType === "enterprise" && (
+        {hasSeparateCoverage && (
           <p className="mt-3 text-sm text-muted">
             This learner is sponsored by an organization. Contact your school or district
             administrator to change access.
           </p>
+        )}
+        {!canManage && !hasSeparateCoverage && (
+          <p className="mt-3 text-sm text-muted">{tf("coParentNotice")}</p>
         )}
       </Card>
 
@@ -151,7 +183,7 @@ export function LearnerPlanManager({
         />
       )}
 
-      {upgradeTargets.length > 0 && tenantId && (
+      {upgradeTargets.length > 0 && tenantId && canManage && (
         <Card padding="lg">
           <div className="mb-1 font-heading text-base font-bold text-ink">Upgrade options</div>
           <p className="mb-3 text-sm text-muted">
@@ -179,9 +211,19 @@ export function LearnerPlanManager({
                     <div className="font-heading text-base font-bold text-ink">{def.displayName}</div>
                     <div className="text-sm font-bold text-ink">
                       {price}
-                      <span className="text-xs font-semibold text-muted">/learner/month after trial</span>
+                      <span className="text-xs font-semibold text-muted">/learner/month</span>
                     </div>
                   </div>
+                  {p.planId === "free" && p.offerVersion === FAMILY_TRIAL_OFFER_VERSION && (
+                    <FamilyTrialButton
+                      key={learnerId + planId}
+                      learnerId={learnerId}
+                      planId={planId}
+                      canManagePlan={canManage}
+                      hasSeparateCoverage={hasSeparateCoverage}
+                      onContinue={plan.reload}
+                    />
+                  )}
                   {def.trialDays > 0 && (
                     <p className="mt-1 text-xs text-muted">
                       {def.requiresPaymentMethodForTrial

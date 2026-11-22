@@ -152,6 +152,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/billing/learners/:param/cancel" },
     { method: "POST", pattern: "/api/billing/learners/:param/cancellation-preview" },
     { method: "POST", pattern: "/api/billing/learners/:param/checkout" },
+    { method: "POST", pattern: "/api/billing/learners/:param/trial" },
     { method: "GET", pattern: "/api/billing/learners/:param/entitlements" },
     { method: "GET", pattern: "/api/billing/learners/:param/plan" },
     { method: "POST", pattern: "/api/billing/learners/:param/price-preview" },

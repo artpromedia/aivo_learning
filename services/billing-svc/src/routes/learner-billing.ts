@@ -22,6 +22,7 @@ import {
   FORBIDDEN_ROLE_CODE,
 } from "@aivo/security";
 import {
+  FAMILY_TRIAL_OFFER_VERSION,
   displayPriceForOffer,
   getPlanDefinition,
   isConsumerPlanId,
@@ -42,7 +43,7 @@ import {
   type SubjectId,
 } from "@aivo/billing-entitlements";
 import { createLogger } from "@aivo/observability";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { learnerParents } from "@aivo/db";
 import { emitBillingAudit } from "../lib/audit.js";
 import { acquisitionOfferVersion } from "../lib/stripe.js";
@@ -63,6 +64,8 @@ import {
   loadWeeklyUsage,
 } from "../lib/learner-access.js";
 import { createUpgradeRequest } from "../lib/upgrade-requests.js";
+
+import { certificationRequestContext, UnsupportedEnrollmentError, withEnrollmentTransaction } from "../lib/enrollment-qualification.js";
 
 const log = createLogger("billing-svc.learner-billing");
 
@@ -232,6 +235,50 @@ function canManagePlan(role: ScopeRole, eff: { sponsorshipType: string }): boole
 }
 
 export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): void {
+  app.post<{ Params: { learnerId: string }; Body: { planId: "pro" | "premium" } }>(
+    "/api/billing/learners/:learnerId/trial",
+    { schema: {
+      params: { type: "object", required: ["learnerId"], properties: { learnerId: { type: "string", format: "uuid" } } },
+      body: { type: "object", required: ["planId"], additionalProperties: false, properties: { planId: { enum: ["pro", "premium"] } } },
+    } },
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const { learner, user } = scope;
+      if (scope.role !== "parent" || user.role !== "PARENT" || !learner.tenantId || user.tenantId !== learner.tenantId)
+        return reply.code(403).send({ code: "owner_required", error: "Only the learner’s account owner can start a trial." });
+      if (acquisitionOfferVersion() !== FAMILY_TRIAL_OFFER_VERSION)
+        return reply.code(409).send({ code: "offer.stale", error: "Refresh the available family plans." });
+      const planId = req.body.planId;
+      try {
+        const row = await withEnrollmentTransaction(db, {
+          operation: "checkout", tenantId: learner.tenantId, learnerId: learner.id, planId,
+          ...certificationRequestContext(user, req.headers, "family-plan-trial"),
+        }, async (tx) => {
+          const result = await tx.execute(sql`SELECT * FROM start_family_plan_trial(
+            ${learner.tenantId}::uuid, ${learner.id}::uuid, ${user.sub}::uuid, ${planId}, ${FAMILY_TRIAL_OFFER_VERSION})`);
+          const record = (result.rows ?? result)[0];
+          if (!record) throw new Error("Missing trial decision");
+          if (record.outcome === "started") await emitBillingAudit(tx, log, {
+            strict: true, eventType: "family.trial_started", tenantId: learner.tenantId, userId: user.sub,
+            resourceId: learner.id, details: { planId, endsAt: new Date(record.ends).toISOString() },
+          });
+          return record;
+        });
+        if (row.outcome === "forbidden") return reply.code(403).send({ code: "owner_required", error: "Family account required." });
+        if (row.outcome !== "started" && row.outcome !== "active")
+          return reply.code(409).send({ code: row.outcome, error: "This household is ineligible for a new trial." });
+        return reply.header("Cache-Control", "no-store").code(row.outcome === "started" ? 201 : 200).send({
+          learnerId: learner.id, planId, startedAt: new Date(row.started).toISOString(),
+          endsAt: new Date(row.ends).toISOString(), autoRenews: false, nextPlan: "free",
+        });
+      } catch (err) {
+        if (err instanceof UnsupportedEnrollmentError) return reply.code(409).send({ code: err.code, error: err.message });
+        throw err;
+      }
+    },
+  );
+
   // GET plan ----------------------------------------------------------------
   app.get<{ Params: { learnerId: string } }>(
     "/api/billing/learners/:learnerId/plan",
@@ -277,6 +324,7 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
         canManagePlan: canManagePlan(scope.role, eff),
         viewerRole: scope.role,
         sponsorshipType: eff.sponsorshipType,
+        isFamilyTrial: eff.isFamilyTrial === true,
         status: eff.status,
         source: eff.source,
         cancelAtPeriodEnd: eff.cancelAtPeriodEnd,
