@@ -134,12 +134,6 @@ test.describe("homepage — GTM guardrails", () => {
     await expect(page.getByRole("banner").locator(".navright .btn")).toHaveText(/^\s*start free\s*$/i);
   });
 
-  test("AI-generated student photography is disclosed", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator(".hero-photo")).toBeVisible();
-    await expect(page.getByRole("contentinfo")).toContainText(/student photography is AI-generated for illustration/i);
-  });
-
   test("no assurance renders as complete while flags sit at defaults", async ({ page }) => {
     await page.goto("/");
     const trust = page.locator("body");

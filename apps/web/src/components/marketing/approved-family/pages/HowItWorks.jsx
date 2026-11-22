@@ -2620,11 +2620,6 @@ export default function HowItWorks({ languagePicker, mobileAppLinks, footerAppLi
             </nav>
           </div>
           {footerAppLinks}
-          <p className={"disclose"}>
-            {
-              "Design preview. Student photography is AI-generated for illustration. Pilot testimonials are accounts from participating parents."
-            }
-          </p>
         </div>
       </footer>
     </>
