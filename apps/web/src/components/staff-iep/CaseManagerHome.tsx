@@ -42,9 +42,11 @@ import {
   getStaffCaseload,
   getStaffCaseloadActions,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
   type StaffCaseloadActionWire,
   type StaffCaseloadRowWire,
 } from "@/lib/api/iepCanonical";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { LifecycleStateChip } from "@/components/iep-canonical/LifecycleStateChip";
 import { Freshness } from "@/components/iep-canonical/Freshness";
@@ -52,6 +54,26 @@ import { WorkQueueTile } from "@/components/iep-canonical/WorkQueueTile";
 import {
   StaffKpiGrid,
 } from "./StaffHomeChrome";
+
+function isUnauthorizedError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+function isForbiddenError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "IEP_CAPABILITY_REQUIRED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
+}
 
 const SEVERITY_TONE: Record<string, StaffTone> = {
   blocking: "danger",
@@ -61,7 +83,7 @@ const SEVERITY_TONE: Record<string, StaffTone> = {
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-type Boot = "loading" | "ready" | "not_enabled" | "error";
+type Boot = "loading" | "ready" | "not_enabled" | "retired" | "unauthenticated" | "denied" | "error";
 
 export function CaseManagerHome() {
   const t = useTranslations("staffIep.homes.caseload");
@@ -87,6 +109,19 @@ export function CaseManagerHome() {
         setBoot("not_enabled");
         return;
       }
+      if (isCanonicalRetired(caseloadR.error)) {
+        setBoot("retired");
+        setBootError(caseloadR.error?.message ?? null);
+        return;
+      }
+      if (isUnauthorizedError(caseloadR.error)) {
+        setBoot("unauthenticated");
+        return;
+      }
+      if (isForbiddenError(caseloadR.error)) {
+        setBoot("denied");
+        return;
+      }
       setBoot("error");
       setBootError(caseloadR.error?.message ?? null);
       return;
@@ -97,6 +132,13 @@ export function CaseManagerHome() {
       setActions(actionsR.data ?? []);
     } else if (isCanonicalNotEnabled(actionsR.error)) {
       setBoot("not_enabled");
+      return;
+    } else if (isCanonicalRetired(actionsR.error)) {
+      setBoot("retired");
+      setBootError(actionsR.error?.message ?? null);
+      return;
+    } else if (isUnauthorizedError(actionsR.error)) {
+      setBoot("unauthenticated");
       return;
     } else {
       setActions(null);
@@ -128,6 +170,45 @@ export function CaseManagerHome() {
       <StaffPage>
         <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
         <NotEnabledState />
+      </StaffPage>
+    );
+  }
+  if (boot === "retired") {
+    return (
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <StaffNotice role="alert" tone="warning">
+          {bootError || "This canonical caseload route has been retired."}
+        </StaffNotice>
+      </StaffPage>
+    );
+  }
+  if (boot === "unauthenticated") {
+    return (
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <StaffNotice
+          role="alert"
+          tone="warning"
+          action={
+            <Link href="/signin" className={STAFF_PRIMARY_BUTTON}>
+              Log in again
+            </Link>
+          }
+        >
+          Your session has expired. Please log in again to load your caseload.
+        </StaffNotice>
+      </StaffPage>
+    );
+  }
+  if (boot === "denied") {
+    return (
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("queueSubtitle")} />
+        <PermissionDenied
+          title="You don't have access to the case manager home"
+          body="Your account does not currently hold case-manager caseload access. Contact your school administrator if you believe this is an error."
+        />
       </StaffPage>
     );
   }

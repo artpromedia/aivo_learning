@@ -2759,8 +2759,10 @@
     },
     "instruction": {
      "complete": true,
-     "binding": "pack_bound",
-     "templateIds": [],
+     "binding": "template_and_pack",
+     "templateIds": [
+      "sage.all-tutors.v1"
+     ],
      "packLoops": [
       {
        "packId": "ela-k-lessons-fall-2026",
@@ -2786,24 +2788,34 @@
       "pack:pointing",
       "pack:selection",
       "pack:single_word",
-      "pack:verbal"
+      "pack:verbal",
+      "template:exit",
+      "template:guided",
+      "template:manipulate",
+      "template:mcq"
      ]
     },
     "scoring": {
      "complete": true
     },
     "reviewed": {
-     "complete": true
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
     },
     "runtime": {
      "complete": true,
+     "templatesInGuardRange": [
+      "sage.all-tutors.v1"
+     ],
      "resolverBoundPacks": [
       "ela-k-lessons-fall-2026"
      ]
     },
     "lesson": {
-     "complete": false,
-     "reason": "no authored template binds a covering skill"
+     "complete": true,
+     "templateIds": [
+      "sage.all-tutors.v1"
+     ]
     },
     "quality": {
      "complete": true
@@ -12506,8 +12518,10 @@
     },
     "instruction": {
      "complete": true,
-     "binding": "pack_bound",
-     "templateIds": [],
+     "binding": "template_and_pack",
+     "templateIds": [
+      "sage.words-and-their-meanings.v1"
+     ],
      "packLoops": [
       {
        "packId": "ela-3-5-fall-2026",
@@ -12529,24 +12543,34 @@
       "pack:drawing",
       "pack:eye_gaze",
       "pack:pointing",
-      "pack:selection"
+      "pack:selection",
+      "template:exit",
+      "template:guided",
+      "template:mcq",
+      "template:speak"
      ]
     },
     "scoring": {
      "complete": true
     },
     "reviewed": {
-     "complete": true
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
     },
     "runtime": {
      "complete": true,
+     "templatesInGuardRange": [
+      "sage.words-and-their-meanings.v1"
+     ],
      "resolverBoundPacks": [
       "ela-3-5-fall-2026"
      ]
     },
     "lesson": {
-     "complete": false,
-     "reason": "no authored template binds a covering skill"
+     "complete": true,
+     "templateIds": [
+      "sage.words-and-their-meanings.v1"
+     ]
     },
     "quality": {
      "complete": true
@@ -12896,8 +12920,10 @@
     },
     "instruction": {
      "complete": true,
-     "binding": "pack_bound",
-     "templateIds": [],
+     "binding": "template_and_pack",
+     "templateIds": [
+      "sage.reading-for-meaning.v1"
+     ],
      "packLoops": [
       {
        "packId": "ela-g3-lessons-fall-2026",
@@ -12924,24 +12950,34 @@
       "pack:selection",
       "pack:single_word",
       "pack:switch_scan",
-      "pack:verbal"
+      "pack:verbal",
+      "template:exit",
+      "template:guided",
+      "template:mcq",
+      "template:speak"
      ]
     },
     "scoring": {
      "complete": true
     },
     "reviewed": {
-     "complete": true
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
     },
     "runtime": {
      "complete": true,
+     "templatesInGuardRange": [
+      "sage.reading-for-meaning.v1"
+     ],
      "resolverBoundPacks": [
       "ela-g3-lessons-fall-2026"
      ]
     },
     "lesson": {
-     "complete": false,
-     "reason": "no authored template binds a covering skill"
+     "complete": true,
+     "templateIds": [
+      "sage.reading-for-meaning.v1"
+     ]
     },
     "quality": {
      "complete": true

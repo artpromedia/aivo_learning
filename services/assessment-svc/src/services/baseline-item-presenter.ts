@@ -165,6 +165,53 @@ export async function loadSanitizedInterests(db: any, learnerId: string): Promis
 }
 
 /**
+ * Topics the learner (or an adult on their behalf) asked to avoid: slugs
+ * whose MOST RECENT signal is an explicit avoid (polarity -1). A later like
+ * or neutral signal lifts it. Sent to ai-svc as `prohibitedTopics`, which it
+ * re-sanitizes and enforces. Failure degrades to [] like interests — but the
+ * reviewed item, which carries no theme, is always the fallback surface.
+ */
+export function avoidTopicsFromSignals(rows: readonly { slug: string; polarity: number; observedAt: Date | string }[]): string[] {
+  const latest = new Map<string, { polarity: number; at: number }>();
+  for (const r of rows) {
+    const at = new Date(r.observedAt).getTime();
+    const prev = latest.get(r.slug);
+    if (!prev || at > prev.at) latest.set(r.slug, { polarity: r.polarity, at });
+  }
+  return sanitizeInterestTopics([...latest.entries()].filter(([, v]) => v.polarity === -1).map(([slug]) => slug));
+}
+
+export async function loadSanitizedAvoidTopics(db: any, learnerId: string): Promise<string[]> {
+  try {
+    const rows = await db
+      .select({ slug: learnerInterestSignals.slug, polarity: learnerInterestSignals.polarity, observedAt: learnerInterestSignals.observedAt })
+      .from(learnerInterestSignals)
+      .where(eq(learnerInterestSignals.learnerId, learnerId))
+      .orderBy(desc(learnerInterestSignals.observedAt))
+      .limit(200);
+    return avoidTopicsFromSignals(rows ?? []);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The purpose-limited access fields a presentation may honor — derived from
+ * the governed access context, never the raw IEP. Only fields ai-svc's
+ * `AccessPlanContext` defines; reduced audio, AAC and response mode are
+ * rendered deterministically by the client and never delegated to a model.
+ */
+export interface PresentationAccessPlan {
+  motionBudget?: "none";
+  plainLanguage?: boolean;
+}
+
+export function presentationAccessPlan(ctx: { sensory?: { reducedMotion?: boolean } } | null | undefined): PresentationAccessPlan | null {
+  if (ctx?.sensory?.reducedMotion) return { motionBudget: "none" };
+  return null;
+}
+
+/**
  * PRE_SYMBOLIC / observational pathway (Decision 5 exemption): these
  * learners never reach ai-svc. Derived from the server-held access-compat
  * signals (learners.functioningLevel PRE_SYMBOLIC ⇔ assessmentMode
@@ -344,6 +391,8 @@ async function callPresentItem(input: {
   interests: string[];
   locale: string;
   readingSupport: boolean;
+  accessPlan?: PresentationAccessPlan | null;
+  prohibitedTopics?: string[];
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
   log?: { warn: (obj: object, msg?: string) => void };
@@ -361,8 +410,13 @@ async function callPresentItem(input: {
       itemKey: item.baseline.id,
       subject: item.baseline.subjectId ?? "general",
       skillId: item.baseline.skillId,
-      gradeBand: input.learner.gradeLevel ?? "unknown",
-      standardCode: null,
+      // The ITEM's own grade and standard. The enrollment grade is the
+      // learner's (sent below as learner.gradeBand, for readability only);
+      // it was previously sent here as the item's grade, and the standard
+      // was hard-coded null even when the reviewed item carried one. A
+      // missing value stays explicitly unknown — never inferred.
+      gradeBand: item.baseline.gradeBand ?? "unknown",
+      standardCode: item.standardCode ?? null,
       prompt: item.prompt,
       choices: item.choices.map((c) => ({ id: c.id, label: c.label })),
       answerKey: item.answerKey,
@@ -376,6 +430,8 @@ async function callPresentItem(input: {
       functioningLevel: input.learner.functioningLevel ?? null,
       readingSupport: input.readingSupport,
     },
+    ...(input.accessPlan ? { accessPlan: input.accessPlan } : {}),
+    ...(input.prohibitedTopics && input.prohibitedTopics.length > 0 ? { prohibitedTopics: input.prohibitedTopics } : {}),
     promptVersion: BASELINE_PRESENTATION_PROMPT_VERSION,
     tenantId: input.learner.tenantId ?? null,
   };
@@ -512,6 +568,8 @@ export interface PrepareServingInput {
    */
   sessionId?: string | null;
   readingSupport?: boolean;
+  /** Governed presentation fields (from the run's access context). */
+  accessPlan?: PresentationAccessPlan | null;
   log?: { warn: (obj: object, msg?: string) => void };
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
@@ -615,11 +673,18 @@ export async function prepareItemServing(db: any, input: PrepareServingInput): P
     }
   }
 
-  const interests = await loadSanitizedInterests(db, input.learner.id);
+  const [interests, prohibitedTopics] = await Promise.all([
+    loadSanitizedInterests(db, input.learner.id),
+    loadSanitizedAvoidTopics(db, input.learner.id),
+  ]);
+  // An avoided topic is never also offered as a theme.
+  const avoided = new Set(prohibitedTopics.map((t) => t.toLowerCase()));
   const result = await callPresentItem({
     item,
     learner: input.learner,
-    interests,
+    interests: interests.filter((t) => !avoided.has(t.toLowerCase())),
+    prohibitedTopics,
+    accessPlan: input.accessPlan ?? null,
     // K-T4: the item's own language (a reviewed translated placement item
     // states it); else the snapshot's.
     locale: itemContentLanguage(input.snapshot, item) || "en",

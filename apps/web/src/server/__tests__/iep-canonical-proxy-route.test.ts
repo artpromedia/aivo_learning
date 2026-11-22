@@ -158,4 +158,34 @@ describe("GET /api/iep-canonical/* — bare `learner` role, route-scoped excepti
       userId: "u-teacher", role: "teacher", tenantId: T, accessToken: "test-access-token",
     });
   });
+
+  it("forwards parent-package hash/receipt headers and always sets Cache-Control: no-store", async () => {
+    const { __setIepCutoverLoaderForTests } = await import("../services/iep/cutover");
+    __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: true }));
+    process.env.IEP_SVC_URL = "http://iep-svc.internal";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ activeVersion: { contentHash: "abc123" } }), {
+            status: 200,
+            headers: {
+              "content-type": "application/json",
+              "x-export-receipt-id": "rcpt-999",
+              "x-iep-content-hash": "sha256-deadbeef",
+              "cache-control": "public, max-age=3600",
+            },
+          }),
+      ),
+    );
+
+    const { GET } = await import("../../app/api/iep-canonical/[...path]/route");
+    const res = await GET(req("/learners/l1/export/parent-package"), {
+      params: Promise.resolve({ path: ["learners", "l1", "export", "parent-package"] }),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-export-receipt-id")).toBe("rcpt-999");
+    expect(res.headers.get("x-iep-content-hash")).toBe("sha256-deadbeef");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
 });

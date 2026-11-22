@@ -77,8 +77,48 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
     event.preventDefault(); const next = (targetIndex + (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : scene.targets.length - 1)) % scene.targets.length;
     setTargetIndex(next); targetRefs.current.get(scene.targets[next].id)?.focus();
   };
+  const isFractionBar = scene.representation === "fraction-bar";
+  const whole1Denom = scene.objects.find((o) => o.fraction)?.fraction?.denominator ?? 2;
+  const whole2Denom = scene.targets.find((tgt) => tgt.fraction)?.fraction?.denominator ?? 4;
+  const [alignWholes, setAlignWholes] = React.useState(false);
+  const [whole1Placed, setWhole1Placed] = React.useState<number[]>(() => {
+    const num = scene.objects.find((o) => o.fraction)?.fraction?.numerator ?? 0;
+    return Array.from({ length: Math.min(num, whole1Denom) }, (_, i) => i);
+  });
+  const [whole2Placed, setWhole2Placed] = React.useState<number[]>([]);
+  const toggleWholePiece = (whole: 1 | 2, partIndex: number) => {
+    if (!work.enabled) return;
+    if (whole === 1) {
+      setWhole1Placed((cur) => (cur.includes(partIndex) ? cur.filter((x) => x !== partIndex) : [...cur, partIndex].sort((a, b) => a - b)));
+    } else {
+      setWhole2Placed((cur) => (cur.includes(partIndex) ? cur.filter((x) => x !== partIndex) : [...cur, partIndex].sort((a, b) => a - b)));
+    }
+  };
+  const equalCoverage =
+    whole1Placed.length > 0 &&
+    whole2Placed.length > 0 &&
+    whole1Placed.length * whole2Denom === whole2Placed.length * whole1Denom;
+  const placedBoardSummary = scene.objects
+    .map((obj) => {
+      const pos = positions.get(obj.id);
+      if (!pos?.targetId) return `${obj.label} at start`;
+      const targetLabel = scene.targets.find((tgt) => tgt.id === pos.targetId)?.label ?? pos.targetId;
+      return `${obj.label} on ${targetLabel}`;
+    })
+    .join("; ");
+  const fractionSrSummary = isFractionBar
+    ? `Whole 1: ${whole1Placed.length} of ${whole1Denom} equal parts placed (${whole1Placed.length}/${whole1Denom}). Whole 2: ${whole2Placed.length} of ${whole2Denom} equal parts placed (${whole2Placed.length}/${whole2Denom}). ${
+        equalCoverage
+          ? "Both wholes cover the same amount of the same-size whole."
+          : "Place or revise pieces on both equal wholes to compare their lengths."
+      } Board placements: ${placedBoardSummary}.`
+    : "";
+  const EXPLAIN_STARTERS = [
+    "Both cover the same amount of the same-size whole.",
+    "The parts are smaller, so it takes more pieces to make the same length.",
+  ];
   const geometry = { left: bounds.left - (workRef.current?.getBoundingClientRect().left ?? bounds.left), top: bounds.top - (workRef.current?.getBoundingClientRect().top ?? bounds.top), width: bounds.width, height: bounds.height };
-  return <section className={styles.workspace} data-testid="spatial-workspace" data-kind={scene.representation} data-revision={context.state.snapshot!.ref.revision} data-selecting={Boolean(work.selected)} data-view={view} aria-label={scene.name} onKeyDown={keys}>
+  return <section className={styles.workspace} data-testid="spatial-workspace" data-kind={scene.representation} data-revision={context.state.snapshot!.ref.revision} data-selecting={Boolean(work.selected)} data-view={view} data-aligned-wholes={isFractionBar ? String(alignWholes) : undefined} aria-label={scene.name} onKeyDown={keys}>
     <div className={styles.tabs} role="group" aria-label={t("views")}>
       <StageAction actionId="canvas-work" label={t("work")} selected={view === "work"} onPress={() => setView("work")}>{t("work")}</StageAction>
       <StageAction actionId="canvas-answer" label={t("answer")} selected={view === "answer"} onPress={() => { setView("answer"); requestAnimationFrame(() => responseRef.current?.focus()); }}>{t("answer")}</StageAction>
@@ -86,11 +126,102 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
     <div className={styles.toolbar} role="toolbar" aria-label={t("tools")}>
       <StageAction actionId="canvas-undo" label={t("undo")} disabled={!work.canUndo || !work.enabled} onPress={work.undo}>{t("undo")}</StageAction>
       <StageAction actionId="canvas-mode" label={t(work.writing ? "moveMode" : "writeMode")} selected={work.writing} disabled={!work.enabled} onPress={() => { selectedSource.current = document.activeElement as HTMLButtonElement; work.setWriting(!work.writing); }}>{t(work.writing ? "moveMode" : "writeMode")}</StageAction>
+      {isFractionBar && (
+        <StageAction actionId="canvas-align-wholes" label="Align two equal wholes" selected={alignWholes} disabled={!work.enabled} onPress={() => setAlignWholes((v) => !v)}>
+          Align two equal wholes
+        </StageAction>
+      )}
       <StageAction actionId="canvas-done" label={t("done")} disabled={!work.enabled} onPress={() => { work.done(); closeWriting(); }}>{t("done")}</StageAction>
     </div>
     <div className={styles.layout}>
       <div className={styles.workColumn}>
         <p className={styles.description}>{scene.description}</p>
+        {isFractionBar && alignWholes && (
+          <div
+            data-testid="aligned-wholes-panel"
+            role="region"
+            aria-label="Aligned equal wholes comparison"
+            className="mb-3 rounded-lg border border-subtle bg-card p-3.5"
+          >
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-extrabold text-ink">
+                Compare two equal wholes — click, tap, or press Enter/Space to place or revise pieces
+              </p>
+              <span className="text-xs font-bold text-muted">
+                {whole1Placed.length}/{whole1Denom} vs {whole2Placed.length}/{whole2Denom}
+              </span>
+            </div>
+            <div className="space-y-2.5">
+              <div>
+                <p className="mb-1 text-xs font-bold text-muted">
+                  Whole 1 ({whole1Denom} equal parts · {whole1Placed.length}/{whole1Denom} placed)
+                </p>
+                <div role="group" aria-label={`Whole 1 divided into ${whole1Denom} equal parts`} className="flex w-full gap-1">
+                  {Array.from({ length: whole1Denom }, (_, idx) => {
+                    const placed = whole1Placed.includes(idx);
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        data-testid={`aligned-whole-1-part-${idx}`}
+                        aria-pressed={placed}
+                        disabled={!work.enabled}
+                        onClick={() => toggleWholePiece(1, idx)}
+                        className="min-h-[44px] flex-1 rounded-sm border-2 text-xs font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
+                        style={{
+                          borderColor: placed ? "var(--stage-color-accent)" : "var(--border-default)",
+                          background: placed ? "var(--stage-color-accent)" : "var(--aivo-surface)",
+                          color: placed ? "var(--stage-color-onAccent)" : "var(--stage-color-ink)",
+                        }}
+                      >
+                        1/{whole1Denom}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-bold text-muted">
+                  Whole 2 ({whole2Denom} equal parts · {whole2Placed.length}/{whole2Denom} placed)
+                </p>
+                <div role="group" aria-label={`Whole 2 divided into ${whole2Denom} equal parts`} className="flex w-full gap-1">
+                  {Array.from({ length: whole2Denom }, (_, idx) => {
+                    const placed = whole2Placed.includes(idx);
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        data-testid={`aligned-whole-2-part-${idx}`}
+                        aria-pressed={placed}
+                        disabled={!work.enabled}
+                        onClick={() => toggleWholePiece(2, idx)}
+                        className="min-h-[44px] flex-1 rounded-sm border-2 text-xs font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
+                        style={{
+                          borderColor: placed ? "var(--action-bg)" : "var(--border-default)",
+                          background: placed ? "var(--action-bg)" : "var(--aivo-surface)",
+                          color: placed ? "var(--action-fg)" : "var(--stage-color-ink)",
+                        }}
+                      >
+                        1/{whole2Denom}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {isFractionBar && (
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-testid="fraction-sr-summary"
+            className="mb-2 rounded-md bg-surface px-3 py-2 text-xs font-semibold text-ink"
+          >
+            {fractionSrSummary}
+          </p>
+        )}
         <div ref={workRef} className={styles.scene} aria-label={t("work")}>
           <svg className={styles.model} viewBox="0 0 1280 800" role="img" aria-label={scene.description}>
             <text x="640" y="110" textAnchor="middle" fill="currentColor" fontSize="42">{scene.modelText}</text>
@@ -127,6 +258,38 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
         {scene.answer && <><label htmlFor={`${scene.sceneId}-answer`}>{scene.answer.label}</label><input ref={responseRef} id={`${scene.sceneId}-answer`} inputMode={scene.answer.format === "number" ? "decimal" : "text"} maxLength={scene.answer.maxLength} value={work.entry} onChange={(event) => work.setEntry(event.target.value)} disabled={!work.enabled} />
           {scene.answer.format === "number" && <div className={styles.keypad} role="group" aria-label={t("numberPad")}>{["1", "2", "3", "4", "5", "6", "7", "8", "9", "−", "0", "."].map((key) => <button key={key} type="button" data-action-id={`canvas-key-${key === "−" ? "minus" : key === "." ? "decimal" : key}`} disabled={!work.enabled} onClick={() => work.setEntry((v) => (v + (key === "−" ? "-" : key)).slice(0, scene.answer!.maxLength))}>{key}</button>)}<button type="button" data-action-id="canvas-key-delete" aria-label={t("delete")} onClick={() => work.setEntry((v) => v.slice(0, -1))}>⌫</button></div>}
           <p>{t("doneThenCheck")}</p></>}
+        {isFractionBar && (
+          <div data-testid="fraction-explain-section" className="mt-3 rounded-md border border-subtle bg-surface p-3">
+            <label htmlFor={`${scene.sceneId}-explain`} className="block text-xs font-extrabold text-ink">
+              Explain or show why they are equal
+            </label>
+            <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Explanation starters">
+              {EXPLAIN_STARTERS.map((starter, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={!work.enabled}
+                  data-testid={`fraction-explain-starter-${idx}`}
+                  onClick={() => work.setNote(work.note ? `${work.note} ${starter}` : starter)}
+                  className="min-h-[36px] rounded-sm border border-subtle bg-card px-2.5 py-1 text-left text-xs font-semibold text-ink hover:border-action"
+                >
+                  {starter}
+                </button>
+              ))}
+            </div>
+            <textarea
+              id={`${scene.sceneId}-explain`}
+              data-testid="fraction-explain-input"
+              rows={2}
+              maxLength={2000}
+              disabled={!work.enabled}
+              value={work.note}
+              onChange={(e) => work.setNote(e.target.value)}
+              placeholder="Explain in your own words why these two fractions are equal..."
+              className="mt-2 w-full rounded-sm border border-subtle bg-card p-2 text-xs text-ink"
+            />
+          </div>
+        )}
         <p>{t("recognitionUnavailable")}</p>
         <StageAction actionId="canvas-keep-writing" label={t("keepWriting")} onPress={() => { work.setWriting(true); setView("work"); }}>{t("keepWriting")}</StageAction>
       </aside>

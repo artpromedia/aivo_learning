@@ -197,11 +197,35 @@ export function LessonStateScreen({
         ];
         break;
       }
+      if (
+        context?.reason === "iep_goal_not_found_or_inactive" ||
+        context?.reason === "iep_goal_removed_by_amendment" ||
+        context?.reason === "no_iep_version_in_force" ||
+        context?.reason === "profile_authority_withdrawn"
+      ) {
+        // Learner-safe plan update notice: never expose diagnosis, IEP excerpt,
+        // or presumed ability level on stage.
+        title = "Your learning plan was just updated";
+        sub = "Your work so far is safe. Head back to your tutors to pick your next activity.";
+        ctas = [backCta(t("states.noLessonForGradeCta"))];
+        break;
+      }
       title = t("states.emptyCurriculumTitle", { tutor: name });
       sub = t("states.emptyCurriculumSub");
       ctas = [backCta(t("states.emptyCurriculumCta"))];
       break;
     case "tutor_unavailable":
+      if (context?.reason === "profile_temporarily_unavailable") {
+        // Recoverable temporary profile/support outage: calm retry without
+        // exposing clinical details or losing work.
+        title = `${name} is taking a quick pause`;
+        sub = "Your learning supports couldn't be checked right now. Nothing was lost — try again in a moment.";
+        ctas = [
+          { label: t("states.unavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
+          backCta(t("states.unavailableCta2"), "ghost"),
+        ];
+        break;
+      }
       if (context?.reason === "learning_service_unavailable") {
         // WS8 G (R05): the lesson service is the only authority for a real
         // lesson. Nothing was swapped in, nothing was lost; the retry goes

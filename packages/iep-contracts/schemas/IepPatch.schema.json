@@ -1590,6 +1590,54 @@
           "properties": {
             "kind": {
               "type": "string",
+              "const": "set_effective_start"
+            },
+            "from": {
+              "type": "object",
+              "properties": {
+                "effectiveStart": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "effectiveStart"
+              ],
+              "additionalProperties": false
+            },
+            "to": {
+              "type": "object",
+              "properties": {
+                "effectiveStart": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              },
+              "required": [
+                "effectiveStart"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "kind",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
               "const": "update_transportation"
             },
             "transportationId": {

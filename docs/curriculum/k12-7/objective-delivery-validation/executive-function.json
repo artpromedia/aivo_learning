@@ -1,0 +1,5552 @@
+{
+ "schema": "aivo.objective-delivery-validation/1",
+ "subject": "executive-function",
+ "objectives": [
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.prek.accept-changed-card",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.prek.pretend-new-use",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.prek.match-spot-cleanup",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.prek.sort-two-bins",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.prek.choice-board-pick",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.prek.first-next-play-cards",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.prek.match-to-model",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.prek.show-help-card",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.prek.first-then-start",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.prek.follow-transition-cue",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.prek.point-to-now",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.prek.stop-at-timer-end",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.prek.find-hidden-object",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.prek.follow-one-step",
+   "subject": "executive-function",
+   "grade": "PreK",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.k.switch-sort-rule",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.k.take-backup-choice",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.k.match-the-photo",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.k.pack-by-picture-list",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.k.first-next-last-cards",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.k.gather-pictured-materials",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.k.check-off-each-step",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.k.two-item-work-check",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.k.first-then-nonpreferred",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.k.start-on-signal",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.k.check-whats-next",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.k.work-until-timer-ends",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.k.copy-short-pattern",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.k.two-step-direction",
+   "subject": "executive-function",
+   "grade": "K",
+   "tutor": "compass",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.1.follow-changed-rule",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.1.try-second-way",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.1.two-folder-sort",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.1.two-minute-desk-reset",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.1.follow-four-step-plan",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.1.pick-task-materials",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.1.find-one-error",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.1.midtask-thumb-check",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.1.ready-checklist-start",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.1.restart-after-break",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.1.minute-or-ten",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.1.sort-day-parts",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.1.collect-three-items",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.1.two-steps-no-pictures",
+   "subject": "executive-function",
+   "grade": "1",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.2.handle-plan-change",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.2.name-two-solutions",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.2.check-leaving-list",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.2.two-sided-folder",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.2.sequence-and-fix-steps",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.2.show-task-goal",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.2.rate-and-give-reason",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.2.three-point-edit",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.2.first-small-step",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.2.start-unprompted",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.2.finish-in-countdown",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.2.read-time-left",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.2.hold-through-distractor",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.2.rehearse-three-steps",
+   "subject": "executive-function",
+   "grade": "2",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.3.shift-from-menu",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.3.size-the-problem",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.3.find-any-paper-fast",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.3.one-place-for-assignments",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.3.mark-steps-done",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.3.split-into-steps",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.3.catch-errors-live",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.3.rubric-before-submit",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.3.pick-start-strategy",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.3.self-start-routine",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.3.estimate-then-time",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.3.self-timed-chunks",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.3.hold-interim-result",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.3.write-it-down",
+   "subject": "executive-function",
+   "grade": "3",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.4.adjust-group-change",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.4.brainstorm-alternatives",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.4.name-files-on-save",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.4.weekly-bag-cleanout",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.4.plan-two-day-task",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.4.sort-first-vs-anytime",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.4.catch-own-drift",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.4.chart-own-progress",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.4.alarm-starts-homework",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.4.leave-preferred-activity",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.4.budget-the-afternoon",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.4.self-cued-wrapup",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.4.note-spoken-steps",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.4.paraphrase-to-confirm",
+   "subject": "executive-function",
+   "grade": "4",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.5.restate-other-view",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.5.revise-mid-task",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.5.set-up-unit-system",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.5.track-borrowed-items",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.5.backward-plan-week",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.5.estimate-step-needs",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.5.check-own-patterns",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.5.predict-then-compare",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.5.beat-the-blank-page",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.5.hard-part-first",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.5.alarms-for-transitions",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.5.calibrate-estimates",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.5.speed-note-system",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.5.track-two-streams",
+   "subject": "executive-function",
+   "grade": "5",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.6.failure-as-data",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.6.reset-between-task-types",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.6.digital-class-folders",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.6.own-multiclass-system",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.6.map-weekly-milestones",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.6.one-planner-all-classes",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.6.checkpoint-verify",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.6.weekly-works-log",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.6.log-what-gets-delayed",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.6.start-from-own-list",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.6.allocate-homework-time",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.6.notice-the-time-slip",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.6.chunk-the-directions",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.6.offload-or-hold",
+   "subject": "executive-function",
+   "grade": "6",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.7.build-a-compromise",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.7.weigh-two-ideas",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.7.fix-the-broken-system",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.7.one-source-of-truth",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.7.rank-with-grid",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.7.shift-later-steps",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.7.effort-versus-results",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.7.monitor-comprehension",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.7.prep-the-night-before",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.7.test-a-start-strategy",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.7.backward-count-days",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.7.buffer-own-estimates",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.7.restate-the-discussion",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.7.summarize-from-memory",
+   "subject": "executive-function",
+   "grade": "7",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.8.adapt-known-method",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.8.reframe-stuck-thought",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.8.evening-prep-routine",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.8.organize-project-materials",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.8.add-buffer-time",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.8.draft-own-plan",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.8.best-work-conditions",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.8.self-assess-with-evidence",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.8.clear-one-distraction",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.8.schedule-the-first-step",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.8.build-weekly-schedule",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.8.schedule-energy-blocks",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.8.build-capture-system",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.8.hold-multistep-results",
+   "subject": "executive-function",
+   "grade": "8",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.9.argue-other-side",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.9.drop-familiar-strategy",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.9.organize-shared-work",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.9.port-to-new-term",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.9.month-calendar-plan",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.9.set-up-planning-tool",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.9.classify-error-types",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.9.midpoint-progress-check",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.9.match-strategy-to-task",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.9.self-started-study",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.9.audit-a-real-week",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.9.sequence-week-deadlines",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.9.layered-lecture-notes",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.9.name-the-strategy-used",
+   "subject": "executive-function",
+   "grade": "9",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.10.add-middle-options",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.10.replan-on-constraint",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.10.exam-ready-materials",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.10.streamline-the-system",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.10.phase-the-project",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.10.plan-group-roles",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.10.ask-targeted-feedback",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.10.calibrate-confidence",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.10.reward-tied-to-finish",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.10.track-start-slips",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.10.midweek-replan",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.10.weekly-deadline-review",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.10.merge-into-one-checklist",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.10.restructure-from-memory",
+   "subject": "executive-function",
+   "grade": "10",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.11.commit-then-revise",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.11.transfer-the-strategy",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.11.build-reference-system",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.11.organize-applications",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.11.compare-two-plans",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.11.map-semester-load",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.11.postmortem-the-outcome",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.11.track-term-trends",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.11.shrink-the-stuck-step",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.11.start-undeadlined-work",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.11.monthly-time-budget",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.11.pace-long-sessions",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.11.externalize-interim-work",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.11.patch-memory-slips",
+   "subject": "executive-function",
+   "grade": "11",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.12.persist-or-pivot",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.flexible-thinking.12.produce-plan-b",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.12.design-for-new-context",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.organization.12.monthly-system-review",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.12.revise-after-review",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.planning.12.run-capstone-plan",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.12.describe-own-profile",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.self-monitoring.12.run-own-review-cycle",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.12.design-start-protocol",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.task-initiation.12.sustain-start-routines",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.12.own-the-calendar",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.time-awareness.12.plan-around-time-traps",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.12.explain-memory-profile",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.executive-function.aivo.working-memory.12.integrated-memory-system",
+   "subject": "executive-function",
+   "grade": "12",
+   "tutor": "compass",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  }
+ ]
+}

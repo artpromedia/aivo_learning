@@ -7,7 +7,10 @@
 import * as React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
 
-jest.mock("@mobile/AppContext", () => ({ useApp: () => ({ scenario: "populated" }) }));
+let mockAuthorityUnverified = false;
+jest.mock("@mobile/AppContext", () => ({
+  useApp: () => ({ scenario: "populated", authorityUnverified: mockAuthorityUnverified }),
+}));
 
 const mockStatus = jest.fn();
 const mockSign = jest.fn();
@@ -16,9 +19,11 @@ const mockCreate = jest.fn();
 const mockGet = jest.fn();
 const mockTransition = jest.fn();
 const mockReports = jest.fn();
+const mockGetReport = jest.fn();
 const mockAcknowledge = jest.fn();
 jest.mock("@mobile/lib/api/iepCanonical", () => ({
   listFamilyProgressReports: (...a: unknown[]) => mockReports(...a),
+  getFamilyProgressReport: (...a: unknown[]) => mockGetReport(...a),
   acknowledgeFamilyProgressReport: (...a: unknown[]) => mockAcknowledge(...a),
   getFamilySignatureStatus: (...a: unknown[]) => mockStatus(...a),
   listFamilyRequests: (...a: unknown[]) => mockList(...a),
@@ -49,7 +54,8 @@ const REQUEST = {
 const ok = (data: unknown) => Promise.resolve({ status: "success", data });
 
 beforeEach(() => {
-  for (const m of [mockStatus, mockSign, mockList, mockCreate, mockGet, mockTransition, mockReports, mockAcknowledge]) m.mockReset();
+  mockAuthorityUnverified = false;
+  for (const m of [mockStatus, mockSign, mockList, mockCreate, mockGet, mockTransition, mockReports, mockGetReport, mockAcknowledge]) m.mockReset();
 });
 
 describe("FamilySignatureCard", () => {
@@ -161,5 +167,50 @@ describe("FamilyReportsCard", () => {
     expect(await screen.findByText(/You're offline/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /I have received this/ })).toBeNull();
     expect(mockAcknowledge).not.toHaveBeenCalled();
+  });
+
+  it("opens the report via getFamilyProgressReport to record viewedAt separately from acknowledgedAt", async () => {
+    mockReports
+      .mockReturnValueOnce(ok({ reports: [REPORT] }))
+      .mockReturnValue(ok({ reports: [{ ...REPORT, viewedAt: "2026-11-02T09:00:00.000Z" }] }));
+    mockGetReport.mockReturnValue(
+      ok({
+        id: "rep-1",
+        periodLabel: "Fall 2026",
+        releasedAt: "2026-11-01T15:00:00.000Z",
+        contentHash: "hash-v1",
+        viewedAt: "2026-11-02T09:00:00.000Z",
+        acknowledgedAt: null,
+        summary: "Quarter 1 reading and speech progress summary.",
+        goals: [{ goalId: "g-1", domain: "Reading", statement: "Read 90 wcpm", progress: "On track", snapshotAsOf: "2026-10-30" }],
+      }),
+    );
+    render(<FamilyReportsCard learnerId="l1" offline={false} />);
+    fireEvent.press(await screen.findByTestId("family-report-view-rep-1"));
+    await waitFor(() => expect(mockGetReport).toHaveBeenCalledWith("rep-1"));
+    expect(await screen.findByTestId("family-report-viewed-rep-1")).toHaveTextContent(/separately from receipt acknowledgment/i);
+    expect(screen.getByTestId("family-report-detail-rep-1")).toHaveTextContent(/Quarter 1 reading/);
+    expect(screen.queryByTestId("family-report-ack-rep-1")).toBeNull();
+    expect(screen.getByRole("button", { name: /I have received this/ })).toBeTruthy();
+  });
+
+  it("blocks signing, requests, and report actions when authorityUnverified is true", async () => {
+    mockAuthorityUnverified = true;
+    mockStatus.mockReturnValue(ok(STATUS));
+    mockList.mockReturnValue(ok({ requests: [] }));
+    mockReports.mockReturnValue(ok({ reports: [REPORT] }));
+
+    const r1 = render(<FamilySignatureCard versionId="v1" offline={false} />);
+    expect(screen.getByTestId("family-signature-authority-unverified")).toBeTruthy();
+    r1.unmount();
+
+    const r2 = render(<FamilyRequestsCard learnerId="l1" versionId="v1" offline={false} />);
+    expect(await screen.findByTestId("family-requests-authority-unverified")).toBeTruthy();
+    r2.unmount();
+
+    const r3 = render(<FamilyReportsCard learnerId="l1" offline={false} />);
+    expect(screen.getByTestId("family-reports-authority-unverified")).toBeTruthy();
+    expect(mockAcknowledge).not.toHaveBeenCalled();
+    r3.unmount();
   });
 });

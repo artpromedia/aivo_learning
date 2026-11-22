@@ -1,0 +1,7170 @@
+{
+ "schema": "aivo.objective-delivery-validation/1",
+ "subject": "geography",
+ "objectives": [
+  {
+   "id": "u.geography.aivo.environment-society.prek.pick-weather-gear",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.prek.sort-trash-recycle",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.prek.water-class-plant",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.prek.match-helper-workplace",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.prek.pair-people-places",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.prek.pick-job-props",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.prek.place-animal-habitat",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.prek.show-todays-weather",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.prek.sort-weather-pictures",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.prek.choose-place-activity",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.prek.sort-place-photos",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.prek.touch-room-features",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.prek.follow-picture-path",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.prek.pick-best-spot",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.prek.show-story-places",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.prek.go-to-shown-spot",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.prek.match-photo-place",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.prek.place-object-position",
+   "subject": "geography",
+   "grade": "PreK",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.k.show-water-uses",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.k.sort-reuse-throw",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.k.tend-class-garden",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.k.match-food-source",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.k.sort-home-types",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.k.sort-transport-modes",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.k.chart-daily-weather",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.k.sort-hot-cold-places",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.k.sort-landform-water",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.k.sort-land-water",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.k.spot-neighborhood-places",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.k.touch-globe-land-water",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.k.find-with-class-map",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.k.move-story-route",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.k.sequence-daily-places",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.k.build-room-model",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.k.follow-two-step-route",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.k.place-beside-between",
+   "subject": "geography",
+   "grade": "K",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.1.do-conservation-action",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.1.match-nature-materials",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.1.show-weather-choices",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.1.explain-towns-near-water",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.1.match-transport-trip",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.1.sort-goods-services",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.1.match-season-changes",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.1.name-basic-landforms",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.1.observe-water-flow",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_elevation.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_elevation.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_elevation.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.1.compare-city-farm",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.1.describe-own-place",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.1.locate-town-state",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.1.compare-then-now-photos",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.1.plan-playground-route",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.1.site-class-item",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_decision_matrix.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_decision_matrix.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_decision_matrix.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.1.find-symbol-key",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.1.make-simple-map",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.1.use-left-right",
+   "subject": "geography",
+   "grade": "1",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.2.find-resources-in-objects",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.2.plan-class-saving",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.2.spot-land-changes",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.2.compare-culture-traditions",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.2.explain-town-location",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.2.trace-product-journey",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.2.demo-erosion-model",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.2.match-habitat-needs",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.2.sequence-water-cycle",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_flow_chain.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_flow_chain.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_flow_chain.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.2.compare-two-communities",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_region_compare.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_region_compare.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_region_compare.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.2.name-continents-oceans",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_lat_long.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_lat_long.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_lat_long.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.2.sort-community-types",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.2.ask-place-history",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.2.sequence-place-changes",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.2.test-shorter-route",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.2.locate-grid-square",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.2.trace-neighborhood-route",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.2.use-cardinal-directions",
+   "subject": "geography",
+   "grade": "2",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.3.explain-dam-changes",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.3.match-homes-climate",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.3.sort-renewable-nonrenewable",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.3.map-community-land-use",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.3.sort-push-pull",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.3.trace-culture-sharing",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.3.compare-two-biomes",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_climate_chart.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_climate_chart.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_climate_chart.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.3.explain-river-shaping",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.3.sort-weather-climate",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.3.compare-home-region",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.3.group-region-traits",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.3.map-state-landforms",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.3.choose-garden-site",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.3.explain-community-change",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.3.lay-out-event",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.3.compare-map-globe",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.3.compare-with-scale",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.3.use-intermediate-directions",
+   "subject": "geography",
+   "grade": "3",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.4.link-trees-erosion",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.4.make-hazard-plan",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.4.read-resource-map",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.4.link-regions-trade",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.4.map-settlement-growth",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.4.read-population-map",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.4.link-climate-foodweb",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.4.map-quake-volcano-pattern",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.4.trace-watershed-drainage",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.4.contrast-place-views",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.4.describe-cultural-region",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.4.identify-country-regions",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.4.compare-past-present-maps",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.4.explain-settlement-sites",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.4.plan-trip-route",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.4.estimate-distance-scale",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.4.name-hemispheres",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.4.pick-right-map",
+   "subject": "geography",
+   "grade": "4",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.5.describe-land-reclamation",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.5.explain-resource-trade",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.5.weigh-farming-impacts",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.5.compare-immigration-waves",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.5.explain-city-growth",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.5.track-cultural-diffusion",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.5.classify-earth-processes",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.5.relate-latitude-climate",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.5.trace-ocean-currents",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.5.compare-region-traits",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.5.explain-fuzzy-boundaries",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.5.locate-world-regions",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.5.link-geography-history",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.5.map-school-issue",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.5.rate-park-sites",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.5.read-elevation-map",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.5.sketch-mental-map",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.5.use-latitude-longitude",
+   "subject": "geography",
+   "grade": "5",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.6.apply-carrying-capacity",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.6.compare-arid-adaptations",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.6.debate-land-use",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.6.analyze-migration-case",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.6.calculate-population-density",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_population.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_population.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "atlas.studio-practice.atlas_population.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.6.classify-settlement-patterns",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.6.explain-biome-location",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.6.link-plates-landforms",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.6.read-climate-graph",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.6.classify-region-types",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.6.describe-functional-region",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.6.track-boundary-change",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.6.combine-source-types",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.6.explain-trade-route",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.6.recommend-school-fix",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.6.compare-projections",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.6.plot-coordinate-route",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.6.read-density-map",
+   "subject": "geography",
+   "grade": "6",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.7.analyze-water-scarcity",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.7.compare-energy-choices",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.7.map-stakeholder-conflict",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.7.compare-urbanization-rates",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.7.read-population-pyramid",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.7.sort-economic-sectors",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.7.analyze-river-system",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.7.explain-storm-formation",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.7.predict-ecosystem-cascade",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.7.compare-regions-data",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.7.explain-regional-identity",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.7.test-region-claim",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.7.analyze-border-change",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.7.evaluate-siting-decision",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.7.propose-local-solution",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.7.explain-gps-location",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.7.interpret-choropleth",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.7.match-map-purpose",
+   "subject": "geography",
+   "grade": "7",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.8.analyze-impact-data",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.8.assess-technology-limits",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.8.compare-footprints",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.8.analyze-industry-location",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.8.map-migration-flows",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.8.read-cultural-landscape",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.8.analyze-hazard-patterns",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.8.compare-climate-controls",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.8.model-monsoon-cycle",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.8.analyze-region-change",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.8.compare-territory-views",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.8.profile-unfamiliar-region",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.8.argue-geographic-evidence",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.8.forecast-development-effects",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.8.simulate-planning-hearing",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.8.build-thematic-map",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.8.combine-two-layers",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.8.critique-map-choices",
+   "subject": "geography",
+   "grade": "8",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.9.analyze-exposure-inequity",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.9.evaluate-farm-systems",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.9.explain-commons-problem",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.9.analyze-boundary-dispute",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.9.apply-demographic-transition",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.9.trace-supply-chain",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.9.analyze-biodiversity-gradient",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.9.explain-soil-formation",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.9.trace-energy-circulation",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.9.critique-regionalization",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.9.map-cultural-realms",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.9.show-nested-regions",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.9.apply-models-history",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.9.build-future-scenarios",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.9.reframe-news-spatially",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.9.frame-spatial-question",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.9.interpret-satellite-image",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.9.overlay-gis-layers",
+   "subject": "geography",
+   "grade": "9",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.10.analyze-resource-dependence",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.10.classify-adapt-mitigate",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.10.evaluate-coastal-defense",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.10.analyze-trade-chokepoints",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.10.compare-urban-models",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.10.project-population-change",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.10.analyze-coastal-processes",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.10.diagram-cycle-coupling",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.10.explain-enso-effects",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.10.analyze-supranational-region",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.10.compare-mental-maps",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.10.probe-region-averages",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.10.conduct-field-survey",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.10.evaluate-policy-spatially",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.10.run-site-selection",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.10.apply-buffer-analysis",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.10.classify-distribution-pattern",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.10.compare-density-totals",
+   "subject": "geography",
+   "grade": "10",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.11.audit-sustainability-claims",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.11.model-land-scenarios",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.11.run-cost-benefit",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.11.analyze-urban-change",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.11.assess-resource-geopolitics",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.11.evaluate-migration-policy",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.11.analyze-feedback-loops",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.11.evaluate-climate-evidence",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.11.model-hazard-risk",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.11.analyze-place-branding",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.11.debate-region-definition",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.11.diagram-regional-linkages",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.11.critique-published-forecast",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.11.design-geographic-inquiry",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.11.test-historical-whatif",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.11.evaluate-map-bias",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.11.join-attribute-data",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.11.weight-site-criteria",
+   "subject": "geography",
+   "grade": "11",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.12.defend-project-position",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.12.design-sustainability-plan",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.environment-society.12.evaluate-global-agreement",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.12.critique-development-indicators",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.12.forecast-urban-futures",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.human-systems.12.judge-cooperation-case",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.12.critique-model-forecast",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.12.defend-risk-argument",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.physical-systems.12.synthesize-region-systems",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.12.argue-place-distinctiveness",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.12.construct-own-regions",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.places-regions.12.forecast-region-futures",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.12.brief-decision-makers",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.12.run-capstone-inquiry",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.uses-of-geography.12.weigh-geospatial-ethics",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.12.assess-data-quality",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.12.design-gis-workflow",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.geography.aivo.world-in-spatial-terms.12.present-spatial-findings",
+   "subject": "geography",
+   "grade": "12",
+   "tutor": "atlas",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  }
+ ]
+}

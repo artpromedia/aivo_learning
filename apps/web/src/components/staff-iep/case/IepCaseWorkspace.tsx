@@ -40,8 +40,8 @@ import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { LifecycleStateChip } from "@/components/iep-canonical/LifecycleStateChip";
 import { useResult } from "@/lib/api/useResult";
 import { useLearnerNames } from "@/lib/api/useLearnerNames";
-import { isCanonicalNotEnabled } from "@/lib/api/iepCanonical";
-import { loadCaseRecord, isCaseAccessDenied, type CaseRecord } from "./caseRecord";
+import { isCanonicalNotEnabled, isCanonicalRetired } from "@/lib/api/iepCanonical";
+import { loadCaseRecord, isCaseAccessDenied, isCaseUnauthorized, type CaseRecord } from "./caseRecord";
 import { NEXT_ACTION_BY_STATE, type CaseTabId } from "./nextAction";
 import { CaseSaveChip, CaseSaveStateProvider, type CaseSaveState } from "./saveState";
 import { OverviewTab } from "./OverviewTab";
@@ -54,9 +54,9 @@ import { fmtDate, initialsOf } from "./fmt";
 
 const TAB_ORDER: readonly CaseTabId[] = ["overview", "plan", "progress", "team", "history"];
 
-/** Which sub-reads participate in the §3.4 degraded-data banner, with their i18n label keys. */
-function failedSlices(record: CaseRecord): { key: string }[] {
-  const entries: { key: string; ok: boolean }[] = [
+/** Which sub-reads participate in the §3.4 degraded-data banner, with their i18n label keys or plain fallback label. */
+function failedSlices(record: CaseRecord): ({ key: string } | { label: string })[] {
+  const entries: ({ key: string; ok: boolean } | { label: string; ok: boolean })[] = [
     { key: "versions", ok: record.versions.ok },
     { key: "planContent", ok: record.renderedVersion === null || record.renderedVersion.ok },
     { key: "signatures", ok: record.signatureStatus === null || record.signatureStatus.ok },
@@ -66,8 +66,11 @@ function failedSlices(record: CaseRecord): { key: string }[] {
     { key: "notices", ok: record.notices.ok },
     { key: "team", ok: record.team.ok },
     { key: "deadlines", ok: record.timeline.ok },
+    { label: "implementation status", ok: record.implementation.ok },
   ];
-  return entries.filter((e) => !e.ok).map((e) => ({ key: e.key }));
+  return entries
+    .filter((e) => !e.ok)
+    .map((e) => ("key" in e ? { key: e.key } : { label: e.label }));
 }
 
 export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
@@ -75,7 +78,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
   const locale = useLocale();
   const tCommon = useTranslations("common");
   const errorText = useErrorText();
-  const r = useResult(() => loadCaseRecord(learnerId), [learnerId]);
+  const r = useResult(() => loadCaseRecord(learnerId), [learnerId], { identity: learnerId });
   const [tab, setTab] = React.useState<CaseTabId>("overview");
   const [agentOpen, setAgentOpen] = React.useState(false);
   const [detailsOpen, setDetailsOpen] = React.useState(false);
@@ -98,6 +101,34 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
         <StaffPage>
           <StaffPageHeader title={t("title")} />
           <NotEnabledState />
+        </StaffPage>
+      );
+    }
+    if (isCanonicalRetired(r.error)) {
+      return (
+        <StaffPage width="default">
+          <StaffPageHeader title={t("title")} />
+          <StaffNotice role="alert" tone="warning">
+            {r.error?.message || "This canonical IEP case route has been retired."}
+          </StaffNotice>
+        </StaffPage>
+      );
+    }
+    if (isCaseUnauthorized(r.error)) {
+      return (
+        <StaffPage width="default">
+          <StaffPageHeader title={t("title")} />
+          <StaffNotice
+            role="alert"
+            tone="warning"
+            action={
+              <Link href="/signin" className={STAFF_PRIMARY_BUTTON}>
+                Log in again
+              </Link>
+            }
+          >
+            Your session has expired. Please log in again to view this learner&apos;s IEP case workspace.
+          </StaffNotice>
         </StaffPage>
       );
     }
@@ -234,7 +265,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
         <StaffNotice role="alert" tone="warning" className="flex flex-wrap items-center justify-between gap-2">
           <span>
             {t("degradedBanner", {
-              sections: degraded.map((d) => t(`slices.${d.key}`)).join(", "),
+              sections: degraded.map((d) => ("key" in d ? t(`slices.${d.key}`) : d.label)).join(", "),
             })}
           </span>
           <button type="button" className={STAFF_SECONDARY_BUTTON} onClick={r.reload}>

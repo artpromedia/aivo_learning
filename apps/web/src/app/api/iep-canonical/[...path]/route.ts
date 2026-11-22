@@ -126,12 +126,21 @@ async function handle(req: Request, path: string[]): Promise<NextResponse> {
 
     const bodyBuf = await upstream.arrayBuffer();
     const resHeaders = new Headers();
-    // content-disposition: a released report document is served as a download,
-    // exactly as iep-svc marked it — never rendered inline on this origin.
-    for (const h of ["content-type", "content-disposition", "x-content-type-options", "cache-control", "etag", "last-modified", "vary"]) {
+    for (const h of [
+      "content-type",
+      "content-disposition",
+      "x-content-type-options",
+      "x-export-receipt-id",
+      "x-iep-content-hash",
+      "etag",
+      "last-modified",
+      "vary",
+    ]) {
       const v = upstream.headers.get(h);
       if (v) resHeaders.set(h, v);
     }
+    // Never let browsers or intermediaries cache sensitive IEP records or 403 revocations.
+    resHeaders.set("cache-control", "no-store");
 
     // BFF-side defense-in-depth audit trail for every mutating canonical
     // call. This is ADDITIVE to iep-svc's own hash-chained

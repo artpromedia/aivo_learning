@@ -11,10 +11,13 @@ import { useTranslations } from "next-intl";
 import { listFamilyRequests, isCanonicalNotEnabled, type FamilyRequestWire } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { isPermissionDenied, fmtDateTime, newestFirst } from "@/components/family-iep/decide/shared";
+import { familyRequestPlainStatus } from "@/components/family-iep/home/familyHomeState";
 
 export function FamilyRequestList({ learnerId }: { learnerId: string }) {
   const t = useTranslations("familyIep.engage.track");
-  const result = useResult(() => listFamilyRequests(learnerId), [learnerId]);
+  const result = useResult(() => listFamilyRequests(learnerId), [learnerId], {
+    identity: learnerId,
+  });
 
   if (result.status === "loading") {
     return (
@@ -45,22 +48,27 @@ export function FamilyRequestList({ learnerId }: { learnerId: string }) {
         <p className="mt-1 text-xs font-semibold text-ink-2">{t("listEmpty")}</p>
       ) : (
         <ul className="mt-2 divide-y divide-subtle">
-          {rows.map((r) => (
-            <li key={r.id} className="py-2">
-              <Link
-                href={`/family/${learnerId}/requests/${encodeURIComponent(r.id)}`}
-                className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 text-sm font-bold text-ink hover:underline"
-                data-family-request={r.id}
-              >
-                <span>
-                  {r.reference} · {t(`topic_${r.topic}`)}
-                </span>
-                <span className="text-xs font-semibold text-ink-2">
-                  {t(`state_${r.state}`)} · {fmtDateTime(r.createdAt) ?? r.createdAt}
-                </span>
-              </Link>
-            </li>
-          ))}
+          {rows.map((r) => {
+            const awaiting = r.state === "submitted" || r.state === "acknowledged" || r.state === "in_review";
+            return (
+              <li key={r.id} className="py-2">
+                <Link
+                  href={`/family/${learnerId}/requests/${encodeURIComponent(r.id)}`}
+                  className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 text-sm font-bold text-ink hover:underline"
+                  data-family-request={r.id}
+                >
+                  <span>
+                    {r.reference} · {t(`topic_${r.topic}`)}
+                  </span>
+                  <span className="text-xs font-semibold text-ink-2">
+                    {t(`state_${r.state}`)}
+                    {awaiting ? ` (${familyRequestPlainStatus(r.state)})` : ""} ·{" "}
+                    {fmtDateTime(r.createdAt) ?? r.createdAt}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

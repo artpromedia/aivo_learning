@@ -8,6 +8,7 @@
  */
 import {
   ADULT_BASELINE_UNSUPPORTED,
+  BASELINE_ACCESS_CONTEXT_UNAVAILABLE,
   BASELINE_BANK_INSUFFICIENT,
   BASELINE_BANK_UNAVAILABLE,
   BASELINE_PREREQUISITES_INCOMPLETE,
@@ -62,6 +63,10 @@ export type BaselineStartFailure =
   | "waiting_for_grown_ups"
   /** assessment-svc unconfigured/unreachable — candidate for the legacy hand-off. */
   | "service_unavailable"
+  /** 503 access_context_unavailable — required access supports could not be
+   * read and no unexpired snapshot exists; show a recoverable retryable state
+   * and never proceed without supports or display an incorrect answer. */
+  | "access_context_unavailable"
   /** The bank cannot measure this learner's grade band (503 bank_insufficient,
    * AIVO-P0-06 adequacy gate) or no qualified adult instrument exists (409
    * adult_baseline_unsupported). NON-RETRYABLE content-capability refusal:
@@ -89,6 +94,7 @@ const SERVICE_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "A
 export function classifyBaselineStartError(code: string | undefined): BaselineStartFailure {
   if (code === BASELINE_PREREQUISITES_INCOMPLETE) return "waiting_for_grown_ups";
   if (code === "COPPA_CONSENT_REQUIRED") return "consent_required";
+  if (code === BASELINE_ACCESS_CONTEXT_UNAVAILABLE) return "access_context_unavailable";
   if (code === BASELINE_BANK_INSUFFICIENT || code === BASELINE_BANK_UNAVAILABLE || code === ADULT_BASELINE_UNSUPPORTED) {
     return "grade_unsupported";
   }

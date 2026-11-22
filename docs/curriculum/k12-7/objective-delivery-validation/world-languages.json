@@ -1,0 +1,5916 @@
+{
+ "schema": "aivo.objective-delivery-validation/1",
+ "subject": "world-languages",
+ "objectives": [
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.prek.notice-two-ways-to-say",
+   "subject": "world-languages",
+   "grade": "PreK",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.prek.explore-culture-objects",
+   "subject": "world-languages",
+   "grade": "PreK",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.prek.hand-over-named-object",
+   "subject": "world-languages",
+   "grade": "PreK",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.prek.respond-target-greeting",
+   "subject": "world-languages",
+   "grade": "PreK",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.prek.orient-to-target-song",
+   "subject": "world-languages",
+   "grade": "PreK",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.prek.point-two-target-words",
+   "subject": "world-languages",
+   "grade": "PreK",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.prek.join-target-song-gesture",
+   "subject": "world-languages",
+   "grade": "PreK",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.k.count-colors-crossover",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.k.spot-language-around",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.k.join-song-dance",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.k.match-culture-pictures",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.k.answer-by-showing",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.k.exchange-greetings-goodbyes",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.k.follow-one-step-commands",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.k.point-named-pictures",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.k.perform-song-gestures",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.k.show-name-favorite",
+   "subject": "world-languages",
+   "grade": "K",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.1.number-words-math",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.1.sort-cognate-pairs",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.1.act-greeting-custom",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.1.sort-culture-products",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.1.ask-answer-names",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.1.respond-yes-no",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.1.act-out-story-words",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.1.match-spoken-words",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.1.match-written-words",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.1.recognize-name-labels",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.1.name-show-tell",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.1.recite-memorized-lines",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.1.greeting-card-name",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_composer.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_composer.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_composer.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.1.label-picture-words",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.1.match-symbols-sounds",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_script_board.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_script_board.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_script_board.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.1.trace-letters-strokes",
+   "subject": "world-languages",
+   "grade": "1",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.2.find-new-sounds",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.2.teach-culture-game",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.2.holiday-symbols-identify",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.2.practice-polite-customs",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.2.exchange-age-feelings",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.2.request-object-politely",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.2.choose-matching-picture",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.2.follow-two-step-directions",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.2.match-sentences-pictures",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_text_reader.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_text_reader.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_text_reader.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.2.read-labels-captions",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.2.calendar-weather-report",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.2.present-family-drawing",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.2.all-about-me-frame",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.2.caption-own-drawings",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.2.copy-words-model",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.2.identify-special-marks",
+   "subject": "world-languages",
+   "grade": "2",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.3.compare-plural-politeness",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_form_builder.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_form_builder.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "lingua.studio-practice.lingua_form_builder.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.3.picture-dictionary-facts",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.3.describe-celebration-sentences",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.3.model-craft-recipe",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.3.family-pet-questions",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.3.snack-roleplay-order",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.3.sort-words-categories",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.3.story-who-what-where",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.3.cognates-text-gist",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.3.schedule-menu-questions",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.3.describe-picture-aloud",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.3.self-introduction-talk",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.3.labeled-poster-menu",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.3.simple-family-sentences",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.3.decode-sound-symbol",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.3.write-symbol-set",
+   "subject": "world-languages",
+   "grade": "3",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.4.find-borrowed-words",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.4.research-simple-sources",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.4.landmarks-foods-arts",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.4.roleplay-daily-customs",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.4.likes-dislikes-exchange",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.4.picture-talk-followups",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.4.sequence-dialogue-frames",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.4.spoken-announcement-details",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.4.scan-authentic-details",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.4.sequence-story-events",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.4.retell-story-parts",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.4.school-day-presentation",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.4.illustrated-place-description",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.4.write-simple-invitation",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.4.read-without-romanization",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.4.spell-without-model",
+   "subject": "world-languages",
+   "grade": "4",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.5.class-exchange-participation",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.5.present-crosscurricular-fact",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.5.famous-figures-match",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.5.present-tradition-reason",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.5.daily-routine-conversation",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.5.make-respond-invitations",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.5.audio-main-idea",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.5.draw-spoken-description",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.5.guess-words-context",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.5.short-text-main-idea",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.5.present-simple-howto",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.5.rehearsed-home-talk",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.5.comic-strip-phrases",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.5.postcard-daily-life",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.5.apply-punctuation-rules",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.5.type-input-method",
+   "subject": "world-languages",
+   "grade": "5",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.6.compare-idioms-proverbs",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.6.use-language-community",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.6.observe-daily-practices",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.6.product-practice-link",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.6.schedule-freetime-interview",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.6.shopping-roleplay",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.6.audio-main-details",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.6.follow-recipe-instructions",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.6.follow-written-recipe",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.6.social-post-details",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.6.daily-life-comparison-talk",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.6.narrate-picture-sequence",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.6.blog-post-comparison",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.6.connected-paragraph-transitions",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.6.sustain-writing-direction",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.6.use-script-dictionary",
+   "subject": "world-languages",
+   "grade": "6",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.7.analyze-formality-systems",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.7.crossclass-target-sources",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.7.compare-regional-holiday",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.7.explain-practice-perspective",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.7.give-simple-directions",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.7.weekend-plans-conversation",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.7.conversation-topic-purpose",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.7.infer-video-words",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.7.compare-two-texts",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.7.infer-word-families",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.7.cultural-topic-presentation",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.7.record-town-video",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.7.descriptive-place-paragraph",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.7.photo-essay-captions",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.7.distinguish-script-variants",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.7.self-correct-spelling",
+   "subject": "world-languages",
+   "grade": "7",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.8.document-community-connections",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.8.set-proficiency-goal",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.8.adjust-cultural-register",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.8.geography-history-shapes",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.8.exchange-opinions-reasons",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.8.travel-roleplay-sentences",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.8.distinguish-time-frames",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.8.summarize-podcast-segment",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.8.narrative-time-frames",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.8.summarize-article-points",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.8.narrate-past-story",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.8.opinion-talk-reasons",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.8.opinion-paragraph-reasons",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.8.past-event-narrative",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.8.explain-script-history",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.8.read-handwritten-script",
+   "subject": "world-languages",
+   "grade": "8",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.9.cite-crosscurricular-sources",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.9.compare-time-expression",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.9.correct-stereotypes-evidence",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.9.products-practices-perspectives",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.9.past-events-conversation",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.9.solve-everyday-problem",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.9.film-scene-storyline",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.9.news-clip-details",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.9.interpret-infographics",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.9.narrative-main-details",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.9.narrate-plans-paragraphs",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.9.pitch-with-questions",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.9.formal-email-register",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.9.multiparagraph-narratives",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.9.loanword-conventions",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.9.realtime-note-taking",
+   "subject": "world-languages",
+   "grade": "9",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.10.community-project-contribution",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.10.profile-bilingual-professional",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.10.media-cultural-values",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.10.regional-diversity-explain",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.10.negotiate-group-plan",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.10.spontaneous-familiar-conversation",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.10.detect-speaker-attitude",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.10.notes-news-report",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.10.purpose-audience-analysis",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.10.track-story-plot",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.10.extended-anecdote",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.10.structured-topic-presentation",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.10.organized-topic-essay",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.10.write-evaluative-review",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.10.edit-script-errors",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.10.interpret-digital-shorthand",
+   "subject": "world-languages",
+   "grade": "10",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.11.compare-rhetorical-conventions",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.11.global-issue-media",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.11.analyze-cultural-art",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.11.history-shapes-institutions",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.11.discuss-current-events",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.11.interview-fluent-speaker",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.11.accent-register-differences",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.11.interpret-debate-viewpoints",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.11.cite-text-evidence",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.11.fact-opinion-bias",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.11.adapt-register-tone",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.11.defend-researched-position",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.11.creative-writing-piece",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.11.researched-report-citations",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.11.calligraphy-typography-sample",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.11.transcribe-spoken-passages",
+   "subject": "world-languages",
+   "grade": "11",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.12.capstone-community-project",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.connections-comparisons-communities.12.plan-lifelong-use",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.12.extended-cultural-simulations",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.culture.12.insider-viewpoints-issue",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.12.debate-cultural-issue",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpersonal-communication.12.handle-transaction-complication",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.12.infer-implied-meaning",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-listening.12.outline-lecture-argument",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.12.analyze-theme-tone",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.interpretive-reading.12.synthesize-multiple-sources",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.12.formal-talk-questions",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-speaking.12.perform-creative-work",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.12.persuasive-essay-rebuttal",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.presentational-writing.12.polish-extended-piece",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.12.compare-script-systems",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.world-languages.aivo.scripts-writing-systems.12.publication-ready-text",
+   "subject": "world-languages",
+   "grade": "12",
+   "tutor": "lingua",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  }
+ ]
+}

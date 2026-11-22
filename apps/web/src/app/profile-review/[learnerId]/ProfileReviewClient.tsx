@@ -92,8 +92,17 @@ interface Revision {
     contradictions?: Array<{
       constructId: string;
       summary: string;
-      positions: Array<{ sourceRole: string; setting?: string; value: unknown; evidenceIds: string[] }>;
+      positions: Array<{
+        sourceRole: string;
+        setting?: string;
+        value: unknown;
+        evidenceIds: string[];
+        createdAt?: string;
+        observedAt?: string;
+      }>;
       status: string;
+      createdAt?: string;
+      detectedAt?: string;
     }>;
     hypotheses?: Array<{ text: string; evidenceIds: string[]; testVia: string }>;
     missingEvidence?: Array<{ constructId: string; domain: string; reason: string }>;
@@ -504,25 +513,67 @@ export function ProfileReviewClient({
               </div>
             )}
 
-            {(sp.contradictions ?? []).map((c, i) => (
-              <div key={i} className="mb-4 rounded-lg border-[1.5px] border-[#FED7AA] bg-card p-5">
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-700">{t("conflictBadge")}</span>
-                  <span className="font-mono text-xs font-bold text-muted">{c.constructId}</span>
-                </div>
-                <p className="mb-3 text-base leading-relaxed text-ink">{c.summary}</p>
-                {c.positions.map((p, j) => (
-                  <div key={j} className="flex items-center gap-2 py-1 text-sm">
-                    {badge(p.sourceRole, j)}
-                    {p.setting && <span className="font-bold text-muted">{p.setting}:</span>}
-                    <span className="text-ink">{String(p.value)}</span>
+            {(sp.contradictions ?? []).map((c, i) => {
+              const statusNorm = (c.status ?? "pending").toLowerCase();
+              const isResolved = statusNorm === "resolved";
+              const cardDateRaw = c.createdAt ?? c.detectedAt ?? revision.createdAt;
+              const cardDate = cardDateRaw && !Number.isNaN(new Date(cardDateRaw).getTime())
+                ? new Date(cardDateRaw).toLocaleDateString()
+                : null;
+              return (
+                <div
+                  key={i}
+                  data-testid={`profile-review-conflict-${c.constructId}`}
+                  data-conflict-status={statusNorm}
+                  className="mb-4 rounded-lg border-[1.5px] border-[#FED7AA] bg-card p-5"
+                >
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-700">{t("conflictBadge")}</span>
+                      <span
+                        data-testid={`profile-review-conflict-status-${c.constructId}`}
+                        className={cn(
+                          "rounded-full px-2.5 py-1 text-xs font-bold",
+                          isResolved ? "bg-emerald-50 text-emerald-700" : "bg-amber-100 text-amber-900",
+                        )}
+                      >
+                        {isResolved ? "Resolved" : "Pending"}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-muted">{c.constructId}</span>
+                    </div>
+                    {cardDate && (
+                      <span className="text-xs font-semibold text-muted">{cardDate}</span>
+                    )}
                   </div>
-                ))}
-                <p className="mt-2 text-sm font-semibold italic text-muted">
-                  {t("conflictNote")}
-                </p>
-              </div>
-            ))}
+                  <p className="mb-3 text-base leading-relaxed text-ink">{c.summary}</p>
+                  {c.positions.map((p, j) => {
+                    const posDateRaw = p.createdAt ?? p.observedAt;
+                    const posDate = posDateRaw && !Number.isNaN(new Date(posDateRaw).getTime())
+                      ? new Date(posDateRaw).toLocaleDateString()
+                      : null;
+                    return (
+                      <div key={j} className="flex flex-wrap items-center gap-2 py-1 text-sm">
+                        {badge(p.sourceRole, j)}
+                        {p.setting && <span className="font-bold text-muted">{p.setting}:</span>}
+                        <span className="text-ink">{String(p.value)}</span>
+                        {posDate && <span className="text-xs font-semibold text-muted">· {posDate}</span>}
+                      </div>
+                    );
+                  })}
+                  <p className="mt-2 text-sm font-semibold italic text-muted">
+                    {t("conflictNote")}
+                  </p>
+                  <button
+                    type="button"
+                    data-testid={`conflict-sources-${c.constructId}`}
+                    onClick={() => openDrawer(`Conflict: ${c.constructId}`, `synthesisProfile.contradictions.${c.constructId}`, [c.constructId])}
+                    className="mt-3 flex min-h-[44px] items-center gap-1 text-sm font-semibold text-action underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
+                  >
+                    View sources <ChevronRight className="size-4" aria-hidden />
+                  </button>
+                </div>
+              );
+            })}
 
             {(sp.hypotheses ?? []).map((h, i) => (
               <div key={i} className="mb-4 rounded-md border border-subtle bg-card p-5">

@@ -182,6 +182,14 @@ describe("AdaptiveBaselineRunner (context='school_proctor') — all 6 Proctored 
     });
     await flush();
     expect(calledUrls.some((u) => u.endsWith("/pause"))).toBe(true);
+    // Breather stays open until explicitly continued
+    const breather = view.container.querySelector('[data-testid="baseline-breather-view"]');
+    expect(breather).toBeTruthy();
+    await act(async () => {
+      buttonByText(breather!, "I'm ready to continue").click();
+    });
+    await flush();
+    expect(view.container.querySelector('[data-testid="baseline-breather-view"]')).toBeNull();
 
     // Complete final item → exitTicket → State 3: Finished
     await act(async () => {
@@ -431,6 +439,65 @@ describe("AdaptiveBaselineRunner (context='school_proctor') — all 6 Proctored 
     expect(view.container.textContent).toContain("Which picture shows 1/3 shaded?");
     expectPersistentAttribution(view.container);
     expect(view.intlErrors).toEqual([]);
+    view.unmount();
+  });
+
+  it("7: renders dedicated recoverable retry state (not offline) for 503 access_context_unavailable in school_proctor mode", async () => {
+    let startCalls = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: unknown) => {
+        const url = String(input);
+        if (url.endsWith("/start")) {
+          startCalls += 1;
+          if (startCalls === 1) {
+            return new Response(
+              JSON.stringify({
+                error: "access_context_unavailable",
+                code: "access_context_unavailable",
+              }),
+              { status: 503, headers: { "content-type": "application/json" } },
+            );
+          }
+          return new Response(
+            JSON.stringify({
+              sessionId: SESSION_ID,
+              done: false,
+              item: makeItem(1),
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }
+        throw new Error(`Unexpected fetch URL: ${url}`);
+      }),
+    );
+
+    const view = await renderWithIntl(
+      <AdaptiveBaselineRunner
+        context="school_proctor"
+        facilitatorName={STAFF_NAME}
+        learnerIdOverride={LEARNER_ID}
+        learnerNameOverride={LEARNER_NAME}
+        exitHref={EXIT_HREF}
+        autoResume
+      />,
+    );
+    await flush();
+
+    expectPersistentAttribution(view.container);
+    const card = view.container.querySelector('[data-testid="baseline-access-context-unavailable"]')!;
+    expect(card).toBeTruthy();
+    expect(card.textContent).toContain("Your learning supports couldn't be loaded right now");
+    expect(card.textContent).toContain("nothing was marked wrong");
+    expect(view.container.querySelector('[data-testid="proctor-connection-lost"]')).toBeNull();
+
+    await act(async () => {
+      (view.container.querySelector('[data-testid="baseline-access-context-retry"]') as HTMLButtonElement).click();
+    });
+    await flush();
+
+    expect(startCalls).toBe(2);
+    expect(view.container.textContent).toContain("Which picture shows 1/2 shaded?");
     view.unmount();
   });
 });

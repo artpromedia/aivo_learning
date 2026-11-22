@@ -258,4 +258,23 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
     act(() => primary.click());
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it("empty_curriculum + iep_goal_removed_by_amendment: shows learner-safe plan update copy without IEP/diagnosis/ability jargon", () => {
+    render(<LessonStateScreen {...baseProps} state="empty_curriculum" context={{ reason: "iep_goal_removed_by_amendment" }} />);
+    expect(document.body.textContent).toContain("Your learning plan was just updated");
+    expect(document.body.textContent?.toLowerCase()).not.toContain("iep");
+    expect(document.body.textContent?.toLowerCase()).not.toContain("diagnosis");
+    const back = ctas().find((el) => el.getAttribute("href") === "/learner/stages");
+    expect(back).toBeTruthy();
+  });
+
+  it("tutor_unavailable + profile_temporarily_unavailable: shows calm retryable pause without leaking clinical terms", () => {
+    const onRetry = vi.fn();
+    render(<LessonStateScreen {...baseProps} state="tutor_unavailable" context={{ reason: "profile_temporarily_unavailable" }} onRetry={onRetry} />);
+    expect(document.body.textContent).toContain("Nova is taking a quick pause");
+    expect(document.body.textContent).toContain("Nothing was lost");
+    const [retryBtn] = ctas();
+    act(() => retryBtn.click());
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });

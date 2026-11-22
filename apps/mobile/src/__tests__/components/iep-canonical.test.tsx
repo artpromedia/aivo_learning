@@ -64,6 +64,7 @@ const mockDecideConsent = jest.fn();
 const mockRevokeConsent = jest.fn();
 const mockCreateAgentSession = jest.fn(() => success({ id: "sess-1", learnerId: "l-1", planId: "p-1", audience: "parent_guardian", mode: "parent_explanation", language: null, state: "active", createdBy: "u1", createdAt: "2026-08-01T00:00:00Z" }));
 const mockCreateAgentTurn = jest.fn();
+const mockAccessDeniedListeners = new Set<(event: { status: number; code: string; path: string }) => void>();
 
 jest.mock("@mobile/lib/api/iepCanonical", () => ({
   getCanonicalLearnerOverview: (id: string) => mockGetCanonicalLearnerOverview(id),
@@ -73,15 +74,26 @@ jest.mock("@mobile/lib/api/iepCanonical", () => ({
   revokeConsent: (id: string, reason: string) => mockRevokeConsent(id, reason),
   createAgentSession: (id: string, input: unknown) => mockCreateAgentSession(id, input),
   createAgentTurn: (sid: string, input: unknown) => mockCreateAgentTurn(sid, input),
+  isReleasedFamilyNotice: (n: { deliveryState: string; issuedAt: string | null }) =>
+    Boolean(n.issuedAt) && ["issued", "delivered", "viewed", "acknowledged", "delivery_failed"].includes(n.deliveryState),
+  onCanonicalAccessDenied: (listener: (event: { status: number; code: string; path: string }) => void) => {
+    mockAccessDeniedListeners.add(listener);
+    return () => { mockAccessDeniedListeners.delete(listener); };
+  },
 }));
 
 const mockCacheGet = jest.fn(async () => null);
 const mockCachePut = jest.fn(async () => undefined);
+const mockCacheClear = jest.fn(async () => undefined);
 jest.mock("@mobile/lib/offline", () => {
   const actual = jest.requireActual("@mobile/lib/offline");
   return {
     ...actual,
-    iepCanonicalCache: { get: (...a: unknown[]) => mockCacheGet(...a), put: (...a: unknown[]) => mockCachePut(...a), clear: jest.fn() },
+    iepCanonicalCache: {
+      get: (...a: unknown[]) => mockCacheGet(...a),
+      put: (...a: unknown[]) => mockCachePut(...a),
+      clear: (...a: unknown[]) => mockCacheClear(...a),
+    },
   };
 });
 
@@ -425,5 +437,135 @@ describe("6. agent refusal — code, message, deciding body, legitimate path", (
     expect(screen.getByText(/AIVO cannot determine eligibility/)).toBeTruthy();
     expect(screen.getByText(/Decided by: the IEP team at a properly convened meeting/)).toBeTruthy();
     expect(screen.getByText(/Legitimate path: Ask your case manager/)).toBeTruthy();
+  });
+});
+
+describe("7. parent canonical IEP planStatus, scheduledVersion, snapshot staleness, notices & 403/expiry hygiene", () => {
+  it("never labels a lapsed plan as active, renders scheduledVersion as upcoming, and surfaces stale snapshot & delivery_failed notices while hiding drafts", () => {
+    const overview = {
+      learnerId: "l-1",
+      learnerName: "Ana Reed",
+      planStatus: "lapsed" as const,
+      version: { id: "v-3", versionNumber: 3, effectiveStart: "2025-09-01", effectiveEnd: "2026-08-31" },
+      scheduledVersion: { id: "v-4", versionNumber: 4, effectiveStart: "2026-12-01" },
+      goals: [
+        {
+          id: "g-stale",
+          statement: "Read 90 wcpm.",
+          domain: "Reading",
+          progress: "Steady growth.",
+          snapshotAsOf: "2026-09-15",
+          latestObservationAt: "2026-11-18",
+          snapshotStale: true,
+        },
+        {
+          id: "g-unreleased",
+          statement: "Write a 3-sentence paragraph.",
+          domain: "Writing",
+          progress: "",
+          snapshotAsOf: null,
+          latestObservationAt: null,
+          snapshotStale: false,
+        },
+      ],
+      consentsPending: [],
+      notices: [
+        { id: "n-draft", noticeType: "draft_internal_notice", deliveryState: "draft" as const, issuedAt: null },
+        { id: "n-failed", noticeType: "prior_written_notice", deliveryState: "delivery_failed" as const, issuedAt: "2026-11-01" },
+      ],
+      meetings: [],
+    };
+    render(<AppProvider><ParentIepReviewCanonical learnerId="l-1" overview={overview} reload={jest.fn()} /></AppProvider>);
+
+    expect(screen.getByTestId("parent-iep-plan-lapsed")).toBeTruthy();
+    expect(screen.queryByTestId("parent-iep-plan-in-force")).toBeNull();
+    expect(screen.getByText(/Plan lapsed — Version 3/)).toBeTruthy();
+    expect(screen.getByTestId("parent-iep-scheduled-version")).toHaveTextContent(/Upcoming Version 4/);
+    expect(screen.getByTestId("goal-snapshot-as-of-g-stale")).toHaveTextContent(/2026-09-15/);
+    expect(screen.getByTestId("goal-latest-observation-g-stale")).toHaveTextContent(/2026-11-18/);
+    expect(screen.getByTestId("goal-snapshot-stale-g-stale")).toHaveTextContent(/Newer observations/);
+    expect(screen.getByTestId("goal-no-released-progress-g-unreleased")).toHaveTextContent(/No released progress yet/);
+
+    // Draft notice must never render; delivery_failed shows plain-language official copy
+    expect(screen.queryByTestId("family-notice-n-draft")).toBeNull();
+    expect(screen.getByTestId("family-notice-n-failed")).toBeTruthy();
+    expect(screen.getByTestId("notice-delivery-failed-n-failed")).toHaveTextContent(/official notice was issued/i);
+  });
+
+  it("displays Last updated and Expires on offline cached canonical views", async () => {
+    const cachedAt = Date.now() - 10 * 60_000;
+    const expiresAt = cachedAt + 24 * 60 * 60 * 1000;
+    mockGetCanonicalLearnerOverview.mockImplementation(() =>
+      Promise.resolve({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "offline", ref: "AIVO-IEP-CANONICAL-502" } }),
+    );
+    mockCacheGet.mockImplementation(async () => ({ payload: CANON_OVERVIEW_ACTIVE, cachedAt, expiresAt }));
+    render(
+      <AppProvider>
+        <WithLearner id="l-1" name="Ana Reed">
+          <IepLivingCanonical />
+        </WithLearner>
+      </AppProvider>,
+    );
+    expect(await screen.findByTestId("canonical-offline-freshness")).toHaveTextContent(/Last updated .* · Expires /);
+  });
+
+  it("on 403 wrong-child deep link purges cache immediately, clears detail, omits Retry, and offers Return to your children", async () => {
+    mockCacheClear.mockClear();
+    mockGetCanonicalFamilyOverview.mockImplementation(() =>
+      Promise.resolve({ status: "error", error: { code: "learner_not_permitted", message: "Forbidden", ref: "AIVO-IEP-CANONICAL-403" } }),
+    );
+    let latestDetail: unknown = "unset";
+    function SeedWrongChild({ children }: { children: React.ReactNode }) {
+      const { detail, setDetail } = useApp();
+      const seeded = React.useRef(false);
+      latestDetail = detail;
+      React.useEffect(() => {
+        if (!seeded.current) {
+          seeded.current = true;
+          setDetail({ kind: "learner", id: "l-other", title: "Wrong Child" });
+        }
+      }, [setDetail]);
+      return <>{children}</>;
+    }
+    render(
+      <AppProvider>
+        <SeedWrongChild>
+          <ParentIepReviewCanonical />
+        </SeedWrongChild>
+      </AppProvider>,
+    );
+    expect(await screen.findByTestId("canonical-wrong-child-denied")).toBeTruthy();
+    expect(latestDetail).toBeNull();
+    expect(mockCacheClear).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(screen.getByTestId("canonical-return-to-children")).toHaveTextContent(/Return to your children/);
+  });
+
+  it("revalidates active canonical routes on AppState active", async () => {
+    const { AppState } = require("react-native");
+    let appStateHandler: ((state: string) => void) | null = null;
+    const spy = jest.spyOn(AppState, "addEventListener").mockImplementation((_type: string, handler: unknown) => {
+      appStateHandler = handler as (state: string) => void;
+      return { remove: jest.fn() };
+    });
+    mockGetCanonicalFamilyOverview.mockImplementation(() => success(CANON_FAMILY_OVERVIEW));
+    try {
+      render(
+        <AppProvider>
+          <WithLearner id="l-1" name="Ana Reed">
+            <ParentIepReviewCanonical />
+          </WithLearner>
+        </AppProvider>,
+      );
+      await waitFor(() => expect(screen.getByText("Your child's IEP")).toBeTruthy());
+      const before = mockGetCanonicalFamilyOverview.mock.calls.length;
+      expect(appStateHandler).not.toBeNull();
+      await act(async () => {
+        appStateHandler!("active");
+      });
+      await waitFor(() => expect(mockGetCanonicalFamilyOverview.mock.calls.length).toBeGreaterThan(before));
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

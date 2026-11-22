@@ -104,3 +104,62 @@ describe("callCanonical — success passthrough", () => {
     expect(result.error?.code).toBe("SERVICE_UNREACHABLE");
   });
 });
+
+describe("callCanonical — 2026-11-21 effective-version, release allowlist, support-reason & purge hooks", () => {
+  it("enforces the positive family notice release allowlist (never admits drafts or unissued rows)", async () => {
+    const { isReleasedFamilyNotice } = await import("./iepCanonical");
+    expect(isReleasedFamilyNotice({ deliveryState: "draft", issuedAt: null })).toBe(false);
+    expect(isReleasedFamilyNotice({ deliveryState: "draft", issuedAt: "2026-11-21T00:00:00Z" })).toBe(false);
+    expect(isReleasedFamilyNotice({ deliveryState: "issued", issuedAt: null })).toBe(false);
+    expect(isReleasedFamilyNotice({ deliveryState: "issued", issuedAt: "2026-11-21T00:00:00Z" })).toBe(true);
+    expect(isReleasedFamilyNotice({ deliveryState: "delivered", issuedAt: "2026-11-21T00:00:00Z" })).toBe(true);
+    expect(isReleasedFamilyNotice({ deliveryState: "viewed", issuedAt: "2026-11-21T00:00:00Z" })).toBe(true);
+    expect(isReleasedFamilyNotice({ deliveryState: "acknowledged", issuedAt: "2026-11-21T00:00:00Z" })).toBe(true);
+    expect(isReleasedFamilyNotice({ deliveryState: "delivery_failed", issuedAt: "2026-11-21T00:00:00Z" })).toBe(true);
+  });
+
+  it("notifies onCanonicalAccessDenied listeners on 401 and 403", async () => {
+    const { onCanonicalAccessDenied } = await import("./iepCanonical");
+    const events: { status: number; code: string; path: string }[] = [];
+    const unsubscribe = onCanonicalAccessDenied((ev) => events.push(ev));
+    try {
+      stubFetch(403, { error: "Forbidden", code: "access_revoked" });
+      await listLearnerPlans("l1");
+      stubFetch(401, { status: "error", error: { code: "UNAUTHENTICATED", message: "Expired" } });
+      await listLearnerPlans("l1");
+      expect(events).toEqual([
+        { status: 403, code: "access_revoked", path: "/learners/l1/plans" },
+        { status: 401, code: "UNAUTHENTICATED", path: "/learners/l1/plans" },
+      ]);
+    } finally {
+      unsubscribe();
+    }
+  });
+
+  it("forwards x-support-reason on purpose-audited caseload and learner implementation reads", async () => {
+    const { getSchoolSpedCaseload, getLearnerImplementation, getFamilyProgressReport, getParentPackage, isSupportReasonRequired } = await import("./iepCanonical");
+    const seenHeaders: Record<string, string>[] = [];
+    const seenUrls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown, init?: RequestInit) => {
+        seenUrls.push(String(url));
+        seenHeaders.push((init?.headers ?? {}) as Record<string, string>);
+        return { ok: true, status: 200, json: async () => ({}) } as unknown as Response;
+      }),
+    );
+
+    await getSchoolSpedCaseload("s1", { supportReason: "Annual compliance audit" });
+    await getLearnerImplementation("l1", { supportReason: "Case manager review" });
+    await getFamilyProgressReport("rep-1");
+    await getParentPackage("l1");
+
+    expect(seenHeaders[0]["x-support-reason"]).toBe("Annual compliance audit");
+    expect(seenHeaders[1]["x-support-reason"]).toBe("Case manager review");
+    expect(seenUrls[1]).toContain("/learners/l1/implementation");
+    expect(seenUrls[2]).toContain("/family/progress-reports/rep-1");
+    expect(seenUrls[3]).toContain("/learners/l1/export/parent-package");
+    expect(isSupportReasonRequired({ code: "IEP_SUPPORT_REASON_REQUIRED" })).toBe(true);
+    expect(isSupportReasonRequired({ code: "SVC_403" })).toBe(false);
+  });
+});

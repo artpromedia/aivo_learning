@@ -36,6 +36,8 @@ import {
   getSchoolSpedQueues,
   getSchoolSpedCaseload,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
+  isSupportReasonRequired,
   type SchoolCaseloadRowWire,
   type SchoolCaseloadWire,
   type SchoolSpedQueueRow,
@@ -44,12 +46,34 @@ import { fetchSchoolStaffPage } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { NotEnabledState } from "./NotEnabledState";
 import { WorkQueueTile, QueueTable, type QueueRow } from "./WorkQueueTile";
 import { LifecycleStateChip } from "./LifecycleStateChip";
 import { Freshness } from "./Freshness";
 import { CaseManagerAssignDialog, type CaseManagerCandidate } from "./CaseManagerAssignDialog";
 import { TAB_ANCHOR, WORKSPACE_TABS, type WorkspaceTab } from "./schoolWorkspaceTabs";
+
+function isUnauthorizedError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+function isForbiddenError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  if (isSupportReasonRequired(error)) return false;
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "IEP_CAPABILITY_REQUIRED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
+}
 
 /** School-wide roster page size — the server caps `limit` at 200 regardless. */
 const CASELOAD_PAGE_SIZE = 200;
@@ -95,8 +119,22 @@ function toQueueRow(row: SchoolSpedQueueRow, t: (key: string) => string): QueueR
 
 export function SchoolSpedWorkspaceCanonical({ schoolId, initialTab = "overview" }: { schoolId: string; initialTab?: WorkspaceTab }) {
   const t = useTranslations("iep.canonical.schoolWorkspace");
-  const queuesR = useResult(() => getSchoolSpedQueues(schoolId), [schoolId]);
-  const caseloadR = useResult(() => getSchoolSpedCaseload(schoolId, { limit: CASELOAD_PAGE_SIZE }), [schoolId]);
+  const [submittedSupportReason, setSubmittedSupportReason] = React.useState<string | undefined>(undefined);
+
+  React.useEffect(() => {
+    setSubmittedSupportReason(undefined);
+  }, [schoolId]);
+
+  const queuesR = useResult(() => getSchoolSpedQueues(schoolId), [schoolId], { identity: schoolId });
+  const caseloadR = useResult(
+    () =>
+      getSchoolSpedCaseload(schoolId, {
+        limit: CASELOAD_PAGE_SIZE,
+        ...(submittedSupportReason ? { supportReason: submittedSupportReason } : {}),
+      }),
+    [schoolId, submittedSupportReason],
+    { identity: [schoolId, submittedSupportReason ?? ""] },
+  );
   const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
   const [tab, setTab] = React.useState<WorkspaceTab>(initialTab);
 
@@ -120,6 +158,46 @@ export function SchoolSpedWorkspaceCanonical({ schoolId, initialTab = "overview"
 
   if (queuesR.status === "error") {
     if (isCanonicalNotEnabled(queuesR.error)) return <NotEnabledState />;
+    if (isCanonicalRetired(queuesR.error)) {
+      return (
+        <div className="mx-auto max-w-lg p-5">
+          <div role="alert" className="rounded-lg border border-default bg-card p-5">
+            <h1 className="text-sm font-extrabold text-ink">This school SPED workspace route has been retired</h1>
+            <p className="mt-1.5 text-xs text-ink-2">
+              {queuesR.error?.message || "This canonical school SPED route has been retired."}
+            </p>
+          </div>
+        </div>
+      );
+    }
+    if (isUnauthorizedError(queuesR.error)) {
+      return (
+        <div className="mx-auto max-w-md p-5">
+          <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-5">
+            <h1 className="text-sm font-extrabold text-amber-950">Your session has expired</h1>
+            <p className="mt-1.5 text-xs text-amber-900">
+              Please log in again to load this school&apos;s SPED queues and caseload.
+            </p>
+            <Link
+              href="/signin"
+              className="mt-3 inline-flex min-h-[40px] items-center rounded-pill bg-action px-4 text-xs font-extrabold text-white"
+            >
+              Log in again
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    if (isForbiddenError(queuesR.error)) {
+      return (
+        <div className="mx-auto max-w-md p-5">
+          <PermissionDenied
+            title="You don't have access to this school SPED workspace"
+            body="Viewing this school's SPED queues requires a verified school assignment or authorized district role. This access attempt was logged."
+          />
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-lg p-5">
         <ErrorState title={t("loadErrorTitle")} onRetry={queuesR.reload} />
@@ -174,7 +252,18 @@ export function SchoolSpedWorkspaceCanonical({ schoolId, initialTab = "overview"
         <QueueTable id="queue-detail" rows={rows} caption={t("queueDetailCaption")} />
       </section>
 
-      <CaseloadSection schoolId={schoolId} caseloadR={caseloadR} />
+      <CaseloadSection
+        schoolId={schoolId}
+        caseloadR={caseloadR}
+        submittedSupportReason={submittedSupportReason}
+        onSubmitSupportReason={(reason) => {
+          if (reason === submittedSupportReason) {
+            caseloadR.reload();
+          } else {
+            setSubmittedSupportReason(reason);
+          }
+        }}
+      />
     </div>
   );
 }
@@ -182,9 +271,13 @@ export function SchoolSpedWorkspaceCanonical({ schoolId, initialTab = "overview"
 function CaseloadSection({
   schoolId,
   caseloadR,
+  submittedSupportReason,
+  onSubmitSupportReason,
 }: {
   schoolId: string;
   caseloadR: ReturnType<typeof useResult<SchoolCaseloadWire>>;
+  submittedSupportReason: string | undefined;
+  onSubmitSupportReason: (reason: string) => void;
 }) {
   const t = useTranslations("iep.canonical.schoolWorkspace");
   const tName = useTranslations("iep.canonical");
@@ -193,6 +286,10 @@ function CaseloadSection({
   const rows = data?.rows ?? [];
   const truncated = data ? data.total > rows.length : false;
   const unassigned = rows.filter((r) => r.caseManager === null);
+
+  // Purpose-audited support reason form state (sent as x-support-reason).
+  const [reasonDraft, setReasonDraft] = React.useState(submittedSupportReason ?? "");
+  const [reasonError, setReasonError] = React.useState<string | null>(null);
 
   // Assign dialog state — the invoking control is remembered so focus
   // returns to it after the dialog closes (design QA checklist).
@@ -232,6 +329,17 @@ function CaseloadSection({
     </button>
   );
 
+  const handleSupportReasonSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = reasonDraft.trim();
+    if (!trimmed) {
+      setReasonError("Enter a clear operational or audit purpose before continuing.");
+      return;
+    }
+    setReasonError(null);
+    onSubmitSupportReason(trimmed);
+  };
+
   return (
     <section aria-labelledby="caseload-heading" className="flex flex-col gap-2.5">
       <h2 id="caseload-heading" className="font-heading text-base font-bold text-ink">{t("caseloadHeading")}</h2>
@@ -239,19 +347,78 @@ function CaseloadSection({
 
       {caseloadR.status === "loading" && <TileSkeleton count={2} />}
       {caseloadR.status === "error" && !isCanonicalNotEnabled(caseloadR.error) && (
-        <ErrorState title={t("caseloadErrorTitle")} onRetry={caseloadR.reload} />
+        isSupportReasonRequired(caseloadR.error) ? (
+          <form
+            onSubmit={handleSupportReasonSubmit}
+            aria-label="Purpose-audited caseload drill-down"
+            className="flex flex-col gap-3 rounded-md border border-amber-300 bg-amber-50 p-4"
+          >
+            <div>
+              <h3 className="text-sm font-extrabold text-amber-950">Purpose-audited drill-down required</h3>
+              <p className="mt-1 text-xs text-amber-900">
+                Accessing this school&apos;s learner-level SPED caseload from a district or support role requires a recorded purpose. Your reason is sent in the <code className="font-mono">x-support-reason</code> header and logged in the immutable audit trail.
+              </p>
+            </div>
+            <label htmlFor="school-support-reason" className="flex flex-col gap-1 text-xs font-bold text-amber-950">
+              Support or oversight purpose
+              <textarea
+                id="school-support-reason"
+                value={reasonDraft}
+                onChange={(e) => setReasonDraft(e.target.value)}
+                rows={2}
+                placeholder="e.g. Annual IDEA compliance audit for School s1 — ticket #4182"
+                className="rounded-input border border-amber-300 bg-card px-3 py-2 text-sm font-normal text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+              />
+            </label>
+            {reasonError && (
+              <p role="alert" className="text-xs font-bold text-red-700">{reasonError}</p>
+            )}
+            <button
+              type="submit"
+              className="w-fit rounded-sm bg-action px-4 py-2 text-xs font-bold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              Continue with audited reason
+            </button>
+          </form>
+        ) : isCanonicalRetired(caseloadR.error) ? (
+          <div role="alert" className="rounded-md border border-default bg-card p-4 text-xs text-ink-2">
+            <div className="font-extrabold text-ink">School caseload route retired</div>
+            <p className="mt-1">{caseloadR.error?.message || "This canonical caseload route has been retired."}</p>
+          </div>
+        ) : isUnauthorizedError(caseloadR.error) ? (
+          <div role="alert" className="rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+            <div className="font-extrabold text-amber-950">Your session has expired</div>
+            <p className="mt-1">Please log in again to load the school caseload roster.</p>
+            <Link href="/signin" className="mt-2 inline-block font-bold text-action underline underline-offset-2">
+              Log in again
+            </Link>
+          </div>
+        ) : isForbiddenError(caseloadR.error) ? (
+          <PermissionDenied
+            title="You don't have access to this school's caseload roster"
+            body="Viewing this school's learner-level caseload requires a durable school assignment or authorized district role. This access attempt was logged."
+          />
+        ) : (
+          <ErrorState title={t("caseloadErrorTitle")} onRetry={caseloadR.reload} />
+        )
       )}
       {caseloadR.status === "success" && (
-        rows.length === 0 ? (
-          <EmptyState variant="compact" title={t("caseloadEmptyTitle")} body={t("caseloadEmptyBody")} />
-        ) : (
-          <>
-            {truncated && (
-              <div className="flex items-start gap-2.5 rounded-md border border-default bg-surface px-4 py-3">
-                <Info className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
-                <p className="text-xs text-muted-strong">{t("truncatedNote", { shown: rows.length, total: data!.total })}</p>
-              </div>
-            )}
+        <>
+          {submittedSupportReason && (
+            <div role="status" className="rounded-md border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs text-sky-950">
+              <span className="font-extrabold">Audited drill-down active</span> — recorded purpose: {submittedSupportReason}
+            </div>
+          )}
+          {rows.length === 0 ? (
+            <EmptyState variant="compact" title={t("caseloadEmptyTitle")} body={t("caseloadEmptyBody")} />
+          ) : (
+            <>
+              {truncated && (
+                <div className="flex items-start gap-2.5 rounded-md border border-default bg-surface px-4 py-3">
+                  <Info className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
+                  <p className="text-xs text-muted-strong">{t("truncatedNote", { shown: rows.length, total: data!.total })}</p>
+                </div>
+              )}
 
             {unassigned.length > 0 && (
               <section aria-labelledby="caseload-unassigned" className="flex flex-col gap-2 rounded-md border border-amber-200 bg-amber-50 p-4">
@@ -321,7 +488,8 @@ function CaseloadSection({
               </table>
             </div>
           </>
-        )
+        )}
+        </>
       )}
 
       {assigning && (

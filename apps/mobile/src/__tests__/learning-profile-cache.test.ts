@@ -1,11 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LearningProfileCache, type KeyValueStore, type LearningProfileProjection } from "../lib/learningProfileCache.ts";
+import {
+  DEFAULT_LEARNING_PROFILE_CACHE_TTL_MS,
+  LearningProfileCache,
+  type KeyValueStore,
+  type LearningProfileProjection,
+} from "../lib/learningProfileCache.ts";
 
 /**
  * Durable last-synced cache for the native family learning-profile (D01):
- * one entry per learner, account-scoped, corrupt-tolerant, cleared on
- * 401/403 (remove) and sign-out (clear).
+ * one entry per learner, account-scoped, TTL-bounded, corrupt-tolerant,
+ * cleared on 401/403 (remove) and sign-out (clear).
  */
 function memStore(): { store: KeyValueStore; bag: Map<string, string> } {
   const bag = new Map<string, string>();
@@ -28,14 +33,39 @@ const proj = (over: Partial<LearningProfileProjection> = {}): LearningProfilePro
   ...over,
 });
 
-test("a miss returns null; put/get round-trips with cachedAt", async () => {
+test("a miss returns null; put/get round-trips with cachedAt and expiresAt", async () => {
   const { store } = memStore();
   const cache = new LearningProfileCache(store);
   assert.equal(await cache.get("l1"), null);
   await cache.put({ learnerId: "l1", projection: proj() }, () => 1234);
-  const hit = await cache.get("l1");
+  const hit = await cache.get("l1", () => 2000);
   assert.equal(hit?.cachedAt, 1234);
+  assert.equal(hit?.expiresAt, 1234 + DEFAULT_LEARNING_PROFILE_CACHE_TTL_MS);
   assert.equal(hit?.projection.profileVersion, 3);
+});
+
+test("expired entries are refused and automatically purged from storage", async () => {
+  const { store, bag } = memStore();
+  const cache = new LearningProfileCache(store);
+  const t0 = 1_700_000_000_000;
+  await cache.put({ learnerId: "l1", projection: proj() }, () => t0);
+  assert.ok(await cache.get("l1", () => t0 + DEFAULT_LEARNING_PROFILE_CACHE_TTL_MS - 1));
+  assert.equal(await cache.get("l1", () => t0 + DEFAULT_LEARNING_PROFILE_CACHE_TTL_MS), null);
+  assert.equal(bag.has("@aivo/learning-profile-cache"), false);
+});
+
+test("server-provided shorter expiry is honored and longer expiry is clamped to 24h max", async () => {
+  const { store } = memStore();
+  const cache = new LearningProfileCache(store);
+  const t0 = 1_700_000_000_000;
+  await cache.put({ learnerId: "l1", projection: proj(), expiresAt: t0 + 120_000 }, () => t0);
+  const shortHit = await cache.get("l1", () => t0 + 1000);
+  assert.equal(shortHit?.expiresAt, t0 + 120_000);
+  assert.equal(await cache.get("l1", () => t0 + 120_000), null);
+
+  await cache.put({ learnerId: "l2", projection: proj(), expiresAt: t0 + 48 * 60 * 60 * 1000 }, () => t0);
+  const clamped = await cache.get("l2", () => t0 + 1000);
+  assert.equal(clamped?.expiresAt, t0 + DEFAULT_LEARNING_PROFILE_CACHE_TTL_MS);
 });
 
 test("put replaces the prior snapshot for a learner (last-known-good, not a log)", async () => {

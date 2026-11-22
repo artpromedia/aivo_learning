@@ -57,20 +57,20 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import { FamilyCanonicalErrorState, FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   decideConsent,
   getCanonicalFamilyOverview,
   isCanonicalNotEnabled,
   listConsents,
+  onCanonicalAccessDenied,
   revokeConsent,
   type ConsentWire,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { consentBindingView, refusalWarrantsReread, tagConsentsWithLearner, type LearnerConsents } from "@/lib/iep/consentBindingView";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { ConsentControl } from "@/components/iep-canonical/ConsentControl";
@@ -103,9 +103,12 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
   const consentsResult = useResult(
     () => Promise.resolve(listConsents(learnerId)).then((r) => tagConsentsWithLearner(learnerId, r)),
     [learnerId],
+    { identity: learnerId },
   );
   // Context only (learner name + active-version number); degrades independently.
-  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
+  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId], {
+    identity: learnerId,
+  });
 
   const [consents, setConsents] = React.useState<LearnerConsents<ConsentWire> | null>(null);
   const [busyConsentId, setBusyConsentId] = React.useState<string | null>(null);
@@ -122,8 +125,22 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
   const readRows = consentsResult.status === "success" ? consentsResult.data?.rows : undefined;
   const readFor = consentsResult.status === "success" ? consentsResult.data?.learnerId : undefined;
   React.useEffect(() => {
+    if (consentsResult.status === "error") {
+      setConsents(null);
+      return;
+    }
     if (readFor !== undefined && readRows !== undefined) setConsents({ learnerId: readFor, rows: readRows });
-  }, [readFor, readRows]);
+  }, [consentsResult.status, readFor, readRows]);
+
+  React.useEffect(() => {
+    if (typeof onCanonicalAccessDenied !== "function") return;
+    return onCanonicalAccessDenied((ev) => {
+      if (ev.status === 403) {
+        setConsents(null);
+      }
+    });
+  }, []);
+
   // A refusal shown for one child's row is never carried to another child.
   React.useEffect(() => {
     setDecisionError(null);
@@ -154,7 +171,11 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     if (isCanonicalNotEnabled(consentsResult.error)) return <NotEnabledState />;
     return (
       <div className="p-7">
-        <ErrorState title={t("loadFailed")} onRetry={consentsResult.reload} />
+        <FamilyCanonicalErrorState
+          error={consentsResult.error}
+          fallbackTitle={t("loadFailed")}
+          onRetry={consentsResult.reload}
+        />
       </div>
     );
   }

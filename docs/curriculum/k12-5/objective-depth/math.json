@@ -1768,7 +1768,9 @@
      "entryPoint": true
     }
    ],
-   "templates": [],
+   "templates": [
+    "nova.all-tutors.v1"
+   ],
    "boundPackIds": [
     "math-k-fall-2026",
     "math-k-lessons-fall-2026",
@@ -11534,6 +11536,8 @@
     }
    ],
    "templates": [
+    "nova.comparing-fractions.v1",
+    "nova.fractions-number-line.v1",
     "nova.unit-fractions.v1"
    ],
    "boundPackIds": [
@@ -21062,7 +21066,9 @@
      "entryPoint": true
     }
    ],
-   "templates": [],
+   "templates": [
+    "nova.coordinate-plane.v1"
+   ],
    "boundPackIds": [
     "math-5-fall-2026",
     "math-g5-lessons-fall-2026",
@@ -24713,7 +24719,9 @@
      "entryPoint": false
     }
    ],
-   "templates": [],
+   "templates": [
+    "nova.balance-equations.v1"
+   ],
    "boundPackIds": [
     "math-6-8-fall-2026",
     "math-g6-lessons-fall-2026",
@@ -41862,7 +41870,9 @@
      "entryPoint": false
     }
    ],
-   "templates": [],
+   "templates": [
+    "nova.linear-functions.v1"
+   ],
    "boundPackIds": [
     "math-9-12-fall-2026",
     "math-g9-algebra-lessons-fall-2026",

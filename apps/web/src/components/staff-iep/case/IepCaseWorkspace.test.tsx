@@ -59,6 +59,7 @@ const getSignatureStatus = vi.fn();
 const getGoalProgress = vi.fn();
 const getMeeting = vi.fn();
 const listAgentSessions = vi.fn();
+const getLearnerImplementation = vi.fn();
 
 vi.mock("@/lib/api/iepCanonical", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
@@ -78,6 +79,7 @@ vi.mock("@/lib/api/iepCanonical", async () => {
     getGoalProgress: (...a: unknown[]) => getGoalProgress(...a),
     getMeeting: (...a: unknown[]) => getMeeting(...a),
     listAgentSessions: (...a: unknown[]) => listAgentSessions(...a),
+    getLearnerImplementation: (...a: unknown[]) => getLearnerImplementation(...a),
   };
 });
 
@@ -327,6 +329,17 @@ function wireAllHappy(planOverrides: Partial<typeof PLAN> = {}) {
   getGoalProgress.mockImplementation(() => ok(PROGRESS));
   getMeeting.mockImplementation(() => ok(MEETING_DETAIL));
   listAgentSessions.mockImplementation(() => ok([]));
+  getLearnerImplementation.mockImplementation(() =>
+    ok({
+      learnerId: L1,
+      planStatus: "in_force",
+      version: { id: "v2", versionNumber: 2, effectiveStart: "2026-03-12", effectiveEnd: null, activatedAt: "2026-03-12T00:00:00Z", contentHash8: "h2000000" },
+      scheduledVersion: null,
+      responsibilities: [],
+      goals: [],
+      accommodations: [],
+    }),
+  );
 }
 
 let container: HTMLDivElement | null = null;
@@ -348,6 +361,7 @@ beforeEach(() => {
     getGoalProgress,
     getMeeting,
     listAgentSessions,
+    getLearnerImplementation,
   ]) {
     fn.mockReset();
   }
@@ -571,5 +585,54 @@ describe("mandatory version banner and the save chip's honesty", () => {
       await flush();
       expect(container!.querySelector('[data-testid="case-save-chip"]')).toBeNull();
     }
+  });
+
+  it("wires getLearnerImplementation to show active, scheduled, and draft versions together plus missing acknowledgments and open blockers", async () => {
+    wireAllHappy();
+    getLearnerImplementation.mockResolvedValue({
+      status: "success",
+      data: {
+        learnerId: L1,
+        planStatus: "in_force",
+        version: { id: "v2", versionNumber: 2, effectiveStart: "2026-03-12", effectiveEnd: null, activatedAt: "2026-03-12T00:00:00Z", contentHash8: "h2000000" },
+        scheduledVersion: { id: "v4", versionNumber: 4, effectiveStart: "2099-01-15", effectiveEnd: "2099-12-31", activatedAt: "2026-11-20T00:00:00Z", contentHash8: "h4000000" },
+        responsibilities: [
+          { id: "r1", personId: "t1", subjectKind: "accommodation", subjectId: "a1", subjectSummary: "Extended time — 1.5×", classContext: "Rm 114", state: "pending_ack", acknowledgedAt: null, effectiveStart: "2026-03-12", effectiveEnd: null, assignedAt: "2026-03-12T00:00:00Z", revision: 1 },
+          { id: "r2", personId: "t2", appliesFromScheduledVersion: true, subjectKind: "accommodation", subjectId: "a2", subjectSummary: "Audio read-aloud", classContext: "Rm 202", state: "blocked", acknowledgedAt: null, effectiveStart: "2099-01-15", effectiveEnd: null, assignedAt: "2026-11-20T00:00:00Z", revision: 1 },
+        ],
+        goals: [],
+        accommodations: [],
+      },
+    });
+    await render(<IepCaseWorkspace learnerId={L1} />);
+    expect(getLearnerImplementation).toHaveBeenCalledWith(L1);
+    // Overview displays active, scheduled, and proposed (draft) versions + missing acks & blockers.
+    expect(text()).toContain("Plan versions & implementation status");
+    expect(text()).toContain("Version 2");
+    expect(text()).toContain("Version 4");
+    expect(text()).toContain("Version 3");
+    expect(text()).toContain("2 missing acknowledgments");
+    expect(text()).toContain("1 open blocker");
+    expect(text()).toContain("1 open implementation blocker reported by staff");
+    expect(text()).toContain("2 responsibilities awaiting staff acknowledgment");
+
+    // Plan tab displays both draft VersionBanner and SCHEDULED VersionBanner plus implementation summary.
+    clickButtonByText(en.tabs.plan);
+    await flush();
+    expect(text()).toContain("DRAFT AMENDMENT");
+    expect(text()).toContain("SCHEDULED");
+    expect(text()).toContain("2099-01-15");
+    expect(text()).toContain("2 missing acknowledgments");
+  });
+
+  it("handles 401 expired session and 410 retired route distinctly", async () => {
+    listLearnerPlans.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<IepCaseWorkspace learnerId={L1} />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    listLearnerPlans.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Route retired" } });
+    await render(<IepCaseWorkspace learnerId={L1} />);
+    expect(text()).toMatch(/retired/i);
   });
 });

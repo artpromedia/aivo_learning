@@ -148,36 +148,56 @@ export interface LessonShellHeaderProps {
  */
 export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, onExit, exiting, children }: LessonShellHeaderProps) {
   const t = useTranslations("learner.lesson");
+  const exitControl = (
+    <ScanTarget onActivate={onExit} label={t("a11y.exitLesson")} radius={RADIUS.pill}>
+      <Pressable
+        onPress={onExit}
+        disabled={exiting}
+        accessibilityRole="button"
+        accessibilityLabel={t("a11y.exitLesson")}
+        testID="lesson-exit"
+        style={[w.exitBtn, exiting && w.disabled]}
+      >
+        <Text style={w.exitBtnText}>{narrow ? t("exitShort") : t("saveAndExit")}</Text>
+      </Pressable>
+    </ScanTarget>
+  );
+  if (narrow) {
+    return (
+      <View style={[w.header, { flexDirection: "column", alignItems: "stretch", gap: 6 }]}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <TutorTile tutorId={tutor.slug} size={42} tintOverride={tutor.tint} />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            {children}
+            {sessionState ? <SessionChip state={sessionState} label={sessionLabel} /> : null}
+            {exitControl}
+          </View>
+        </View>
+        <View testID="lesson-header-phone-heading-row" style={{ alignItems: "center", justifyContent: "center" }}>
+          <Text style={[w.headerName, { textAlign: "center" }]} numberOfLines={1}>{tutor.name}</Text>
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={w.header}>
       <TutorTile tutorId={tutor.slug} size={46} tintOverride={tutor.tint} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={w.headerNameRow}>
           <Text style={w.headerName} numberOfLines={1}>{tutor.name}</Text>
-          {!narrow && tutor.subject ? (
+          {tutor.subject ? (
             <View style={[w.subjectPill, { backgroundColor: tutor.tint }]}>
               <Text style={[w.subjectPillText, { color: tutor.color }]}>{tutor.subject}</Text>
             </View>
           ) : null}
         </View>
-        {!narrow && tutor.promise ? (
+        {tutor.promise ? (
           <Text style={w.headerPromise} numberOfLines={1}>{tutor.promise}</Text>
         ) : null}
       </View>
       {children}
       {sessionState ? <SessionChip state={sessionState} label={sessionLabel} /> : null}
-      <ScanTarget onActivate={onExit} label={t("a11y.exitLesson")} radius={RADIUS.pill}>
-        <Pressable
-          onPress={onExit}
-          disabled={exiting}
-          accessibilityRole="button"
-          accessibilityLabel={t("a11y.exitLesson")}
-          testID="lesson-exit"
-          style={[w.exitBtn, exiting && w.disabled]}
-        >
-          <Text style={w.exitBtnText}>{narrow ? t("exitShort") : t("saveAndExit")}</Text>
-        </Pressable>
-      </ScanTarget>
+      {exitControl}
     </View>
   );
 }

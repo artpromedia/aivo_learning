@@ -617,13 +617,26 @@ export function graphSkillIdsMatchSkill(
   skill: ContractSkillRef,
 ): boolean {
   if (!graphSkillIds || graphSkillIds.length === 0) return false;
-  const id = skill.id.toLowerCase();
+  const id = canonicalGraphSkillId(skill.id);
   const std = skill.standardCode ? normalizeSkillCode(skill.standardCode) : null;
   return graphSkillIds.some((g) => {
-    const gid = g.trim().toLowerCase();
+    const gid = canonicalGraphSkillId(g);
     if (!gid) return false;
     return gid === id || (std !== null && normalizeSkillCode(g) === std);
   });
+}
+
+/**
+ * One spelling for a graph skill id: lower case, and a hyphen in the FIRST
+ * segment read as the namespace dot (`ccss-math.1.NBT.A.1` is the catalogue's
+ * `ccss.math.1.nbt.a.1`). The same rule the curriculum work order uses
+ * (`scripts/curriculum/k12-7-delivery.mjs` normalizeSkillId). Without it, 32
+ * studio-practice lessons authored against the hyphenated spelling were never
+ * picked as their objective's targeted practice. Ids whose first segment has
+ * no hyphen (`aivo.art.k.mix-two-primaries`) are unchanged.
+ */
+export function canonicalGraphSkillId(id: string): string {
+  return id.trim().toLowerCase().replace(/^([a-z0-9]+)-/, "$1.");
 }
 
 /**

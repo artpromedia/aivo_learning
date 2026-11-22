@@ -22,33 +22,59 @@ export interface StageSoundControls {
   note: (freq: number) => void;
 }
 
-export function useStageSound(options?: Pick<StageAudioOptions, "createContext">): StageSoundControls {
+export interface UseStageSoundOptions extends Pick<StageAudioOptions, "createContext"> {
+  /** When true (e.g. reducedAudio || lowStimulation), start muted by default
+   *  unless the learner has explicitly toggled sound on. */
+  defaultMuted?: boolean;
+}
+
+export function useStageSound(options?: UseStageSoundOptions): StageSoundControls {
+  const defaultMuted = Boolean(options?.defaultMuted);
   const audioRef = React.useRef<StageAudio | null>(null);
   if (!audioRef.current) {
-    audioRef.current = new StageAudio({ muted: false, createContext: options?.createContext });
+    audioRef.current = new StageAudio({ muted: defaultMuted, createContext: options?.createContext });
   }
-  const [muted, setMuted] = React.useState(false);
+  const userToggledRef = React.useRef(false);
+  const [muted, setMuted] = React.useState(defaultMuted);
 
-  // Restore the saved preference after mount (SSR-safe).
+  // Restore any explicit saved preference after mount (SSR-safe), and apply
+  // defaultMuted when required supports arrive asynchronously unless the user
+  // has explicitly unmuted.
   React.useEffect(() => {
+    let saved: string | null = null;
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved === "1") setMuted(true);
+      saved = window.localStorage.getItem(STORAGE_KEY);
     } catch {
-      // Private mode etc. — default to sound on.
+      saved = null;
     }
-  }, []);
+    if (saved === "1") {
+      setMuted(true);
+      return;
+    }
+    if (saved === "0" || userToggledRef.current) {
+      return;
+    }
+    if (defaultMuted) {
+      setMuted(true);
+    }
+  }, [defaultMuted]);
 
   React.useEffect(() => {
     audioRef.current?.setMuted(muted);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, muted ? "1" : "0");
-    } catch {
-      // Preference simply won't persist.
-    }
   }, [muted]);
 
-  const toggle = React.useCallback(() => setMuted((m) => !m), []);
+  const toggle = React.useCallback(() => {
+    userToggledRef.current = true;
+    setMuted((m) => {
+      const next = !m;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // Preference simply won't persist.
+      }
+      return next;
+    });
+  }, []);
   const cue = React.useCallback((name: StageSoundCue) => audioRef.current?.cue(name), []);
   const count = React.useCallback((n: number) => audioRef.current?.count(n), []);
   const note = React.useCallback((freq: number) => audioRef.current?.note(freq), []);

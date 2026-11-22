@@ -4,6 +4,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ADULT_BASELINE_UNSUPPORTED,
+  BASELINE_ACCESS_CONTEXT_UNAVAILABLE,
   BASELINE_BANK_INSUFFICIENT,
   BASELINE_BANK_UNAVAILABLE,
   BASELINE_PREREQUISITES_INCOMPLETE,
@@ -28,6 +29,13 @@ describe("classifyBaselineStartError", () => {
   it("maps 409 COPPA_CONSENT_REQUIRED (action record_consent) to the consent step, never a retry", () => {
     expect(classifyBaselineStartError("COPPA_CONSENT_REQUIRED")).toBe("consent_required");
     expect(classifyBaselineStartError("COPPA_CONSENT_REQUIRED")).not.toBe("error");
+  });
+
+  it("maps 503 access_context_unavailable to its dedicated recoverable state, never offline or unsupported", () => {
+    expect(classifyBaselineStartError(BASELINE_ACCESS_CONTEXT_UNAVAILABLE)).toBe("access_context_unavailable");
+    expect(classifyBaselineStartError("access_context_unavailable")).toBe("access_context_unavailable");
+    expect(classifyBaselineStartError(BASELINE_ACCESS_CONTEXT_UNAVAILABLE)).not.toBe("service_unavailable");
+    expect(classifyBaselineStartError(BASELINE_ACCESS_CONTEXT_UNAVAILABLE)).not.toBe("grade_unsupported");
   });
 
   it("maps the content-capability refusals to the honest grade_unsupported state", () => {

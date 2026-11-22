@@ -29,6 +29,7 @@ import {
   spedBehaviorSupports,
   spedEsyDecisions,
   spedGoals,
+  spedIepVersions,
   spedMeasurementPlans,
   spedModifications,
   spedObjectives,
@@ -428,6 +429,17 @@ export async function applyPatch(
       const [row] = await dbAny.select({ eligible: spedEsyDecisions.eligible }).from(spedEsyDecisions).where(eq(spedEsyDecisions.id, id));
       if (!row || row.eligible !== patch.from.eligible) throw new StalePatchError(`update_esy_decision: ${patch.esyDecisionId} no longer matches`);
       await dbAny.update(spedEsyDecisions).set({ ...patch.to, updatedBy: actorId, updatedAt: new Date() }).where(eq(spedEsyDecisions.id, id));
+      return;
+    }
+    case "set_effective_start": {
+      // The amended version carries the base version's window (copied at
+      // create). The new start may not precede the base version's start (no
+      // retroactive amendment) and may not fall after its end.
+      const [row] = await dbAny.select({ effectiveStart: spedIepVersions.effectiveStart, effectiveEnd: spedIepVersions.effectiveEnd }).from(spedIepVersions).where(eq(spedIepVersions.id, newVersionId));
+      if (!row || (row.effectiveStart ?? null) !== (patch.from.effectiveStart ?? null)) throw new StalePatchError("set_effective_start: the base version's start date no longer matches");
+      if (row.effectiveStart && patch.to.effectiveStart < row.effectiveStart) throw new StalePatchError("set_effective_start: an amendment cannot take effect before the plan it amends");
+      if (row.effectiveEnd && patch.to.effectiveStart > row.effectiveEnd) throw new StalePatchError("set_effective_start: the start date falls after the plan's end date");
+      await dbAny.update(spedIepVersions).set({ effectiveStart: patch.to.effectiveStart }).where(eq(spedIepVersions.id, newVersionId));
       return;
     }
     case "update_transportation": {

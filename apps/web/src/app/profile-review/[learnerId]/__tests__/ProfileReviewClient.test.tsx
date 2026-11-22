@@ -177,4 +177,75 @@ describe("ProfileReviewClient support reason", () => {
     await render("sped_lead");
     expect(container.textContent).toContain("Profile review isn't available here");
   });
+
+  it("displays conflict status (pending vs resolved), contributor source, date, and View sources drawer with createdAt", async () => {
+    const revWithConflicts = {
+      ...REVISION,
+      synthesisProfile: {
+        ...REVISION.synthesisProfile,
+        contradictions: [
+          {
+            constructId: "COM-MODE",
+            summary: "Home and classroom communication preferences differ",
+            status: "pending",
+            createdAt: "2026-09-19T14:00:00.000Z",
+            positions: [
+              { sourceRole: "parent", setting: "Home", value: "Speech", evidenceIds: ["ev-1"], createdAt: "2026-09-18T10:00:00.000Z" },
+              { sourceRole: "teacher", setting: "School", value: "AAC", evidenceIds: ["ev-2"], createdAt: "2026-09-19T10:00:00.000Z" },
+            ],
+          },
+          {
+            constructId: "REG-01",
+            summary: "Break cadence reconciled",
+            status: "resolved",
+            createdAt: "2026-09-17T10:00:00.000Z",
+            positions: [
+              { sourceRole: "therapist", value: "Every 10 min", evidenceIds: ["ev-3"] },
+            ],
+          },
+        ],
+      },
+    };
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.includes("/evidence?constructId=COM-MODE")) {
+        return json(200, {
+          evidence: [
+            {
+              id: "ev-1-abcdef",
+              constructId: "COM-MODE",
+              contributorRole: "parent",
+              contributorRelationship: "mother",
+              discipline: null,
+              evidenceKind: "adult_report",
+              value: "Speech",
+              knowledgeState: null,
+              setting: "Home",
+              independenceLevel: null,
+              instrumentVersion: "v1",
+              createdAt: "2026-09-18T10:00:00.000Z",
+            },
+          ],
+        });
+      }
+      return json(200, { revision: revWithConflicts });
+    });
+
+    await render("sped_lead");
+    expect(container.querySelector('[data-testid="profile-review-conflict-status-COM-MODE"]')?.textContent).toBe("Pending");
+    expect(container.querySelector('[data-testid="profile-review-conflict-status-REG-01"]')?.textContent).toBe("Resolved");
+    expect(container.textContent).toContain("Parent reported");
+    expect(container.textContent).toContain("Teacher observed");
+
+    const viewSourcesBtn = container.querySelector('[data-testid="conflict-sources-COM-MODE"]') as HTMLButtonElement;
+    expect(viewSourcesBtn).toBeTruthy();
+    expect(viewSourcesBtn.textContent).toContain("View sources");
+    await act(async () => viewSourcesBtn.click());
+    await settle();
+
+    const dialog = container.querySelector('[role="dialog"]');
+    expect(dialog).toBeTruthy();
+    expect(dialog?.textContent).toContain("Conflict: COM-MODE");
+    expect(dialog?.textContent).toContain("Speech");
+    expect(dialog?.textContent).toContain(new Date("2026-09-18T10:00:00.000Z").toLocaleDateString());
+  });
 });

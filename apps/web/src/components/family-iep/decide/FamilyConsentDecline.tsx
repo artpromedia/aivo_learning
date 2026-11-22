@@ -33,7 +33,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import { FamilyCanonicalErrorState, FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
@@ -44,7 +44,6 @@ import {
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { Pill } from "@/components/iep-canonical/Pill";
@@ -71,11 +70,24 @@ export function FamilyConsentDecline({
 }) {
   const t = useTranslations("familyIep.decide.decline");
   const errorText = useErrorText();
-  const consentsResult = useResult(() => listConsents(learnerId), [learnerId]);
+  const consentsResult = useResult(() => listConsents(learnerId), [learnerId], {
+    identity: learnerId,
+  });
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [declined, setDeclined] = React.useState<ConsentWire | null>(null);
   const [error, setError] = React.useState<{ code: string; message: string } | null>(null);
+  const inFlightRef = React.useRef(false);
+  const learnerRef = React.useRef(learnerId);
+
+  React.useEffect(() => {
+    learnerRef.current = learnerId;
+    inFlightRef.current = false;
+    setSelectedId(null);
+    setBusy(false);
+    setDeclined(null);
+    setError(null);
+  }, [learnerId]);
 
   const pending = React.useMemo(() => {
     if (consentsResult.status !== "success") return [];
@@ -105,13 +117,17 @@ export function FamilyConsentDecline({
     if (isCanonicalNotEnabled(consentsResult.error)) return <NotEnabledState />;
     return (
       <div className="p-7">
-        <ErrorState title={t("loadFailed")} onRetry={consentsResult.reload} />
+        <FamilyCanonicalErrorState
+          error={consentsResult.error}
+          fallbackTitle={t("loadFailed")}
+          onRetry={consentsResult.reload}
+        />
       </div>
     );
   }
 
   // The server-confirmed declined state — rendered ONLY from the response row.
-  if (declined) {
+  if (declined && declined.learnerId === learnerId) {
     const meta = CONSENT_STATE_META[declined.state] ?? CONSENT_STATE_META.declined;
     return (
         <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
@@ -198,11 +214,20 @@ export function FamilyConsentDecline({
               type="button"
               disabled={busy}
               onClick={() => {
+                if (inFlightRef.current) return;
+                const activeLearner = learnerId;
+                inFlightRef.current = true;
                 void (async () => {
                   setError(null);
                   setBusy(true);
-                  const result = await decideConsent(selected.id, "declined");
-                  setBusy(false);
+                  let result: Awaited<ReturnType<typeof decideConsent>>;
+                  try {
+                    result = await decideConsent(selected.id, "declined");
+                  } finally {
+                    inFlightRef.current = false;
+                    if (learnerRef.current === activeLearner) setBusy(false);
+                  }
+                  if (learnerRef.current !== activeLearner) return;
                   if (result.status === "success" && result.data) {
                     setDeclined(result.data);
                     return;

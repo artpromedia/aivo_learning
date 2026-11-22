@@ -7,6 +7,7 @@ import {
   getCanonicalFamilyOverview,
   isCanonicalNotEnabled,
   listConsents,
+  onCanonicalAccessDenied,
   revokeConsent,
   type ConsentWire,
 } from "@/lib/api/iepCanonical";
@@ -14,7 +15,6 @@ import { useResult } from "@/lib/api/useResult";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { consentBindingView, refusalWarrantsReread, tagConsentsWithLearner, type LearnerConsents } from "@/lib/iep/consentBindingView";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 // D01 §3 (C07) — this page is the "current record" the consent page's stale
 // state returns to, so it renders the SAME binding chrome (base version,
@@ -35,7 +35,20 @@ import { Pill } from "./Pill";
 import { VersionBanner } from "./VersionBanner";
 import { DELIVERY_STATE_META } from "./tokens";
 import { FamilyAskAgent } from "./FamilyAskAgent";
-import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import {
+  FamilyCanonicalErrorState,
+  FamilyPageHeader,
+  GoalFreshnessMeta,
+} from "@/components/family-iep/home/FamilyChrome";
+import {
+  DELIVERY_FAILED_EXPLANATION,
+  derivePlanStatus,
+  familyNoticeStatusLabel,
+  filterReleasedFamilyNotices,
+  formatFamilyDate,
+  isAccessRevokedError,
+  isNoPlanError,
+} from "@/components/family-iep/home/familyHomeState";
 
 /**
  * A consent that has already been decided (or expired) — rendered as an
@@ -73,7 +86,9 @@ function PriorConsentRow({ consent }: { consent: ConsentWire }) {
 export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
   const tc = useTranslations("familyIep.decide.consent");
   const errorText = useErrorText();
-  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
+  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId], {
+    identity: learnerId,
+  });
   // The consent list is TAGGED with the learner it was read for, inside the
   // fetcher (D01 fix round 4, verify-3 F1). The App Router keeps this page's
   // instance across `/family/A/iep` → `/family/B/iep`: the first render for
@@ -87,6 +102,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
   const consentsResult = useResult(
     () => Promise.resolve(listConsents(learnerId)).then((r) => tagConsentsWithLearner(learnerId, r)),
     [learnerId],
+    { identity: learnerId },
   );
   const [consents, setConsents] = React.useState<LearnerConsents<ConsentWire> | null>(null);
   const [busyConsentId, setBusyConsentId] = React.useState<string | null>(null);
@@ -102,13 +118,36 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
   const readRows = consentsResult.status === "success" ? consentsResult.data?.rows : undefined;
   const readFor = consentsResult.status === "success" ? consentsResult.data?.learnerId : undefined;
   React.useEffect(() => {
+    if (consentsResult.status === "error") {
+      // Immediately purge cached consent rows on error (e.g. 403 revocation).
+      setConsents(null);
+      return;
+    }
     if (readFor !== undefined && readRows !== undefined) setConsents({ learnerId: readFor, rows: readRows });
-  }, [readFor, readRows]);
+  }, [consentsResult.status, readFor, readRows]);
+
+  React.useEffect(() => {
+    if (overviewResult.status === "error" && isAccessRevokedError(overviewResult.error)) {
+      setConsents(null);
+    }
+  }, [overviewResult.status, overviewResult.error]);
+
+  React.useEffect(() => {
+    if (typeof onCanonicalAccessDenied !== "function") return;
+    return onCanonicalAccessDenied((ev) => {
+      if (ev.status === 403) {
+        setConsents(null);
+      }
+    });
+  }, []);
+
   // A refusal shown for one child's row is never carried to another child.
   React.useEffect(() => {
     setDecisionError(null);
   }, [learnerId]);
-  const rows: ConsentWire[] | null = consents !== null && consents.learnerId === learnerId ? consents.rows : null;
+
+  const rows: ConsentWire[] | null =
+    consentsResult.status !== "error" && consents !== null && consents.learnerId === learnerId ? consents.rows : null;
 
   // The safe return on THIS page is a re-read of the current record itself:
   // `useResult.reload` keeps the rows mounted (no drop back to `loading`), so
@@ -122,18 +161,50 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
 
   if (overviewResult.status === "loading") return <div className="mx-auto w-full max-w-[1080px] space-y-4 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]"><div aria-hidden className="space-y-3"><div className="h-8 w-2/3 animate-pulse rounded-md bg-slate-100" /><div className="h-40 animate-pulse rounded-md bg-slate-100" /><div className="h-56 animate-pulse rounded-md bg-slate-100" /></div><Loading label="Loading your IEP…" /></div>;
 
+  const renderNoPlan = (learnerName?: string | null) => (
+    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+      <FamilyPageHeader
+        eyebrow={learnerName ?? undefined}
+        title={learnerName ? `${learnerName}'s IEP` : "Your child's IEP"}
+        description="Viewing as: Parent / guardian"
+      />
+      <div data-plan-status="no_plan">
+        <EmptyState
+          title="No IEP on file"
+          body="There is no IEP plan recorded for your child yet. When the school team creates one, it will appear here."
+        />
+      </div>
+    </div>
+  );
+
   if (overviewResult.status === "error") {
     if (isCanonicalNotEnabled(overviewResult.error)) return <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]"><NotEnabledState /></div>;
+    if (isNoPlanError(overviewResult.error)) return renderNoPlan(null);
     return (
       <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]">
-        <section className="rounded-md border border-subtle bg-card p-5"><ErrorState title="Could not load the IEP" onRetry={overviewResult.reload} /></section>
+        <section className="rounded-md border border-subtle bg-card p-5">
+          <FamilyCanonicalErrorState
+            error={overviewResult.error}
+            fallbackTitle="Could not load the IEP"
+            onRetry={overviewResult.reload}
+          />
+        </section>
       </div>
     );
   }
 
   const overview = overviewResult.data;
   if (!overview) return null;
+
+  const planStatus = derivePlanStatus(overview);
+  if (planStatus === "no_plan") {
+    return renderNoPlan(overview.learnerName);
+  }
+
   const activeVersion = overview.version ? { id: overview.version.id, versionNumber: overview.version.versionNumber } : null;
+  const scheduled = overview.scheduledVersion ?? null;
+  const scheduledStart = formatFamilyDate(scheduled?.effectiveStart ?? null, "en");
+  const releasedNotices = filterReleasedFamilyNotices(overview.notices);
 
   // A decision renders as made ONLY from the server's response row (merged so
   // a field the response omits keeps the value already read); the chain is
@@ -189,6 +260,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
 
   const pendingConsents = (rows ?? []).filter((c) => c.state === "pending");
   const priorConsents = (rows ?? []).filter((c) => c.state !== "pending");
+  const hasReplacementUnderReview = overview.consentsPending.length > 0 || pendingConsents.length > 0;
 
   /** The exact change an amendment consent decides (D03 §2 / A08), above the verbatim text. */
   const boundChange = (c: ConsentWire) =>
@@ -204,9 +276,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
         description="Viewing as: Parent / guardian"
       />
 
-      {overview.version ? (
-        // The family overview serves the plan's ACTIVE version only, so the
-        // banner state is truthfully `active` (VERSION_BANNER_META).
+      {planStatus === "in_force" && overview.version ? (
         <VersionBanner
           state="active"
           versionNumber={overview.version.versionNumber}
@@ -214,8 +284,74 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
           effectiveEnd={overview.version.effectiveEnd}
           className="[&_.opacity-90]:text-ink"
         />
+      ) : planStatus === "lapsed" && overview.version ? (
+        <div
+          role="status"
+          data-plan-status="lapsed"
+          className="rounded-input border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950"
+        >
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-sm font-extrabold tracking-wide">LAPSED / EXPIRED</span>
+            <span className="text-sm font-bold">— Version {overview.version.versionNumber}</span>
+            {overview.version.effectiveStart && (
+              <span className="text-xs font-semibold">
+                effective {overview.version.effectiveStart}
+                {overview.version.effectiveEnd ? ` – ${overview.version.effectiveEnd}` : ""}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs font-semibold text-amber-900">
+            This plan&apos;s effective period has ended. The plan record is shown below for reference while your school team completes a review.
+          </p>
+        </div>
+      ) : planStatus === "scheduled_only" && scheduled ? (
+        <div
+          role="status"
+          data-plan-status="scheduled_only"
+          data-scheduled-version={scheduled.id}
+          className="rounded-input border border-sky-200 bg-sky-50 px-4 py-3 text-sky-950"
+        >
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-sm font-extrabold tracking-wide">UPCOMING SCHEDULED</span>
+            <span className="text-sm font-bold">— Version {scheduled.versionNumber}</span>
+            {scheduledStart && (
+              <span className="text-xs font-semibold">starts {scheduledStart}</span>
+            )}
+          </div>
+          <p className="mt-1 text-xs font-semibold text-sky-900">
+            No version is in force yet. This agreed version is scheduled to take effect{" "}
+            {scheduledStart ? `on ${scheduledStart}` : "on its effective start date"}.
+          </p>
+        </div>
       ) : (
-        <EmptyState title="No active plan yet" body="Your child's IEP will appear here once the team activates a version." />
+        <EmptyState title="No active plan yet" body="Your child's IEP is being prepared and will appear here once the team shares an active version." />
+      )}
+
+      {planStatus === "in_force" && scheduled && (
+        <div
+          role="status"
+          data-scheduled-version={scheduled.id}
+          className="rounded-input border border-sky-200 bg-sky-50 px-4 py-3 text-sky-950"
+        >
+          <div className="text-sm font-extrabold">
+            Upcoming scheduled replacement — Version {scheduled.versionNumber}
+            {scheduledStart ? ` (starts ${scheduledStart})` : ""}
+          </div>
+          <p className="mt-1 text-xs font-semibold text-sky-900">
+            This replacement is scheduled for a future start date and is not yet in force.
+            {overview.version ? ` Version ${overview.version.versionNumber} remains the current plan.` : ""}
+          </p>
+        </div>
+      )}
+
+      {hasReplacementUnderReview && (
+        <div
+          role="status"
+          data-replacement-under-review="true"
+          className="rounded-input border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-950"
+        >
+          Action needed — a proposed plan update or replacement is under review. Nothing changes until you decide in the consent center below.
+        </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
@@ -228,6 +364,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
               <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{g.domain}</div>
               <div className="text-sm font-bold text-ink">{g.statement}</div>
               <p className="mt-1.5 text-sm font-semibold text-ink-2">{g.progress}</p>
+              <GoalFreshnessMeta goal={g} />
             </div>
           ))
         ) : (
@@ -239,7 +376,11 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
         <h2 id="family-consent-heading" className="text-lg font-bold text-ink sm:text-xl">Consent center</h2>
         {consentsResult.status === "loading" && <Loading label="Loading consent requests…" card={false} />}
         {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
-          <ErrorState title="Could not load consent requests" onRetry={consentsResult.reload} />
+          <FamilyCanonicalErrorState
+            error={consentsResult.error}
+            fallbackTitle="Could not load consent requests"
+            onRetry={consentsResult.reload}
+          />
         )}
         {rows && rows.length === 0 && (
           <EmptyState title="No consent requests" body="Any consent request from the team will appear here for your decision." />
@@ -311,14 +452,32 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
       <aside className="space-y-5 lg:col-span-4">
       <section aria-labelledby="family-notices-heading" className="flex flex-col gap-2.5">
         <h2 id="family-notices-heading" className="text-lg font-bold text-ink sm:text-xl">Notices</h2>
-        {overview.notices.length > 0 ? (
+        {releasedNotices.length > 0 ? (
           <ul className="space-y-1.5">
-            {overview.notices.map((n) => (
-              <li key={n.id} className="flex items-center justify-between gap-3 rounded-input border border-default bg-card px-3 py-2 text-xs font-semibold text-ink-2">
-                <span>{n.noticeType.replace(/_/g, " ")}</span>
-                <Pill visual={DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft} />
-              </li>
-            ))}
+            {releasedNotices.map((n) => {
+              const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.issued;
+              return (
+                <li
+                  key={n.id}
+                  data-notice-id={n.id}
+                  className="flex flex-col gap-1.5 rounded-input border border-default bg-card px-3 py-2 text-xs font-semibold text-ink-2"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span>{n.noticeType.replace(/_/g, " ")}</span>
+                    <Pill visual={{ ...meta, label: familyNoticeStatusLabel(n.deliveryState) }} />
+                  </div>
+                  {n.deliveryState === "delivery_failed" && (
+                    <p
+                      role="note"
+                      data-delivery-failed-note={n.id}
+                      className="rounded-sm border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-950"
+                    >
+                      {DELIVERY_FAILED_EXPLANATION}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <EmptyState title="No notices yet" body="Notices sent to you will be listed here with their delivery status." />

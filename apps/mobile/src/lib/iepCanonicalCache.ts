@@ -61,12 +61,39 @@ export interface CachedCanonicalSummary<T = unknown> {
    *  payload itself, which describes when the SERVER computed the read, not
    *  when this device last reached it. */
   cachedAt: number;
+  /** Epoch ms when this offline snapshot expires and must be purged (24h max or earlier server-provided expiry). */
+  expiresAt: number;
 }
 
 const DEFAULT_KEY = "@aivo/iep-canonical-cache";
 
+/** Maximum offline lifetime for a cached canonical IEP snapshot (24 hours). */
+export const DEFAULT_IEP_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
 /** Secure-store key for the mobile IEP create wizard draft (scope-stamped; purged on sign-out). */
 export const IEP_CREATE_DRAFT_KEY = "aivo.iep.createDraft";
+
+function resolveExpiry(
+  cachedAt: number,
+  explicit?: number | string | null,
+  ttlMs: number = DEFAULT_IEP_CACHE_TTL_MS,
+): number {
+  const maxExpiry = cachedAt + Math.max(0, ttlMs);
+  if (typeof explicit === "number" && Number.isFinite(explicit)) {
+    return Math.min(explicit, maxExpiry);
+  }
+  if (typeof explicit === "string" && explicit.trim()) {
+    const parsed = Date.parse(explicit);
+    if (Number.isFinite(parsed)) return Math.min(parsed, maxExpiry);
+  }
+  return maxExpiry;
+}
+
+function entryExpiresAt(entry: Partial<CachedCanonicalSummary> & { cachedAt: number }): number {
+  return typeof entry.expiresAt === "number" && Number.isFinite(entry.expiresAt)
+    ? entry.expiresAt
+    : entry.cachedAt + DEFAULT_IEP_CACHE_TTL_MS;
+}
 
 export class IepCanonicalCache {
   private readonly store: KeyValueStore;
@@ -83,24 +110,77 @@ export class IepCanonicalCache {
 
   /** Replace the cached snapshot for (learnerId, kind). `now` is injectable for deterministic tests. */
   async put<T>(
-    entry: { learnerId: string; kind: CanonicalSummaryKind; payload: T; scope?: string },
+    entry: {
+      learnerId: string;
+      kind: CanonicalSummaryKind;
+      payload: T;
+      scope?: string;
+      expiresAt?: number | string | null;
+      ttlMs?: number;
+    },
     now: () => number = Date.now,
   ): Promise<void> {
+    const cachedAt = now();
+    const expiresAt = resolveExpiry(cachedAt, entry.expiresAt, entry.ttlMs);
     const entries = await this.all();
     const next = entries.filter(
-      (e) => (e.scope ?? null) === (entry.scope ?? null) && !(e.learnerId === entry.learnerId && e.kind === entry.kind),
+      (e) =>
+        (e.scope ?? null) === (entry.scope ?? null) &&
+        !(e.learnerId === entry.learnerId && e.kind === entry.kind) &&
+        entryExpiresAt(e) > cachedAt,
     );
-    next.push({ ...entry, cachedAt: now() });
-    await writeJson(this.store, this.key, next);
+    if (expiresAt > cachedAt) {
+      next.push({
+        learnerId: entry.learnerId,
+        kind: entry.kind,
+        ...(entry.scope !== undefined ? { scope: entry.scope } : {}),
+        payload: entry.payload,
+        cachedAt,
+        expiresAt,
+      });
+    }
+    if (next.length === 0) await this.store.removeItem(this.key);
+    else await writeJson(this.store, this.key, next);
   }
 
-  /** The last-cached snapshot for (learnerId, kind), or null on a miss. Never expires on its own — staleness is surfaced honestly via `cachedAt`, not hidden by silently dropping old data. */
-  async get<T>(learnerId: string, kind: CanonicalSummaryKind, scope?: string): Promise<CachedCanonicalSummary<T> | null> {
+  /**
+   * The last-cached non-expired snapshot for (learnerId, kind), or null on a
+   * miss or expiry. Expired entries are automatically purged from storage so
+   * stale protected IEP data never lingers on device.
+   */
+  async get<T>(
+    learnerId: string,
+    kind: CanonicalSummaryKind,
+    scope?: string,
+    now: () => number = Date.now,
+  ): Promise<CachedCanonicalSummary<T> | null> {
+    const currentNow = now();
     const entries = await this.all();
-    return (entries.find((e) => e.learnerId === learnerId && e.kind === kind && (e.scope ?? null) === (scope ?? null)) as CachedCanonicalSummary<T> | undefined) ?? null;
+    const live = entries.filter((e) => entryExpiresAt(e) > currentNow);
+    if (live.length !== entries.length) {
+      if (live.length === 0) await this.store.removeItem(this.key);
+      else await writeJson(this.store, this.key, live);
+    }
+    const found = live.find(
+      (e) => e.learnerId === learnerId && e.kind === kind && (e.scope ?? null) === (scope ?? null),
+    );
+    if (!found) return null;
+    return {
+      ...(found as CachedCanonicalSummary<T>),
+      expiresAt: entryExpiresAt(found),
+    };
   }
 
-  /** Drop everything (sign-out hygiene — a cached IEP summary must not survive a session switch on a shared device). */
+  /** Drop one learner's cached snapshots (e.g. learner switch or revoked access). */
+  async removeLearner(learnerId: string): Promise<void> {
+    const entries = await this.all();
+    const next = entries.filter((e) => e.learnerId !== learnerId);
+    if (next.length === entries.length) return;
+    if (next.length === 0) await this.store.removeItem(this.key);
+    else await writeJson(this.store, this.key, next);
+  }
+
+  /** Drop everything (sign-out / role-switch / 403 hygiene — a cached IEP summary must not survive an authority change). */
   async clear(): Promise<void> {
     await this.store.removeItem(this.key);
   }

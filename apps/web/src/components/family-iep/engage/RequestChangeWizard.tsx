@@ -4,19 +4,20 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, LifeBuoy, MessageCircle, Puzzle, Target, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import { FamilyCanonicalErrorState, FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import { isAccessRevokedError, isSessionExpiredError } from "@/components/family-iep/home/familyHomeState";
 import { useRouter } from "next/navigation";
 import {
   createFamilyRequest,
   getCanonicalFamilyOverview,
   isCanonicalNotEnabled,
   newClientRequestId,
+  onCanonicalAccessDenied,
 } from "@/lib/api/iepCanonical";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { FamilyRequestList } from "./FamilyRequestList";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { FamilyAskAgent } from "@/components/iep-canonical/FamilyAskAgent";
 import {
@@ -29,18 +30,8 @@ import {
 
 /**
  * W5 §6.4 "Request a change" — the 3-step grammar (what to change → your
- * words/evidence → review) as an HONEST prepare-and-bring surface.
- *
- * Endpoint reality (recorded in backend-dependency-ledger.md): the canonical
- * plane has NO family-scoped change-request write. `POST
- * /plans/:planId/recommendations` accepts staff/service callers only (the
- * `parent_request` origin value exists in the contract but no route accepts
- * it), meeting creation is `requireStaffOnLearner`, and the legacy
- * `proposal/:id/agree` route is `iep:write` + retired at cutover. So this
- * wizard NEVER pretends to submit: the review step yields printable /
- * copyable content to bring to the team, plus the REAL governed-agent entry
- * (`FamilyAskAgent`, `parent_explanation` mode) for asking about it now.
- * Drafts stay on this device only, and the copy says so.
+ * words/evidence → review) over the canonical family-request resource, with
+ * device-local draft persistence keyed strictly by learnerId.
  */
 const TOPIC_ICON: Record<RequestTopicKey, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
   goal: Target,
@@ -62,45 +53,115 @@ const TOPIC_LABEL_KEY: Record<RequestTopicKey, string> = {
 
 const STEP_COUNT = 3;
 
+interface DraftState {
+  owner: string | null;
+  topic: RequestTopicKey | null;
+  concern: string;
+  evidence: string;
+  clientRequestId: string | null;
+  clientRequestFor: string | null;
+}
+
+function emptyDraft(owner: string | null): DraftState {
+  return {
+    owner,
+    topic: null,
+    concern: "",
+    evidence: "",
+    clientRequestId: null,
+    clientRequestFor: null,
+  };
+}
+
 export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
   const t = useTranslations("familyIep.engage.request");
   const tc = useTranslations("familyIep.engage.common");
 
-  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
+  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId], {
+    identity: learnerId,
+  });
 
   const [step, setStep] = React.useState(0);
-  const [topic, setTopic] = React.useState<RequestTopicKey | null>(null);
-  const [concern, setConcern] = React.useState("");
-  const [evidence, setEvidence] = React.useState("");
+  const [draftState, setDraftState] = React.useState<DraftState>(() => emptyDraft(null));
   const [validationMsg, setValidationMsg] = React.useState<string | null>(null);
   const [copyMsg, setCopyMsg] = React.useState<string | null>(null);
-  const [clientRequestId, setClientRequestId] = React.useState<string | null>(null);
-  const [clientRequestFor, setClientRequestFor] = React.useState<string | null>(null);
   const [sending, setSending] = React.useState(false);
   const [sendError, setSendError] = React.useState<string | null>(null);
   const router = useRouter();
   const errorText = useErrorText();
   const stepHeadingRef = React.useRef<HTMLHeadingElement | null>(null);
-  const mountedRef = React.useRef(false);
 
-  // Restore any on-device draft once.
+  const { topic, concern, evidence, clientRequestId, clientRequestFor } =
+    draftState.owner === learnerId ? draftState : emptyDraft(learnerId);
+
+  const updateDraft = React.useCallback(
+    (patch: Partial<Omit<DraftState, "owner">>) => {
+      setDraftState((prev) => {
+        const base = prev.owner === learnerId ? prev : emptyDraft(learnerId);
+        return { ...base, ...patch, owner: learnerId };
+      });
+    },
+    [learnerId],
+  );
+
+  // Restore any on-device draft for THIS learner — and reset all fields when
+  // switching to a learner with no saved draft BEFORE any persistence runs.
   React.useEffect(() => {
-    const draft = loadRequestDraft(learnerId);
-    if (draft) {
-      setTopic(draft.topic);
-      setConcern(draft.concern);
-      setEvidence(draft.evidence);
-      setClientRequestId(draft.clientRequestId);
-      setClientRequestFor(draft.clientRequestFor ?? null);
-    }
-    mountedRef.current = true;
+    const saved = loadRequestDraft(learnerId);
+    setDraftState(
+      saved
+        ? {
+            owner: learnerId,
+            topic: saved.topic,
+            concern: saved.concern,
+            evidence: saved.evidence,
+            clientRequestId: saved.clientRequestId,
+            clientRequestFor: saved.clientRequestFor ?? null,
+          }
+        : emptyDraft(learnerId),
+    );
+    setStep(0);
+    setValidationMsg(null);
+    setCopyMsg(null);
+    setSendError(null);
+    setSending(false);
   }, [learnerId]);
 
-  // Persist locally on every change (after initial restore).
+  // Persist locally ONLY when state belongs to the current learner AND has content.
   React.useEffect(() => {
-    if (!mountedRef.current) return;
-    saveRequestDraft(learnerId, { topic, concern, evidence, clientRequestId, clientRequestFor });
-  }, [learnerId, topic, concern, evidence, clientRequestId, clientRequestFor]);
+    if (draftState.owner !== learnerId) return;
+    const hasContent =
+      draftState.topic !== null ||
+      draftState.concern !== "" ||
+      draftState.evidence !== "" ||
+      draftState.clientRequestId !== null;
+    if (!hasContent) return;
+    saveRequestDraft(learnerId, {
+      topic: draftState.topic,
+      concern: draftState.concern,
+      evidence: draftState.evidence,
+      clientRequestId: draftState.clientRequestId,
+      clientRequestFor: draftState.clientRequestFor,
+    });
+  }, [learnerId, draftState]);
+
+  // Immediately purge localStorage draft on 403 access revocation.
+  React.useEffect(() => {
+    if (overviewResult.status === "error" && isAccessRevokedError(overviewResult.error)) {
+      clearRequestDraft(learnerId);
+      setDraftState(emptyDraft(learnerId));
+    }
+  }, [learnerId, overviewResult.status, overviewResult.error]);
+
+  React.useEffect(() => {
+    if (typeof onCanonicalAccessDenied !== "function") return;
+    return onCanonicalAccessDenied((ev) => {
+      if (ev.status === 403) {
+        clearRequestDraft(learnerId);
+        setDraftState(emptyDraft(learnerId));
+      }
+    });
+  }, [learnerId]);
 
   // Keyboard flow: on step change, move focus to the step heading.
   React.useEffect(() => {
@@ -118,7 +179,12 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
     if (isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState />;
     return (
       <div className="p-7">
-        <ErrorState title={tc("errorTitle")} body={tc("errorBody")} onRetry={overviewResult.reload} />
+        <FamilyCanonicalErrorState
+          error={overviewResult.error}
+          fallbackTitle={tc("errorTitle")}
+          fallbackBody={tc("errorBody")}
+          onRetry={overviewResult.reload}
+        />
       </div>
     );
   }
@@ -171,8 +237,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
     const fp = JSON.stringify([topic, concern.trim(), evidence.trim(), overview.version?.id ?? null]);
     const key = clientRequestId && clientRequestFor === fp ? clientRequestId : newClientRequestId("fr");
     if (key !== clientRequestId) {
-      setClientRequestId(key);
-      setClientRequestFor(fp);
+      updateDraft({ clientRequestId: key, clientRequestFor: fp });
       saveRequestDraft(learnerId, { topic, concern, evidence, clientRequestId: key, clientRequestFor: fp });
     }
     setSending(true);
@@ -189,22 +254,31 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
     if (created?.id) {
       // The draft is cleared only once the service has persisted (or replayed) the request.
       clearRequestDraft(learnerId);
+      setDraftState(emptyDraft(learnerId));
       router.push(`/family/${learnerId}/requests/${encodeURIComponent(created.id)}`);
       return;
     }
-    const code = result.status === "error" ? result.error?.code : undefined;
+    const err = result.status === "error" ? result.error : undefined;
+    if (isAccessRevokedError(err)) {
+      clearRequestDraft(learnerId);
+      setDraftState(emptyDraft(learnerId));
+      setSendError("You no longer have permission to send requests for this learner. Your local draft was cleared.");
+      return;
+    }
+    if (isSessionExpiredError(err)) {
+      setSendError("Your session has expired. Your draft is still saved on this device — please sign in again.");
+      return;
+    }
+    const code = err?.code;
     if (code === "no_iep_plan") setSendError(t("sendNoPlan"));
     else if (code === "idempotency_key_conflict") setSendError(t("sendKeyConflict"));
-    else setSendError(errorText(result.status === "error" ? result.error : undefined, t("sendFailed")));
+    else setSendError(errorText(err, t("sendFailed")));
   }
 
   function onClearDraft() {
     clearRequestDraft(learnerId);
-    setClientRequestId(null);
+    setDraftState(emptyDraft(learnerId));
     setSendError(null);
-    setTopic(null);
-    setConcern("");
-    setEvidence("");
     setValidationMsg(null);
     setCopyMsg(null);
     setStep(0);
@@ -254,7 +328,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => {
-                    setTopic(key);
+                    updateDraft({ topic: key });
                     setValidationMsg(null);
                   }}
                   className={`flex min-h-[56px] w-full items-center gap-2.5 rounded-md border px-4 py-3 text-left text-base font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${selected ? "border-action bg-canvas-cool" : "border-default bg-card"}`}
@@ -276,7 +350,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
             <textarea
               value={concern}
               onChange={(e) => {
-                setConcern(e.target.value);
+                updateDraft({ concern: e.target.value });
                 setValidationMsg(null);
               }}
               rows={5}
@@ -288,7 +362,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
             {t("evidenceLabel")}
             <textarea
               value={evidence}
-              onChange={(e) => setEvidence(e.target.value)}
+              onChange={(e) => updateDraft({ evidence: e.target.value })}
               rows={3}
               placeholder={t("evidencePlaceholder")}
               className="rounded-input border border-default bg-card p-3 text-sm font-semibold text-ink"

@@ -117,6 +117,7 @@ export function RoleAssessmentRunner({
   const [step, setStep] = React.useState(1);
   const [ctxOpen, setCtxOpen] = React.useState<Record<string, boolean>>({});
   const [attested, setAttested] = React.useState(false);
+  const [editingSubmitted, setEditingSubmitted] = React.useState(false);
   const [saveState, setSaveState] = React.useState<"idle" | "saving" | "saved" | "error">("idle");
   const [submitState, setSubmitState] = React.useState<
     | { phase: "idle" }
@@ -182,6 +183,7 @@ export function RoleAssessmentRunner({
   const doSubmit = async () => {
     const res = await api.submitAssessment(learnerId, { relationship: role });
     if (res.status === "success") {
+      setEditingSubmitted(false);
       setSubmitState({ phase: "submitted", syncStatus: (res.data as { syncStatus?: string }).syncStatus ?? "submitted" });
       onDone?.();
       return;
@@ -196,6 +198,13 @@ export function RoleAssessmentRunner({
       return;
     }
     setSubmitState({ phase: "error", code: err?.code });
+  };
+
+  const reviewAndUpdateObservations = () => {
+    setEditingSubmitted(true);
+    setAttested(false);
+    setStep(totalSteps);
+    setSubmitState({ phase: "idle" });
   };
 
   const submit = async () => {
@@ -325,17 +334,35 @@ export function RoleAssessmentRunner({
                   >
                     {t("continueCta")} <ArrowRight className="size-[18px]" aria-hidden />
                   </button>
+                  <button
+                    type="button"
+                    onClick={reviewAndUpdateObservations}
+                    data-testid="role-assessment-review-update"
+                    className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-default bg-white px-4 text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                  >
+                    <Pencil className="size-4" aria-hidden /> Review or update my observations
+                  </button>
                   <Link href={saveExitHref} className="mt-3 inline-block text-base font-bold text-muted">
                     {t("backToDashboard")}
                   </Link>
                 </>
               ) : (
-                <Link
-                  href={saveExitHref}
-                  className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-                >
-                  {t("backToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
-                </Link>
+                <>
+                  <button
+                    type="button"
+                    onClick={reviewAndUpdateObservations}
+                    data-testid="role-assessment-review-update"
+                    className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-default bg-white px-4 text-base font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                  >
+                    <Pencil className="size-4" aria-hidden /> Review or update my observations
+                  </button>
+                  <Link
+                    href={saveExitHref}
+                    className="mt-3 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                  >
+                    {t("backToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
+                  </Link>
+                </>
               )}
             </>
           )}
@@ -380,6 +407,15 @@ export function RoleAssessmentRunner({
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,760px)_300px]">
           {/* ── question column ── */}
           <div>
+            {editingSubmitted && (
+              <div
+                role="status"
+                data-testid="role-assessment-editing-submitted"
+                className="mb-5 rounded-lg border border-default bg-surface px-4 py-3 text-sm font-semibold text-ink"
+              >
+                Reviewing your submitted observations ({t(`provenance.${role}`)}). Edit any section, then confirm your attestation below to save updates.
+              </div>
+            )}
             {isReview ? (
               <ReviewPane
                 sections={sections}

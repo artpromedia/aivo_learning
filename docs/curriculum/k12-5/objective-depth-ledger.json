@@ -28,7 +28,7 @@
   "skillMapped": 4428,
   "itemsComplete": 4428,
   "taughtAnywhere": 4428,
-  "templateBound": 24,
+  "templateBound": 31,
   "prekExactBound": 206
  },
  "bySubject": {
@@ -42,7 +42,7 @@
    "skillMapped": 549,
    "itemsComplete": 549,
    "taughtAnywhere": 549,
-   "templateBound": 7,
+   "templateBound": 11,
    "prekExactBound": 16
   },
   "reading": {
@@ -55,7 +55,7 @@
    "skillMapped": 397,
    "itemsComplete": 397,
    "taughtAnywhere": 397,
-   "templateBound": 2,
+   "templateBound": 5,
    "prekExactBound": 15
   },
   "writing": {
@@ -265,7 +265,7 @@
    "skillMapped": 25,
    "itemsComplete": 25,
    "taughtAnywhere": 25,
-   "templateBound": 1,
+   "templateBound": 2,
    "prekExactBound": 0
   },
   "math|1": {
@@ -330,7 +330,7 @@
    "skillMapped": 40,
    "itemsComplete": 40,
    "taughtAnywhere": 40,
-   "templateBound": 0,
+   "templateBound": 1,
    "prekExactBound": 0
   },
   "math|6": {
@@ -343,7 +343,7 @@
    "skillMapped": 47,
    "itemsComplete": 47,
    "taughtAnywhere": 47,
-   "templateBound": 2,
+   "templateBound": 3,
    "prekExactBound": 0
   },
   "math|7": {
@@ -382,7 +382,7 @@
    "skillMapped": 192,
    "itemsComplete": 192,
    "taughtAnywhere": 192,
-   "templateBound": 0,
+   "templateBound": 1,
    "prekExactBound": 0
   },
   "math|11": {
@@ -434,7 +434,7 @@
    "skillMapped": 45,
    "itemsComplete": 45,
    "taughtAnywhere": 45,
-   "templateBound": 1,
+   "templateBound": 2,
    "prekExactBound": 0
   },
   "reading|1": {
@@ -473,7 +473,7 @@
    "skillMapped": 38,
    "itemsComplete": 38,
    "taughtAnywhere": 38,
-   "templateBound": 0,
+   "templateBound": 2,
    "prekExactBound": 0
   },
   "reading|4": {

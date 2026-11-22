@@ -186,7 +186,11 @@ export type PrepareResolverErrorCode =
   | "holiday_item_not_found"
   | "holiday_plan_not_active"
   | "lesson_generation_unavailable"
-  | "content_quarantined";
+  | "content_quarantined"
+  | "iep_goal_not_found_or_inactive"
+  | "iep_goal_removed_by_amendment"
+  | "no_iep_version_in_force"
+  | "profile_temporarily_unavailable";
 
 export type LessonSessionErrorCode = "prepare" | "save" | "answer" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
 
@@ -198,13 +202,68 @@ const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
   "holiday_plan_not_active",
   "lesson_generation_unavailable",
   "content_quarantined",
+  "iep_goal_not_found_or_inactive",
+  "iep_goal_removed_by_amendment",
+  "no_iep_version_in_force",
+  "profile_temporarily_unavailable",
 ];
 
 export function prepareResolverErrorAction(
   code: LessonSessionErrorCode | null,
 ): "back" | "retry" | null {
-  if (code === "lesson_generation_unavailable") return "retry";
+  if (code === "lesson_generation_unavailable" || code === "profile_temporarily_unavailable") return "retry";
   return PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode) ? "back" : null;
+}
+
+export type AgentRefusalCode =
+  | "iep_goal_not_found_or_inactive"
+  | "iep_goal_removed_by_amendment"
+  | "no_iep_version_in_force"
+  | "profile_temporarily_unavailable"
+  | "profile_authority_withdrawn";
+
+export interface AgentRefusalState {
+  code: AgentRefusalCode;
+  retryable: boolean;
+  source: "open" | "observation";
+}
+
+const AGENT_REFUSAL_CODES: ReadonlySet<string> = new Set<AgentRefusalCode>([
+  "iep_goal_not_found_or_inactive",
+  "iep_goal_removed_by_amendment",
+  "no_iep_version_in_force",
+  "profile_temporarily_unavailable",
+  "profile_authority_withdrawn",
+]);
+
+export function classifyAgentRefusal(
+  error: { code?: string; details?: unknown } | undefined,
+  source: "open" | "observation",
+): AgentRefusalState | null {
+  if (!error) return null;
+  const details = error.details as Record<string, unknown> | undefined;
+  const nestedError = details?.error && typeof details.error === "object"
+    ? (details.error as Record<string, unknown>)
+    : undefined;
+  const candidates = [
+    details?.reason,
+    nestedError?.reason,
+    details?.code,
+    nestedError?.code,
+    typeof details?.error === "string" ? details.error : undefined,
+    error.code,
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && AGENT_REFUSAL_CODES.has(candidate)) {
+      const code = candidate as AgentRefusalCode;
+      return {
+        code,
+        retryable: code === "profile_temporarily_unavailable",
+        source,
+      };
+    }
+  }
+  return null;
 }
 
 function readResumeUnavailable(value: unknown): ResumeUnavailable | null {
@@ -527,6 +586,9 @@ export interface LessonSessionView {
    * the learner forward.
    */
   agentSurface: { surfaceType: string; spec: Record<string, unknown>; binding?: LessonRef } | null;
+  /** Learner-safe typed refusal from openAgentSession / sendAgentObservation
+   *  (IEP plan update, authority withdrawal, or temporary profile outage). */
+  agentRefusal?: AgentRefusalState | null;
 }
 
 export function clientTimingForStep(
@@ -542,6 +604,7 @@ export interface LessonSessionActions {
   requestRepresentation: (kind: RepresentationKind) => Promise<void>;
   retryRepresentation: () => Promise<void>;
   dismissRepresentation: () => void;
+  dismissAgentRefusal?: () => void;
   start: (opts?: { resumeSessionId?: string; startFresh?: boolean }) => void;
   answer: (
     response: Record<string, unknown>,
@@ -1478,6 +1541,8 @@ export function useLessonSession(options: {
   const hookResendRef = React.useRef(false);
   const [agentProfileState, setAgentProfileState] = React.useState<AgentProfileState | null>(null);
   const [agentProfileRevision, setAgentProfileRevision] = React.useState<number | null>(null);
+  const [agentRefusal, setAgentRefusal] = React.useState<AgentRefusalState | null>(null);
+  const dismissAgentRefusal = React.useCallback(() => setAgentRefusal(null), []);
   const [curriculumContext, setCurriculumContext] = React.useState<CurriculumContext | null>(null);
   const [errorCode, setErrorCode] = React.useState<LessonSessionErrorCode | null>(null);
   const [responseMethod, setResponseMethodState] = React.useState<ResponseMethod | null>(null);
@@ -1726,6 +1791,8 @@ export function useLessonSession(options: {
         return;
       }
       if (result.status !== "success" || !result.data) {
+        const refusal = classifyAgentRefusal(result.error, "observation");
+        if (refusal) setAgentRefusal(refusal);
         // C04 fix 1: every TRANSIENT failure (dead socket, unreachable
         // service, 5xx, 429) keeps the observation deferred under the
         // same receipt; a definitive refusal drops it.
@@ -1734,6 +1801,7 @@ export function useLessonSession(options: {
         else deferred.delete(key);
         return;
       }
+      setAgentRefusal(null);
       const decision = result.data;
       if (decision.kind === "in_progress") {
         // C05: the server's explicit 202 `in_progress` (another delivery of
@@ -1969,6 +2037,7 @@ export function useLessonSession(options: {
     // previous serve's curriculum grounding; unknown until the server says.
     setAgentProfileState(null);
     setAgentProfileRevision(null);
+    setAgentRefusal(null);
     setCurriculumContext(null);
     declinedBreakStepRef.current = null;
     // D05: a re-prepare (e.g. "Start the latest version" bumps
@@ -2010,13 +2079,27 @@ export function useLessonSession(options: {
       if (result.status !== "success" || !result.data) {
         const d = result.error?.details as {
           code?: string;
-          error?: { code?: string; currentVersion?: number; resumeUnavailable?: unknown };
+          reason?: string;
+          error?: string | { code?: string; reason?: string; currentVersion?: number; resumeUnavailable?: unknown };
           currentVersion?: number;
           resumeUnavailable?: unknown;
         } | undefined;
-        const code = d?.code ?? d?.error?.code;
+        const nestedErr = d?.error && typeof d.error === "object" ? d.error : undefined;
+        const codeCandidates = [
+          d?.reason,
+          nestedErr?.reason,
+          d?.code,
+          nestedErr?.code,
+          typeof d?.error === "string" ? d.error : undefined,
+          result.error?.code,
+        ];
+        const code =
+          codeCandidates.find((c) => typeof c === "string" && PREPARE_RESOLVER_ERROR_CODES.includes(c as PrepareResolverErrorCode)) ??
+          d?.code ??
+          nestedErr?.code ??
+          (typeof d?.error === "string" ? d.error : undefined);
         if (code === RESUME_UNAVAILABLE_CODE) {
-          const refusal = readResumeUnavailable(d?.resumeUnavailable ?? d?.error?.resumeUnavailable);
+          const refusal = readResumeUnavailable(d?.resumeUnavailable ?? nestedErr?.resumeUnavailable);
           if (refusal) {
             setResumeUnavailable(refusal);
             setErrorCode(RESUME_UNAVAILABLE_CODE);
@@ -2031,7 +2114,7 @@ export function useLessonSession(options: {
             : "prepare",
         );
         if (code === "assignment_changed" || code === "assignment_withdrawn") {
-          setEntryError({ code, currentVersion: d?.currentVersion ?? d?.error?.currentVersion });
+          setEntryError({ code, currentVersion: d?.currentVersion ?? nestedErr?.currentVersion });
         }
         return;
       }
@@ -2211,7 +2294,13 @@ export function useLessonSession(options: {
           lessonRunId,
         })
           .then((opened) => {
-            if (cancelled || opened.status !== "success" || !opened.data?.sessionId) return;
+            if (cancelled) return;
+            if (opened.status !== "success" || !opened.data?.sessionId) {
+              const refusal = classifyAgentRefusal(opened.status === "error" ? opened.error : undefined, "open");
+              if (refusal) setAgentRefusal(refusal);
+              return;
+            }
+            setAgentRefusal(null);
             agentRef.current = { sessionRoute, agentSessionId: opened.data.sessionId };
             // RT D01: let the plan surfaces read the server plan for THIS
             // lesson run (memory-only, keyed by the lesson session id).
@@ -3439,6 +3528,8 @@ export function useLessonSession(options: {
     agentBreakOffer,
     agentEndEarlyOffer,
     agentSurface,
+    agentRefusal,
+    dismissAgentRefusal,
     start,
     pendingAttemptCommandId,
     answer,

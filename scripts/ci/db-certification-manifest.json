@@ -773,6 +773,10 @@
           "minCases": 4
         },
         {
+          "file": "src/routes/__tests__/amendment-journey.e2e.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "src/routes/__tests__/b06-family-requests.test.ts",
           "minCases": 5
         },
@@ -854,6 +858,10 @@
         },
         {
           "file": "src/routes/__tests__/draft-authoring.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/routes/__tests__/family-visibility.test.ts",
           "minCases": 5
         },
         {
@@ -1969,6 +1977,10 @@
         {
           "file": "test/assessment-bank-db.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "test/canonical-iep-access-governs.test.ts",
+          "minCases": 1
         },
         {
           "file": "test/bank-inventory.test.ts",

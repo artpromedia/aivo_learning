@@ -1,6 +1,6 @@
 import * as React from "react";
 import { StatusBadge } from "@mobile/components/mobile-staff-caregiver";
-import { View, Pressable, StyleSheet } from "react-native";
+import { AppState, View, Pressable, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
@@ -11,7 +11,23 @@ import { PermissionDenied } from "@mobile/components/StateKit";
 import { MobileCard, MobileButton, MobileState } from "@mobile/components/mobile-foundation";
 
 import { Icon } from "@mobile/icons";
-import { acknowledgeResponsibility, createObservation, getTeacherImplementation, getTeacherImplementationLearner, isCanonicalNotEnabled, raiseImplementationBlocker, type AssignedMeasureWire, type RaiseBlockerInput, type ResponsibilityWire, type TeacherImplementationInboxWire, type TeacherImplementationLearnerWire, type TeacherLearnerImplementationWire } from "@mobile/lib/api/iepCanonical";
+import {
+  acknowledgeResponsibility,
+  createObservation,
+  getTeacherImplementation,
+  getTeacherImplementationLearner,
+  isCanonicalNotEnabled,
+  raiseImplementationBlocker,
+  type AccommodationCardWire,
+  type ActiveVersionSummaryWire,
+  type AssignedMeasureWire,
+  type IepPlanStatus,
+  type RaiseBlockerInput,
+  type ResponsibilityWire,
+  type TeacherImplementationInboxWire,
+  type TeacherImplementationLearnerWire,
+  type TeacherLearnerImplementationWire,
+} from "@mobile/lib/api/iepCanonical";
 
 /**
  * Classroom-teacher implementation surface (design handoff 2026-09, Surface
@@ -21,10 +37,11 @@ import { acknowledgeResponsibility, createObservation, getTeacherImplementation,
  * projection (iep-svc `GET /api/iep/teachers/me/implementation[/:id]`)
  * through the same `/api/iep-canonical/*` proxy the web reads use.
  *
- * What it renders: every rostered learner with an ACTIVE legal version, this
- * teacher's own responsibilities, accommodation cards, the measures assigned
- * to this teacher with a keypad-first quick entry (date/setting prefilled,
- * notes optional, three taps to save), the receipt-not-consent
+ * What it renders: every rostered learner with an ACTIVE or scheduled legal
+ * version, this teacher's own responsibilities (current and upcoming),
+ * accommodation cards + scheduled what-changed comparison, the measures
+ * assigned to this teacher with a keypad-first quick entry (date/setting
+ * prefilled, notes optional, three taps to save), the receipt-not-consent
  * acknowledgment, and the "I can't implement this" escalation.
  *
  * What it never renders: drafts, legal deliberation, or any authoring,
@@ -35,7 +52,7 @@ import { acknowledgeResponsibility, createObservation, getTeacherImplementation,
  * links; an in-app tap on an inbox row selects the same learner view.
  */
 
-const DENIED_CODES = new Set(["IEP_CAPABILITY_REQUIRED", "IEP_SUPPORT_REASON_REQUIRED", "FORBIDDEN", "SVC_403"]);
+const DENIED_CODES = new Set(["IEP_CAPABILITY_REQUIRED", "IEP_SUPPORT_REASON_REQUIRED", "FORBIDDEN", "SVC_403", "UNAUTHORIZED", "SVC_401"]);
 const EMPTY_INBOX: TeacherImplementationInboxWire = { generatedAt: "", rosterLearnerCount: 0, learners: [] };
 const SETTINGS = ["classroom", "small_group", "testing", "other"] as const;
 const REASON_CODES: RaiseBlockerInput["reasonCode"][] = ["scheduling", "staffing", "materials", "training", "conflict", "safety", "other"];
@@ -44,6 +61,86 @@ const CONTEXTS: NonNullable<RaiseBlockerInput["contextCode"]>[] = ["classroom", 
 
 const fmtDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString() : "");
 const isPending = (r: ResponsibilityWire) => !r.acknowledgedAt && r.state !== "superseded" && r.state !== "reassigned";
+
+function resolveTeacherPlanStatus(
+  planStatus: IepPlanStatus | undefined,
+  activeVersion: ActiveVersionSummaryWire | null | undefined,
+  scheduledVersion: ActiveVersionSummaryWire | null | undefined,
+): IepPlanStatus {
+  if (planStatus) return planStatus;
+  if (activeVersion) return "in_force";
+  if (scheduledVersion) return "scheduled_only";
+  return "none_in_force";
+}
+
+function planStatusMeta(status: IepPlanStatus): { label: string; tone: "ok" | "warn" | "danger" | "info" | "neutral" } {
+  switch (status) {
+    case "in_force":
+      return { label: "In force", tone: "ok" };
+    case "lapsed":
+      return { label: "Plan lapsed", tone: "danger" };
+    case "scheduled_only":
+      return { label: "Scheduled only", tone: "info" };
+    default:
+      return { label: "No active plan", tone: "neutral" };
+  }
+}
+
+interface AccommodationDiffEntry {
+  card: AccommodationCardWire;
+  changeKind: "added" | "changed" | "unchanged";
+  changes: string[];
+}
+
+function normalizeList(items: string[] | undefined): string {
+  return [...(items ?? [])].map((x) => x.trim().toLowerCase()).sort().join("|");
+}
+
+function diffAccommodations(
+  current: AccommodationCardWire[],
+  scheduled: AccommodationCardWire[],
+): { entries: AccommodationDiffEntry[]; removed: AccommodationCardWire[] } {
+  const currentByKey = new Map<string, AccommodationCardWire>();
+  for (const a of current) {
+    currentByKey.set(a.name.trim().toLowerCase(), a);
+  }
+  const seenKeys = new Set<string>();
+  const entries: AccommodationDiffEntry[] = scheduled.map((next) => {
+    const key = next.name.trim().toLowerCase();
+    seenKeys.add(key);
+    const prev = currentByKey.get(key);
+    if (!prev) {
+      return { card: next, changeKind: "added", changes: ["Added in upcoming version"] };
+    }
+    const changes: string[] = [];
+    if (prev.description.trim() !== next.description.trim()) {
+      changes.push(`Details updated: "${prev.description}" → "${next.description}"`);
+    }
+    if ((prev.frequency ?? "") !== (next.frequency ?? "")) {
+      changes.push(`Frequency: ${prev.frequency ?? "none"} → ${next.frequency ?? "none"}`);
+    }
+    if (normalizeList(prev.settings) !== normalizeList(next.settings)) {
+      changes.push(`Where: ${prev.settings.join(", ") || "none"} → ${next.settings.join(", ") || "none"}`);
+    }
+    if (normalizeList(prev.contexts) !== normalizeList(next.contexts)) {
+      changes.push(`When: ${prev.contexts.join(", ") || "none"} → ${next.contexts.join(", ") || "none"}`);
+    }
+    return { card: next, changeKind: changes.length > 0 ? "changed" : "unchanged", changes };
+  });
+  const removed = current.filter((a) => !seenKeys.has(a.name.trim().toLowerCase()));
+  return { entries, removed };
+}
+
+function useForegroundRevalidate(reload: () => void) {
+  const reloadRef = React.useRef(reload);
+  reloadRef.current = reload;
+  React.useEffect(() => {
+    const sub = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") reloadRef.current();
+    });
+    return () => sub.remove();
+  }, []);
+}
 
 export function TeacherImplementation({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("implementation");
@@ -81,6 +178,7 @@ function Inbox({ tablet, onOpen }: { tablet?: boolean; onOpen: (l: TeacherImplem
   const t = useTranslations("staffIep.implement.inbox");
   const tNotEnabled = useTranslations("iep.canonical.notEnabled");
   const r = useData<TeacherImplementationInboxWire>(() => getTeacherImplementation(), [], EMPTY_INBOX);
+  useForegroundRevalidate(r.reload);
 
   return (
     <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
@@ -89,6 +187,8 @@ function Inbox({ tablet, onOpen }: { tablet?: boolean; onOpen: (l: TeacherImplem
       {r.status === "error" ? (
         isCanonicalNotEnabled(r.error) ? (
           <MobileState kind="unavailable" title={tNotEnabled("title")} reason={tNotEnabled("body")} />
+        ) : r.error && DENIED_CODES.has(r.error.code) ? (
+          <PermissionDenied title={t("loadErrorTitle")} body={r.error.message} />
         ) : (
           <MobileState kind="unavailable" onRetry={r.reload} />
         )
@@ -135,7 +235,9 @@ function InboxBody({ data, onOpen }: { data: TeacherImplementationInboxWire; onO
           {learners.map((l) => {
             const name = l.learnerName ?? tName("nameUnavailable");
             const pending = l.responsibilities.filter(isPending);
+            const upcomingPending = pending.filter((x) => x.appliesFromScheduledVersion === true);
             const newest = pending.map((x) => x.assignedAt).sort().at(-1) ?? null;
+            const versionNum = l.activeVersion?.versionNumber ?? l.scheduledVersion?.versionNumber ?? 0;
             return (
               <React.Fragment key={l.learnerId}>
                 {pending.length > 0 ? (
@@ -145,7 +247,14 @@ function InboxBody({ data, onOpen }: { data: TeacherImplementationInboxWire; onO
                         <Text style={s.rowTitle}>{t("item.acknowledge.title", { count: pending.length, name })}</Text>
                         <StatusBadge label={t("item.acknowledge.pill")} tone="warn" />
                       </View>
-                      <Text style={s.rowSub}>{t("item.acknowledge.detail", { version: l.activeVersion.versionNumber, date: fmtDate(newest) })}</Text>
+                      <Text style={s.rowSub}>{t("item.acknowledge.detail", { version: versionNum, date: fmtDate(newest) })}</Text>
+                      {upcomingPending.length > 0 ? (
+                        <Text style={s.scheduledNote} testID={`inbox-upcoming-duty-${l.learnerId}`}>
+                          {l.scheduledVersion
+                            ? `Includes ${upcomingPending.length} upcoming Version ${l.scheduledVersion.versionNumber} ${upcomingPending.length === 1 ? "duty" : "duties"} (effective ${fmtDate(l.scheduledVersion.effectiveStart)})`
+                            : `Includes ${upcomingPending.length} upcoming scheduled-version ${upcomingPending.length === 1 ? "duty" : "duties"}`}
+                        </Text>
+                      ) : null}
                     </MobileCard>
                   </Pressable>
                 ) : null}
@@ -178,18 +287,47 @@ function InboxBody({ data, onOpen }: { data: TeacherImplementationInboxWire; onO
       <Text style={s.sectionHead}>{t("learnersTitle")}</Text>
       <Text style={s.sectionSub}>{t("learnersSubtitle")}</Text>
       <View style={{ gap: 10 }}>
-        {learners.map((l) => (
-          <Pressable key={l.learnerId} onPress={() => onOpen(l)} accessibilityRole="button" accessibilityLabel={t("learnerCard.open")}>
-            <MobileCard>
-              <View style={s.rowHead}>
-                <Text style={s.rowTitle}>{l.learnerName ?? tName("nameUnavailable")}</Text>
-                <Icon name="chevron" size={15} color={C.slateMuted} />
-              </View>
-              <Text style={s.rowSub}>{t("learnerCard.version", { version: l.activeVersion.versionNumber, date: fmtDate(l.activeVersion.effectiveStart) })}</Text>
-              <Text style={s.rowSub}>{t("learnerCard.summary", { accommodations: l.accommodationCount, measures: l.assignedMeasureCount })}</Text>
-            </MobileCard>
-          </Pressable>
-        ))}
+        {learners.map((l) => {
+          const status = resolveTeacherPlanStatus(l.planStatus, l.activeVersion, l.scheduledVersion);
+          const badge = planStatusMeta(status);
+          const hasUpcomingDuty = l.responsibilities.some((x) => x.appliesFromScheduledVersion === true);
+          return (
+            <Pressable key={l.learnerId} onPress={() => onOpen(l)} accessibilityRole="button" accessibilityLabel={t("learnerCard.open")} testID={`inbox-learner-${l.learnerId}`}>
+              <MobileCard>
+                <View style={s.rowHead}>
+                  <Text style={s.rowTitle}>{l.learnerName ?? tName("nameUnavailable")}</Text>
+                  <View style={s.badgeGroup}>
+                    <StatusBadge label={badge.label} tone={badge.tone} testID={`inbox-plan-status-${l.learnerId}`} />
+                    <Icon name="chevron" size={15} color={C.slateMuted} />
+                  </View>
+                </View>
+                {status === "lapsed" && l.activeVersion ? (
+                  <Text style={s.lapsedSub}>
+                    {l.activeVersion.effectiveEnd
+                      ? `Plan lapsed · Version ${l.activeVersion.versionNumber} ended ${fmtDate(l.activeVersion.effectiveEnd)} · sha256 · ${l.activeVersion.contentHash8}`
+                      : `Plan lapsed · Version ${l.activeVersion.versionNumber} is no longer active · sha256 · ${l.activeVersion.contentHash8}`}
+                  </Text>
+                ) : status === "scheduled_only" ? (
+                  <Text style={s.rowSub}>No IEP version is currently in force yet.</Text>
+                ) : l.activeVersion ? (
+                  <Text style={s.rowSub}>
+                    {t("learnerCard.version", { version: l.activeVersion.versionNumber, date: fmtDate(l.activeVersion.effectiveStart) })}
+                    {l.activeVersion.contentHash8 ? ` · sha256 · ${l.activeVersion.contentHash8}` : ""}
+                  </Text>
+                ) : null}
+                {l.scheduledVersion ? (
+                  <Text style={s.scheduledNote} testID={`inbox-scheduled-${l.learnerId}`}>
+                    {`Upcoming Version ${l.scheduledVersion.versionNumber} · effective ${fmtDate(l.scheduledVersion.effectiveStart)} · sha256 · ${l.scheduledVersion.contentHash8}`}
+                  </Text>
+                ) : null}
+                {hasUpcomingDuty ? (
+                  <Text style={s.meta}>Includes responsibilities from the upcoming scheduled version.</Text>
+                ) : null}
+                <Text style={s.rowSub}>{t("learnerCard.summary", { accommodations: l.accommodationCount, measures: l.assignedMeasureCount })}</Text>
+              </MobileCard>
+            </Pressable>
+          );
+        })}
       </View>
     </View>
   );
@@ -210,7 +348,10 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
   const t = useTranslations("staffIep.implement.learner");
   const tName = useTranslations("iep.canonical");
   const tNotEnabled = useTranslations("iep.canonical.notEnabled");
+  const app = useApp();
+  const authorityUnverified = Boolean(app?.authorityUnverified);
   const r = useData<TeacherLearnerImplementationWire | null>(() => getTeacherImplementationLearner(learnerId), [learnerId], null);
+  useForegroundRevalidate(r.reload);
 
   const back = (
     <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel={t("backToInbox")} style={s.backRow}>
@@ -228,7 +369,8 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
   const data = r.data;
   if (!data) return <View>{back}<MobileState kind="unavailable" onRetry={r.reload} /></View>;
   const name = data.learnerName ?? tName("nameUnavailable");
-  if (data.state !== "active" || !data.activeVersion) {
+  const scheduled = data.scheduledVersion ?? null;
+  if (!data.activeVersion && !scheduled) {
     return (
       <View>
         {back}
@@ -239,22 +381,77 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
   }
 
   const version = data.activeVersion;
+  const planStatus = resolveTeacherPlanStatus(data.planStatus, version, scheduled);
+  const statusBadge = planStatusMeta(planStatus);
   const responsibilities = data.responsibilities ?? [];
   const pending = responsibilities.filter(isPending);
   const accommodations = data.accommodations ?? [];
+  const scheduledAccommodations = data.scheduledAccommodations ?? [];
+  const hasScheduledAccommodations = scheduledAccommodations.length > 0 || (scheduled !== null && Array.isArray(data.scheduledAccommodations));
+  const accDiff = hasScheduledAccommodations ? diffAccommodations(accommodations, scheduledAccommodations) : null;
   const measures = data.measures ?? [];
 
   return (
     <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
       {back}
-      <Text style={s.title}>{name}</Text>
-      <Text style={s.sub}>
-        {t("versionLine", { version: version.versionNumber, date: fmtDate(version.effectiveStart) })}
-        {data.caseManager ? ` · ${t("caseManager", { name: data.caseManager.name ?? data.caseManager.personId.slice(0, 8) })}` : ""}
-      </Text>
-      <Text style={s.mono}>{t("contentHash", { hash: version.contentHash8 })}</Text>
+      <View style={s.rowHead}>
+        <Text style={s.title}>{name}</Text>
+        <StatusBadge label={statusBadge.label} tone={statusBadge.tone} testID="teacher-impl-plan-status" />
+      </View>
 
-      <AcknowledgeBar pending={pending} onDone={r.reload} />
+      {planStatus === "lapsed" && version ? (
+        <View style={s.lapsedBox} testID="teacher-impl-plan-lapsed" accessibilityRole="text">
+          <Text style={s.lapsedTitle}>
+            {version.effectiveEnd
+              ? `Plan lapsed — Version ${version.versionNumber} ended ${fmtDate(version.effectiveEnd)}`
+              : `Plan lapsed — Version ${version.versionNumber} is no longer active`}
+          </Text>
+          <Text style={s.body}>
+            {data.caseManager
+              ? `Shown for reference until a new version is in force · ${t("caseManager", { name: data.caseManager.name ?? data.caseManager.personId.slice(0, 8) })}`
+              : "Shown for reference until a new version is in force."}
+          </Text>
+          <Text style={s.mono}>{t("contentHash", { hash: version.contentHash8 })}</Text>
+        </View>
+      ) : version ? (
+        <>
+          <Text style={s.sub}>
+            {t("versionLine", { version: version.versionNumber, date: fmtDate(version.effectiveStart) })}
+            {data.caseManager ? ` · ${t("caseManager", { name: data.caseManager.name ?? data.caseManager.personId.slice(0, 8) })}` : ""}
+          </Text>
+          <Text style={s.mono}>{t("contentHash", { hash: version.contentHash8 })}</Text>
+        </>
+      ) : (
+        <Text style={s.sub} testID="teacher-impl-scheduled-only-note">
+          {`No version currently in force${data.caseManager ? ` · ${t("caseManager", { name: data.caseManager.name ?? data.caseManager.personId.slice(0, 8) })}` : ""}`}
+        </Text>
+      )}
+
+      {scheduled ? (
+        <MobileCard style={s.scheduledCard} testID="teacher-impl-scheduled-version">
+          <View style={s.rowHead}>
+            <Text style={s.scheduledTitle}>{`Upcoming Version ${scheduled.versionNumber}`}</Text>
+            <StatusBadge label="Scheduled" tone="info" />
+          </View>
+          <Text style={s.body}>{`Effective ${fmtDate(scheduled.effectiveStart)} · not yet in force`}</Text>
+          <Text style={s.mono}>{t("contentHash", { hash: scheduled.contentHash8 })}</Text>
+        </MobileCard>
+      ) : null}
+
+      {authorityUnverified ? (
+        <MobileCard style={s.unverifiedCard} testID="teacher-impl-authority-unverified">
+          <Text style={s.errorText} accessibilityRole="alert">
+            Reconnect to verify your authority before acknowledging responsibilities or reporting implementation blockers.
+          </Text>
+        </MobileCard>
+      ) : null}
+
+      <AcknowledgeBar
+        pending={pending}
+        scheduledVersion={scheduled}
+        authorityUnverified={authorityUnverified}
+        onDone={r.reload}
+      />
 
       <Text style={s.sectionHead}>{t("accommodationsHeading")}</Text>
       {accommodations.length === 0 ? (
@@ -282,6 +479,47 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
         </View>
       )}
 
+      {accDiff ? (
+        <View style={{ marginBottom: SPACE.lg }} testID="teacher-impl-scheduled-accommodations">
+          <Text style={s.sectionHead}>
+            {scheduled
+              ? `Upcoming accommodations (Version ${scheduled.versionNumber})`
+              : "Upcoming accommodations"}
+          </Text>
+          <MobileCard style={s.whatChangedCard} testID="teacher-impl-what-changed">
+            <Text style={s.scheduledTitle}>What changed</Text>
+            <Text style={s.meta}>
+              {`${accDiff.entries.filter((e) => e.changeKind === "added").length} added · ${accDiff.entries.filter((e) => e.changeKind === "changed").length} updated · ${accDiff.removed.length} removed`}
+            </Text>
+            {accDiff.removed.map((rem) => (
+              <Text key={rem.id} style={s.removedLine} testID={`scheduled-acc-removed-${rem.id}`}>
+                {`Removed in upcoming version: ${rem.name}`}
+              </Text>
+            ))}
+          </MobileCard>
+          <View style={{ gap: 10, marginTop: 10 }}>
+            {accDiff.entries.map(({ card: a, changeKind, changes }) => (
+              <MobileCard key={a.id} testID={`scheduled-acc-${a.id}`}>
+                <View style={s.rowHead}>
+                  <Text style={s.rowTitle}>{a.name}</Text>
+                  <StatusBadge
+                    label={changeKind === "added" ? "Added" : changeKind === "changed" ? "Updated" : "Unchanged"}
+                    tone={changeKind === "added" ? "info" : changeKind === "changed" ? "warn" : "neutral"}
+                  />
+                </View>
+                <Text style={s.body}>{a.description}</Text>
+                {changes.map((line, i) => (
+                  <Text key={i} style={s.scheduledNote}>{line}</Text>
+                ))}
+                {a.frequency ? <Text style={s.meta}>{`${t("frequency")}: ${a.frequency}`}</Text> : null}
+                {a.settings.length > 0 ? <Text style={s.meta}>{`${t("settings")}: ${a.settings.join(", ")}`}</Text> : null}
+                {a.contexts.length > 0 ? <Text style={s.meta}>{`${t("contexts")}: ${a.contexts.join(", ")}`}</Text> : null}
+              </MobileCard>
+            ))}
+          </View>
+        </View>
+      ) : null}
+
       <Text style={s.sectionHead}>{t("measuresHeading")}</Text>
       {measures.length === 0 ? (
         <MobileState kind="empty" title={t("noMeasuresTitle")} reason={t("noMeasuresBody")} />
@@ -298,7 +536,12 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
       {responsibilities.length === 0 ? (
         <Text style={s.meta}>{t("blockerNoDuties")}</Text>
       ) : (
-        <BlockerForm responsibilities={responsibilities} caseManagerName={data.caseManager?.name ?? null} onRaised={r.reload} />
+        <BlockerForm
+          responsibilities={responsibilities}
+          caseManagerName={data.caseManager?.name ?? null}
+          authorityUnverified={authorityUnverified}
+          onRaised={r.reload}
+        />
       )}
       {(data.blockers ?? []).map((b) => (
         <MobileCard key={b.id} style={{ marginTop: 10 }}>
@@ -313,7 +556,17 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
 
 /* ------------------------------ Acknowledge ------------------------------ */
 
-function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; onDone: () => void }) {
+function AcknowledgeBar({
+  pending,
+  scheduledVersion,
+  authorityUnverified,
+  onDone,
+}: {
+  pending: ResponsibilityWire[];
+  scheduledVersion: ActiveVersionSummaryWire | null;
+  authorityUnverified: boolean;
+  onDone: () => void;
+}) {
   const t = useTranslations("staffIep.implement.learner.acknowledge");
   const errorText = useErrorText();
   const tReceipt = useTranslations("iep.canonical.receipt");
@@ -323,7 +576,13 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
 
   if (pending.length === 0 && receipts.length === 0) return null;
 
+  const hasUpcoming = pending.some((item) => item.appliesFromScheduledVersion === true);
+
   const acknowledgeAll = async () => {
+    if (authorityUnverified) {
+      setError("Reconnect to verify your authority before acknowledging responsibilities.");
+      return;
+    }
     setBusy(true);
     setError(null);
     const done: { id: string; at: string | null }[] = [];
@@ -342,16 +601,30 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
   };
 
   return (
-    <MobileCard style={s.ackCard}>
+    <MobileCard style={s.ackCard} testID="teacher-impl-ack-bar">
       <Text style={s.ackHead}>{pending.length > 0 ? t("heading", { count: pending.length }) : t("headingDone")}</Text>
       <Text style={s.ackStatement}>{t("statement")}</Text>
+      {hasUpcoming ? (
+        <Text style={s.scheduledNote} testID="teacher-impl-ack-upcoming-note">
+          {scheduledVersion
+            ? `Includes upcoming responsibilities for Version ${scheduledVersion.versionNumber} (effective ${fmtDate(scheduledVersion.effectiveStart)}) — early acknowledgment is recorded ahead of activation.`
+            : "Includes upcoming scheduled-version responsibilities — early acknowledgment is recorded ahead of activation."}
+        </Text>
+      ) : null}
       {pending.map((item) => (
-        <Text key={item.id} style={s.ackItem}>{`• ${item.subjectSummary}${item.classContext ? ` (${item.classContext})` : ""}`}</Text>
+        <Text key={item.id} style={s.ackItem} testID={`ack-item-${item.id}`}>
+          {`• ${item.subjectSummary}${item.classContext ? ` (${item.classContext})` : ""}${item.appliesFromScheduledVersion ? " [Upcoming scheduled version]" : ""}`}
+        </Text>
       ))}
       {error ? <Text style={s.errorText} accessibilityRole="alert">{error}</Text> : null}
       {pending.length > 0 ? (
         <View style={{ marginTop: 10 }}>
-          <MobileButton label={busy ? t("working") : t("cta")} onPress={() => void acknowledgeAll()} disabled={busy} />
+          <MobileButton
+            label={busy ? t("working") : t("cta")}
+            onPress={() => void acknowledgeAll()}
+            disabled={busy || authorityUnverified}
+            testID="teacher-impl-ack-submit"
+          />
         </View>
       ) : null}
       {receipts.map((rc) => (
@@ -529,7 +802,17 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
 
 /* --------------------------- Blocker escalation -------------------------- */
 
-function BlockerForm({ responsibilities, caseManagerName, onRaised }: { responsibilities: ResponsibilityWire[]; caseManagerName: string | null; onRaised: () => void }) {
+function BlockerForm({
+  responsibilities,
+  caseManagerName,
+  authorityUnverified,
+  onRaised,
+}: {
+  responsibilities: ResponsibilityWire[];
+  caseManagerName: string | null;
+  authorityUnverified: boolean;
+  onRaised: () => void;
+}) {
   const t = useTranslations("staffIep.implement.learner.blocker");
   const errorText = useErrorText();
   const tReceipt = useTranslations("iep.canonical.receipt");
@@ -549,6 +832,10 @@ function BlockerForm({ responsibilities, caseManagerName, onRaised }: { responsi
   if (live.length === 0) return null;
 
   const submit = async () => {
+    if (authorityUnverified) {
+      setError("Reconnect to verify your authority before reporting an implementation blocker.");
+      return;
+    }
     if (!reason.trim()) {
       setError(t("reasonRequired"));
       return;
@@ -585,11 +872,18 @@ function BlockerForm({ responsibilities, caseManagerName, onRaised }: { responsi
         </MobileCard>
       ) : null}
       {!open ? (
-        <MobileButton variant="outline" label={t("trigger")} onPress={() => setOpen(true)} />
+        <MobileButton variant="outline" label={t("trigger")} onPress={() => setOpen(true)} testID="teacher-impl-blocker-open" />
       ) : (
         <MobileCard style={{ gap: SPACE.sm }}>
           <Text style={s.fieldLabel}>{t("which")}</Text>
-          <ChipRow options={live.map((x) => ({ key: x.id, label: x.subjectSummary }))} value={responsibilityId} onChange={setResponsibilityId} />
+          <ChipRow
+            options={live.map((x) => ({
+              key: x.id,
+              label: x.appliesFromScheduledVersion ? `${x.subjectSummary} (Upcoming)` : x.subjectSummary,
+            }))}
+            value={responsibilityId}
+            onChange={setResponsibilityId}
+          />
           <Text style={s.fieldLabel}>{t("reasonCode")}</Text>
           <ChipRow options={REASON_CODES.map((k) => ({ key: k, label: t(`reasons.${k}`) }))} value={reasonCode} onChange={(v) => setReasonCode(v as RaiseBlockerInput["reasonCode"])} />
           <Text style={s.fieldLabel}>{t("urgency")}</Text>
@@ -602,7 +896,12 @@ function BlockerForm({ responsibilities, caseManagerName, onRaised }: { responsi
           <TextInput value={mitigation} onChangeText={setMitigation} multiline editable={!busy} accessibilityLabel={t("mitigation")} style={s.inputMulti} />
           {error ? <Text style={s.errorText} accessibilityRole="alert">{error}</Text> : null}
           <View style={{ flexDirection: "row", gap: SPACE.sm, flexWrap: "wrap" }}>
-            <MobileButton label={busy ? t("sending") : t("submit")} onPress={() => void submit()} disabled={busy} />
+            <MobileButton
+              label={busy ? t("sending") : t("submit")}
+              onPress={() => void submit()}
+              disabled={busy || authorityUnverified}
+              testID="teacher-impl-blocker-submit"
+            />
             <MobileButton variant="outline" label={t("cancel")} onPress={() => setOpen(false)} />
           </View>
         </MobileCard>
@@ -646,8 +945,18 @@ const s = StyleSheet.create({
   kpiValue: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
   kpiLabel: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted },
   rowHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm },
+  badgeGroup: { flexDirection: "row", alignItems: "center", gap: 6 },
   rowTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
   rowSub: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.ink2, marginTop: 2 },
+  lapsedSub: { fontFamily: FONT.adultBold, fontSize: 12, color: C.dangerInk, marginTop: 2 },
+  lapsedBox: { borderWidth: 1, borderColor: C.dangerInk, backgroundColor: C.dangerWashWarm, borderRadius: RADIUS.md, padding: SPACE.md, marginBottom: SPACE.sm, gap: 4 },
+  lapsedTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.dangerInk },
+  scheduledNote: { fontFamily: FONT.adultBold, fontSize: 12, color: C.infoInkSky, marginTop: 4 },
+  scheduledCard: { backgroundColor: C.infoWashSky, borderColor: C.infoInkSky, marginBottom: SPACE.sm },
+  scheduledTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.infoInkSky },
+  whatChangedCard: { backgroundColor: C.card, borderColor: C.infoInkSky },
+  removedLine: { fontFamily: FONT.adultBold, fontSize: 12, color: C.dangerInk, marginTop: 4 },
+  unverifiedCard: { backgroundColor: C.dangerWashWarm, borderColor: C.dangerInk, marginBottom: SPACE.sm },
   body: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.ink2, marginTop: SPACE.xs, lineHeight: 18 },
   meta: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: 2 },
   ackCard: { backgroundColor: C.warnWash, borderColor: C.warnInk, marginTop: 6, marginBottom: SPACE.xs },

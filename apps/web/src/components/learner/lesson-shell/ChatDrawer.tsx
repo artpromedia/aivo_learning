@@ -26,9 +26,80 @@ export interface ChatDrawerProps {
   onLog: (message: string) => void;
 }
 
+export type ChatRefusalReason = "plan_updated" | "temporary_outage" | "curated_mode";
+
 interface ChatMessage {
   role: "user" | "tutor";
   text: string;
+  refusalReason?: ChatRefusalReason;
+  retryPrompt?: string;
+}
+
+const PLAN_UPDATE_CODES = new Set([
+  "iep_goal_not_found_or_inactive",
+  "iep_goal_removed_by_amendment",
+  "no_iep_version_in_force",
+  "profile_authority_withdrawn",
+]);
+
+const CURATED_MODE_CODES = new Set([
+  "generation_off",
+  "generation_disabled",
+  "curated_only",
+  "curated_mode",
+  "deterministic_only",
+]);
+
+const OUTAGE_CODES = new Set([
+  "profile_temporarily_unavailable",
+  "lesson_generation_unavailable",
+  "model_unavailable",
+  "provider_unavailable",
+  "service_unavailable",
+  "SVC_503",
+  "TIMEOUT",
+  "NETWORK",
+  "TURN",
+]);
+
+function extractRefusalTokens(result: Awaited<ReturnType<typeof api.tutorTurn>>): string[] {
+  const tokens: string[] = [];
+  if (result.status === "error" && result.error) {
+    if (typeof result.error.code === "string") tokens.push(result.error.code);
+    const details = result.error.details as Record<string, unknown> | undefined;
+    if (details) {
+      for (const field of ["code", "error", "reason", "fallbackReason", "mode"]) {
+        const val = details[field];
+        if (typeof val === "string") tokens.push(val);
+        else if (val && typeof val === "object" && typeof (val as { code?: unknown }).code === "string") {
+          tokens.push((val as { code: string }).code);
+        }
+      }
+    }
+  } else if (result.status === "success" && result.data) {
+    const data = result.data as Record<string, unknown>;
+    for (const field of ["refusalCode", "fallbackReason", "reason", "mode"]) {
+      if (typeof data[field] === "string") tokens.push(data[field] as string);
+    }
+  }
+  return tokens;
+}
+
+function classifyChatRefusal(result: Awaited<ReturnType<typeof api.tutorTurn>>): ChatRefusalReason | null {
+  const tokens = extractRefusalTokens(result);
+  for (const token of tokens) {
+    if (PLAN_UPDATE_CODES.has(token)) return "plan_updated";
+  }
+  for (const token of tokens) {
+    if (CURATED_MODE_CODES.has(token)) return "curated_mode";
+  }
+  if (result.status !== "success" || !result.data?.utterance) {
+    for (const token of tokens) {
+      if (OUTAGE_CODES.has(token)) return "temporary_outage";
+    }
+    return "temporary_outage";
+  }
+  return null;
 }
 
 /**
@@ -77,8 +148,45 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
         // still applies when no durable session is attached.
         context: { sessionId, stepId, prompt: stepPrompt, message: text, mode },
       });
-      const reply = result.status === "success" && result.data?.utterance ? result.data.utterance : t("chatError");
-      setMessages((prev) => [...prev, { role: "tutor", text: reply }]);
+      const refusalReason = classifyChatRefusal(result);
+      if (result.status === "success" && result.data?.utterance) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "tutor",
+            text: result.data!.utterance,
+            ...(refusalReason === "curated_mode" ? { refusalReason: "curated_mode" } : {}),
+          },
+        ]);
+      } else if (refusalReason === "plan_updated") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "tutor",
+            text: "Your learning plan was just updated, so live chat paused for this step. Your lesson work is safe.",
+            refusalReason: "plan_updated",
+          },
+        ]);
+      } else if (refusalReason === "curated_mode") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "tutor",
+            text: "Live AI replies are off right now — using guided lesson tips instead. Your lesson work is safe.",
+            refusalReason: "curated_mode",
+          },
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "tutor",
+            text: `${t("chatError")} Your lesson work is safe — you can keep going or try asking again.`,
+            refusalReason: "temporary_outage",
+            retryPrompt: text,
+          },
+        ]);
+      }
     } finally {
       setThinking(false);
     }
@@ -125,12 +233,30 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
           {messages.map((message, i) => (
             <div
               key={i}
+              data-refusal-reason={message.refusalReason}
+              role={message.refusalReason ? "status" : undefined}
               className={cn(
                 "max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm font-semibold leading-relaxed",
                 message.role === "user" ? "ml-auto rounded-br-sm bg-primary/10 text-primary-dark" : "rounded-bl-sm bg-surface text-ink",
               )}
             >
-              {message.text}
+              {message.refusalReason === "curated_mode" && (
+                <span className="mb-1 inline-block rounded bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800">
+                  Guided mode
+                </span>
+              )}
+              <p>{message.text}</p>
+              {message.refusalReason === "temporary_outage" && message.retryPrompt && (
+                <button
+                  type="button"
+                  disabled={thinking}
+                  data-testid="chat-retry-turn"
+                  onClick={() => void send(message.retryPrompt!, true)}
+                  className={cn("mt-2 inline-flex min-h-[36px] items-center rounded-pill bg-white px-3 text-xs font-bold text-primary underline", FOCUS_RING)}
+                >
+                  Try asking again
+                </button>
+              )}
             </div>
           ))}
           {thinking && (

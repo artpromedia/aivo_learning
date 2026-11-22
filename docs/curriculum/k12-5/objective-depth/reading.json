@@ -4281,7 +4281,9 @@
      "entryPoint": false
     }
    ],
-   "templates": [],
+   "templates": [
+    "sage.all-tutors.v1"
+   ],
    "boundPackIds": [
     "ela-k-fall-2026",
     "ela-k-lessons-fall-2026",
@@ -19595,7 +19597,9 @@
      "entryPoint": false
     }
    ],
-   "templates": [],
+   "templates": [
+    "sage.words-and-their-meanings.v1"
+   ],
    "boundPackIds": [
     "ela-3-5-fall-2026",
     "ela-g3-lessons-fall-2026",
@@ -20139,7 +20143,9 @@
      "entryPoint": false
     }
    ],
-   "templates": [],
+   "templates": [
+    "sage.reading-for-meaning.v1"
+   ],
    "boundPackIds": [
     "ela-3-5-fall-2026",
     "ela-g3-lessons-fall-2026",

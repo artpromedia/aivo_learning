@@ -38,6 +38,7 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
   }
 
   const goals = record.renderedVersion.data.goals;
+  const scheduledVersion = record.implementation.ok ? record.implementation.data.scheduledVersion : null;
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -53,6 +54,13 @@ export function ProgressTab({ record, onRetry }: { record: CaseRecord; onRetry: 
           {t("openEvidenceMap")}
         </Link>
       </div>
+
+      {scheduledVersion && (
+        <div role="status" className="rounded-input border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-950">
+          Scheduled amendment Version {scheduledVersion.versionNumber} takes effect{" "}
+          {scheduledVersion.effectiveStart ?? "on its scheduled date"}. Goal progress below reflects the currently rendered version.
+        </div>
+      )}
 
       {goals.length === 0 ? (
         <p className="rounded-input border border-default bg-surface px-4 py-3 text-sm font-bold text-muted">

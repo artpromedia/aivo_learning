@@ -26,6 +26,8 @@ import {
   Hand,
   Keyboard,
   Mic,
+  MessageSquare,
+  ToggleLeft,
   UsersRound,
   Wrench,
   Smile,
@@ -35,11 +37,15 @@ import {
   Sparkles,
   Pause,
   WifiOff,
+  Coffee,
+  Palette,
+  ShieldAlert,
 } from "lucide-react";
 import { DialogTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
 import {
   ASSESSMENT_CAPABILITY_DENIED,
+  BASELINE_ACCESS_CONTEXT_UNAVAILABLE,
   BASELINE_PREREQUISITES_INCOMPLETE,
   COPPA_CONSENT_REQUIRED,
   GUARDIAN_CONSENT_REQUIRED,
@@ -51,6 +57,7 @@ import {
   isBaselineItemUnavailable,
   provenanceChip,
   BASELINE_MODE_NOT_AVAILABLE,
+  type BaselineAccessContextWire,
   type BaselineExitTicket,
   type RenderItem,
   type RespondBaselineResult,
@@ -169,12 +176,29 @@ const SHELL = `${styles.surface} font-sans flex min-h-screen flex-col bg-canvas 
 // parent devices ("the background is too dark"), not calm.
 const STAGE = SHELL;
 
-/** Response-mode choices for the access check beat (design spec §5 subset). */
+/** Response-mode choices for the access check beat (design spec §5 subset + AAC/switch). */
 const RESPONSE_MODES = [
-  { id: "touch", labelKey: "modeTouch", icon: Hand },
-  { id: "keyboard", labelKey: "modeKeyboard", icon: Keyboard },
-  { id: "speech", labelKey: "modeSpeech", icon: Mic },
-  { id: "partner", labelKey: "modePartner", icon: UsersRound },
+  { id: "touch", labelKey: "modeTouch", fallbackLabel: "Tap or click", icon: Hand },
+  { id: "keyboard", labelKey: "modeKeyboard", fallbackLabel: "Keyboard", icon: Keyboard },
+  { id: "speech", labelKey: "modeSpeech", fallbackLabel: "Voice", icon: Mic },
+  { id: "partner", labelKey: "modePartner", fallbackLabel: "With a helper", icon: UsersRound },
+  { id: "aac", labelKey: "modeAac", fallbackLabel: "AAC device", icon: MessageSquare },
+  { id: "switch", labelKey: null, fallbackLabel: "Switch access", icon: ToggleLeft },
+] as const;
+
+type DiscoveryThemeId = "plain" | "space" | "nature" | "sports" | "art";
+
+const DISCOVERY_THEMES: ReadonlyArray<{
+  id: DiscoveryThemeId;
+  label: string;
+  surfaceClass: string;
+  badgeClass: string;
+}> = [
+  { id: "plain", label: "Plain", surfaceClass: "bg-canvas", badgeClass: "border-default bg-white text-ink" },
+  { id: "space", label: "Space", surfaceClass: "bg-indigo-50/70", badgeClass: "border-indigo-200 bg-indigo-50 text-indigo-900" },
+  { id: "nature", label: "Nature", surfaceClass: "bg-emerald-50/70", badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-900" },
+  { id: "sports", label: "Sports", surfaceClass: "bg-sky-50/70", badgeClass: "border-sky-200 bg-sky-50 text-sky-900" },
+  { id: "art", label: "Art", surfaceClass: "bg-amber-50/70", badgeClass: "border-amber-200 bg-amber-50 text-amber-900" },
 ];
 
 export default function AdaptiveBaselineRunner({
@@ -228,6 +252,10 @@ export default function AdaptiveBaselineRunner({
   const [phase, setPhase] = React.useState<
     | "intro" | "guardianConsent" | "assent" | "access" | "loading" | "item" | "exitTicket"
     | "finalizing" | "finalizeError" | "result" | "done" | "declined" | "error" | "waiting"
+    // 503 access_context_unavailable: required learning supports could not be
+    // loaded and no unexpired snapshot exists — recoverable retry state, never
+    // offline and never a non-retryable dead end.
+    | "accessContextUnavailable"
     // ADR 0014 Decision 5, llm_required: the question maker could not produce
     // a presentation. A TYPED, RESUMABLE pause — never a silent reviewed-bank
     // substitution, and never the generic error card, because nothing failed
@@ -309,13 +337,33 @@ export default function AdaptiveBaselineRunner({
   const [assentInfo, setAssentInfo] = React.useState(false);
   const [responseMode, setResponseMode] = React.useState<string | null>(null);
   const [readAloud, setReadAloud] = React.useState<"always" | "onRequest" | "off">("onRequest");
+  // Server-resolved adult/official access context (presentation only).
+  const [accessContext, setAccessContext] = React.useState<BaselineAccessContextWire | null>(null);
+  const [accessContextMessage, setAccessContextMessage] = React.useState<string | null>(null);
+  // Child theme choice + plain/neutral option, respecting reducedMotion.
+  const [discoveryTheme, setDiscoveryTheme] = React.useState<DiscoveryThemeId>("plain");
+  const [themePickerOpen, setThemePickerOpen] = React.useState(false);
+  // Independent sensory flags from server accessContext — never drop one when the other is set.
+  const reducedMotion = Boolean(accessContext?.sensory?.reducedMotion);
+  const reducedAudio = Boolean(accessContext?.sensory?.reducedAudio);
+  const activeTheme = React.useMemo(
+    () => DISCOVERY_THEMES.find((th) => th.id === discoveryTheme) ?? DISCOVERY_THEMES[0],
+    [discoveryTheme],
+  );
   // B14: the device microphone grant, attested on start when speech is the
   // chosen mode (the server admits speech only with it); a denial is shown
   // and speech stays unselected — never typing dressed as speech.
   const [micPermission, setMicPermission] = React.useState<"granted" | "denied" | "undetermined" | null>(null);
   const [accessNotice, setAccessNotice] = React.useState<string | null>(null);
+  const [voiceFallbackPrompt, setVoiceFallbackPrompt] = React.useState(false);
+  const switchToEquivalentInput = React.useCallback((mode: "touch" | "keyboard") => {
+    setResponseMode(mode);
+    setAccessNotice(null);
+    setVoiceFallbackPrompt(false);
+  }, []);
   const chooseResponseMode = React.useCallback(async (id: string) => {
     setAccessNotice(null);
+    setVoiceFallbackPrompt(false);
     if (id !== "speech") {
       setResponseMode(id);
       return;
@@ -336,6 +384,7 @@ export default function AdaptiveBaselineRunner({
     } else {
       setResponseMode((current) => (current === "speech" ? null : current));
       setAccessNotice(t("accessStates.permissionDenied"));
+      setVoiceFallbackPrompt(true);
     }
   }, [t]);
   // Confirm-before-commit: a choice is SELECTED first, then committed with
@@ -343,9 +392,10 @@ export default function AdaptiveBaselineRunner({
   const [pendingChoice, setPendingChoice] = React.useState<string | null>(null);
   const [toast, setToast] = React.useState<string | null>(null);
   const [resumed, setResumed] = React.useState(false);
-  // Break offer state — a calm pause every BREAK_EVERY answers; breaks are
-  // counted only as neutral REG telemetry (never a negative signal).
+  // Break offer state — a calm pause every BREAK_EVERY answers or on demand;
+  // breaks are counted only as neutral REG telemetry (never a negative signal).
   const [showBreak, setShowBreak] = React.useState(false);
+  const [inBreather, setInBreather] = React.useState(false);
   const breaksTaken = React.useRef(0);
   const lastBreakAt = React.useRef(0);
   // Four-area Discovery: the bundle's four-area coverage, refreshed on start and
@@ -442,6 +492,7 @@ export default function AdaptiveBaselineRunner({
       // School staff never see the family's consent form: a calm stop, and
       // the family carries on later.
       setShowBreak(false);
+      setInBreather(false);
       setConnectionLost(null);
       setPhase("consentWithdrawn");
       return;
@@ -489,12 +540,14 @@ export default function AdaptiveBaselineRunner({
     if (!isSchoolProctor) return false;
     if (isPolicyWithdrawnCode(code)) {
       setShowBreak(false);
+      setInBreather(false);
       setConnectionLost(null);
       setPhase("policyWithdrawn");
       return true;
     }
     if (isConsentOrFamilyWaitCode(code)) {
       setShowBreak(false);
+      setInBreather(false);
       setConnectionLost(null);
       setPhase("consentWithdrawn");
       return true;
@@ -512,17 +565,29 @@ export default function AdaptiveBaselineRunner({
       return;
     }
     setConnectionLost(null);
+    setAccessContextMessage(null);
     setPhase("loading");
+    const wireResponseMode =
+      responseMode === "switch"
+        ? "keyboard"
+        : (responseMode as "touch" | "keyboard" | "speech" | "partner" | "aac" | null);
     const r = await startAdaptiveBaseline(learnerId, {
       accessPreferences: {
-        ...(responseMode ? { responseMode: responseMode as "touch" | "keyboard" | "speech" | "partner" } : {}),
+        ...(wireResponseMode ? { responseMode: wireResponseMode } : {}),
         readAloud,
         ...(responseMode === "speech" && micPermission ? { microphonePermission: micPermission } : {}),
       },
     });
     if (r.status === "success" && r.data) {
       setSessionId(r.data.sessionId);
-      if ((r.data as StartBaselineResult).discovery) setDiscovery((r.data as StartBaselineResult).discovery ?? null);
+      const startData = r.data as StartBaselineResult;
+      if (startData.accessContext) {
+        setAccessContext(startData.accessContext);
+        if (startData.accessContext.sensory?.reducedAudio) {
+          setReadAloud((prev) => (prev === "always" ? "onRequest" : prev));
+        }
+      }
+      if (startData.discovery) setDiscovery(startData.discovery ?? null);
       if (r.data.done || !r.data.item) {
         await finish(r.data.sessionId);
       } else {
@@ -542,6 +607,19 @@ export default function AdaptiveBaselineRunner({
         setPhase("paused");
         return;
       }
+      const failure = classifyBaselineStartError(code);
+      // 503 access_context_unavailable: dedicated recoverable retry state in
+      // BOTH learner/parent and school_proctor modes — never misclassified as
+      // offline or a non-retryable dead end.
+      if (failure === "access_context_unavailable" || code === BASELINE_ACCESS_CONTEXT_UNAVAILABLE) {
+        const serverMsg =
+          r.status === "error" && typeof r.error?.details?.message === "string"
+            ? r.error.details.message
+            : null;
+        setAccessContextMessage(serverMsg);
+        setPhase("accessContextUnavailable");
+        return;
+      }
       if (handleSchoolProctorWriteFailure(code, start, null)) {
         return;
       }
@@ -551,10 +629,10 @@ export default function AdaptiveBaselineRunner({
       // the typed reason — never a run labelled with a mode it did not have.
       if (code === BASELINE_MODE_NOT_AVAILABLE) {
         setAccessNotice(t("accessStates.modeNotAvailable"));
+        if (responseMode === "speech") setVoiceFallbackPrompt(true);
         setPhase("access");
         return;
       }
-      const failure = classifyBaselineStartError(code);
       if (failure === "waiting_for_grown_ups") {
         setPhase("waiting");
         return;
@@ -663,7 +741,9 @@ export default function AdaptiveBaselineRunner({
     resetItemTelemetry();
     // B14: an item the server marked construct_restricted is never read aloud
     // (isDecodingItem folds the server's readAloudSuppressed in).
-    if (readAloud === "always" && !isDecodingItem(data.item) && data.item.prompt) {
+    // When server accessContext sets sensory.reducedAudio, stay quiet unless the
+    // learner explicitly clicks Read to me.
+    if (readAloud === "always" && !reducedAudio && !isDecodingItem(data.item) && data.item.prompt) {
       speak(data.item.prompt, data.item);
     }
     // Offer a calm break at a SECTION boundary (four-area Discovery) OR every
@@ -675,6 +755,7 @@ export default function AdaptiveBaselineRunner({
       data.itemsAnswered !== lastBreakAt.current;
     if (atSectionBoundary || atEveryFive) {
       lastBreakAt.current = data.itemsAnswered;
+      setInBreather(false);
       setShowBreak(true);
     }
   }
@@ -761,10 +842,11 @@ export default function AdaptiveBaselineRunner({
     applyOutcome(r.data, t("toastAnswer"));
   }
 
-  // "Skip this one" — always available, zero measurement effect (ADR 0009 §4).
+  // "Skip this one" & "Can't access this item" — always available, zero measurement effect (ADR 0009 §4).
   async function skip(
     frozenTiming?: ReturnType<typeof snapshotTelemetry>,
     operationIdOverride?: string,
+    skipMessage?: string,
   ) {
     if (busy || !item || !sessionId) return;
     const snap = frozenTiming ?? snapshotTelemetry(true);
@@ -785,17 +867,17 @@ export default function AdaptiveBaselineRunner({
     if (r.status !== "success" || !r.data) {
       if (handleRunWriteFailure(r.status === "error" ? r.error : undefined)) return;
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
-        resumePaused.current = () => skip(snap, opId);
+        resumePaused.current = () => skip(snap, opId, skipMessage);
         setPhase("paused");
         return;
       }
-      if (handleSchoolProctorWriteFailure(r.error?.code, () => skip(snap, opId), null)) {
+      if (handleSchoolProctorWriteFailure(r.error?.code, () => skip(snap, opId, skipMessage), null)) {
         return;
       }
       setPhase("error");
       return;
     }
-    applyOutcome(r.data, t("toastSkip"));
+    applyOutcome(r.data, skipMessage ?? t("toastSkip"));
   }
 
   /** "Try again" on the pause card — replays the exact request that paused. */
@@ -816,6 +898,17 @@ export default function AdaptiveBaselineRunner({
     if (r.status === "error") {
       handleSchoolProctorWriteFailure(r.error?.code, pauseProctorForBreak, null);
     }
+  }
+
+  async function finishLaterAndExit() {
+    if (sessionId) {
+      try {
+        await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
+      } catch {
+        /* best-effort; session resumes on return */
+      }
+    }
+    router.push(homeHref);
   }
 
   function renderProctorHeader(itemControls?: React.ReactNode) {
@@ -1193,7 +1286,60 @@ export default function AdaptiveBaselineRunner({
     );
   }
 
-  // ── Access check beat: how the learner wants to answer + read-aloud.
+  // ── 503 access_context_unavailable: dedicated recoverable retry state in
+  // BOTH learner/parent and school_proctor modes — never misclassified as
+  // offline and never a non-retryable dead end.
+  if (phase === "accessContextUnavailable") {
+    const unavailableCard = (
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="baseline-access-context-unavailable"
+        className="w-full max-w-[540px] rounded-lg border border-default bg-white px-8 py-10 text-center"
+      >
+        <div className="mx-auto grid size-14 place-items-center rounded-full bg-amber-50 text-amber-800">
+          <ShieldAlert className="size-7" aria-hidden />
+        </div>
+        <h1 className="mt-4 font-heading text-2xl font-bold text-ink">
+          Your learning supports couldn&apos;t be loaded right now
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">
+          {accessContextMessage || "Your learning supports couldn't be loaded right now — nothing was marked wrong, try again."}
+        </p>
+        <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            data-testid="baseline-access-context-retry"
+            onClick={() => void start()}
+            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-sm bg-action px-8 font-heading text-lg font-semibold text-white hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {tc("actions.tryAgain")}
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push(homeHref)}
+            className="min-h-[52px] rounded-sm border border-default bg-white px-6 text-base font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {isSchoolProctor ? tp("backToLearner") : c("startErrorHome")}
+          </button>
+        </div>
+      </div>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(unavailableCard);
+    return (
+      <div
+        data-workspace-theme="warm"
+        data-reduced-motion={reducedMotion ? "true" : "false"}
+        data-reduced-audio={reducedAudio ? "true" : "false"}
+        data-discovery-theme={discoveryTheme}
+        className={cn(SHELL, "items-center justify-center px-6 text-center")}
+      >
+        {unavailableCard}
+      </div>
+    );
+  }
+
+  // ── Access check beat: how the learner wants to answer + read-aloud + theme choice.
   // Drives PRESENTATION only — never an ability signal (ADR 0009 §4).
   if (phase === "access") {
     const accessCard = (
@@ -1205,6 +1351,7 @@ export default function AdaptiveBaselineRunner({
             <button
               key={m.id}
               type="button"
+              data-testid={`baseline-mode-${m.id}`}
               aria-pressed={responseMode === m.id}
               onClick={() => void chooseResponseMode(m.id)}
               className={cn(
@@ -1214,12 +1361,43 @@ export default function AdaptiveBaselineRunner({
                   : "border-default bg-white hover:border-action",
               )}
             >
-              <m.icon className="size-5 shrink-0 text-action" strokeWidth={1.75} aria-hidden /> {t(m.labelKey)}
+              <m.icon className="size-5 shrink-0 text-action" strokeWidth={1.75} aria-hidden />{" "}
+              {m.labelKey ? t(m.labelKey) : m.fallbackLabel}
             </button>
           ))}
         </div>
         {accessNotice ? (
-          <p role="alert" className="mt-4 text-base font-semibold text-danger" data-testid="baseline-access-notice">{accessNotice}</p>
+          <div
+            role="status"
+            aria-live="polite"
+            className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-left"
+            data-testid="baseline-access-notice"
+          >
+            <p className="text-base font-semibold text-amber-950">{accessNotice}</p>
+            {voiceFallbackPrompt && (
+              <div className="mt-3 flex flex-wrap items-center gap-2" data-testid="baseline-voice-fallback">
+                <span className="text-sm font-semibold text-amber-900">
+                  Use touch or keyboard instead — not counted as wrong:
+                </span>
+                <button
+                  type="button"
+                  data-testid="baseline-fallback-touch"
+                  onClick={() => switchToEquivalentInput("touch")}
+                  className="min-h-[44px] rounded-sm border border-default bg-white px-4 text-sm font-bold text-ink hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+                >
+                  {t("modeTouch")}
+                </button>
+                <button
+                  type="button"
+                  data-testid="baseline-fallback-keyboard"
+                  onClick={() => switchToEquivalentInput("keyboard")}
+                  className="min-h-[44px] rounded-sm border border-default bg-white px-4 text-sm font-bold text-ink hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+                >
+                  {t("modeKeyboard")}
+                </button>
+              </div>
+            )}
+          </div>
         ) : null}
         <p className="mt-7 font-heading text-xl font-semibold text-ink">{t("readAloudTitle")}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-3">
@@ -1242,6 +1420,27 @@ export default function AdaptiveBaselineRunner({
             </button>
           ))}
         </div>
+        <div className="mt-7" data-testid="baseline-theme-picker">
+          <p className="font-heading text-xl font-semibold text-ink">Choose a look (or keep it plain)</p>
+          <div role="radiogroup" aria-label="Discovery theme" className="mt-3 flex flex-wrap justify-center gap-2.5">
+            {DISCOVERY_THEMES.map((th) => (
+              <button
+                key={th.id}
+                type="button"
+                role="radio"
+                aria-checked={discoveryTheme === th.id}
+                data-testid={`baseline-theme-${th.id}`}
+                onClick={() => setDiscoveryTheme(th.id)}
+                className={cn(
+                  "min-h-[48px] rounded-sm border px-5 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                  discoveryTheme === th.id ? "border-action bg-surface text-ink" : th.badgeClass,
+                )}
+              >
+                {th.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <button
           type="button"
           disabled={!responseMode}
@@ -1259,7 +1458,13 @@ export default function AdaptiveBaselineRunner({
     );
     if (isSchoolProctor) return wrapProctorCenter(accessCard);
     return (
-      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+      <div
+        data-workspace-theme="warm"
+        data-reduced-motion={reducedMotion ? "true" : "false"}
+        data-reduced-audio={reducedAudio ? "true" : "false"}
+        data-discovery-theme={discoveryTheme}
+        className={cn(SHELL, activeTheme.surfaceClass, reducedMotion && "shell-reduced-motion", "items-center justify-center px-6 text-center")}
+      >
         {accessCard}
       </div>
     );
@@ -1555,6 +1760,72 @@ export default function AdaptiveBaselineRunner({
   // supported retest. Light theme by product decision — the original dark
   // stage read as gloomy, not calm.
   const readAloudBlocked = isDecodingItem(item);
+  const snapshotBanner =
+    accessContext?.availability?.state === "last_authorized_snapshot" ? (
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="baseline-snapshot-banner"
+        className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950"
+      >
+        Using your saved learning supports
+        {accessContext.availability.expiresAt && !Number.isNaN(new Date(accessContext.availability.expiresAt).getTime())
+          ? ` (valid until ${new Date(accessContext.availability.expiresAt).toLocaleDateString()})`
+          : ""}
+        . Nothing is affected — your supports are active.
+      </div>
+    ) : null;
+
+  const openBreakOnDemand = () => {
+    setInBreather(false);
+    setShowBreak(true);
+  };
+
+  const themeSwitcherControl = (
+    <div className="relative">
+      <button
+        type="button"
+        data-testid="baseline-item-theme-toggle"
+        aria-expanded={themePickerOpen}
+        onClick={() => setThemePickerOpen((open) => !open)}
+        className={cn(
+          "inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-subtle bg-white px-3.5 py-2 text-sm font-bold text-muted hover:text-ink",
+          PROCTOR_FOCUS,
+        )}
+      >
+        <Palette className="size-4" aria-hidden /> Theme: {activeTheme.label}
+      </button>
+      {themePickerOpen && (
+        <div
+          role="radiogroup"
+          aria-label="Discovery theme"
+          data-testid="baseline-item-theme-menu"
+          className="absolute right-0 top-full z-30 mt-2 flex min-w-[200px] flex-wrap gap-1.5 rounded-lg border border-default bg-white p-2.5 shadow-md"
+        >
+          {DISCOVERY_THEMES.map((th) => (
+            <button
+              key={th.id}
+              type="button"
+              role="radio"
+              aria-checked={discoveryTheme === th.id}
+              data-testid={`baseline-item-theme-${th.id}`}
+              onClick={() => {
+                setDiscoveryTheme(th.id);
+                setThemePickerOpen(false);
+              }}
+              className={cn(
+                "min-h-[40px] rounded-sm border px-3 text-xs font-bold",
+                discoveryTheme === th.id ? "border-action bg-surface text-ink" : th.badgeClass,
+              )}
+            >
+              {th.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
   const proctorItemControls = isSchoolProctor ? (
     <>
       {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
@@ -1569,21 +1840,24 @@ export default function AdaptiveBaselineRunner({
           {t("readToMe")}
         </button>
       )}
+      <button
+        type="button"
+        data-testid="baseline-take-break"
+        onClick={openBreakOnDemand}
+        className={cn(
+          "inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-subtle bg-card px-4 py-2 text-sm font-bold text-muted hover:text-ink",
+          PROCTOR_FOCUS,
+        )}
+      >
+        <Coffee className="size-4" aria-hidden /> Take a break
+      </button>
+      {themeSwitcherControl}
       <span className="inline-flex min-h-[44px] items-center rounded-sm border border-subtle bg-card px-4 py-2 text-sm font-bold text-muted">
         {t("done", { count: answered })}
       </span>
       <button
         type="button"
-        onClick={async () => {
-          if (sessionId) {
-            try {
-              await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
-            } catch {
-              /* best-effort; session resumes on return */
-            }
-          }
-          router.push(homeHref);
-        }}
+        onClick={() => void finishLaterAndExit()}
         className={cn(
           "min-h-[44px] rounded-sm border border-subtle bg-card px-4 py-2 text-sm font-bold text-muted hover:text-ink",
           PROCTOR_FOCUS,
@@ -1595,31 +1869,47 @@ export default function AdaptiveBaselineRunner({
   ) : null;
 
   return (
-    <div data-workspace-theme={isSchoolProctor ? "warm" : undefined} className={STAGE}>
+    <div
+      data-workspace-theme={isSchoolProctor ? "warm" : undefined}
+      data-reduced-motion={reducedMotion ? "true" : "false"}
+      data-reduced-audio={reducedAudio ? "true" : "false"}
+      data-discovery-theme={discoveryTheme}
+      className={cn(STAGE, activeTheme.surfaceClass, reducedMotion && "shell-reduced-motion")}
+    >
       {isSchoolProctor ? (
         renderProctorHeader(proctorItemControls)
       ) : (
-        <header className="flex items-center justify-between px-6 py-5 sm:px-8">
+        <header className="flex flex-wrap items-center justify-between gap-2.5 px-6 py-5 sm:px-8">
           <span className="flex items-center gap-2.5 rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
             <img src="/assets/cloud-coach.png" alt="" className="w-[30px]" aria-hidden /> Discovery
           </span>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
               <button
                 type="button"
                 onClick={() => speak(item.prompt, item)}
-                className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted  hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                className="min-h-[44px] rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("readToMe")}
               </button>
             )}
-            <span className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
+            <button
+              type="button"
+              data-testid="baseline-take-break"
+              onClick={openBreakOnDemand}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+            >
+              <Coffee className="size-4" aria-hidden /> Take a break
+            </button>
+            {themeSwitcherControl}
+            <span className="inline-flex min-h-[44px] items-center rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
               {t("done", { count: answered })}
             </span>
             <button
               type="button"
-              onClick={() => router.push(homeHref)}
-              className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted  hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+              data-testid="baseline-finish-later"
+              onClick={() => void finishLaterAndExit()}
+              className="min-h-[44px] rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {c("finishLater")}
             </button>
@@ -1628,6 +1918,7 @@ export default function AdaptiveBaselineRunner({
       )}
       <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-6 sm:px-10">
         <div className="w-full max-w-[840px]">
+          {snapshotBanner}
           {/* Four-area Discovery: the learner's per-area progress. Coverage
               STATES only (no grades, no gap language, no psychometrics) — the
               current section is highlighted. Omitted on a legacy session. */}
@@ -1669,6 +1960,34 @@ export default function AdaptiveBaselineRunner({
             <div className="font-heading text-[clamp(23px,3.4vw,38px)] font-semibold leading-snug text-ink">
               {item?.prompt}
             </div>
+            {responseMode === "speech" && (
+              <div
+                role="status"
+                aria-live="polite"
+                data-testid="baseline-item-voice-fallback"
+                className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-default bg-surface px-4 py-2.5 text-sm text-ink"
+              >
+                <span className="font-semibold">
+                  Voice not working or quiet? Use touch or keyboard instead — not counted as wrong:
+                </span>
+                <button
+                  type="button"
+                  data-testid="baseline-item-switch-touch"
+                  onClick={() => switchToEquivalentInput("touch")}
+                  className="min-h-[40px] rounded-sm border border-default bg-white px-3 text-xs font-bold text-ink hover:border-action"
+                >
+                  {t("modeTouch")}
+                </button>
+                <button
+                  type="button"
+                  data-testid="baseline-item-switch-keyboard"
+                  onClick={() => switchToEquivalentInput("keyboard")}
+                  className="min-h-[40px] rounded-sm border border-default bg-white px-3 text-xs font-bold text-ink hover:border-action"
+                >
+                  {t("modeKeyboard")}
+                </button>
+              </div>
+            )}
             {item?.readAloudSuppressed === "construct_restricted" && readAloud !== "off" ? (
               // B14: the server marked this item's construct as refusing
               // read-aloud — say so instead of silently reading or silently not.
@@ -1725,7 +2044,8 @@ export default function AdaptiveBaselineRunner({
                       setPendingChoice(selected ? null : c.id);
                     }}
                     className={cn(
-                      "flex min-h-[110px] w-full items-center rounded-lg border p-5 text-left text-2xl font-semibold text-ink transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                      "flex min-h-[110px] w-full items-center rounded-lg border p-5 text-left text-2xl font-semibold text-ink disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                      !reducedMotion && "transition-colors",
                       selected
                         ? "border-action bg-surface"
                         : "border-default bg-white hover:border-action",
@@ -1759,6 +2079,15 @@ export default function AdaptiveBaselineRunner({
               >
                 {t("skipThisOne")}
               </button>
+              <button
+                type="button"
+                data-testid="baseline-cant-access-skip"
+                disabled={busy}
+                onClick={() => void skip(undefined, undefined, "Skipped — not counted as wrong")}
+                className="min-h-[56px] rounded-sm border border-default bg-surface px-5 text-base font-bold text-muted hover:border-action hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+              >
+                Can&apos;t access this item
+              </button>
             </div>
           </div>
           <div aria-live="polite" className="mt-4 h-7 text-center">
@@ -1784,57 +2113,78 @@ export default function AdaptiveBaselineRunner({
           aria-modal="true"
           aria-label="Break time"
         >
-          <DialogTrap onClose={() => setShowBreak(false)} />
-          <div className="w-full max-w-[520px] rounded-lg bg-white p-8 text-center ">
-            <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
-            <h2 className="font-heading text-2xl font-semibold text-ink">{t("breakTitle")}</h2>
-            <p className="mx-auto mt-2 max-w-sm text-lg leading-relaxed text-muted">
-              {t("breakBody")}
-            </p>
-            <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <button
-                type="button"
-                onClick={() => {
-                  breaksTaken.current += 1;
-                  setShowBreak(false);
-                  void pauseProctorForBreak();
-                }}
-                className="min-h-[56px] rounded-sm bg-action px-8 font-heading text-lg font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-              >
-                {t("breakBreather")}
-              </button>
-              <button
-                type="button"
-                data-testid="baseline-break-keep-going"
-                onClick={() => setShowBreak(false)}
-                className="min-h-[56px] rounded-sm border-2 border-default px-7 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-              >
-                {t("breakKeepGoing")}
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  // Four-area Discovery: "Finish later" durably pauses the
-                  // bundle server-side (paused_at / breaks_taken, never scored)
-                  // so the learner picks up exactly where they left off. On a
-                  // legacy session (no discovery) it simply navigates away, as
-                  // before. Navigation happens regardless — a pause that fails to
-                  // reach the server must never trap the family on this screen.
-                  if (sessionId && (discovery || isSchoolProctor)) {
-                    try {
-                      await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
-                    } catch {
-                      /* best-effort; the in-progress bundle resumes on return */
-                    }
-                  }
-                  router.push(homeHref);
-                }}
-                className="min-h-[56px] rounded-sm border-2 border-default px-6 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-              >
-                {t("breakFinishLater")}
-              </button>
+          <DialogTrap onClose={() => { if (!inBreather) setShowBreak(false); }} />
+          {inBreather ? (
+            <div
+              data-testid="baseline-breather-view"
+              className="w-full max-w-[520px] rounded-lg bg-white p-8 text-center"
+            >
+              <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
+              <h2 className="font-heading text-2xl font-semibold text-ink">Take your time</h2>
+              <p className="mx-auto mt-2 max-w-sm text-lg leading-relaxed text-muted">
+                Take a slow breath in, rest your eyes, or stretch. Nothing is timed and nothing is marked wrong while you rest.
+              </p>
+              <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <button
+                  type="button"
+                  data-testid="baseline-breather-continue"
+                  onClick={() => {
+                    setInBreather(false);
+                    setShowBreak(false);
+                  }}
+                  className="min-h-[56px] rounded-sm bg-action px-8 font-heading text-lg font-semibold text-white hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  I&apos;m ready to continue
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void finishLaterAndExit()}
+                  className="min-h-[56px] rounded-sm border-2 border-default px-6 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("breakFinishLater")}
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="w-full max-w-[520px] rounded-lg bg-white p-8 text-center ">
+              <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
+              <h2 className="font-heading text-2xl font-semibold text-ink">{t("breakTitle")}</h2>
+              <p className="mx-auto mt-2 max-w-sm text-lg leading-relaxed text-muted">
+                {t("breakBody")}
+              </p>
+              <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    breaksTaken.current += 1;
+                    setInBreather(true);
+                    void pauseProctorForBreak();
+                  }}
+                  className="min-h-[56px] rounded-sm bg-action px-8 font-heading text-lg font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("breakBreather")}
+                </button>
+                <button
+                  type="button"
+                  data-testid="baseline-break-keep-going"
+                  onClick={() => {
+                    setInBreather(false);
+                    setShowBreak(false);
+                  }}
+                  className="min-h-[56px] rounded-sm border-2 border-default px-7 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("breakKeepGoing")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void finishLaterAndExit()}
+                  className="min-h-[56px] rounded-sm border-2 border-default px-6 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                >
+                  {t("breakFinishLater")}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

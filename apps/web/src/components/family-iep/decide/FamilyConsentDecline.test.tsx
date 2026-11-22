@@ -156,4 +156,36 @@ describe("FamilyConsentDecline", () => {
     expect(container.textContent).toContain("Nothing is waiting for a decision");
     expect(declineButton()).toBeUndefined();
   });
+
+  it("resets declined confirmation state when learnerId switches and distinguishes 401/403/503 errors", async () => {
+    decideConsent.mockResolvedValue({
+      status: "success",
+      data: { ...PENDING, state: "declined", decidedAt: "2026-08-25T10:05:00.000Z", decisionMethod: "app" },
+    });
+    await render();
+    await act(async () => {
+      declineButton()!.click();
+    });
+    expect(container.textContent).toContain("Declined and recorded");
+
+    const L2 = "22222222-2222-2222-2222-222222222222";
+    listConsents.mockResolvedValue({ status: "success", data: [] });
+    await act(async () => {
+      root.render(<FamilyConsentDecline learnerId={L2} />);
+    });
+    expect(container.textContent).not.toContain("Declined and recorded");
+    expect(container.textContent).toContain("Nothing is waiting for a decision");
+
+    listConsents.mockResolvedValue({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await act(async () => {
+      root.render(<FamilyConsentDecline learnerId={L1} />);
+    });
+    expect(container.querySelector('[data-error-kind="session-expired"]')).toBeTruthy();
+
+    listConsents.mockResolvedValue({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await act(async () => {
+      root.render(<FamilyConsentDecline learnerId={L2} />);
+    });
+    expect(container.querySelector('[data-error-kind="access-denied"]')).toBeTruthy();
+  });
 });

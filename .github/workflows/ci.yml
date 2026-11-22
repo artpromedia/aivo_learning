@@ -2186,6 +2186,15 @@ jobs:
       - name: K12-7 exact objective work order fresh (denominator and delta)
         run: pnpm k12:work-order:check
 
+      # Objective × platform delivery ledger (generation off): inventoried vs
+      # statically validated vs witnessed, never merged. Fails on drift, so a
+      # renderer, template or binding change that moves an objective into a
+      # generic fallback shows up in review.
+      - name: K12-7 objective delivery validation fresh
+        run: |
+          node --test scripts/curriculum/__tests__/objective-delivery-validation.test.mjs
+          node scripts/curriculum/objective-delivery-validation.mjs --check
+
       - name: K12-7 sequence fixtures fresh
         run: pnpm k12:fixtures:check
 

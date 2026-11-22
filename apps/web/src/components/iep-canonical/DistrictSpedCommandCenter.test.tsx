@@ -180,3 +180,46 @@ describe("DistrictSpedCommandCenter — per-learner drilldown affordance", () =>
     expect(container!.querySelector('a[href="/admin/district/learners"]')).toBeTruthy();
   });
 });
+
+describe("DistrictSpedCommandCenter — reviewsDueIn30Days & governance boundaries", () => {
+  it("renders cohort-suppressed reviewsDueIn30Days honestly without coercing null to 0, and renders real counts when >= 10", async () => {
+    getDistrictSpedSummary.mockResolvedValueOnce({
+      status: "success",
+      data: { ...SUMMARY, reviewsDueIn30Days: { count: null, unavailableReason: "suppressed_small_cohort" } },
+    });
+    await render(<DistrictSpedCommandCenter districtId="d1" />);
+    const suppressedTile = ariaLabelled(/^Annual reviews due in 30 days:/);
+    expect(suppressedTile.getAttribute("aria-label")).toMatch(/unavailable — suppressed/);
+    expect(suppressedTile.getAttribute("aria-label")).not.toMatch(/:\s*0\b/);
+    if (root) act(() => root!.unmount());
+
+    getDistrictSpedSummary.mockResolvedValueOnce({
+      status: "success",
+      data: { ...SUMMARY, reviewsDueIn30Days: { count: 14 } },
+    });
+    await render(<DistrictSpedCommandCenter districtId="d1" />);
+    const countedTile = ariaLabelled(/^Annual reviews due in 30 days:/);
+    expect(countedTile.getAttribute("aria-label")).toContain("14");
+  });
+
+  it("renders the governance boundary callout keeping Invitations, Professional Assignments, and IEP Decision Rights distinct", async () => {
+    await render(<DistrictSpedCommandCenter districtId="d1" />);
+    expect(text()).toContain("Governance & authority boundaries");
+    expect(text()).toContain("Invitations");
+    expect(text()).toContain("Professional Assignments");
+    expect(text()).toContain("IEP Decision Rights");
+    expect(container!.querySelector('a[href="/admin/district/invitations"]')).toBeTruthy();
+    expect(container!.querySelector('a[href="/admin/district/admins"]')).toBeTruthy();
+  });
+
+  it("handles 401 expired session and 410 retired route cleanly", async () => {
+    getDistrictSpedSummary.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<DistrictSpedCommandCenter districtId="d1" />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getDistrictSpedSummary.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Retired" } });
+    await render(<DistrictSpedCommandCenter districtId="d1" />);
+    expect(text()).toMatch(/retired/i);
+  });
+});

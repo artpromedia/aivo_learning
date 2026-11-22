@@ -45,7 +45,9 @@ record.
    never grow.
 2. **Frozen wire contracts.** `@aivo/iep-contracts` V1 is the shared
    vocabulary (38 domain entities, closed agent mode/action/tool/refusal
-   vocabularies, 23-kind typed patch union in which placement and
+   vocabularies, 23-kind typed patch union (24 since 2026-11-22: the
+   additive `set_effective_start`, so an amendment can take effect on a
+   later date) in which placement and
    eligibility are structurally absent, issue-list validators, golden
    fixtures, generated JSON Schemas with a drift gate). Additive-only;
    breaking changes are a V2 with adapters.
