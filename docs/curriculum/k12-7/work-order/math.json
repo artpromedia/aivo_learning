@@ -3762,7 +3762,9 @@
       ]
      }
     ],
-    "templates": []
+    "templates": [
+     "nova.all-tutors.v1"
+    ]
    },
    "evidence": {
     "kind": "item",
@@ -24833,6 +24835,8 @@
      }
     ],
     "templates": [
+     "nova.comparing-fractions.v1",
+     "nova.fractions-number-line.v1",
      "nova.unit-fractions.v1"
     ]
    },
@@ -36557,7 +36561,9 @@
       ]
      }
     ],
-    "templates": []
+    "templates": [
+     "nova.coordinate-plane.v1"
+    ]
    },
    "evidence": {
     "kind": "item",
@@ -46415,7 +46421,9 @@
       ]
      }
     ],
-    "templates": []
+    "templates": [
+     "nova.balance-equations.v1"
+    ]
    },
    "evidence": {
     "kind": "item",
@@ -79244,7 +79252,9 @@
       ]
      }
     ],
-    "templates": []
+    "templates": [
+     "nova.linear-functions.v1"
+    ]
    },
    "evidence": {
     "kind": "item",

@@ -46,7 +46,6 @@ import {
 const shortHash = (h: string) => h.slice(0, 12);
 const TOPICS: FamilyRequestTopic[] = ["goal", "support", "service", "child", "meeting", "other"];
 const KNOWN_KINDS = new Set(["submitted", "amended", "family_reply", "withdrawn", "acknowledged", "review_started", "staff_response", "closed"]);
-const RECONNECT_AUTH_COPY = "Reconnect to verify your permissions before taking this action.";
 
 function Btn({
   label,
@@ -79,6 +78,7 @@ function Btn({
 
 export function FamilySignatureCard({ versionId, offline }: { versionId: string | null; offline: boolean }) {
   const t = useTranslations("familyIep.decide.sign");
+  const ti = useTranslations("mobileAccessAndIep");
   const errorText = useErrorText();
   const app = useApp();
   const authorityUnverified = Boolean(app?.authorityUnverified);
@@ -96,7 +96,7 @@ export function FamilySignatureCard({ versionId, offline }: { versionId: string 
   let body: React.ReactNode;
   if (!versionId) body = <Text style={s.muted}>{t("noVersionBody")}</Text>;
   else if (offline) body = <Text style={s.muted}>{t("loadFailed")}</Text>;
-  else if (authorityUnverified) body = <Text style={s.muted} testID="family-signature-authority-unverified">{RECONNECT_AUTH_COPY}</Text>;
+  else if (authorityUnverified) body = <Text style={s.muted} testID="family-signature-authority-unverified">{ti("reconnectAction")}</Text>;
   else if (res.status === "loading") body = <Loading />;
   else if (res.status === "error" || !res.data) {
     body = isPermissionDenied(res.status === "error" ? res.error : undefined) ? (
@@ -188,6 +188,7 @@ export function FamilySignatureCard({ versionId, offline }: { versionId: string 
 
 export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerId: string; versionId: string | null; offline: boolean }) {
   const t = useTranslations("familyIep.engage.track");
+  const ti = useTranslations("mobileAccessAndIep");
   const tr = useTranslations("familyIep.engage.request");
   const errorText = useErrorText();
   const app = useApp();
@@ -256,7 +257,7 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
         {offline ? (
           <Text style={s.muted}>{tr("sendFailed")}</Text>
         ) : authorityUnverified ? (
-          <Text style={s.muted} testID="family-requests-authority-unverified">{RECONNECT_AUTH_COPY}</Text>
+          <Text style={s.muted} testID="family-requests-authority-unverified">{ti("reconnectAction")}</Text>
         ) : (
           <>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }} accessibilityRole="radiogroup">
@@ -367,6 +368,7 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
  */
 export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; offline: boolean }) {
   const t = useTranslations("familyIep.engage.reports");
+  const ti = useTranslations("mobileAccessAndIep");
   const app = useApp();
   const authorityUnverified = Boolean(app?.authorityUnverified);
   const list = useData<{ reports: FamilyProgressReportSummaryWire[] }>(() => listFamilyProgressReports(learnerId), [learnerId], { reports: [] });
@@ -395,7 +397,7 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
       list.reload();
       return;
     }
-    setNotice({ ok: false, text: "Could not open this progress report right now." });
+    setNotice({ ok: false, text: ti("reportOpenError") });
   };
 
   const acknowledge = async (report: FamilyProgressReportSummaryWire) => {
@@ -421,7 +423,7 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
 
   let body: React.ReactNode;
   if (offline) body = <Text style={s.muted}>{t("offline")}</Text>;
-  else if (authorityUnverified) body = <Text style={s.muted} testID="family-reports-authority-unverified">{RECONNECT_AUTH_COPY}</Text>;
+  else if (authorityUnverified) body = <Text style={s.muted} testID="family-reports-authority-unverified">{ti("reconnectAction")}</Text>;
   else if (list.status === "loading") body = <Loading />;
   else if (list.status === "error") {
     body = isPermissionDenied(list.error) ? <Text style={s.muted}>{t("deniedBody")}</Text> : <ErrorState onRetry={list.reload} />;
@@ -438,14 +440,14 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
               <Text style={s.muted}>{t("goalCount", { count: report.goalCount })}</Text>
               {viewedAt ? (
                 <Text style={s.muted} testID={`family-report-viewed-${report.id}`}>
-                  {`Viewed on ${new Date(viewedAt).toLocaleDateString()} · viewing is recorded separately from receipt acknowledgment, consent, or signature`}
+                  {ti("reportViewed", { date: new Date(viewedAt).toLocaleDateString() })}
                 </Text>
               ) : null}
               <View style={s.reportActions}>
                 <Btn
                   tone="outline"
                   testID={`family-report-view-${report.id}`}
-                  label={viewingId === report.id ? "Opening…" : `View report — ${report.periodLabel}`}
+                  label={viewingId === report.id ? ti("reportOpening") : ti("reportView", { period: report.periodLabel })}
                   disabled={viewingId !== null || busy !== null}
                   onPress={() => void viewReport(report)}
                 />
@@ -470,9 +472,9 @@ export function FamilyReportsCard({ learnerId, offline }: { learnerId: string; o
                       {g.statement ? <Text style={s.bodyStrong}>{g.statement}</Text> : null}
                       {g.progress ? <Text style={s.body}>{g.progress}</Text> : null}
                       {g.narrative ? <Text style={s.muted}>{g.narrative}</Text> : null}
-                      {g.snapshotAsOf ? <Text style={s.muted}>{`Snapshot as of ${g.snapshotAsOf}`}</Text> : null}
+                      {g.snapshotAsOf ? <Text style={s.muted}>{ti("snapshotAsOf", { date: g.snapshotAsOf })}</Text> : null}
                       {g.snapshotStale ? (
-                        <Text style={s.muted}>Newer observations were logged after this report snapshot.</Text>
+                        <Text style={s.muted}>{ti("reportSnapshotStale")}</Text>
                       ) : null}
                     </View>
                   ))}

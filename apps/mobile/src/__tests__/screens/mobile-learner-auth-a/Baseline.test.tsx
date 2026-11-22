@@ -39,6 +39,7 @@ const translations = {
   "mobile.pages.baseline.unsupportedTitle": "This discovery isn't ready for {name}'s level",
   "mobile.pages.baseline.unsupportedSub": "The reviewed activity bank cannot measure this grade band yet.",
   "mobile.pages.baseline.answeredDone": "Answered {answered} items",
+  "mobileAccessAndIep.accessSnapshotExpires": "Using your last authorized access settings · expires {expires}",
 };
 
 const firstItem = {

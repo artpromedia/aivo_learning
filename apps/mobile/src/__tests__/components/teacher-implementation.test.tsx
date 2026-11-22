@@ -45,6 +45,7 @@ jest.mock("@mobile/lib/api/iepCanonical", () => ({
 }));
 
 import { TeacherImplementation } from "@mobile/screens/TeacherImplementation";
+import { LocaleProvider } from "@mobile/i18n";
 
 const ok = (data: unknown) => Promise.resolve({ status: "success", data });
 const err = (code: string, message = code) =>
@@ -226,6 +227,22 @@ describe("TeacherImplementation mobile parity", () => {
     // Lapsed plan is explicitly labeled lapsed, never "active since".
     expect(screen.getByTestId("inbox-plan-status-l-lapsed")).toHaveTextContent("Plan lapsed");
     expect(screen.getByText(/Plan lapsed · Version 2 ended/)).toBeTruthy();
+  });
+
+  it("formats plural upcoming duties using the English fallback when a locale lacks the mobile copy", async () => {
+    const learner = INBOX_DATA.learners[0];
+    const upcoming = learner.responsibilities[1];
+    mockGetInbox.mockReturnValue(ok({
+      ...INBOX_DATA,
+      learners: [{
+        ...learner,
+        responsibilities: [...learner.responsibilities, { ...upcoming, id: "resp-sched-2" }],
+        pendingAcknowledgmentCount: 2,
+      }],
+    }));
+    render(<LocaleProvider initialLocale="es"><TeacherImplementation /></LocaleProvider>);
+
+    expect(await screen.findByTestId("inbox-upcoming-duty-l-1")).toHaveTextContent(/Includes 2 upcoming Version 4 duties/);
   });
 
   it("renders scheduled version header, scheduledAccommodations What changed diff, and allows early ack of appliesFromScheduledVersion duties", async () => {

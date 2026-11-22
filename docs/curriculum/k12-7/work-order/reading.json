@@ -8459,7 +8459,9 @@
       ]
      }
     ],
-    "templates": []
+    "templates": [
+     "sage.all-tutors.v1"
+    ]
    },
    "evidence": {
     "kind": "item",
@@ -38511,7 +38513,9 @@
       ]
      }
     ],
-    "templates": []
+    "templates": [
+     "sage.words-and-their-meanings.v1"
+    ]
    },
    "evidence": {
     "kind": "item",
@@ -39565,7 +39569,9 @@
       ]
      }
     ],
-    "templates": []
+    "templates": [
+     "sage.reading-for-meaning.v1"
+    ]
    },
    "evidence": {
     "kind": "item",

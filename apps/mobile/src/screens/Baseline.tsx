@@ -98,6 +98,7 @@ function BaselineRunner({
   initialPhase,
 }: BaselineProps) {
   const t = useTranslations("mobile.pages.baseline");
+  const tm = useTranslations("mobileAccessAndIep");
   const tob = useTranslations("onboarding.baseline");
   const tae = useTranslations("assessmentEcosystem.baseline");
   const tas = useTranslations("assessmentEcosystem.baseline.accessStates");
@@ -653,9 +654,9 @@ function BaselineRunner({
       <MobileThemeProvider tone={tone}>
         <View style={s.center}>
           <MobileCard style={s.card} testID="baseline-access-context-unavailable">
-            <Text style={s.title}>Getting your support settings ready</Text>
+            <Text style={s.title}>{tm("accessUnavailableTitle")}</Text>
             <Text style={s.sub}>
-              We could not confirm your accessibility settings right now, so nothing was started or scored. Try again in a moment.
+              {tm("accessUnavailableBody")}
             </Text>
             <MobileButton label={t("tryAgain")} onPress={start} testID="baseline-access-context-retry" />
             <MobileButton
@@ -730,8 +731,8 @@ function BaselineRunner({
             <View style={s.warmup}>
               <Text style={s.warmupText}>
                 {snapshotAvailability.expiresAt
-                  ? `Using your last authorized access settings · expires ${snapshotAvailability.expiresAt}`
-                  : "Using your last authorized access settings"}
+                  ? tm("accessSnapshotExpires", { expires: snapshotAvailability.expiresAt })
+                  : tm("accessSnapshot")}
               </Text>
             </View>
           </View>
@@ -739,10 +740,10 @@ function BaselineRunner({
         {reducedMotion || reducedAudio ? (
           <View style={s.itemTop}>
             {reducedMotion ? (
-              <Text style={s.progress} testID="baseline-reduced-motion">Reduced motion on</Text>
+              <Text style={s.progress} testID="baseline-reduced-motion">{tm("reducedMotion")}</Text>
             ) : null}
             {reducedAudio ? (
-              <Text style={s.progress} testID="baseline-reduced-audio">Reduced audio on</Text>
+              <Text style={s.progress} testID="baseline-reduced-audio">{tm("reducedAudio")}</Text>
             ) : null}
           </View>
         ) : null}

@@ -81,6 +81,7 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
   const tf = useTranslations("parent.learningProfile.fourAreas");
   const tc = useTranslations("common");
   const tMeta = useTranslations("mobile.components.learnerMeta");
+  const ti = useTranslations("mobileAccessAndIep");
   const app = useApp();
   const { detail, setScreen } = app;
   const authorityUnverified = Boolean(app?.authorityUnverified);
@@ -228,8 +229,8 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
           )}
           <Text style={st.note} testID="learning-profile-offline-freshness">
             {cached.expiresAt
-              ? `Last updated ${new Date(cached.cachedAt).toLocaleString()} · Expires ${new Date(cached.expiresAt).toLocaleString()}`
-              : `Last updated ${new Date(cached.cachedAt).toLocaleString()}`}
+              ? ti("cacheFreshness", { updated: new Date(cached.cachedAt).toLocaleString(), expires: new Date(cached.expiresAt).toLocaleString() })
+              : ti("cacheUpdated", { updated: new Date(cached.cachedAt).toLocaleString() })}
           </Text>
         <View style={st.headerCard}>
           <HeaderFact label={t("enrolledGrade")} value={profileGradeText(tMeta, cached.projection.exactEnrolledGrade, t("notSet"))} />
@@ -329,13 +330,13 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
         <Text style={st.body}>{t("ackBody", { version: view.profileVersion })}</Text>
         {authorityUnverified ? (
           <Text style={st.body} testID="learning-profile-authority-unverified" accessibilityRole="alert">
-            Reconnect to verify your permissions before acknowledging this learning profile revision.
+            {ti("profileAuthority")}
           </Text>
         ) : null}
         {ackState.kind === "done" && <Text style={[st.body, { color: T.primaryDeep }]}>{t("ackDoneApproved")}</Text>}
         {ackState.kind === "reconnect_required" && (
           <Text style={st.body} testID="learning-profile-reconnect-required" accessibilityRole="alert">
-            Reconnect to verify your authority before acknowledging this profile revision. Nothing was queued or recorded.
+            {ti("profileReconnect")}
           </Text>
         )}
         {ackState.kind === "superseded" && <Text style={st.body}>{t("ackSuperseded")}</Text>}

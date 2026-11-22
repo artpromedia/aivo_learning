@@ -49,6 +49,7 @@ export function CanonicalIepRoute({ audience, render }: {
   const { detail, currentUser, setDetail, setActiveLearnerId, setScreen, goBack, canGoBack } = useApp();
   const activeLearnerId = useLearnerApiId();
   const t = useTranslations("mobileFoundation");
+  const ti = useTranslations("mobileAccessAndIep");
   const detailLearner = detail?.kind === "learner" ? detail : null;
   const learnerId = detailLearner?.id ?? (audience === "family" ? activeLearnerId : null);
   const actorId = currentUser?.userId;
@@ -164,12 +165,12 @@ export function CanonicalIepRoute({ audience, render }: {
       <View testID="canonical-wrong-child-denied" style={s.deniedWrap}>
         <MobileState
           kind="permission"
-          title="You don't have access to this child's IEP"
-          reason="This link points to a learner outside your permitted access. Your previous child view has been cleared."
+          title={ti("wrongChildTitle")}
+          reason={ti("wrongChildReason")}
         />
         <View style={s.deniedAction}>
           <MobileButton
-            label={audience === "family" ? "Return to your children" : "Return to your caseload"}
+            label={ti(audience === "family" ? "returnChildren" : "returnCaseload")}
             onPress={returnToChildren}
             testID="canonical-return-to-children"
           />
@@ -193,7 +194,7 @@ export function CanonicalIepRoute({ audience, render }: {
       <View>
         <View style={s.freshnessBar} testID="canonical-offline-freshness" accessibilityRole="text">
           <Text style={s.freshnessText}>
-            {`Last updated ${formatShortTimestamp(cached.cachedAt)} · Expires ${formatShortTimestamp(cached.expiresAt)}`}
+            {ti("cacheFreshness", { updated: formatShortTimestamp(cached.cachedAt), expires: formatShortTimestamp(cached.expiresAt) })}
           </Text>
         </View>
         {render({

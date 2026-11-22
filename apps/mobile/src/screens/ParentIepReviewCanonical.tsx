@@ -121,6 +121,7 @@ function ParentIepReviewCanonicalContent({
   reload: () => void;
 }) {
   const t = useTranslations("iep.parentReviewCanonical");
+  const ti = useTranslations("mobileAccessAndIep");
   const staleMinutes = offline && dataAsOfMs ? Math.max(0, Math.round((Date.now() - dataAsOfMs) / 60000)) : null;
   const planStatus = resolveFamilyPlanStatus(overview);
   const scheduled = overview.scheduledVersion ?? null;
@@ -143,14 +144,14 @@ function ParentIepReviewCanonicalContent({
         <View style={s.lapsedBanner} accessibilityRole="text" testID="parent-iep-plan-lapsed">
           <View style={s.rowBetween}>
             <Text style={s.lapsedTitle}>
-              {`Plan lapsed — Version ${overview.version.versionNumber}`}
+              {ti("parentLapsedTitle", { version: overview.version.versionNumber })}
             </Text>
-            <Pill label="◷ Plan lapsed" color={C.warnInk} bg={C.warnWash} />
+            <Pill label={ti("parentLapsedBadge")} color={C.warnInk} bg={C.warnWash} />
           </View>
           <Text style={s.lapsedBody}>
             {overview.version.effectiveEnd
-              ? `Version ${overview.version.versionNumber} ended on ${overview.version.effectiveEnd} and is no longer active. It is shown for reference until a new version takes effect.`
-              : `Version ${overview.version.versionNumber} is no longer active. It is shown for reference until a new version takes effect.`}
+              ? ti("parentLapsedEnded", { version: overview.version.versionNumber, date: overview.version.effectiveEnd })
+              : ti("parentLapsed", { version: overview.version.versionNumber })}
           </Text>
         </View>
       ) : planStatus === "in_force" && overview.version ? (
@@ -161,16 +162,16 @@ function ParentIepReviewCanonicalContent({
                 ? t("versionInEffect", { number: overview.version.versionNumber, date: overview.version.effectiveStart })
                 : t("versionOnly", { number: overview.version.versionNumber })}
             </Text>
-            <Pill label="● In force" color={C.successInkDeep} bg={C.successWash} />
+            <Pill label={ti("parentInForceBadge")} color={C.successInkDeep} bg={C.successWash} />
           </View>
           {overview.version.effectiveEnd ? (
-            <Text style={s.mutedNote}>{`Effective through ${overview.version.effectiveEnd}`}</Text>
+            <Text style={s.mutedNote}>{ti("effectiveThrough", { date: overview.version.effectiveEnd })}</Text>
           ) : null}
         </View>
       ) : planStatus === "scheduled_only" ? (
         <View style={s.versionRow} accessibilityRole="text" testID="parent-iep-plan-scheduled-only">
-          <Text style={s.versionRowText}>No IEP version is currently in force.</Text>
-          <Text style={s.mutedNote}>An upcoming IEP version has been scheduled below.</Text>
+          <Text style={s.versionRowText}>{ti("parentNoneInForce")}</Text>
+          <Text style={s.mutedNote}>{ti("parentScheduledBelow")}</Text>
         </View>
       ) : (
         <EmptyState title={t("noActivePlanTitle")} body={t("noActivePlanBody")} />
@@ -181,12 +182,12 @@ function ParentIepReviewCanonicalContent({
           <View style={s.rowBetween}>
             <Text style={s.scheduledTitle}>
               {scheduled.effectiveStart
-                ? `Upcoming Version ${scheduled.versionNumber} · takes effect ${scheduled.effectiveStart}`
-                : `Upcoming Version ${scheduled.versionNumber}`}
+                ? ti("parentUpcomingEffective", { version: scheduled.versionNumber, date: scheduled.effectiveStart })
+                : ti("upcomingVersion", { version: scheduled.versionNumber })}
             </Text>
-            <Pill label="◷ Upcoming" color={C.infoInkSky} bg={C.infoWashSky} />
+            <Pill label={ti("parentUpcomingBadge")} color={C.infoInkSky} bg={C.infoWashSky} />
           </View>
-          <Text style={s.mutedNote}>This scheduled version is upcoming and has not taken effect yet.</Text>
+          <Text style={s.mutedNote}>{ti("parentScheduledNote")}</Text>
         </View>
       ) : null}
 
@@ -197,26 +198,26 @@ function ParentIepReviewCanonicalContent({
             <View key={g.id} style={s.item}>
               <Text style={s.itemEyebrow}>{g.domain}</Text>
               <Text style={s.itemTitle}>{g.statement}</Text>
-              <Text style={s.body}>{g.progress && g.progress.trim() ? g.progress : "No released progress yet."}</Text>
+              <Text style={s.body}>{g.progress && g.progress.trim() ? g.progress : ti("noReleasedProgress")}</Text>
               {g.snapshotAsOf === null ? (
                 <Text style={s.mutedNote} testID={`goal-no-released-progress-${g.id}`}>
-                  No released progress yet.
+                  {ti("noReleasedProgress")}
                 </Text>
               ) : null}
               {g.snapshotAsOf ? (
                 <Text style={s.mutedNote} testID={`goal-snapshot-as-of-${g.id}`}>
-                  {`Snapshot as of ${g.snapshotAsOf}`}
+                  {ti("snapshotAsOf", { date: g.snapshotAsOf })}
                 </Text>
               ) : null}
               {g.latestObservationAt ? (
                 <Text style={s.mutedNote} testID={`goal-latest-observation-${g.id}`}>
-                  {`Latest observation ${g.latestObservationAt}`}
+                  {ti("latestObservation", { date: g.latestObservationAt })}
                 </Text>
               ) : null}
               {g.snapshotStale === true ? (
                 <View style={s.staleSnapshotBox} testID={`goal-snapshot-stale-${g.id}`} accessibilityRole="text">
                   <Text style={s.staleSnapshotText}>
-                    ◷ Newer observations have been logged since this released progress snapshot. Official progress updates when the team releases the next snapshot.
+                    {ti("releasedSnapshotStale")}
                   </Text>
                 </View>
               ) : null}
@@ -246,7 +247,7 @@ function ParentIepReviewCanonicalContent({
                 </View>
                 {n.deliveryState === "delivery_failed" ? (
                   <Text style={s.noticeFailedNote} testID={`notice-delivery-failed-${n.id}`}>
-                    This official notice was issued by the school and is still available here, even though automatic delivery did not go through.
+                    {ti("noticeDeliveryFailed")}
                   </Text>
                 ) : null}
               </View>
@@ -280,6 +281,7 @@ function ParentIepReviewCanonicalContent({
 
 function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boolean }) {
   const t = useTranslations("iep.parentReviewCanonical");
+  const ti = useTranslations("mobileAccessAndIep");
   const app = useApp();
   const authorityUnverified = Boolean(app?.authorityUnverified);
   const blocked = offline || authorityUnverified;
@@ -317,7 +319,7 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
         <Text style={s.mutedNote}>{t("consentOffline")}</Text>
       ) : authorityUnverified ? (
         <Text style={s.mutedNote} testID="consent-authority-unverified">
-          Reconnect to verify your permissions before making consent decisions.
+          {ti("consentAuthority")}
         </Text>
       ) : (
         <>
