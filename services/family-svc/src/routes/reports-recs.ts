@@ -120,7 +120,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     // not errored, because the list itself is an ordinary progress read.
     const can = {
       ...read.can,
-      iep: read.can.iep && (await familyIepAccessDenial(db, learnerId, read.via)) === null,
+      iep: read.can.iep && (await familyIepAccessDenial(db, read.claims, learnerId, read.via)) === null,
     };
     const asIso = (d: Date | null | undefined) => (d instanceof Date ? d.toISOString() : new Date().toISOString());
     const reports: Array<{
@@ -789,7 +789,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     // IEP milestones follow the same two conditions as the reports list.
     const can = {
       ...read.can,
-      iep: read.can.iep && (await familyIepAccessDenial(db, learnerId, read.via)) === null,
+      iep: read.can.iep && (await familyIepAccessDenial(db, read.claims, learnerId, read.via)) === null,
     };
     const rows = await db.select().from(learnerMilestones).where(eq(learnerMilestones.learnerId, learnerId)).orderBy(desc(learnerMilestones.createdAt)).limit(20);
     return rows.filter((m) => can.iep || (ACTIVITY_KIND[m.type] ?? "lesson") !== "iep").map((m) => ({

@@ -131,10 +131,10 @@ async function inviteTeamMember(
   return res.json;
 }
 
-/** Family per-family setup: tenant + verified parent + learner + premium plan. */
+/** Family setup with either a consumer plan or a provisioned enterprise contract. */
 async function newFamily(
   gradeLevel = "3",
-  opts: { withConsent?: boolean } = {},
+  opts: { withConsent?: boolean; multiMemberTeam?: boolean } = {},
 ): Promise<{
   tenantId: string;
   parent: SeededUser;
@@ -145,6 +145,21 @@ async function newFamily(
   const parent = await seedUser(stack, tenantId, "PARENT", "E2E Parent");
   const learnerId = await seedLearner(stack, tenantId, parent.id, "E2E Learner", gradeLevel);
   await seedPremiumPlan(stack, learnerId, tenantId, parent.id);
+  if (opts.multiMemberTeam) {
+    const [contract] = await stack.sql<{ id: string }>(
+      `INSERT INTO enterprise_contracts
+         (tenant_id, organization_name, status, collaboration_limits_provisioned,
+          parent_invited_teachers_per_learner, parent_invited_therapists_per_learner)
+       VALUES ($1, 'Baseline E2E', 'active', true, 2, 2) RETURNING id`,
+      [tenantId],
+    );
+    await stack.sql(
+      `UPDATE learner_plan_assignments
+       SET plan_id = 'enterprise', sponsorship_type = 'enterprise', enterprise_contract_id = $1
+       WHERE learner_id = $2`,
+      [contract.id, learnerId],
+    );
+  }
   // Guardian consent, exactly like real onboarding records it (the web
   // consent step mirrors to the governance ledger): baseline readiness fails
   // closed without it (BD-1 item 2), so the fixture grants it durably.
@@ -723,7 +738,7 @@ test.describe("baseline readiness — real services", () => {
   // Scenarios 13 + 14 — role_any vs member_specific anchoring.
   // ═══════════════════════════════════════════════════════════════════════
   test("S13: a role_any teacher requirement is satisfied by ANY accepted teacher's requirement-grade submission", async () => {
-    const fam = await newFamily();
+    const fam = await newFamily("3", { multiMemberTeam: true });
     await submitParentAssessment(fam.learnerId, fam.parentToken);
     await acceptedMember(fam, "TEACHER", "RoleAny Teacher One");
     const teacher2 = await acceptedMember(fam, "TEACHER", "RoleAny Teacher Two");
@@ -743,7 +758,7 @@ test.describe("baseline readiness — real services", () => {
   });
 
   test("S14: a member_specific teacher requirement is NOT satisfied by a different accepted teacher", async () => {
-    const fam = await newFamily();
+    const fam = await newFamily("3", { multiMemberTeam: true });
     await submitParentAssessment(fam.learnerId, fam.parentToken);
     const anchored = await acceptedMember(fam, "TEACHER", "Anchored Teacher");
     const other = await acceptedMember(fam, "TEACHER", "Other Teacher");
@@ -780,7 +795,7 @@ test.describe("baseline readiness — real services", () => {
   // Scenario 15 — discipline_any(speech) is not satisfied by an OT.
   // ═══════════════════════════════════════════════════════════════════════
   test("S15: a speech-discipline therapist requirement is not satisfied by an occupational therapist", async () => {
-    const fam = await newFamily();
+    const fam = await newFamily("3", { multiMemberTeam: true });
     await submitParentAssessment(fam.learnerId, fam.parentToken);
     const ot = await acceptedMember(fam, "THERAPIST", "E2E OT", { specialty: "occupational" });
     const slp = await acceptedMember(fam, "THERAPIST", "E2E SLP", { specialty: "speech" });

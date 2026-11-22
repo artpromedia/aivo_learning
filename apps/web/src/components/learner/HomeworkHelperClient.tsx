@@ -354,7 +354,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
         }
         footer={
           <div className="flex w-full flex-col gap-2">
-            <Button fullWidth onClick={() => router.push("/learner/home")}>
+            <Button fullWidth onClick={() => router.push("/learner")}>
               {msg("paused.backToLessons", "Go to regular lessons")}
             </Button>
             <Button variant="ghost" fullWidth onClick={() => setHomeworkPaused(null)}>

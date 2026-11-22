@@ -78,7 +78,7 @@ const fromRoot = (f) => path.relative(root, f).replaceAll("\\", "/");
 // `(iep-workspace)` is the learner IEP workspace split out of `(staff)` so its
 // gate can also admit the school-console SPED roles (apps/web
 // lib/iep/workspaceAccess.ts); it is still a staff surface.
-const GROUP_PERSONAS = { "(auth)": "public", "(marketing)": "public", "(staff)": "staff", "(iep-workspace)": "staff" };
+const GROUP_PERSONAS = { "(auth)": "public", "(marketing)": "public", "(approved-marketing)": "public", "(staff)": "staff", "(iep-workspace)": "staff" };
 const SEGMENT_PERSONAS = {
   "": "public",
   learner: "learner",

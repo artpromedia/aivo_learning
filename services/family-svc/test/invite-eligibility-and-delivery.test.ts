@@ -94,7 +94,7 @@ async function tokenFor(claims: Record<string, unknown>) {
   return signJWT(claims, "10m");
 }
 
-/** A family on a paid plan. A co-parent seat needs `premium`; the others fit `pro`. */
+/** A family on a paid plan. Co-parent and teacher seats require `premium`. */
 async function setupLearner(db: any, planId: "pro" | "premium" = "pro") {
   const { tenants, users, learners, learnerPlanAssignments } = await import("@aivo/db");
   const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
@@ -166,7 +166,7 @@ test("mayAutoAcceptInvite: only a verified account that already holds the invite
 
 test("a verified account that already holds the invited role is seated at once — and the response says no email was sent", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const { learnerId, token } = await setupLearner(db);
+  const { learnerId, token } = await setupLearner(db, "premium");
   const teacher = await existingAccount(db, "TEACHER", true);
 
   const res = await invite(app, token, learnerId, "teachers", teacher.email);
@@ -193,8 +193,8 @@ test("an account with another role, or an unverified address, is never seated si
     ["a teacher's account invited as a CO-PARENT", "parents", learnerParents, learnerParents.parentEmail, "userId", await existingAccount(db, "TEACHER", true)],
   ] as const) {
     // The plan allows one seat per role, so each case has its own family
-    // (a co-parent seat needs the premium plan).
-    const { learnerId, token } = await setupLearner(db, kind === "parents" ? "premium" : "pro");
+    // (co-parent and teacher seats need the premium plan).
+    const { learnerId, token } = await setupLearner(db, kind === "caregivers" ? "pro" : "premium");
     commsCalls = [];
     const res = await invite(app, token, learnerId, kind, account.email);
     assert.equal(res.statusCode, 201, `${label}: ${res.body}`);
@@ -274,7 +274,7 @@ test("the explicit accept binds only an account that holds the invited role; any
   const { app, db } = await bootstrap();
   const { learnerTeachers, auditEvents } = await import("@aivo/db");
   const { eq, and } = await import("drizzle-orm");
-  const { learnerId, token } = await setupLearner(db);
+  const { learnerId, token } = await setupLearner(db, "premium");
 
   // A parent's verified account is invited as a TEACHER: the ordinary
   // single-use invitation goes out (it is not seated silently).

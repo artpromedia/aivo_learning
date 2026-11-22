@@ -16,7 +16,7 @@ import { TodayTasksV2Schema, TodayTasksVMSchema } from "@aivo/tutor-surface-prot
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET(req?: Request) {
+export async function GET(req: Request) {
   return guard(async () => {
     const auth = await authorizeLearnerRead("progress:read");
     if (auth instanceof NextResponse) return auth;
@@ -24,9 +24,8 @@ export async function GET(req?: Request) {
       return fail("FORBIDDEN", "The Today Plan is a learner surface", 403);
     }
     const wantsV2 =
-      req !== undefined &&
-      (new URL(req.url).searchParams.get("schemaVersion") === "2" ||
-        req.headers.get("x-aivo-today-schema-version") === "2");
+      new URL(req.url).searchParams.get("schemaVersion") === "2" ||
+      req.headers.get("x-aivo-today-schema-version") === "2";
 
     const db = await getDb();
     const { plan } = await readTodayPlan(db, auth.actor, new Date());

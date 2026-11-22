@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { MarketingPageView } from "@/components/marketing/MarketingPageView";
-import ApprovedFamilySite from "@/components/marketing/approved-family/ApprovedFamilySite";
+import ApprovedFamilySite from "@/components/marketing/approved-family/ApprovedMarketingPage";
 import { approvedFamilyRoutes } from "@/components/marketing/approved-family/routes";
+import { FamilyPricingExperience } from "@/components/marketing/pricing/FamilyPricingExperience";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
 import {
   SITE_URL,
@@ -23,12 +24,16 @@ const PATH = "/pricing";
 
 const APPROVED_PRICING_FAQ = [
   {
-    q: "What is included in Aivo Free?",
-    a: "Aivo Free includes the Discovery assessment, 60 minutes of regular learning each week after Discovery, and 2 parent accounts for one learner.",
+    q: "Can a teacher join my child's team?",
+    a: "Care-team invitations depend on the plan. See the included seats in the plan details above.",
   },
   {
-    q: "How do Pro and Premium compare?",
-    a: "Aivo Pro ($119/month) includes 2 parents, 1 caregiver, 2 hours of Homework Helper each month, and 1 monthly parent IEP progress report. Aivo Premium ($149.99/month) includes 2 parents, up to 3 caregivers, 1 therapist, 1 optional teacher, unlimited Homework Helper, and weekly parent IEP progress reports.",
+    q: "What does the Homework Helper allowance cover?",
+    a: "Homework Helper use is separate from regular learning time. See the allowance in each plan above.",
+  },
+  {
+    q: "What is in an IEP progress report?",
+    a: "Parent IEP reports bring together practice observations and recommendations. Availability and cadence depend on the plan.",
   },
 ];
 
@@ -45,7 +50,7 @@ export async function generateMetadata({
   const description =
     audience === "schools"
       ? audienceText("schoolsSubtitle")
-      : "Start with Aivo Free to assess your child and try weekly learning. Compare Free, Pro ($119/month), and Premium ($149.99/month) family plans.";
+      : "Compare Aivo family plans and choose the support your child needs.";
   return {
     title: { absolute: title },
     description,
@@ -91,7 +96,25 @@ export default async function PricingPage({
     <>
       <JsonLd graph={graph} />
       <MarketingPageView route={PATH} />
-      <ApprovedFamilySite page={audience === "schools" ? "educators" : "pricing"} routes={routes} />
+      <ApprovedFamilySite
+        page={audience === "schools" ? "educators" : "pricing"}
+        routes={routes}
+        pricingContent={audience === "families" ? (
+          <>
+            <FamilyPricingExperience vm={vm} retryHref={PATH} appearance="approved" />
+            {!vm.degraded && (
+              <section className="section bgsage">
+                <div className="wrap">
+                  <h2>Questions families ask</h2>
+                  {APPROVED_PRICING_FAQ.map(({ q, a }) => (
+                    <details key={q}><summary>{q}</summary><p>{a}</p></details>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        ) : undefined}
+      />
     </>
   );
 }

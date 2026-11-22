@@ -1,5 +1,6 @@
 import { render, fireEvent, act } from "@testing-library/react-native";
 import * as React from "react";
+import { StyleSheet } from "react-native";
 import { DomainTaskPanel } from "../../components/lessonShellDomain";
 import type { Step } from "@aivo/lesson-shell";
 
@@ -30,9 +31,9 @@ describe("D03 mobile domain surfaces", () => {
   it("EchoComm AAC board sends joined message", () => {
     const { getByText, onRespond } = panel("ECHO-COMM@v1", { aacBoard: ["want"] }, true, jest.fn());
     const boardLegend = getByText("domain.echo.boardAria");
-    expect(boardLegend.props.style).toEqual(expect.arrayContaining([
-      expect.objectContaining({ position: "absolute", width: 1, height: 1, opacity: 0 }),
-    ]));
+    expect(StyleSheet.flatten(boardLegend.props.style)).toMatchObject({
+      position: "absolute", width: 1, height: 1, opacity: 0,
+    });
     fireEvent.press(getByText("want"));
     fireEvent.press(getByText("domain.send"));
     expect(onRespond).toHaveBeenCalledWith({ message: "want" });

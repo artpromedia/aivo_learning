@@ -65,7 +65,7 @@ function uniq(p: string) {
   return `${p}-${Date.now()}-${counter}`;
 }
 
-/** Tenant + parent + learner (pro plan: 1 teacher seat) + a teacher user. */
+/** Tenant + parent + learner (premium plan: 1 teacher seat) + a teacher user. */
 async function setupWorld(db: any) {
   const { tenants, users, learners, learnerPlanAssignments } = await import("@aivo/db");
   const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
@@ -98,14 +98,14 @@ async function setupWorld(db: any) {
       schoolingMode: "in_school",
     } as any)
     .returning();
-  // Pro plan → one teacher seat, so the invite path can reserve it.
+  // Premium provides one teacher seat, so the invite path can reserve it.
   await db
     .insert(learnerPlanAssignments)
     .values({
       learnerId: learner.id,
       tenantId: t.id,
       accountOwnerId: parent.id,
-      planId: "pro",
+      planId: "premium",
       planVersion: PLAN_CATALOG_VERSION,
       status: "active",
       sponsorshipType: "consumer",

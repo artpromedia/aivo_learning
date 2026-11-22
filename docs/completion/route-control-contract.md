@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 381 | 297 | 736 |
+| apps/web | 385 | 297 | 743 |
 | apps/platform-admin | 81 | 17 | 707 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 108 (108 registered) | — | 296 |
-| **Repo** | **477 + 108 screens** | **324** | **1809** |
+| **Repo** | **481 + 108 screens** | **324** | **1816** |
 
 ## apps/web
 
@@ -116,7 +116,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/caregiver/resources/[slug]` | caregiver | — |
 | `/caregiver/sessions` | caregiver | getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>updateNotificationPreferences (service → services/comms-svc) |
 | `/caregiver/settings` | caregiver | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>getLearner (service → services/family-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateProfile (service → services/identity-svc) |
-| `/case-study` | public | — |
+| `/case-study` | public | fetchSchoolStaffPage (service → services/identity-svc)<br>getMyWorkspaces (service → services/identity-svc)<br>listBrainTasks (service → services/comms-svc)<br>listDistrictLearners (service → services/identity-svc)<br>listDistrictStaff (service → services/identity-svc)<br>markBrainTaskRead (service → services/comms-svc)<br>switchWorkspace (next-local → web-bff) |
 | `/console/pilot-monitor` | staff | — |
 | `/contact` | public | submitContactForm (next-local → web-bff) |
 | `/context` | public | — |
@@ -125,8 +125,10 @@ this contract — drift means an unreviewed surface shipped.
 | `/delete-account` | public | — |
 | `/design-system` | internal | — |
 | `/design-system/adaptive-approvals` | internal | — |
+| `/design-system/approved-family/[page]` | internal | — |
 | `/design-system/learning-patterns` | internal | — |
 | `/discovery/[learnerId]` | staff | — |
+| `/educators` | public | — |
 | `/families` | public | — |
 | `/families/get-started` | public | — |
 | `/families/homeschool` | public | — |
@@ -135,6 +137,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/families/recover` | public | — |
 | `/families/welcome-back` | public | — |
 | `/family` | parent | — |
+| `/family-experiences` | public | — |
 | `/family/[learnerId]` | parent | — |
 | `/family/[learnerId]/consent` | parent | — |
 | `/family/[learnerId]/consent/decline` | parent | — |
@@ -375,6 +378,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/weekly` | teacher | — |
 | `/teacher/will-teach` | teacher | — |
 | `/terms` | public | — |
+| `/testimonials` | public | — |
 | `/therapist` | therapist | getRoleTasks (service → services/family-svc)<br>getTherapistNotesDueCount (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listTodaySessions (service → services/family-svc) |
 | `/therapist/access` | therapist | listCaseload (service → services/family-svc) |
 | `/therapist/caseload` | therapist | listCaseload (service → services/family-svc) |

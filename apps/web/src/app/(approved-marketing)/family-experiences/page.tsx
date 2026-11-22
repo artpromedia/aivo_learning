@@ -2,7 +2,7 @@ import * as React from "react";
 import type { Metadata } from "next";
 import { localizedAlternates, marketingOpenGraph } from "@/lib/seo";
 import { MarketingPageView } from "@/components/marketing/MarketingPageView";
-import ApprovedFamilySite from "@/components/marketing/approved-family/ApprovedFamilySite";
+import ApprovedFamilySite from "@/components/marketing/approved-family/ApprovedMarketingPage";
 import { approvedFamilyRoutes } from "@/components/marketing/approved-family/routes";
 
 const PATH = "/family-experiences";

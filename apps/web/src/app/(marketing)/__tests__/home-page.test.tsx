@@ -8,10 +8,13 @@ const lookup = (path: string): unknown =>
   path.split(".").reduce<unknown>((cur, k) => (cur && typeof cur === "object" ? (cur as Record<string, unknown>)[k] : undefined), en);
 
 const translator = (ns: string) => {
-  const t = (key: string): string => {
+  const t = (key: string, values?: Record<string, unknown>): string => {
     const v = lookup(`${ns}.${key}`);
-    return typeof v === "string" ? v : `${ns}.${key}`;
+    return typeof v === "string"
+      ? v.replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name] ?? `{${name}}`))
+      : `${ns}.${key}`;
   };
+  t.raw = (key: string) => lookup(`${ns}.${key}`);
   return t;
 };
 
@@ -20,6 +23,7 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "en", getTranslation
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/" }));
 vi.mock("@/lib/marketing/analytics", () => ({ track: vi.fn(), getConsent: vi.fn(() => null), setConsent: vi.fn() }));
+vi.mock("@/components/i18n/LanguageSwitcher", () => ({ LanguageSwitcher: () => null }));
 
 import HomePage from "../../(approved-marketing)/page";
 import HowItWorksPage from "../../(approved-marketing)/how-it-works/page";
@@ -37,7 +41,10 @@ async function resolveAsync(node: React.ReactNode): Promise<React.ReactNode> {
     const out = await (type as (p: Record<string, unknown>) => Promise<React.ReactNode>)(el.props);
     return resolveAsync(out);
   }
-  return el;
+  const props: Record<string, unknown> = {};
+  if ("children" in el.props) props.children = await resolveAsync(el.props.children as React.ReactNode);
+  if ("pricingContent" in el.props) props.pricingContent = await resolveAsync(el.props.pricingContent as React.ReactNode);
+  return React.cloneElement(el, props);
 }
 
 const renderDoc = async (node: React.ReactNode) => {
@@ -77,7 +84,7 @@ describe("approved family marketing integration (five production pages)", () => 
     const how = await renderDoc(<HowItWorksPage />);
     expect(how.querySelectorAll(".fraction-card").length).toBeGreaterThanOrEqual(3);
 
-    const fam = await renderDoc(<FamilyExperiencesPage />);
+    const fam = await renderDoc(FamilyExperiencesPage());
     expect(fam.querySelector(".pilot-browser")).not.toBeNull();
 
     const pricing = await renderDoc(<PricingPage />);
@@ -86,7 +93,7 @@ describe("approved family marketing integration (five production pages)", () => 
     expect(pricingText).toContain("$119");
     expect(pricingText).toContain("$149.99");
 
-    const edu = await renderDoc(<EducatorsPage />);
+    const edu = await renderDoc(EducatorsPage());
     expect(edu.querySelector("h1")?.textContent).toContain("See how a learner");
   });
 });

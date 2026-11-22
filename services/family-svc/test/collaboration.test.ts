@@ -93,13 +93,13 @@ test(
     await db
       .insert(subscriptions)
       .values({ tenantId: tenantA.id, userId: parentA.id, plan: "family", stripeStatus: "active" } as any);
-    // Per-learner plan assignment drives the CANONICAL seat resolver. Pro gives
+    // Per-learner plan assignment drives the CANONICAL seat resolver. Premium gives
     // a 1-teacher cap, matching this test's expectations (1 allowed, 2nd refused).
     await db.insert(learnerPlanAssignments).values({
       learnerId: learner.id,
       tenantId: tenantA.id,
       accountOwnerId: parentA.id,
-      planId: "pro",
+      planId: "premium",
       planVersion: PLAN_CATALOG_VERSION,
       status: "active",
       sponsorshipType: "consumer",
@@ -344,7 +344,7 @@ test(
       .values({ tenantId: tenant.id, userId: parent.id, plan: "family", stripeStatus: "active" } as any);
     await db.insert(learnerPlanAssignments).values({
       learnerId: learner.id, tenantId: tenant.id, accountOwnerId: parent.id,
-      planId: "pro", planVersion: PLAN_CATALOG_VERSION, status: "active", sponsorshipType: "consumer",
+      planId: "premium", planVersion: PLAN_CATALOG_VERSION, status: "active", sponsorshipType: "consumer",
     } as any);
 
     const teacherEmail = `sec1-teacher-${stamp}@test.local`;
@@ -466,7 +466,7 @@ test(
     for (const l of [learnerA, learnerB]) {
       await db.insert(learnerPlanAssignments).values({
         learnerId: l.id, tenantId: tenant.id, accountOwnerId: parent.id,
-        planId: "pro", planVersion: PLAN_CATALOG_VERSION, status: "active", sponsorshipType: "consumer",
+        planId: "premium", planVersion: PLAN_CATALOG_VERSION, status: "active", sponsorshipType: "consumer",
       } as any);
     }
 

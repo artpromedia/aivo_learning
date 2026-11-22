@@ -631,6 +631,8 @@
                 "tests/homework-district-admin-rls-role.test.ts": 4,
                 "tests/homework-fixture-helper.test.ts": 6,
                 "tests/homework-governed-safety.test.ts": 3,
+                "tests/homework-helper-gate.test.ts": 7,
+                "tests/homework-helper-ledger.test.ts": 13,
                 "tests/homework-parent-route-admin-fence.db.test.ts": 6,
                 "tests/homework-upload-gate.test.ts": 2,
                 "tests/ix03-answer-requests.test.ts": 13,

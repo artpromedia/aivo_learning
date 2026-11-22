@@ -690,9 +690,9 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   // The limits the issued quote carried (the catalog default, Premium's caps).
   assert.equal(contracts[0].collaborationLimitsProvisioned, true);
   assert.equal(contracts[0].parentsPerLearner, 2);
-  assert.equal(contracts[0].caregiversPerLearner, 2);
-  assert.equal(contracts[0].parentInvitedTherapistsPerLearner, 2);
-  assert.equal(contracts[0].parentInvitedTeachersPerLearner, 2);
+  assert.equal(contracts[0].caregiversPerLearner, 3);
+  assert.equal(contracts[0].parentInvitedTherapistsPerLearner, 1);
+  assert.equal(contracts[0].parentInvitedTeachersPerLearner, 1);
   assert.equal(contracts[0].collaborationLimitsReference, order.reference);
   const contractId = order.enterpriseContractId;
   const pools = await db.select().from(seatPools).where(eq(seatPools.tenantId, tenant.id));

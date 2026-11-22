@@ -4,7 +4,7 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { ogLocale } from "@/i18n/config";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { MarketingPageView } from "@/components/marketing/MarketingPageView";
-import ApprovedFamilySite from "@/components/marketing/approved-family/ApprovedFamilySite";
+import ApprovedFamilySite from "@/components/marketing/approved-family/ApprovedMarketingPage";
 import { approvedFamilyRoutes } from "@/components/marketing/approved-family/routes";
 import {
   SITE_URL,

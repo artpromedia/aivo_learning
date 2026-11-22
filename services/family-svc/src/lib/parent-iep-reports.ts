@@ -45,7 +45,10 @@ import {
   parentIepReportBundles,
   parentIepReportDeliveries,
   parentNotifications,
+  runPrincipalScoped,
   users,
+  type Database,
+  type PolicyPrincipal,
 } from "@aivo/db";
 import { loadLearnerPlan, planAccessInputs, type EffectivePlan } from "@aivo/entitlement-runtime";
 import {
@@ -897,14 +900,15 @@ export function parentIepSchedule(access: ParentIepAccess, at: Date = new Date()
  * is not served on a guess.
  */
 export async function familyIepAccessDenial(
-  db: Db,
+  db: Database,
+  claims: Pick<PolicyPrincipal, "tenantId" | "sub" | "role">,
   learnerId: string,
   via: string | null | undefined,
 ): Promise<Record<string, unknown> | null> {
   if (isInstitutionalReadPath(via)) return null;
   let access: ParentIepAccess | null;
   try {
-    access = await resolveParentIepAccess(db, learnerId);
+    access = await runPrincipalScoped(db, claims, (tx) => resolveParentIepAccess(tx, learnerId));
   } catch {
     access = null;
   }

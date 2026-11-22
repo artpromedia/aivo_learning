@@ -15,7 +15,7 @@ export const pages = {
   pricing: Pricing,
   educators: Educators,
 };
-export default function MarketingView({ page = "index", resolveHref }) {
+export default function MarketingView({ page = "index", resolveHref, pricingContent, languagePicker, mobileAppLinks, footerAppLinks, homepageAppDownload }) {
   const root = useRef(null);
   useEffect(() => {
     const el = root.current;
@@ -27,7 +27,7 @@ export default function MarketingView({ page = "index", resolveHref }) {
       value={resolveHref ? (href) => resolveHref(href, page) : undefined}
     >
       <div key={page} ref={root}>
-        <Page />
+        <Page pricingContent={pricingContent} languagePicker={languagePicker} mobileAppLinks={mobileAppLinks} footerAppLinks={footerAppLinks} homepageAppDownload={homepageAppDownload} />
       </div>
     </LinkResolver.Provider>
   );

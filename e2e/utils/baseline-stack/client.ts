@@ -320,8 +320,7 @@ export async function seedLearner(
   return rows[0].id;
 }
 
-/** Premium plan assignment — 2 seats per care-team role (family-svc's
- *  canonical seat resolver reads this; Free would allow zero invites). */
+/** Premium plan assignment; family-svc resolves its current care-team limits. */
 export async function seedPremiumPlan(
   stack: BaselineStack,
   learnerId: string,

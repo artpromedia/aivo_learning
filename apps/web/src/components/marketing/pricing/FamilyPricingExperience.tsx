@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-types";
 import { paidPlans, savingsRenderable } from "@/lib/marketing/family-pricing-types";
+import { planFeatureRows, type FeatureRowKey } from "@/lib/marketing/plan-feature-rows";
 import { HouseholdSavingsSection } from "@/components/marketing/HouseholdEstimator";
 import { Cta } from "@/components/marketing/primitives/Cta";
 import { FamilyPlanCards } from "./FamilyPlanCards";
@@ -27,12 +28,20 @@ import { SupportCostComparisonTable } from "./SupportCostComparisonTable";
  *
  * Degraded ⇒ explanatory copy + safe CTAs, no figures anywhere.
  */
-export async function FamilyPricingExperience({ vm, retryHref }: { vm: FamilyPricingViewModel; retryHref: string }) {
+export async function FamilyPricingExperience({
+  vm,
+  retryHref,
+  appearance,
+}: {
+  vm: FamilyPricingViewModel;
+  retryHref: string;
+  appearance?: "approved";
+}) {
   const t = await getTranslations("marketing.familyPricing");
 
   if (vm.degraded) {
     return (
-      <section className="@container bg-surface" data-testid="family-pricing-degraded" data-degraded-reason={vm.degradedReason ?? undefined}>
+      <section id={appearance === "approved" ? "seats" : undefined} className="@container bg-surface" data-testid="family-pricing-degraded" data-degraded-reason={vm.degradedReason ?? undefined}>
         <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub text-center">
           <p className="font-body text-base text-muted-strong">{t("degraded")}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -55,9 +64,16 @@ export async function FamilyPricingExperience({ vm, retryHref }: { vm: FamilyPri
     amountCents: p.amountCents,
     annualAmountCents: p.annualAmountCents,
   }));
+  const comparisonRows: { key: FeatureRowKey; heading: string }[] = [
+    { key: "homework", heading: "Homework Helper" },
+    { key: "iepReports", heading: "Parent IEP reports" },
+    { key: "subjects", heading: "Subjects" },
+    { key: "weeklyTime", heading: "Regular learning" },
+    { key: "careTeam", heading: "Care team" },
+  ];
 
   return (
-    <section className="@container bg-card" data-testid="family-pricing" data-plan-catalog-version={vm.catalogVersion}>
+    <section id={appearance === "approved" ? "seats" : undefined} className={`@container bg-card${appearance === "approved" ? " approved-family-pricing" : ""}`} data-testid="family-pricing" data-plan-catalog-version={vm.catalogVersion}>
       <div className="mx-auto max-w-[1240px] px-6 pt-6">
         <FamilyPlanCards plans={vm.plans} annualAvailable={vm.annualAvailable} discountLive={savings} />
         <p className="mx-auto mt-5 max-w-[640px] text-center font-body text-sm leading-relaxed text-muted">{t("perLearnerNote")}</p>
@@ -68,6 +84,40 @@ export async function FamilyPricingExperience({ vm, retryHref }: { vm: FamilyPri
           </Link>
         </p>
       </div>
+
+      {appearance === "approved" && (
+        <section className="section bglav">
+          <div className="wrap">
+            <h2>Compare family plans</h2>
+            <div className="family-comparison" role="region" aria-label="Family plan comparison" tabIndex={0}>
+              <table className="compare">
+                <thead>
+                  <tr>
+                    <th scope="col">Included per learner</th>
+                    {vm.plans.map((plan) => <th scope="col" key={plan.id}>{plan.name}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Monthly price per learner</th>
+                    {vm.plans.map((plan) => <td key={plan.id}>{plan.displayPrice}</td>)}
+                  </tr>
+                  {comparisonRows.map(({ key, heading }) => (
+                    <tr key={key}>
+                      <th scope="row">{heading}</th>
+                      {vm.plans.map((plan) => {
+                        const row = planFeatureRows(plan, vm.facts).find((feature) => feature.key === key);
+                        if (!row) throw new Error(`Missing ${key} feature for ${plan.id}`);
+                        return <td key={plan.id}>{t(row.labelKey, row.params)}</td>;
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       {savings ? (
         <>

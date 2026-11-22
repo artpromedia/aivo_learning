@@ -45,7 +45,8 @@ test("status pills expose their label and KPI values never substitute missing da
     </>,
   );
 
-  const pill = screen.getByText("Available").parent?.parent;
+  let pill = screen.getByText("Available").parent;
+  while (pill && pill.type !== "View") pill = pill.parent;
   expect(StyleSheet.flatten(pill?.props.style).borderRadius).toBe(6);
   expect(screen.getByText("0")).toBeTruthy();
   expect(screen.getByText("Unavailable")).toBeTruthy();
@@ -95,7 +96,7 @@ test("list rows are accessible buttons and tabs announce the selected item", () 
     outlineColor: C.actionBg,
     outlineOffset: 2,
   });
-  expect(C.actionBg).toBe("#203E36");
+  expect(C.actionBg).toBe("#6836AA");
 });
 
 test("resultState preserves emptiness, permission, retryable errors, and network-specific offline state", () => {

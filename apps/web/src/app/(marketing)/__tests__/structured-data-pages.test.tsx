@@ -48,6 +48,7 @@ vi.mock("next-intl", () => ({ useLocale: () => currentLocale, useTranslations: (
 vi.mock("next-intl/server", () => ({ getLocale: async () => currentLocale, getTranslations: async (ns: string) => translator(ns) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("@/lib/marketing/analytics", () => ({ track: vi.fn(), getConsent: vi.fn(() => null), setConsent: vi.fn() }));
+vi.mock("@/components/i18n/LanguageSwitcher", () => ({ LanguageSwitcher: () => null }));
 vi.mock("@/lib/marketing/family-pricing", () => ({ getFamilyPricingViewModel: vi.fn() }));
 
 import PricingPage, { generateMetadata as pricingMetadata } from "../../(approved-marketing)/pricing/page";
@@ -72,11 +73,10 @@ async function resolveAsync(node: React.ReactNode): Promise<React.ReactNode> {
     const out = await (type as (p: Record<string, unknown>) => Promise<React.ReactNode>)(el.props);
     return resolveAsync(out);
   }
-  if (el.props && "children" in el.props) {
-    const children = await resolveAsync(el.props.children as React.ReactNode);
-    return React.cloneElement(el, undefined, children);
-  }
-  return el;
+  const props: Record<string, unknown> = {};
+  if ("children" in el.props) props.children = await resolveAsync(el.props.children as React.ReactNode);
+  if ("pricingContent" in el.props) props.pricingContent = await resolveAsync(el.props.pricingContent as React.ReactNode);
+  return React.cloneElement(el, props);
 }
 const html = async (node: React.ReactNode) => renderToStaticMarkup(<>{await resolveAsync(node)}</>);
 
@@ -177,8 +177,15 @@ describe("/pricing structured data", () => {
     const schools = await html(<PricingPage searchParams={Promise.resolve({ for: "schools" })} />);
 
     expect(families).toContain("Choose the support");
-    expect(families).toContain("$119");
-    expect(families).toContain("$149.99");
+    const doc = new DOMParser().parseFromString(families, "text/html");
+    const cards = doc.querySelector('[data-testid="family-plan-cards"]');
+    expect(cards?.textContent).toContain("$39.99");
+    expect(cards?.textContent).toContain("$59.99");
+    expect(cards?.textContent).not.toContain("$119");
+    for (const plan of base.plans) {
+      expect(doc.querySelector(`[data-testid="plan-cta-${plan.id}"]`)?.getAttribute("href")).toBe(plan.signupHref);
+    }
+    expect(doc.querySelector('[aria-label="Family plan comparison"]')?.textContent).toContain("$39.99");
     expect(schools).toContain("For educators and school teams");
     expect(schools).toContain("Discuss a school pilot");
     expect(schools).not.toContain("$119");
@@ -288,7 +295,10 @@ describe("/pricing structured data", () => {
     expect(s).not.toContain("39.99");
     expect(s).not.toContain("59.99");
     expect(s).not.toContain("Custom");
-    expect(out).toContain("Paid checkout for these plans opens after launch.");
+    expect(out).toContain('data-testid="family-pricing-degraded"');
+    expect(out).not.toContain('data-testid="family-plan-cards"');
+    expect(out).not.toContain("$119");
+    expect(out).not.toContain("$149.99");
   });
 
   it("emits identical structured data across locale variants (canonical URLs, no locale drift)", async () => {

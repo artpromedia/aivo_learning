@@ -1,7 +1,7 @@
 // Generated from the approved page by scripts/convert.mjs.
 import React from "react";
 import { ApprovedLink } from "../ApprovedLink";
-export default function HowItWorks() {
+export default function HowItWorks({ languagePicker, mobileAppLinks, footerAppLinks }) {
   return (
     <>
       <ApprovedLink className={"skip"} href={"#main"}>
@@ -81,6 +81,8 @@ export default function HowItWorks() {
             >
               {"Log in"}
             </ApprovedLink>
+            <div className="mobile-app-links">{mobileAppLinks}</div>
+            <div className="approved-language-picker">{languagePicker}</div>
           </nav>
           <div className={"navright"}>
             <ApprovedLink
@@ -2617,6 +2619,7 @@ export default function HowItWorks() {
               </ApprovedLink>
             </nav>
           </div>
+          {footerAppLinks}
           <p className={"disclose"}>
             {
               "Design preview. Student photography is AI-generated for illustration. Pilot testimonials are accounts from participating parents."

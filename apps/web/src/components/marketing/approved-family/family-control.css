@@ -61,6 +61,16 @@
 [data-aivo-family-control] .sitehead .navgroup[open]>summary:after { transform: translateY(.12em) rotate(225deg); }
 [data-aivo-family-control] .sitehead .navdrop { position: absolute; z-index: 8; top: 100%; inset-inline-start: -.8rem; background: var(--white); border: 1px solid var(--line); box-shadow: 0 8px 18px #132d2726; border-radius: 12px; min-width: max-content; padding: .35rem .8rem; display: grid; }
 [data-aivo-family-control] .sitehead .navlinks .menu-login { display: none; }
+[data-aivo-family-control] .mobile-app-links { display: none; }
+[data-aivo-family-control] .approved-language-picker { position: relative; }
+[data-aivo-family-control] .approved-language-picker [data-testid="lp-panel"] { inset-inline-start: auto; inset-inline-end: 0; width: min(380px, 92vw); }
+[data-aivo-family-control] .sitefoot [data-testid="footer-app-links"] { margin-top: 1.5rem; }
+[data-aivo-family-control] .sitefoot [data-testid="footer-app-links"] h2,
+[data-aivo-family-control] .mobile-app-links h2 { font: 800 .75rem/1.4 'DM Sans',sans-serif; letter-spacing: normal; }
+[data-aivo-family-control] .footlinks a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+[data-aivo-family-control] .footrow .mark { min-height: 44px; min-width: 44px; }
+[data-aivo-family-control] .bandend .wrap:has([data-testid="app-download-section"]) { flex-wrap: wrap; }
+[data-aivo-family-control] .bandend [data-testid="app-download-section"] { flex-basis: 100%; }
 [data-aivo-family-control] .sitehead .btn { color: var(--white); background: var(--violet); min-height: 44px; white-space: nowrap; }
 [data-aivo-family-control] .sitehead .btn:hover { background: #502784; }
 [data-aivo-family-control] .sitehead :focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
@@ -70,12 +80,21 @@
   [data-aivo-family-control] .sitehead .navbutton { display: inline-flex; justify-content: center; align-items:center; grid-column: 2; grid-row: 1; background: var(--paper); color: var(--ink); border: 1px solid #75877e; border-radius: 10px; padding-inline: .8rem; min-height: 44px; margin: 0; }
   [data-aivo-family-control] .sitehead .navlinks { display: none; grid-column: 1/-1; grid-row: 2; justify-self: stretch; gap: 0; border-top: 1px solid var(--line); margin: 0; padding-block: .35rem .7rem; }
   [data-aivo-family-control] .sitehead .navlinks.open { display: grid; }
+  [data-aivo-family-control] .mobile-app-links { display: block; }
+  [data-aivo-family-control] .approved-language-picker { justify-self: start; padding-block: .4rem; }
+  [data-aivo-family-control] .approved-language-picker [data-testid="lp-panel"] { inset-inline-start: 0; inset-inline-end: auto; }
   [data-aivo-family-control] .sitehead .navlinks a,[data-aivo-family-control] .sitehead .navgroup summary { padding: .55rem .3rem; font-size: 1rem; min-height: 44px; width: 100%; }
   [data-aivo-family-control] .sitehead .navdrop { position: static; min-width: 0; box-shadow: none; }
   [data-aivo-family-control] .sitehead .navlinks .menu-login { display: inline-flex; }
   [data-aivo-family-control] .sitehead .navright .login { display: none; }
 }
 @media(max-width:385px) { [data-aivo-family-control] .sitehead .mark img { width: 78px; } [data-aivo-family-control] .sitehead .nav { gap:.4rem; } }
+
+[data-aivo-family-control] .approved-family-pricing { padding-block: clamp(2.5rem,4.5vw,4.2rem); background: var(--white); }
+[data-aivo-family-control] .approved-family-pricing [data-aivo-plan-card] { background: var(--white); border: 1px solid var(--line); border-radius: 1.5rem; box-shadow: none; }
+[data-aivo-family-control] .approved-family-pricing [data-aivo-plan-card][data-plan="premium"] { background: var(--lav); border-color: #cbb2e6; }
+[data-aivo-family-control] .approved-family-pricing [data-aivo-plan-card] > a { background: var(--violet); border-color: transparent; color: var(--white); border-radius: 99px; }
+[data-aivo-family-control] .approved-family-pricing [data-aivo-plan-card] > a:hover { background: #502784; }
 
 [data-aivo-family-control] .pilot-browser { margin-top: 1.65rem; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 22px; overflow:hidden; }
 [data-aivo-family-control] .pilot-chooser { display: flex; flex-wrap: wrap; gap: .6rem; padding: 1.2rem clamp(1rem,3vw,2rem); background: var(--paper); border-bottom: 1px solid var(--line); }

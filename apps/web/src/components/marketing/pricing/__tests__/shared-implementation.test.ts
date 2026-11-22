@@ -40,9 +40,10 @@ describe("public pricing routes share one implementation", () => {
 
   it(`${APPROVED_PRICING_ROUTE} renders ApprovedFamilySite and binds structured offers from getFamilyPricingViewModel`, () => {
     const src = read(APPROVED_PRICING_ROUTE);
-    expect(src).toMatch(/import ApprovedFamilySite from "@\/components\/marketing\/approved-family\/ApprovedFamilySite"/);
+    expect(src).toMatch(/import ApprovedFamilySite from "@\/components\/marketing\/approved-family\/ApprovedMarketingPage"/);
     expect(src).toMatch(/import \{ getFamilyPricingViewModel \} from "@\/lib\/marketing\/family-pricing"/);
     expect(src).toMatch(/familyPlanSoftwareOffers\(vm, PATH\)/);
+    expect(src).toMatch(/<FamilyPricingExperience vm=\{vm\}/);
   });
 
   it("the homepage price teaser is bound to the same view model", () => {
