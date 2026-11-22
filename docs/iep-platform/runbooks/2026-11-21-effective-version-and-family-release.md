@@ -93,13 +93,85 @@ Run in a cloud session on 2026-11-21 against a local Postgres 16 with all `packa
 | DISC-02 | The reduced motion + reduced audio merge is fixed, and the outage state is distinct from "no supports". Observed client behavior is still to run. |
 | DISC-03 | Item grade, standard and the governed access fields are now sent to the presenter, and the key stays out of the payload. The paired-theme equivalence study is still to run. |
 
-## Not in this change
+## Follow-up, 2026-11-22
 
-- **Ceiling and auth denials can still reach the hosted fallback.** In `services/ai-svc/src/ai_svc/services/llm_gateway.py#generate_completion`, an owned attempt that fell back because of the signed serving ceiling (`reason: serving_ceiling_refused`) or a 401/403 from the plane is recorded as `self_hosted_fell_back` or `dual_model_unavailable`. Both outcomes are allowed to reach the priced hosted fallback for eligible low-impact tasks. Privacy denials (`input_transfer_blocked`, `third_party_ai_permission_missing`), high-impact and IEP tasks, and unclassified calls already stay owned. Blocking ceiling and auth denials too is a policy decision: no model cell is qualified yet, so it could take hosted-served features offline. It is left for the owner.
-- The 4,428-objective lesson validation (handoff D) and open-weight model qualification (handoff E) need the curriculum ledger and GPU serving. Neither is attempted here.
-- Teacher projection and the learner-implementation read still pick the plan by active pointer. Teachers see V2 duties from activation so they can acknowledge before V2's start date. Whether staff should also see V1 as in force during that window is open.
-- A tutor session that already holds a goal binding keeps it until a new `iepGoalId` is requested. Re-resolving held bindings when the version changes is open.
-- `ACCESS_SNAPSHOT_MAX_AGE_MS` (30 days) is a default for the access-policy owner to confirm.
+### Amendments with a later start date
+
+- New additive patch `set_effective_start` (`{ from: { effectiveStart }, to: { effectiveStart } }`). ADR 0019 allows additive V1 changes; the frozen patch-kind count is now 24.
+- An amendment version now inherits its base version's effective window. Before, it had none, so an amendment governed from activation and ran past the plan's annual end.
+- The new start may not precede the base start, nor fall after the base end. Either refusal voids the saga and leaves V1 in force.
+- The content hash still does not cover version dates; changing it would invalidate every stored signature. The date is bound to the approval through the recommendation's patch list.
+
+### Staff and provider views
+
+- **Teacher roster and detail** (`/api/iep/teachers/me/implementation[/:learnerId]`) now return:
+  - `activeVersion`: the version in force.
+  - `scheduledVersion` and `planStatus`.
+  - Accommodations of the version in force, plus `scheduledAccommodations`.
+  - Live duties on both versions, each with `versionId` and `appliesFromScheduledVersion`, so a changed duty can be acknowledged before it applies.
+- **Learner implementation** (`/api/iep/learners/:learnerId/implementation`) is tenant-scoped, uses the shared selector, lists only live duties and adds `planStatus`, `version` and `scheduledVersion`.
+- **Provider services** (`/api/iep/providers/me/services`) list only prescriptions of the version in force and of a scheduled replacement (flagged `appliesFromScheduledVersion`). Sessions and the makeup ledger are unchanged.
+- **Learner-voice authority** (`readActiveCanonicalIepVoiceAuthority`, family-svc) reads the version in force instead of any `active` version.
+
+Activation still supersedes V1's duties immediately. During the window, V1 has no live duties, and the carried-forward duties live on V2 with V2's start date.
+
+### Events
+
+- No service consumes the IEP version events; every reader pulls the version in force. There is no cache to invalidate.
+- Activation events now carry `headChangedAt`, because a compensation can restore a lower version number.
+- Undoing an amendment now emits `iep.version.activated` for the restored version (`causeCode: "amendment_compensated"`). Before, only the supersession was published.
+- Outbox rows written in one transaction share `created_at`, so their publish order within that transaction is not guaranteed. A future consumer must order by `headChangedAt`, not arrival.
+
+### Tutor
+
+A held canonical goal binding is re-checked against the version in force on every turn (`reconcileHeldIepGoalBinding`):
+- If V2 continues the goal (version-copy lineage), the binding is rebound to the successor with V2's provenance.
+- If the amendment dropped the goal, the turn is refused (`iep_goal_removed_by_amendment`, 409).
+- If nothing is in force, the turn is refused (`no_iep_version_in_force`).
+
+Lineage is followed one step. Two amendments taking effect between turns refuse rather than guess.
+
+### End-to-end journey
+
+`services/iep-svc/src/routes/__tests__/amendment-journey.e2e.test.ts` runs on real Postgres. It drives the real activation gate, amendment saga and acknowledgement routes, and uses assessment-svc's and tutor-svc's own reader code.
+
+1. V1 is activated. The teacher and provider acknowledge, and the tutor binds V1's goal.
+2. An amendment adds reduced motion and starts in 7 days.
+3. Before the date, nine readers agree on V1 in force with V2 scheduled: family overview, parent download, teacher roster, teacher detail, case-manager view, provider services, Discovery access and the tutor's canonical source. The teacher acknowledges the changed V2 duty early.
+4. The answers are identical with events never drained, drained, replayed, and replayed in reverse.
+5. Replaying the approval does not mint a second version.
+6. With the clock moved past the date (fake `Date`, tokens re-minted), every reader moves to V2. Discovery applies reduced motion with V2 provenance, and the V1 run keeps V1 provenance. The tutor's held V1 goal rebinds to V2's copy, and V1's goal no longer binds a new lesson.
+7. Revoking the teacher's grant removes the learner from the roster and returns 403 on the detail view.
+8. Two amendments racing on one base leave exactly one plan head and no live duties on the loser.
+9. Retroactive and past-end start dates are refused.
+
+The journey fails against the original teacher projection.
+
+### Curriculum objectives
+
+- `scripts/curriculum/objective-delivery-validation.mjs` writes `docs/curriculum/k12-7/objective-delivery-validation.{generated.json,md}` and per-subject shards. CI runs it with `--check` in the curriculum gate job.
+- It keeps inventoried, statically validated (generation off) and witnessed apart.
+- Validating it found 32 objectives whose studio-practice lesson never bound as their targeted practice: the templates spell the skill `ccss-math.1.NBT.A.1`, the catalogue `ccss.math.1.nbt.a.1`. `graphSkillIdsMatchSkill` now applies the work order's own canonicalisation (`canonicalGraphSkillId`).
+- See the generated markdown for totals.
+
+### Model trial
+
+Not run. The repo's own gates block a live bakeoff, and these were not bypassed:
+- `bakeoff-preflight` reports 18 blockers for each of `omni-edu-9b` and `omni-edu-27b`: unpinned source revision, unreviewed weight licence, and unpinned BF16/FP8/GGUF artifact digests.
+- There is no 27B acquisition record.
+- The plan builder admits only `base_bakeoff` candidates, while the OmniEdu and Qwen controls are `post_trained_suitability`.
+- The 15 band cases are unreviewed, and there is no private holdout bank.
+- No signing or review keys are present.
+- Paid compute needs a signed operator spend approval dispatched from `main`.
+
+The synthetic `run_full_evaluation.py review-demo` runs and reports `HOLD`; it proves the blinding workflow, not any model.
+
+### Still open
+
+- **Ceiling and auth denials can still reach the hosted fallback** (see the 2026-11-21 note). This is awaiting an owner decision.
+- **Signed-in client journeys** on web, iOS and Android need devices and staging accounts. The validator reads their receipts with `--receipts-dir`.
+- **External SIS/Ed-Fi exchange** needs a district test endpoint.
+- **`grade-learner-coverage.generated.json`** is stale against its generator on the original code too. Its `--check` is not wired into CI.
 
 ## Rollback
 
