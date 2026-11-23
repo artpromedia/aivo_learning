@@ -2263,7 +2263,7 @@ function UpdatesFeed({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-bold text-ink">{n.subject}</span>
                   {unread && (
-                    <span className="rounded-md border border-default bg-card px-1.5 py-0.5 text-[11px] font-bold text-ink">
+                    <span className="rounded-md border border-default bg-card px-1.5 py-0.5 text-xs font-bold text-ink">
                       ● New
                     </span>
                   )}
