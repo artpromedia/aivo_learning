@@ -15,6 +15,22 @@ labels:
     includeSelectors: false
 
 patches:
+  - target: { kind: Deployment, name: web-learner }
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: web-learner
+      spec:
+        template:
+          spec:
+            containers:
+              - name: app
+                env:
+                  - name: STRIPE_PRICE_PRO_TRIAL30
+                    value: "price_1UelrAGfp5ieRP4Zy4WA3USU"
+                  - name: STRIPE_PRICE_PREMIUM_TRIAL30
+                    value: "price_1Uels4Gfp5ieRP4ZMSqSF3nT"
   # Clerk adult-auth rollout (ADR 0022, cutover step 5 — executed 2026-08-17):
   # production runs DUAL. The publishable key is NOT set here — it arrives via
   # aivo-common-env from Vault (aivo-prod/identity).
