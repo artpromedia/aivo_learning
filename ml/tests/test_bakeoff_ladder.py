@@ -522,6 +522,149 @@ def test_reviewer_cli_refuses_an_editor_missing_from_path(tmp_path, monkeypatch,
     assert "editor 'missing-editor' was not found on PATH" in capsys.readouterr().err
 
 
+def _write_latest_educational_rung(approvals_dir: Path, tmp_path: Path) -> tuple[Path, Path]:
+    snapshot = climb(
+        acquire_tiny(tmp_path),
+        ["security@example.org", "legal@example.org", "educator@example.org"],
+        up_to="benchmark_qualified",
+    )
+    rung_dir = approvals_dir / "tiny"
+    rung_dir.mkdir(parents=True)
+    snapshot_path = rung_dir / "00-snapshot.json"
+    record_path = rung_dir / "03-educational.json"
+    snapshot_path.write_text(json.dumps(snapshot, indent=2), encoding="utf-8")
+    record_path.write_text(json.dumps(snapshot["approvals"][-1], indent=2), encoding="utf-8")
+    return snapshot_path, record_path
+
+
+def test_reviewer_cli_resigns_only_after_archiving_and_verifies_updated_attestation(
+    tmp_path, monkeypatch
+):
+    cli = runpy.run_path(str(ML_ROOT / "scripts" / "review_rung.py"))
+    approvals_dir = tmp_path / "approvals"
+    snapshot_path, record_path = _write_latest_educational_rung(approvals_dir, tmp_path / "source")
+    archive_dir = tmp_path / "archive"
+    original_snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    original_record = json.loads(record_path.read_text(encoding="utf-8"))
+
+    def edit_attestation(path, _editor):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["rationale"] = "Updated educational attestation based on reviewed results."
+        path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+        return True
+
+    real_run = subprocess.run
+
+    def run_with_sign_confirmation(argv, **kwargs):
+        if Path(argv[1]).name == "sign_approval.py":
+            argv = [*argv, "--yes"]
+        return real_run(argv, **kwargs)
+
+    monkeypatch.setitem(cli["open_in_editor"].__globals__, "open_in_editor", edit_attestation)
+    monkeypatch.setattr(subprocess, "run", run_with_sign_confirmation)
+
+    rc = cli["main"](
+        [
+            "--slug",
+            "tiny",
+            "--approvals-dir",
+            str(approvals_dir),
+            "--resign-last",
+            "--reviewer",
+            "educator@example.org",
+            "--archive-dir",
+            str(archive_dir),
+        ]
+    )
+
+    assert rc == 0
+    updated_record = json.loads(record_path.read_text(encoding="utf-8"))
+    updated_snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    verdict = verify_ladder(updated_snapshot)
+    assert (
+        updated_record["rationale"] == "Updated educational attestation based on reviewed results."
+    )
+    assert updated_record["signature"] != original_record["signature"]
+    assert updated_snapshot["approvalState"] == "benchmark_qualified"
+    assert updated_snapshot["approvals"][-1] == updated_record
+    assert verdict.verified_state == "benchmark_qualified"
+    assert not verdict.structural_issues and not verdict.signature_issues
+    archived = list(archive_dir.glob("*.superseded.json"))
+    assert len(archived) == 2
+    assert any(json.loads(path.read_text(encoding="utf-8")) == original_record for path in archived)
+    assert any(
+        json.loads(path.read_text(encoding="utf-8")) == original_snapshot for path in archived
+    )
+
+
+def test_reviewer_cli_requires_archive_before_resigning(tmp_path, monkeypatch):
+    cli = runpy.run_path(str(ML_ROOT / "scripts" / "review_rung.py"))
+    approvals_dir = tmp_path / "approvals"
+    snapshot_path, record_path = _write_latest_educational_rung(approvals_dir, tmp_path / "source")
+    original_snapshot = snapshot_path.read_text(encoding="utf-8")
+    original_record = record_path.read_text(encoding="utf-8")
+    monkeypatch.setitem(
+        cli["open_in_editor"].__globals__,
+        "open_in_editor",
+        lambda *_: pytest.fail("the editor must not open without an archive destination"),
+    )
+
+    rc = cli["main"](
+        [
+            "--slug",
+            "tiny",
+            "--approvals-dir",
+            str(approvals_dir),
+            "--resign-last",
+            "--reviewer",
+            "educator@example.org",
+        ]
+    )
+
+    assert rc == 1
+    assert snapshot_path.read_text(encoding="utf-8") == original_snapshot
+    assert record_path.read_text(encoding="utf-8") == original_record
+
+
+def test_reviewer_cli_resign_refuses_reviewer_identity_change(tmp_path, monkeypatch):
+    cli = runpy.run_path(str(ML_ROOT / "scripts" / "review_rung.py"))
+    approvals_dir = tmp_path / "approvals"
+    snapshot_path, record_path = _write_latest_educational_rung(approvals_dir, tmp_path / "source")
+    archive_dir = tmp_path / "archive"
+    original_snapshot = snapshot_path.read_text(encoding="utf-8")
+    original_record = record_path.read_text(encoding="utf-8")
+
+    def change_identity(path, _editor):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["reviewer"] = "someone-else@example.org"
+        path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+        return True
+
+    monkeypatch.setitem(cli["open_in_editor"].__globals__, "open_in_editor", change_identity)
+    monkeypatch.setattr(
+        subprocess, "run", lambda *a, **k: pytest.fail("the changed identity must not be signed")
+    )
+
+    rc = cli["main"](
+        [
+            "--slug",
+            "tiny",
+            "--approvals-dir",
+            str(approvals_dir),
+            "--resign-last",
+            "--reviewer",
+            "educator@example.org",
+            "--archive-dir",
+            str(archive_dir),
+        ]
+    )
+
+    assert rc == 1
+    assert snapshot_path.read_text(encoding="utf-8") == original_snapshot
+    assert record_path.read_text(encoding="utf-8") == original_record
+    assert list(archive_dir.iterdir()) == []
+
+
 def _cli(*args, key=True):
     env = dict(os.environ)
     env.pop("AIVO_TRAINING_RECEIPT_KEY_V1", None)
