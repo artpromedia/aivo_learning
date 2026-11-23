@@ -6,7 +6,7 @@ const normalize = (text) => text.replace(/\s+/gu, " ").trim().toLowerCase();
 const trimBlankLines = (text) => text.replace(/^(?:[\t ]*\n)+|(?:\n[\t ]*)+$/g, "");
 const required = [
   "AIVO Pro (USD $119.00/learner/month)", "AIVO Premium (USD $149.99/learner/month)",
-  "14-day free trial", "renew automatically", "aivolearning.com/terms", "aivolearning.com/privacy",
+  "30-day family trial", "renew automatically", "aivolearning.com/terms", "aivolearning.com/privacy",
 ];
 
 export function parseStoreCopy(appstore, playstore) {

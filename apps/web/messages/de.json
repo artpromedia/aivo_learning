@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "wird automatisch nach Haushaltsposition angewendet",
       "summaryTotalLabel": "Monatssumme deines Haushalts",
       "ladderBody": "{name} ist ein Kind mit einem eigenen Abo. Füge später weitere Lernende hinzu — jede:r spart automatisch mehr, auf den Preis des eigenen Tarifs:",
-      "freeErrContinueNote": "Sie können jetzt ohne bestätigten Tarif weitermachen und später unter Einstellungen → Abrechnung einen auswählen."
+      "freeErrContinueNote": "Sie können jetzt ohne bestätigten Tarif weitermachen und später unter Einstellungen → Abrechnung einen auswählen.",
+      "subscribeSeparately": "Separat abonnieren",
+      "paidCheckoutConsent": "Ich stimme zu, ein kostenpflichtiges Abonnement zum an der Kasse angezeigten Preis und Abrechnungszeitraum zu starten."
     },
     "school": {
       "title": "Wo geht {name} zur Schule?",
@@ -26729,7 +26731,33 @@
       "needsActiveVersion": "Der Assistent benötigt eine aktive Planversion, um zu antworten, und dieser Plan hat noch keine.",
       "announcePreparing": "Ihre Anfrage wird vorbereitet.",
       "announceRetrieving": "Nachweise werden abgerufen.",
-      "announceResponseReady": "Antwort bereit: {state}."
+      "announceResponseReady": "Antwort bereit: {state}.",
+      "nextStepHeading": "Mein nächster Schritt",
+      "nextStepPendingConsent": "Unten wartet eine Einwilligungsentscheidung auf Sie. Ihr aktueller Plan bleibt bestehen, bis Sie entscheiden.",
+      "nextStepNoPlan": "Es liegt noch kein schulischer Förderplan vor. Sie können Notizen vorbereiten oder eine Frage senden, sobald die Schule einen Plan anlegt.",
+      "nextStepDefault": "Sie können unten Ziele prüfen, eine nachverfolgbare Frage oder Änderungsanfrage an das IEP-Team senden oder freigegebene Fortschrittsberichte einsehen."
+    },
+    "writingAssist": {
+      "recipientVisibility": "Empfänger & Sichtbarkeit: {recipient}",
+      "drafting": "Wird entworfen…",
+      "helpMeWrite": "Schreibhilfe",
+      "refining": "Wird präzisiert…",
+      "makeClearer": "Klarer formulieren",
+      "undo": "Rückgängig",
+      "offlineNotice": "Offline — für die Schreibhilfe ist eine Verbindung erforderlich. Sie können weiterhin manuell schreiben.",
+      "unavailableError": "Die Schreibhilfe ist derzeit nicht verfügbar. Ihr Text bleibt erhalten — Sie können manuell weiterschreiben und absenden.",
+      "starterBadge": "Vorlage (nicht personalisiert)",
+      "evidenceStarterBadge": "Beleggestützte Vorlage",
+      "suggestedWordingBadge": "Formulierungsvorschlag",
+      "dismiss": "Verwerfen",
+      "staleNotice": "Sie haben während des Ladens weitergetippt, daher wurde Ihr Entwurf nicht geändert.",
+      "missingEvidence": "Fehlende Nachweise: {details}",
+      "useWording": "Formulierung übernehmen",
+      "edit": "Bearbeiten",
+      "announceReady": "Ein Formulierungsvorschlag liegt zur Prüfung bereit. Es wurde nichts gesendet.",
+      "announceUnavailable": "Schreibhilfe nicht verfügbar. Schreiben Sie manuell weiter.",
+      "announceInserted": "Formulierungsvorschlag in den Entwurf eingefügt. Es wurde nichts gesendet.",
+      "announceRestored": "Ihre vorherige Formulierung wurde wiederhergestellt."
     }
   },
   "staffIep": {

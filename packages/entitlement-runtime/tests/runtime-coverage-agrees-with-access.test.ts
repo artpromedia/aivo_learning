@@ -39,6 +39,7 @@ import {
   type SubjectId,
 } from "@aivo/billing-entitlements";
 import {
+  effectiveLearnerPlanAssignments,
   learnerPlanAssignments,
   learnerSubjectSelections,
   learnerWeeklyUsage,
@@ -66,10 +67,12 @@ type Rows = {
  * rows, which is exactly what the where clauses select.
  */
 function fakeDb(rows: Rows) {
+  const assignmentRows = rows.assignment ? [rows.assignment] : [];
   const byTable = new Map<unknown, unknown[]>([
     [learnerSubjectSelections, []],
     [learnerWeeklyUsage, []],
-    [learnerPlanAssignments, rows.assignment ? [rows.assignment] : []],
+    [learnerPlanAssignments, assignmentRows],
+    [effectiveLearnerPlanAssignments, assignmentRows],
     [learners, [{ id: LEARNER }]],
     [subscriptions, rows.subscription ? [rows.subscription] : []],
     [tenants, rows.tenantType === undefined ? [] : [{ type: rows.tenantType }]],

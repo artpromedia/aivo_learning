@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "按家庭位置自动应用",
       "summaryTotalLabel": "您家庭的每月总额",
       "ladderBody": "{name} 是一位学习者、一份订阅。之后添加更多学习者，每位都会在自己方案的价格上自动省得更多：",
-      "freeErrContinueNote": "你现在可以在没有确认套餐的情况下继续，稍后可在“设置 → 账单”中选择套餐。"
+      "freeErrContinueNote": "你现在可以在没有确认套餐的情况下继续，稍后可在“设置 → 账单”中选择套餐。",
+      "subscribeSeparately": "单独订阅",
+      "paidCheckoutConsent": "我同意按结账页面显示的价格和计费周期开始付费订阅。"
     },
     "school": {
       "title": "{name}在哪里上学？",
@@ -26729,7 +26731,33 @@
       "needsActiveVersion": "智能助手需要一个生效中的计划版本才能作答，而该计划目前尚无生效版本。",
       "announcePreparing": "正在准备您的请求。",
       "announceRetrieving": "正在检索证据。",
-      "announceResponseReady": "回复已就绪：{state}。"
+      "announceResponseReady": "回复已就绪：{state}。",
+      "nextStepHeading": "我的下一步",
+      "nextStepPendingConsent": "下方有一项同意决定正在等待您确认。在您做出决定之前，您当前的计划将保持不变。",
+      "nextStepNoPlan": "目前尚无学校 IEP 记录。待学校开启计划后，您可以准备笔记或发送问题。",
+      "nextStepDefault": "您可以在下方查看目标、向 IEP 团队发送可追踪的问题或更改请求，或查看已发布的进度报告。"
+    },
+    "writingAssist": {
+      "recipientVisibility": "接收人与可见范围：{recipient}",
+      "drafting": "正在起草…",
+      "helpMeWrite": "帮我撰写",
+      "refining": "正在优化…",
+      "makeClearer": "表达更清晰",
+      "undo": "撤销",
+      "offlineNotice": "当前离线——写作辅助需要网络连接。您仍可手动输入。",
+      "unavailableError": "写作辅助暂时不可用。您的文本已保留，您可以继续手动输入并提交。",
+      "starterBadge": "基础模板（未个性化）",
+      "evidenceStarterBadge": "基于记录的草稿",
+      "suggestedWordingBadge": "建议措辞",
+      "dismiss": "关闭",
+      "staleNotice": "加载期间您已继续输入，因此您的草稿未被更改。",
+      "missingEvidence": "缺少的依据：{details}",
+      "useWording": "使用此措辞",
+      "edit": "编辑",
+      "announceReady": "建议措辞已准备好供审核，尚未发送任何内容。",
+      "announceUnavailable": "写作辅助不可用，请继续手动撰写。",
+      "announceInserted": "已将建议措辞插入草稿，尚未发送任何内容。",
+      "announceRestored": "已恢复您之前的措辞。"
     }
   },
   "staffIep": {

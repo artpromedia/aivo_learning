@@ -2368,7 +2368,9 @@
       "summaryDiscountAuto": "applied automatically by household position",
       "summaryTotalLabel": "Your household monthly total",
       "ladderBody": "{name} is one learner, one subscription. Add more learners later and each one saves more — automatically, on their own plan's price:",
-      "freeErrContinueNote": "You can keep going now without a confirmed plan and choose one later in Settings → Billing."
+      "freeErrContinueNote": "You can keep going now without a confirmed plan and choose one later in Settings → Billing.",
+      "subscribeSeparately": "Subscribe separately",
+      "paidCheckoutConsent": "I agree to start a paid subscription at the price and billing interval shown at checkout."
     },
     "school": {
       "title": "Where does {name} go to school?",
@@ -26654,7 +26656,33 @@
       "needsActiveVersion": "The agent needs an active plan version to answer from, and this plan doesn't have one yet.",
       "announcePreparing": "Preparing your request.",
       "announceRetrieving": "Retrieving evidence.",
-      "announceResponseReady": "Response ready: {state}."
+      "announceResponseReady": "Response ready: {state}.",
+      "nextStepHeading": "My next step",
+      "nextStepPendingConsent": "A consent decision is waiting for you below. Your current plan stays in place until you decide.",
+      "nextStepNoPlan": "No school IEP is on file yet. You can prepare notes or send a question once the school opens a plan.",
+      "nextStepDefault": "You can review goals below, send a tracked question or change request to the IEP team, or check released progress reports."
+    },
+    "writingAssist": {
+      "recipientVisibility": "Recipient & visibility: {recipient}",
+      "drafting": "Drafting…",
+      "helpMeWrite": "Help me write",
+      "refining": "Refining…",
+      "makeClearer": "Make this clearer",
+      "undo": "Undo",
+      "offlineNotice": "Offline — writing help needs a connection. You can still write manually.",
+      "unavailableError": "Writing help is unavailable right now. Your text is safe — you can keep writing and submit manually.",
+      "starterBadge": "Starter (not personalized)",
+      "evidenceStarterBadge": "Evidence-grounded starter",
+      "suggestedWordingBadge": "Suggested wording",
+      "dismiss": "Dismiss",
+      "staleNotice": "You typed while this loaded, so your draft was not changed.",
+      "missingEvidence": "Missing evidence: {details}",
+      "useWording": "Use this wording",
+      "edit": "Edit",
+      "announceReady": "Suggested wording is ready to review. Nothing was sent.",
+      "announceUnavailable": "Writing help unavailable. Continue writing manually.",
+      "announceInserted": "Inserted suggested wording into your draft. Nothing was sent.",
+      "announceRestored": "Restored your earlier wording."
     }
   },
   "staffIep": {

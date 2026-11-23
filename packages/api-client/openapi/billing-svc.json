@@ -6034,6 +6034,48 @@
         }
       }
     },
+    "/api/billing/learners/{learnerId}/trial": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "planId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "planId": {
+                    "enum": [
+                      "pro",
+                      "premium"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/billing/learners/{learnerId}/plan": {
       "get": {
         "parameters": [

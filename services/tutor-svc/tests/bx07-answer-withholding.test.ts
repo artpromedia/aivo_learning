@@ -26,6 +26,7 @@ import {
   tutorSessions,
   learnerInterestSignals,
   learnerPlanAssignments,
+  effectiveLearnerPlanAssignments,
 } from "@aivo/db";
 import { FAMILY_OFFER_2026_11_VERSION } from "@aivo/billing-entitlements";
 import { exportMetrics } from "@aivo/observability";
@@ -174,6 +175,7 @@ describe("BX07 homework helper", () => {
       ],
       [learners, [{ id: LEARNER, tenantId: null, parentId: null, userId: null }]],
       [learnerPlanAssignments, [{ learnerId: LEARNER, planId: "premium", planVersion: FAMILY_OFFER_2026_11_VERSION, status: "active", sponsorshipType: "consumer" }]],
+      [effectiveLearnerPlanAssignments, [{ learnerId: LEARNER, planId: "premium", planVersion: FAMILY_OFFER_2026_11_VERSION, status: "active", sponsorshipType: "consumer" }]],
       [
         learnerInterestSignals,
         [{ slug: "dinosaurs", source: "self_report", polarity: 1, confidence: 1, observedAt: new Date() }],

@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "ご家庭内の順位に応じて自動適用",
       "summaryTotalLabel": "ご家庭の毎月の合計",
       "ladderBody": "{name} は 1 人の学習者・1 つのサブスクリプションです。あとから学習者を追加すると、それぞれ自分のプラン料金から自動的にさらにお得になります：",
-      "freeErrContinueNote": "プランが確定していなくても、このまま続けられます。プランはあとで「設定 → お支払い」で選べます。"
+      "freeErrContinueNote": "プランが確定していなくても、このまま続けられます。プランはあとで「設定 → お支払い」で選べます。",
+      "subscribeSeparately": "別途サブスクリプションに登録",
+      "paidCheckoutConsent": "チェックアウト時に表示される料金および請求間隔で有料サブスクリプションを開始することに同意します。"
     },
     "school": {
       "title": "{name}さんはどちらの学校に通っていますか？",
@@ -26729,7 +26731,33 @@
       "needsActiveVersion": "エージェントが回答するには有効な計画バージョンが必要ですが、この計画にはまだ有効なバージョンがありません。",
       "announcePreparing": "リクエストを準備しています。",
       "announceRetrieving": "エビデンスを取得しています。",
-      "announceResponseReady": "回答の準備ができました：{state}。"
+      "announceResponseReady": "回答の準備ができました：{state}。",
+      "nextStepHeading": "次のステップ",
+      "nextStepPendingConsent": "下に同意のご判断待ちがあります。ご判断いただくまで現在のプランが維持されます。",
+      "nextStepNoPlan": "学校のIEPはまだ登録されていません。学校がプランを作成したら、メモを準備したり質問を送ったりできます。",
+      "nextStepDefault": "下の目標を確認したり、IEPチームに追跡可能な質問や変更依頼を送ったり、公開された進捗レポートを確認できます。"
+    },
+    "writingAssist": {
+      "recipientVisibility": "送信先と公開範囲: {recipient}",
+      "drafting": "作成中…",
+      "helpMeWrite": "文章作成をサポート",
+      "refining": "調整中…",
+      "makeClearer": "もっと分かりやすくする",
+      "undo": "元に戻す",
+      "offlineNotice": "オフラインのため文章作成サポートは利用できません。手動で入力を続けられます。",
+      "unavailableError": "現在、文章作成サポートを利用できません。入力内容は保持されているため、そのまま手動で送信できます。",
+      "starterBadge": "テンプレート（個別化なし）",
+      "evidenceStarterBadge": "記録に基づく下書き",
+      "suggestedWordingBadge": "提案された表現",
+      "dismiss": "閉じる",
+      "staleNotice": "読み込み中に入力されたため、下書きは変更されていません。",
+      "missingEvidence": "不足している記録: {details}",
+      "useWording": "この表現を使う",
+      "edit": "編集",
+      "announceReady": "提案された表現を確認できます。まだ送信されていません。",
+      "announceUnavailable": "文章作成サポートは利用できません。手動で入力を続けてください。",
+      "announceInserted": "提案された表現を下書きに挿入しました。まだ送信されていません。",
+      "announceRestored": "以前の表現に戻しました。"
     }
   },
   "staffIep": {

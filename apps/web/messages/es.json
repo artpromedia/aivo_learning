@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "se aplica automáticamente según la posición en el hogar",
       "summaryTotalLabel": "Total mensual de tu hogar",
       "ladderBody": "{name} es un estudiante con su propia suscripción. Añade más estudiantes después y cada uno ahorra más — automáticamente, sobre el precio de su propio plan:",
-      "freeErrContinueNote": "Puedes continuar ahora sin un plan confirmado y elegir uno más tarde en Configuración → Facturación."
+      "freeErrContinueNote": "Puedes continuar ahora sin un plan confirmado y elegir uno más tarde en Configuración → Facturación.",
+      "subscribeSeparately": "Suscribirse por separado",
+      "paidCheckoutConsent": "Acepto iniciar una suscripción de pago al precio y con la frecuencia de facturación mostrados al pagar."
     },
     "school": {
       "title": "¿A qué escuela va {name}?",
@@ -26729,7 +26731,33 @@
       "needsActiveVersion": "El agente necesita una versión activa del plan para responder, y este plan todavía no tiene ninguna.",
       "announcePreparing": "Preparando tu solicitud.",
       "announceRetrieving": "Recuperando evidencia.",
-      "announceResponseReady": "Respuesta lista: {state}."
+      "announceResponseReady": "Respuesta lista: {state}.",
+      "nextStepHeading": "Mi próximo paso",
+      "nextStepPendingConsent": "Hay una decisión de consentimiento pendiente más abajo. Su plan actual sigue vigente hasta que decida.",
+      "nextStepNoPlan": "Aún no hay un IEP escolar registrado. Puede preparar notas o enviar una pregunta cuando la escuela abra un plan.",
+      "nextStepDefault": "Puede revisar las metas abajo, enviar una pregunta o solicitud de cambio con seguimiento al equipo del IEP, o consultar los informes de progreso publicados."
+    },
+    "writingAssist": {
+      "recipientVisibility": "Destinatario y visibilidad: {recipient}",
+      "drafting": "Redactando…",
+      "helpMeWrite": "Ayúdame a escribir",
+      "refining": "Mejorando…",
+      "makeClearer": "Hacerlo más claro",
+      "undo": "Deshacer",
+      "offlineNotice": "Sin conexión: la ayuda de redacción necesita conexión. Aún puede escribir manualmente.",
+      "unavailableError": "La ayuda de redacción no está disponible en este momento. Su texto está a salvo y puede seguir escribiendo y enviar manualmente.",
+      "starterBadge": "Plantilla inicial (no personalizada)",
+      "evidenceStarterBadge": "Borrador basado en evidencia",
+      "suggestedWordingBadge": "Redacción sugerida",
+      "dismiss": "Descartar",
+      "staleNotice": "Escribió mientras se cargaba, así que su borrador no se modificó.",
+      "missingEvidence": "Evidencia faltante: {details}",
+      "useWording": "Usar esta redacción",
+      "edit": "Editar",
+      "announceReady": "La redacción sugerida está lista para revisar. No se envió nada.",
+      "announceUnavailable": "Ayuda de redacción no disponible. Continúe escribiendo manualmente.",
+      "announceInserted": "Se insertó la redacción sugerida en su borrador. No se envió nada.",
+      "announceRestored": "Se restauró su redacción anterior."
     }
   },
   "staffIep": {

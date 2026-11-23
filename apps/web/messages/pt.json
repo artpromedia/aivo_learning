@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "aplicado automaticamente pela posição na família",
       "summaryTotalLabel": "Total mensal da sua família",
       "ladderBody": "{name} é um aluno, uma assinatura. Adicione mais alunos depois e cada um economiza mais — automaticamente, sobre o preço do próprio plano:",
-      "freeErrContinueNote": "Você pode continuar agora sem um plano confirmado e escolher um depois em Configurações → Cobrança."
+      "freeErrContinueNote": "Você pode continuar agora sem um plano confirmado e escolher um depois em Configurações → Cobrança.",
+      "subscribeSeparately": "Assinar separadamente",
+      "paidCheckoutConsent": "Concordo em iniciar uma assinatura paga pelo preço e intervalo de cobrança exibidos no pagamento."
     },
     "school": {
       "title": "Onde {name} estuda?",
@@ -26729,7 +26731,33 @@
       "needsActiveVersion": "O agente precisa de uma versão ativa do plano para responder, e este plano ainda não tem nenhuma.",
       "announcePreparing": "Preparando sua solicitação.",
       "announceRetrieving": "Recuperando evidência.",
-      "announceResponseReady": "Resposta pronta: {state}."
+      "announceResponseReady": "Resposta pronta: {state}.",
+      "nextStepHeading": "Meu próximo passo",
+      "nextStepPendingConsent": "Há uma decisão de consentimento aguardando abaixo. Seu plano atual permanece em vigor até você decidir.",
+      "nextStepNoPlan": "Ainda não há um IEP escolar registrado. Você pode preparar anotações ou enviar uma pergunta assim que a escola abrir um plano.",
+      "nextStepDefault": "Você pode revisar as metas abaixo, enviar uma pergunta ou solicitação de alteração com acompanhamento à equipe do IEP, ou conferir os relatórios de progresso liberados."
+    },
+    "writingAssist": {
+      "recipientVisibility": "Destinatário e visibilidade: {recipient}",
+      "drafting": "Redigindo…",
+      "helpMeWrite": "Ajude-me a escrever",
+      "refining": "Refinando…",
+      "makeClearer": "Deixar mais claro",
+      "undo": "Desfazer",
+      "offlineNotice": "Sem conexão — a ajuda para escrever precisa de internet. Você ainda pode escrever manualmente.",
+      "unavailableError": "A ajuda para escrever está indisponível no momento. Seu texto está salvo — você pode continuar escrevendo e enviar manualmente.",
+      "starterBadge": "Modelo inicial (não personalizado)",
+      "evidenceStarterBadge": "Rascunho baseado em evidências",
+      "suggestedWordingBadge": "Texto sugerido",
+      "dismiss": "Dispensar",
+      "staleNotice": "Você digitou enquanto carregava, então seu rascunho não foi alterado.",
+      "missingEvidence": "Evidências ausentes: {details}",
+      "useWording": "Usar este texto",
+      "edit": "Editar",
+      "announceReady": "Texto sugerido pronto para revisão. Nada foi enviado.",
+      "announceUnavailable": "Ajuda para escrever indisponível. Continue escrevendo manualmente.",
+      "announceInserted": "Texto sugerido inserido no seu rascunho. Nada foi enviado.",
+      "announceRestored": "Seu texto anterior foi restaurado."
     }
   },
   "staffIep": {

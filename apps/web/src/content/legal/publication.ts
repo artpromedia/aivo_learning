@@ -67,7 +67,7 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
     status: "published",
     version: "2.3",
     lastUpdated: "November 2, 2026",
-    contentSha256: "c07cb8f545e8b86e2da8934b36550111e779b1143b8a0e155f74965e2fa14773",
+    contentSha256: "0b13bb8daaca854574221d033d90f0f40487abc6485d945dc666f1e268c0a995",
     summary: "The terms that govern use of Aivo Learning's services.",
     changeSummary: [
       "The product name is now written “Aivo” in the body text. No change to terms, rights, obligations or meaning.",

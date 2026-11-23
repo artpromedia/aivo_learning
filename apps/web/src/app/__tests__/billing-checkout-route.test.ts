@@ -47,6 +47,7 @@ describe("checkout certification refusal", () => {
   beforeEach(() => {
     vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_checkout_refusal");
     vi.stubEnv("STRIPE_PRICE_PRO", "price_test_pro");
+    vi.stubEnv("STRIPE_PRICE_PRO_TRIAL30", "price_test_pro");
     vi.stubEnv("BILLING_SVC_URL", "");
     mocks.authorize.mockResolvedValue({
       actor: { id: "parent-1", tenantId: "tenant-1" },
