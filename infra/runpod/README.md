@@ -659,7 +659,16 @@ pod list stay unpriced and trigger shutdown.
 
 The artifacts-publish workflow's `gpu_profile` input picks the declared profile
 (`a100-pcie-80gb` or `a100-sxm-80gb`, both admitted by the tutor and reasoner
-pools); choose the one RunPod has in stock in US-KS-2.
+pools); choose the one RunPod has in stock in US-KS-2. Check stock with
+`release_target.py observe --gpu-profile <profile> --data-center US-KS-2 --out gpu.json`
+before a create.
+
+Every inference and training image is private on `ghcr.io/artpromedia`. A
+create needs the `ghcr-artpromedia-pull` registry credential (the spec's
+`registryAuthId`, else `RUNPOD_REGISTRY_AUTH_ID`); the REST v2 client
+refuses a private-image create without one before any request (see
+`docs/aivo-model-program/RUNPOD_FUNDED_OPERATIONS.md` §5, "Registry
+credential").
 
 `aivo-math` and `aivo-code` are **in the frozen model family** (coordinated
 contracts change under ADR 0023: `packages/aivo-intelligence-contracts`

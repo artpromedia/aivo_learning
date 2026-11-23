@@ -726,6 +726,23 @@ class RunPodRestV2Client:
         if not str(idempotency_key or "").strip():
             raise ValueError("missing:idempotencyKey")
         self._api_key()  # fail closed before any lookup
+        # The registry credential is a provider id the operator holds; the
+        # spec wins, the env is a fallback. A private image without one is
+        # refused BEFORE any request: RunPod would accept the create, bill the
+        # GPU and then loop on IMAGE_AUTH_ERROR.
+        table = self.contract["createRequest"]
+        registry_auth = str(
+            spec.get("registryAuthId")
+            or self._env().get(table.get("registryAuthEnv", "RUNPOD_REGISTRY_AUTH_ID"), "")
+        ).strip()
+        image = str(spec.get("imageName") or "")
+        private = [p for p in table.get("privateImagePrefixes") or [] if image.startswith(p)]
+        if private and not registry_auth:
+            raise RunPodNotSent(
+                f"createPod: {private[0]}* is a private registry and no registry credential "
+                f"resolved (spec.registryAuthId or {table.get('registryAuthEnv')}); the POST "
+                "was NOT sent"
+            )
         block = self.contract.get("createReconciliation") or {}
         deadline = self._monotonic() + float(block.get("lookupBudgetSeconds", 180))
         name = str(spec.get("name") or "")
@@ -746,12 +763,8 @@ class RunPodRestV2Client:
             )
         # Storage identity is DECLARED (spec.networkVolumeId from the template's
         # storage bindings) — never an ambient RUNPOD_NETWORK_VOLUME_ID, never a
-        # bucket, never volumeInGb (the C03 finding). The registry credential is
-        # a provider id the operator holds; the spec wins, the env is a fallback.
+        # bucket, never volumeInGb (the C03 finding).
         network_volume = str(spec.get("networkVolumeId") or "").strip()
-        registry_auth = str(
-            spec.get("registryAuthId") or self._env().get("RUNPOD_REGISTRY_AUTH_ID", "")
-        ).strip()
         start_cmd = spec.get("dockerStartCmd")
         body = build_create_body(
             spec,

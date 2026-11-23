@@ -133,6 +133,8 @@
       "COMMUNITY": "COMMUNITY"
     },
     "idempotencyEnv": "AIVO_IDEMPOTENCY_KEY",
+    "registryAuthEnv": "RUNPOD_REGISTRY_AUTH_ID",
+    "privateImagePrefixes": ["ghcr.io/artpromedia/"],
     "portFormat": "<port>/<protocol>",
     "specKeysNotSent": [
       "volumeReadOnly",

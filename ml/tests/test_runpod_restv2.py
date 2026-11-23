@@ -32,6 +32,7 @@ for extra in (REPO_ROOT / "infra" / "runpod",):
 from aivo_runpod.client import (  # noqa: E402
     POD_RECORD_KEYS,
     RunPodClient,
+    RunPodNotSent,
     RunPodProviderError,
     RunPodResponseLost,
     RunPodUnavailable,
@@ -231,6 +232,8 @@ def v2():
 def client(v2, monkeypatch):
     _state, base = v2
     monkeypatch.setenv("AIVO_RUNPOD_API_KEY", TEST_KEY)
+    # the program images are private: a create needs a pull credential
+    monkeypatch.setenv("RUNPOD_REGISTRY_AUTH_ID", "reg-1")
     sleeps: list[float] = []
     instance = RunPodRestV2Client(base, timeout=2.0, sleep=sleeps.append)
     instance.sleeps = sleeps  # type: ignore[attr-defined]
@@ -421,6 +424,34 @@ def test_create_pod_is_idempotent_by_key_and_never_uses_an_ambient_volume(v2, cl
     client.create_pod(spec(networkVolumeId=None), "aivo-ali-inference-tutor-a-v2")
     body = _reqs(state, "POST", "/v2/pods")[0]["body"]
     assert "mounts" not in body and "vol-AMBIENT" not in json.dumps(body)
+
+
+def test_a_private_image_without_a_registry_credential_is_refused_before_any_request(
+    v2, client, monkeypatch
+):
+    state, _ = v2
+    monkeypatch.delenv("RUNPOD_REGISTRY_AUTH_ID")
+    with pytest.raises(RunPodNotSent, match="private registry"):
+        client.create_pod(spec(), "aivo-ali-inference-tutor-a-v1")
+    assert state.requests == [], "a create without a pull credential reached the provider"
+    state.route(
+        "GET",
+        "/v2/pods",
+        {
+            "status": 200,
+            "json": {"pods": [], "pagination": {"nextCursor": None, "hasNextPage": False}},
+        },
+    )
+    state.route("POST", "/v2/pods", {"status": 201, "json": pod_record()})
+    client.create_pod(spec(registryAuthId="reg-spec"), "aivo-ali-inference-tutor-a-v2")
+    monkeypatch.setenv("RUNPOD_REGISTRY_AUTH_ID", "reg-env")
+    client.create_pod(spec(), "aivo-ali-inference-tutor-a-v3")
+    monkeypatch.delenv("RUNPOD_REGISTRY_AUTH_ID")
+    client.create_pod(
+        spec(imageName=f"docker.io/library/python@{DIGEST}"), "aivo-ali-inference-tutor-a-v4"
+    )
+    bodies = [r["body"] for r in _reqs(state, "POST", "/v2/pods")]
+    assert [b.get("registry") for b in bodies] == ["reg-spec", "reg-env", None]
 
 
 def test_build_create_body_persistent_mount_and_refusals():
@@ -777,6 +808,7 @@ def test_429_and_5xx_are_retried_with_backoff_then_exhausted(v2, client):
 def test_lost_response_on_a_mutating_request_is_never_retried(v2, monkeypatch):
     state, base = v2
     monkeypatch.setenv("AIVO_RUNPOD_API_KEY", TEST_KEY)
+    monkeypatch.setenv("RUNPOD_REGISTRY_AUTH_ID", "reg-1")
     sleeps: list[float] = []
     client = RunPodRestV2Client(base, timeout=0.3, sleep=sleeps.append)
     state.route(
