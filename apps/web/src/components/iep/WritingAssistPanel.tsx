@@ -268,7 +268,7 @@ export function WritingAssistPanel({
                   <li key={ref.id} className="text-xs text-ink-2">
                     <span className="font-semibold text-ink">{ref.label}</span>
                     {ref.date ? ` (${ref.date})` : ""} ·{" "}
-                    <span className="rounded bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-muted-strong">
+                    <span className="rounded bg-surface px-1.5 py-0.5 text-xs font-semibold text-muted-strong">
                       {ref.visibility}
                     </span>
                     <span className="block text-muted">{ref.excerpt}</span>

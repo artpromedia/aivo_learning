@@ -26734,7 +26734,7 @@
       "announceResponseReady": "Antwort bereit: {state}.",
       "nextStepHeading": "Mein nächster Schritt",
       "nextStepPendingConsent": "Unten wartet eine Einwilligungsentscheidung auf Sie. Ihr aktueller Plan bleibt bestehen, bis Sie entscheiden.",
-      "nextStepNoPlan": "Es liegt noch kein schulischer Förderplan vor. Sie können Notizen vorbereiten oder eine Frage senden, sobald die Schule einen Plan anlegt.",
+      "nextStepNoPlan": "Es liegt noch kein schulischer Förderplan (IEP) vor. Sie können Notizen vorbereiten oder eine Frage senden, sobald die Schule einen Plan anlegt.",
       "nextStepDefault": "Sie können unten Ziele prüfen, eine nachverfolgbare Frage oder Änderungsanfrage an das IEP-Team senden oder freigegebene Fortschrittsberichte einsehen."
     },
     "writingAssist": {
