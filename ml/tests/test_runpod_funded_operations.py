@@ -87,6 +87,13 @@ def _signing_key(monkeypatch):
     monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "test-key-p09")
 
 
+@pytest.fixture(autouse=True)
+def _registry_credential(monkeypatch):
+    # the program images are private: a create without a pull credential is
+    # refused before any request (restv2 createRequest.privateImagePrefixes)
+    monkeypatch.setenv("RUNPOD_REGISTRY_AUTH_ID", "reg-1")
+
+
 # ── helpers ───────────────────────────────────────────────────────────
 
 

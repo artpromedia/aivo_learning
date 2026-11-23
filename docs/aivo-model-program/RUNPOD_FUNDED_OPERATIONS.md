@@ -329,6 +329,7 @@ record rebuilt from the ledger enters as `quarantined`,
 
 ```bash
 export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo>        # AIVO_RUNPOD_API_KEY on the operator host only
+export RUNPOD_REGISTRY_AUTH_ID=<id of ghcr-artpromedia-pull>  # pull credential id (not a secret); see "Registry credential" below
 STATE="$AIVO_PRIVATE_EVIDENCE_DIR/runpod-state/funded"; LEDGER="$AIVO_PRIVATE_EVIDENCE_DIR/budget-ledger.json"
 # the ledger exists with the APPROVED cap (an explicit budget decision; never changed by a caller argument)
 python3 infra/runpod/scripts/deploy.py budget status --budget-ledger "$LEDGER" --aggregate-cap-usd <approved cap>
@@ -350,7 +351,7 @@ Description=AIVO RunPod funded-operation supervisor (P09)
 After=network-online.target
 
 [Service]
-EnvironmentFile=/etc/aivo/runpod-supervisor.env   # AIVO_RUNPOD_API_KEY=… (root-only, 0600)
+EnvironmentFile=/etc/aivo/runpod-supervisor.env   # AIVO_RUNPOD_API_KEY=… and RUNPOD_REGISTRY_AUTH_ID=… (root-only, 0600)
 ExecStart=/usr/bin/python3 /opt/aivo/infra/runpod/scripts/deploy.py supervisor run \
   --state-dir /var/lib/aivo/runpod-state/funded --budget-ledger /var/lib/aivo/budget-ledger.json --interval-seconds 30
 Restart=always
@@ -364,6 +365,19 @@ A restarted owner takes over automatically once the old heartbeat is older
 than 120 s (`takeovers` in `supervisor.json`); `--takeover` fences a LIVE
 owner and is only for a confirmed-dead host. A fenced generation can write
 nothing. Open operations keep their deadlines across any number of restarts.
+
+**Registry credential.** The program images (`ghcr.io/artpromedia/…`) are
+private. Every create carries the RunPod container-registry credential
+`ghcr-artpromedia-pull`: the spec's `registryAuthId`, else
+`RUNPOD_REGISTRY_AUTH_ID` in the dispatch environment. The REST v2 client
+refuses a private-image create without one before any request
+(`RunPodNotSent`; the prefixes are `createRequest.privateImagePrefixes` in
+`restv2_schema.json`). Without that refusal RunPod accepts the create, bills
+the GPU and loops on `IMAGE_AUTH_ERROR`. The id is a provider identifier, not
+a secret (the token stays in RunPod): read it with
+`GET https://api.runpod.io/v2/registries` or from the console
+(Settings → Container Registry Auth). A Pod created in the console needs the
+same credential selected under "Container Registry Credentials".
 
 **Unresolved shutdown runbook.** `supervisor alerts` names the operation,
 `pod#…` and reservation. The raw Pod id is only in the PRIVATE record
