@@ -2625,7 +2625,7 @@ function fakeFetch(routes) {
 }
 
 describe("fetch layer (Actions REST API, GET only)", () => {
-  const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+  const REPO = "artpromedia/aivo_learning";
   const apiRun = (over = {}) => ({
     id: 555,
     workflow_id: 302784719,
@@ -2660,10 +2660,10 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     const ciRun = apiRun({ id: 777, workflow_id: 299163572, path: ".github/workflows/ci.yml" });
     const job = (name, id) => ({ id, name, status: "completed", conclusion: "success", started_at: F.iso(3), completed_at: F.iso(2), run_attempt: 1 });
     const routes = {
-      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/299163572/runs": { body: { total_count: 1, workflow_runs: [ciRun] } },
-      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/jobs": { body: { total_count: 8, jobs: [job("db-certification-family", 1), job("db-certification-iep", 2), job("db-certification-web", 4), job("db-certification-learning", 5), job("db-certification-integration", 6), job("db-certification-assessment", 7), job("db-certification-tutor", 8), job("db-certification", 3)] } },
-      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/artifacts": { body: { total_count: 1, artifacts: [{ id: 91, name: "db-certification-attestation", digest: good, expired: false, created_at: F.iso(2.5), workflow_run: { id: 777, head_sha: F.SHA } }] } },
-      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/artifacts/91/zip": { status: 302, headers: { location: "https://blob.example.net/a.zip?sig=secret-signature" } },
+      "/repos/artpromedia/aivo_learning/actions/workflows/299163572/runs": { body: { total_count: 1, workflow_runs: [ciRun] } },
+      "/repos/artpromedia/aivo_learning/actions/runs/777/jobs": { body: { total_count: 8, jobs: [job("db-certification-family", 1), job("db-certification-iep", 2), job("db-certification-web", 4), job("db-certification-learning", 5), job("db-certification-integration", 6), job("db-certification-assessment", 7), job("db-certification-tutor", 8), job("db-certification", 3)] } },
+      "/repos/artpromedia/aivo_learning/actions/runs/777/artifacts": { body: { total_count: 1, artifacts: [{ id: 91, name: "db-certification-attestation", digest: good, expired: false, created_at: F.iso(2.5), workflow_run: { id: 777, head_sha: F.SHA } }] } },
+      "/repos/artpromedia/aivo_learning/actions/artifacts/91/zip": { status: 302, headers: { location: "https://blob.example.net/a.zip?sig=secret-signature" } },
       "https://blob.example.net/a.zip": { buffer: zip },
     };
     const { impl, calls } = fakeFetch(routes);
@@ -2844,7 +2844,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
 
   test("API failures become evidence-unobservable (never a pass)", async () => {
     const policy = { ...F.policy(), evidence: F.policy().evidence.filter((e) => e.id === "security"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
-    const { impl } = fakeFetch({ "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/302784719/runs": { status: 503, body: { message: "unavailable" } } });
+    const { impl } = fakeFetch({ "/repos/artpromedia/aivo_learning/actions/workflows/302784719/runs": { status: 503, body: { message: "unavailable" } } });
     const snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
     assert.match(snapshot.evidence.security.errors[0], /503/);
     const v = evaluateCandidate({ policy, policySha256: "x", phase: "pre-mutation", candidate: F.candidate(), scope: resolveScope({ policy }), snapshot, now: F.NOW });

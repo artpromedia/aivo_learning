@@ -86,7 +86,7 @@ function plantedEnv(extra = {}) {
     MAESTRO_LEARNER_PIN_D4: "1",
     MAESTRO_TEACHER_PASSWORD: "hunter2-secret-teacher-pw",
     MAESTRO_CARE_TEAM_INVITE_EMAIL: "maestro-care-team-invite@example.test",
-    GITHUB_REPOSITORY: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+    GITHUB_REPOSITORY: "artpromedia/aivo_learning",
     GITHUB_RUN_ID: "424242",
     GITHUB_RUN_ATTEMPT: "1",
     ...extra,
@@ -3957,7 +3957,7 @@ test("the manifest reports lease owner, exact counts and postconditions — and 
 
   assert.doesNotThrow(() => assertValidManifest(m));
   assert.equal(m.lease.lane, "android-shard2");
-  assert.match(m.lease.leaseOwner, /^artpromedia\/AIVO-LEARNING-ENTERPRISE-READY\/424242\/1#android-shard2$/);
+  assert.match(m.lease.leaseOwner, /^artpromedia\/aivo_learning\/424242\/1#android-shard2$/);
   assert.equal(m.roster.expectedCount, 4);
   assert.equal(m.roster.actualCount, 4);
   assert.equal(typeof m.subjectSelection.targetUnselected, "boolean");
@@ -5987,7 +5987,7 @@ for (const verb of ["converge", "preflight"]) {
     assert.deepEqual(acquiredResources, ["learner.alpha.progress"], "the abort occurs after exactly one lease was acquired");
     assert.equal(pcOf(result, "lease.exclusive").status, "fail");
     assert.match(pcOf(result, "lease.exclusive").detail, /lease-cancelled/);
-    assert.equal(result.manifest.lease.leaseOwner, "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/424242/1#shared");
+    assert.equal(result.manifest.lease.leaseOwner, "artpromedia/aivo_learning/424242/1#shared");
     for (const resource of resources) {
       assert.equal((await leaseStore.read(resource)).record, null, `${resource} is not left held by the cancelled owner`);
     }

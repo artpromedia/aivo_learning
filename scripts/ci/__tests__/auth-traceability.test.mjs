@@ -12,7 +12,7 @@ import { playwrightCases } from "../journey-execution.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "e2e/fixtures/auth-traceability.expected.json")));
 const expected = { candidateSha: "a".repeat(40), runId: "123", attempt: "2",
-  workflowRef: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/deploy-staging.yml@refs/heads/main" };
+  workflowRef: "artpromedia/aivo_learning/.github/workflows/deploy-staging.yml@refs/heads/main" };
 function live(status = "passed") {
   return { errors: [], suites: [{ specs: [{ file: "tests/staging/clerk-adult-journeys.spec.ts", title: "J11",
     tests: [{ status: "expected", expectedStatus: "passed", results: [{ status }] }] }] }] };

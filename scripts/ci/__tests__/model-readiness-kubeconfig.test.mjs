@@ -124,7 +124,7 @@ exit 1
     GITHUB_ENV: githubEnv,
     GITHUB_PATH: join(root, "github_path"),
     GITHUB_STEP_SUMMARY: join(root, "step_summary"),
-    GITHUB_REPOSITORY: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+    GITHUB_REPOSITORY: "artpromedia/aivo_learning",
     AUDIT_ENVIRONMENT: "staging",
   };
   return { root, dirs, env, seen, githubEnv };
@@ -293,8 +293,8 @@ exit 1`, "manifest-download-failed", null],
       if (outcome === "found") {
         assert.equal(ctx.env.AUDIT_RELEASE_MANIFEST, join(ctx.dirs.temp, "model-readiness-manifest", "release-manifest.json"));
         const calls = readFileSync(join(ctx.root, "gh-calls"), "utf8");
-        assert.match(calls, /run list --repo artpromedia\/AIVO-LEARNING-ENTERPRISE-READY --workflow Build & Publish Artifacts --commit a{40} --status success/);
-        assert.match(calls, new RegExp(`run download ${runId} --repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY --name release-manifest`));
+        assert.match(calls, /run list --repo artpromedia\/aivo_learning --workflow Build & Publish Artifacts --commit a{40} --status success/);
+        assert.match(calls, new RegExp(`run download ${runId} --repo artpromedia/aivo_learning --name release-manifest`));
         assert.doesNotMatch(calls, /run download 5555/);
       } else {
         assert.equal(ctx.env.AUDIT_RELEASE_MANIFEST, undefined);

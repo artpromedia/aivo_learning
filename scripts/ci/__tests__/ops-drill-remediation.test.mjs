@@ -19,7 +19,7 @@ test("empty and missing HPA observations cannot certify a cost ceiling", () => {
 
 test("served rollback target ID with the wrong digest is a failed record", () => {
   const sha = "a".repeat(40);
-  const env = { GITHUB_SHA: sha, GITHUB_RUN_ID: "1", GITHUB_RUN_ATTEMPT: "1", GITHUB_REPOSITORY: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY", GITHUB_WORKFLOW_REF: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main" };
+  const env = { GITHUB_SHA: sha, GITHUB_RUN_ID: "1", GITHUB_RUN_ATTEMPT: "1", GITHUB_REPOSITORY: "artpromedia/aivo_learning", GITHUB_WORKFLOW_REF: "artpromedia/aivo_learning/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main" };
   const record = buildRecord({ kind: "model-rollback", environment: "staging", candidateSha: sha, manifestSha256: "b".repeat(64), owner: "model-oncall", env, needs: {
     rollback: { result: "success", outputs: { pool: "aivo-tutor", deactivated: "new", activated: "old", from_digest: `sha256:${"1".repeat(64)}`, to_digest: `sha256:${"2".repeat(64)}`, rolled_back_at: at } },
     "serving-gate-after-rollback": { result: "success", outputs: { decision: "GO", bindings: JSON.stringify([{ modelId: "aivo-tutor", deploymentId: "old", artifactDigest: `sha256:${"3".repeat(64)}` }]) } },
