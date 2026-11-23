@@ -1387,7 +1387,7 @@ export async function collectAudit(environment, dependencies = {}) {
   report.access.source = acquired?.source ?? null;
   if (acquired?.status === "acquired") {
     const screened = screenReadAssertion(acquired.token, {
-      source: acquired.source, now: now(), environment, repository: env.GITHUB_REPOSITORY ?? "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+      source: acquired.source, now: now(), environment, repository: env.GITHUB_REPOSITORY ?? "artpromedia/aivo_learning",
     });
     Object.assign(report.access, screened.summary ?? {});
     report.blockers.push(...screened.issues);

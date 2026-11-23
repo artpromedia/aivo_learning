@@ -395,7 +395,7 @@ jobs:
           python3 - "$RUNNER_TEMP/provenance.json" <<'PY'
           import json, os, sys
           predicate = {
-              "buildType": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/model-serving-image-supply-chain",
+              "buildType": "https://github.com/artpromedia/aivo_learning/model-serving-image-supply-chain",
               "builder": {"id": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"},
               "invocation": {"configSource": {"uri": f"git+https://github.com/{os.environ['GITHUB_REPOSITORY']}", "digest": {"sha1": os.environ["GITHUB_SHA"]}, "entryPoint": "docker/Dockerfile.ali-inference"}},
               "materials": [{"uri": os.environ["BASE_REPOSITORY"], "digest": {"sha256": os.environ["BASE_DIGEST"].split(":", 1)[1]}}],

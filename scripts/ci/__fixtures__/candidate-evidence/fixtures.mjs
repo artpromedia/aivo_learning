@@ -40,7 +40,7 @@ export const OTHER_SHA = "0bad0bad".repeat(5);
 export const NOW = Date.parse("2026-09-23T12:00:00Z");
 export const CURRENT_RUN = { id: 900000001, attempt: 1 };
 export const HMAC_KEY = "unit-test-signing-key-not-a-secret";
-export const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+export const REPO = "artpromedia/aivo_learning";
 
 /** The trusted ONLINE evaluator of a phase (what GitHub Actions reports). */
 export function evaluatorFor(phase, runId = CURRENT_RUN.id, { mode = EVALUATOR_MODES.ONLINE, ref = "refs/heads/main" } = {}) {

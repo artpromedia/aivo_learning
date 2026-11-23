@@ -28,7 +28,7 @@ const CANDIDATE = "a".repeat(40);
 const IMAGE_DIGEST = `sha256:${"b".repeat(64)}`;
 const SERVED_DIGEST = `sha256:${"c".repeat(64)}`;
 const REPOSITORY = "ghcr.io/artpromedia/aivo-model-serving-svc";
-const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+const REPO = "artpromedia/aivo_learning";
 const WORKFLOW_REF = `${REPO}/.github/workflows/model-production-readiness.yml@refs/heads/main`;
 const TABLE = "model-serving-svc.model_deployment_bindings";
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -888,7 +888,7 @@ test("a complete, authenticated, exact-image observation is GO end to end — an
   assert.equal(report.access.issuer, GITHUB_OIDC_ISSUER);
   assert.equal(report.access.workflowBound, true);
   assert.equal(report.access.lifetimeSeconds, 300);
-  assert.match(report.access.subject, /:job_workflow_ref:artpromedia\/AIVO-LEARNING-ENTERPRISE-READY\/\.github\/workflows\/model-production-readiness\.yml@/);
+  assert.match(report.access.subject, /:job_workflow_ref:artpromedia\/aivo_learning\/\.github\/workflows\/model-production-readiness\.yml@/);
   assert.deepEqual(report.expected, {
     sourceSha: CANDIDATE, repository: REPOSITORY, imageDigest: IMAGE_DIGEST,
     manifestSha256: report.expected.manifestSha256, buildRunId: "35805408074", blockers: [],
@@ -1624,6 +1624,19 @@ test("workload assertions: any one audience, bound to the named (reusable) workf
   const auditOpts = { source: "github-oidc", now: NOW_MS, environment: "production", repository: REPO };
   assert.deepEqual(screenReadAssertion(READ_TOKEN, auditOpts).issues, []);
   assert.deepEqual(screenReadAssertion(invoke, auditOpts).issues, ["audit-identity-audience-invalid", "audit-identity-subject-not-workflow-bound"]);
+});
+
+test("workload assertions: an immutable subject (owner@id/repo@id) is still bound to this workflow; a pre-rename one is not", () => {
+  const auditOpts = { source: "github-oidc", now: NOW_MS, environment: "production", repository: REPO };
+  // GitHub's immutable `sub` form after the rename: IDs on the repo segment only; job_workflow_ref keeps names.
+  const immutable = oidcToken({ sub: `repo:artpromedia@50024149/aivo_learning@1274550560:environment:production:job_workflow_ref:${WORKFLOW_REF}` });
+  const screened = screenReadAssertion(immutable, auditOpts);
+  assert.deepEqual(screened.issues, []);
+  assert.equal(screened.summary.workflowBound, true);
+  assert.match(screened.summary.subject, /^repo:artpromedia@50024149\/aivo_learning@1274550560:environment:production:/);
+  const preRenameRef = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/model-production-readiness.yml@refs/heads/main";
+  const preRename = oidcToken({ job_workflow_ref: preRenameRef, sub: `repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:production:job_workflow_ref:${preRenameRef}` });
+  assert.deepEqual(screenReadAssertion(preRename, auditOpts).issues, ["audit-identity-subject-not-workflow-bound"]);
 });
 
 test("workload assertions: the OIDC request names exactly the requested audience; failures are codes only", async () => {
