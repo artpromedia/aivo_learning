@@ -19612,6 +19612,256 @@
         }
       }
     },
+    "/api/iep/learners/{learnerId}/family-drafts": {
+      "get": {
+        "tags": [
+          "FamilyDrafts"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "FamilyDrafts"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientDraftId",
+                  "kind",
+                  "body"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "clientDraftId": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 100,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "strength",
+                      "concern",
+                      "question",
+                      "meeting_note"
+                    ]
+                  },
+                  "topic": {
+                    "type": "string",
+                    "enum": [
+                      "goal",
+                      "support",
+                      "service",
+                      "child",
+                      "meeting",
+                      "other"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/iep/family-drafts/{draftId}": {
+      "patch": {
+        "tags": [
+          "FamilyDrafts"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expectedVersion"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expectedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "strength",
+                      "concern",
+                      "question",
+                      "meeting_note"
+                    ]
+                  },
+                  "topic": {
+                    "type": "string",
+                    "enum": [
+                      "goal",
+                      "support",
+                      "service",
+                      "child",
+                      "meeting",
+                      "other"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "draftId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "FamilyDrafts"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "draftId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/iep/family-drafts/{draftId}/share": {
+      "post": {
+        "tags": [
+          "FamilyDrafts"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clientRequestId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "clientRequestId": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 100,
+                    "pattern": "^[A-Za-z0-9._:-]+$"
+                  },
+                  "topic": {
+                    "type": "string",
+                    "enum": [
+                      "goal",
+                      "support",
+                      "service",
+                      "child",
+                      "meeting",
+                      "other"
+                    ]
+                  },
+                  "versionId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "draftId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/iep/plans/{planId}/recommendations": {
       "post": {
         "operationId": "createIepRecommendation",
@@ -21073,6 +21323,94 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/iep/learners/{learnerId}/writing-assist": {
+      "post": {
+        "tags": [
+          "Agent"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "purpose",
+                  "requestId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "family_strength",
+                      "family_concern",
+                      "family_question",
+                      "meeting_note",
+                      "change_request",
+                      "family_reply",
+                      "classroom_observation",
+                      "progress_note",
+                      "staff_response"
+                    ]
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "help_write",
+                      "make_clearer"
+                    ]
+                  },
+                  "currentText": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "sectionKey": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "threadRequestId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "baseVersionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "language": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }

@@ -648,14 +648,14 @@ test("paid family plans read the existing IEP routes", { skip: SKIP }, async () 
   }
 });
 
-test("with AIVO_CONSUMER_OFFER_VERSION unset, 2026-11-21.1 IEP gating and schedule apply by default", { skip: SKIP }, async () => {
+test("with AIVO_CONSUMER_OFFER_VERSION unset, baseline 2026-11-22.1 IEP gating and schedule apply by default", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
 
   sell(null);
   const pro = await setupFamily(db, { planId: "pro", planVersion: BASE });
   assert.equal((await get(app, pro.token, `/api/family/iep/${pro.learnerId}/goals`)).statusCode, 200);
   const access = (await get(app, pro.token, `/api/family/learners/${pro.learnerId}/iep-access`)).json();
-  assert.deepEqual([access.allowed, access.cadence, access.offerVersion], [true, "monthly", NEW]);
+  assert.deepEqual([access.allowed, access.cadence, access.offerVersion], [true, "monthly", BASE]);
   assert.ok(access.schedule.nextDueAt, "Pro has a monthly schedule by default");
 
   const free = await setupFamily(db, { planId: "free" });

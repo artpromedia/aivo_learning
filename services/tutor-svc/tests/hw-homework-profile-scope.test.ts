@@ -26,6 +26,7 @@ import {
   languageProfiles,
   learners,
   learnerPlanAssignments,
+  effectiveLearnerPlanAssignments,
 } from "@aivo/db";
 import { FAMILY_OFFER_2026_11_VERSION } from "@aivo/billing-entitlements";
 
@@ -190,6 +191,7 @@ describe("HW-1/HW-3 homework profile scope", () => {
       ],
       [learners, [{ id: LEARNER, tenantId: null, parentId: null, userId: null }]],
       [learnerPlanAssignments, [{ learnerId: LEARNER, planId: "premium", planVersion: FAMILY_OFFER_2026_11_VERSION, status: "active", sponsorshipType: "consumer" }]],
+      [effectiveLearnerPlanAssignments, [{ learnerId: LEARNER, planId: "premium", planVersion: FAMILY_OFFER_2026_11_VERSION, status: "active", sponsorshipType: "consumer" }]],
       [languageProfiles, opts.language ? [{ preferred: opts.language, primary: "English" }] : []],
     ]),
     updates: [],

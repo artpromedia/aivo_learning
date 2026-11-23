@@ -226,12 +226,12 @@ test("an unregistered stamp resolves to the canonical 2026-11-21.1 caps with bas
   assert.equal(e.roles.therapist.limit, 0);
 });
 
-test("with AIVO_CONSUMER_OFFER_VERSION unset, 2026-11-21.1 caps apply by default", { skip: SKIP }, async () => {
+test("with AIVO_CONSUMER_OFFER_VERSION unset, baseline 2026-11-22.1 caps apply by default", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   sell(null);
   const free = await setupLearner(db, { planId: "free" });
   const e = await entitlements(app, free.token, free.learnerId);
-  assert.equal(e.offerVersion, NEW);
+  assert.equal(e.offerVersion, BASE);
   assert.equal(e.roles.parent.limit, 2);
   assert.equal(e.roles.caregiver.limit, 0);
   assert.equal((await invite(app, free.token, free.learnerId, "parent", mail("p2"))).statusCode, 201);

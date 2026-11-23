@@ -595,7 +595,7 @@ export function PlanStep({
                 </View>
 
                 </>}
-                <Text style={s.trialTitle}>Subscribe separately</Text>
+                <Text style={s.trialTitle}>{tp("subscribeSeparately")}</Text>
                 <Pressable
                   onPress={() => setConsented((v) => !v)}
                   accessibilityRole="checkbox"
@@ -606,7 +606,7 @@ export function PlanStep({
                     {consented ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}
                   </View>
                   <Text style={s.consentText}>
-                    {chosenDef.trialDays === 0 ? "I agree to start a paid subscription at the price and billing interval shown at checkout." : tp("consentLabel", { price: monthlyPrice(chosenDef), date: billingStartLabel })}
+                    {chosenDef.trialDays === 0 ? tp("paidCheckoutConsent") : tp("consentLabel", { price: monthlyPrice(chosenDef), date: billingStartLabel })}
                   </Text>
                 </Pressable>
 

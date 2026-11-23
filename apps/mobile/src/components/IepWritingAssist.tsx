@@ -12,6 +12,7 @@ import * as React from "react";
 import { View, Pressable, StyleSheet, AccessibilityInfo } from "react-native";
 import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 import {
   newClientRequestId,
   requestWritingAssist,
@@ -47,6 +48,7 @@ export function IepWritingAssist({
   offline = false,
   testIDPrefix = "mobile-writing-assist",
 }: IepWritingAssistProps) {
+  const t = useTranslations("iep.writingAssist");
   const [busyMode, setBusyMode] = React.useState<WritingAssistMode | null>(null);
   const [suggestion, setSuggestion] = React.useState<WritingAssistResponseWire | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -110,10 +112,10 @@ export function IepWritingAssist({
     if (res.status === "success" && res.data) {
       setSuggestion(res.data);
       if (typingSeqRef.current !== startedTypingSeq) setStaleNotice(true);
-      AccessibilityInfo.announceForAccessibility("Suggested wording is ready to review. Nothing was sent.");
+      AccessibilityInfo.announceForAccessibility(t("announceReady"));
     } else {
-      setError("Writing help is unavailable right now. Your text is safe — you can keep writing and submit manually.");
-      AccessibilityInfo.announceForAccessibility("Writing help unavailable. Continue writing manually.");
+      setError(t("unavailableError"));
+      AccessibilityInfo.announceForAccessibility(t("announceUnavailable"));
     }
   };
 
@@ -125,7 +127,7 @@ export function IepWritingAssist({
     lastTextRef.current = suggestion.proposedWording;
     onApplyText(suggestion.proposedWording);
     setStaleNotice(false);
-    AccessibilityInfo.announceForAccessibility("Inserted suggested wording into your draft. Nothing was sent.");
+    AccessibilityInfo.announceForAccessibility(t("announceInserted"));
     if (focusAfter) onFocusEditor?.();
   };
 
@@ -135,12 +137,12 @@ export function IepWritingAssist({
     setPreviousText(null);
     lastTextRef.current = restored;
     onApplyText(restored);
-    AccessibilityInfo.announceForAccessibility("Restored your earlier wording.");
+    AccessibilityInfo.announceForAccessibility(t("announceRestored"));
   };
 
   return (
     <View style={s.box} testID={testIDPrefix}>
-      <Text style={s.meta}>{`Recipient & visibility: ${recipientLabel}`}</Text>
+      <Text style={s.meta}>{t("recipientVisibility", { recipient: recipientLabel })}</Text>
       <View style={s.row}>
         <Pressable
           testID={`${testIDPrefix}-help-write`}
@@ -150,7 +152,7 @@ export function IepWritingAssist({
           onPress={() => void runAssist("help_write")}
           style={[s.btnOutline, (offline || busyMode !== null) && s.disabled]}
         >
-          <Text style={s.btnOutlineText}>{busyMode === "help_write" ? "Drafting…" : "Help me write"}</Text>
+          <Text style={s.btnOutlineText}>{busyMode === "help_write" ? t("drafting") : t("helpMeWrite")}</Text>
         </Pressable>
         {currentText.trim().length > 0 ? (
           <Pressable
@@ -161,7 +163,7 @@ export function IepWritingAssist({
             onPress={() => void runAssist("make_clearer")}
             style={[s.btnOutline, (offline || busyMode !== null) && s.disabled]}
           >
-            <Text style={s.btnOutlineText}>{busyMode === "make_clearer" ? "Refining…" : "Make this clearer"}</Text>
+            <Text style={s.btnOutlineText}>{busyMode === "make_clearer" ? t("refining") : t("makeClearer")}</Text>
           </Pressable>
         ) : null}
         {previousText !== null ? (
@@ -171,12 +173,12 @@ export function IepWritingAssist({
             onPress={undoReplace}
             style={s.btnOutline}
           >
-            <Text style={s.btnOutlineText}>Undo</Text>
+            <Text style={s.btnOutlineText}>{t("undo")}</Text>
           </Pressable>
         ) : null}
       </View>
 
-      {offline ? <Text style={s.meta}>Offline — writing help needs a connection. You can still write manually.</Text> : null}
+      {offline ? <Text style={s.meta}>{t("offlineNotice")}</Text> : null}
       {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
 
       {suggestion ? (
@@ -184,10 +186,10 @@ export function IepWritingAssist({
           <View style={s.cardHeader}>
             <Text style={s.badge}>
               {suggestion.sourceKind === "starter"
-                ? "Starter (not personalized)"
+                ? t("starterBadge")
                 : suggestion.sourceKind === "evidence_grounded_starter"
-                  ? "Evidence-grounded starter"
-                  : "Suggested wording"}
+                  ? t("evidenceStarterBadge")
+                  : t("suggestedWordingBadge")}
             </Text>
             <Pressable
               testID={`${testIDPrefix}-dismiss`}
@@ -195,11 +197,11 @@ export function IepWritingAssist({
               onPress={() => setSuggestion(null)}
               style={s.dismissBtn}
             >
-              <Text style={s.dismissText}>Dismiss</Text>
+              <Text style={s.dismissText}>{t("dismiss")}</Text>
             </Pressable>
           </View>
           {staleNotice ? (
-            <Text style={s.warn}>You typed while this loaded, so your draft was not changed.</Text>
+            <Text style={s.warn}>{t("staleNotice")}</Text>
           ) : null}
           <Text style={s.wording}>{suggestion.proposedWording}</Text>
           {suggestion.references.map((ref) => (
@@ -208,7 +210,7 @@ export function IepWritingAssist({
             </Text>
           ))}
           {suggestion.missingEvidence.length > 0 ? (
-            <Text style={s.meta}>{`Missing evidence: ${suggestion.missingEvidence.join(" ")}`}</Text>
+            <Text style={s.meta}>{t("missingEvidence", { details: suggestion.missingEvidence.join(" ") })}</Text>
           ) : null}
           <Text style={s.meta}>{suggestion.disclaimer}</Text>
           <View style={s.row}>
@@ -218,7 +220,7 @@ export function IepWritingAssist({
               onPress={() => applySuggestion(false)}
               style={s.btnPrimary}
             >
-              <Text style={s.btnPrimaryText}>Use this wording</Text>
+              <Text style={s.btnPrimaryText}>{t("useWording")}</Text>
             </Pressable>
             <Pressable
               testID={`${testIDPrefix}-edit`}
@@ -226,7 +228,7 @@ export function IepWritingAssist({
               onPress={() => applySuggestion(true)}
               style={s.btnOutline}
             >
-              <Text style={s.btnOutlineText}>Edit</Text>
+              <Text style={s.btnOutlineText}>{t("edit")}</Text>
             </Pressable>
           </View>
         </View>

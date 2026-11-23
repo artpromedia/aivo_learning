@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "appliquée automatiquement selon la position dans le foyer",
       "summaryTotalLabel": "Total mensuel de votre foyer",
       "ladderBody": "{name} : un apprenant, un abonnement. Ajoutez d'autres apprenants plus tard et chacun économise davantage — automatiquement, sur le prix de son propre forfait :",
-      "freeErrContinueNote": "Vous pouvez continuer maintenant sans forfait confirmé et en choisir un plus tard dans Paramètres → Facturation."
+      "freeErrContinueNote": "Vous pouvez continuer maintenant sans forfait confirmé et en choisir un plus tard dans Paramètres → Facturation.",
+      "subscribeSeparately": "S’abonner séparément",
+      "paidCheckoutConsent": "J’accepte de démarrer un abonnement payant au tarif et selon la périodicité indiqués lors du paiement."
     },
     "school": {
       "title": "À quelle école va {name} ?",
@@ -26729,7 +26731,33 @@
       "needsActiveVersion": "L'agent a besoin d'une version active du plan pour répondre, et ce plan n'en a pas encore.",
       "announcePreparing": "Préparation de votre demande.",
       "announceRetrieving": "Récupération des preuves.",
-      "announceResponseReady": "Réponse prête : {state}."
+      "announceResponseReady": "Réponse prête : {state}.",
+      "nextStepHeading": "Ma prochaine étape",
+      "nextStepPendingConsent": "Une décision de consentement vous attend ci-dessous. Votre plan actuel reste en vigueur tant que vous n’avez pas décidé.",
+      "nextStepNoPlan": "Aucun IEP scolaire n’est encore enregistré. Vous pouvez préparer des notes ou envoyer une question dès que l’école ouvrira un plan.",
+      "nextStepDefault": "Vous pouvez consulter les objectifs ci-dessous, envoyer une question ou une demande de modification suivie à l’équipe IEP, ou consulter les rapports de progrès publiés."
+    },
+    "writingAssist": {
+      "recipientVisibility": "Destinataire et visibilité : {recipient}",
+      "drafting": "Rédaction…",
+      "helpMeWrite": "Aidez-moi à écrire",
+      "refining": "Reformulation…",
+      "makeClearer": "Rendre plus clair",
+      "undo": "Annuler",
+      "offlineNotice": "Hors ligne — l’aide à la rédaction nécessite une connexion. Vous pouvez toujours écrire manuellement.",
+      "unavailableError": "L’aide à la rédaction est indisponible pour le moment. Votre texte est conservé et vous pouvez poursuivre manuellement.",
+      "starterBadge": "Modèle de départ (non personnalisé)",
+      "evidenceStarterBadge": "Ébauche fondée sur les preuves",
+      "suggestedWordingBadge": "Formulation suggérée",
+      "dismiss": "Fermer",
+      "staleNotice": "Vous avez saisi du texte pendant le chargement ; votre brouillon n’a pas été modifié.",
+      "missingEvidence": "Preuves manquantes : {details}",
+      "useWording": "Utiliser cette formulation",
+      "edit": "Modifier",
+      "announceReady": "Une formulation suggérée est prête à être relue. Rien n’a été envoyé.",
+      "announceUnavailable": "Aide à la rédaction indisponible. Poursuivez manuellement.",
+      "announceInserted": "Formulation suggérée insérée dans votre brouillon. Rien n’a été envoyé.",
+      "announceRestored": "Votre formulation précédente a été restaurée."
     }
   },
   "staffIep": {

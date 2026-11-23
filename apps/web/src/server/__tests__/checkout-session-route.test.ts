@@ -53,6 +53,8 @@ beforeEach(() => {
   process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
   process.env.STRIPE_PRICE_PRO = "price_pro_test";
   process.env.STRIPE_PRICE_PREMIUM = "price_premium_test";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_pro_test";
+  process.env.STRIPE_PRICE_PREMIUM_TRIAL30 = "price_premium_test";
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -120,12 +122,9 @@ describe("F-34 BFF checkout session route", () => {
     expect(sentBody).toContain("mode=subscription");
     expect(String((sessionCall?.init?.headers as Record<string, string>)["authorization"])).toContain("sk_test_dummy");
 
-    // The 14-day no-card trial (catalog v2026-11-21.1, mirrors
-    // billing-svc): no card collected up front; Stripe pauses at trial end if
-    // no payment method was added.
-    expect(sentBody).toContain("subscription_data[trial_period_days]=14");
-    expect(sentBody).toContain("payment_method_collection=if_required");
-    expect(sentBody).toContain("subscription_data[trial_settings][end_behavior][missing_payment_method]=pause");
+    // Under offer 2026-11-22.1, paid checkout starts a direct subscription (0 provider trial days;
+    // the 30-day family trial is granted separately with no payment method).
+    expect(sentBody).not.toContain("subscription_data[trial_period_days]");
 
     // Canonical billing-svc attribution: tenant in client_reference_id + aivo_* metadata
     // (on the session AND the subscription), plus the legacy web-fallback keys.
@@ -151,8 +150,9 @@ describe("F-34 BFF checkout session route", () => {
     expect(rows[0].amountCents).toBe(11900);
   });
 
-  it("refuses checkout with 503 offer.price_mismatch when Stripe Price amount differs from 2026-11-21.1", async () => {
+  it("refuses checkout with 503 offer.price_mismatch when Stripe Price amount differs from active offer", async () => {
     process.env.STRIPE_PRICE_PRO = "price_pro_old_3999";
+    process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_pro_old_3999";
     const calls: { url: string; init?: RequestInit }[] = [];
     vi.stubGlobal(
       "fetch",
@@ -308,6 +308,8 @@ describe("F-34 BFF checkout session route", () => {
   it("fails LOUD (503 STRIPE_PRICE_UNCONFIGURED) when no price is set for the plan", async () => {
     delete process.env.STRIPE_PRICE_PRO;
     delete process.env.STRIPE_PRICE_PREMIUM;
+    delete process.env.STRIPE_PRICE_PRO_TRIAL30;
+    delete process.env.STRIPE_PRICE_PREMIUM_TRIAL30;
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
@@ -325,6 +327,8 @@ describe("F-34 BFF checkout session route", () => {
     // must now fail loud even when the family price is configured.
     delete process.env.STRIPE_PRICE_PRO;
     delete process.env.STRIPE_PRICE_PREMIUM;
+    delete process.env.STRIPE_PRICE_PRO_TRIAL30;
+    delete process.env.STRIPE_PRICE_PREMIUM_TRIAL30;
     process.env.STRIPE_PRICE_FAMILY = "price_family_legacy";
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -335,7 +339,7 @@ describe("F-34 BFF checkout session route", () => {
 
     expect(res.status).toBe(503);
     expect(body.error?.code).toBe("STRIPE_PRICE_UNCONFIGURED");
-    expect(body.error?.message).toMatch(/STRIPE_PRICE_PREMIUM/);
+    expect(body.error?.message).toMatch(/STRIPE_PRICE_PREMIUM_TRIAL30/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
