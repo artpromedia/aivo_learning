@@ -450,6 +450,78 @@ def test_reviewer_cli_cleanup_names_loaded_keys_without_values(
     assert all(value not in output for value in values)
 
 
+def _unsigned_rung(tmp_path: Path) -> Path:
+    rung_dir = tmp_path / "tiny"
+    rung_dir.mkdir()
+    (rung_dir / "00-snapshot.json").write_text(json.dumps({"approvalState": "license_reviewed"}))
+    (rung_dir / "03-educational.json").write_text(
+        json.dumps(
+            {
+                "reviewKind": "educational",
+                "fromState": "license_reviewed",
+                "toState": "benchmark_qualified",
+                "rationale": "DRAFT - pending",
+                "signature": None,
+            }
+        )
+    )
+    return rung_dir
+
+
+def test_reviewer_cli_resolves_a_windows_editor_shim(tmp_path, monkeypatch):
+    cli = runpy.run_path(str(ML_ROOT / "scripts" / "review_rung.py"))
+    _unsigned_rung(tmp_path)
+    shim = r"C:\Tools\VS Code\bin\code.cmd"
+    monkeypatch.setattr(shutil, "which", lambda name: shim if name == "code" else None)
+    launched: list[list[str]] = []
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda argv, **kwargs: launched.append(argv) or subprocess.CompletedProcess(argv, 0),
+    )
+
+    rc = cli["main"](
+        [
+            "--slug",
+            "tiny",
+            "--approvals-dir",
+            str(tmp_path),
+            "--reviewer",
+            "educator@example.com",
+            "--editor",
+            "code --wait",
+        ]
+    )
+
+    assert launched[0][:2] == [shim, "--wait"]
+    assert rc == 1  # the untouched draft still carries placeholder text
+
+
+def test_reviewer_cli_refuses_an_editor_missing_from_path(tmp_path, monkeypatch, capsys):
+    cli = runpy.run_path(str(ML_ROOT / "scripts" / "review_rung.py"))
+    _unsigned_rung(tmp_path)
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    monkeypatch.setattr(
+        subprocess, "run", lambda *a, **k: pytest.fail("no process may launch without an editor")
+    )
+
+    rc = cli["main"](
+        [
+            "--slug",
+            "tiny",
+            "--approvals-dir",
+            str(tmp_path),
+            "--reviewer",
+            "educator@example.com",
+            "--editor",
+            "missing-editor --wait",
+        ]
+    )
+
+    assert rc == 1
+    assert "editor 'missing-editor' was not found on PATH" in capsys.readouterr().err
+
+
 def _cli(*args, key=True):
     env = dict(os.environ)
     env.pop("AIVO_TRAINING_RECEIPT_KEY_V1", None)

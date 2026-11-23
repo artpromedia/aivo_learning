@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -47,7 +48,7 @@ def fail(msg: str) -> int:
     return 1
 
 
-def open_in_editor(path: Path, editor_override: str | None) -> None:
+def open_in_editor(path: Path, editor_override: str | None) -> bool:
     if editor_override:
         cmd = [*shlex.split(editor_override), str(path)]
     elif os.environ.get("EDITOR"):
@@ -56,8 +57,19 @@ def open_in_editor(path: Path, editor_override: str | None) -> None:
         cmd = ["notepad", str(path)]
     else:
         cmd = ["nano", str(path)]
+    # Windows CreateProcess ignores PATHEXT, so a bare `code` never finds code.cmd.
+    executable = shutil.which(cmd[0])
+    if executable is None:
+        print(
+            f"REFUSED: editor {cmd[0]!r} was not found on PATH — pass --editor with an "
+            "installed editor (e.g. --editor notepad) or set EDITOR, then re-run.",
+            file=sys.stderr,
+        )
+        return False
+    cmd[0] = executable
     print(f"opening {path.name} — edit the rationale, save, and CLOSE the editor to continue…")
     subprocess.run(cmd, check=False)  # noqa: S603 — reviewer's own editor over their own file
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -112,7 +124,8 @@ def main(argv: list[str] | None = None) -> int:
         )
 
         print(f"\nrung: {record['reviewKind']}  ({record['fromState']} -> {record['toState']})")
-        open_in_editor(record_path, args.editor)
+        if not open_in_editor(record_path, args.editor):
+            return 1
 
         # a hand edit can break the JSON — reopen instead of crashing
         while True:
@@ -128,7 +141,8 @@ def main(argv: list[str] | None = None) -> int:
                 answer = input("press Enter to reopen the editor (or type 'abort'): ").strip()
                 if answer.lower() == "abort":
                     return fail("aborted with invalid JSON — fix the file and re-run.")
-                open_in_editor(record_path, args.editor)
+                if not open_in_editor(record_path, args.editor):
+                    return 1
         rationale = str(record.get("rationale", ""))
         stale = [
             m for m in PLACEHOLDER_MARKERS if m in rationale or m in str(record.get("reviewer", ""))
