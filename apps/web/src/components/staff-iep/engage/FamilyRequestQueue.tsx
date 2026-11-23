@@ -26,6 +26,7 @@ import { useErrorText } from "@/lib/errors/useErrorText";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
+import { WritingAssistPanel } from "@/components/iep/WritingAssistPanel";
 import { fmtDateTime, isPermissionDenied, newestFirst } from "@/components/family-iep/decide/shared";
 import {
   STAFF_DANGER_BUTTON,
@@ -186,6 +187,16 @@ function FamilyRequestDetail({ requestId, onChanged }: { requestId: string; onCh
             {t("respondLabel")}
           </label>
           <textarea id="family-request-staff-text" className={STAFF_TEXTAREA} value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} />
+          <WritingAssistPanel
+            learnerId={r.learnerId}
+            purpose="staff_response"
+            recipientLabel={`Family requester (${r.reference}) — visible to family upon Send`}
+            currentText={text}
+            onApplyText={setText}
+            threadRequestId={r.id}
+            baseVersionId={r.versionId}
+            testIdPrefix="staff-response-writing-assist"
+          />
           <div className="flex flex-wrap gap-2">
             {r.state === "submitted" && (
               <button type="button" className={STAFF_SECONDARY_BUTTON} disabled={busy !== null} onClick={() => void act("acknowledge", {})}>

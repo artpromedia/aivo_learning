@@ -53,6 +53,7 @@ import { ReceiptChip } from "@/components/iep-canonical/ReceiptChip";
 import { Freshness } from "@/components/iep-canonical/Freshness";
 import { HomeSkeleton } from "../StaffHomeChrome";
 import { LearnerSupportCasesCard } from "@/components/shared/LearnerSupportCasesCard";
+import { WritingAssistPanel } from "@/components/iep/WritingAssistPanel";
 
 const DENIED_CODES = new Set(["IEP_CAPABILITY_REQUIRED", "FORBIDDEN", "SVC_403"]);
 const SUPERSEDED_CODES = new Set(["version_superseded", "responsibility_superseded"]);
@@ -915,6 +916,16 @@ function MeasureCard({
             {draft.channel === "supported" ? t("supportLabelRequired") : t("supportLabel")}
             <textarea value={draft.support} required={draft.channel === "supported"} onChange={(e) => setDraft({ ...draft, support: e.target.value })} rows={2} className="rounded-input border border-default px-3 py-2 text-sm text-ink" />
           </label>
+          <div className="sm:col-span-2">
+            <WritingAssistPanel
+              learnerId={learnerId}
+              purpose="classroom_observation"
+              recipientLabel="IEP progress evidence record (classroom observation — teacher authored)"
+              currentText={draft.support}
+              onApplyText={(next) => setDraft((prev) => (prev ? { ...prev, support: next } : prev))}
+              testIdPrefix="teacher-observation-writing-assist"
+            />
+          </div>
           {unsent && (
             <p role="alert" className="text-xs font-bold text-amber-800 sm:col-span-2">{t("draftOnDevice", { reason: unsent })}</p>
           )}

@@ -95,6 +95,11 @@ export type IepAuditEventType =
   // B06 — family requests (ids/enums in details, never the family's words)
   | "IEP_FAMILY_REQUEST_CREATED"
   | "IEP_FAMILY_REQUEST_TRANSITIONED"
+  // Private plan-less family drafts & suggestion-only writing assistance (never free text)
+  | "IEP_FAMILY_DRAFT_SAVED"
+  | "IEP_FAMILY_DRAFT_DELETED"
+  | "IEP_FAMILY_DRAFT_SHARED"
+  | "IEP_WRITING_ASSIST_GENERATED"
   // Wave 2 — Recommendations / decisions / apply saga
   | "IEP_RECOMMENDATION_CREATED"
   | "IEP_RECOMMENDATION_DECIDED"

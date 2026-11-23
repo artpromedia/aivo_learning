@@ -90,7 +90,7 @@ export const MODE_TOOLS: Partial<Record<AgentMode, AgentToolName[]>> = {
   learner_summary: ["read_active_iep_version", "read_goal_measurement_plans", "read_progress_snapshots", "read_accommodations", "read_service_prescriptions", "read_parent_input", "read_curriculum_objectives"],
   provider_implementation_summary: ["read_active_iep_version", "read_accommodations", "read_service_prescriptions"],
   meeting_preparation: ["read_active_iep_version", "read_meetings", "read_tasks_deadlines"],
-  parent_explanation: ["read_active_iep_version", "read_accommodations", "read_notices", "read_parent_input"],
+  parent_explanation: ["read_active_iep_version", "read_accommodations", "read_notices", "read_parent_input", "read_learner_preferences"],
   goal_drafting: ["read_active_iep_version", "read_goal_measurement_plans", "read_goal_observations", "read_assessments", "read_classroom_evidence", "read_parent_input", "read_curriculum_objectives"],
   progress_report_drafting: ["read_active_iep_version", "read_progress_snapshots", "read_progress_reports", "read_team_observations", "read_classroom_evidence"],
   iep_section_drafting: ["read_active_iep_version", "read_assessments", "read_parent_input", "read_team_observations", "read_classroom_evidence", "read_curriculum_objectives", "read_brain_profile"],
@@ -619,6 +619,27 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
         ids: items.map((i) => i.id),
         evidence: items,
         facts: [{ id: "brain_profile:status", label: "Brain profile approval status", value: "approved" }],
+      };
+    }
+    case "read_learner_preferences": {
+      const [profileRow] = await db
+        .select()
+        .from(learnerAdaptiveProfiles)
+        .where(
+          and(
+            eq(learnerAdaptiveProfiles.tenantId, scope.tenantId),
+            eq(learnerAdaptiveProfiles.learnerId, scope.learnerId),
+            eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+          ),
+        )
+        .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+        .limit(1);
+      const item = profileRow ? mapAdaptiveProfileRow(profileRow) : null;
+      if (!item) return empty;
+      return {
+        ids: [item.id],
+        evidence: [{ ...item, kind: "learner_preferences" }],
+        facts: [{ id: "learner_preferences:status", label: "Approved adaptive profile", value: `v${profileRow!.profileVersion}` }],
       };
     }
     case "read_parent_input": {

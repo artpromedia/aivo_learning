@@ -14,15 +14,47 @@ export interface NavContext {
   activeLearnerId?: string | null;
   /** Live unread count for a destination's badge source, or null. */
   badge: (destination: NavDestination) => string | null;
+  /**
+   * The single most-specific destination matching `pathname` among the role's
+   * destinations, preventing dual active highlights when both `/parent/learners`
+   * and `/parent/learners/[learnerId]/iep` prefix-match the current path.
+   */
+  activeDestinationId?: string | null;
 }
 
-export function isActive(destination: NavDestination, pathname: string): boolean {
+export function isActive(destination: NavDestination, pathname: string, activeDestinationId?: string | null): boolean {
+  if (activeDestinationId !== undefined) {
+    return activeDestinationId === destination.id;
+  }
   const patternParts = destination.route.split("/").filter(Boolean);
   const pathParts = pathname.split("/").filter(Boolean);
   if (!patternParts.length || pathParts.length < patternParts.length) return false;
   return patternParts.every((part, i) =>
     part.startsWith("[") && part.endsWith("]") ? true : part === pathParts[i],
   );
+}
+
+/**
+ * Pick the single most-specific matching destination (longest matching segment
+ * count, breaking ties by static-segment count) so parent prefix routes such as
+ * `/parent/learners` do not stay highlighted alongside `/parent/learners/[learnerId]/iep`.
+ */
+export function mostSpecificActiveId(destinations: readonly NavDestination[], pathname: string): string | null {
+  let bestId: string | null = null;
+  let bestDepth = -1;
+  let bestStatic = -1;
+  for (const dest of destinations) {
+    if (!isActive(dest, pathname)) continue;
+    const parts = dest.route.split("/").filter(Boolean);
+    const depth = parts.length;
+    const staticCount = parts.filter((p) => !(p.startsWith("[") && p.endsWith("]"))).length;
+    if (depth > bestDepth || (depth === bestDepth && staticCount > bestStatic)) {
+      bestId = dest.id;
+      bestDepth = depth;
+      bestStatic = staticCount;
+    }
+  }
+  return bestId;
 }
 
 /**
@@ -47,7 +79,7 @@ export function NavEntry({
   const href = hrefFor(destination, ctx.activeLearnerId);
   const label = t(destination.labelKey);
   const badge = ctx.badge(destination);
-  const active = isActive(destination, ctx.pathname);
+  const active = isActive(destination, ctx.pathname, ctx.activeDestinationId);
   const unavailableReason = href ? null : t("nav.needsLearner");
 
   const shared =

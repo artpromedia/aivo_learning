@@ -1094,6 +1094,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["spedConsents", "sped_consents", ["learner_id"], "review_required"],
   ["spedEsyDecisions", "sped_esy_decisions", ["learner_id"], "review_required"],
   ["spedExcusals", "sped_excusals", ["learner_id"], "review_required"],
+  ["spedFamilyDrafts", "sped_family_drafts", ["learner_id"], "delete"],
   ["spedFamilyRequests", "sped_family_requests", ["learner_id"], "review_required"],
   [
     "spedGoalObservations",

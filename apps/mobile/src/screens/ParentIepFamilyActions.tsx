@@ -19,6 +19,7 @@ import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { Card } from "@mobile/components/ui";
+import { IepWritingAssist } from "../components/IepWritingAssist";
 import { Loading, ErrorState } from "@mobile/components/StateKit";
 import { useData } from "@mobile/useData";
 import { isPermissionDenied } from "@/components/family-iep/decide/shared";
@@ -246,7 +247,7 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
         <View key={r.id} style={s.item}>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: openId === r.id }} onPress={() => setOpenId(openId === r.id ? null : r.id)}>
             <Text style={s.bodyStrong}>{`${r.reference} · ${t(`topic_${r.topic}`)}`}</Text>
-            <Text style={s.muted}>{t(`state_${r.state}`)}</Text>
+            <Text style={s.muted}>{`${t(`state_${r.state}`)} · ${r.routed ? "Routed to case manager" : "Unassigned — awaiting routing"}`}</Text>
           </Pressable>
           {openId === r.id ? <RequestDetail requestId={r.id} learnerId={learnerId} offline={offline || authorityUnverified} onChanged={list.reload} /> : null}
         </View>
@@ -269,6 +270,16 @@ export function FamilyRequestsCard({ learnerId, versionId, offline }: { learnerI
             </View>
             <Text style={s.label}>{tr("concernLabel")}</Text>
             <TextInput value={concern} onChangeText={setConcern} multiline maxLength={4000} editable={!sending} accessibilityLabel={tr("concernLabel")} style={s.input} />
+            <IepWritingAssist
+              learnerId={learnerId}
+              purpose={topic === "meeting" ? "meeting_note" : "change_request"}
+              recipientLabel="School IEP team (routed to case manager upon submission)"
+              currentText={concern}
+              onApplyText={setConcern}
+              baseVersionId={versionId}
+              offline={offline || authorityUnverified}
+              testIDPrefix="mobile-family-request-assist"
+            />
             <Text style={s.label}>{tr("evidenceLabel")}</Text>
             <TextInput value={evidence} onChangeText={setEvidence} multiline maxLength={4000} editable={!sending} accessibilityLabel={tr("evidenceLabel")} style={s.input} />
             <Text style={s.muted}>{tr("sendNote")}</Text>
@@ -347,6 +358,17 @@ function RequestDetail({ requestId, learnerId, offline, onChanged }: { requestId
         <>
           <Text style={s.label}>{t("replyLabel")}</Text>
           <TextInput value={reply} onChangeText={setReply} multiline maxLength={4000} editable={busy === null} accessibilityLabel={t("replyLabel")} style={s.input} />
+          <IepWritingAssist
+            learnerId={learnerId}
+            purpose="family_reply"
+            recipientLabel="School IEP team (added to this tracked request thread)"
+            currentText={reply}
+            onApplyText={setReply}
+            threadRequestId={request.id}
+            baseVersionId={request.versionId ?? null}
+            offline={offline}
+            testIDPrefix="mobile-family-reply-assist"
+          />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Btn label={busy === "reply" ? t("sending") : t("replyAction")} onPress={() => void act("reply", { body: reply.trim() })} disabled={busy !== null || reply.trim() === ""} />
             <Btn tone="outline" label={t("withdrawAction")} onPress={() => void act("withdraw", {})} disabled={busy !== null} />

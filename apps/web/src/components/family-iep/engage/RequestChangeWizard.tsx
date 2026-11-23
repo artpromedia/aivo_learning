@@ -20,6 +20,7 @@ import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { FamilyAskAgent } from "@/components/iep-canonical/FamilyAskAgent";
+import { WritingAssistPanel } from "@/components/iep/WritingAssistPanel";
 import {
   REQUEST_TOPIC_KEYS,
   type RequestTopicKey,
@@ -358,6 +359,18 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
               className="rounded-input border border-default bg-card p-3 text-sm font-semibold text-ink"
             />
           </label>
+          <WritingAssistPanel
+            learnerId={learnerId}
+            purpose={topic === "meeting" ? "meeting_note" : "change_request"}
+            recipientLabel="School IEP team (routed to case manager upon submission)"
+            currentText={concern}
+            onApplyText={(next) => {
+              updateDraft({ concern: next });
+              setValidationMsg(null);
+            }}
+            baseVersionId={overview.version?.id ?? null}
+            testIdPrefix="wizard-writing-assist"
+          />
           <label className="flex flex-col gap-1.5 text-xs font-extrabold text-ink">
             {t("evidenceLabel")}
             <textarea

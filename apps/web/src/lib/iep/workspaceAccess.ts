@@ -39,6 +39,9 @@ const BACK: Partial<Record<Role, string>> = {
   sped_lead: "/admin/school/sped",
 };
 
-export function iepWorkspaceBackHref(role: Role | undefined): string {
+export function iepWorkspaceBackHref(role: Role | undefined, learnerId?: string): string {
+  if (role === "parent" && learnerId) {
+    return `/parent/learners/${encodeURIComponent(learnerId)}/iep`;
+  }
   return (role && BACK[role]) ?? "/teacher/iep";
 }

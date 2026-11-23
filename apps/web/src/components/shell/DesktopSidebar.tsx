@@ -161,7 +161,7 @@ function CollapsedEntry({
   const Icon = iconFor(destination);
   const label = t(destination.labelKey);
   const badge = ctx.badge(destination);
-  const active = isActive(destination, ctx.pathname);
+  const active = isActive(destination, ctx.pathname, ctx.activeDestinationId);
   const href = destination.route.includes("[")
     ? ctx.activeLearnerId
       ? destination.route.replace(/\[[^\]]+\]/g, ctx.activeLearnerId)

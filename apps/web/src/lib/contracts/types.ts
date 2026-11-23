@@ -1756,7 +1756,7 @@ export interface IEPMeeting {
 }
 export interface IEPSigner {
   id: ID; name: string; role: string; initials: string; avatarColor: string;
-  signed: boolean; date?: string;
+  signed: boolean; date?: string; personId?: string;
 }
 /** AIVO dynamic-update proposal requiring N-of-M team agreement before it applies. */
 export interface IEPProposal {
