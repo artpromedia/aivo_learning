@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, SPACE, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { MasteryMap, LessonRun } from "@mobile/shared";

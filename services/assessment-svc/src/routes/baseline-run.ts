@@ -113,6 +113,7 @@ import {
   freezeAndServeInstance,
   hashPayload,
   prepareItemServing,
+  presentationAccessPlan,
   type PreparedServing,
 } from "../services/baseline-item-presenter.js";
 import {
@@ -135,7 +136,7 @@ import {
 } from "../services/baseline-personalizer.js";
 import {
   EMPTY_ACCESS_CONTEXT,
-  loadBaselineAccessContext,
+  resolveStartAccessContext,
   type BaselineAccessContext,
 } from "../services/baseline-access-context.js";
 import { parseGrade, PREK_GRADE } from "../services/baseline-bank-readiness.js";
@@ -511,6 +512,37 @@ async function replayAnsweredServing(
     done: false,
     phase: (persisted.run as { phase?: string } | undefined)?.phase ?? "independent",
   };
+}
+
+/**
+ * The learner's access sources could not be read and no unexpired snapshot
+ * of their own last run exists. Deferred, not failed: nothing was created,
+ * no item was served or scored, and the client renders a recoverable state
+ * (retry) rather than a run that quietly lacks a documented support.
+ */
+async function sendAccessContextUnavailable(
+  db: any,
+  req: any,
+  reply: any,
+  learner: { id: string; tenantId: string | null },
+  reason: string,
+) {
+  await emitAssessmentAudit({
+    db,
+    request: req,
+    eventType: "BASELINE_START_BLOCKED",
+    tenantId: learner.tenantId ?? null,
+    learnerId: learner.id,
+    resourceType: "access_context",
+    details: { blocker: "access_context_unavailable", reason },
+  }).catch(() => undefined);
+  return reply.status(503).send({
+    error: "access_context_unavailable",
+    code: "access_context_unavailable",
+    reason,
+    retryable: true,
+    recovery: { action: "retry" },
+  });
 }
 
 const ITEM_UNAVAILABLE_503 = {
@@ -983,17 +1015,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // honest PreK interim (delivery at K, every subject not_measured), and
       // lessons can start straight away.
       if (parseGrade(bankParams.gradeBand) === PREK_GRADE) {
-        let prekAccessContext: BaselineAccessContext | undefined;
-        try {
-          prekAccessContext = await loadBaselineAccessContext(
-            db,
-            learner.id,
-            learner.tenantId,
-            learner.parentId ?? null,
-          );
-        } catch (err: any) {
-          assessmentRouteLog.logger.warn({ err_message: err?.message }, "baseline_access_context_load_failed");
-        }
+        const prekAccess = await resolveStartAccessContext(db, learner, { log: assessmentRouteLog.logger });
+        if (!prekAccess.ok) return sendAccessContextUnavailable(db, req, reply, learner, prekAccess.reason);
+        const prekAccessContext: BaselineAccessContext = prekAccess.context;
         const prek = await completePrekObservationalBaseline(db, {
           learner,
           readinessCtx,
@@ -1228,20 +1252,18 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // no-context with a warning (supports are additive; the run must not be
       // blocked by an unreadable side store), and provenance is persisted on
       // the session either way.
-      let accessContext = EMPTY_ACCESS_CONTEXT;
-      try {
-        // learner.parentId activates the canonical-row tiers (BD-2 item 2 /
-        // owner decision H-2): presentation accommodations from adult answers
-        // apply at start, before any staff approval. Presentation only.
-        accessContext = await loadBaselineAccessContext(
-          db,
-          learner.id,
-          learner.tenantId,
-          learner.parentId ?? null,
-        );
-      } catch (err: any) {
-        assessmentRouteLog.logger.warn({ err_message: err?.message }, "baseline_access_context_load_failed");
-      }
+      // learner.parentId activates the canonical-row tiers (BD-2 item 2 /
+      // owner decision H-2): presentation accommodations from adult answers
+      // apply at start, before any staff approval. Presentation only.
+      //
+      // An unreadable source no longer degrades to EMPTY_ACCESS_CONTEXT —
+      // that read exactly like "no supports recorded" and silently dropped a
+      // documented requirement. The learner's own last recorded context
+      // stands in until it expires; with none, the run is deferred with a
+      // retryable state and nothing is created.
+      const startAccess = await resolveStartAccessContext(db, learner, { log: assessmentRouteLog.logger });
+      if (!startAccess.ok) return sendAccessContextUnavailable(db, req, reply, learner, startAccess.reason);
+      const accessContext: BaselineAccessContext = startAccess.context;
 
       // ACCESS-MODE STATE GATE (B14). A requested primary response mode must
       // be AVAILABLE by server truth: a partner/AAC mode no adult has
@@ -1365,6 +1387,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             renderItem: item,
             sessionId: null,
             readingSupport: readingDifficulty,
+            accessPlan: presentationAccessPlan(accessContext),
             log: assessmentRouteLog.logger,
           });
         } catch (err: any) {
@@ -2007,6 +2030,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             renderItem: norm.item as RenderSafeItem,
             sessionId: row.id,
             readingSupport: session.run.state.readingDifficulty === true,
+            accessPlan: presentationAccessPlan(persisted.accessContext),
             log: assessmentRouteLog.logger,
           });
         } catch (err: any) {

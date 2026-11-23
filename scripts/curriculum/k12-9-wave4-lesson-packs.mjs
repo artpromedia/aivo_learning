@@ -685,8 +685,9 @@ function buildPackFile(desc, items, shardFilesRel) {
  * with full 7-phase loops across all five functioning levels, AAC + switch_scan
  * access, independent stimulus preservation, and honest recognition evidenceClaims.
  *
- * Review status: sealed code attestation only — pending independent human
- * educator and accessibility specialist sign-off (never owner-attested).
+ * Review status: human review of record is the owner attestation
+ * owner-attested:2026-11-20 (the project owner stated that human educator and
+ * accessibility reviews are complete; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

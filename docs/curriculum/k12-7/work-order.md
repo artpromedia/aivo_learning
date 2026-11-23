@@ -4107,7 +4107,7 @@ Executed journey: a learner journey on a supported client.
 |---|---|---|---|---|
 | Pre-K adult observation | 206 | 206 | 0 | 0 |
 | Kindergarten lesson route | 356 | 344 | 11 | 0 |
-| Tutor planner | 4428 | 4428 | 18 | 0 |
+| Tutor planner | 4428 | 4428 | 19 | 0 |
 | Lesson shell | 161 | 157 | 26 | 0 |
 
 Objectives with a planner audit (a static run of the real resolver and planner, not a route run): 59.

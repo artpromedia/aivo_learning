@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, SPACE, useSizeClass } from "@mobile/theme";
 import { getParentClasswork, type ParentClassworkView } from "@/lib/api/classroom-sync";
 import { useRouteIntent } from "@mobile/AppContext";

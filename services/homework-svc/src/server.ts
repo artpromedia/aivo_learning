@@ -13,6 +13,7 @@ import { type HomeworkOcrProvider } from "./services/homework-ocr.js";
 import { defaultOcrOrchestrator } from "./services/ocr/orchestrator.js";
 import { registerConfiguredEngines } from "./services/ocr/engines/index.js";
 import { homeworkRouteLog } from "./lib/route-log.js";
+import { homeworkHelperGateFor, type HomeworkHelperGate } from "./lib/homework-helper.js";
 
 const logger = createLogger("homework-svc");
 
@@ -25,6 +26,12 @@ export interface BuildAppOptions {
    *  is queryable by sibling services. Without it, sessions stay
    *  in-memory only — acceptable for tests, refused in production. */
   db?: any;
+  /**
+   * The Homework Helper gate (plan + monthly allowance). Defaults to the real
+   * gate over `db`. Hermetic route tests that stub the database inject
+   * `permissiveHomeworkHelperGate`; nothing else should.
+   */
+  homeworkHelperGate?: HomeworkHelperGate;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -63,7 +70,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     );
   }
 
-  registerHomeworkSessionRoutes(app, db);
+  const homeworkHelperGate = options.homeworkHelperGate ?? homeworkHelperGateFor(db);
+  registerHomeworkSessionRoutes(app, db, undefined, homeworkHelperGate);
   // Default to the multi-provider OCR orchestrator (handles text today; the only
   // image engine — opt-in local Tesseract, HW-D1 — registers against it via env,
   // see services/ocr/engines/index.ts). A caller may still inject any HomeworkOcrProvider.
@@ -76,7 +84,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       homeworkRouteLog.logger.info({ engines }, "homework-svc: OCR engines registered");
     }
   }
-  registerUploadRoutes(app, options.ocrProvider ?? defaultOcrOrchestrator, db);
+  registerUploadRoutes(app, options.ocrProvider ?? defaultOcrOrchestrator, db, homeworkHelperGate);
 
   // IX04: deliver this service's transactional-outbox rows (the
   // completion-only LMS activity events) to integration-svc. Not in tests —

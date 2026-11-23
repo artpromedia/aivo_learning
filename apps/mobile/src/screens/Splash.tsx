@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FONT, C, SPACE } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";

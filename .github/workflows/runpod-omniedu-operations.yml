@@ -293,11 +293,16 @@ jobs:
         run: |
           set -uo pipefail
           umask 077
+          # The runner starts bash with errexit, and `set -uo pipefail` does not
+          # turn it off: a bare `rc=$?` on the next line is never reached when
+          # the command exits non-zero (run 44847895635 failed with exit 3
+          # instead of posting the notice below). Capture the code in the same
+          # list so the exit-3 branch runs.
+          rc=0
           python3 infra/runpod/scripts/omniedu_live_ops.py bakeoff-preflight \
             --candidate "$CANDIDATE" \
             --hardware-profile "$HW_PROFILE" \
-            --out "$RUNNER_TEMP/bakeoff-preflight.json"
-          rc=$?
+            --out "$RUNNER_TEMP/bakeoff-preflight.json" || rc=$?
           if [ "$rc" -eq 3 ]; then
             echo "::notice::candidate not yet pinned/reviewed for live bakeoff; inspect artifact for exact blockers"
             exit 0

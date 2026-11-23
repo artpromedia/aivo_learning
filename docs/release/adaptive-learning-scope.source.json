@@ -648,8 +648,8 @@
       },
       "blocked": {
         "owner": "curriculum-science (unit and bridge authoring) with the assessment owner (science entry probe review)",
-        "missingDependency": "no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate",
-        "learnerFacingResponse": "a typed 'not available yet' state for the Grade 7 science goal with the enrolled grade unchanged and no estimate borrowed from another subject; no generic or off-objective lesson is served in its place"
+        "missingDependency": "the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate",
+        "learnerFacingResponse": "on the lesson shell, a typed 'not available yet' state for the Grade 7 science goal; on the tutor agent plan route the goal is planned as requested from its own pack (K12-9 Wave 3), without the Grade 5 prerequisite bridge this row needs; on both routes the enrolled grade is unchanged, no estimate is borrowed from another subject, and no generic or off-objective lesson is served in its place"
       },
       "notes": "NGSS middle-school performance expectations are a 6-8 band anchored at grade 6; the row therefore names all 71 objectives of the band, and the grade-7 course sequence within it is a scope-and-sequence decision still owed (docs/curriculum/k12-7/band-sequence.md)."
     },

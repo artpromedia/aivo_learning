@@ -9,8 +9,9 @@
  *   - Grade 1: aivo.executive-function.1.try-second-way (Test an alternative after an unsuccessful try)
  *   - Grade 2: aivo.executive-function.2.first-small-step (Make a large-feeling task approachable)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

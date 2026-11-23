@@ -6,7 +6,8 @@
  * offline answering queues instead of failing (C6).
  */
 import * as React from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../../../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import type { ActivationApiClient, ConsentAffirmation } from "../api/activationApi";

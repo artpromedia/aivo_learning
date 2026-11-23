@@ -22,7 +22,7 @@ export async function LearnerShell({ user, children }: { user: User; children: R
   const t = await getTranslations();
   const displayName = user.name || t("auth.shell.displayNameFallback");
   return (
-    <div className="theme-cool flex min-h-screen bg-canvas-cool">
+    <div data-aivo-workspace="learner" className="theme-cool flex min-h-screen bg-canvas-cool">
       <SkipLink />
       <ResponsiveNavigation
         role="learner"

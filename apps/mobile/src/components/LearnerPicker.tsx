@@ -25,7 +25,8 @@
  * PermissionGuarded checks). Nothing here caches a permission decision.
  */
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, RADIUS, WORKSPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
@@ -176,6 +177,7 @@ export function LearnerSwitcher({ list, activeId, onPick, workspace = false }: {
           <Pressable
             key={l.id}
             onPress={() => onPick(l.id)}
+            hitSlop={6}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             style={[
@@ -268,7 +270,7 @@ function Notice({ title, body }: { title: string; body: string }) {
 
 const s = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { minHeight: 40, justifyContent: "center", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   chipText: { fontWeight: "800", fontSize: 12.5, color: C.muted },
   chipTextActive: { color: C.primary },

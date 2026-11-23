@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../ApprovedType";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CO_LEARNING_INVITE_POLICY } from "@aivo/aivo-intelligence-contracts";
 import { LEARNING_EXPERIENCE_HANDOFF_KEY, useApp } from "@mobile/AppContext";

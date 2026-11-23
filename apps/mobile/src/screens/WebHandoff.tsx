@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Linking, Share, StyleSheet, AppState } from "react-native";
+import { View, Linking, Share, StyleSheet, AppState } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { api } from "@mobile/shared";
 import type { WebHandoffReceipt } from "@/lib/api/web-handoffs";
 import { HANDOFF_ID } from "@/lib/handoff-destination";

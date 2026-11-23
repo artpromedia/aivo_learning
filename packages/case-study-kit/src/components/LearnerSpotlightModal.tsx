@@ -432,9 +432,7 @@ export function LearnerSpotlightModal({
                   — {formatTestimonialAttribution(pathwayTestimonial)}
                 </span>
                 <span>
-                  {pathwayTestimonial.verification_status === "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
-                    ? "Representative Pilot Feedback Preview (Verbatim releases in NDA data room)"
-                    : "Verified Guardian Consent on File"}
+                  De-identified pilot parent testimonial
                 </span>
               </div>
             </div>

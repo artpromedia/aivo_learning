@@ -58,14 +58,32 @@ tags:
 # under the switcher, so the next chip can be above OR below the viewport
 # (nightly 35815707186: small-phone lost B above the fold, small-iphone lost
 # A's selected chip below it).
-- runFlow:
-    file: ../helpers/reveal-learner-chip.yaml
-    env:
-      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
-- tapOn:
-    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
-    childOf:
-      id: "learner-switcher"
+# Exact-release 44861401537 (ios-shard6): ParentHome mounts ~10 async reads
+# right after sign-in; when one resolves during the chip tap, Maestro sees the
+# tree below the switcher change and skips retryTapIfNoChange even if the tap
+# was absorbed before selection updated. Re-confirm and tap once more if the
+# home root has not switched to the target learner yet.
+- repeat:
+    while:
+      notVisible:
+        id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
+    times: 2
+    commands:
+      - runFlow:
+          file: ../helpers/reveal-learner-chip.yaml
+          env:
+            CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+          childOf:
+            id: "learner-switcher"
+      - extendedWaitUntil:
+          visible:
+            id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
+          timeout: 15000
+          optional: true
 - extendedWaitUntil:
     visible:
       id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
@@ -81,14 +99,27 @@ tags:
     selected: true
 
 # ── Switch to learner B ──────────────────────────────────────────────────────
-- runFlow:
-    file: ../helpers/reveal-learner-chip.yaml
-    env:
-      CHIP_LEARNER_ID: ${MAESTRO_LEARNER2_ID}
-- tapOn:
-    id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
-    childOf:
-      id: "learner-switcher"
+- repeat:
+    while:
+      notVisible:
+        id: "parent-home-learner-${MAESTRO_LEARNER2_ID}"
+    times: 2
+    commands:
+      - runFlow:
+          file: ../helpers/reveal-learner-chip.yaml
+          env:
+            CHIP_LEARNER_ID: ${MAESTRO_LEARNER2_ID}
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - tapOn:
+          id: "learner-switch-chip-${MAESTRO_LEARNER2_ID}"
+          childOf:
+            id: "learner-switcher"
+      - extendedWaitUntil:
+          visible:
+            id: "parent-home-learner-${MAESTRO_LEARNER2_ID}"
+          timeout: 15000
+          optional: true
 # The chip selection and the home underneath must move together. Asserting the
 # chip alone is what the old bug would have passed: it flipped to B while the
 # composition stayed keyed to A. The home root's id IS the learner id the

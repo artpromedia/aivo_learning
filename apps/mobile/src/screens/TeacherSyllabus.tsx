@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ResultState } from "@mobile/components/mobile-staff-caregiver";
-import { AppState, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AppState, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, TARGET, useResponsive, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -2338,7 +2339,7 @@ function PublishPanel({
                   key={l.id}
                   testID={`publish-target-learner-${l.id}`}
                   accessibilityRole="checkbox"
-                  accessibilityState={{ checked: selected }}
+                  accessibilityState={{ checked: selected, selected }}
                   onPress={() => toggleLearner(l.id)}
                   style={[s.targetRow, selected && s.targetRowActive]}
                 >

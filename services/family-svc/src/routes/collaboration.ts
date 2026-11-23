@@ -31,7 +31,7 @@ import {
   schools,
   tenants,
   subscriptions,
-  learnerPlanAssignments,
+  effectiveLearnerPlanAssignments as learnerPlanAssignments,
   parentNotifications,
   enqueueAdaptiveEvent,
   withTenantContext,
@@ -860,7 +860,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .where(
           and(
             eq(learnerTeachers.learnerId, learnerId),
-            eq(learnerTeachers.teacherEmail, normalizedEmail),
+            sql`lower(${learnerTeachers.teacherEmail}) = ${normalizedEmail}`,
             inArray(learnerTeachers.status, ["PENDING", "ACCEPTED"]),
           ),
         );
@@ -991,7 +991,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .where(
           and(
             eq(learnerCaregivers.learnerId, learnerId),
-            eq(learnerCaregivers.caregiverEmail, normalizedEmail),
+            sql`lower(${learnerCaregivers.caregiverEmail}) = ${normalizedEmail}`,
             inArray(learnerCaregivers.status, ["PENDING", "ACCEPTED"]),
           ),
         );
@@ -1117,7 +1117,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .where(
           and(
             eq(learnerTherapists.learnerId, learnerId),
-            eq(learnerTherapists.therapistEmail, normalizedEmail),
+            sql`lower(${learnerTherapists.therapistEmail}) = ${normalizedEmail}`,
             inArray(learnerTherapists.status, ["PENDING", "ACCEPTED"]),
           ),
         );

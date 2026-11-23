@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { SvgXml } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
 import { resolveKSupports, type KSupportCapability, type KSupportEvidence } from "@/lib/lesson-shell/k-supports";

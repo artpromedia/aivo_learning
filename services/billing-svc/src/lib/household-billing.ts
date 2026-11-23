@@ -40,8 +40,9 @@ import {
   readBooleanFromSource,
 } from "@aivo/feature-flags";
 import {
+  acquisitionOfferVersion,
   cancelStripeSubscriptionNow,
-  getPlanForPriceId,
+  resolveStripePrice,
   stripeConfigured,
   StripeNotConfiguredError,
   syncHouseholdSubscriptionDiscountOnStripe,
@@ -55,7 +56,7 @@ import {
   householdTotalCents,
   isHouseholdBillingInterval,
   listAmountCentsForPlan,
-  PLAN_CATALOG,
+  resolveOfferVersion,
   type HouseholdAllocationInput,
   type HouseholdAllocationRow,
   type HouseholdBillingInterval,
@@ -880,7 +881,13 @@ export async function createPricePreview(
   // The new activation is the newest paid learner: existing positions never
   // shift on an ADD, so its position is eligibleCount + 1.
   const paidLearnerPosition = eligible.length + 1;
-  const listAmountCents = listAmountCentsForPlan(input.planId, input.billingInterval);
+  // A quote for a new learner subscription is priced under the offer ON SALE.
+  const quoteOfferVersion = acquisitionOfferVersion();
+  const listAmountCents = listAmountCentsForPlan(
+    input.planId,
+    input.billingInterval,
+    quoteOfferVersion,
+  );
   const d = computeHouseholdDiscount(listAmountCents, paidLearnerPosition, policy);
   // What the ladder WOULD grant this position — reported (never charged)
   // while the household is unverified, so the parent sees what verification
@@ -1147,9 +1154,13 @@ async function evaluateSnapshotFreshness(
     eligible.map((r: any) => [r.id, r.billingInterval]),
   );
   const expectedPosition = eligible.length + 1;
+  // Recomputed under the offer on sale NOW: a quote issued before the offer
+  // on sale changed no longer matches and is rejected as stale below, so a
+  // family can never check out at a price that is no longer offered.
   const expectedList = listAmountCentsForPlan(
     row.planId as SelfServePlanId,
     row.billingInterval as HouseholdBillingInterval,
+    acquisitionOfferVersion(),
   );
   const expectedDiscount = computeHouseholdDiscount(expectedList, expectedPosition, policy);
   const annualAdd = row.billingInterval === "annual";
@@ -1308,7 +1319,9 @@ export async function consumePreviewAndCreateSubscription(
           householdBillingAccountId: s.householdId,
           learnerId: s.learnerId,
           planId,
-          planVersion: PLAN_CATALOG[planId].version,
+          // The snapshot was just verified against the offer on sale, so that
+          // is the offer this subscription is bought under.
+          planVersion: acquisitionOfferVersion(),
           provider: input.provider ?? "stripe",
           billingInterval: s.billingInterval,
           listAmountCents: s.listAmountCents,
@@ -1490,15 +1503,31 @@ export async function reconcileHouseholdSubscriptionFromProvider(
   // discount would compound the error).
   const priceSync: Record<string, unknown> = {};
   if (input.providerPriceId) {
-    const plan = getPlanForPriceId(input.providerPriceId);
-    if (plan === "pro" || plan === "premium") {
+    // The billed Price is the purchase record: it names the plan AND the
+    // offer version. A swap to another offer's Price moves the row's version
+    // and list price with it; a renewal on the same Price changes nothing.
+    const resolved = resolveStripePrice(input.providerPriceId);
+    if (resolved) {
+      const plan = resolved.plan;
       const interval: HouseholdBillingInterval =
-        input.providerPriceInterval === "year" ? "annual" : "monthly";
-      if (plan !== target.planId || interval !== target.billingInterval) {
+        input.providerPriceInterval === "year"
+          ? "annual"
+          : input.providerPriceInterval === "month"
+            ? "monthly"
+            : resolved.interval;
+      const storedOffer = resolveOfferVersion({
+        planId: target.planId,
+        storedVersion: target.planVersion,
+      }).version;
+      if (
+        plan !== target.planId ||
+        interval !== target.billingInterval ||
+        resolved.offerVersion !== storedOffer
+      ) {
         priceSync.planId = plan;
-        priceSync.planVersion = PLAN_CATALOG[plan].version;
+        priceSync.planVersion = resolved.offerVersion;
         priceSync.billingInterval = interval;
-        priceSync.listAmountCents = listAmountCentsForPlan(plan, interval);
+        priceSync.listAmountCents = listAmountCentsForPlan(plan, interval, resolved.offerVersion);
       }
     }
   }
@@ -1582,10 +1611,17 @@ export async function applyLearnerSubscriptionTransition(
   if (input.status) set.status = input.status;
   if (input.fundingSource) set.fundingSource = input.fundingSource;
   if (input.planId || input.billingInterval) {
+    // An explicit switch to a DIFFERENT plan is a new sale under the offer on
+    // sale. An interval change on the SAME plan keeps the offer the row was
+    // bought under.
+    const offerVersion =
+      planId !== row.planId
+        ? acquisitionOfferVersion()
+        : resolveOfferVersion({ planId, storedVersion: row.planVersion }).version;
     set.planId = planId;
-    set.planVersion = PLAN_CATALOG[planId].version;
+    set.planVersion = offerVersion;
     set.billingInterval = interval;
-    set.listAmountCents = listAmountCentsForPlan(planId, interval);
+    set.listAmountCents = listAmountCentsForPlan(planId, interval, offerVersion);
   }
   await db
     .update(learnerSubscriptions)

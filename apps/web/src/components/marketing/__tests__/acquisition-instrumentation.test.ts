@@ -43,7 +43,7 @@ describe("acquisition instrumentation call sites", () => {
   });
 
   it("the homepage mounts the page-view tracker and the FAQ uses the tracked CTA", () => {
-    const page = fs.readFileSync(path.join(process.cwd(), "src/app/(marketing)/page.tsx"), "utf8");
+    const page = fs.readFileSync(path.join(process.cwd(), "src/app/(approved-marketing)/page.tsx"), "utf8");
     expect(page).toContain("<MarketingPageView route=\"/\" />");
     const faq = read("home/AssessmentFAQ.tsx");
     expect(faq).toContain("<AssessmentCta");
@@ -53,6 +53,6 @@ describe("acquisition instrumentation call sites", () => {
   it("primary marketing CTAs carry the workspace action token class", () => {
     const cta = read("primitives/Cta.tsx");
     expect(cta).toContain("bg-action");
-    expect(cta).toContain("rounded-chip");
+    expect(cta).toContain("rounded-full");
   });
 });

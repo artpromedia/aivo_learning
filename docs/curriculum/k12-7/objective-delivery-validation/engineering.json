@@ -1,0 +1,3307 @@
+{
+ "schema": "aivo.objective-delivery-validation/1",
+ "subject": "engineering",
+ "objectives": [
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.point-to-problem",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.signal-a-need",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.spot-the-gap",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.choose-material-fix",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.imitate-modeled-fix",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.try-another-way",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.make-block-bridge",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.rebuild-wider-base",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.stack-five-tower",
+   "subject": "engineering",
+   "grade": "PreK",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "prek_observation"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "prek_observation",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.copy-structure-model",
+   "subject": "engineering",
+   "grade": "K",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.enclose-toy-animal",
+   "subject": "engineering",
+   "grade": "K",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.pick-steady-base",
+   "subject": "engineering",
+   "grade": "K",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-1",
+   "subject": "engineering",
+   "grade": "K",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-2",
+   "subject": "engineering",
+   "grade": "K",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "k_lesson_session",
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-3",
+   "subject": "engineering",
+   "grade": "K",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "k_lesson_session"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "k_lesson_session",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.lever-lift-books",
+   "subject": "engineering",
+   "grade": "1",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.studio-practice.forge_mechanism.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.studio-practice.forge_mechanism.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.studio-practice.forge_mechanism.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.ramp-beats-lifting",
+   "subject": "engineering",
+   "grade": "1",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.roll-on-rollers",
+   "subject": "engineering",
+   "grade": "1",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.fold-standing-paper",
+   "subject": "engineering",
+   "grade": "1",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.pass-shake-test",
+   "subject": "engineering",
+   "grade": "1",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.triangle-vs-square",
+   "subject": "engineering",
+   "grade": "1",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.compare-ramp-steepness",
+   "subject": "engineering",
+   "grade": "2",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.find-best-pivot",
+   "subject": "engineering",
+   "grade": "2",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.raise-with-pulley",
+   "subject": "engineering",
+   "grade": "2",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.fold-paper-bridge",
+   "subject": "engineering",
+   "grade": "2",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.test-base-width",
+   "subject": "engineering",
+   "grade": "2",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.tube-column-book",
+   "subject": "engineering",
+   "grade": "2",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.build-paperclip-switch",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.studio-practice.forge_circuit.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.studio-practice.forge_circuit.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.studio-practice.forge_circuit.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.light-first-bulb",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.sort-conductors",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.label-six-machines",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.measure-ramp-force",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.record-lever-force",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.plan-then-build",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.reinforce-weak-point",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.span-stick-bridge",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-1",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.build-a-strong-bridge.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.build-a-strong-bridge.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.build-a-strong-bridge.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-2",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-3",
+   "subject": "engineering",
+   "grade": "3",
+   "tutor": "forge",
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.bridge-test-lab.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.bridge-test-lab.v1",
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "validated",
+     "route": "lesson_shell_prepare",
+     "item": "forge.bridge-test-lab.v1",
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.compare-series-parallel",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.draw-then-build",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.find-circuit-fault",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.build-lever-classes",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.halve-pull-pulley",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.wrap-ramp-screw",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.compare-load-positions",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.measure-bracing-gain",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.tallest-straw-tower",
+   "subject": "engineering",
+   "grade": "4",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.test-polarity",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.wind-electromagnet",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.wire-quiz-board",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.build-compound-machine",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.compute-ramp-advantage",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.show-force-distance-trade",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.build-to-budget",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.graph-beam-sag",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.rank-bridge-types",
+   "subject": "engineering",
+   "grade": "5",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.predict-bulb-brightness",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.spot-electrical-hazards",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.use-multimeter",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.compare-ideal-actual",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.compute-ramp-efficiency",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.predict-gear-train",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.build-cantilever",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.label-tension-compression",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.predict-tipping-point",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-1",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-2",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-3",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-4",
+   "subject": "engineering",
+   "grade": "6",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.build-voltage-divider",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.dim-with-resistance",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.verify-ohms-law",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.analyze-bicycle-gears",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.chain-three-machines",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.measure-torque-arm",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.compare-column-sections",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.raise-strength-ratio",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.survive-shake-table",
+   "subject": "engineering",
+   "grade": "7",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.build-sensor-circuit",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.compute-equivalent-resistance",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.size-led-resistor",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.judge-machine-designs",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.multiply-stage-advantage",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.spec-predict-verify",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.meet-three-constraints",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.sketch-beam-forces",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.trace-load-path",
+   "subject": "engineering",
+   "grade": "8",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.breadboard-from-schematic",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.check-power-ratings",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.graph-capacitor-charge",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.rank-tensile-strength",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.resolve-member-forces",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.size-roof-truss",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-1",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-2",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-3",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-4",
+   "subject": "engineering",
+   "grade": "9",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.apply-kirchhoff-laws",
+   "subject": "engineering",
+   "grade": "10",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.solve-resistor-networks",
+   "subject": "engineering",
+   "grade": "10",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.transistor-as-switch",
+   "subject": "engineering",
+   "grade": "10",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.apply-safety-factor",
+   "subject": "engineering",
+   "grade": "10",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.compute-column-stress",
+   "subject": "engineering",
+   "grade": "10",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.method-of-joints",
+   "subject": "engineering",
+   "grade": "10",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.read-scope-waveform",
+   "subject": "engineering",
+   "grade": "11",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.simulate-then-build",
+   "subject": "engineering",
+   "grade": "11",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.verify-gate-truth-tables",
+   "subject": "engineering",
+   "grade": "11",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.draw-moment-diagrams",
+   "subject": "engineering",
+   "grade": "11",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.estimate-environment-loads",
+   "subject": "engineering",
+   "grade": "11",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.simulate-bridge-designs",
+   "subject": "engineering",
+   "grade": "11",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.capstone-electronic-device",
+   "subject": "engineering",
+   "grade": "12",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.debug-systematically",
+   "subject": "engineering",
+   "grade": "12",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.program-microcontroller-io",
+   "subject": "engineering",
+   "grade": "12",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.capstone-structure-build",
+   "subject": "engineering",
+   "grade": "12",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.defend-design-review",
+   "subject": "engineering",
+   "grade": "12",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.optimize-weight-strength",
+   "subject": "engineering",
+   "grade": "12",
+   "tutor": "forge",
+   "modelFreeRoutes": [],
+   "agentPlanEligible": true,
+   "platforms": {
+    "web": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "ios": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    },
+    "android": {
+     "staticStatus": "model_required",
+     "route": null,
+     "gaps": [],
+     "witnessed": false
+    }
+   }
+  }
+ ]
+}

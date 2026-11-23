@@ -11,8 +11,9 @@
  *   - Grade 11: aivo.life.11.link-work-to-goals (Identify a gap between current work and a future goal)
  *   - Grade 12: aivo.life.12.use-membership-independently (Start a membership and use it with my chosen supports)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

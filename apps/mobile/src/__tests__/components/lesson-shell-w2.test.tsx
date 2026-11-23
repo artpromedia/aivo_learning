@@ -463,6 +463,21 @@ test.each([
   result.unmount();
 });
 
+test.each([
+  ["iep_goal_not_found_or_inactive", "tutor-error-iep-goal-inactive", "Go back"],
+  ["iep_goal_removed_by_amendment", "tutor-error-iep-goal-removed", "Go back"],
+  ["no_iep_version_in_force", "tutor-error-no-iep-in-force", "Go back"],
+  ["profile_temporarily_unavailable", "tutor-error-profile-unavailable", "Try again"],
+] as const)("renders learner-safe copy for %s without exposing diagnosis, IEP text, or ability level", (code, testId, action) => {
+  mockView = viewAt({ status: "error", errorCode: code as never });
+  const result = render(<TutorStage />);
+  const gate = screen.getByTestId(testId);
+  expect(gate).toBeTruthy();
+  expect(screen.getByText(action)).toBeTruthy();
+  expect(gate).not.toHaveTextContent(/\b(IEP|diagnosis|disability|amendment|grade level|ability level)\b/i);
+  result.unmount();
+});
+
 test("save and exit only sends one request when pressed repeatedly", async () => {
   mockView = viewAt({ exitAndSave: jest.fn(() => new Promise(() => {})) });
   render(<TutorStage />);

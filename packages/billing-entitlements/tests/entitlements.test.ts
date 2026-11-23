@@ -90,12 +90,12 @@ test("there are exactly four plans: free, pro, premium, enterprise", () => {
 });
 
 test("prices come from the catalog, never hardcoded strings", () => {
-  assert.equal(PLAN_CATALOG.pro.amountCents, 3999);
-  assert.equal(PLAN_CATALOG.premium.amountCents, 5999);
+  assert.equal(PLAN_CATALOG.pro.amountCents, 11900);
+  assert.equal(PLAN_CATALOG.premium.amountCents, 14999);
   assert.equal(PLAN_CATALOG.free.amountCents, 0);
   assert.equal(PLAN_CATALOG.enterprise.amountCents, null);
-  assert.equal(getDisplayPrice("pro"), "$39.99/learner/month");
-  assert.equal(getDisplayPrice("premium"), "$59.99/learner/month");
+  assert.equal(getDisplayPrice("pro"), "$119/learner/month");
+  assert.equal(getDisplayPrice("premium"), "$149.99/learner/month");
   assert.equal(getDisplayPrice("enterprise"), "Contact sales");
 });
 

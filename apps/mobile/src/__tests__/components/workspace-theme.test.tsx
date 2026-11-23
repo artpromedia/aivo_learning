@@ -27,8 +27,8 @@ describe("mobile workspace theme module-load selection", () => {
     expect(theme.GRADIENT).toEqual(NATIVE_TOKENS.gradientWarm.brand);
     expect(theme.FONT).toEqual(NATIVE_TOKENS.fontWarm);
     expect(theme.RADIUS).toEqual(NATIVE_TOKENS.radiusWarm);
-    expect(theme.radiusAction).toBe(6);
-    expect(theme.radiusCard).toBe(8);
+    expect(theme.radiusAction).toBe(99);
+    expect(theme.radiusCard).toBe(16);
     expect(tierTheme.TIERS.early.bg).toBe("#FFFEFA");
     expect(tierTheme.TIERS.early.radius).toBe(10);
     expect(tierTheme.TIERS.high.accent).toBe("#7949C4");
@@ -52,7 +52,7 @@ describe("mobile workspace theme module-load selection", () => {
 
   it("creates opacity colors from the active palette", () => {
     const { theme: warm } = loadTheme(null);
-    expect(warm.colorWithAlpha(warm.C.primary, 0.75)).toBe("rgba(121, 73, 196, 0.75)");
+    expect(warm.colorWithAlpha(warm.C.primary, 0.75)).toBe("rgba(104, 54, 170, 0.75)");
     expect(warm.colorWithAlpha(warm.C.primaryTint, 0.18)).toBe("rgba(155, 120, 214, 0.18)");
 
     const { theme: classic } = loadTheme("classic");

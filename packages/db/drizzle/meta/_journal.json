@@ -2962,6 +2962,34 @@
       "when": 1795046400002,
       "tag": "0422_model_serving_canary_roster",
       "breakpoints": true
+    },
+    {
+      "idx": 423,
+      "version": "7",
+      "when": 1795219200000,
+      "tag": "0423_family_offer_metering_and_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 424,
+      "version": "7",
+      "when": 1795219200001,
+      "tag": "0424_billing_snapshot_plan_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 425,
+      "version": "7",
+      "when": 1795305600000,
+      "tag": "0425_family_plan_trials",
+      "breakpoints": true
+    },
+    {
+      "idx": 426,
+      "version": "7",
+      "when": 1795305600001,
+      "tag": "0426_sped_family_drafts",
+      "breakpoints": true
     }
   ]
 }

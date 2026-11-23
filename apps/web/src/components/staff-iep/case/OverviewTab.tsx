@@ -111,11 +111,42 @@ export function OverviewTab({
       });
     }
   }
+
+  // ---- active / scheduled / proposed (draft) versions & implementation -----
+  const impl = record.implementation.ok ? record.implementation.data : null;
+  const allVersions = record.versions.ok ? record.versions.data : [];
+  const activeVersion = impl?.version ?? allVersions.find((v) => v.state === "active" && v.id !== impl?.scheduledVersion?.id) ?? null;
+  const scheduledVersion = impl?.scheduledVersion ?? null;
+  const draftVersion = allVersions.find((v) => v.state === "draft") ?? null;
+  const liveResponsibilities = impl
+    ? impl.responsibilities.filter((r) => r.state !== "superseded" && r.state !== "reassigned")
+    : [];
+  const missingAcks = liveResponsibilities.filter((r) => !r.acknowledgedAt);
+  const blockedDuties = liveResponsibilities.filter((r) => r.state === "blocked");
+
+  if (blockedDuties.length > 0) {
+    rows.push({
+      key: "impl-blockers",
+      severity: "blocking",
+      text: `${blockedDuties.length} open implementation ${blockedDuties.length === 1 ? "blocker" : "blockers"} reported by staff`,
+      tag: "Implementation",
+    });
+  }
+  if (missingAcks.length > 0) {
+    rows.push({
+      key: "impl-missing-acks",
+      severity: "required",
+      text: `${missingAcks.length} ${missingAcks.length === 1 ? "responsibility awaiting" : "responsibilities awaiting"} staff acknowledgment`,
+      tag: "Implementation",
+    });
+  }
+
   const waitingSliceErrors: { label: string; slice: CaseSlice<unknown> }[] = (
     [
       { label: t("waiting.sliceDeadlines"), slice: record.timeline as CaseSlice<unknown> },
       { label: t("waiting.sliceConsents"), slice: record.consents as CaseSlice<unknown> },
       { label: t("waiting.sliceRecommendations"), slice: record.recommendations as CaseSlice<unknown> },
+      { label: "implementation status", slice: record.implementation as CaseSlice<unknown> },
     ] as const
   ).filter((s) => !s.slice.ok);
 
@@ -159,6 +190,116 @@ export function OverviewTab({
           <LifecycleStateChip state={state} />
           <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-muted">{state}</code>
         </p>
+      </Card>
+
+      <Card
+        title="Plan versions & implementation status"
+        action={
+          <Link
+            href={`/learners/${encodeURIComponent(record.learnerId)}/iep/readiness`}
+            className="text-xs font-extrabold text-primary underline underline-offset-2"
+          >
+            Open readiness &amp; duties
+          </Link>
+        }
+      >
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div className="rounded-input border border-default bg-surface p-2.5 text-xs">
+            <div className="font-extrabold uppercase tracking-wide text-muted">Active (in force)</div>
+            {activeVersion ? (
+              <div className="mt-1 font-bold text-ink">
+                Version {activeVersion.versionNumber}
+                {impl?.planStatus === "lapsed" ? (
+                  <span className="ml-1.5 rounded-pill bg-amber-100 px-1.5 py-0.5 text-xs font-extrabold text-amber-900">Lapsed</span>
+                ) : (
+                  <span className="ml-1.5 rounded-pill bg-emerald-100 px-1.5 py-0.5 text-xs font-extrabold text-emerald-800">In force</span>
+                )}
+                {activeVersion.effectiveStart && (
+                  <div className="mt-0.5 font-normal text-muted">
+                    Effective {fmtDate(activeVersion.effectiveStart, locale) ?? activeVersion.effectiveStart}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="mt-1 font-semibold text-muted">
+                {impl?.planStatus === "scheduled_only" ? "None in force yet (scheduled only)" : "None in force"}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-input border border-sky-200 bg-sky-50/50 p-2.5 text-xs">
+            <div className="font-extrabold uppercase tracking-wide text-sky-900">Scheduled</div>
+            {scheduledVersion ? (
+              <div className="mt-1 font-bold text-sky-950">
+                Version {scheduledVersion.versionNumber}
+                <span className="ml-1.5 rounded-pill bg-sky-100 px-1.5 py-0.5 text-xs font-extrabold text-sky-900">Scheduled</span>
+                <div className="mt-0.5 font-normal text-sky-900">
+                  Takes effect {fmtDate(scheduledVersion.effectiveStart, locale) ?? scheduledVersion.effectiveStart ?? "—"}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-1 font-semibold text-muted">No scheduled amendment</div>
+            )}
+          </div>
+
+          <div className="rounded-input border border-amber-200 bg-amber-50/50 p-2.5 text-xs">
+            <div className="font-extrabold uppercase tracking-wide text-amber-900">Proposed (draft)</div>
+            {draftVersion ? (
+              <div className="mt-1 font-bold text-amber-950">
+                Version {draftVersion.versionNumber}
+                <span className="ml-1.5 rounded-pill bg-amber-100 px-1.5 py-0.5 text-xs font-extrabold text-amber-900">Draft</span>
+                <div className="mt-0.5 font-normal text-amber-900">
+                  {draftVersion.reason.replace(/_/g, " ")}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-1 font-semibold text-muted">No open draft</div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-3 border-t border-default pt-2.5 text-xs">
+          {!record.implementation.ok ? (
+            <SliceUnavailable label="implementation status" error={record.implementation.error} />
+          ) : liveResponsibilities.length === 0 ? (
+            <p className="font-semibold text-muted">No active staff responsibilities assigned yet.</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-3 font-bold text-ink-2">
+                <span>{liveResponsibilities.length} live {liveResponsibilities.length === 1 ? "duty" : "duties"}</span>
+                <span className={missingAcks.length > 0 ? "text-amber-800" : "text-emerald-700"}>
+                  {missingAcks.length} missing {missingAcks.length === 1 ? "acknowledgment" : "acknowledgments"}
+                </span>
+                <span className={blockedDuties.length > 0 ? "text-red-700" : "text-emerald-700"}>
+                  {blockedDuties.length} open {blockedDuties.length === 1 ? "blocker" : "blockers"}
+                </span>
+              </div>
+              {missingAcks.length > 0 && (
+                <ul className="flex flex-col gap-1">
+                  {missingAcks.slice(0, 4).map((r) => (
+                    <li key={r.id} className="flex flex-wrap items-center gap-2 text-ink-2">
+                      <span className="font-semibold">• {r.subjectSummary}</span>
+                      {r.appliesFromScheduledVersion ? (
+                        <span className="rounded-pill bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-900">
+                          Upcoming (scheduled)
+                        </span>
+                      ) : (
+                        <span className="rounded-pill bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">
+                          Awaiting acknowledgment
+                        </span>
+                      )}
+                      {r.state === "blocked" && (
+                        <span className="rounded-pill bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">
+                          Blocked
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
       </Card>
 
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">

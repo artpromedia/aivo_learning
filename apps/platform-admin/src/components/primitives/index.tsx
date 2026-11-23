@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
  */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-xl border border-ws-border bg-white p-6 ", className)}>
+    <div data-aivo-card className={cn("rounded-xl border border-ws-border bg-white p-6 ", className)}>
       {children}
     </div>
   );
@@ -142,7 +142,7 @@ export function Button(props: ButtonProps) {
       formAction={formAction}
       disabled={disabled}
       aria-label={props["aria-label"]}
-      className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], className)}
+      className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], "aivo-control", className)}
     >
       {children}
     </button>
@@ -173,7 +173,7 @@ export function ButtonLink({
       href={href}
       prefetch={prefetch}
       aria-label={ariaLabel}
-      className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], className)}
+      className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], "aivo-control", className)}
     >
       {children}
     </Link>

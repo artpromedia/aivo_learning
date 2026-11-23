@@ -10,8 +10,9 @@
  *   - Grade 4: ccss-ela.4.SL.3 (Match a speaker's reason to the point it supports)
  *   - Grade 5: ccss-ela.5.SL.6 (Reshape one message for two tasks)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

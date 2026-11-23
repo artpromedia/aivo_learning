@@ -40,6 +40,7 @@ import {
   planningAssistantSessions,
   learners,
   parentNotifications,
+  runPrincipalScoped,
   publishCurriculumVersion,
   endCurriculumAssignments,
   classroomTimezone,
@@ -624,13 +625,32 @@ async function saveUnitTree(
 }
 
 /**
+ * Pure cross-tenant rule for a teacher-learner publish target after
+ * `resolveTeacherLink` has already confirmed a live canonical grant.
+ *
+ * A parent inviting an independent or school-tenant teacher is cross-tenant BY
+ * DESIGN (`collaboration.ts`, `teacher-quizzes.ts`, `assignable-learners`).
+ * District/school teachers remain strictly same-tenant even if a relationship
+ * row exists.
+ */
+export function isTeacherLearnerScopeTenantAllowed(
+  relationship: string | undefined,
+  callerTenantId: string,
+  learnerTenantId: string | null | undefined,
+): boolean {
+  if (relationship === "parent_invited_teacher") return true;
+  if (!isUuid(callerTenantId)) return true;
+  return learnerTenantId === callerTenantId;
+}
+
+/**
  * Live-relationship gate for a set of assignment-target learners; returns
  * bad ids. Audit A01 (C01 fix round 3, F5/F8): the CANONICAL teacher decision
  * (`resolveTeacherLink` — a REVOKED / EXPIRED / SUSPENDED canonical grant
  * tombstones the stale legacy row) instead of "an ACCEPTED learner_teachers
  * row exists". A lookup failure marks the learner unauthorized (fail closed).
  */
-async function unauthorizedLearners(
+export async function unauthorizedLearners(
   db: any,
   teacherId: string,
   tenantId: string,
@@ -638,22 +658,23 @@ async function unauthorizedLearners(
 ): Promise<string[]> {
   const bad: string[] = [];
   for (const learnerId of learnerIds) {
-    let live = false;
+    let decision: Awaited<ReturnType<typeof resolveTeacherLink>>;
     try {
-      live = (await resolveTeacherLink(db, { sub: teacherId, tenantId }, learnerId)).allow;
+      decision = await resolveTeacherLink(db, { sub: teacherId, tenantId }, learnerId);
     } catch {
-      live = false;
-    }
-    if (!live) {
       bad.push(learnerId);
       continue;
     }
-    const [learner] = await db
-      .select({ tenantId: learners.tenantId })
-      .from(learners)
-      .where(eq(learners.id, learnerId));
-    // Cross-tenant assignment is forbidden even with a relationship row.
-    if (!learner || (isUuid(tenantId) && learner.tenantId !== tenantId)) bad.push(learnerId);
+    if (!decision.allow) {
+      bad.push(learnerId);
+      continue;
+    }
+    const [learner] = await runPrincipalScoped(db, { sub: teacherId, tenantId, role: "TEACHER" }, (tx) =>
+      tx.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, learnerId)),
+    );
+    if (!learner || !isTeacherLearnerScopeTenantAllowed(decision.relationship, tenantId, learner.tenantId)) {
+      bad.push(learnerId);
+    }
   }
   return bad;
 }
@@ -1885,8 +1906,21 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     // ONE transaction, serialized by per-(scope, subject) advisory locks. A
     // replayed request (Idempotency-Key header, or the deterministic default)
     // returns the assignments the first request created — never duplicates.
+    const learnerTenantRows = learnerIds.length
+      ? await db
+          .select({ id: learners.id, tenantId: learners.tenantId })
+          .from(learners)
+          .where(inArray(learners.id, learnerIds))
+      : [];
+    const learnerTenants = new Map<string, string | null>(
+      learnerTenantRows.map((row: any) => [String(row.id), row.tenantId ? String(row.tenantId) : null]),
+    );
     const scopes = [
-      ...learnerIds.map((id) => ({ scopeType: "LEARNER" as const, scopeId: id })),
+      ...learnerIds.map((id) => ({
+        scopeType: "LEARNER" as const,
+        scopeId: id,
+        tenantId: learnerTenants.get(id) ?? version.tenantId ?? claims.tenantId ?? null,
+      })),
       ...(classroomId ? [{ scopeType: "CLASSROOM" as const, scopeId: classroomId }] : []),
     ];
     const headerIdemKey = request.headers["idempotency-key"];

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "../ApprovedType";
 import { C, FONT, RADIUS, shadow, WORKSPACE } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";

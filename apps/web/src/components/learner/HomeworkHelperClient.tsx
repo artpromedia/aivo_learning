@@ -75,6 +75,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
   // when the learner has no tutor add-on for the detected subject. Surface a
   // friendly "ask a grown-up" prompt instead of the generic upload error.
   const [locked, setLocked] = React.useState<{ subject?: string } | null>(null);
+  const [homeworkPaused, setHomeworkPaused] = React.useState<{ resetAt?: string } | null>(null);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "error">("idle");
 
   // Hand off to the homework WORKING surface for the assignment tutor-svc just
@@ -89,12 +90,22 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
   };
 
   // Opens the upgrade modal when the upload was blocked by the tutor
-  // subscription gate; returns true so the caller skips the generic error.
+  // subscription gate, or the child-safe pause banner when Pro's monthly
+  // Homework Helper active minutes are exhausted (preserving unfinished work
+  // and keeping regular lessons open with zero learner purchase prompts).
   const handleLocked = (res: Awaited<ReturnType<typeof api.uploadHomework>>): boolean => {
+    if (res.status !== "error") return false;
+    const code = res.error?.code;
+    const reason = res.error?.details?.reason;
     if (
-      res.status === "error" &&
-      (res.error?.code === "SUBSCRIPTION_REQUIRED" || res.error?.details?.locked === true)
+      code === "HOMEWORK_MINUTES_EXHAUSTED" ||
+      reason === "homework_monthly_minutes_exhausted"
     ) {
+      const resetAt = res.error?.details?.resetAt;
+      setHomeworkPaused({ resetAt: typeof resetAt === "string" ? resetAt : undefined });
+      return true;
+    }
+    if (code === "SUBSCRIPTION_REQUIRED" || res.error?.details?.locked === true) {
       const detected = res.error?.details?.detectedSubject;
       setAskState("idle");
       setLocked({ subject: typeof detected === "string" ? detected : undefined });
@@ -319,6 +330,37 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
               </Button>
             </div>
           )
+        }
+      />
+      <Modal
+        open={!!homeworkPaused}
+        onClose={() => setHomeworkPaused(null)}
+        icon={
+          <div className="grid size-12 place-items-center rounded-2xl bg-primary/10">
+            <Lock className="size-6 text-primary" aria-hidden />
+          </div>
+        }
+        title={msg("paused.title", "Homework Helper is paused for this month")}
+        description={
+          homeworkPaused?.resetAt
+            ? msg(
+                "paused.bodyWithDate",
+                `Your work is saved, and your regular lessons are still open. Your monthly Homework Helper minutes reset on ${new Date(homeworkPaused.resetAt).toLocaleDateString()}. A parent can check plan details anytime.`,
+              )
+            : msg(
+                "paused.body",
+                "Your work is saved, and your regular lessons are still open. A parent can check the monthly reset date or plan options anytime.",
+              )
+        }
+        footer={
+          <div className="flex w-full flex-col gap-2">
+            <Button fullWidth onClick={() => router.push("/learner")}>
+              {msg("paused.backToLessons", "Go to regular lessons")}
+            </Button>
+            <Button variant="ghost" fullWidth onClick={() => setHomeworkPaused(null)}>
+              {msg("paused.close", "Keep my notes here")}
+            </Button>
+          </div>
         }
       />
     </div>

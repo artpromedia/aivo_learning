@@ -162,6 +162,25 @@ export function provenanceChip(item: RenderItem | null | undefined): string | nu
       return `${item.sourceMode}${frozen}`;
   }
 }
+export interface BaselineAccessContextAvailability {
+  state: "current" | "known_empty" | "last_authorized_snapshot" | "unavailable" | string;
+  snapshotSessionId?: string | null;
+  snapshotAt?: string | null;
+  expiresAt?: string | null;
+}
+
+export interface BaselineAccessContextWire {
+  availability?: BaselineAccessContextAvailability | null;
+  sensory?: {
+    reducedMotion?: boolean;
+    reducedAudio?: boolean;
+  } | null;
+  readAloud?: string | null;
+  breaksPreferred?: boolean;
+  sources?: Record<string, unknown> | null;
+  [key: string]: unknown;
+}
+
 export interface StartBaselineResult {
   sessionId: string;
   bank: { bankId: string; bankVersion: string };
@@ -172,7 +191,7 @@ export interface StartBaselineResult {
   itemsAnswered?: number;
   phase?: BaselinePhase;
   /** Server-resolved adult/official access context (presentation only). */
-  accessContext?: Record<string, unknown>;
+  accessContext?: BaselineAccessContextWire;
   /**
    * Every answer is saved and the run waits for its finalize: `item` is null,
    * `done` is true, and the only valid next call is POST /finalize for this
@@ -344,6 +363,14 @@ export const ADULT_BASELINE_UNSUPPORTED = "adult_baseline_unsupported";
  */
 export const BASELINE_ITEM_UNAVAILABLE = "baseline_item_generation_unavailable";
 
+/**
+ * 503 refusal from POST /api/baseline/:id/start when the learner's required
+ * access sources cannot be read and no unexpired authorized snapshot is
+ * available. Retryable: the runner shows a recoverable server-supplied state
+ * and creates nothing — never an incorrect answer or finished run.
+ */
+export const BASELINE_ACCESS_CONTEXT_UNAVAILABLE = "access_context_unavailable";
+
 /** Typed reasons carried by a `baseline_item_generation_unavailable` 503. */
 export type BaselineItemUnavailableReason =
   | "ai_unreachable"
@@ -495,7 +522,13 @@ export const startAdaptiveBaseline = async (
   if (res.status === "error" && res.error) {
     const d = res.error.details;
     const served = d?.code ?? d?.error;
-    if (served === BASELINE_BANK_INSUFFICIENT || served === BASELINE_BANK_UNAVAILABLE || served === ADULT_BASELINE_UNSUPPORTED || served === BASELINE_MODE_NOT_AVAILABLE) {
+    if (
+      served === BASELINE_BANK_INSUFFICIENT ||
+      served === BASELINE_BANK_UNAVAILABLE ||
+      served === ADULT_BASELINE_UNSUPPORTED ||
+      served === BASELINE_MODE_NOT_AVAILABLE ||
+      served === BASELINE_ACCESS_CONTEXT_UNAVAILABLE
+    ) {
       return { status: "error", error: { ...res.error, code: served } };
     }
   }

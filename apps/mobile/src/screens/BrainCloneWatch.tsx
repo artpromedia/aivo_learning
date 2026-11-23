@@ -1,6 +1,7 @@
 import * as React from "react";
 import { MobileButton } from "@mobile/components/mobile-foundation";
-import { View, Text, ScrollView, StyleSheet, AccessibilityInfo } from "react-native";
+import { View, ScrollView, StyleSheet, AccessibilityInfo } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { ParentPressable as Pressable, ParentCard, ParentResultPanel, resultState } from "@mobile/components/mobile-parent";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { Icon } from "@mobile/icons";

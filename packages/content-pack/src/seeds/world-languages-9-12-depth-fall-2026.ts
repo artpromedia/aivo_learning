@@ -11,8 +11,9 @@
  *   - Grade 11: aivo.world-languages.11.transcribe-spoken-passages (Transcribe an excerpt and resolve unclear words)
  *   - Grade 12: aivo.world-languages.12.persuasive-essay-rebuttal (Address a strong objection in an essay)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

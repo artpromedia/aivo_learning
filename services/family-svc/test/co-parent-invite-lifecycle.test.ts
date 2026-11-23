@@ -354,15 +354,17 @@ test("accepting while already holding an active seat releases the duplicate invi
   }
 });
 
-// ── Free plan denial ─────────────────────────────────────────────────────────
+// ── Free plan two-parent cap ─────────────────────────────────────────────────
 
-test("Free plan: the primary parent occupies the only seat — a co-parent invite is denied → Premium", { skip: SKIP }, async () => {
+test("Free plan: 2 parents included (1 co-parent allowed); a 3rd parent invite is denied", { skip: SKIP }, async () => {
   const { app, db, teardown } = await bootstrap();
   try {
     const { learnerId, token } = await setupLearner(db, { planId: "free" });
-    const denied = await inviteParent(app, token, learnerId, `${uniq("free-cop")}@test.local`);
+    const allowed = await inviteParent(app, token, learnerId, `${uniq("free-cop1")}@test.local`);
+    assert.equal(allowed.statusCode, 201, allowed.body);
+    const denied = await inviteParent(app, token, learnerId, `${uniq("free-cop2")}@test.local`);
     assert.equal(denied.statusCode, 409, denied.body);
-    assert.equal(denied.json().recommendedPlanId, "premium");
+    assert.equal(denied.json().recommendedPlanId, null);
   } finally {
     await teardown();
   }
@@ -404,9 +406,16 @@ test("legacy invite-guardian reserves the canonical seat and honors the plan lim
     assert.equal(claimed.status, "ACCEPTED");
     assert.equal(claimed.userId, invitee.id);
 
-    // Free: the same route is now seat-limited (previously it bypassed the
-    // ledger entirely) — the second parent is denied with the /team mapping.
+    // Free: the same route rides the canonical 2-parent cap — first co-parent
+    // succeeds (seat 2), second co-parent (3rd parent) is denied.
     const free = await setupLearner(db, { planId: "free" });
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/family/invite-guardian",
+      headers: { authorization: `Bearer ${free.token}` },
+      payload: { email: `${uniq("legacy-ok")}@test.local`, role: "co-parent" },
+    });
+    assert.equal(first.statusCode, 201, first.body);
     const denied = await app.inject({
       method: "POST",
       url: "/api/family/invite-guardian",
@@ -414,7 +423,7 @@ test("legacy invite-guardian reserves the canonical seat and honors the plan lim
       payload: { email: `${uniq("legacy-denied")}@test.local`, role: "co-parent" },
     });
     assert.equal(denied.statusCode, 409, denied.body);
-    assert.equal(denied.json().recommendedPlanId, "premium");
+    assert.equal(denied.json().recommendedPlanId, null);
   } finally {
     await teardown();
   }

@@ -34,6 +34,13 @@ import {
   sessionOnlySchema,
 } from "./schemas.js";
 import { homeworkRouteLog } from "../lib/route-log.js";
+import {
+  applyHomeworkHelperGate,
+  homeworkHelperGateFor,
+  isServiceCaller,
+  type HomeworkHelperGate,
+  type HomeworkHelperUsageView,
+} from "../lib/homework-helper.js";
 
 const SESSIONS = new Map<string, HomeworkSessionRecord>();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -221,6 +228,9 @@ export function registerHomeworkSessionRoutes(
   // Defaults to the network-free in-memory publisher; prod injects a NATS-backed
   // one that publishes to aivo.events.homework.session.completed.
   eventPublisher: HomeworkEventPublisher = defaultHomeworkEventPublisher,
+  // Homework Helper gate: the learner's plan and monthly allowance. The real
+  // gate over `db` unless a caller injects one (hermetic tests).
+  helperGate: HomeworkHelperGate = homeworkHelperGateFor(db),
 ): void {
   app.post<{
     Body: {
@@ -271,6 +281,13 @@ export function registerHomeworkSessionRoutes(
       sourceContext = resolved.context;
     }
 
+    // Homework Helper gate (read-only): a learner whose plan has no Homework
+    // Helper, or whose month is used, is told so before anything is created.
+    const gated = !isServiceCaller(request);
+    const helperScope = { db, learnerId: ownership.learnerId, tenantId: ownership.tenantId };
+    if (gated && !applyHomeworkHelperGate(reply, await helperGate.check(helperScope))) return;
+    const helperSurface = sourceContext ? ("companion_classwork" as const) : ("tutor_homework" as const);
+
     // B09: one canonical companion session per (learner, source item) — a
     // second tap/retry resumes the open session instead of orphaning the
     // first and double-reserving usage.
@@ -281,8 +298,21 @@ export function registerHomeworkSessionRoutes(
         sourceContext.itemId,
       ).catch(() => null);
       if (existing) {
+        // Resuming is help too: reopen the meter before handing it back.
+        const resumedHelper = gated
+          ? applyHomeworkHelperGate(
+              reply,
+              await helperGate.open({ ...helperScope, homeworkSessionId: existing.id, surface: helperSurface }),
+              { sessionId: existing.id },
+            )
+          : { usage: undefined, exhausted: false };
+        if (!resumedHelper) return;
         SESSIONS.set(existing.id, existing);
-        return reply.code(200).send({ ...existing, resumed: true });
+        return reply.code(200).send({
+          ...existing,
+          resumed: true,
+          ...(resumedHelper.usage ? { homeworkHelper: resumedHelper.usage } : {}),
+        });
       }
     }
 
@@ -376,6 +406,17 @@ export function registerHomeworkSessionRoutes(
     };
     SESSIONS.set(session.id, session);
     await persistHomeworkSessionState(db, session);
+    // Open the Homework Helper meter for the new session. If it cannot be
+    // opened the session is kept (a retry resumes it and opens the meter
+    // then) and the learner is not served unmetered.
+    const startedHelper = gated
+      ? applyHomeworkHelperGate(
+          reply,
+          await helperGate.open({ ...helperScope, homeworkSessionId: session.id, surface: helperSurface }),
+          { sessionId: session.id },
+        )
+      : { usage: undefined, exhausted: false };
+    if (!startedHelper) return;
     if (sourceContext) {
       await markQueueEntrySelected(db, ownership.learnerId, sourceContext.itemId).catch(() => undefined);
     }
@@ -398,7 +439,10 @@ export function registerHomeworkSessionRoutes(
           : {}),
       },
     });
-    return reply.code(201).send(session);
+    return reply.code(201).send({
+      ...session,
+      ...(startedHelper.usage ? { homeworkHelper: startedHelper.usage } : {}),
+    });
   });
 
   app.post<{ Params: { id: string } }>(
@@ -412,6 +456,22 @@ export function registerHomeworkSessionRoutes(
         const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
         if (!ownership) return;
         const wasComplete = session.stepState.currentStep === "complete";
+        // Advancing a live session is active help: charge the interval since
+        // the last action. A finished session is not charged again.
+        if (!wasComplete && !isServiceCaller(request)) {
+          const turn = applyHomeworkHelperGate(
+            reply,
+            await helperGate.chargeTurn({
+              db,
+              learnerId: ownership.learnerId,
+              tenantId: ownership.tenantId,
+              homeworkSessionId: session.id,
+              surface: session.sourceContext ? "companion_classwork" : "tutor_homework",
+            }),
+            { sessionId: session.id },
+          );
+          if (!turn) return;
+        }
         const next = nextStep(session.stepState);
         const stepEvent = { at: new Date().toISOString(), eventType: "step_advance" };
         if (!wasComplete && next.currentStep === "complete") {
@@ -476,6 +536,29 @@ export function registerHomeworkSessionRoutes(
       });
     }
 
+    // An answer is active help: charge the interval since the last action
+    // before it is checked. The answer that spends the last second of the
+    // month is still checked; the next one is refused with the reset date.
+    let answerHelper: { usage: HomeworkHelperUsageView | undefined; exhausted: boolean } = {
+      usage: undefined,
+      exhausted: false,
+    };
+    if (!isServiceCaller(request)) {
+      const turn = applyHomeworkHelperGate(
+        reply,
+        await helperGate.chargeTurn({
+          db,
+          learnerId: ownership.learnerId,
+          tenantId: ownership.tenantId,
+          homeworkSessionId: session.id,
+          surface: session.sourceContext ? "companion_classwork" : "tutor_homework",
+        }),
+        { sessionId: session.id },
+      );
+      if (!turn) return;
+      answerHelper = turn;
+    }
+
     const existing = session.problems.find((p) => p.id === body.problemId);
     if (!existing) {
       return reply.code(422).send({
@@ -531,6 +614,11 @@ export function registerHomeworkSessionRoutes(
       evidenceRole: existing.evidenceRole ?? "participation_only",
       problemsAttempted,
       problemsCorrect,
+      // The monthly Homework Helper balance after this answer. `exhausted`
+      // means this was the last action of the month: show `resetsAt`.
+      ...(answerHelper.usage
+        ? { homeworkHelper: { ...answerHelper.usage, exhausted: answerHelper.exhausted } }
+        : {}),
     });
   });
 
@@ -544,6 +632,20 @@ export function registerHomeworkSessionRoutes(
       // learner data, so the caller must be authorized for this learner.
       const ownership = await requireLearnerAccess(db, request, reply, session.learnerId);
       if (!ownership) return;
+      if (session.stepState.currentStep !== "complete" && !isServiceCaller(request)) {
+        const turn = applyHomeworkHelperGate(
+          reply,
+          await helperGate.chargeTurn({
+            db,
+            learnerId: ownership.learnerId,
+            tenantId: ownership.tenantId,
+            homeworkSessionId: session.id,
+            surface: session.sourceContext ? "companion_classwork" : "tutor_homework",
+          }),
+          { sessionId: session.id },
+        );
+        if (!turn) return;
+      }
       const observation = observeFocus(request.body?.signals ?? {});
       const regulation = recommendSelfRegulationPrompt(
         observation,
@@ -572,6 +674,16 @@ export function registerHomeworkSessionRoutes(
         // mastery event a second time.
         if (session.stepState.currentStep === "complete") {
           return reply.send({ stepState: session.stepState });
+        }
+        // Close the Homework Helper meter (charges the tail). Completion is
+        // never blocked by the meter: the learner's work is being saved.
+        if (!isServiceCaller(request)) {
+          await helperGate.close({
+            db,
+            learnerId: ownership.learnerId,
+            tenantId: ownership.tenantId,
+            homeworkSessionId: session.id,
+          });
         }
         // IX04: the completion write and the completion-only LMS event
         // (transactional outbox → integration-svc) commit together. The

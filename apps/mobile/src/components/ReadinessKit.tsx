@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import Svg, { Path } from "react-native-svg";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { MobileButton } from "@mobile/components/mobile-foundation";

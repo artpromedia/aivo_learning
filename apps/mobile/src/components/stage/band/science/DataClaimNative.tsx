@@ -1,6 +1,7 @@
 import { useScienceTranslations } from "../mathMessagesNative";
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import { NativeScienceCheck, NativeScienceFrame, DataTableChartNative } from "./SciencePrimitivesNative";
 import { KitNativeButton } from "../../kit/kitNativeUi";
 import type { NativeScienceProps } from "./types";

@@ -72,7 +72,7 @@
      "value": "authored_only",
      "source": "explicit",
      "via": "helm_env",
-     "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:41"
+     "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:42"
     }
    },
    {
@@ -232,7 +232,7 @@
      "value": "1",
      "source": "explicit",
      "via": "helm_env",
-     "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:62"
+     "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:63"
     }
    },
    {
@@ -242,7 +242,7 @@
      "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
      "source": "explicit",
      "via": "helm_env",
-     "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:63"
+     "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:64"
     }
    },
    {
@@ -524,30 +524,30 @@
   }
  ],
  "inputs": {
-  "docs/release/adaptive-learning-scope.source.json": "57b92e20b328ef5874735e907aaef05a8f725b667f0810240c725c8ddddf56e7",
-  "docs/curriculum/k12-7/work-order.json": "50643b331c8e191719cd652fd0477463fa127bb4cb839098918aecdd01aec674",
+  "docs/release/adaptive-learning-scope.source.json": "bf98f838d6a17ca70f4e9d184b0349af3762efca6f9b9dfa0ba7d9a01ea50454",
+  "docs/curriculum/k12-7/work-order.json": "829c222498fa07d71f21a1d3553aca7e90df4b0ea6e12064d5199929aff2e227",
   "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "020f6d9631af9daca8c1e65374510c5eb4daec136df9f25603da8cabb95d5aa1",
-  "docs/release/adaptive-runtime-policy.json": "2f9e6a0ae76c95a019fd3b4198d337d85fa03f05397971b39a37b43f6e3f8b10",
+  "docs/release/adaptive-runtime-policy.json": "23f3bdbee25de181709656b713d7844e08c80c2a50cd8ce9a46d31746b389530",
   "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "14045615e03db070094258a653f97a6a9e499220f2ffbb5a9cf9277b5d1a2fb2",
   "docs/assessment/k12-7-placement-inventory.json": "c7ed81637b6004a85dc90c1cc94af3ab5f5250100b18aa98d7c94b1a440d2acf",
-  "docs/curriculum/k12-7/work-order/art.json": "daf48c228e4e6ebf44e8f2b21172f6f1af23328749352091117647be62646a24",
-  "docs/curriculum/k12-7/work-order/coding.json": "dad1be77ce401d5fb8eef8340afec160424ac010c94b60ea17288b3c4a2e1e28",
-  "docs/curriculum/k12-7/work-order/engineering.json": "60a57e4d29bd952ec327953d1ced8b14c58e0b45bdf27688a394f4cb9c54c947",
-  "docs/curriculum/k12-7/work-order/executive-function.json": "3687df0f3200fcd7ebc72cde66ae66cdefcf7f011d37f4a1511a58c3e1a515f8",
-  "docs/curriculum/k12-7/work-order/geography.json": "a9aaa05f8c5900d949f18a6c4f0aae788e37fc4280bdd6fbf94ee0db9f7eacd7",
-  "docs/curriculum/k12-7/work-order/life.json": "bec80e44955f3960eee13c66bfe563578c0cd4196961faf07dd3210b2dc47691",
-  "docs/curriculum/k12-7/work-order/math.json": "f83c23bb41f33b608cdb599551cf7e0686edd72fea4b7e2b26a3f885087f157b",
-  "docs/curriculum/k12-7/work-order/music.json": "a56631a0cd5f3610e2b0a06220bee80885c866859c3b0cbf8d368078cb4bc34a",
-  "docs/curriculum/k12-7/work-order/physical-education.json": "b283b21c5580f0ac843cfafe33836d6f7ab2f9a77e3fa217f5f3435dadeebb46",
-  "docs/curriculum/k12-7/work-order/reading.json": "44c1c7ead875dc468fca2e111ad7df6c846b5eec1ec3d5b76f98ee3c03ed3e2c",
-  "docs/curriculum/k12-7/work-order/science.json": "f8d4982c32752900ef10f9ab6b1aa3d0e4d42bddd9e79bd8e25d5c42b6bc93da",
-  "docs/curriculum/k12-7/work-order/social.json": "d612186846556c5472464418bb8f74b2a50583103a2b0fe903ce05ca51e794e5",
-  "docs/curriculum/k12-7/work-order/social-studies.json": "2dc55611eb3fb3ad4eb7f132666897dc40eef94c9c154ca9cda53943de45fc98",
-  "docs/curriculum/k12-7/work-order/speech.json": "e58d685c563547374fd9d361c9e7dd58a3987f6eb544c8f323b804d81cdda354",
-  "docs/curriculum/k12-7/work-order/world-languages.json": "a87422624afc96664e5c16dac68f0f7c617e679fcd215ddf6646f49fa05bfc04",
-  "docs/curriculum/k12-7/work-order/writing.json": "c66e635cb6e8ce880120ed6c532fb2e868705d191b0a7316c040659d233615ad",
+  "docs/curriculum/k12-7/work-order/art.json": "73f1fafc96f02512799fb45dbf0490a6865b5f85aadc57e54131aa503c658e20",
+  "docs/curriculum/k12-7/work-order/coding.json": "bb9e65a2b239286d89f2a860734ab907444127d806deae754fd1a47fa0dd9ea9",
+  "docs/curriculum/k12-7/work-order/engineering.json": "5d7a085f13eadc3c86fd5ab6d92f4556588396563d2734f980db6d6b31d7d6de",
+  "docs/curriculum/k12-7/work-order/executive-function.json": "30174557fc6ac2c56937123a3266c593a99ed942103a4fd97f85afbcb5d5dac6",
+  "docs/curriculum/k12-7/work-order/geography.json": "29ea2e77e92d2d0cf95aaf4cfa79dfe715c941fdffe40afcffd18f33bba5eafc",
+  "docs/curriculum/k12-7/work-order/life.json": "f5365116f45adb01648d347334e5cb4e222c097a935308e42646145b01f2c6bc",
+  "docs/curriculum/k12-7/work-order/math.json": "90e89b022354bc0aca19e4e4efcc204bfd75ff084d43e0333963865763f9da95",
+  "docs/curriculum/k12-7/work-order/music.json": "222159ba8a6962cd79cd7a7768e01ae424794c958e26be810752b68bb22ac79a",
+  "docs/curriculum/k12-7/work-order/physical-education.json": "64fb86d9cc4dd2877b6f5a25ef67079555b1e39f46e30cf68cc6b19f5a25e830",
+  "docs/curriculum/k12-7/work-order/reading.json": "a8734fa2998d6623814cc3c883cc6bbabb8ce778696a2c4711e4cb36d92e6a66",
+  "docs/curriculum/k12-7/work-order/science.json": "969c75695efc074978f6bdab56d7ccbf51aee1af2c1f1c817446c8919a6aff13",
+  "docs/curriculum/k12-7/work-order/social.json": "84d3a5bca009f363398277b68949c0b6f1dd09ccc7879f489179d10c231c322c",
+  "docs/curriculum/k12-7/work-order/social-studies.json": "333da712b51f6a93e5a63f074485540700b3d929fb5de8cc0620bbb78e89d624",
+  "docs/curriculum/k12-7/work-order/speech.json": "3931d9c36451f07986810858b1014fb251f97e2ed21f3b4794c573dc62081881",
+  "docs/curriculum/k12-7/work-order/world-languages.json": "04f6f5724365379ec434906a73b72251dbb775f44f373c99eb80b8865aae5da0",
+  "docs/curriculum/k12-7/work-order/writing.json": "a72fbc9f09a50fa7db6c72356ce357dafe23902460109700792397bf8b69ddcb",
   "scripts/ci/db-certification-manifest.json#cited-suites": "73a785abcdd081c2ba4a201a437baf5b5ab4b8288bc5b3f7514ece178692a41b"
  },
  "rows": [
@@ -768,8 +768,8 @@
       "contentDigest": "14fd4f9da46aefa0275aa960487add5a8028997a8aee298ae65582584cf4e1d2",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -843,8 +843,8 @@
       "contentDigest": "b4351a1a371b42ba42aedbb082bb52e4934694a202ccb20612e2d5de4ef0191f",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -918,8 +918,8 @@
       "contentDigest": "96d563da1777970fda540e8b60457c4ff8e2f37f0585093f8a03bfc6e448d448",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -993,8 +993,8 @@
       "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1003,8 +1003,8 @@
       "contentDigest": "ae8f3786e45a7a527eabf5986c7ddd70368656a271ba811820f674f90a743832",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1078,8 +1078,8 @@
       "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1088,8 +1088,8 @@
       "contentDigest": "2a7fd016545ed1b0eb956ce9f92115829b70007e68f41c89fc87989e64cf1bec",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1163,8 +1163,8 @@
       "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1173,8 +1173,8 @@
       "contentDigest": "947478f5cd64503b68a0b47206d0e410b4aef803cc54bd220f1f55b88e8d7428",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1248,8 +1248,8 @@
       "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1258,8 +1258,8 @@
       "contentDigest": "26acfb3756cd5de1a0b5dc85a4f0b465244163ec4468a7c2a368d53bb7c9e2a7",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1333,8 +1333,8 @@
       "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1343,8 +1343,8 @@
       "contentDigest": "987248f81d244e79feb9b1a53bcd6e97e0789b2c01237c5ef2290f30fa1a9658",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1418,8 +1418,8 @@
       "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1428,8 +1428,8 @@
       "contentDigest": "c24902499e09851d34962c272c756058dfc89df57440143b057e47e379ecee96",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1503,8 +1503,8 @@
       "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1513,8 +1513,8 @@
       "contentDigest": "254c10d9df6ef3d1d7c3fd6b07b79a2780ffc250d913e0c28d5d68d5652c0d4d",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1588,8 +1588,8 @@
       "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1598,8 +1598,8 @@
       "contentDigest": "f93e2dee19740e577901ea5d271ae4457b3b23bee3b1e7ff8942d0d071413565",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1673,8 +1673,8 @@
       "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -1683,8 +1683,8 @@
       "contentDigest": "320dd66313b2a782a02863fc00edc61215baedaa512953b58542f88e462de9bb",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -1992,8 +1992,8 @@
       "contentDigest": "466314c4ff3d5175299c74da4e708fbff75c491305f195840165072449512814",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2075,8 +2075,8 @@
       "contentDigest": "9b3f409f58cb4a15e7960e774785c309ad8036e0f1d2c968af491fe252514d83",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2163,8 +2163,8 @@
       "contentDigest": "980fb98f403a44d50deb0e871e532e28bc970f2ed7de5a1d676660e035f7f0ed",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2251,8 +2251,8 @@
       "contentDigest": "e436b8fca2dae212eaa3fed9852ecc9400b872d2cd9780bd4920a1fc9c19f6c9",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2431,8 +2431,8 @@
       "contentDigest": "3080ef0466ac3aa65dbc82cbe2f80c9433d3e65c410b0dbbdea6e540e045f004",
       "gradeLabel": "K",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -2521,8 +2521,8 @@
       "contentDigest": "7fdb0c925e293fc074d514b2903f679906c7dc2141c890767cc6e24a0f6dee4c",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2596,8 +2596,8 @@
       "contentDigest": "eb713183a991eb7ce2804fbe79e92448fd85f9e2cf90d377ecc0c831065d62b4",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2676,8 +2676,8 @@
       "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2761,8 +2761,8 @@
       "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2836,8 +2836,8 @@
       "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -2926,8 +2926,8 @@
       "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -2936,8 +2936,8 @@
       "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3016,8 +3016,8 @@
       "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3091,8 +3091,8 @@
       "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3181,8 +3181,8 @@
       "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3261,8 +3261,8 @@
       "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3336,8 +3336,8 @@
       "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3411,8 +3411,8 @@
       "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3646,8 +3646,8 @@
       "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -3656,8 +3656,8 @@
       "contentDigest": "169f4eb16253648ec8fbfba55e39caa0647b8f0fdac4e9d0ac83d2115b09fa0d",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3731,8 +3731,8 @@
       "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -3741,8 +3741,8 @@
       "contentDigest": "74165c13018c8da082608a8acd2ade07399c69dd159a57b8ace2a37569c24232",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3826,8 +3826,8 @@
       "contentDigest": "524a0f8b8716e06a6aac9925a998abf69eed08243419c461ec5664ab7454dad5",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3911,8 +3911,8 @@
       "contentDigest": "d82f71d54c88bf90753f62604f921ea5c4e2ccb2a173e2d1620d2d33169ac378",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3996,8 +3996,8 @@
       "contentDigest": "d8d1aca45028bbf74669ad8c3c11f0d8f5ef6983c295ddb5df8d7fb81ee59faa",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4081,8 +4081,8 @@
       "contentDigest": "1ea68d35ec2abbac1f03dbc9a492f4ecea59a59efde5f0fa019a82caf1b4a360",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4166,8 +4166,8 @@
       "contentDigest": "ddc4bb16bfa0e05f556204a4965074607d1e7343f072ab01722d230a90f3fd9a",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4251,8 +4251,8 @@
       "contentDigest": "3bf8e69722599a3fa81c74331b22eb26909dfa8eb76f2dbaba8eff1c7d301cab",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4336,8 +4336,8 @@
       "contentDigest": "339d177680b5c467e16d5f4425d440456229dc0f706120112264fe50bff27ff7",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4421,8 +4421,8 @@
       "contentDigest": "a8b4ad00ce4779765b30f764eae0fa67e5843edaef1d49674d6e61696747ab5d",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4506,8 +4506,8 @@
       "contentDigest": "80dc32bb6562feb5e502279c2d9bb72a3a943a08f0c432c2ca11eda1695bcc54",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4591,8 +4591,8 @@
       "contentDigest": "b2bc62c2d08fc0f60c5d92a461749afe729a83f16ec0bb525499587fac7a751a",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4826,8 +4826,8 @@
       "contentDigest": "e41f6113a94b1a97cb8e364e1c20a41ed8940ff1032702d907c39d9bee438432",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4901,8 +4901,8 @@
       "contentDigest": "6ed0a6cf3d93d37b561f8f9a345d85cb342e7ad3f250a6445b7654caf580ee7a",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4976,8 +4976,8 @@
       "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -4986,8 +4986,8 @@
       "contentDigest": "f616416a9cba66944c57297c58ed016e90999cd4a2e1778735bec6e2349c4c01",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5061,8 +5061,8 @@
       "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -5071,8 +5071,8 @@
       "contentDigest": "fa94e710b3237e54121b45bae9da7e737c49ab9d570d53ff6b83f3d025ac8ee3",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5146,8 +5146,8 @@
       "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -5166,8 +5166,8 @@
       "contentDigest": "e14313357a2b9e950cd9e8c8bbc43bb9eeba9646fb00455e72b16f15c7517424",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5241,8 +5241,8 @@
       "contentDigest": "92c15a8de9daa3b6c5bd79b0dcfc5c4e2d8877148accfd228974f926ab04568d",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5316,8 +5316,8 @@
       "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -5326,8 +5326,8 @@
       "contentDigest": "c4078ae4a3c685897aa045edafbe94d04676b667969d4e5524f2f5f629130310",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5401,8 +5401,8 @@
       "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -5411,8 +5411,8 @@
       "contentDigest": "658df0b5829f76352105b7609592e61baf8f9c4d38a39bd02fa696eba734771f",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5496,8 +5496,8 @@
       "contentDigest": "55b2bff2d6ecf83d37c023f22d75b982b296698e743c0cde5f961bd56868d705",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5581,8 +5581,8 @@
       "contentDigest": "bbd78081107a9963844b0ecf3e37c22718b6336ae7b56ed501e0986ca010d7b8",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5666,8 +5666,8 @@
       "contentDigest": "baa40ce6bec3f3a3e6f984c125691e978e7870e43da7d32e45da802fa324d36c",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5751,8 +5751,8 @@
       "contentDigest": "951bf849c0a5bf9a0bf4a4253e0741d0d070da00901df0704bb245bd292ec7fc",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5986,8 +5986,8 @@
       "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -5996,8 +5996,8 @@
       "contentDigest": "c5aad892c64a761a2a150a7345d576129354b2f478e23becb726490aad3b7b04",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6071,8 +6071,8 @@
       "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -6081,8 +6081,8 @@
       "contentDigest": "aa2843f5b8c8d825dfc92464231bd592768ca223ea5ee852ae71d45798c24999",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6166,8 +6166,8 @@
       "contentDigest": "6639e47b643576e278c6535f15b0c2d63e6fd1436f940e6098242128491fcd5b",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6251,8 +6251,8 @@
       "contentDigest": "7c2bd9c85f8cd5fce38b3b54ff176a114fef2f31d9969d8f40bc5f477e407ba4",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6336,8 +6336,8 @@
       "contentDigest": "cfe3cb7454bfe5dd692afd61c257b3ccce12cd87bc310af7c7d3b7685df0794a",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6411,8 +6411,8 @@
       "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -6421,8 +6421,8 @@
       "contentDigest": "9b98ac5949718f9afa1d39cfa0678298ce600e43c1e085e619cecb3bdf33c6a7",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6496,8 +6496,8 @@
       "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -6506,8 +6506,8 @@
       "contentDigest": "cac43d5fc76a5d00838e1540f540438a54184ed3c08368aabd7683574cf79cf5",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6581,8 +6581,8 @@
       "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -6591,8 +6591,8 @@
       "contentDigest": "107347ae28c40ee1d5db6549ecfda2f4372e2210d57fc1ce7199772074820356",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6666,8 +6666,8 @@
       "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -6676,8 +6676,8 @@
       "contentDigest": "300d7dc78f0718b8806cd51ea11601484750b730131ec0b79ba060bc6e53b492",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6751,8 +6751,8 @@
       "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -6761,8 +6761,8 @@
       "contentDigest": "227f8c9dd5a9d157b8235cccf07df007272f504bd2159f31c0b828389f353178",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6836,8 +6836,8 @@
       "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -6846,8 +6846,8 @@
       "contentDigest": "fce486a7217a3403f6df453972759585cfe9f32314c11ab0e670575d3bb7d52e",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6921,8 +6921,8 @@
       "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -6931,8 +6931,8 @@
       "contentDigest": "0367ec6e7f293c2603ba3a0d4ae9875a6df0761252efb3a1845e94484aa8cba9",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7089,8 +7089,8 @@
       "contentDigest": "8330e829c9c30721de0469528c83d42d5689b7f3956e77565b1d415256577d24",
       "gradeLabel": "K",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -7188,8 +7188,8 @@
       "contentDigest": "be3c82640039a9b560f82bfe29ee1181d947c0365ef65d3ffc5fc6d89de3b4c6",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7277,8 +7277,8 @@
       "contentDigest": "8e4d0a659214439d4527e9504fa72c4310746b8b6b0f08e05f9b862cdf540a1d",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7366,8 +7366,8 @@
       "contentDigest": "8aa8e088d7b768a4808cdccefb00a295a3316390e5b8ef6f60674da4e900e6ff",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7455,8 +7455,8 @@
       "contentDigest": "e83bab0937257917d781436815da07d972a092b9ced69f1fa2481ffacc3a32e6",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7544,8 +7544,8 @@
       "contentDigest": "a4f55735463a2d4e9dc35d9eae3160fa91ef4e26b1155e6aabf32d963633bc69",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7623,8 +7623,8 @@
       "contentDigest": "fb55f6186e0a78e991ad01e93a49ceaa7676e5d9f8e4005d32122c2366b6c6f9",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7702,8 +7702,8 @@
       "contentDigest": "d3f1c1538484541e1640f6a43529f51e129c681965b75a52ea734cff3bce62cd",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7781,8 +7781,8 @@
       "contentDigest": "51af1ec225d9c874188043b0f1b71616c44c710724e344b52120adcdc1a773a4",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7870,8 +7870,8 @@
       "contentDigest": "70efb2b7afe0bd8824d9b3e9d37c4f84da2c2e9a3cb7d66886385d58a7d360ab",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -7880,8 +7880,8 @@
       "contentDigest": "5b3cd4977392c3bb6170a9224b60e2cd50135441893650b9018b6a4383d37c48",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -7890,8 +7890,8 @@
       "contentDigest": "e0cee4ecbdbb2ca90a41e8f501c4ef459dc4a227466157982427cb243ab63587",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7969,8 +7969,8 @@
       "contentDigest": "2f480eb252462dcc4ac27e6d0ed81f63b4e226e9439a62c62f022ed3dd4b12fd",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8043,8 +8043,8 @@
       "contentDigest": "326d243c8502e2875c195e9f061b6c09c96681fd78f570d60a00efe898371a96",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8278,8 +8278,8 @@
       "contentDigest": "69b2e7849db4e7ecb57b394bdd99da22335c2e5e23c1ef4f26ff018c678d9cf5",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8353,8 +8353,8 @@
       "contentDigest": "b78762e47063f069948759831df164c1d82f05e70c6d470c7b579b00854713c1",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8438,8 +8438,8 @@
       "contentDigest": "f8f91ba7c646e3c1f2cf3edf6ef7689528b05441c735c59fe8e30f8647e9cfd9",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8523,8 +8523,8 @@
       "contentDigest": "3242378c3d9a38544e427b2f7302b4b5c0e975718388b94417771dd1f6424fc3",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8608,8 +8608,8 @@
       "contentDigest": "80e1d21cd97ca77787e3939604fd7ba1eeffd83b1a998ae1a2b644fb61d3175b",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8683,8 +8683,8 @@
       "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -8693,8 +8693,8 @@
       "contentDigest": "d3f655404e18fa8f7c0e8ff67efe13ed806fc4fd85015e8a66715f673f31e171",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8768,8 +8768,8 @@
       "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -8778,8 +8778,8 @@
       "contentDigest": "ce234073423ce3badf054747b6b36ed00734d74e62200814bc717ae4c7e5aeee",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8853,8 +8853,8 @@
       "contentDigest": "ea9ff8713188f8c12f86d0408ea6b6b7e8063cf86bede6ef0145c2618a527d2d",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8938,8 +8938,8 @@
       "contentDigest": "fa174c8f634c7065fea68db506cea6a726efd5b5616e81eaffd13c57de3820ab",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9023,8 +9023,8 @@
       "contentDigest": "fe9a0fccf192ae4839ef7d69a6f77f5be7ca920be6dc60c4eb5c14ef5017374a",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9108,8 +9108,8 @@
       "contentDigest": "f42dfec9763f92760c0d5e717bad23f2931b57782b493eb228304ca8bcfe096c",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9193,8 +9193,8 @@
       "contentDigest": "b645592eb138c36ff3848bb6198866e8bcbc49f6a72781c0ddeb2d86f3e61239",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9428,8 +9428,8 @@
       "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -9438,8 +9438,8 @@
       "contentDigest": "5d2c51ed0ced15cc1dd4875ee5fd1d34e3b0ac396757a5b5eb4c1b528195b440",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9513,8 +9513,8 @@
       "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -9523,8 +9523,8 @@
       "contentDigest": "0a5a941f844edc5523301de0c386d35c4c928f6976afbc5a7c488318632d62fb",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9608,8 +9608,8 @@
       "contentDigest": "9d3884922c9890ded16784ac702dafd34f33d3eb88d446c010c0c9954d31511f",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9683,8 +9683,8 @@
       "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -9693,8 +9693,8 @@
       "contentDigest": "d6acc8c3142520fd6c9b80d476462da511f370ebe716d1b2c94138fb0ac04a7c",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9768,8 +9768,8 @@
       "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -9778,8 +9778,8 @@
       "contentDigest": "08aa2b0f1b62898b8fcbf1a9b504cbd7cb46ec6ffa250892aab7c9b3fc833952",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9853,8 +9853,8 @@
       "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -9863,8 +9863,8 @@
       "contentDigest": "858eadc006678183fe56cfa80b7212917f1a964e1a955e61a26be7167a63100c",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9938,8 +9938,8 @@
       "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -9948,8 +9948,8 @@
       "contentDigest": "13310dcf1f5f799d2d1118ad0fdbf554bd15e8c1e064d9f23ef2f693583edd88",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10023,8 +10023,8 @@
       "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -10033,8 +10033,8 @@
       "contentDigest": "3aa843f245ad0a01ce1783d55964238e398a671f1b0bf5f5701a98bc99a0ac99",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10118,8 +10118,8 @@
       "contentDigest": "8e0cbb90a303e9c9d3df6fd0794dc5df48caac23c20c1d632715f915bbb61680",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10203,8 +10203,8 @@
       "contentDigest": "41b4811364cb3f67839996d54449442e3d044379a4761b1f2fbcd97b67bd38a0",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10288,8 +10288,8 @@
       "contentDigest": "bd7bcff1836760d6114f4e0cdb413e2df21860815fcaa14fa484564b0b1f4712",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10373,8 +10373,8 @@
       "contentDigest": "fd70eb94d37e5de9f922cb89701ae4e6c3aac05f29f6e3edde4c3ee3790ae970",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10643,8 +10643,8 @@
       "contentDigest": "919120e7c0dc18db2c6607a8a16729c858c7fc7b1a51aa9edbc55def36f72100",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10743,8 +10743,8 @@
       "contentDigest": "e2de505742ae1108a7eb99a2419e2adba7aeabb1903d838c586e7dd88b41636b",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10833,8 +10833,8 @@
       "contentDigest": "4f15a7d5f518fe6be6226566a3dad120f01b846109ed1860288453e35ec891ab",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10923,8 +10923,8 @@
       "contentDigest": "17610a16b7eb767655921a7af1087f84c7c86e5ca508a9794003757847a202f2",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11013,8 +11013,8 @@
       "contentDigest": "7858bec6967b22217fe1a8e38802740dc1c4cde46d31b030f9b30cede5719bf3",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11103,8 +11103,8 @@
       "contentDigest": "0d4a4229cc638eac76833234c39b198e183c4c9544d7b64e882362d3b6963cf8",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11183,8 +11183,8 @@
       "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -11193,8 +11193,8 @@
       "contentDigest": "4bb10d03993da24ae37641e7ea2a5f20e14e7875d7bf6f67cd2f12c343af867e",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11273,8 +11273,8 @@
       "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -11283,8 +11283,8 @@
       "contentDigest": "0024150ced18dbd0e47e6c8b576c66b8778d6e921a9f555344935110ce24b892",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11373,8 +11373,8 @@
       "contentDigest": "4be76e4b3627864ca7c74977b964583ff5b4a757695aee3d6e271c0491d0b8e5",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11463,8 +11463,8 @@
       "contentDigest": "d4681978648e9dacd9368ae7cf03c96bee3f7ce01de79fd5d7e486177ab2f6c6",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11738,8 +11738,8 @@
       "contentDigest": "4f04eea1c5317b3dc670f926e13fde095bd8f183ca10e79079ab4855cc4d3eaa",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11823,8 +11823,8 @@
       "contentDigest": "891acaf3fe02d064924a3463e017d6eb3953957f9521a19d60898c7238cf3e46",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11918,8 +11918,8 @@
       "contentDigest": "1ffad7772c69a252eb514ea1aab770160512fe030710b1e79cb324993dfaa9b0",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12013,8 +12013,8 @@
       "contentDigest": "d2fc2d8ae2bb237ce045b6345152469150221139abdb8fe5916c83322a074c04",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12108,8 +12108,8 @@
       "contentDigest": "3a4ba00cd1da92d42086a649130391f65dc4e43e0cb808c8ffbee649acc93794",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12193,8 +12193,8 @@
       "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -12203,8 +12203,8 @@
       "contentDigest": "71785e63e1a9a76a238e6f4c52e44072b7ed0f334ef3b3bce6acbefad18bd320",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -12213,8 +12213,8 @@
       "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -12223,8 +12223,8 @@
       "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12303,8 +12303,8 @@
       "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -12313,8 +12313,8 @@
       "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12388,8 +12388,8 @@
       "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -12398,8 +12398,8 @@
       "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12483,8 +12483,8 @@
       "contentDigest": "54e80de5e8bc9f15c05932492356ae35e0bdd58704f3725ebb2ccdc255334bf3",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -12503,8 +12503,8 @@
       "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12698,8 +12698,8 @@
       "contentDigest": "a8e60037f85865d40b2471c9dd7e64c3e48b8c77b84f1e9bd299833f4fe35ab4",
       "gradeLabel": "K",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -12798,8 +12798,8 @@
       "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12878,8 +12878,8 @@
       "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12958,8 +12958,8 @@
       "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -12968,8 +12968,8 @@
       "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13043,8 +13043,8 @@
       "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13123,8 +13123,8 @@
       "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -13133,8 +13133,8 @@
       "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13208,8 +13208,8 @@
       "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -13218,8 +13218,8 @@
       "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13293,8 +13293,8 @@
       "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -13303,8 +13303,8 @@
       "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13383,8 +13383,8 @@
       "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -13393,8 +13393,8 @@
       "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13468,8 +13468,8 @@
       "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -13478,8 +13478,8 @@
       "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13553,8 +13553,8 @@
       "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -13563,8 +13563,8 @@
       "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13638,8 +13638,8 @@
       "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -13648,8 +13648,8 @@
       "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13723,8 +13723,8 @@
       "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -13733,8 +13733,8 @@
       "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14000,8 +14000,8 @@
       "contentDigest": "10f610d9d762dfde4f2207be68e281856c5c56bffbe035280fca9b4bc98ddd26",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14074,8 +14074,8 @@
       "contentDigest": "2bad61d73a341a3559918bc5f44f5edd2d45fb955ac238b2309f7e20c6d5844c",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14153,8 +14153,8 @@
       "contentDigest": "4d9435bb7639629a1aa492678a3b8534fe9f0b6efc77b88e45f4c8087bb8e566",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -14163,8 +14163,8 @@
       "contentDigest": "4109a8bfa9504d914a5b6bf13a3621e71c8cd77f8c0d20a421dc25a05af3336f",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -14173,8 +14173,8 @@
       "contentDigest": "ff5fda6ffc92a10ee5dd44112b5623fac62dbc8d6a0f5fd96184a6021c61b7d7",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14252,8 +14252,8 @@
       "contentDigest": "4109a8bfa9504d914a5b6bf13a3621e71c8cd77f8c0d20a421dc25a05af3336f",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14326,8 +14326,8 @@
       "contentDigest": "ff5fda6ffc92a10ee5dd44112b5623fac62dbc8d6a0f5fd96184a6021c61b7d7",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14405,8 +14405,8 @@
       "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -14415,8 +14415,8 @@
       "contentDigest": "84bb28de6d2cb97377276a9ef61e05c4438b2cf8ff99a5cf9d610e668e99ec22",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14494,8 +14494,8 @@
       "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -14504,8 +14504,8 @@
       "contentDigest": "27188e369b009028a55c3823d033c498346f1a3b433211033e8b66e2d06138d2",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14578,8 +14578,8 @@
       "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -14588,8 +14588,8 @@
       "contentDigest": "8b5cf465bbf143260eeadc33a5d66b5cfe333ef40f33a781fb65848d5224362a",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14677,8 +14677,8 @@
       "contentDigest": "5ac7ff1fd6daae64ca8f2bb4216248aca5c8a58271b7cab78811f41a52c2cf8e",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14756,8 +14756,8 @@
       "contentDigest": "5a62954d5b94ea95a9c242eaaf312d129570993c6d213c0044604ce855c02d58",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14830,8 +14830,8 @@
       "contentDigest": "bd6bda690adae0edbcec486beb8e4eee7c085f9949b612a32ed33d088966865b",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14904,8 +14904,8 @@
       "contentDigest": "d96b11f1914c8af66d355d73410752356c11e83929e185e609c2c92180710ef9",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15149,8 +15149,8 @@
       "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15159,8 +15159,8 @@
       "contentDigest": "8888e6e14b50f8c8a2e098923c4fe6943365496a0d77196126b0f53dad7370b6",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15239,8 +15239,8 @@
       "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15249,8 +15249,8 @@
       "contentDigest": "a31521e44775d68405af6dfa0b9ba33c5997e0f61551057a37f9a2500175ab24",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15329,8 +15329,8 @@
       "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15339,8 +15339,8 @@
       "contentDigest": "7f8ad633a34aac9ceea4ec45c5422d9cda96cf655de52c6f6e102e703c717c29",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15419,8 +15419,8 @@
       "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15429,8 +15429,8 @@
       "contentDigest": "296a3a3a740ae28a0a08c7569ae312899ba164e43f25ad75c8fae0840fabddf2",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15509,8 +15509,8 @@
       "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15519,8 +15519,8 @@
       "contentDigest": "c38e124e1e276dbc075a767c31858e4d0c6636c3539b2f7d12c16f254d70740a",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15599,8 +15599,8 @@
       "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15609,8 +15609,8 @@
       "contentDigest": "447bbfdd18b506ef5e14e8947d122522afb1f2fb580fb5ace9d19f9ca469ee14",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15689,8 +15689,8 @@
       "contentDigest": "d8aa38b53e775891ad5295b2a118f52b29dcedf9e42276e2b5d5cdd10c250e06",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15774,8 +15774,8 @@
       "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15784,8 +15784,8 @@
       "contentDigest": "52c9cfaeba83402973fbdddecac72f3cb415c7fbb2d23fba605a553e409a4ccd",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15864,8 +15864,8 @@
       "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15874,8 +15874,8 @@
       "contentDigest": "e818b5a7d3cb9886e0a6bcda8c4c2fe33846d6109007966ca768ee828416f915",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15954,8 +15954,8 @@
       "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -15964,8 +15964,8 @@
       "contentDigest": "d95d2f51188acb52ade3298ad8a0e47cba0cde4fe013629fbd9abdec6627c236",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16044,8 +16044,8 @@
       "contentDigest": "d4681978648e9dacd9368ae7cf03c96bee3f7ce01de79fd5d7e486177ab2f6c6",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -16054,8 +16054,8 @@
       "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -16064,8 +16064,8 @@
       "contentDigest": "c703a8272dd00ea72809fad0875c765350576d843d4e56da6b6f6b32145406d6",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16144,8 +16144,8 @@
       "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -16154,8 +16154,8 @@
       "contentDigest": "ee7101fa194b8bd6b69128a0e667d4e48c7bce66126c17f325b76da51d42bf21",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16386,8 +16386,8 @@
       "contentDigest": "f9b8b441121f96a868262b87099f08456c1ab2c9b60efabb300bc0f0c4e8e5ea",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16460,8 +16460,8 @@
       "contentDigest": "63e09415e57f60c28dbb37b0f58350bbb0d7ac39b26049259605fcd80d82daf5",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16544,8 +16544,8 @@
       "contentDigest": "f8f751e96b82c64d502fed35c45eefd22289d5a2e1914e2d16fbce963ceff669",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16628,8 +16628,8 @@
       "contentDigest": "bef38647b6fcd1c4c049fec1e5be2ee9f42af9e086a9450c820f862564e944d5",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16712,8 +16712,8 @@
       "contentDigest": "189815bca0eddf8a3e3d6b7cc4e72999111035b8a1234e84137575d42ab8e663",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16786,8 +16786,8 @@
       "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -16796,8 +16796,8 @@
       "contentDigest": "9a1f592dd3c047343944fa8f2cbf44a68457134887be782cb5c2db8cbd8acdb9",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16870,8 +16870,8 @@
       "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -16880,8 +16880,8 @@
       "contentDigest": "7641bda35e40aea7ed12403754368432c444cdec57ac1691ed98e5d4568d7d45",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16954,8 +16954,8 @@
       "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -16964,8 +16964,8 @@
       "contentDigest": "693028dce9c00fcc39cca2a928ce89d42ce183a63423cc66b07bc70a6cdb9c20",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17038,8 +17038,8 @@
       "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -17048,8 +17048,8 @@
       "contentDigest": "a6b30ffd95d6464f8179e5a9364af7c9d25d879fe15948bbdda5bead04d0c02e",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17122,8 +17122,8 @@
       "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -17132,8 +17132,8 @@
       "contentDigest": "445f871955d25c44f424d1e8fb381c2f72bc39f716235d691c558746c31137ad",
       "gradeLabel": "10",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17206,8 +17206,8 @@
       "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -17216,8 +17216,8 @@
       "contentDigest": "113646f3d331a661b0b70bef6c2c94b8d1dbdf80bb26593cbb2de213b0cce698",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17290,8 +17290,8 @@
       "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -17300,8 +17300,8 @@
       "contentDigest": "b4b3e1c0d2201ba636f3ef9183d23ee0ff465ae8001007867e16fb0304e2046f",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17565,8 +17565,8 @@
       "contentDigest": "919120e7c0dc18db2c6607a8a16729c858c7fc7b1a51aa9edbc55def36f72100",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -17585,8 +17585,8 @@
       "contentDigest": "712cc8ce9bbbaf87d1a2a592b09717e09b40ffd6d50859f6c3e446d0390e6f5b",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17685,8 +17685,8 @@
       "contentDigest": "8ef5b221f0f049d5036cb9e3cb8e7696f7b0d85c124982a55d966a70bf7a34c5",
       "gradeLabel": "2",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17780,8 +17780,8 @@
       "contentDigest": "6001762bfe0cb4f34c110d0699b26859339300b723976f1163de9cc781c60a93",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17875,8 +17875,8 @@
       "contentDigest": "21786bffac774e4b072f1a827e7ce9665da3a5cfa6fdc2dc900b84021ed932a0",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17970,8 +17970,8 @@
       "contentDigest": "24850964ecece28636ad9269b04ab47ebcba6ccdf9474d39af16440a03d6cf6c",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18050,8 +18050,8 @@
       "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -18060,8 +18060,8 @@
       "contentDigest": "2266f0e5ddfb74db11919249ed74184cd189ab61c1e9c949605386234317a38a",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18140,8 +18140,8 @@
       "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -18150,8 +18150,8 @@
       "contentDigest": "3c5976dd9a66564a4828d809de094041b08959990a917eb79d7cfb53477b9139",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18230,8 +18230,8 @@
       "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -18240,8 +18240,8 @@
       "contentDigest": "795b5b9e6c3516f92e544c2daa37a5a0b34653d23cc7bd492a4b2e69063d747b",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18330,8 +18330,8 @@
       "contentDigest": "a9fa41c92ae9f1aa1c409fa7e6e70ec0f65d4330d75fa3cb2bb7358576f1bf7a",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18425,8 +18425,8 @@
       "contentDigest": "569e86577415052eed9f97caf915072c295aca91ef26983b05ddde738fbcd826",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21813,8 +21813,8 @@
       "contentDigest": "919120e7c0dc18db2c6607a8a16729c858c7fc7b1a51aa9edbc55def36f72100",
       "gradeLabel": "1",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22220,8 +22220,8 @@
       "contentDigest": "8aa8e088d7b768a4808cdccefb00a295a3316390e5b8ef6f60674da4e900e6ff",
       "gradeLabel": "3",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22230,8 +22230,8 @@
       "contentDigest": "e83bab0937257917d781436815da07d972a092b9ced69f1fa2481ffacc3a32e6",
       "gradeLabel": "4",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22240,8 +22240,8 @@
       "contentDigest": "a4f55735463a2d4e9dc35d9eae3160fa91ef4e26b1155e6aabf32d963633bc69",
       "gradeLabel": "5",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22445,8 +22445,8 @@
       "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22455,8 +22455,8 @@
       "contentDigest": "71785e63e1a9a76a238e6f4c52e44072b7ed0f334ef3b3bce6acbefad18bd320",
       "gradeLabel": "6",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22465,8 +22465,8 @@
       "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
       "gradeLabel": "7",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22475,8 +22475,8 @@
       "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
       "gradeLabel": "8",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22497,8 +22497,8 @@
    "status": "blocked",
    "blocked": {
     "owner": "curriculum-science (unit and bridge authoring) with the assessment owner (science entry probe review)",
-    "missingDependency": "no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate",
-    "learnerFacingResponse": "a typed 'not available yet' state for the Grade 7 science goal with the enrolled grade unchanged and no estimate borrowed from another subject; no generic or off-objective lesson is served in its place"
+    "missingDependency": "the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate",
+    "learnerFacingResponse": "on the lesson shell, a typed 'not available yet' state for the Grade 7 science goal; on the tutor agent plan route the goal is planned as requested from its own pack (K12-9 Wave 3), without the Grade 5 prerequisite bridge this row needs; on both routes the enrolled grade is unchanged, no estimate is borrowed from another subject, and no generic or off-objective lesson is served in its place"
    },
    "provisionalMode": null,
    "links": {
@@ -22537,7 +22537,7 @@
      }
     ]
    },
-   "next": "no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate"
+   "next": "the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate"
   },
   {
    "id": "seq.hs.math.course-spine",
@@ -22843,8 +22843,8 @@
       "contentDigest": "2f480eb252462dcc4ac27e6d0ed81f63b4e226e9439a62c62f022ed3dd4b12fd",
       "gradeLabel": "11",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22853,8 +22853,8 @@
       "contentDigest": "326d243c8502e2875c195e9f061b6c09c96681fd78f570d60a00efe898371a96",
       "gradeLabel": "12",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22863,8 +22863,8 @@
       "contentDigest": "70efb2b7afe0bd8824d9b3e9d37c4f84da2c2e9a3cb7d66886385d58a7d360ab",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22873,8 +22873,8 @@
       "contentDigest": "5b3cd4977392c3bb6170a9224b60e2cd50135441893650b9018b6a4383d37c48",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      },
      {
@@ -22883,8 +22883,8 @@
       "contentDigest": "e0cee4ecbdbb2ca90a41e8f501c4ef459dc4a227466157982427cb243ab63587",
       "gradeLabel": "9",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],

@@ -38,6 +38,8 @@ node scripts/curriculum/k12-9-wave3-lesson-packs.mjs --check
   `aac_symbol`, `eye_gaze`, and `switch_scan` (plus `manipulation` on `match`/`drag_drop`).
 - **R15 (Speech Hygiene)**: Speech sorting activities use interactive `drag_drop` bins,
   optional `targetPhonemes`, and never judge how a learner's speech sounds.
-- **R9 (Honest Review Provenance)**: Packs are sealed as `sealed_code_review`
-  (`pending_human_review`) until signed off by qualified human educators and accessibility
-  specialists.
+- **R9 (Honest Review Provenance)**: The human review of record is the owner attestation
+  `owner-attested:2026-11-20`: the project owner stated that human educator and accessibility
+  reviews are complete. It is carried in every pack's release notes
+  (`K12_9_REVIEW_OF_RECORD`); no individual reviewer is named and no reviewer record is
+  stored in this repository.

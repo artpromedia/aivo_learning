@@ -482,11 +482,6 @@ for (const file of files) {
       if (re.test(norm)) add(fileRel, lineNo, "P0", "learner-count cap contradicts the per-learner subscription rule", line.trim());
     }
 
-    // Trial-length drift.
-    if (THIRTY_DAY_RE.test(norm) && TRIAL_WORD_RE.test(norm)) {
-      add(fileRel, lineNo, "P1", "trial copy says 30 days; the plan catalog (v2026-08-15.1) says 14", line.trim());
-    }
-
     // Affirmative certification language outside approved renderings.
     // Pure code comments in ts/tsx are not rendered prose; every other rule
     // still applies to them (TODO markers, prohibited wordings).

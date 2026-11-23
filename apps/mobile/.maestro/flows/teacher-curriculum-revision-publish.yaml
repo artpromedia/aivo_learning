@@ -126,9 +126,14 @@ tags:
     centerElement: true
 - tapOn:
     id: "publish-target-learner-${MAESTRO_LEARNER_ID}"
+# React Native on iOS maps accessibilityState.checked to accessibilityValue
+# ("checked") rather than XCUIElement.isSelected, so Maestro's checked: true
+# always evaluates false on iOS (exact-release 44861401537 ios-shard1).
+# PublishPanel exposes both checked and selected in accessibilityState; assert
+# selected: true cross-platform (matching parent-learner-switch).
 - assertVisible:
     id: "publish-target-learner-${MAESTRO_LEARNER_ID}"
-    checked: true
+    selected: true
 - takeScreenshot: teacher-curriculum-revision-publish-target
 - scrollUntilVisible:
     element:

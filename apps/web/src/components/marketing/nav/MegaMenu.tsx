@@ -70,16 +70,19 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
 
   return (
     <>
-      <nav aria-label={t("primaryLabel")} className="hidden items-center gap-1 lg:flex">
+      <nav aria-label={t("primaryLabel")} className="hidden items-center gap-[clamp(12px,1.5vw,28px)] min-[1101px]:flex">
         {NAV.map((entry) => {
           if (entry.kind === "link") {
+            const active = isActive(entry.href, pathname);
             return (
               <Link
                 key={entry.key}
                 href={entry.href}
-                aria-current={isActive(entry.href, pathname) ? "page" : undefined}
-                className="rounded-lg px-2 py-2 font-body text-sm font-bold text-muted-strong transition duration-fast hover:text-ink
-              ">
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center whitespace-nowrap font-body text-[clamp(0.91rem,1.05vw,1.05rem)] font-semibold transition duration-fast hover:text-action hover:underline underline-offset-[0.36em] ${
+                  active ? "text-action underline" : "text-ink"
+                }`}
+              >
                 {t(`items.${entry.key}`)}
               </Link>
             );
@@ -99,12 +102,12 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
               aria-controls={isOpen ? "marketing-megamenu" : undefined}
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => setOpen(isOpen ? null : group.id)}
-              className={`inline-flex items-center gap-1 rounded-lg px-2 py-2 font-body text-sm font-bold transition duration-fast ${
-                isOpen || isCurrent ? "bg-surface-hover text-ink" : "text-muted-strong hover:text-ink"
+              className={`inline-flex min-h-11 items-center gap-1 whitespace-nowrap font-body text-[clamp(0.91rem,1.05vw,1.05rem)] font-semibold transition duration-fast hover:text-action hover:underline underline-offset-[0.36em] ${
+                isOpen || isCurrent ? "text-action underline" : "text-ink"
               }`}
             >
               {t(`groups.${group.key}`)}
-              <ChevronDown className={`size-3 transition ${isOpen ? "rotate-180" : ""}`} aria-hidden />
+              <ChevronDown className={`size-3.5 transition ${isOpen ? "rotate-180" : ""}`} aria-hidden />
             </button>
           );
         })}
@@ -116,7 +119,7 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
           ref={panelRef}
           role="group"
           aria-label={t(`groups.${openGroup.key}`)}
-          className="absolute start-1/2 top-full z-50 w-megamenu -translate-x-1/2 rounded-panel border border-subtle bg-card p-5 shadow-2xl animate-fade-in rtl:translate-x-1/2"
+          className="absolute start-1/2 top-full z-50 w-megamenu -translate-x-1/2 rounded-card border border-default bg-card p-5 shadow-md animate-fade-in rtl:translate-x-1/2"
         >
           <div className="mb-3 flex items-center justify-between">
             <span className="font-body text-xs font-extrabold uppercase tracking-[0.1em] text-muted-strong">

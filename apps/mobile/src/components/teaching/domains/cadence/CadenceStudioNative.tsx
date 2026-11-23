@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../../../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";
 import { speak } from "@mobile/speak";

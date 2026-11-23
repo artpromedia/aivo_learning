@@ -1,6 +1,7 @@
 import * as React from "react";
 import { literacyTileStyle } from "./literacyTileStyle";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text, TextInput } from "../../ApprovedType";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";

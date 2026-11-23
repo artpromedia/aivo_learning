@@ -357,7 +357,7 @@ aliases:
     parent: parent.primary
     converge:
       - same completeness contract as learner.alpha
-      - active non-chargeable Pro entitlement (ordinary billing subjects read)
+      - active non-chargeable Premium entitlement when care-team.beta.teacher-seat is selected (ordinary billing subjects read)
       - at least one NOT-STARTED lesson run assigned (see lesson_run.beta_not_started)
     verify:
       - learner id belongs to parent.primary
@@ -379,7 +379,7 @@ aliases:
     writes: [learner.beta.care-team, tenant.entitlements]
     dependsOn: [parent.primary, learner.beta]
     converge:
-      - learner.beta has an active non-chargeable Pro entitlement through both fixture stores
+      - learner.beta has an active non-chargeable Premium entitlement through both fixture stores
       - under the learner.beta.care-team lease, revoke only non-revoked members/invites whose email exactly equals MAESTRO_CARE_TEAM_INVITE_EMAIL
     verify:
       - ordinary CareTeam member and entitlement reads show no other non-revoked teacher occupying the seat

@@ -33,9 +33,11 @@ export const MISSING_META: StateVisual = { glyph: "◌", label: "Missing", text:
 export const CONFLICTING_META: StateVisual = { glyph: "⚡", label: "Conflicting", text: "#B91C1C", bg: "#FEECEB" };
 export const STALE_META: StateVisual = { glyph: "◷", label: "Stale", text: "#475569", bg: "#F1F5F9" };
 
-/** Version-banner chrome — CURRENT ACTIVE never renders on a draft, a historical version always names its successor. */
+/** Version-banner chrome — CURRENT ACTIVE never renders on a draft, scheduled, or lapsed version; a historical version always names its successor. */
 export const VERSION_BANNER_META: Record<string, StateVisual> = {
   active: { glyph: "●", label: "CURRENT ACTIVE", text: "#234F45", bg: "#EAF2EE" },
+  scheduled: { glyph: "◔", label: "SCHEDULED", text: "#075985", bg: "#E0F2FE" },
+  lapsed: { glyph: "◷", label: "LAPSED", text: "#B45309", bg: "#FEF7E6" },
   draft: { glyph: "◑", label: "DRAFT AMENDMENT", text: "#B45309", bg: "#FEF7E6" },
   historical: { glyph: "▣", label: "HISTORICAL", text: "#475569", bg: "#F1F5F9" },
   superseded: { glyph: "▣", label: "SUPERSEDED", text: "#475569", bg: "#F1F5F9" },
@@ -293,6 +295,7 @@ export const PATCH_KIND_LABELS: Record<string, string> = {
   update_behavior_support: "Update behavior support",
   update_esy_decision: "Update extended school year decision",
   update_transportation: "Update transportation",
+  set_effective_start: "Set the date the amendment takes effect",
 };
 
 /** METRIC_TYPES (@aivo/iep-contracts) — human labels for the measurement-plan builder. */

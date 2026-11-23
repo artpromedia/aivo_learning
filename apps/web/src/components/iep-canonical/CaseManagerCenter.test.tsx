@@ -189,4 +189,22 @@ describe("CaseManagerCenter — empty states", () => {
     await render(<CaseManagerCenter />);
     expect(text()).toMatch(/isn't turned on here yet/i);
   });
+
+  it("handles 403 PermissionDenied, 401 expired session, and 410 retired route cleanly", async () => {
+    getStaffCaseloadActions.mockResolvedValue({ status: "success", data: [] });
+
+    getStaffCaseload.mockResolvedValueOnce({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await render(<CaseManagerCenter />);
+    expect(text()).toMatch(/don't have access to the case-manager command center/i);
+    if (root) act(() => root!.unmount());
+
+    getStaffCaseload.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<CaseManagerCenter />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getStaffCaseload.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Retired" } });
+    await render(<CaseManagerCenter />);
+    expect(text()).toMatch(/retired/i);
+  });
 });

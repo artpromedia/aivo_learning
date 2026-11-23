@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { appendStroke, EMPTY_INK, eraseInk, type InkDraft } from "@aivo/stage-runtime/learner";
 import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";

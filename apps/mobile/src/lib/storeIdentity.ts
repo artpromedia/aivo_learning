@@ -68,3 +68,26 @@ export function addOnForSku(sku: string): "focus" | null {
   if (sku === APPLE_ADDON_SKU.focus || sku === GOOGLE_ADDON_SKU.focus) return "focus";
   return null;
 }
+
+/**
+ * Active family offer pricing contract mirrored from
+ * `@aivo/mobile-store-contract` (drift-locked by store-identity.test.ts).
+ */
+export const ACTIVE_STORE_OFFER_VERSION = "2026-11-21.1" as const;
+
+export const STORE_USD_LIST_PRICE_CENTS: Record<
+  "2026-11-21.1",
+  Record<"pro" | "premium", number>
+> = {
+  "2026-11-21.1": {
+    pro: 11900,
+    premium: 14999,
+  },
+};
+
+export function expectedStoreUsdCents(
+  plan: "pro" | "premium",
+  offerVersion: "2026-11-21.1" = ACTIVE_STORE_OFFER_VERSION,
+): number {
+  return STORE_USD_LIST_PRICE_CENTS[offerVersion][plan];
+}

@@ -97,6 +97,24 @@ export function PlanTab({
   }
 
   const v = record.renderedVersion.data;
+  const impl = record.implementation.ok ? record.implementation.data : null;
+  const allVersions = record.versions.ok ? record.versions.data : [];
+  const activeVersion = impl?.version ?? allVersions.find((ver) => ver.state === "active" && ver.id !== impl?.scheduledVersion?.id) ?? null;
+  const scheduledVersion = impl?.scheduledVersion ?? null;
+  const draftVersion = allVersions.find((ver) => ver.state === "draft") ?? null;
+  const liveResponsibilities = impl
+    ? impl.responsibilities.filter((r) => r.state !== "superseded" && r.state !== "reassigned")
+    : [];
+  const missingAckCount = liveResponsibilities.filter((r) => !r.acknowledgedAt).length;
+  const blockedCount = liveResponsibilities.filter((r) => r.state === "blocked").length;
+
+  const bannerState =
+    scheduledVersion && v.id === scheduledVersion.id
+      ? "scheduled"
+      : impl?.planStatus === "lapsed" && impl.version?.id === v.id
+        ? "lapsed"
+        : v.state;
+
   const content = v.content ?? {};
   const presentLevels = asArray<PresentLevelRow>((content as Record<string, unknown>).presentLevels);
   const accommodations = asArray<AccommodationRow>((content as Record<string, unknown>).accommodations);
@@ -109,12 +127,64 @@ export function PlanTab({
   return (
     <div className="flex flex-col gap-3.5">
       <VersionBanner
-        state={v.state}
+        state={bannerState}
         versionNumber={v.versionNumber}
         effectiveStart={v.effectiveStart}
         effectiveEnd={v.effectiveEnd}
         supersededByVersionNumber={successorNumber(record, v.id)}
       />
+
+      {scheduledVersion && scheduledVersion.id !== v.id && (
+        <VersionBanner
+          state="scheduled"
+          versionNumber={scheduledVersion.versionNumber}
+          effectiveStart={scheduledVersion.effectiveStart}
+          effectiveEnd={scheduledVersion.effectiveEnd}
+        />
+      )}
+
+      {(activeVersion || scheduledVersion || draftVersion) && (
+        <section
+          aria-label="Plan versions summary"
+          className="grid grid-cols-1 gap-2 rounded-card border border-default bg-surface p-3 text-xs sm:grid-cols-3"
+        >
+          <div>
+            <div className="font-extrabold uppercase tracking-wide text-muted">In-force version</div>
+            <div className="mt-0.5 font-bold text-ink">
+              {activeVersion
+                ? `Version ${activeVersion.versionNumber}${impl?.planStatus === "lapsed" ? " (lapsed)" : ""}`
+                : "None in force"}
+            </div>
+          </div>
+          <div>
+            <div className="font-extrabold uppercase tracking-wide text-sky-900">Scheduled amendment</div>
+            <div className="mt-0.5 font-bold text-sky-950">
+              {scheduledVersion
+                ? `Version ${scheduledVersion.versionNumber} · takes effect ${scheduledVersion.effectiveStart ?? "—"}`
+                : "None scheduled"}
+            </div>
+          </div>
+          <div>
+            <div className="font-extrabold uppercase tracking-wide text-amber-900">Proposed (draft)</div>
+            <div className="mt-0.5 font-bold text-amber-950">
+              {draftVersion ? `Version ${draftVersion.versionNumber} (draft)` : "No open draft"}
+            </div>
+          </div>
+          {impl && liveResponsibilities.length > 0 && (
+            <div className="border-t border-default pt-2 text-ink-2 sm:col-span-3">
+              Implementation status: <strong>{liveResponsibilities.length}</strong> assigned{" "}
+              {liveResponsibilities.length === 1 ? "duty" : "duties"} ·{" "}
+              <strong className={missingAckCount > 0 ? "text-amber-800" : "text-emerald-700"}>
+                {missingAckCount} missing {missingAckCount === 1 ? "acknowledgment" : "acknowledgments"}
+              </strong>{" "}
+              ·{" "}
+              <strong className={blockedCount > 0 ? "text-red-700" : "text-emerald-700"}>
+                {blockedCount} open {blockedCount === 1 ? "blocker" : "blockers"}
+              </strong>
+            </div>
+          )}
+        </section>
+      )}
 
       <SectionCard title={t("presentLevels")} countLabel={t("countItems", { count: presentLevels.length })}>
         {presentLevels.length === 0 ? (

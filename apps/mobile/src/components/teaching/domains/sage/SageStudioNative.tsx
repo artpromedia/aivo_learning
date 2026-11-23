@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useTeachingTelemetry, type TeachingCursorProps } from "@mobile/components/teaching/TeachingTelemetry";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../../../ApprovedType";
 import type { TeachingSegment } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";

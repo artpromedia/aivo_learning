@@ -178,4 +178,36 @@ describe("adaptContributions + ContributionMeta (WS3)", () => {
     }
     expect(byId.get("seat-primary")?.isPrimary).toBe(true);
   });
+
+  it("displays conflict status (Pending vs Resolved), contributor role, and date", () => {
+    const member = adaptContributions(WIRE).get("m1")!;
+    const withStatuses = {
+      ...member,
+      informantConflicts: [
+        {
+          field: "communicationMode",
+          status: "pending",
+          createdAt: "2026-10-01T12:00:00Z",
+          submitters: [
+            { submittedBy: "u1", role: "parent", sharedWithViewer: true, value: "speech" },
+            { submittedBy: "u2", role: "teacher", sharedWithViewer: false, value: "aac" },
+          ],
+        },
+        {
+          field: "responseMethod",
+          status: "resolved",
+          createdAt: "2026-10-02T12:00:00Z",
+          submitters: [{ submittedBy: "u1", role: "parent", sharedWithViewer: true, value: "touch" }],
+        },
+      ],
+    };
+    const host = renderInto(<ContributionMeta member={withStatuses} />);
+    const text = host.textContent ?? "";
+    expect(text).toContain("Pending");
+    expect(text).toContain("Resolved");
+    expect(text).toContain("Parent");
+    expect(text).toContain("2026-10-01");
+    expect(text).toContain("2026-10-02");
+    expect(text).not.toContain("aac");
+  });
 });

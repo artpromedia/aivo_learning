@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import type { CorrectionExplanation } from "@/lib/contracts/corrections";
 import { api, useResult } from "@mobile/shared";
 import { useRouteIntent } from "@mobile/AppContext";

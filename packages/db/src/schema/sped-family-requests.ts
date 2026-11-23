@@ -97,5 +97,44 @@ export interface SpedFamilyRequestEvidenceRef {
   sha256: string;
 }
 
+export const SPED_FAMILY_DRAFT_KINDS = ["strength", "concern", "question", "meeting_note"] as const;
+export type SpedFamilyDraftKind = (typeof SPED_FAMILY_DRAFT_KINDS)[number];
+
+/**
+ * Private plan-less family IEP drafts (migration 0426).
+ *
+ * Strictly owned by `ownerPersonId` (guardian or eligible student). School
+ * staff can never read these rows. Separate explicit sharing creates a
+ * `sped_family_requests` row once an eligible school IEP plan exists and
+ * links `sharedRequestId`.
+ */
+export const spedFamilyDrafts = pgTable(
+  "sped_family_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    ownerPersonId: uuid("owner_person_id").notNull(),
+    ownerRelationship: varchar("owner_relationship", { length: 20 }).notNull().default("guardian"),
+    kind: varchar("kind", { length: 30 }).notNull().default("meeting_note"),
+    topic: varchar("topic", { length: 20 }).notNull().default("child"),
+    title: varchar("title", { length: 200 }).notNull().default(""),
+    body: text("body").notNull(),
+    version: integer("version").notNull().default(1),
+    clientDraftId: varchar("client_draft_id", { length: 100 }).notNull(),
+    sharedRequestId: uuid("shared_request_id").references(() => spedFamilyRequests.id),
+    sharedAt: timestamp("shared_at", { withTimezone: true }),
+    retentionUntil: timestamp("retention_until", { withTimezone: true }).notNull(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("sped_family_drafts_client_uq").on(t.tenantId, t.ownerPersonId, t.clientDraftId),
+    index("sped_family_drafts_owner_learner_idx").on(t.tenantId, t.ownerPersonId, t.learnerId, t.updatedAt),
+  ],
+);
+
 export type SpedFamilyRequestRow = typeof spedFamilyRequests.$inferSelect;
 export type SpedFamilyRequestEventRow = typeof spedFamilyRequestEvents.$inferSelect;
+export type SpedFamilyDraftRow = typeof spedFamilyDrafts.$inferSelect;

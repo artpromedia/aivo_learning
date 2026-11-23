@@ -1,5 +1,6 @@
 import * as React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 import * as Speech from "expo-speech";
 import { useTranslations } from "@mobile/i18n";
 import { C, RADIUS } from "@mobile/theme";

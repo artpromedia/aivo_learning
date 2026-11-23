@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../ApprovedType";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { createSortBinsState, sortBinsReducer, type SortAssignments } from "@aivo/lesson-shell/client";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";

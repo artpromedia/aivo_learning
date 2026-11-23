@@ -209,4 +209,20 @@ describe("EvidenceMap — global states", () => {
     await render(<EvidenceMap learnerId={L1} />);
     expect(text()).toMatch(/no active version yet/i);
   });
+
+  it("handles 403 PermissionDenied, 401 expired session, and 410 retired route cleanly", async () => {
+    getEvidenceReadiness.mockResolvedValueOnce({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await render(<EvidenceMap learnerId={L1} />);
+    expect(text()).toMatch(/don't have access to this learner's evidence map/i);
+    if (root) act(() => root!.unmount());
+
+    getEvidenceReadiness.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<EvidenceMap learnerId={L1} />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getEvidenceReadiness.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Retired" } });
+    await render(<EvidenceMap learnerId={L1} />);
+    expect(text()).toMatch(/retired/i);
+  });
 });

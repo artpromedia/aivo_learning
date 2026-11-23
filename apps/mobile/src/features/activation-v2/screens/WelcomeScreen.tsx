@@ -4,7 +4,8 @@
  * surfaces — this screen only routes into them.
  */
 import * as React from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
+import { Text } from "../../../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";

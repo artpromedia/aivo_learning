@@ -21,15 +21,22 @@
 import * as React from "react";
 import Link from "next/link";
 import { ChartNoAxesColumn, Target } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { getCanonicalFamilyOverview, isCanonicalNotEnabled } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
-import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { FamilyAskAgent } from "@/components/iep-canonical/FamilyAskAgent";
-import { WARM, isNoPlanError } from "./familyHomeState";
-import { BackPill, FamilyLoadingSkeleton, FamilyPageHeader, OfflineBanner, WarmCard } from "./FamilyChrome";
+import { derivePlanStatus, formatFamilyDate, isNoPlanError } from "./familyHomeState";
+import {
+  BackPill,
+  FamilyCanonicalErrorState,
+  FamilyLoadingSkeleton,
+  FamilyPageHeader,
+  GoalFreshnessMeta,
+  OfflineBanner,
+  WarmCard,
+} from "./FamilyChrome";
 
 function GoalRow({
   icon,
@@ -63,7 +70,10 @@ function GoalRow({
 
 export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string; goalId: string }) {
   const t = useTranslations("familyIep.home");
-  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId]);
+  const locale = useLocale();
+  const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId], {
+    identity: learnerId,
+  });
 
   if (overviewResult.status === "loading") return <FamilyLoadingSkeleton />;
 
@@ -99,7 +109,12 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
     return (
       <div className="mx-auto w-full max-w-[1080px] p-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
         <section className="rounded-md border border-subtle bg-card p-5 sm:p-6">
-          <ErrorState title={t("errorTitle")} body={t("errorBody")} onRetry={overviewResult.reload} />
+          <FamilyCanonicalErrorState
+            error={overviewResult.error}
+            fallbackTitle={t("errorTitle")}
+            fallbackBody={t("errorBody")}
+            onRetry={overviewResult.reload}
+          />
         </section>
       </div>
     );
@@ -111,6 +126,11 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
   const goal = overview.goals.find((g) => g.id === goalId) ?? null;
   if (!goal) return notFound;
 
+  const planStatus = derivePlanStatus(overview);
+  const versionEnd = formatFamilyDate(overview.version?.effectiveEnd ?? null, locale);
+  const scheduled = overview.scheduledVersion ?? null;
+  const scheduledStart = formatFamilyDate(scheduled?.effectiveStart ?? null, locale);
+
   const backLabel = overview.learnerName
     ? t("backToPlan", { name: overview.learnerName })
     : t("backToPlanNoName");
@@ -120,12 +140,35 @@ export function FamilyGoalExplanation({ learnerId, goalId }: { learnerId: string
       <OfflineBanner />
       <FamilyPageHeader eyebrow={goal.domain.replace(/_/g, " ")} title={t("goalTitle")} backHref={`/family/${learnerId}`} backLabel={backLabel} />
 
+      {planStatus === "lapsed" && overview.version && (
+        <div
+          role="status"
+          data-plan-status="lapsed"
+          className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950"
+        >
+          Plan lapsed / expired — Version {overview.version.versionNumber}
+          {versionEnd ? ` (ended ${versionEnd})` : ""}. This goal is shown from the lapsed plan record for reference.
+        </div>
+      )}
+
+      {scheduled && (
+        <div
+          role="status"
+          data-scheduled-version={scheduled.id}
+          className="rounded-md border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-semibold text-sky-950"
+        >
+          Upcoming scheduled replacement: Version {scheduled.versionNumber}
+          {scheduledStart ? ` (effective ${scheduledStart})` : ""} — not yet in force.
+        </div>
+      )}
+
       <WarmCard className="flex flex-col gap-4">
         <GoalRow icon={Target} label={t("goalStatementLabel")}>
           {goal.statement}
         </GoalRow>
         <GoalRow icon={ChartNoAxesColumn} label={t("goalProgressRowLabel")}>
-          {goal.progress}
+          <div>{goal.progress}</div>
+          <GoalFreshnessMeta goal={goal} locale={locale} />
         </GoalRow>
       </WarmCard>
 

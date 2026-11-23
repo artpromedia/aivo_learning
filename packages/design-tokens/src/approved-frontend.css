@@ -1,0 +1,94 @@
+/* The approved public site supplies the palette and type. Authenticated layouts
+   retain their existing columns, density, release flags and navigation. */
+:root[data-aivo-app][data-workspace-theme="warm"] {
+  --header-surface: var(--canvas);
+  --focus-ring-color: var(--action-bg);
+}
+:root[data-aivo-app][data-workspace-theme="warm"] body {
+  font-family: var(--font-body);
+}
+:root[data-aivo-app][data-workspace-theme="warm"] :where(button, input, select, textarea) {
+  font-family: inherit;
+}
+:root[data-aivo-app][data-workspace-theme="warm"] :where(h1, h2, h3, h4, h5) {
+  font-family: var(--font-heading);
+}
+:root[data-aivo-app][data-workspace-theme="warm"] :where([data-aivo-card]) {
+  border-radius: var(--radius-card);
+}
+:root[data-aivo-app][data-workspace-theme="warm"] .aivo-control {
+  font-family: var(--font-body);
+  font-weight: 700;
+  min-block-size: 44px;
+}
+:root[data-workspace-theme="warm"] [data-aivo-masthead] {
+  background: var(--canvas);
+  border-block-end: 1px solid var(--border-default);
+  backdrop-filter: none;
+}
+[data-aivo-nav-row] { min-inline-size: 0; }
+@media (min-width: 1101px) {
+  [data-aivo-masthead] [data-aivo-nav-row] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: clamp(.5rem, 1vw, 1.25rem);
+    align-items: center;
+    min-block-size: 76px;
+    max-inline-size: 1460px;
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: clamp(.75rem, 1.5vw, 1.625rem);
+  }
+  [data-aivo-nav-row] > :first-child { justify-self: start; }
+  [data-aivo-nav-row] > nav { grid-column: 2; justify-self: center; margin-inline: 0; }
+  [data-aivo-nav-row] > :last-child { grid-column: 3; grid-row: 1; justify-self: end; margin-inline: 0; }
+}
+:root[data-workspace-theme="warm"] [data-aivo-workspace] :where(main) {
+  min-inline-size: 0;
+}
+:root[data-workspace-theme="warm"] [data-aivo-workspace] :where(th) {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+:root[data-workspace-theme="warm"] [data-aivo-workspace] :where(td, time, output) {
+  font-variant-numeric: tabular-nums;
+}
+:root[data-workspace-theme="warm"] [data-aivo-workspace] nav :is(a,button)[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+:root[data-workspace-theme="warm"] [data-aivo-surface="auth"] :where(input:not([type="checkbox"],[type="radio"]), select, textarea) {
+  border-radius: var(--radius-input);
+}
+:root[data-workspace-theme="warm"] [data-aivo-plan-card] {
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border-default);
+  box-shadow: none;
+}
+:root[data-workspace-theme="warm"]:not([data-contrast="high"]):not([data-sensory="focus"]) [data-aivo-plan-card][data-plan="premium"] {
+  background: var(--family-editorial-lavender);
+}
+:root[data-aivo-app="shop"][data-workspace-theme="warm"] .button {
+  border-radius: var(--radius-action);
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+:root[data-aivo-app="shop"][data-workspace-theme="warm"] .hero-copy h1 em {
+  font-family: Georgia, Cambria, serif;
+  font-weight: 400;
+  color: var(--action-bg);
+}
+:root[data-aivo-app="shop"][data-workspace-theme="warm"] .product-image-link {
+  border-radius: var(--radius-card);
+}
+:root[data-aivo-app="help-center"][data-workspace-theme="warm"] .prose-help {
+  max-inline-size: 72ch;
+}
+:root[data-aivo-app="platform-admin"][data-workspace-theme="warm"]:not([data-contrast="high"]):not([data-sensory="focus"]) {
+  --action-bg: var(--family-editorial-violet);
+  --radius-md: 10px;
+}
+@media (forced-colors: active) {
+  [data-aivo-workspace] nav [aria-current="page"] { outline: 1px solid Highlight; }
+}

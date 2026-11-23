@@ -1,4 +1,17 @@
 {
+  "familyOfferCopy": {
+    "learn": "Lernen",
+    "practice": "Üben",
+    "check": "Prüfen",
+    "lessonProgress": "Lektionsfortschritt: {phase}",
+    "homeworkPaused": "Die Hausaufgabenhilfe pausiert für diesen Monat",
+    "homeworkReset": "Deine Arbeit ist gespeichert und deine regulären Lektionen bleiben verfügbar. Deine monatlichen Minuten für die Hausaufgabenhilfe werden am {date} zurückgesetzt. Ein Elternteil kann jederzeit die Tarifdetails prüfen.",
+    "homeworkResetUnknown": "Deine Arbeit ist gespeichert und deine regulären Lektionen bleiben verfügbar. Ein Elternteil kann jederzeit das monatliche Rücksetzdatum oder die Tarifoptionen prüfen.",
+    "regularLessons": "Zu den regulären Lektionen",
+    "savedNotes": "Meine gespeicherten Notizen hier behalten",
+    "iepCadence": "IEP-Fortschrittsberichte: monatlich mit Aivo Pro · wöchentlich mit Aivo Premium",
+    "iepDisclaimer": "Ergänzt den offiziellen schulischen IEP Ihres Kindes; ersetzt keine Entscheidungen des schulischen IEP-Teams."
+  },
   "learnerOutcome": {
     "hearIt": "Anhören",
     "phaseLabel": "Lektionsschritt",

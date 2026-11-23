@@ -25,7 +25,9 @@ import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   STAFF_LINK,
+  STAFF_PRIMARY_BUTTON,
   StaffChip,
+  StaffNotice,
   StaffPage,
   StaffPageHeader,
   StaffSection,
@@ -37,12 +39,34 @@ import {
   getStaffCaseload,
   getStaffCaseloadActions,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
   type EvidenceReadinessWire,
   type StaffCaseloadActionWire,
 } from "@/lib/api/iepCanonical";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { NotEnabledState } from "./NotEnabledState";
 import { LifecycleStateChip } from "./LifecycleStateChip";
 import { Freshness } from "./Freshness";
+
+function isUnauthorizedError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+function isForbiddenError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "IEP_CAPABILITY_REQUIRED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
+}
 
 const SEVERITY_TONE: Record<string, StaffTone> = {
   blocking: "danger",
@@ -61,7 +85,7 @@ interface LearnerRow {
   evidenceUnavailable: string | null;
 }
 
-type Boot = "loading" | "ready" | "not_enabled" | "error";
+type Boot = "loading" | "ready" | "not_enabled" | "retired" | "unauthenticated" | "denied" | "error";
 
 export function CaseManagerCenter() {
   const t = useTranslations("iep.canonical.caseManager");
@@ -85,12 +109,34 @@ export function CaseManagerCenter() {
         setBoot("not_enabled");
         return;
       }
+      if (isCanonicalRetired(caseloadR.error)) {
+        setBoot("retired");
+        setBootError(caseloadR.error?.message ?? null);
+        return;
+      }
+      if (isUnauthorizedError(caseloadR.error)) {
+        setBoot("unauthenticated");
+        return;
+      }
+      if (isForbiddenError(caseloadR.error)) {
+        setBoot("denied");
+        return;
+      }
       setBoot("error");
       setBootError(errorText(caseloadR.error, t("loadErrorTitle")));
       return;
     }
 
     const caseload = caseloadR.data ?? [];
+    if (actionsR.status !== "success" && isCanonicalRetired(actionsR.error)) {
+      setBoot("retired");
+      setBootError(actionsR.error?.message ?? null);
+      return;
+    }
+    if (actionsR.status !== "success" && isUnauthorizedError(actionsR.error)) {
+      setBoot("unauthenticated");
+      return;
+    }
     const actions = actionsR.status === "success" ? (actionsR.data ?? []) : [];
     if (actionsR.status !== "success" && !isCanonicalNotEnabled(actionsR.error)) {
       setActionsUnavailable(errorText(actionsR.error, t("reasonUnavailable")));
@@ -157,6 +203,45 @@ export function CaseManagerCenter() {
       <StaffPage>
         <StaffPageHeader title={t("title")} purpose={t("subtitle")} />
         <NotEnabledState />
+      </StaffPage>
+    );
+  }
+  if (boot === "retired") {
+    return (
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("subtitle")} />
+        <StaffNotice role="alert" tone="warning">
+          {bootError || "This canonical case-manager command center route has been retired."}
+        </StaffNotice>
+      </StaffPage>
+    );
+  }
+  if (boot === "unauthenticated") {
+    return (
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("subtitle")} />
+        <StaffNotice
+          role="alert"
+          tone="warning"
+          action={
+            <Link href="/signin" className={STAFF_PRIMARY_BUTTON}>
+              Log in again
+            </Link>
+          }
+        >
+          Your session has expired. Please log in again to load your caseload.
+        </StaffNotice>
+      </StaffPage>
+    );
+  }
+  if (boot === "denied") {
+    return (
+      <StaffPage width="default">
+        <StaffPageHeader title={t("title")} purpose={t("subtitle")} />
+        <PermissionDenied
+          title="You don't have access to the case-manager command center"
+          body="Your account does not currently hold case-manager caseload access. Contact your school administrator if you believe this is an error."
+        />
       </StaffPage>
     );
   }

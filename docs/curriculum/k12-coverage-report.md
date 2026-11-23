@@ -21,7 +21,7 @@ Item coverage uses the v3 reviewed bank (provenance ai_drafted; reviewer owner-a
 | runtime | 4428 | runtime-eligible at the exact grade (real grade guard / real resolver, drafts denied) |
 | quality | 4452 | quality verdict passes (placeholders, clones, keys) |
 
-Instruction binding: template 0 · pack_bound 4405 · template_and_pack 23 · none 24. PreK entries served only through K-group content (not credited): 0.
+Instruction binding: template 0 · pack_bound 4398 · template_and_pack 30 · none 24. PreK entries served only through K-group content (not credited): 0.
 
 Reconciliation with the K12-5 objective-depth ledger (same entries, its own unit — never interchanged): complete 4428, loop_bound 0, partial_loop 0, mapping_only 0, full_gap 0.
 
@@ -68,10 +68,10 @@ Reconciliation with the K12-5 objective-depth ledger (same entries, its own unit
 | executive-function | 196 | 196 | 0 | 196 | 196 | 196 | 196 | 196 | 196 | 196 | 196 | 196 | 196 | 0 / 196 / 0 |
 | geography | 252 | 252 | 0 | 252 | 252 | 252 | 252 | 252 | 252 | 252 | 252 | 252 | 252 | 0 / 252 / 0 |
 | life | 292 | 316 | 0 | 316 | 292 | 292 | 292 | 292 | 292 | 292 | 292 | 292 | 316 | 0 / 292 / 0 |
-| math | 549 | 549 | 0 | 549 | 549 | 549 | 549 | 549 | 549 | 549 | 549 | 549 | 549 | 0 / 542 / 7 |
+| math | 549 | 549 | 0 | 549 | 549 | 549 | 549 | 549 | 549 | 549 | 549 | 549 | 549 | 0 / 538 / 11 |
 | music | 234 | 234 | 0 | 234 | 234 | 234 | 234 | 234 | 234 | 234 | 234 | 234 | 234 | 0 / 234 / 0 |
 | physical-education | 208 | 208 | 0 | 208 | 208 | 208 | 208 | 208 | 208 | 208 | 208 | 208 | 208 | 0 / 208 / 0 |
-| reading | 397 | 397 | 0 | 397 | 397 | 397 | 397 | 397 | 397 | 397 | 397 | 397 | 397 | 0 / 396 / 1 |
+| reading | 397 | 397 | 0 | 397 | 397 | 397 | 397 | 397 | 397 | 397 | 397 | 397 | 397 | 0 / 393 / 4 |
 | science | 257 | 257 | 0 | 257 | 257 | 257 | 257 | 257 | 257 | 257 | 257 | 257 | 257 | 0 / 253 / 4 |
 | social | 210 | 210 | 0 | 210 | 210 | 210 | 210 | 210 | 210 | 210 | 210 | 210 | 210 | 0 / 207 / 3 |
 | social-studies | 483 | 483 | 0 | 483 | 483 | 483 | 483 | 483 | 483 | 483 | 483 | 483 | 483 | 0 / 482 / 1 |
@@ -86,23 +86,23 @@ Every grade is its own row (PreK, K, 1..12; ADULT for life). No tutor roll-up: a
 | subject | grade | complete | of | catalogue | skill | prerequisites | instruction | items | renderer | scoring | reviewed | runtime | quality | template / pack_bound / both / none |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | math | PreK | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 16 | 0 / 16 / 0 / 0 |
-| math | K | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 0 / 24 / 1 / 0 |
+| math | K | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 25 | 0 / 23 / 2 / 0 |
 | math | 1 | 24 | 24 | 24 | 24 | 24 | 24 | 24 | 24 | 24 | 24 | 24 | 24 | 0 / 24 / 0 / 0 |
 | math | 2 | 28 | 28 | 28 | 28 | 28 | 28 | 28 | 28 | 28 | 28 | 28 | 28 | 0 / 28 / 0 / 0 |
 | math | 3 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 0 / 36 / 1 / 0 |
 | math | 4 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 37 | 0 / 34 / 3 / 0 |
-| math | 5 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 0 / 40 / 0 / 0 |
-| math | 6 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 0 / 45 / 2 / 0 |
+| math | 5 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 0 / 39 / 1 / 0 |
+| math | 6 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 47 | 0 / 44 / 3 / 0 |
 | math | 7 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 43 | 0 / 43 / 0 / 0 |
 | math | 8 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 36 | 0 / 36 / 0 / 0 |
-| math | 9 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 0 / 192 / 0 / 0 |
+| math | 9 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 192 | 0 / 191 / 1 / 0 |
 | math | 11 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 0 / 12 / 0 / 0 |
 | math | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 12 | 0 / 12 / 0 / 0 |
 | reading | PreK | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 15 | 0 / 15 / 0 / 0 |
-| reading | K | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 0 / 44 / 1 / 0 |
+| reading | K | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 45 | 0 / 43 / 2 / 0 |
 | reading | 1 | 48 | 48 | 48 | 48 | 48 | 48 | 48 | 48 | 48 | 48 | 48 | 48 | 0 / 48 / 0 / 0 |
 | reading | 2 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 0 / 40 / 0 / 0 |
-| reading | 3 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 0 / 38 / 0 / 0 |
+| reading | 3 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 38 | 0 / 36 / 2 / 0 |
 | reading | 4 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 0 / 34 / 0 / 0 |
 | reading | 5 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 34 | 0 / 34 / 0 / 0 |
 | reading | 6 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 29 | 0 / 29 / 0 / 0 |

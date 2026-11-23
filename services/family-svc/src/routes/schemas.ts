@@ -3694,3 +3694,48 @@ export const getWholeLearnerMaterialsSchema = {
   querystring: { type: "object", additionalProperties: true, properties: { topic: { type: "string" } } },
   response: { 200: passthroughObject, ...wholeLearnerConsentErrors },
 } as const;
+
+// ── parent IEP progress report bundles (family offer) ───────────────────────
+// A parent-facing bundle per learner per reporting period (monthly on Pro,
+// weekly on Premium). NOT the school-issued IEP document. Every route is
+// gated on the learner's family plan; a plan without parent IEP access
+// answers 403 `parent_iep_access_unavailable`.
+
+const parentIepBundleParams = {
+  type: "object",
+  required: ["learnerId", "bundleId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, bundleId: { type: "string" } },
+} as const;
+
+export const getLearnersByLearnerIdIepAccessSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdIepAccess",
+  summary: "GET /api/family/learners/:learnerId/iep-access",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdIepReportsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdIepReports",
+  summary: "GET /api/family/learners/:learnerId/iep-reports",
+  params: learnerIdParam,
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdIepReportsByBundleIdSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdIepReportsByBundleId",
+  summary: "GET /api/family/learners/:learnerId/iep-reports/:bundleId",
+  params: parentIepBundleParams,
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getLearnersByLearnerIdIepReportsByBundleIdExportSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdIepReportsByBundleIdExport",
+  summary: "GET /api/family/learners/:learnerId/iep-reports/:bundleId/export",
+  params: parentIepBundleParams,
+  response: { 200: { type: "string" }, 403: errorResponse, 404: errorResponse },
+} as const;

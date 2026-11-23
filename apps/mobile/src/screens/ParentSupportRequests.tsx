@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, SPACE } from "@mobile/theme";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";

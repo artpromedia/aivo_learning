@@ -23,6 +23,13 @@ import type { PlanDecisionVM } from "./plan-decision";
 
 export type FamilyPlanId = "free" | "pro" | "premium";
 
+export interface FamilyTrialOfferVM {
+  durationDays: number;
+  autoRenews: false;
+  requiresPaymentMethod: false;
+  nextPlan: "free";
+}
+
 export interface FamilyPlanVM {
   id: FamilyPlanId;
   /** Catalog display name, e.g. "AIVO Pro". */
@@ -31,12 +38,20 @@ export interface FamilyPlanVM {
   amountCents: number;
   /** Annual per-learner list in cents — present ONLY when annual is available. */
   annualAmountCents: number | null;
-  /** "$0" | "$39.99" — formatted once here, never re-assembled. */
+  /** "$0" | "$119" | "$149.99" — formatted once here, never re-assembled. */
   displayPrice: string;
-  /** "$399.90" when annual is available, else null. */
+  /** "$1,190" when annual is available, else null. */
   annualDisplayPrice: string | null;
   trialDays: number;
   requiresCardForTrial: boolean;
+  /** Whether acquisition copy may advertise the trial under the served offer. */
+  trialPromotable?: boolean;
+  /** Non-renewing 30-day household trial terms when offered on this plan. */
+  familyTrial?: FamilyTrialOfferVM | null;
+  /** appHostUrl("/signup?plan=<id>&intent=trial") when familyTrial is offered. */
+  trialHref?: string | null;
+  /** Consumer offer version this plan card was built from. */
+  offerVersion?: string;
   weeklyMinutes: number | null;
   coreSubjectCount: number;
   includedTutorCount: number;
@@ -97,8 +112,10 @@ export type FamilyPricingDegradedReason = "catalog_unreadable" | "catalog_mismat
 export interface FamilyPricingViewModel {
   degraded: boolean;
   degradedReason: FamilyPricingDegradedReason | null;
-  /** PLAN_CATALOG_VERSION. */
+  /** Resolved offer version (equals PLAN_CATALOG_VERSION on baseline). */
   catalogVersion: string;
+  /** Consumer offer version served by billing-svc (or baseline when offline). */
+  offerVersion?: string;
   plans: FamilyPlanVM[];
   annualAvailable: boolean;
   policy: HouseholdPolicyVM | null;

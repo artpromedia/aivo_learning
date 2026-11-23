@@ -10,7 +10,8 @@ import { purgeNativeStageJournals } from "@mobile/lib/stageJournalStorage";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 import { noteScreenContext } from "@mobile/crashReport";
-import { beginSignOutTeardown, flushAccountDurableQueues, setDurableAccount, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { beginSignOutTeardown, flushAccountDurableQueues, iepCanonicalCache, learningProfileCache, setDurableAccount, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { IEP_CREATE_DRAFT_KEY } from "@mobile/lib/iepCanonicalCache";
 import {
   activeDestination,
   canGoBack as canGoBackOf,
@@ -212,6 +213,8 @@ interface AppState {
    *  server-side per learner. */
   activeLearnerId: string | null;
   setActiveLearnerId: (id: string | null) => void;
+  /** True when the last foreground token check returned "stale" or could not verify current authority (offline/transient refresh failure). Sensitive legal/IEP/profile writes require reconnection while true. */
+  authorityUnverified: boolean;
   scenario: Scenario;
   setScenario: (s: Scenario) => void;
 }
@@ -224,12 +227,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [nav, setNav] = React.useState<NavState>(() => initialNavState("home"));
   const [learnerSelection, setLearnerSelection] = React.useState<{ userId: string; id: string } | null>(null);
   const activeLearnerId = learnerSelection?.userId === currentUser?.userId ? learnerSelection?.id ?? null : null;
+  const activeLearnerIdRef = React.useRef<string | null>(null);
+  activeLearnerIdRef.current = activeLearnerId;
   const learnerSelectionRevision = React.useRef(0);
   const learnerSelectionWrites = React.useRef<Promise<void>>(Promise.resolve());
   const resetLearnerSelection = React.useCallback(() => {
     learnerSelectionRevision.current += 1;
     setLearnerSelection(null);
   }, []);
+  const [authorityUnverified, setAuthorityUnverified] = React.useState(false);
   const [scenario, setScenario] = React.useState<Scenario>("populated");
   const [signingOut, setSigningOut] = React.useState(false);
   const [persistenceCleared, setPersistenceCleared] = React.useState(false);
@@ -630,9 +636,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setActiveLearnerId = React.useCallback(
     (id: string | null) => {
+      const previousLearnerId = activeLearnerIdRef.current;
       learnerSelectionRevision.current += 1;
       const userId = currentUser?.userId;
       setLearnerSelection(userId && id ? { userId, id } : null);
+      if (previousLearnerId !== id) {
+        // Purge learner-scoped offline caches on learner switch so another child's
+        // protected IEP or learning-profile snapshot never survives a context change.
+        void iepCanonicalCache?.clear?.().catch(() => undefined);
+        if (previousLearnerId) {
+          void learningProfileCache?.remove?.(previousLearnerId).catch(() => undefined);
+        } else {
+          void learningProfileCache?.clear?.().catch(() => undefined);
+        }
+      }
       if (!userId) return;
       // Serialize device writes so a slow earlier selection cannot win on relaunch.
       learnerSelectionWrites.current = learnerSelectionWrites.current.then(() => id
@@ -650,11 +667,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // near expiry. "signed-out" is terminal — the refresh token was rejected and
   // auth already cleared all credentials — so drop the app back to Login
   // instead of letting a dead session silently fail every write with 401s.
+  // "stale" (offline / transient refresh failure) keeps the session readable
+  // but flags `authorityUnverified` so sensitive writes require reconnection.
   React.useEffect(() => {
     const sub = RNAppState.addEventListener("change", (state) => {
       if (state !== "active") return;
       void ensureFreshToken().then((status) => {
+        if (status === "stale") {
+          setAuthorityUnverified(true);
+          return;
+        }
+        if (status === "fresh" || status === "refreshed") {
+          setAuthorityUnverified(false);
+          return;
+        }
         if (status === "signed-out") {
+          setAuthorityUnverified(false);
           // Session-expiry routing is interceptable (Phase 13): while a Focus
           // session is protected, dropping a learner to Login mid-activity is
           // blocked; the next foreground re-checks and completes the drop
@@ -664,6 +692,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           authority.current.endSession();
           setCurrentUser(null); setAuthRole(null);
         }
+      }).catch(() => {
+        setAuthorityUnverified(true);
       });
     });
     return () => sub.remove();
@@ -699,6 +729,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const res = await authSignIn(email, password);
     if (res.ok) {
       authority.current.beginSession("explicit_password_sign_in");
+      setAuthorityUnverified(false);
       setCurrentUser(res.user);
       setAuthRole(res.user.role);
       resetNav();
@@ -720,6 +751,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const res = await authVerifyMfa(mfaToken, code);
     if (res.ok) {
       authority.current.beginSession("explicit_mfa_sign_in");
+      setAuthorityUnverified(false);
       setCurrentUser(res.user); setAuthRole(res.user.role); resetNav();
     }
     return res;
@@ -733,6 +765,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // A Clerk session and a password session are indistinguishable from here
       // on — including their navigation authority.
       authority.current.beginSession("explicit_password_sign_in");
+      setAuthorityUnverified(false);
       setCurrentUser(user);
       setAuthRole(user.role);
       resetNav();
@@ -756,6 +789,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const res = await authPinLogin(parentId, learnerId, pin);
     if (res.ok) {
       authority.current.beginSession("explicit_pin_sign_in");
+      setAuthorityUnverified(false);
       setDurableAccount(res.user.userId);
       setCurrentUser(res.user); setAuthRole("learner"); resetNav();
       return res;
@@ -777,6 +811,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       void invalidatePersistedNav((k) => SecureStore.deleteItemAsync(k), userId, authRole);
     }
     authority.current.endSession();
+    setAuthorityUnverified(false);
     // Sign-out lifecycle (doc 04): the scrim shows while the local teardown
     // (secure-store deletes + Clerk teardown) runs, so a second tap cannot
     // race it; local state clears REGARDLESS of any server-side outcome —
@@ -807,6 +842,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const r = await authAcceptInvite(token, password);
     if (r.ok) {
       authority.current.beginSession("explicit_password_sign_in");
+      setAuthorityUnverified(false);
       setPendingInviteToken(null);
       setCurrentUser(r.user);
       setAuthRole(r.user.role);
@@ -833,9 +869,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (ok) {
       if (currentUser) await todayHintCache.purge(currentUser.userId);
       await purgeNativeStageJournals(currentUser?.userId);
+      // Purge protected IEP/learning-profile caches and any in-progress IEP draft
+      // across role transitions so a previous role's authority scope never leaks.
+      await Promise.all([
+        iepCanonicalCache?.clear?.().catch(() => undefined),
+        learningProfileCache?.clear?.().catch(() => undefined),
+        SecureStore.deleteItemAsync(IEP_CREATE_DRAFT_KEY).catch(() => undefined),
+      ]);
       // A role switch starts at the selected role's home — it may not restore
       // even the NEW role's persisted trail, let alone the old role's.
       authority.current.beginSession("role_switch");
+      setAuthorityUnverified(false);
       resetLearnerSelection(); setAuthRole(r); resetNav();
       // Clear the PERSISTED holds on a role switch (handoff §01.1). The
       // in-memory pendingDeepLink survives on purpose: the wrong-role
@@ -847,8 +891,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles, currentUser, resetNav, interceptNav, resetLearnerSelection]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, authorityUnverified, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, authorityUnverified, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

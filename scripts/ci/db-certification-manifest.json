@@ -360,7 +360,7 @@
         },
         {
           "file": "test/learner-read-policy-rls-role.test.ts",
-          "minCases": 3
+          "minCases": 4
         },
         {
           "file": "test/learner-read-policy-routes.test.ts",
@@ -397,6 +397,10 @@
         {
           "file": "test/p08-family-stand-in-contract.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/parent-iep-reports.test.ts",
+          "minCases": 15
         },
         {
           "file": "test/pg-error-fields.test.ts",
@@ -583,6 +587,10 @@
           "minCases": 5
         },
         {
+          "file": "test/versioned-seat-caps.test.ts",
+          "minCases": 11
+        },
+        {
           "file": "test/weekly-plan-parse-bridge.test.ts",
           "minCases": 5
         },
@@ -765,6 +773,10 @@
           "minCases": 4
         },
         {
+          "file": "src/routes/__tests__/amendment-journey.e2e.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "src/routes/__tests__/b06-family-requests.test.ts",
           "minCases": 5
         },
@@ -846,6 +858,10 @@
         },
         {
           "file": "src/routes/__tests__/draft-authoring.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/routes/__tests__/family-visibility.test.ts",
           "minCases": 5
         },
         {
@@ -1047,7 +1063,7 @@
         "dbSuiteSkip("
       ],
       "concurrency": 3,
-      "timeoutMinutes": 25,
+      "timeoutMinutes": 40,
       "acceptance": {
         "p04-durable-completion-and-recovery": [
           "tests/lesson-shell-p04-durable-completion.test.ts",
@@ -1963,6 +1979,10 @@
           "minCases": 4
         },
         {
+          "file": "test/canonical-iep-access-governs.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/bank-inventory.test.ts",
           "minCases": 14
         },
@@ -2322,6 +2342,8 @@
         { "file": "tests/homework-district-admin-rls-role.test.ts", "minCases": 4 },
         { "file": "tests/homework-fixture-helper.test.ts", "minCases": 6 },
         { "file": "tests/homework-governed-safety.test.ts", "minCases": 3 },
+        { "file": "tests/homework-helper-gate.test.ts", "minCases": 7 },
+        { "file": "tests/homework-helper-ledger.test.ts", "minCases": 13 },
         { "file": "tests/homework-parent-route-admin-fence.db.test.ts", "minCases": 6 },
         { "file": "tests/homework-upload-gate.test.ts", "minCases": 2 },
         { "file": "tests/ix03-answer-requests.test.ts", "minCases": 13 },

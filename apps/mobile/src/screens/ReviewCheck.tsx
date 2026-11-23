@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../components/ApprovedType";
 import type { ReviewCheckVM, ReviewOutcome, ReviewOutcomeVM, SourceEnvelope } from "@aivo/adaptive-states";
 import { nextReviewLabelKey } from "@aivo/adaptive-states";
 import { fetchReviewCheck, submitReviewResponse } from "@/lib/api/adaptive-plan";

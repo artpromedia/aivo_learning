@@ -18,20 +18,16 @@
  *     success.
  */
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";
-import { AccessRevoked, SyncPendingBadge } from "@mobile/components/StateKit";
+import { AccessRevoked } from "@mobile/components/StateKit";
 import { CrossDomainControlsNative } from "@mobile/components/CrossDomainNative";
-import {
-  learningProfileCache,
-  learningProfileAckOutbox,
-  flushLearningProfileAcks,
-  startOutboxAutoFlush,
-} from "@mobile/lib/offline";
+import { learningProfileCache, startOutboxAutoFlush } from "@mobile/lib/offline";
 import * as api from "@/lib/api";
 import type { Learner } from "@mobile/shared";
 import {
@@ -85,7 +81,10 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
   const tf = useTranslations("parent.learningProfile.fourAreas");
   const tc = useTranslations("common");
   const tMeta = useTranslations("mobile.components.learnerMeta");
-  const { detail, setScreen } = useApp();
+  const ti = useTranslations("mobileAccessAndIep");
+  const app = useApp();
+  const { detail, setScreen } = app;
+  const authorityUnverified = Boolean(app?.authorityUnverified);
   const sizeClass = useSizeClass();
   const isTablet = tablet ?? sizeClass !== "compact";
   const learnerApiId = useLearnerApiId();
@@ -115,13 +114,13 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
     | { kind: "idle" }
     | { kind: "busy"; decision: AcknowledgeDecision }
     | { kind: "done" }
-    | { kind: "queued" }
+    | { kind: "reconnect_required" }
     | { kind: "superseded" }
     | { kind: "seat_denied" }
     | { kind: "error" }
   >({ kind: "idle" });
   const [note, setNote] = React.useState("");
-  const [cached, setCached] = React.useState<{ projection: LearningProfileProjection; cachedAt: number } | null>(null);
+  const [cached, setCached] = React.useState<{ projection: LearningProfileProjection; cachedAt: number; expiresAt?: number } | null>(null);
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({ math: true, ela: true });
 
   // Cache the last-synced projection on a successful read; clear it on a 401/403.
@@ -134,10 +133,12 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
     }
   }, [learnerId, profile.status, profile.data, profile.error?.code]);
 
-  // Load any offline copy when the read fails unreachable.
+  // Load any non-expired offline copy when the read fails unreachable.
   React.useEffect(() => {
     if (learnerId && profile.status === "error" && isUnreachable(profile.error?.code)) {
-      void learningProfileCache.get(learnerId).then((hit) => setCached(hit ? { projection: hit.projection, cachedAt: hit.cachedAt } : null));
+      void learningProfileCache
+        .get(learnerId)
+        .then((hit) => setCached(hit ? { projection: hit.projection, cachedAt: hit.cachedAt, expiresAt: hit.expiresAt } : null));
     }
   }, [learnerId, profile.status, profile.error?.code]);
 
@@ -147,6 +148,10 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
 
   const acknowledge = async (view: FamilyLearningProfileView, decision: AcknowledgeDecision) => {
     if (ackState.kind === "busy") return;
+    if (authorityUnverified) {
+      setAckState({ kind: "reconnect_required" });
+      return;
+    }
     setAckState({ kind: "busy", decision });
     const r = await acknowledgeProfileRevision(learnerId, view.revisionId, decision, decision === "changes_requested" ? note : undefined);
     if (r.status === "success" && r.data) {
@@ -166,16 +171,8 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
       return;
     }
     if (r.status === "error" && isUnreachable(r.error?.code)) {
-      // Offline: queue the acknowledgement pinned to THIS revision — never sent as done.
-      await learningProfileAckOutbox.enqueue({
-        learnerId,
-        revisionId: view.revisionId,
-        profileVersion: view.profileVersion,
-        decision,
-        note: decision === "changes_requested" ? note : undefined,
-      });
-      void flushLearningProfileAcks();
-      setAckState({ kind: "queued" });
+      // Do NOT queue profile revision acknowledgements offline when authority cannot be verified.
+      setAckState({ kind: "reconnect_required" });
       return;
     }
     setAckState({ kind: "error" });
@@ -216,7 +213,7 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
     );
   }
   if (profile.status === "error" && cached) {
-    // Offline last-synced: render the cached header read-only with its sync time.
+    // Offline last-synced: render the cached header read-only with its sync & expiry time.
     const name = roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner");
     const deviceOffline = profile.error?.code === "NETWORK_ERROR";
     return (
@@ -230,6 +227,11 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
           ) : (
             <ParentResultPanel kind="unavailable" onRetry={() => profile.reload()} />
           )}
+          <Text style={st.note} testID="learning-profile-offline-freshness">
+            {cached.expiresAt
+              ? ti("cacheFreshness", { updated: new Date(cached.cachedAt).toLocaleString(), expires: new Date(cached.expiresAt).toLocaleString() })
+              : ti("cacheUpdated", { updated: new Date(cached.cachedAt).toLocaleString() })}
+          </Text>
         <View style={st.headerCard}>
           <HeaderFact label={t("enrolledGrade")} value={profileGradeText(tMeta, cached.projection.exactEnrolledGrade, t("notSet"))} />
           <HeaderFact label={t("targetCurriculumGrade")} value={profileGradeText(tMeta, cached.projection.targetCurriculumGrade, t("notSet"))} />
@@ -273,7 +275,12 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
   const mathPlacement = academicPlacementForArea(view, "math");
   const coverageCount = discoveryCoverageCount(areas);
   const newerVersion = view.newerRevisions?.newestPending?.profileVersion ?? view.newerPendingRevision?.profileVersion ?? null;
-  const showActions = view.guardianReviewStatus === "pending" && ackState.kind !== "done" && ackState.kind !== "queued" && ackState.kind !== "seat_denied" && ackState.kind !== "superseded";
+  const showActions =
+    !authorityUnverified &&
+    view.guardianReviewStatus === "pending" &&
+    ackState.kind !== "done" &&
+    ackState.kind !== "seat_denied" &&
+    ackState.kind !== "superseded";
 
   return (
     <ParentPage title={t("headerTitle", { name: learnerName })}>
@@ -321,8 +328,17 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
       <View style={st.headerCard}>
         <Text style={st.sectionTitle}>{t("ackTitle")}</Text>
         <Text style={st.body}>{t("ackBody", { version: view.profileVersion })}</Text>
+        {authorityUnverified ? (
+          <Text style={st.body} testID="learning-profile-authority-unverified" accessibilityRole="alert">
+            {ti("profileAuthority")}
+          </Text>
+        ) : null}
         {ackState.kind === "done" && <Text style={[st.body, { color: T.primaryDeep }]}>{t("ackDoneApproved")}</Text>}
-        {ackState.kind === "queued" && <View style={{ marginTop: 8 }}><SyncPendingBadge /></View>}
+        {ackState.kind === "reconnect_required" && (
+          <Text style={st.body} testID="learning-profile-reconnect-required" accessibilityRole="alert">
+            {ti("profileReconnect")}
+          </Text>
+        )}
         {ackState.kind === "superseded" && <Text style={st.body}>{t("ackSuperseded")}</Text>}
         {ackState.kind === "seat_denied" && <Text style={st.body}>{t("ackSeatDenied")}</Text>}
         {ackState.kind === "error" && <Text style={st.body}>{t("ackFailed")}</Text>}

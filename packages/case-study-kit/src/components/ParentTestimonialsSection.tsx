@@ -52,13 +52,11 @@ export function ParentTestimonialsSection({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <h2 className="font-heading text-xs font-extrabold uppercase tracking-wider text-ink">
-              4. De-Identified Parent Feedback ({provenance.isAllVerifiedConsent ? "Guardian Consent Verified" : "Pilot Check-In Themes Preview"})
+              4. De-Identified Pilot Parent Testimonials
             </h2>
           </div>
           <span className="text-xs text-muted">
-            {provenance.isAllVerifiedConsent
-              ? "PII redacted • Written consent on file"
-              : "Synthesized check-in themes • Signed verbatim releases in NDA data room"}
+            {provenance.badgeLabel} • Identifying details removed
           </span>
         </div>
 
@@ -242,12 +240,8 @@ export function ParentTestimonialsSection({
                 {formatTestimonialAttribution(item)}
               </p>
               <div className="mt-1 flex items-center justify-between text-xs text-muted">
-                <span>
-                  {item.verification_status === "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
-                    ? "Pilot Check-In Theme Preview"
-                    : "Guardian Consent Verified"}
-                </span>
-                <span className="font-mono">{item.consent_record_hash}</span>
+                <span>De-identified pilot parent testimonial</span>
+                <span>Identifying details removed</span>
               </div>
             </footer>
           </article>

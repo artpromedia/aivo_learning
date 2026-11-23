@@ -5,7 +5,8 @@ import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative"
 import { LessonPhaseStripNative } from "@mobile/components/LessonPhaseStripNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
-import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
+import { AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -69,6 +70,7 @@ import { LearnerStageHost, LearnerStageWorkspace } from "@mobile/components/lear
 import { createNativeStageJournalStorage } from "@mobile/lib/stageJournalStorage";
 import * as StageCrypto from "expo-crypto";
 import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
+import { StagePhaseTrackNative } from "@mobile/components/learner-stage/StagePhaseTrack.native";
 import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 import type { StagePreferences } from "../../../../packages/stage-ui/src/learner-stage-types";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
@@ -767,8 +769,31 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         />
       );
     } else {
+      const safePlanError = learnerSafeSessionErrorCopy(session.errorCode);
       const resolverErrorAction = prepareResolverErrorAction(session.errorCode);
-      body = resolverErrorAction && session.errorCode ? (
+      body = safePlanError ? (
+        <View style={s.gate} testID={safePlanError.testId}>
+          <Text style={s.gateTitle}>{safePlanError.title}</Text>
+          <Text style={s.gateBody} accessibilityRole="alert">
+            {safePlanError.body}
+          </Text>
+          <ScanTarget
+            onActivate={() => (safePlanError.action === "retry" ? session.start() : setScreen("home"))}
+            label={safePlanError.action === "retry" ? t("states.unavailableCta") : t("session.errorBack")}
+            radius={RADIUS.md}
+          >
+            <Pressable
+              onPress={() => (safePlanError.action === "retry" ? session.start() : setScreen("home"))}
+              accessibilityRole="button"
+              style={s.gateBtn}
+            >
+              <Text style={s.gateBtnText}>
+                {safePlanError.action === "retry" ? t("states.unavailableCta") : t("session.errorBack")}
+              </Text>
+            </Pressable>
+          </ScanTarget>
+        </View>
+      ) : resolverErrorAction && session.errorCode ? (
         <View style={s.gate}>
           <Text style={s.gateBody} accessibilityRole="alert">
             {t(`session.resolverError.${session.errorCode}`)}
@@ -812,7 +837,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       <View style={s.gate}>
         <Text style={s.gateTitle}>{t("savedWorkTitle")}</Text>
         <Text style={s.gateBody}>{t("savedWorkBody")}</Text>
-        {savedWork ? <Text style={[s.gateBody, { fontWeight: "700" }]}>{savedWork}</Text> : null}
+        {savedWork ? <Text style={[s.gateBody, { fontFamily: FONT.adultBold }]}>{savedWork}</Text> : null}
         <View style={{ flexDirection: "row", gap: 12, marginTop: 16 }}>
           {session.contentStatus.replacementRef != null ? (
             <ScanTarget onActivate={() => session.start({ startFresh: true })} label={t("savedWorkTryLesson")} radius={RADIUS.md}>
@@ -1065,8 +1090,8 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           testID="lesson-bridge-return"
           style={{ backgroundColor: C.assistantWash, borderColor: C.primaryBorderLight, borderRadius: 12, borderWidth: 1, marginBottom: 12, padding: 12 }}
         >
-          <Text style={{ color: C.indigoDarkest, fontWeight: "700" }}>{t("bridge.buildIdea")}</Text>
-          <Text style={{ color: C.indigoDarkest, marginTop: 4 }}>{t("bridge.thenBack", { goal: session.lessonGoal.goal })}</Text>
+          <Text style={{ color: C.indigoDarkest, fontFamily: FONT.adultBold }}>{t("bridge.buildIdea")}</Text>
+          <Text style={{ color: C.indigoDarkest, fontFamily: FONT.adultRegular, marginTop: 4 }}>{t("bridge.thenBack", { goal: session.lessonGoal.goal })}</Text>
         </View>
       ) : step.objectiveRole === "target" &&
         session.lesson.steps[session.stepIndex - 1]?.objectiveRole === "bridge" ? (
@@ -1074,7 +1099,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
             testID="lesson-bridge-return"
             style={{ backgroundColor: C.assistantWash, borderColor: C.primaryBorderLight, borderRadius: 12, borderWidth: 1, marginBottom: 12, padding: 12 }}
           >
-            <Text style={{ color: C.indigoDarkest, fontWeight: "700" }}>
+            <Text style={{ color: C.indigoDarkest, fontFamily: FONT.adultBold }}>
               {t("bridge.backTo", { goal: session.lessonGoal.goal })}
             </Text>
           </View>
@@ -1197,7 +1222,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         !(session.errorCode === "answer" && sceneOwnsAnswerFailure) &&
         !(session.errorCode === "answer" && attemptCardCoversFailure) ? (
           <View style={s.sessionErrorLine} accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error">
-            <Text style={s.sessionErrorText}>{t(`session.error.${session.errorCode}`)}</Text>
+            <Text style={s.sessionErrorText}>
+              {learnerSafeSessionErrorCopy(session.errorCode)?.body ?? t(`session.error.${session.errorCode}`)}
+            </Text>
           </View>
         ) : null}
         <FeedbackBanner
@@ -1527,9 +1554,16 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     </>
   );
   return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
-    prompt: <Text style={{ fontFamily: "DMSans_400Regular", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
+    breadcrumb: (
+      <Text style={{ fontFamily: "DMSans_700Bold", fontSize: 13, color: STAGE.themes[stagePreferences.theme].muted }}>
+        {activeTutor?.subject ?? tutorName}
+        {session.lesson?.title ? `  /  ${session.lesson.title}` : ""}
+      </Text>
+    ),
+    phaseTrack: <StagePhaseTrackNative stageIndex={session.stageIndex} theme={stagePreferences.theme} />,
+    prompt: <Text accessibilityRole="header" style={{ fontFamily: "Manrope_700Bold", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
     workspace: column,
-    progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].ink, fontFamily: "DMSans_400Regular" }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
+    progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].muted, fontFamily: "DMSans_700Bold", fontSize: 14 }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
     actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
@@ -1544,14 +1578,56 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   );
 }
 
+/**
+ * Learner-safe copy for canonical IEP/profile availability error codes.
+ * Never exposes a diagnosis, IEP excerpt, amendment jargon, or presumed
+ * ability level to the learner.
+ */
+export function learnerSafeSessionErrorCopy(
+  code: string | null | undefined,
+): { title: string; body: string; action: "retry" | "home"; testId: string } | null {
+  switch (code) {
+    case "iep_goal_not_found_or_inactive":
+      return {
+        title: "This activity isn't on your list right now",
+        body: "Your learning plan was updated. Head back home to pick your next activity.",
+        action: "home",
+        testId: "tutor-error-iep-goal-inactive",
+      };
+    case "iep_goal_removed_by_amendment":
+      return {
+        title: "Your learning path was updated",
+        body: "This activity has been replaced with a newer step. Head back home to continue.",
+        action: "home",
+        testId: "tutor-error-iep-goal-removed",
+      };
+    case "no_iep_version_in_force":
+      return {
+        title: "Your next activity is getting ready",
+        body: "Check back in a little while or head home to pick another activity.",
+        action: "home",
+        testId: "tutor-error-no-iep-in-force",
+      };
+    case "profile_temporarily_unavailable":
+      return {
+        title: "Taking a quick pause",
+        body: "Your place is saved. Try again in a moment.",
+        action: "retry",
+        testId: "tutor-error-profile-unavailable",
+      };
+    default:
+      return null;
+  }
+}
+
 const s = StyleSheet.create({
   gate: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
   gateTitle: { fontFamily: FONT.headingMd, fontSize: 20, color: C.ink, marginBottom: 6 },
   gateBody: { fontFamily: FONT.body, color: C.muted, lineHeight: 20 },
   gateBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
-  gateBtnText: { color: "#fff", fontWeight: "800" },
+  gateBtnText: { color: "#fff", fontFamily: FONT.adultBold },
   gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
-  gateBtnSecondaryText: { color: C.ink, fontWeight: "800" },
+  gateBtnSecondaryText: { color: C.ink, fontFamily: FONT.adultBold },
   // W6 §1: the advance CTA wrapper, the violet gradient fill renders inside
   // (PrimaryCtaLabel); the wrapper clips and spaces.
   nextBtn: { borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 12 },
@@ -1567,31 +1643,31 @@ const s = StyleSheet.create({
   asideCompact: { width: "100%" },
   asideWide: { flex: 1 },
   usageBanner: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGold, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
-  usageBannerText: { fontWeight: "800", fontSize: 13, color: C.warnInkBrown },
+  usageBannerText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.warnInkBrown },
 
   // Honest language state line (D9), the degraded pair, never an error red.
   languageFallback: { backgroundColor: C.stateDegradedBg, borderWidth: 1.5, borderColor: C.stateDegradedFg, borderRadius: RADIUS.md, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 10 },
-  languageFallbackText: { fontSize: 12.5, fontWeight: "700", color: C.stateDegradedFg },
-  engagementStatus: { marginHorizontal: 12, marginTop: 6, color: C.muted, fontSize: 12, fontWeight: "600" },
+  languageFallbackText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.stateDegradedFg },
+  engagementStatus: { marginHorizontal: 12, marginTop: 6, color: C.muted, fontFamily: FONT.adult, fontSize: 12 },
   // Failed save/answer line (session.error.* catalog), honest, translatable.
   sessionErrorLine: { backgroundColor: C.stateRecoveryBg, borderWidth: 1.5, borderColor: C.stateRecoveryFg, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
-  sessionErrorText: { fontSize: 12.5, fontWeight: "800", color: C.stateRecoveryFg },
+  sessionErrorText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.stateRecoveryFg },
 
   // Offline continuity strip (design §3), persistent, non-blocking, top.
   offlineBanner: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGold, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
-  offlineBannerText: { fontSize: 11.5, fontWeight: "800", color: C.warnInkBrown, textAlign: "center" },
+  offlineBannerText: { fontFamily: FONT.adultBold, fontSize: 11.5, color: C.warnInkBrown, textAlign: "center" },
   // W2 §8 resumed banner ("Welcome back! …"), violet session tint.
   resumedBanner: { backgroundColor: C.sessionResumedBg, borderWidth: 1, borderColor: C.sessionResumedBorder, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
-  resumedBannerText: { fontSize: 11.5, fontWeight: "800", color: C.sessionResumedFg, textAlign: "center" },
+  resumedBannerText: { fontFamily: FONT.adultBold, fontSize: 11.5, color: C.sessionResumedFg, textAlign: "center" },
 
   // Break-nudge banner (web LessonShellClient parity): gentle prompt after a
   // few steps without a break, always dismissible.
   nudgeBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.ink, borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, marginTop: 14, ...shadow(3) },
-  nudgeText: { flex: 1, color: "#fff", fontSize: 13, fontWeight: "700" },
+  nudgeText: { flex: 1, color: "#fff", fontFamily: FONT.adultBold, fontSize: 13 },
   nudgeTakeBtn: { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 999, paddingHorizontal: 12, minHeight: 48, justifyContent: "center" },
-  nudgeTakeText: { color: "#fff", fontSize: 12.5, fontWeight: "800" },
+  nudgeTakeText: { color: "#fff", fontFamily: FONT.adultBold, fontSize: 12.5 },
   nudgeDismissBtn: { borderRadius: 999, paddingHorizontal: 10, minHeight: 48, justifyContent: "center" },
-  nudgeDismissText: { color: "rgba(255,255,255,0.85)", fontSize: 12.5, fontWeight: "800" },
+  nudgeDismissText: { color: "rgba(255,255,255,0.85)", fontFamily: FONT.adultBold, fontSize: 12.5 },
 });
 
 /**

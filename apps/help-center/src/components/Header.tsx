@@ -24,13 +24,13 @@ export async function Header() {
   const signupHref = `${MAIN_SITE_URL}/signup`;
 
   return (
-    <header className="sticky top-0 z-[60] border-b border-default bg-canvas">
-      <div className="mx-auto flex min-h-[68px] max-w-[1200px] items-center gap-2 px-4 sm:px-6 min-[834px]:gap-4">
+    <header data-aivo-masthead="help" className="sticky top-0 z-[60] border-b border-default bg-canvas">
+      <div data-aivo-nav-row className="mx-auto flex min-h-[68px] max-w-[1200px] items-center gap-2 px-4 sm:px-6 min-[834px]:gap-4">
         <a href={MAIN_SITE_URL} className="shrink-0">
           <img src="/assets/aivo-logo-purple-sm.png" width={104} height={42} alt={t("logoAlt")} className="h-auto w-[88px] min-[834px]:w-[104px]" />
         </a>
         <Link href="/" className="border-s border-default ps-2 text-xs font-semibold text-ink min-[834px]:hidden">{t("helpCenter")}</Link>
-        <nav aria-label={t("primaryAria")} className="ms-auto hidden items-center gap-6 lg:flex">
+        <nav aria-label={t("primaryAria")} className="ms-auto hidden items-center gap-6 min-[1101px]:flex">
           {marketingNav.map(item => <a key={item.href} href={item.href} className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 hover:text-action">{item.label}</a>)}
         </nav>
         <div className="ms-auto flex shrink-0 items-center gap-1 min-[834px]:gap-3 lg:ms-4">

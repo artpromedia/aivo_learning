@@ -3,6 +3,7 @@
 import { LearnerStageFrame } from "../stage/LearnerStageFrame";
 import { PreservedActivity } from "../stage/PreservedActivity";
 import { StageAction } from "../stage/StageAction";
+import { StagePhaseTrack } from "../stage/StagePhaseTrack";
 import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 
 /**
@@ -300,6 +301,13 @@ export function LessonShellClient({
     !!rpFlags?.switchScan ||
     view.responseMethod === "switch";
   const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion;
+  const lowStimulation = !!rpFlags?.lowStimulation;
+  const reducedAudio =
+    !!a11yProfile?.calmAudioCues ||
+    !!a11yProfile?.quietCelebration ||
+    !!(a11yProfile as { reducedAudio?: boolean } | null)?.reducedAudio ||
+    !!(rpFlags as { reducedAudio?: boolean } | null)?.reducedAudio;
+  const quietByDefault = reducedAudio || lowStimulation;
 
   const tutor = highContrastIdentity(tutorOrFallback(view.tutor, tutorSlug), !!rpFlags?.highContrast);
   const [exiting, setExiting] = React.useState(false);
@@ -395,6 +403,11 @@ export function LessonShellClient({
   // plain. A preference for the picture, never evidence or diagnosis.
   const interestsAllowed = presentationHandle.resolution.state === "known";
   const [teachingInterest, setTeachingInterest] = React.useState<string | null>(null);
+  // Stage-level learner theme choice: undefined = profile interest, null = plain, string = chosen interest.
+  const [stageInterestOverride, setStageInterestOverride] = React.useState<string | null | undefined>(undefined);
+  const [stageInterestOpen, setStageInterestOpen] = React.useState(false);
+  const effectiveTeachingInterest =
+    stageInterestOverride === undefined ? teachingInterest : stageInterestOverride;
   const serverRealizedTeaching = Boolean(view.lesson?.teaching?.realization);
   React.useEffect(() => {
     if (!interestsAllowed || view.status !== "inStep" || serverRealizedTeaching) {
@@ -450,8 +463,8 @@ export function LessonShellClient({
     return required;
   }, [a11yProfile?.aacEnabled, a11yProfile?.aacInputMethod]);
 
-  // ---- sound cues (SPECS §4), optional by contract; muted runs fully playable
-  const sound = useStageSound();
+  // ---- sound cues (SPECS §4), optional by contract; quiet by default when reducedAudio || lowStimulation
+  const sound = useStageSound({ defaultMuted: quietByDefault });
   const prevPhaseRef = React.useRef(view.phase);
   React.useEffect(() => {
     if (view.phase === prevPhaseRef.current) return;
@@ -740,6 +753,26 @@ export function LessonShellClient({
     }
     const resolverErrorAction = prepareResolverErrorAction(view.errorCode);
     if (resolverErrorAction && view.errorCode) {
+      if (
+        view.errorCode === "iep_goal_not_found_or_inactive" ||
+        view.errorCode === "iep_goal_removed_by_amendment" ||
+        view.errorCode === "no_iep_version_in_force" ||
+        view.errorCode === "profile_temporarily_unavailable"
+      ) {
+        return (
+          <ShellStateRoot uiState={uiState}>
+            <LessonStateScreen
+              register={outcomeRegister}
+              state={view.errorCode === "profile_temporarily_unavailable" ? "tutor_unavailable" : "empty_curriculum"}
+              tutor={view.tutor}
+              tutorSlug={tutorSlug}
+              learnerId={learnerId}
+              context={{ ...(view.stateContext ?? {}), reason: view.errorCode }}
+              onRetry={() => view.start()}
+            />
+          </ShellStateRoot>
+        );
+      }
       return (
         <ShellStateRoot uiState={uiState}>
           <div className="mx-auto max-w-md px-4 py-16 text-center">
@@ -1104,6 +1137,127 @@ export function LessonShellClient({
     return parked?.draft ?? null;
   })();
 
+  const STAGE_INTEREST_OPTIONS: ReadonlyArray<{ slug: string | null; label: string }> = [
+    { slug: null, label: "Plain" },
+    { slug: "trains", label: "Trains" },
+    { slug: "space", label: "Space" },
+    { slug: "nature", label: "Nature" },
+    { slug: "sports", label: "Sports" },
+    { slug: "art", label: "Art" },
+  ];
+  const activeStageInterestLabel =
+    STAGE_INTEREST_OPTIONS.find((opt) => opt.slug === effectiveTeachingInterest)?.label ??
+    (effectiveTeachingInterest ? effectiveTeachingInterest.replaceAll("_", " ") : "Plain");
+
+  const stageInterestControl = (
+    <div className="relative inline-flex flex-wrap items-center gap-1.5" data-testid="stage-interest-control">
+      <button
+        type="button"
+        data-testid="stage-interest-toggle"
+        aria-expanded={stageInterestOpen}
+        onClick={() => setStageInterestOpen((open) => !open)}
+        className={cn(
+          "inline-flex min-h-[36px] items-center gap-1.5 rounded-input border border-subtle bg-surface px-3 py-1 text-xs font-extrabold text-ink hover:border-action",
+          FOCUS_RING,
+        )}
+      >
+        Theme: {activeStageInterestLabel} · Change interest
+      </button>
+      {effectiveTeachingInterest !== null && (
+        <button
+          type="button"
+          data-testid="stage-use-plain"
+          onClick={() => {
+            setStageInterestOverride(null);
+            setStageInterestOpen(false);
+          }}
+          className={cn(
+            "inline-flex min-h-[36px] items-center rounded-input border border-subtle bg-white px-2.5 py-1 text-xs font-bold text-muted hover:text-ink",
+            FOCUS_RING,
+          )}
+        >
+          Use plain
+        </button>
+      )}
+      {stageInterestOpen && (
+        <div
+          role="radiogroup"
+          aria-label="Choose interest theme or plain view"
+          data-testid="stage-interest-menu"
+          className="absolute right-0 top-full z-30 mt-1.5 flex min-w-[220px] flex-wrap gap-1.5 rounded-lg border border-subtle bg-white p-2.5 shadow-card"
+        >
+          {STAGE_INTEREST_OPTIONS.map((opt) => {
+            const selected = (effectiveTeachingInterest ?? null) === opt.slug;
+            return (
+              <button
+                key={opt.slug ?? "plain"}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                data-testid={`stage-interest-option-${opt.slug ?? "plain"}`}
+                onClick={() => {
+                  setStageInterestOverride(opt.slug);
+                  setStageInterestOpen(false);
+                }}
+                className={cn(
+                  "min-h-[36px] rounded-input border px-3 text-xs font-bold",
+                  selected ? "border-action bg-surface text-ink" : "border-subtle bg-white text-muted hover:text-ink",
+                )}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+
+  const agentRefusalBanner = view.agentRefusal ? (
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="lesson-agent-refusal"
+      data-refusal-code={view.agentRefusal.code}
+      className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950"
+    >
+      <span>
+        {view.agentRefusal.retryable
+          ? "Your helper is taking a quick pause — your work is safe. You can keep going or refresh."
+          : "Your learning plan was just updated. Your work so far is saved — head back to your tutors when you're ready."}
+      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        {view.agentRefusal.retryable ? (
+          <button
+            type="button"
+            data-testid="lesson-agent-refusal-retry"
+            onClick={() => view.start()}
+            className="min-h-[36px] rounded-input bg-action px-3 py-1 text-xs font-bold text-white"
+          >
+            {t("tryAgain")}
+          </button>
+        ) : (
+          <Link
+            href="/learner/stages"
+            data-testid="lesson-agent-refusal-back"
+            className="inline-flex min-h-[36px] items-center rounded-input bg-action px-3 py-1 text-xs font-bold text-white"
+          >
+            Back to tutors
+          </Link>
+        )}
+        {view.dismissAgentRefusal && (
+          <button
+            type="button"
+            onClick={view.dismissAgentRefusal}
+            className="min-h-[36px] rounded-input border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-amber-950"
+          >
+            Dismiss
+          </button>
+        )}
+      </div>
+    </div>
+  ) : null;
+
   const canvas = (
     <div className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       {lesson.teaching?.realization ? (
@@ -1138,6 +1292,7 @@ export function LessonShellClient({
             {t("noHintPenaltyBadge")}
           </span>
         )}
+        {!stageEnabled && stageInterestControl}
         {/* Invariant W1: absent from the DOM (not hidden) until START_LESSON —
             the welcome screen shows the roadmap with zero fill, no numerals. */}
         {showStepCounter && !stageEnabled && (
@@ -1283,7 +1438,7 @@ export function LessonShellClient({
             onDiscardUnverified={view.discardAttempt}
             hostUnavailable={attemptUnavailable}
             hostPending={attemptPending}
-            teachingInterest={teachingInterest}
+            teachingInterest={effectiveTeachingInterest}
             hidePicturePicker={serverRealizedTeaching}
             teaching={view.teaching}
             onTeachingEvent={view.teachingEvent}
@@ -1424,25 +1579,36 @@ export function LessonShellClient({
     >
       <AACScanRoot activateKey={[" ", "Enter"]}>
     <div
+      data-stage-interest={effectiveTeachingInterest ?? "plain"}
       className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
       style={{
         ...readingVars,
-        background: rpFlags?.highContrast
-          ? "#FFFFFF"
-          : `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
+        background: rpFlags?.highContrast ? "#FFFFFF" : "var(--canvas)",
       }}
     >
       {stageEnabled ? <StageFrame authority={view}
         minimumTarget={shellPresentation.vars.hitTarget}
-        preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: reducedMotion, soundEnabled: !sound.muted, hapticsEnabled: false, dir: locale === "ar" ? "rtl" : "ltr" }}
+        preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: quietByDefault, soundEnabled: !sound.muted, hapticsEnabled: false, dir: locale === "ar" ? "rtl" : "ltr" }}
         onEvent={(event) => { if (event.type === "EXIT_REQUESTED") void handleExit(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }}
         slots={{
+          breadcrumb: (
+            <>
+              <span>{tutor.subject ?? tutor.name}</span>
+              {lesson.title ? (
+                <>
+                  <span aria-hidden>/</span>
+                  <span style={{ color: "var(--stage-color-accent)" }}>{lesson.title}</span>
+                </>
+              ) : null}
+            </>
+          ),
+          phaseTrack: <StagePhaseTrack stageIndex={view.stageIndex} />,
           prompt: promptText || lesson.title,
           progress: showStepCounter ? <span data-testid={LESSON_IDS.stepCounter} aria-label={t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}>{view.stepIndex + 1} / {lesson.steps.length}</span> : null,
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
-          workspace: <>{offlineBanner}{resumedBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
+          workspace: <>{offlineBanner}{resumedBanner}{agentRefusalBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
@@ -1502,6 +1668,7 @@ export function LessonShellClient({
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
             <ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />
+            {agentRefusalBanner}
             {view.sessionId && <CoLearningLearnerPanel sessionId={view.sessionId} />}
             {/* One polite status line for the MOST RECENT applied agent
                 action (spec §2), shown ~4s, never a spinner, never set for

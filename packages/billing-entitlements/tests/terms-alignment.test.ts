@@ -21,6 +21,7 @@ import assert from "node:assert/strict";
 import {
   PLAN_CATALOG,
   ADDON_CATALOG,
+  FAMILY_TRIAL,
   isAddOnId,
   isPlanId,
   HOUSEHOLD_DISCOUNT_POLICIES,
@@ -35,13 +36,17 @@ test("Free is a $0, per-learner, non-trial subscription that needs no card and d
   assert.equal(free.billingInterval, null); // nothing recurring to convert into
 });
 
-test("paid consumer plans are per-learner with a 14-day trial (the number the Terms name)", () => {
+test("paid consumer plans are per-learner with separate paid checkout (0 provider trial days) and a non-renewing 30-day family trial", () => {
   for (const id of ["pro", "premium"] as const) {
     const p = PLAN_CATALOG[id];
     assert.equal(p.pricingModel, "per_learner", `${id} must be per-learner`);
-    assert.equal(p.trialDays, 14, `${id} trial must be 14 days`);
+    assert.equal(p.trialDays, 0, `${id} paid checkout must not attach a provider auto-converting trial`);
     assert.equal(p.audience, "consumer");
   }
+  assert.equal(FAMILY_TRIAL.durationDays, 30);
+  assert.equal(FAMILY_TRIAL.autoRenews, false);
+  assert.equal(FAMILY_TRIAL.requiresPaymentMethod, false);
+  assert.equal(FAMILY_TRIAL.nextPlan, "free");
 });
 
 test("a graduated household discount exists and only reduces price", () => {

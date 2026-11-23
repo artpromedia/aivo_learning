@@ -183,3 +183,7 @@ export * from "./whole-learner-policy.js";
 // G2 / G8 / G9: immutable Today task occurrences and post-completion optional enrichment (0421).
 export * from "./learner-plan-occurrences.js";
 
+
+// Versioned family offer: Homework Helper monthly meter and parent IEP report
+// bundles (0423).
+export * from "./family-offer.js";

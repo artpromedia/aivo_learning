@@ -55,6 +55,7 @@ import {
   createAppleVerifier,
   getAddOnForAppleProductId,
   getPlanForAppleProductId,
+  resolveAppleProduct,
   type AppleVerifier,
   type AppleVerifierFactory,
   type JWSTransactionDecodedPayload,
@@ -380,6 +381,9 @@ async function reconcileLearner(
       currentPeriodEnd: appleMsToDate(args.decoded.expiresDate),
       cancelAtPeriodEnd: args.cancelAtPeriodEnd,
       selectedSubjects: null,
+      // The verified store product is the purchase record: it names the
+      // offer version the family bought, whatever is on sale now.
+      offerVersion: resolveAppleProduct(args.decoded.productId)?.offerVersion ?? null,
     });
   } catch (err: any) {
     log.warn("apple learner assignment reconcile failed", {

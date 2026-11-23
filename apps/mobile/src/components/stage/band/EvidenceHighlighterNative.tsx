@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../../ApprovedType";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";

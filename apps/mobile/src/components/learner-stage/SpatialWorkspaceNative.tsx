@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Animated, AppState, findNodeHandle, PanResponder, Text, TextInput, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, AppState, findNodeHandle, PanResponder, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { Text, TextInput } from "../ApprovedType";
 import Svg, { Path, Text as SvgText, G } from "react-native-svg";
 import * as Crypto from "expo-crypto";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";

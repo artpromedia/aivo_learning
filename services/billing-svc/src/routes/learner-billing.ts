@@ -22,8 +22,13 @@ import {
   FORBIDDEN_ROLE_CODE,
 } from "@aivo/security";
 import {
+  FAMILY_TRIAL_OFFER_VERSION,
+  displayPriceForOffer,
   getPlanDefinition,
-  getDisplayPrice,
+  isConsumerPlanId,
+  offerTermsFor,
+  planDefinitionForOffer,
+  resolveOfferVersion,
   getSubjectMeta,
   getTutorKeyForSubject,
   getSubjectsForTutor,
@@ -38,7 +43,15 @@ import {
   type SubjectId,
 } from "@aivo/billing-entitlements";
 import { createLogger } from "@aivo/observability";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { learnerParents } from "@aivo/db";
 import { emitBillingAudit } from "../lib/audit.js";
+import { acquisitionOfferVersion } from "../lib/stripe.js";
+import {
+  homeworkHelperUsageView,
+  readHomeworkHelperBalance,
+  type HomeworkHelperUsageView,
+} from "@aivo/entitlement-runtime";
 import {
   loadLearnerRow,
   loadLearnerEffectivePlan,
@@ -51,6 +64,8 @@ import {
   loadWeeklyUsage,
 } from "../lib/learner-access.js";
 import { createUpgradeRequest } from "../lib/upgrade-requests.js";
+
+import { certificationRequestContext, UnsupportedEnrollmentError, withEnrollmentTransaction } from "../lib/enrollment-qualification.js";
 
 const log = createLogger("billing-svc.learner-billing");
 
@@ -72,7 +87,36 @@ const DISTRICT_AUTHORITY_ROLES = new Set([
 // "district" → a district/sponsor admin in the LEARNER'S tenant (read; may
 //              manage only a district-SPONSORED plan, never a family's private
 //              consumer plan). Bare same-tenant membership is NOT a scope.
-type ScopeRole = "admin" | "district" | "parent" | "learner";
+// "coparent" → a second parent holding a live `learner_parents` seat for THIS
+//              learner (read-only). Both parents see the same plan, weekly
+//              balance and reset for the learner; only the account owner can
+//              change the plan or what is paid for. A parent seat never
+//              implies billing ownership.
+type ScopeRole = "admin" | "district" | "parent" | "coparent" | "learner";
+
+/** `learner_parents` statuses that grant a second parent read access. */
+const LIVE_PARENT_SEAT_STATUSES = ["ACCEPTED", "ACTIVE"];
+
+/** Does `userId` hold a live, non-primary-or-primary parent seat for the learner? */
+async function holdsLiveParentSeat(db: any, learnerId: string, userId: string): Promise<boolean> {
+  try {
+    const rows = await db
+      .select({ id: learnerParents.id })
+      .from(learnerParents)
+      .where(
+        and(
+          eq(learnerParents.learnerId, learnerId),
+          eq(learnerParents.userId, userId),
+          inArray(learnerParents.status, LIVE_PARENT_SEAT_STATUSES),
+        ),
+      )
+      .limit(1);
+    return rows.length > 0;
+  } catch {
+    // A failed lookup never widens access: the caller is not a co-parent.
+    return false;
+  }
+}
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
@@ -162,6 +206,12 @@ async function scopeLearner(
     user.tenantId === learner.tenantId
   ) {
     role = "district";
+  } else if (
+    String(user.role ?? "").toUpperCase() === "PARENT" &&
+    user.sub &&
+    (await holdsLiveParentSeat(db, learner.id, user.sub))
+  ) {
+    role = "coparent";
   }
   if (!role) {
     reply.status(403).send({ error: "Access denied" });
@@ -185,6 +235,50 @@ function canManagePlan(role: ScopeRole, eff: { sponsorshipType: string }): boole
 }
 
 export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): void {
+  app.post<{ Params: { learnerId: string }; Body: { planId: "pro" | "premium" } }>(
+    "/api/billing/learners/:learnerId/trial",
+    { schema: {
+      params: { type: "object", required: ["learnerId"], properties: { learnerId: { type: "string", format: "uuid" } } },
+      body: { type: "object", required: ["planId"], additionalProperties: false, properties: { planId: { enum: ["pro", "premium"] } } },
+    } },
+    async (req, reply) => {
+      const scope = await scopeLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const { learner, user } = scope;
+      if (scope.role !== "parent" || user.role !== "PARENT" || !learner.tenantId || user.tenantId !== learner.tenantId)
+        return reply.code(403).send({ code: "owner_required", error: "Only the learner’s account owner can start a trial." });
+      if (acquisitionOfferVersion() !== FAMILY_TRIAL_OFFER_VERSION)
+        return reply.code(409).send({ code: "offer.stale", error: "Refresh the available family plans." });
+      const planId = req.body.planId;
+      try {
+        const row = await withEnrollmentTransaction(db, {
+          operation: "checkout", tenantId: learner.tenantId, learnerId: learner.id, planId,
+          ...certificationRequestContext(user, req.headers, "family-plan-trial"),
+        }, async (tx) => {
+          const result = await tx.execute(sql`SELECT * FROM start_family_plan_trial(
+            ${learner.tenantId}::uuid, ${learner.id}::uuid, ${user.sub}::uuid, ${planId}, ${FAMILY_TRIAL_OFFER_VERSION})`);
+          const record = (result.rows ?? result)[0];
+          if (!record) throw new Error("Missing trial decision");
+          if (record.outcome === "started") await emitBillingAudit(tx, log, {
+            strict: true, eventType: "family.trial_started", tenantId: learner.tenantId, userId: user.sub,
+            resourceId: learner.id, details: { planId, endsAt: new Date(record.ends).toISOString() },
+          });
+          return record;
+        });
+        if (row.outcome === "forbidden") return reply.code(403).send({ code: "owner_required", error: "Family account required." });
+        if (row.outcome !== "started" && row.outcome !== "active")
+          return reply.code(409).send({ code: row.outcome, error: "This household is ineligible for a new trial." });
+        return reply.header("Cache-Control", "no-store").code(row.outcome === "started" ? 201 : 200).send({
+          learnerId: learner.id, planId, startedAt: new Date(row.started).toISOString(),
+          endsAt: new Date(row.ends).toISOString(), autoRenews: false, nextPlan: "free",
+        });
+      } catch (err) {
+        if (err instanceof UnsupportedEnrollmentError) return reply.code(409).send({ code: err.code, error: err.message });
+        throw err;
+      }
+    },
+  );
+
   // GET plan ----------------------------------------------------------------
   app.get<{ Params: { learnerId: string } }>(
     "/api/billing/learners/:learnerId/plan",
@@ -201,14 +295,36 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
       )
         return;
       const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
-      const def = getPlanDefinition(eff.planId);
+      // The offer that governs THIS learner: the version stamped on the
+      // purchase for a paid plan, the offer on sale for Free. The price and
+      // terms below are that offer's, never the offer on sale for a payer.
+      const offer = resolveOfferVersion({
+        planId: eff.planId,
+        storedVersion: eff.source === "assignment" ? eff.planVersion : null,
+        acquisitionVersion: acquisitionOfferVersion(),
+      });
+      const def = planDefinitionForOffer(eff.planId, offer.version);
+      const terms = isConsumerPlanId(eff.planId) ? offerTermsFor(eff.planId, offer.version) : null;
       return {
         learnerId: eff.learnerId,
         planId: eff.planId,
         planVersion: eff.planVersion,
+        offerVersion: offer.version,
+        offerVersionBasis: offer.basis,
+        // True when a paid stamp is not a registered offer: baseline terms
+        // apply and the row is listed for reconciliation.
+        needsReconciliation: offer.needsReconciliation,
         displayName: def.displayName,
-        priceLabel: getDisplayPrice(eff.planId),
+        priceLabel: displayPriceForOffer(eff.planId, offer.version),
+        amountCents: def.amountCents,
+        collaborationLimits: def.collaborationLimits,
+        homeworkHelper: terms?.homeworkHelper ?? null,
+        parentIepReport: terms?.parentIepReport ?? null,
+        // Whether THIS viewer may change the plan (a second parent may not).
+        canManagePlan: canManagePlan(scope.role, eff),
+        viewerRole: scope.role,
         sponsorshipType: eff.sponsorshipType,
+        isFamilyTrial: eff.isFamilyTrial === true,
         status: eff.status,
         source: eff.source,
         cancelAtPeriodEnd: eff.cancelAtPeriodEnd,
@@ -361,6 +477,23 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
       const week = usageWeekKey(now);
       const usage = await loadWeeklyUsage(db, scope.learner.id, week);
       const limit = weeklyAllowanceSeconds(eff.planId);
+      // Homework Helper is a separate monthly allowance; it never draws on
+      // the weekly figures above. `unknown` (never `unlimited`) when the
+      // meter cannot be read, so a client does not show time that may not
+      // be there.
+      let homeworkHelper: HomeworkHelperUsageView | { state: "unknown" };
+      try {
+        homeworkHelper = homeworkHelperUsageView(
+          await readHomeworkHelperBalance(db, {
+            learnerId: scope.learner.id,
+            tenantId: scope.learner.tenantId,
+            at: now,
+          }),
+        );
+      } catch (err) {
+        log.error("homework helper balance unavailable", { learnerId: scope.learner.id, err: String(err) });
+        homeworkHelper = { state: "unknown" };
+      }
       return {
         learnerId: scope.learner.id,
         planId: eff.planId,
@@ -371,6 +504,7 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
         reservedSeconds: usage.reservedSeconds,
         remainingSeconds: remainingSeconds(limit, usage),
         resetsAt: usageWeekResetsAt(now),
+        homeworkHelper,
       };
     },
   );
@@ -397,7 +531,7 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
     }
     const tutorKey = getTutorKeyForSubject(subjectId);
 
-    const { access } = await resolveAccess(db, {
+    const { access, effective } = await resolveAccess(db, {
       learnerId: scope.learner.id,
       tenantId: scope.learner.tenantId,
       tutorKey,
@@ -420,6 +554,7 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
       requestedSubjectId: subjectId,
       requestedTutorKey: tutorKey,
       access,
+      storedPlanVersion: effective.source === "assignment" ? effective.planVersion : null,
     });
 
     await emitBillingAudit(db, log, {

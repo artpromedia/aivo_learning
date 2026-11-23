@@ -197,6 +197,54 @@ export function entitlementForStoreProductId(productId: string): StoreProductEnt
   return null;
 }
 
+/* --------------------- versioned store offer lineage ---------------------- */
+
+/**
+ * Store offer version aligned with `@aivo/billing-entitlements` (`2026-11-21.1`).
+ * The outgoing 2026-08-15.1 ($39.99 / $59.99) packages had no active users and
+ * were removed. New U.S. purchases verify the active 2026-11-21.1 price points
+ * ($119.00 Pro / $149.99 Premium) against the live storefront before purchase.
+ */
+export const ACTIVE_STORE_OFFER_VERSION = "2026-11-21.1" as const;
+
+export type StoreOfferVersion = typeof ACTIVE_STORE_OFFER_VERSION;
+
+export const STORE_USD_LIST_PRICE_CENTS: Readonly<
+  Record<StoreOfferVersion, Readonly<Record<StorePlanId, number>>>
+> = {
+  [ACTIVE_STORE_OFFER_VERSION]: { pro: 11900, premium: 14999 },
+};
+
+export function expectedStoreUsdCents(
+  plan: StorePlanId,
+  offerVersion: StoreOfferVersion = ACTIVE_STORE_OFFER_VERSION,
+): number {
+  return STORE_USD_LIST_PRICE_CENTS[offerVersion][plan];
+}
+
+/**
+ * Verify a native storefront USD price (in minor units/cents) against the
+ * intended offer version. Non-USD storefronts remain localized and pass through
+ * without enforcing U.S. cent equality. Returns `false` when currency is USD
+ * and the storefront price disagrees (fail closed: never silently round or
+ * substitute a web price into a native purchase sheet).
+ */
+export function storefrontPriceMatchesOffer(input: {
+  plan: StorePlanId;
+  currencyCode: string | null | undefined;
+  priceAmountCents: number | null | undefined;
+  offerVersion?: StoreOfferVersion;
+}): boolean {
+  const currency = (input.currencyCode ?? "").trim().toUpperCase();
+  if (!currency || input.priceAmountCents == null || !Number.isFinite(input.priceAmountCents)) {
+    return false;
+  }
+  if (currency !== "USD") {
+    return input.priceAmountCents > 0;
+  }
+  return input.priceAmountCents === expectedStoreUsdCents(input.plan, input.offerVersion);
+}
+
 /* -------------------------- env-var name registry ------------------------- */
 
 /**

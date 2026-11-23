@@ -19,7 +19,8 @@
  * rather than pinning.
  */
 import * as React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 // C03: the rail reads the WIRE lesson/step (vocab, scene speech word,
 // title) — the client shapes carry everything it needs and no key.
 import type { ClientLesson as Lesson, RenderProfile, ClientStep as Step, TutorShellIdentity } from "@aivo/lesson-shell/client";

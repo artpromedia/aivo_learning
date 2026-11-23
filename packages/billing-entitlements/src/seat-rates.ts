@@ -14,8 +14,8 @@
 export const SEAT_LIST_RATE_CURRENCY = "USD" as const;
 
 export const SEAT_LIST_RATE_CENTS: Readonly<Record<string, number>> = {
-  // Family: $39.99/mo per child.
-  family: 3999,
+  // Family (Pro monthly list): $119.00/mo per child.
+  family: 11900,
   // Enterprise contracts are negotiated; this is the list rate (per seat,
   // per month) that applies unless a pool carries an override.
   enterprise: 1000,

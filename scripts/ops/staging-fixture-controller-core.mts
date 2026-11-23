@@ -1231,6 +1231,8 @@ export interface ControllerApi {
       title: string;
       status: string;
       readOnly: boolean;
+      omittedCount?: number;
+      skillsToConfirm?: number;
       units: Array<{ objectives: Array<{ id: string; text: string; sourceAnchor: unknown | null }> }>;
     } | null>;
     /** GET …/versions/:id/objectives/:objectiveId/source — whether the inert source excerpt resolves (200). */
@@ -1682,8 +1684,16 @@ export function curriculumUnassignedArchiveOutcome(
   return { outcome: "failed", status, code };
 }
 
-/** The file name every fixture syllabus upload carries (prepareFixtureCurriculumDrafts). */
+/** The file name plain-text fixture syllabus uploads carry (prepareFixtureCurriculumDrafts). */
 export const CURRICULUM_FIXTURE_FILENAME = "e2e-fixture-curriculum.txt";
+/**
+ * The file name web-handoff fixture syllabus uploads carry: a real minimal DOCX
+ * carrying the same authored text plus one embedded drawing so extraction
+ * honestly records an omitted image section (`images_not_read`), which survives
+ * mobile review-save and surfaces WebHandoffCard (`web-handoff-open`).
+ */
+export const CURRICULUM_HANDOFF_FIXTURE_FILENAME = "e2e-fixture-curriculum.docx";
+const CURRICULUM_HANDOFF_FIXTURE_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 /** At most this many documents are deleted per re-arm; the rest wait for the next one. */
 export const CURRICULUM_DOCUMENT_DELETE_LIMIT = 20;
 
@@ -1728,7 +1738,8 @@ const CURRICULUM_DELETABLE_STATUSES: readonly string[] = ["DRAFT", "PARSING", "N
 
 /**
  * The teacher's documents a re-arm deletes (D13): only the controller's own
- * uploads — file name CURRICULUM_FIXTURE_FILENAME AND a parse result whose
+ * uploads — file name CURRICULUM_FIXTURE_FILENAME (or
+ * CURRICULUM_HANDOFF_FIXTURE_FILENAME) AND a parse result whose
  * version title `curriculumFixtureTitle` generated (that title names the flow
  * and platform). Per (flow, platform) the NEWEST upload is kept; every older
  * one is a candidate, unless its draft is one this run resolved (`keep`), its
@@ -1747,7 +1758,7 @@ export function curriculumDocumentDeleteCandidates(
   const versionById = new Map(versions.map((v) => [v.id, v]));
   const groups = new Map<string, Array<{ id: string; slot: string; platform: string; uploadedAt: string; at: number; versionId: string }>>();
   for (const d of documents) {
-    if (d.fileName !== CURRICULUM_FIXTURE_FILENAME) continue;
+    if (d.fileName !== CURRICULUM_FIXTURE_FILENAME && d.fileName !== CURRICULUM_HANDOFF_FIXTURE_FILENAME) continue;
     const versionId = d.parseJob?.resultVersionId;
     const version = versionId ? versionById.get(versionId) : undefined;
     const parts = version ? CURRICULUM_FIXTURE_TITLE_PARTS_RE.exec(version.title) : null;
@@ -1815,8 +1826,99 @@ export function curriculumFixtureSource(title: string): string {
   ].join("\n");
 }
 
+function xmlEscape(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function crc32(buf: Buffer): number {
+  let crc = 0xffffffff;
+  for (let i = 0; i < buf.length; i += 1) {
+    crc ^= buf[i]!;
+    for (let b = 0; b < 8; b += 1) {
+      crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+    }
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
 /**
- * Upload one fixture syllabus per title as the teacher, then wait (ONE
+ * Minimal dependency-free DOCX carrying the exact `curriculumFixtureSource`
+ * text plus one `<w:drawing/>` placeholder. Through family-svc's ordinary
+ * `extractSyllabusText` DOCX extractor, this yields the identical authored
+ * syllabus text AND `omitted: [{ label: "Embedded images (1)", reason: "images_not_read" }]`,
+ * which survives `review-save` and surfaces `WebHandoffCard` (`web-handoff-open`)
+ * in `teacher-curriculum-web-handoff` (exact-release 44861401537 android-shard1).
+ */
+export function curriculumFixtureHandoffDocx(title: string): Buffer {
+  const paragraphs = curriculumFixtureSource(title)
+    .trimEnd()
+    .split("\n")
+    .map((line) => `<w:p><w:r><w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r></w:p>`)
+    .join("");
+  const xml = Buffer.from(
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
+      `<w:body>${paragraphs}<w:p><w:r><w:drawing/></w:r></w:p></w:body></w:document>`,
+    "utf8",
+  );
+  const name = Buffer.from("word/document.xml", "utf8");
+  const sum = crc32(xml);
+
+  const lfh = Buffer.alloc(30 + name.length);
+  lfh.writeUInt32LE(0x04034b50, 0);
+  lfh.writeUInt16LE(20, 4); // version needed
+  lfh.writeUInt16LE(0, 6); // flags
+  lfh.writeUInt16LE(0, 8); // stored (no compression)
+  lfh.writeUInt16LE(0, 10);
+  lfh.writeUInt16LE(0, 12);
+  lfh.writeUInt32LE(sum, 14);
+  lfh.writeUInt32LE(xml.length, 18);
+  lfh.writeUInt32LE(xml.length, 22);
+  lfh.writeUInt16LE(name.length, 26);
+  lfh.writeUInt16LE(0, 28);
+  name.copy(lfh, 30);
+
+  const cdfh = Buffer.alloc(46 + name.length);
+  cdfh.writeUInt32LE(0x02014b50, 0);
+  cdfh.writeUInt16LE(20, 4); // version made by
+  cdfh.writeUInt16LE(20, 6); // version needed
+  cdfh.writeUInt16LE(0, 8);
+  cdfh.writeUInt16LE(0, 10); // stored
+  cdfh.writeUInt16LE(0, 12);
+  cdfh.writeUInt16LE(0, 14);
+  cdfh.writeUInt32LE(sum, 16);
+  cdfh.writeUInt32LE(xml.length, 20);
+  cdfh.writeUInt32LE(xml.length, 24);
+  cdfh.writeUInt16LE(name.length, 28);
+  cdfh.writeUInt16LE(0, 30);
+  cdfh.writeUInt16LE(0, 32);
+  cdfh.writeUInt16LE(0, 34);
+  cdfh.writeUInt16LE(0, 36);
+  cdfh.writeUInt32LE(0, 38);
+  cdfh.writeUInt32LE(0, 42); // LFH offset
+  name.copy(cdfh, 46);
+
+  const cdOffset = lfh.length + xml.length;
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(0, 4);
+  eocd.writeUInt16LE(0, 6);
+  eocd.writeUInt16LE(1, 8);
+  eocd.writeUInt16LE(1, 10);
+  eocd.writeUInt32LE(cdfh.length, 12);
+  eocd.writeUInt32LE(cdOffset, 16);
+  eocd.writeUInt16LE(0, 20);
+
+  return Buffer.concat([lfh, xml, cdfh, eocd]);
+}
+
+/**
+ * Upload one fixture syllabus per draft as the teacher, then wait (ONE
  * bounded window for the whole batch — the parse jobs run concurrently) for
  * the ordinary parse jobs to produce their NEEDS_REVIEW drafts. Returns
  * title → new version id, with the teacher's documents as the last poll read
@@ -1827,15 +1929,18 @@ export function curriculumFixtureSource(title: string): string {
 async function prepareFixtureCurriculumDrafts(
   curriculum: NonNullable<ControllerApi["teacherCurriculum"]>,
   session: Session,
-  titles: readonly string[],
+  targets: ReadonlyArray<{ slot: string; title: string }>,
   deps: ControllerDeps,
 ): Promise<{ prepared: Map<string, string>; documents: Awaited<ReturnType<NonNullable<ControllerApi["teacherCurriculum"]>["documents"]>> }> {
   const pending = new Map<string, string>(); // documentId → title
-  for (const title of titles) {
+  for (const { slot, title } of targets) {
+    const isHandoff = slot === "handoff";
     const uploaded = await curriculum.uploadDocument(session, {
-      filename: CURRICULUM_FIXTURE_FILENAME,
-      contentType: "text/plain",
-      contentBase64: Buffer.from(curriculumFixtureSource(title), "utf8").toString("base64"),
+      filename: isHandoff ? CURRICULUM_HANDOFF_FIXTURE_FILENAME : CURRICULUM_FIXTURE_FILENAME,
+      contentType: isHandoff ? CURRICULUM_HANDOFF_FIXTURE_MIME : "text/plain",
+      contentBase64: isHandoff
+        ? curriculumFixtureHandoffDocx(title).toString("base64")
+        : Buffer.from(curriculumFixtureSource(title), "utf8").toString("base64"),
       title,
       subject: "math",
       gradeLevel: "3",
@@ -4212,16 +4317,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  const convergeProEntitlement = async (learnerId: string, leaseResource: "tenant.entitlements" | "invite.collaboration") => {
+  const convergePlanEntitlement = async (
+    learnerId: string,
+    leaseResource: "tenant.entitlements" | "invite.collaboration",
+    planId: "pro" | "premium",
+  ) => {
     if (!api.billing) throw new Error("ordinary billing subjects read is not wired");
     let subjects = await api.billing.subjects(session!, learnerId);
     let repaired = false;
-    if (subjects.planId !== "pro" && convergesMutable && holdsResource(leaseResource)) {
+    if (subjects.planId !== planId && convergesMutable && holdsResource(leaseResource)) {
       if (!api.fixtures?.proEntitlement || !api.fixtures.proEntitlementLocal) {
-        throw new Error("Pro fixture operations are not wired (family-svc + web stores)");
+        throw new Error("Plan fixture operations are not wired (family-svc + web stores)");
       }
-      await api.fixtures.proEntitlement({ learnerId, planId: "pro" });
-      await api.fixtures.proEntitlementLocal({ learnerId, planId: "pro" });
+      await api.fixtures.proEntitlementLocal({ learnerId, planId });
+      await api.fixtures.proEntitlement({ learnerId, planId });
       subjects = await api.billing.subjects(session!, learnerId);
       repaired = true;
     }
@@ -4277,7 +4386,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (verb !== "cleanup") {
         // Both fixture endpoints update only this learner's assignment; its
         // plan and caregiver seat share the exclusive invitation lease.
-        const { subjects } = await convergeProEntitlement(collaborationId, "invite.collaboration");
+        const { subjects } = await convergePlanEntitlement(collaborationId, "invite.collaboration", "pro");
         if (subjects.planId !== "pro") {
           throw new Error(`learner.collaboration requires an active Pro entitlement; ordinary billing read reports ${subjects.planId} (run converge with the invite.collaboration lease)`);
         }
@@ -5002,7 +5111,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── care-team.beta.teacher-seat — Pro entitlement + genuinely free seat ────
+  // ── care-team.beta.teacher-seat — Premium entitlement + genuinely free seat ────
   diagAlias("care-team.beta.teacher-seat");
   if (!sel("care-team.beta.teacher-seat")) {
     /* excluded by --only */
@@ -5013,15 +5122,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      const { subjects, repaired } = await convergeProEntitlement(betaId, "tenant.entitlements");
+      const { subjects, repaired } = await convergePlanEntitlement(betaId, "tenant.entitlements", "premium");
       if (repaired) action = "created";
-      const hasPro = subjects.planId === "pro";
+      const hasPremium = subjects.planId === "premium";
       postcondition(
         "beta.entitlement.exact",
-        hasPro,
-        hasPro
-          ? "learner.beta holds the non-chargeable Pro entitlement (ordinary billing subjects read)"
-          : `learner.beta ordinary billing subjects read reports planId=${subjects.planId}; requires pro`,
+        hasPremium,
+        hasPremium
+          ? "learner.beta holds the non-chargeable Premium entitlement (ordinary billing subjects read)"
+          : `learner.beta ordinary billing subjects read reports planId=${subjects.planId}; requires premium`,
       );
 
       const configuredEmail = env.MAESTRO_CARE_TEAM_INVITE_EMAIL;
@@ -5090,12 +5199,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             : teacherConflictDetail
           : teacherConflictDetail,
       );
-      if (hasPro && seatFree && noOtherTeacher) {
+      if (hasPremium && seatFree && noOtherTeacher) {
         put(
           "care-team.beta.teacher-seat",
           action,
           verified(
-            `learner.beta is Pro and has a genuinely free teacher seat (ordinary member and roles.teacher.availableCount reads); removed ${staleFixtureMembers.length} exact-email fixture member(s)`,
+            `learner.beta is Premium and has a genuinely free teacher seat (ordinary member and roles.teacher.availableCount reads); removed ${staleFixtureMembers.length} exact-email fixture member(s)`,
           ),
           { learnerId: betaId },
           { ...seatState, exactEmailRowsRemoved: staleFixtureMembers.length },
@@ -5107,7 +5216,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           failedV(
             teacherConflict
               ? teacherConflictDetail
-              : `learner.beta ordinary plan=${subjects.planId}, teacher.availableCount=${String(seat.teacherAvailableCount)}; requires Pro and at least one free seat`,
+              : `learner.beta ordinary plan=${subjects.planId}, teacher.availableCount=${String(seat.teacherAvailableCount)}; requires Premium and at least one free seat`,
           ),
           { learnerId: betaId },
           seatState,
@@ -5682,7 +5791,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const curriculum = api.teacherCurriculum;
       const teacherSession = await api.family.tokenSession(teacherEmail, teacherPassword);
       /** Why `versionId` is NOT a publishable fixture draft, or null when it is. */
-      const notPublishable = async (versionId: string): Promise<string | null> => {
+      const notPublishable = async (versionId: string, slot: string): Promise<string | null> => {
         const detail = await curriculum.version(teacherSession, versionId);
         if (!detail) return `version ${versionId} is not readable by the fixture teacher (404)`;
         if (detail.readOnly || !CURRICULUM_PUBLISHABLE_STATUSES.includes(detail.status)) {
@@ -5694,6 +5803,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           return `version ${versionId}'s objective 1-1 already reads "${CURRICULUM_FLOW_AUTHORED_TEXT}" (a previous run saved it) — typing it again would never make the draft dirty`;
         }
         if (!objective.sourceAnchor) return `version ${versionId}'s objective 1-1 has no source anchor for the web hand-off flow`;
+        if (
+          slot === "handoff" &&
+          detail.omittedCount !== undefined &&
+          detail.skillsToConfirm !== undefined &&
+          detail.omittedCount === 0 &&
+          detail.skillsToConfirm === 0
+        ) {
+          return `version ${versionId} has 0 omitted sections and 0 skills to confirm — SourceView hides WebHandoffCard (web-handoff-open)`;
+        }
         const source = await curriculum.objectiveSource(teacherSession, versionId, objective.id);
         if (!source.ok) return `version ${versionId}'s objective 1-1 source excerpt does not resolve (HTTP ${source.status})`;
         return null;
@@ -5736,7 +5854,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             idKey: curriculumResolvedIdKey(slot, platform),
             title,
             versionId,
-            reason: versionId ? await notPublishable(versionId) : `no fixture curriculum draft titled "${title}" exists`,
+            reason: versionId ? await notPublishable(versionId, slot) : `no fixture curriculum draft titled "${title}" exists`,
             rearmed: false,
             previous: versionId,
           });
@@ -5763,12 +5881,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const stale = drafts.filter((d) => d.reason !== null);
       let documentsAfterRearm: Awaited<ReturnType<typeof curriculum.documents>> | null = null;
       if (stale.length > 0 && mayRearm) {
-        const { prepared: fresh, documents: polled } = await prepareFixtureCurriculumDrafts(curriculum, teacherSession, stale.map((d) => d.title), deps);
+        const { prepared: fresh, documents: polled } = await prepareFixtureCurriculumDrafts(
+          curriculum,
+          teacherSession,
+          stale.map((d) => ({ slot: d.slot, title: d.title })),
+          deps,
+        );
         documentsAfterRearm = polled;
         for (const d of stale) {
           d.versionId = fresh.get(d.title) ?? null;
           d.rearmed = true;
-          d.reason = d.versionId ? await notPublishable(d.versionId) : `the re-arm produced no draft for "${d.title}"`;
+          d.reason = d.versionId ? await notPublishable(d.versionId, d.slot) : `the re-arm produced no draft for "${d.title}"`;
         }
       }
       // PRUNE (D13): every re-arm adds one document and one draft per stale

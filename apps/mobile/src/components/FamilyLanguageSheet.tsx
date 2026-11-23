@@ -12,7 +12,8 @@
  * says so, and nothing is written until the guardian confirms.
  */
 import * as React from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import {

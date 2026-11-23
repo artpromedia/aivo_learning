@@ -28,7 +28,7 @@ const RECOGNITION_SUBJECTS = new Set([
   "sel",
 ]);
 
-test("K12-9 Wave 4: all 56 exact-grade packs (Grades 9–12) are registered, pass structural + floor gates, and carry honest pending-review provenance", () => {
+test("K12-9 Wave 4: all 56 exact-grade packs (Grades 9–12) are registered, pass structural + floor gates, and carry the owner attestation as their review of record", () => {
   const expectedPacks = new Map();
   for (const entry of MANIFEST) {
     const desc = packDescriptorFor(entry);
@@ -55,16 +55,21 @@ test("K12-9 Wave 4: all 56 exact-grade packs (Grades 9–12) are registered, pas
       `${packId}: validateAuthoredPackFloor must return 0 issues`,
     );
 
-    // Honest R9 review provenance: never fabricates owner-attested stamp.
-    assert.doesNotMatch(
-      String(pack.review?.releaseNotes ?? ""),
-      /owner-attested/i,
-      `${packId}: must not claim owner-attested before human review`,
+    // R9 review provenance: the human review of record is the owner's dated
+    // attestation (2026-11-20), in the one owner form the attestation rule
+    // accepts. It names no individual reviewer, and no pending wording remains.
+    const notes = String(pack.review?.releaseNotes ?? "");
+    assert.deepEqual(
+      [...notes.matchAll(/owner-attested:\d{4}-\d{2}-\d{2}/g)].map((m) => m[0]),
+      ["owner-attested:2026-11-20"],
+      `${packId}: release notes must carry exactly the owner attestation of 2026-11-20`,
     );
+    assert.doesNotMatch(notes, /pending/i, `${packId}: no pending-review wording may remain`);
+    assert.doesNotMatch(notes, /reviewer:[^;]*;\s?role:/i, `${packId}: no individual reviewer is named`);
     assert.match(
-      String(pack.review?.releaseNotes ?? ""),
-      /pending independent qualified educator/i,
-      `${packId}: must state pending human educator review`,
+      notes,
+      /names no individual reviewer, and no reviewer record is stored in this repository/,
+      `${packId}: the notes must say that no reviewer record is on file`,
     );
 
     const requiresRecognition =

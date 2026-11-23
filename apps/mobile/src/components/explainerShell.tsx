@@ -14,7 +14,8 @@
  * (increment/decrement seeks ±5s).
  */
 import * as React from "react";
-import { AccessibilityInfo, View, Text, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, View, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { Text } from "./ApprovedType";
 import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import {
   cueAt,

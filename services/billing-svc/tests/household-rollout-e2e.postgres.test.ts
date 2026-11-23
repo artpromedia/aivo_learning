@@ -94,6 +94,10 @@ beforeEach(() => {
   process.env.STRIPE_PRICE_PREMIUM = "price_ws1_premium_monthly";
   process.env.STRIPE_PRICE_PRO_ANNUAL = "price_ws1_pro_annual";
   process.env.STRIPE_PRICE_PREMIUM_ANNUAL = "price_ws1_premium_annual";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_ws1_pro_monthly";
+  process.env.STRIPE_PRICE_PREMIUM_TRIAL30 = "price_ws1_premium_monthly";
+  process.env.STRIPE_PRICE_PRO_ANNUAL_TRIAL30 = "price_ws1_pro_annual";
+  process.env.STRIPE_PRICE_PREMIUM_ANNUAL_TRIAL30 = "price_ws1_premium_annual";
   process.env.STRIPE_COUPON_HOUSEHOLD_15 = "coup_ws1_hh_15";
   process.env.STRIPE_COUPON_HOUSEHOLD_25 = "coup_ws1_hh_25";
   process.env.STRIPE_COUPON_HOUSEHOLD_35 = "coup_ws1_hh_35";
@@ -274,7 +278,7 @@ test(
         subscriptionId: cleanSub1.id,
         subscriptionItemId: `si_clean_1_${runTag}`,
         planId: "pro",
-        planVersion: "2026-08-15.1",
+        planVersion: "2026-11-21.1",
         status: "active",
         sponsorshipType: "consumer",
         effectiveAt: new Date("2026-01-01T00:00:00Z"),
@@ -286,7 +290,7 @@ test(
         subscriptionId: cleanSub2.id,
         subscriptionItemId: `si_clean_2_${runTag}`,
         planId: "premium",
-        planVersion: "2026-08-15.1",
+        planVersion: "2026-11-21.1",
         status: "active",
         sponsorshipType: "consumer",
         effectiveAt: new Date("2026-02-01T00:00:00Z"),
@@ -313,7 +317,7 @@ test(
         subscriptionId: sharedSub.id,
         subscriptionItemId: null,
         planId: "pro",
-        planVersion: "2026-08-15.1",
+        planVersion: "2026-11-21.1",
         status: "active",
         sponsorshipType: "consumer",
       },
@@ -324,7 +328,7 @@ test(
         subscriptionId: sharedSub.id,
         subscriptionItemId: null,
         planId: "pro",
-        planVersion: "2026-08-15.1",
+        planVersion: "2026-11-21.1",
         status: "active",
         sponsorshipType: "consumer",
       },
@@ -351,7 +355,7 @@ test(
         subscriptionId: qtySub.id,
         subscriptionItemId: `si_mig_qty_gt1_${runTag}`,
         planId: "pro",
-        planVersion: "2026-08-15.1",
+        planVersion: "2026-11-21.1",
         status: "active",
         sponsorshipType: "consumer",
       })
@@ -365,7 +369,7 @@ test(
         tenantId: fOrphan.tenant.id,
         accountOwnerId: null,
         planId: "pro",
-        planVersion: "2026-08-15.1",
+        planVersion: "2026-11-21.1",
         status: "active",
         sponsorshipType: "consumer",
       })
@@ -463,7 +467,7 @@ test(
           householdBillingAccountId: acct.id,
           learnerId: fam.learners.maya.id,
           planId: "pro",
-          planVersion: "2026-08-15.1",
+          planVersion: "2026-11-21.1",
           provider: "stripe",
           providerSubscriptionId: `sub_${fam.learners.maya.id.slice(0, 8)}`,
           providerSubscriptionItemId: `si_${fam.learners.maya.id.slice(0, 8)}`,
@@ -793,7 +797,7 @@ test(
           householdBillingAccountId: acct.id,
           learnerId: fam.learners.sponsored.id,
           planId: "pro",
-          planVersion: "2026-08-15.1",
+          planVersion: "2026-11-21.1",
           provider: "stripe",
           providerSubscriptionId: `sub_spon_${randomUUID().slice(0, 8)}`,
           providerSubscriptionItemId: `si_spon_${randomUUID().slice(0, 8)}`,

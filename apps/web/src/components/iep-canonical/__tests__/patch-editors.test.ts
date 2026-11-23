@@ -273,4 +273,35 @@ describe("validateFields — problems point at the control that caused them", ()
       }
     }
   });
+
+  it("set_effective_start marks to.effectiveStart required, explains base-start/plan-end bounds, and validates dates", () => {
+    const effPatch: IepPatch = {
+      kind: "set_effective_start",
+      from: { effectiveStart: "2026-09-01" },
+      to: { effectiveStart: "2027-01-15" },
+    };
+    const spec = fields(effPatch);
+    expect(spec.fields).toHaveLength(1);
+    expect(spec.fields[0]).toMatchObject({
+      path: "to.effectiveStart",
+      kind: "date",
+      required: true,
+    });
+    expect(spec.fields[0]!.hint).toMatch(/cannot precede the base/i);
+    expect(spec.fields[0]!.hint).toMatch(/after the plan/i);
+    expect(spec.fields.some((f) => f.path.startsWith("from"))).toBe(false);
+
+    // Cleared value is rejected as required.
+    const cleared = writeValue(effPatch, "to.effectiveStart", "");
+    expect(validateFields(fields(cleared), cleared).some((p) => p.path === "to.effectiveStart" && /required/i.test(p.message))).toBe(true);
+
+    // Date preceding base effectiveStart is rejected.
+    const tooEarly = writeValue(effPatch, "to.effectiveStart", "2026-08-15");
+    expect(validateFields(fields(tooEarly), tooEarly).some((p) => p.path === "to.effectiveStart" && /precede/i.test(p.message))).toBe(true);
+
+    // Valid future date passes both validateFields and the canonical schema.
+    const valid = writeValue(effPatch, "to.effectiveStart", "2027-02-01");
+    expect(validateFields(fields(valid), valid)).toHaveLength(0);
+    expect(iepPatchSchema.safeParse(valid).success).toBe(true);
+  });
 });

@@ -19,7 +19,7 @@ type Size = "hero" | "default" | "compact" | "header";
 type Surface = "light" | "dark";
 
 const BASE =
-  "inline-flex items-center justify-center gap-1.5 max-w-full text-center sm:whitespace-nowrap rounded-chip font-body font-bold transition duration-fast ease-out motion-reduce:transition-none hit-target focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+  "inline-flex items-center justify-center gap-1.5 max-w-full text-center sm:whitespace-nowrap rounded-full font-body font-bold transition duration-fast ease-out motion-reduce:transition-none hit-target focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 const SIZES: Record<Size, string> = {
   hero: "px-[26px] py-3.5 text-base",
@@ -31,15 +31,15 @@ const SIZES: Record<Size, string> = {
 const VARIANTS: Record<Variant, Record<Surface, string>> = {
   primary: {
     light: "bg-action text-action-fg hover:bg-action-hover",
-    dark: "bg-action text-action-fg hover:bg-action-hover",
+    dark: "bg-canvas text-ink hover:bg-card",
   },
   secondary: {
-    light: "border border-default bg-card text-ink hover:bg-surface-hover",
-    dark: "border border-glass-cta bg-glass-weak text-ink-inverse hover:bg-glass",
+    light: "border border-default bg-card text-ink hover:border-action hover:text-action",
+    dark: "border border-white/40 bg-transparent text-white hover:bg-white/10",
   },
   tertiary: {
-    light: "text-ink hover:text-ink-2 px-0 py-2",
-    dark: "text-ink-inverse hover:text-white px-0 py-2",
+    light: "text-action underline underline-offset-4 hover:text-action-hover px-0 py-2",
+    dark: "text-white underline underline-offset-4 hover:text-canvas px-0 py-2",
   },
 };
 

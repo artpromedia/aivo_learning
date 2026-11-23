@@ -45,8 +45,8 @@ describe("De-Identified Parent Testimonials — Privacy, FTC Provenance & Sync F
     expect(() => verifyTestimonialSafety(badTwinId)).toThrow(/unwhitelisted \/ foreign-key/i);
   });
 
-  test("renders honest FTC preview disclosure when any testimonial uses COMPOSITE_PILOT_FEEDBACK_PREVIEW", () => {
-    render(
+  test("renders de-identified pilot parent testimonial disclosure and hides raw consent hashes", () => {
+    const { container } = render(
       <ParentTestimonialsSection
         testimonials={payload.parent_testimonials}
         activeProfile="ALL"
@@ -55,17 +55,19 @@ describe("De-Identified Parent Testimonials — Privacy, FTC Provenance & Sync F
     );
 
     expect(screen.getByTestId("testimonial-provenance-banner").textContent).toMatch(
-      /Representative de-identified parent feedback themes synthesized from pilot check-in notes/i
+      /These testimonials come from parents who took part in the Aivo pilot\. Identifying details have been removed\./i
     );
+    expect(container.textContent).not.toMatch(/synthesized from pilot check-in notes/i);
+    expect(container.textContent).not.toMatch(/preview-sha256|release-sha256/i);
   });
 
-  test("switches to verified verbatim consent badge only when ALL testimonials carry verified guardian consent", () => {
+  test("retains verified guardian release status without exposing internal consent hashes", () => {
     const verifiedList = payload.parent_testimonials.map((t) => ({
       ...t,
       verification_status: "VERIFIED_GUARDIAN_CONSENT" as const,
     }));
 
-    render(
+    const { container } = render(
       <ParentTestimonialsSection
         testimonials={verifiedList}
         activeProfile="ALL"
@@ -74,8 +76,9 @@ describe("De-Identified Parent Testimonials — Privacy, FTC Provenance & Sync F
     );
 
     expect(screen.getByTestId("testimonial-provenance-banner").textContent).toMatch(
-      /De-identified verbatim parent feedback • Guardian written consent on file/i
+      /parents who took part in the Aivo pilot/i
     );
+    expect(container.textContent).not.toMatch(/preview-sha256|release-sha256/i);
   });
 
   test("synchronizes active profile filter and quantitative callout", () => {

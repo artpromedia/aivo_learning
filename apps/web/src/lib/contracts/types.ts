@@ -401,6 +401,8 @@ export interface TeamEntitlements {
   learnerId: ID;
   planId: "free" | "pro" | "premium" | "enterprise";
   sponsorshipType: "free" | "consumer" | "enterprise";
+  offerVersion?: string;
+  offerVersionBasis?: "stamped" | "baseline_default" | "acquisition";
   roles: Record<CollaborationSeatRole, RoleSeatEntitlement>;
 }
 
@@ -1029,7 +1031,7 @@ export interface BillingPlan {
   id: PlanId; name: string; pricePerMonth: number;
   /** Exact catalog amount in cents (null for contract-priced Enterprise). */
   amountCents: number | null;
-  /** Catalog display price, e.g. "$39.99/learner/month" — never re-derive. */
+  /** Catalog display price, e.g. "$119/learner/month" — never re-derive. */
   priceLabel: string;
   /** Billing interval ("month" | "none"). */
   interval: string;
@@ -1095,11 +1097,17 @@ export interface Invoice { id: ID; date: ISODate; amount: string; status: "paid"
 export type LearnerPlanId = "free" | "pro" | "premium" | "enterprise";
 
 export interface LearnerPlanInfo {
+  isFamilyTrial?: boolean;
+  canManagePlan?: boolean;
   learnerId: ID;
   planId: LearnerPlanId;
   planVersion: string;
+  offerVersion?: string;
+  offerVersionBasis?: "stamped" | "baseline_default" | "acquisition";
+  needsReconciliation?: boolean;
   displayName: string;
   priceLabel: string;
+  amountCents?: number | null;
   sponsorshipType: "free" | "consumer" | "enterprise";
   status: string;
   source: "assignment" | "tenant" | "none";
@@ -1107,11 +1115,27 @@ export interface LearnerPlanInfo {
   currentPeriodEnd: string | null;
   selectedSubjects: string[];
   selectableSubjectLimit: number;
+  collaborationLimits?: {
+    parent: number | null;
+    caregiver: number | null;
+    therapist: number | null;
+    teacher: number | null;
+  };
+  homeworkHelper?: {
+    access: "unavailable" | "limited" | "unlimited";
+    monthlyActiveSeconds: number | null;
+    drawsOnWeeklyLearningPool: boolean;
+  } | null;
+  parentIepReport?: {
+    access: "unavailable" | "included";
+    cadence: "none" | "on_demand" | "monthly" | "weekly";
+  } | null;
 }
 
 export interface LearnerUsageInfo {
   learnerId: ID;
   planId: LearnerPlanId;
+  offerVersion?: string;
   usageWeek: string;
   usageLimited: boolean;
   weeklyLimitSeconds: number | null;
@@ -1119,6 +1143,15 @@ export interface LearnerUsageInfo {
   reservedSeconds: number;
   remainingSeconds: number | null;
   resetsAt: string | null;
+  homeworkHelper?: {
+    access: "unavailable" | "limited" | "unlimited" | "unknown";
+    monthlyLimitSeconds: number | null;
+    usedSeconds: number;
+    remainingSeconds: number | null;
+    resetsAt: string | null;
+    periodStart?: string | null;
+    periodEnd?: string | null;
+  } | null;
 }
 
 export interface LearnerSubjectOption { id: string; name: string }
@@ -1723,7 +1756,7 @@ export interface IEPMeeting {
 }
 export interface IEPSigner {
   id: ID; name: string; role: string; initials: string; avatarColor: string;
-  signed: boolean; date?: string;
+  signed: boolean; date?: string; personId?: string;
 }
 /** AIVO dynamic-update proposal requiring N-of-M team agreement before it applies. */
 export interface IEPProposal {

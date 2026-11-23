@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, TextInput, View } from "react-native";
+import { View } from "react-native";
+import { Text, TextInput } from "../ApprovedType";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import { SPEECH_ALTERNATIVE_MAX_LENGTH, SPEECH_SAID_ALOUD } from "@aivo/stage-runtime/learner";
 import type { WorkspaceDraft } from "@aivo/tutor-surface-protocol";

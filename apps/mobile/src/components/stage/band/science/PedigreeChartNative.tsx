@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../../../ApprovedType";
 import Svg, { Circle, Defs, Line, Path, Pattern, Polygon, Rect, Text as SvgText } from "react-native-svg";
 import { useTranslations } from "@mobile/i18n";
 import { KitNativeButton } from "../../kit/kitNativeUi";

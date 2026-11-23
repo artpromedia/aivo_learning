@@ -343,7 +343,11 @@
     "finishedCount": "{count} done",
     "deferred": "Rest time. Your next task will be ready later."
   },
-  "learnerStage": { "exit": "Save & exit", "help": "Help", "next": "Next" },
+  "learnerStage": {
+    "exit": "Save & exit",
+    "help": "Help",
+    "next": "Next"
+  },
   "teachingRuntime": {
     "pictureChosenForYou": "Picture chosen for you.",
     "resumeOutcomeNotResumed": "We couldn't resume that lesson, so a new one is ready.",
@@ -1231,7 +1235,7 @@
       "districtAdminRole": "District admin",
       "districtAdminRoleSub": "For district-level administrators.",
       "planStarting": "Starting: {plan}",
-      "planPaidSummary": "14-day free trial — no card required. Then {price}/learner/month.",
+      "planPaidSummary": "30-day free trial — no card required. Then {price}/learner/month.",
       "planFreeSummary": "Free forever — no card, ever. 2 tutors (Sage & Nova) and 60 minutes of learning per week.",
       "planChangeNote": "You’ll confirm or change this during setup."
     },
@@ -1814,7 +1818,7 @@
       "creating": "Adding…",
       "createError": "Couldn’t add the learner — please try again.",
       "doneTitle": "{name} is added! 🎉",
-      "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 14-day free trial. Then a short, calm assessment builds a just-right starting plan.",
+      "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 30-day free trial. Then a short, calm assessment builds a just-right starting plan.",
       "later": "I’ll do this later",
       "choosePlan": "Choose your plan",
       "limitReached": "This account's contract seat limit has been reached, so we couldn’t add {name}. Seats come from your school or district’s contract — one seat per learner.",
@@ -2310,14 +2314,14 @@
     "plan": {
       "eyebrow": "Choose your plan",
       "title": "Pick the plan that fits",
-      "subtitle": "Start on Free, or begin a 14-day free trial of a paid plan. Nothing starts until you confirm your choice.",
+      "subtitle": "Start on Free, or try Pro or Premium free for 30 days (no card required; returns to Free unless you subscribe). Nothing starts until you confirm your choice.",
       "fallbackNotice": "Live pricing couldn’t be loaded — showing the built-in plan catalog.",
       "fromSignup": "Chosen at signup",
       "catalogMismatch": "We couldn't confirm current prices, so paid plans are unavailable right now. You can start on Free.",
       "mostPopular": "Most popular",
       "perLearnerMonth": "/learner/mo",
       "freeForever": "Free forever",
-      "trialBadge": "14-day free trial",
+      "trialBadge": "30-day free trial",
       "cardRequiredNote": "Card required — not charged today",
       "noCardNote": "No card required — ever",
       "learnerLimitOne": "1 learner profile",
@@ -2338,7 +2342,7 @@
       "freeDoneTitle": "You’re all set on Aivo Free",
       "freeDoneBody": "Here’s what’s included today — you can upgrade anytime from Settings → Billing.",
       "freeDoneCta": "Continue to assessment",
-      "trialTitle": "Start your 14-day free trial of {plan}",
+      "trialTitle": "Try {plan} free for 30 days",
       "trialLength": "Your free trial runs for {days} days.",
       "trialIncludes": "Everything listed on the {plan} card is included from day one.",
       "trialCard": "Card required now — you will NOT be charged today.",
@@ -2364,7 +2368,9 @@
       "summaryDiscountAuto": "applied automatically by household position",
       "summaryTotalLabel": "Your household monthly total",
       "ladderBody": "{name} is one learner, one subscription. Add more learners later and each one saves more — automatically, on their own plan's price:",
-      "freeErrContinueNote": "You can keep going now without a confirmed plan and choose one later in Settings → Billing."
+      "freeErrContinueNote": "You can keep going now without a confirmed plan and choose one later in Settings → Billing.",
+      "subscribeSeparately": "Subscribe separately",
+      "paidCheckoutConsent": "I agree to start a paid subscription at the price and billing interval shown at checkout."
     },
     "school": {
       "title": "Where does {name} go to school?",
@@ -16128,7 +16134,8 @@
         "privacy": "Privacy",
         "terms": "Terms",
         "coppa": "COPPA notice",
-        "ferpa": "FERPA notice"
+        "ferpa": "FERPA notice",
+        "familyExperiences": "Family experiences"
       },
       "descriptions": {
         "howItWorks": "From first assessment to daily lessons",
@@ -16928,7 +16935,7 @@
       },
       "cta": {
         "title": "Start free for your family",
-        "body": "A gentler way to learn for your child — start free with no card, or try a paid plan free for 14 days.",
+        "body": "A gentler way to learn for your child — start free with no card, or try a paid plan free for 30 days.",
         "primary": "Start free",
         "primaryHref": "/signup",
         "secondary": "See pricing",
@@ -17692,7 +17699,7 @@
           },
           {
             "q": "How much does it cost?",
-            "a": "Families can start free with no card, or try a paid plan free for 14 days with no card required. School and district pricing is tailored — see the pricing page."
+            "a": "Families can start free with no card, or try a paid plan free for 30 days with no card required. School and district pricing is tailored — see the pricing page."
           }
         ]
       },
@@ -19764,8 +19771,8 @@
       },
       "hero": {
         "eyebrow": "Sensory-aware adaptive learning and learner support",
-        "headline": "Every learner understood. Every lesson adapted. Every adult aligned.",
-        "body": "Aivo gives learners who struggle with conventional instruction personalized daily support, keeps families and educators aligned, and turns learning activity into progress evidence adults can act on.",
+        "headline": "Homework help that starts where your child gets stuck.",
+        "body": "Step-by-step Homework Helper, adapted daily lessons, and clear IEP progress updates so you and your child's care team stay aligned.",
         "card": {
           "title": "Today's plan for Maya",
           "subtitle": "From her Learner Profile · updated after every session",
@@ -19776,8 +19783,8 @@
           "why": "Maya mixed up 3/4 and 4/3 on Tuesday. Nova re-teaches with visual fraction bars before new material.",
           "transparency": "Adults see this reasoning too. Nothing is a black box."
         },
-        "offerDetails": "Create your parent account and choose Aivo Free on the plan screen. No credit card.",
-        "scopeLine": "Educational guidance, not an autism or medical diagnosis.",
+        "offerDetails": "Free assessment. No card needed to start.",
+        "scopeLine": "Educational guidance, not a medical or clinical diagnosis.",
         "forSchools": "Schools & districts",
         "forPartners": "For partners",
         "coach": {
@@ -19789,6 +19796,17 @@
           "question": "Which bar shows three quarters?",
           "planLabel": "Today's plan",
           "caption": "Illustrative screens with a synthetic learner — not product captures."
+        },
+        "fractionDiagram": {
+          "stageLabel": "Homework Helper",
+          "prompt": "Compare 3/4 and 2/3",
+          "tutorHint": "Both bars show the same whole. 3/4 reaches 1/12 farther than 2/3.",
+          "parentNote": "Parent view: Compared fractions with a visual hint.",
+          "toggleShowLabel": "Show 1/12 hint",
+          "toggleHideLabel": "Hide 1/12 hint",
+          "accessibleSummary": "Two equal-sized whole bars aligned from 0 to 1. The top bar shows 3/4 (3 of 4 equal quarters). The bottom bar shows 2/3 (2 of 3 equal thirds). 3/4 reaches 1/12 farther than 2/3.",
+          "wholeLabel": "1 whole",
+          "seeExample": "See a homework example"
         }
       },
       "audience": {
@@ -20089,6 +20107,21 @@
             }
           },
           "ctaNote": "Create your parent account and choose Aivo Free. No credit card. Educational guidance, not a diagnosis."
+        },
+        "reportPreview": {
+          "eyebrow": "Parent IEP progress report",
+          "badge": "Illustrative example",
+          "goalTitle": "Goal: Compare fractions with unlike denominators",
+          "evidenceLine": "1 solved independently · 2 solved with a visual hint",
+          "nextStep": "Next step: Practice placing 2/3 and 3/4 on the same number line before moving to mixed numbers.",
+          "cadenceNote": "Delivered monthly on Aivo Pro and weekly on Aivo Premium. Supplements your child's official school IEP; does not replace school IEP decisions."
+        },
+        "careTeamPreview": {
+          "eyebrow": "Optional care-team sharing",
+          "badge": "Parent-controlled",
+          "title": "Keep every adult aligned without re-explaining homework",
+          "body": "Add a second parent or caregiver on Aivo Pro, or expand to three additional caregivers, one therapist, and one optional teacher on Aivo Premium.",
+          "boundaryNote": "Every invitation is optional and managed by the primary parent. Revoking access takes effect immediately."
         }
       },
       "ongoing": {
@@ -20138,7 +20171,8 @@
         "free": "Free",
         "schoolQuoted": "Schools & districts: per-seat, quoted",
         "seePricing": "See pricing",
-        "unavailable": "See pricing"
+        "unavailable": "See pricing",
+        "readExperiences": "Family experiences"
       }
     },
     "gtm": {
@@ -20879,6 +20913,14 @@
               {
                 "q": "What happens after the assessment?",
                 "a": "Keep learning on Aivo Free, or choose a paid plan if you want more — it is your choice. The profile keeps updating as your learner works, and you decide who else can see it."
+              },
+              {
+                "q": "How does AI Homework Helper handle time limits?",
+                "a": "Aivo Pro includes 120 active engaged minutes per subscription month for AI Homework Helper and pauses cleanly while preserving unfinished work if the monthly balance runs out. Regular adapted lessons remain open. Aivo Premium includes unlimited AI Homework Helper."
+              },
+              {
+                "q": "Do I have to invite my child's teacher or therapist?",
+                "a": "No. Every care-team invitation is optional and parent-controlled. You can share summaries privately yourself, invite a caregiver on Aivo Pro, or invite caregivers, a therapist, and an optional teacher on Aivo Premium whenever you choose."
               }
             ]
           }
@@ -22251,9 +22293,22 @@
         "weeklyMinutes": "{minutes} minutes of instruction a week",
         "weeklyUnlimited": "Unlimited instruction time",
         "seatsNone": "Primary parent account only — no additional care-team seats",
+        "seatsParentsOnly": "{parent} parent accounts — no additional care-team seats",
         "seatsEach": "{each, plural, one {One care-team seat each} other {# care-team seats each}} for a caregiver, a teacher and a therapist",
-        "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}"
-      }
+        "seatsPerRole": "Care-team seats: {caregiver, plural, one {# caregiver} other {# caregivers}} · {teacher, plural, one {# teacher} other {# teachers}} · {therapist, plural, one {# therapist} other {# therapists}}",
+        "homeworkNotIncluded": "AI Homework Helper available on paid plans",
+        "homeworkMonthlyMinutes": "AI Homework Helper: {minutes} active minutes a month",
+        "homeworkUnlimited": "Unlimited AI Homework Helper",
+        "iepReportsNone": "Parent IEP progress reports included on paid plans",
+        "iepReportsMonthly": "Monthly parent IEP progress report & recommendations",
+        "iepReportsWeekly": "Weekly parent IEP progress report & recommendations",
+        "seatsParentsAndCaregivers": "{parent} parent accounts + {caregiver} additional caregiver",
+        "seatsFullTeam": "{parent} parent accounts + {caregiver} caregivers + {therapist} therapist + {teacher} optional teacher"
+      },
+      "proPremiumDiffBanner": "Aivo Premium is {diff} more each month than Aivo Pro — adding unlimited AI Homework Helper, weekly parent IEP progress reports, all subjects, and therapist + optional teacher + extra caregiver seats.",
+      "readExperiencesLink": "Read de-identified family experiences from the Aivo pilot →",
+      "tryPlanFree": "Try {name} free for {days} days",
+      "trialCardNote": "One learner per eligible household · No card required · Returns to Free after {days} days unless you subscribe."
     },
     "appDownload": {
       "prompt": "Prefer the app? Continue on iOS or Android.",
@@ -22921,7 +22976,7 @@
                 {
                   "icon": "💳",
                   "title": "Aivo Pro",
-                  "sub": "$39.99/learner/mo · active"
+                  "sub": "View active plan, per-learner billing, and payment method"
                 },
                 {
                   "icon": "🛡️",
@@ -26601,7 +26656,33 @@
       "needsActiveVersion": "The agent needs an active plan version to answer from, and this plan doesn't have one yet.",
       "announcePreparing": "Preparing your request.",
       "announceRetrieving": "Retrieving evidence.",
-      "announceResponseReady": "Response ready: {state}."
+      "announceResponseReady": "Response ready: {state}.",
+      "nextStepHeading": "My next step",
+      "nextStepPendingConsent": "A consent decision is waiting for you below. Your current plan stays in place until you decide.",
+      "nextStepNoPlan": "No school IEP is on file yet. You can prepare notes or send a question once the school opens a plan.",
+      "nextStepDefault": "You can review goals below, send a tracked question or change request to the IEP team, or check released progress reports."
+    },
+    "writingAssist": {
+      "recipientVisibility": "Recipient & visibility: {recipient}",
+      "drafting": "Drafting…",
+      "helpMeWrite": "Help me write",
+      "refining": "Refining…",
+      "makeClearer": "Make this clearer",
+      "undo": "Undo",
+      "offlineNotice": "Offline — writing help needs a connection. You can still write manually.",
+      "unavailableError": "Writing help is unavailable right now. Your text is safe — you can keep writing and submit manually.",
+      "starterBadge": "Starter (not personalized)",
+      "evidenceStarterBadge": "Evidence-grounded starter",
+      "suggestedWordingBadge": "Suggested wording",
+      "dismiss": "Dismiss",
+      "staleNotice": "You typed while this loaded, so your draft was not changed.",
+      "missingEvidence": "Missing evidence: {details}",
+      "useWording": "Use this wording",
+      "edit": "Edit",
+      "announceReady": "Suggested wording is ready to review. Nothing was sent.",
+      "announceUnavailable": "Writing help unavailable. Continue writing manually.",
+      "announceInserted": "Inserted suggested wording into your draft. Nothing was sent.",
+      "announceRestored": "Restored your earlier wording."
     }
   },
   "staffIep": {
@@ -33752,6 +33833,20 @@
           "household_pending_verification": "your household is still being verified, so no discount applies to this quote yet."
         }
       }
+    },
+    "familyTrial": {
+      "cta": "Try {plan} free for {days} days",
+      "starting": "Starting…",
+      "continue": "Continue",
+      "summary": "One learner per eligible household. No card required. After {days} days this learner returns to Free unless you choose a separate paid subscription.",
+      "confirmed": "Your {plan} trial ends {endsAt}. Then this learner returns to Free unless you subscribe.",
+      "activeNotice": "Your {plan} trial ends {endsAt}. This learner then returns to Free unless you subscribe.",
+      "freeDuringTrial": "Free during your 30-day trial",
+      "coParentNotice": "Only the primary parent can start or manage the 30-day family trial.",
+      "separateCoverageNotice": "This learner is already covered by a separate plan. Contact your administrator or manage existing coverage below.",
+      "trialUsedError": "This household isn’t eligible for another 30-day trial. You can keep Free or subscribe separately.",
+      "ownerRequiredError": "The primary parent can start the 30-day trial for this learner.",
+      "unavailableError": "We couldn’t confirm a trial right now. You can try again or continue on Free."
     }
   },
   "provision": {

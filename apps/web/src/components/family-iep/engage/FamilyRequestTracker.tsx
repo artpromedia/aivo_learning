@@ -16,7 +16,13 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import { FamilyCanonicalErrorState, FamilyPageHeader } from "@/components/family-iep/home/FamilyChrome";
+import {
+  familyRequestPlainStatus,
+  isAccessRevokedError,
+  isServiceUnavailableError,
+  isSessionExpiredError,
+} from "@/components/family-iep/home/familyHomeState";
 import {
   getFamilyRequest,
   isCanonicalNotEnabled,
@@ -29,9 +35,9 @@ import {
 import { useResult } from "@/lib/api/useResult";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { fmtDateTime, isPermissionDenied } from "@/components/family-iep/decide/shared";
+import { WritingAssistPanel } from "@/components/iep/WritingAssistPanel";
 
 const KNOWN_KINDS = new Set([
   "submitted",
@@ -48,7 +54,9 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
   const t = useTranslations("familyIep.engage.track");
   const tc = useTranslations("familyIep.engage.common");
   const errorText = useErrorText();
-  const result = useResult(() => getFamilyRequest(requestId), [requestId]);
+  const result = useResult(() => getFamilyRequest(requestId), [requestId], {
+    identity: [learnerId, requestId],
+  });
 
   const [replyText, setReplyText] = React.useState("");
   const [amending, setAmending] = React.useState(false);
@@ -58,6 +66,16 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
   const [notice, setNotice] = React.useState<{ tone: "ok" | "error"; text: string } | null>(null);
   // One idempotency key per pending action; cleared once the service confirms it.
   const pendingKeys = React.useRef<Record<string, string>>({});
+
+  React.useEffect(() => {
+    setReplyText("");
+    setAmending(false);
+    setAmendConcern("");
+    setAmendEvidence("");
+    setBusy(null);
+    setNotice(null);
+    pendingKeys.current = {};
+  }, [learnerId, requestId]);
 
   const header = (
     <FamilyPageHeader title={t("title")} backHref={`/family/${learnerId}/request`} backLabel={t("backToRequests")} />
@@ -79,18 +97,25 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
     return (
       <div className="mx-auto w-full max-w-[720px] space-y-5 px-4 py-6 sm:px-6">
         {header}
-        {err && isPermissionDenied(err) ? (
-          <div role="status" className="rounded-card border border-default bg-surface p-4">
+        {err && isSessionExpiredError(err) ? (
+          <FamilyCanonicalErrorState error={err} fallbackTitle={tc("errorTitle")} />
+        ) : err && isPermissionDenied(err) ? (
+          <div role="alert" data-error-kind="access-denied" className="rounded-card border border-default bg-surface p-4">
             <h2 className="text-sm font-extrabold text-ink">{t("deniedTitle")}</h2>
             <p className="mt-1 text-sm font-semibold text-ink-2">{t("deniedBody")}</p>
           </div>
-        ) : missing && (!err || err.code !== "SERVICE_UNREACHABLE") ? (
+        ) : missing && (!err || !isServiceUnavailableError(err)) ? (
           <div role="status" className="rounded-card border border-default bg-surface p-4">
             <h2 className="text-sm font-extrabold text-ink">{t("notFoundTitle")}</h2>
             <p className="mt-1 text-sm font-semibold text-ink-2">{t("notFoundBody")}</p>
           </div>
         ) : (
-          <ErrorState title={tc("errorTitle")} body={tc("errorBody")} onRetry={result.reload} />
+          <FamilyCanonicalErrorState
+            error={err}
+            fallbackTitle={tc("errorTitle")}
+            fallbackBody={tc("errorBody")}
+            onRetry={result.reload}
+          />
         )}
       </div>
     );
@@ -99,6 +124,8 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
   const { request, history } = detail;
   const open = isOpenFamilyRequestState(request.state);
   const canAmend = request.state === "submitted" || request.state === "acknowledged";
+  const awaitingSchoolResponse =
+    request.state === "submitted" || request.state === "acknowledged" || request.state === "in_review";
 
   async function act(action: FamilyRequestAction, input: Omit<FamilyRequestTransitionInput, "expectedVersion" | "clientRequestId">) {
     if (busy) return;
@@ -123,6 +150,17 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
       result.reload();
       return;
     }
+    if (isAccessRevokedError(res.error)) {
+      delete pendingKeys.current[slot];
+      setReplyText("");
+      setAmending(false);
+      result.reload();
+      return;
+    }
+    if (isSessionExpiredError(res.error)) {
+      setNotice({ tone: "error", text: "Your session has expired. Please sign in again and retry." });
+      return;
+    }
     const code = res.error?.code;
     if (code === "stale_version" || code === "illegal_transition") {
       delete pendingKeys.current[slot];
@@ -144,9 +182,19 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
           <h2 className="text-sm font-extrabold text-ink">
             {t("referenceLine", { reference: request.reference })}
           </h2>
-          <span className="rounded-pill border border-default px-2.5 py-0.5 text-xs font-extrabold text-ink">
-            {t(`state_${request.state}`)}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="rounded-pill border border-default px-2.5 py-0.5 text-xs font-extrabold text-ink">
+              {t(`state_${request.state}`)}
+            </span>
+            {awaitingSchoolResponse && (
+              <span
+                data-plain-status="awaiting_school_response"
+                className="rounded-pill border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-900"
+              >
+                {familyRequestPlainStatus(request.state)}
+              </span>
+            )}
+          </div>
         </div>
         <p className="mt-1 text-xs font-semibold text-ink-2">
           {t("sentLine", { date: fmtDateTime(request.createdAt) ?? request.createdAt, topic: t(`topic_${request.topic}`) })}
@@ -198,6 +246,16 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
             maxLength={4000}
             rows={3}
             className="rounded-input border border-default bg-card p-3 text-sm text-ink"
+          />
+          <WritingAssistPanel
+            learnerId={learnerId}
+            purpose="family_reply"
+            recipientLabel="School IEP team (added to this tracked request thread)"
+            currentText={replyText}
+            onApplyText={setReplyText}
+            threadRequestId={request.id}
+            baseVersionId={request.versionId ?? null}
+            testIdPrefix="family-reply-assist"
           />
           <div className="flex flex-wrap gap-2.5">
             <button

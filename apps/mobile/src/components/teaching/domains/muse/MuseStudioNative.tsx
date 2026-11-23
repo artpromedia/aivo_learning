@@ -1,7 +1,8 @@
 import * as React from "react";
 import { museGuidedParticipation } from "./MuseEvidence";
 import { useTeachingTelemetry, type TeachingCursorProps } from "../../TeachingTelemetry";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../../../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";

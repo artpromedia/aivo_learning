@@ -1,0 +1,594 @@
+{
+  "note": "Generated from the resolvers. `subscriptionMonth` is the Homework Helper period the limited examples sit in; `reportingPeriods` shows the civil dates a client displays as written.",
+  "subscriptionMonth": {
+    "anchor": "2026-11-21T15:00:00.000Z",
+    "at": "2026-12-05T12:00:00.000Z",
+    "periodStart": "2026-11-21T15:00:00.000Z",
+    "resetsAt": "2026-12-21T15:00:00.000Z"
+  },
+  "reportingPeriods": {
+    "weeklyUtc": {
+      "cadence": "weekly",
+      "periodKey": "weekly:2026-11-30",
+      "periodStart": "2026-11-30",
+      "periodEnd": "2026-12-06",
+      "timeZone": "UTC",
+      "startsAt": "2026-11-30T00:00:00.000Z",
+      "dueAt": "2026-12-07T00:00:00.000Z"
+    },
+    "monthlyLosAngeles": {
+      "cadence": "monthly",
+      "periodKey": "monthly:2026-12",
+      "periodStart": "2026-12-01",
+      "periodEnd": "2026-12-31",
+      "timeZone": "America/Los_Angeles",
+      "startsAt": "2026-12-01T08:00:00.000Z",
+      "dueAt": "2027-01-01T08:00:00.000Z"
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "free.family-offer",
+      "input": {
+        "planId": "free",
+        "storedPlanVersion": null,
+        "offerOnSale": "2026-11-21.1",
+        "sponsorshipType": "free",
+        "subscriptionActive": null,
+        "homeworkUsedSeconds": 0
+      },
+      "offer": {
+        "version": "2026-11-21.1",
+        "basis": "acquisition",
+        "needsReconciliation": false,
+        "storedVersion": ""
+      },
+      "homeworkHelper": {
+        "planId": "free",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "usedSeconds": 0,
+        "drawsOnWeeklyLearningPool": false,
+        "state": "unavailable",
+        "allowed": false,
+        "denialReason": "plan_excludes_homework_helper",
+        "limitSeconds": null,
+        "remainingSeconds": null,
+        "periodStart": null,
+        "resetsAt": null,
+        "recommendedPlanId": "pro"
+      },
+      "parentIepReport": {
+        "access": "unavailable",
+        "cadence": "none",
+        "allowed": false,
+        "denialReason": "plan_excludes_parent_iep_access",
+        "planId": "free",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "recommendedPlanId": "pro"
+      },
+      "seats": {
+        "parent": {
+          "limit": 2,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "caregiver": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "pro"
+        },
+        "therapist": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        },
+        "teacher": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        }
+      }
+    },
+    {
+      "scenario": "pro.family-offer.fresh-month",
+      "input": {
+        "planId": "pro",
+        "storedPlanVersion": "2026-11-21.1",
+        "offerOnSale": "2026-11-21.1",
+        "sponsorshipType": "consumer",
+        "subscriptionActive": true,
+        "homeworkUsedSeconds": 0
+      },
+      "offer": {
+        "version": "2026-11-21.1",
+        "basis": "stamped",
+        "needsReconciliation": false,
+        "storedVersion": "2026-11-21.1"
+      },
+      "homeworkHelper": {
+        "planId": "pro",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "usedSeconds": 0,
+        "drawsOnWeeklyLearningPool": false,
+        "state": "limited",
+        "allowed": true,
+        "denialReason": "none",
+        "limitSeconds": 7200,
+        "remainingSeconds": 7200,
+        "periodStart": "2026-11-21T15:00:00.000Z",
+        "resetsAt": "2026-12-21T15:00:00.000Z",
+        "recommendedPlanId": null
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "monthly",
+        "allowed": true,
+        "denialReason": "none",
+        "planId": "pro",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "recommendedPlanId": null
+      },
+      "seats": {
+        "parent": {
+          "limit": 2,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "caregiver": {
+          "limit": 1,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "therapist": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        },
+        "teacher": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        }
+      }
+    },
+    {
+      "scenario": "pro.family-offer.one-minute-left",
+      "input": {
+        "planId": "pro",
+        "storedPlanVersion": "2026-11-21.1",
+        "offerOnSale": "2026-11-21.1",
+        "sponsorshipType": "consumer",
+        "subscriptionActive": true,
+        "homeworkUsedSeconds": 7140
+      },
+      "offer": {
+        "version": "2026-11-21.1",
+        "basis": "stamped",
+        "needsReconciliation": false,
+        "storedVersion": "2026-11-21.1"
+      },
+      "homeworkHelper": {
+        "planId": "pro",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "usedSeconds": 7140,
+        "drawsOnWeeklyLearningPool": false,
+        "state": "limited",
+        "allowed": true,
+        "denialReason": "none",
+        "limitSeconds": 7200,
+        "remainingSeconds": 60,
+        "periodStart": "2026-11-21T15:00:00.000Z",
+        "resetsAt": "2026-12-21T15:00:00.000Z",
+        "recommendedPlanId": null
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "monthly",
+        "allowed": true,
+        "denialReason": "none",
+        "planId": "pro",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "recommendedPlanId": null
+      },
+      "seats": {
+        "parent": {
+          "limit": 2,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "caregiver": {
+          "limit": 1,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "therapist": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        },
+        "teacher": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        }
+      }
+    },
+    {
+      "scenario": "pro.family-offer.exhausted",
+      "input": {
+        "planId": "pro",
+        "storedPlanVersion": "2026-11-21.1",
+        "offerOnSale": "2026-11-21.1",
+        "sponsorshipType": "consumer",
+        "subscriptionActive": true,
+        "homeworkUsedSeconds": 7200
+      },
+      "offer": {
+        "version": "2026-11-21.1",
+        "basis": "stamped",
+        "needsReconciliation": false,
+        "storedVersion": "2026-11-21.1"
+      },
+      "homeworkHelper": {
+        "planId": "pro",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "usedSeconds": 7200,
+        "drawsOnWeeklyLearningPool": false,
+        "state": "limited",
+        "allowed": false,
+        "denialReason": "allowance_exhausted",
+        "limitSeconds": 7200,
+        "remainingSeconds": 0,
+        "periodStart": "2026-11-21T15:00:00.000Z",
+        "resetsAt": "2026-12-21T15:00:00.000Z",
+        "recommendedPlanId": "premium"
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "monthly",
+        "allowed": true,
+        "denialReason": "none",
+        "planId": "pro",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "recommendedPlanId": null
+      },
+      "seats": {
+        "parent": {
+          "limit": 2,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "caregiver": {
+          "limit": 1,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "therapist": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        },
+        "teacher": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        }
+      }
+    },
+    {
+      "scenario": "premium.family-offer",
+      "input": {
+        "planId": "premium",
+        "storedPlanVersion": "2026-11-21.1",
+        "offerOnSale": "2026-11-21.1",
+        "sponsorshipType": "consumer",
+        "subscriptionActive": true,
+        "homeworkUsedSeconds": 9000
+      },
+      "offer": {
+        "version": "2026-11-21.1",
+        "basis": "stamped",
+        "needsReconciliation": false,
+        "storedVersion": "2026-11-21.1"
+      },
+      "homeworkHelper": {
+        "planId": "premium",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "usedSeconds": 9000,
+        "drawsOnWeeklyLearningPool": false,
+        "state": "unlimited",
+        "allowed": true,
+        "denialReason": "none",
+        "limitSeconds": null,
+        "remainingSeconds": null,
+        "periodStart": "2026-11-21T15:00:00.000Z",
+        "resetsAt": null,
+        "recommendedPlanId": null
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "weekly",
+        "allowed": true,
+        "denialReason": "none",
+        "planId": "premium",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "recommendedPlanId": null
+      },
+      "seats": {
+        "parent": {
+          "limit": 2,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "caregiver": {
+          "limit": 3,
+          "availableCount": 3,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "therapist": {
+          "limit": 1,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "teacher": {
+          "limit": 1,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        }
+      }
+    },
+    {
+      "scenario": "pro.unregistered-stamp",
+      "input": {
+        "planId": "pro",
+        "storedPlanVersion": "2026-06-25.1",
+        "offerOnSale": "2026-11-21.1",
+        "sponsorshipType": "consumer",
+        "subscriptionActive": true,
+        "homeworkUsedSeconds": 0
+      },
+      "offer": {
+        "version": "2026-11-22.1",
+        "basis": "baseline_default",
+        "needsReconciliation": true,
+        "storedVersion": "2026-06-25.1"
+      },
+      "homeworkHelper": {
+        "planId": "pro",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-22.1",
+        "source": "family_plan",
+        "usedSeconds": 0,
+        "drawsOnWeeklyLearningPool": false,
+        "state": "limited",
+        "allowed": true,
+        "denialReason": "none",
+        "limitSeconds": 7200,
+        "remainingSeconds": 7200,
+        "periodStart": "2026-11-21T15:00:00.000Z",
+        "resetsAt": "2026-12-21T15:00:00.000Z",
+        "recommendedPlanId": null
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "monthly",
+        "allowed": true,
+        "denialReason": "none",
+        "planId": "pro",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-22.1",
+        "source": "family_plan",
+        "recommendedPlanId": null
+      },
+      "seats": {
+        "parent": {
+          "limit": 2,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "caregiver": {
+          "limit": 1,
+          "availableCount": 1,
+          "allowed": true,
+          "denialReason": "none",
+          "recommendedPlanId": null
+        },
+        "therapist": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        },
+        "teacher": {
+          "limit": 0,
+          "availableCount": 0,
+          "allowed": false,
+          "denialReason": "role_not_included",
+          "recommendedPlanId": "premium"
+        }
+      }
+    },
+    {
+      "scenario": "premium.family-offer.lapsed",
+      "input": {
+        "planId": "premium",
+        "storedPlanVersion": "2026-11-21.1",
+        "offerOnSale": "2026-11-21.1",
+        "sponsorshipType": "consumer",
+        "subscriptionActive": false,
+        "homeworkUsedSeconds": 0
+      },
+      "offer": {
+        "version": "2026-11-21.1",
+        "basis": "stamped",
+        "needsReconciliation": false,
+        "storedVersion": "2026-11-21.1"
+      },
+      "homeworkHelper": {
+        "planId": "free",
+        "downgradedFromPlanId": "premium",
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "usedSeconds": 0,
+        "drawsOnWeeklyLearningPool": false,
+        "state": "unavailable",
+        "allowed": false,
+        "denialReason": "plan_excludes_homework_helper",
+        "limitSeconds": null,
+        "remainingSeconds": null,
+        "periodStart": null,
+        "resetsAt": null,
+        "recommendedPlanId": "pro"
+      },
+      "parentIepReport": {
+        "access": "unavailable",
+        "cadence": "none",
+        "allowed": false,
+        "denialReason": "plan_excludes_parent_iep_access",
+        "planId": "free",
+        "downgradedFromPlanId": "premium",
+        "offerVersion": "2026-11-21.1",
+        "source": "family_plan",
+        "recommendedPlanId": "pro"
+      },
+      "seats": {
+        "parent": {
+          "limit": 2,
+          "availableCount": 1,
+          "allowed": false,
+          "denialReason": "subscription_inactive",
+          "recommendedPlanId": "premium"
+        },
+        "caregiver": {
+          "limit": 3,
+          "availableCount": 3,
+          "allowed": false,
+          "denialReason": "subscription_inactive",
+          "recommendedPlanId": "premium"
+        },
+        "therapist": {
+          "limit": 1,
+          "availableCount": 1,
+          "allowed": false,
+          "denialReason": "subscription_inactive",
+          "recommendedPlanId": "premium"
+        },
+        "teacher": {
+          "limit": 1,
+          "availableCount": 1,
+          "allowed": false,
+          "denialReason": "subscription_inactive",
+          "recommendedPlanId": "premium"
+        }
+      }
+    },
+    {
+      "scenario": "school-sponsored",
+      "input": {
+        "planId": "enterprise",
+        "storedPlanVersion": null,
+        "offerOnSale": "2026-11-21.1",
+        "sponsorshipType": "enterprise",
+        "subscriptionActive": null,
+        "homeworkUsedSeconds": 0
+      },
+      "offer": {
+        "version": "2026-11-22.1",
+        "basis": "stamped",
+        "needsReconciliation": false,
+        "storedVersion": ""
+      },
+      "homeworkHelper": {
+        "state": "unlimited",
+        "allowed": true,
+        "denialReason": "none",
+        "planId": "enterprise",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-22.1",
+        "source": "organization",
+        "limitSeconds": null,
+        "usedSeconds": 0,
+        "remainingSeconds": null,
+        "periodStart": null,
+        "resetsAt": null,
+        "drawsOnWeeklyLearningPool": false,
+        "recommendedPlanId": null
+      },
+      "parentIepReport": {
+        "access": "included",
+        "cadence": "on_demand",
+        "allowed": true,
+        "denialReason": "none",
+        "planId": "enterprise",
+        "downgradedFromPlanId": null,
+        "offerVersion": "2026-11-22.1",
+        "source": "organization",
+        "recommendedPlanId": null
+      },
+      "seats": null
+    }
+  ]
+}

@@ -1031,7 +1031,7 @@
       "districtAdminRole": "地区管理者",
       "districtAdminRoleSub": "地区レベルの管理者向け。",
       "planStarting": "開始プラン:{plan}",
-      "planPaidSummary": "14日間の無料トライアル——カード登録は不要です。その後は {price}/学習者/月です。",
+      "planPaidSummary": "30日間の無料トライアル——カード登録は不要です。その後は {price}/学習者/月です。",
       "planFreeSummary": "ずっと無料——カードは一切不要。2人のチューター(Sage と Nova)と週60分の学習時間付き。",
       "planChangeNote": "セットアップ中に確認・変更できます。"
     },
@@ -1612,7 +1612,7 @@
       "howWeProtect": "保護方法について →",
       "cta": "学習者を追加して続ける",
       "doneTitle": "{name} を追加しました！🎉",
-      "doneBody": "次に、ご家庭に合うプランを選びましょう——Free で始めるか、14日間の無料トライアルを開始できます。その後、短くて落ち着いたアセスメントで、ぴったりのスタートプランを作ります。",
+      "doneBody": "次に、ご家庭に合うプランを選びましょう——Free で始めるか、30日間の無料トライアルを開始できます。その後、短くて落ち着いたアセスメントで、ぴったりのスタートプランを作ります。",
       "later": "あとでやる",
       "createError": "学習者を追加できませんでした。もう一度お試しください。",
       "creating": "追加中…",
@@ -2110,14 +2110,14 @@
     "plan": {
       "eyebrow": "プランを選ぶ",
       "title": "ぴったりのプランを選びましょう",
-      "subtitle": "Free で始めるか、有料プランの14日間無料トライアルを開始できます。あなたが確定するまで、何も始まりません。",
+      "subtitle": "Free で始めるか、有料プランの30日間無料トライアルを開始できます。あなたが確定するまで、何も始まりません。",
       "fallbackNotice": "最新の料金を読み込めなかったため、内蔵のプランカタログを表示しています。",
       "fromSignup": "登録時に選択済み",
       "catalogMismatch": "現在の価格を確認できなかったため、有料プランはただいまご利用いただけません。Freeから始められます。",
       "mostPopular": "いちばん人気",
       "perLearnerMonth": "/学習者/月",
       "freeForever": "ずっと無料",
-      "trialBadge": "14日間の無料トライアル",
+      "trialBadge": "30日間の無料トライアル",
       "cardRequiredNote": "カード登録が必要——本日の請求はありません",
       "noCardNote": "カードは一切不要",
       "learnerLimitOne": "学習者プロフィール 1人分",
@@ -2138,7 +2138,7 @@
       "freeDoneTitle": "Aivo Free の準備ができました",
       "freeDoneBody": "今日から使える内容はこちらです——「設定 → 請求」からいつでもアップグレードできます。",
       "freeDoneCta": "アセスメントに進む",
-      "trialTitle": "{plan} の14日間無料トライアルを開始",
+      "trialTitle": "{plan} の30日間無料トライアルを開始",
       "trialLength": "無料トライアル期間は {days} 日間です。",
       "trialIncludes": "{plan} のカードに記載の内容は、初日からすべて利用できます。",
       "trialCard": "今カードの登録が必要です——本日の請求は一切ありません。",
@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "ご家庭内の順位に応じて自動適用",
       "summaryTotalLabel": "ご家庭の毎月の合計",
       "ladderBody": "{name} は 1 人の学習者・1 つのサブスクリプションです。あとから学習者を追加すると、それぞれ自分のプラン料金から自動的にさらにお得になります：",
-      "freeErrContinueNote": "プランが確定していなくても、このまま続けられます。プランはあとで「設定 → お支払い」で選べます。"
+      "freeErrContinueNote": "プランが確定していなくても、このまま続けられます。プランはあとで「設定 → お支払い」で選べます。",
+      "subscribeSeparately": "別途サブスクリプションに登録",
+      "paidCheckoutConsent": "チェックアウト時に表示される料金および請求間隔で有料サブスクリプションを開始することに同意します。"
     },
     "school": {
       "title": "{name}さんはどちらの学校に通っていますか？",
@@ -11155,7 +11157,8 @@
         "privacy": "プライバシー",
         "terms": "利用規約",
         "coppa": "COPPA に関する通知",
-        "ferpa": "FERPA に関する通知"
+        "ferpa": "FERPA に関する通知",
+        "familyExperiences": "ご家庭の体験談"
       },
       "descriptions": {
         "howItWorks": "初回アセスメントから毎日のレッスンまで",
@@ -12761,7 +12764,7 @@
           },
           {
             "q": "料金はいくらですか？",
-            "a": "ご家庭はカード不要で無料で始めるか、有料プランをカード登録不要で14日間無料で試せます。学校・教育委員会向けの料金は個別対応です——料金ページをご覧ください。"
+            "a": "ご家庭はカード不要で無料で始めるか、有料プランをカード登録不要で30日間無料で試せます。学校・教育委員会向けの料金は個別対応です——料金ページをご覧ください。"
           }
         ]
       },
@@ -14820,8 +14823,8 @@
       },
       "hero": {
         "eyebrow": "神経多様性を第一に考えた適応学習と学習者サポート",
-        "headline": "すべての学習者を理解。すべてのレッスンを適応。すべての大人が一つに。",
-        "body": "Aivo は、従来の指導が合わない学習者一人ひとりに毎日のパーソナライズされたサポートを提供し、ご家族と教育者の足並みをそろえ、学習活動を大人が行動に移せる進捗のエビデンスへと変えます。",
+        "headline": "お子さまがつまずいた所から始まる宿題サポート。",
+        "body": "段階的な宿題ヘルパー、個別化された毎日のレッスン、分かりやすいIEP進捗レポートで、保護者と支援チームが歩調を合わせられます。",
         "card": {
           "title": "今日の Maya のプラン",
           "subtitle": "学習者プロフィールより · セッションごとに更新",
@@ -14832,8 +14835,8 @@
           "why": "Maya は火曜日に 3/4 と 4/3 を混同しました。Nova は新しい内容の前に、視覚的な分数バーを使って再指導します。",
           "transparency": "この考え方は大人にも見えます。ブラックボックスは一切ありません。"
         },
-        "offerDetails": "保護者アカウントを作成し、プラン画面で Aivo Free を選びます。クレジットカードは不要です。",
-        "scopeLine": "教育的なガイドであり、自閉症や医学的な診断ではありません。",
+        "offerDetails": "無料アセスメント。開始にカードは不要です。",
+        "scopeLine": "教育的な学習支援であり、医療・臨床診断ではありません。",
         "forSchools": "学校・学区",
         "forPartners": "パートナーの方へ",
         "coach": {
@@ -14845,6 +14848,17 @@
           "question": "4分の3を表しているのはどのバー？",
           "planLabel": "今日のプラン",
           "caption": "合成の学習者を使った説明用の画面です — 製品の実際の画面ではありません。"
+        },
+        "fractionDiagram": {
+          "stageLabel": "宿題ヘルパー",
+          "prompt": "3/4 と 2/3 を比べる",
+          "tutorHint": "2本のバーは同じ全体を表します。3/4 は 2/3 より 1/12 大きいです。",
+          "parentNote": "保護者ビュー：視覚ヒントを使って分数を比較しました。",
+          "toggleShowLabel": "1/12ヒントを表示",
+          "toggleHideLabel": "1/12ヒントを隠す",
+          "accessibleSummary": "0から1まで揃えた同じ大きさのバー。上は3/4、下は2/3を示し、3/4が2/3より1/12長くなっています。",
+          "wholeLabel": "全体 1",
+          "seeExample": "宿題の例を見る"
         }
       },
       "audience": {
@@ -15145,6 +15159,21 @@
             }
           },
           "ctaNote": "保護者アカウントを作成し、Aivo Free を選びます。クレジットカードは不要です。教育的なガイドであり、診断ではありません。"
+        },
+        "reportPreview": {
+          "eyebrow": "保護者向けIEP進捗レポート",
+          "badge": "表示例",
+          "goalTitle": "目標：分母の異なる分数を比較する",
+          "evidenceLine": "自力で1問完了・視覚ヒント付きで2問完了",
+          "nextStep": "次のステップ：同じ数直線上に 2/3 と 3/4 を配置する練習へ進みます。",
+          "cadenceNote": "Aivo Proは毎月、Aivo Premiumは毎週お届けします。学校の公式IEPを補完するものであり、代わりではありません。"
+        },
+        "careTeamPreview": {
+          "eyebrow": "任意のケアチーム共有",
+          "badge": "保護者管理",
+          "title": "宿題を毎回説明し直さずに大人同士で連携",
+          "body": "Aivo Proでは保護者2名とケアギバー1名、Aivo Premiumでは追加ケアギバー3名・セラピスト1名・任意の先生1名まで招待できます。",
+          "boundaryNote": "すべての招待は任意で主保護者が管理でき、取り消しも即時反映されます。"
         }
       },
       "ongoing": {
@@ -15194,7 +15223,8 @@
         "free": "無料",
         "schoolQuoted": "学校・学区：席数ごとのお見積もり",
         "seePricing": "料金を見る",
-        "unavailable": "料金を見る"
+        "unavailable": "料金を見る",
+        "readExperiences": "ご家庭の体験談"
       }
     },
     "gtm": {
@@ -15935,6 +15965,14 @@
               {
                 "q": "アセスメントのあとはどうなりますか？",
                 "a": "Aivo Free で学び続けることも、さらに必要なら有料プランを選ぶこともできます — 決めるのはあなたです。プロフィールは学習に合わせて更新され続け、ほかに誰が見られるかはあなたが決めます。"
+              },
+              {
+                "q": "AI宿題ヘルパーの時間上限はどう機能しますか？",
+                "a": "Aivo Proは契約月ごとに120分のアクティブ利用時間を含み、上限に達しても途中作業を保存します。通常レッスンは引き続き利用できます。Aivo Premiumは無制限です。"
+              },
+              {
+                "q": "先生やセラピストの招待は必須ですか？",
+                "a": "いいえ。すべてのケアチーム招待は任意で、保護者が自由に管理できます。"
               }
             ]
           }
@@ -17307,9 +17345,22 @@
         "weeklyMinutes": "週{minutes}分の学習時間",
         "weeklyUnlimited": "学習時間は無制限",
         "seatsNone": "主保護者アカウントのみ（ケアチーム用の追加席なし）",
+        "seatsParentsOnly": "保護者アカウント{parent}名 — 追加ケアチーム枠なし",
         "seatsEach": "{each, plural, other {介助者・教師・セラピストにそれぞれ # 席のケアチーム席}}",
-        "seatsPerRole": "ケアチーム席：{caregiver, plural, other {介助者 # 席}} · {teacher, plural, other {教師 # 席}} · {therapist, plural, other {セラピスト # 席}}"
-      }
+        "seatsPerRole": "ケアチーム席：{caregiver, plural, other {介助者 # 席}} · {teacher, plural, other {教師 # 席}} · {therapist, plural, other {セラピスト # 席}}",
+        "homeworkNotIncluded": "AI宿題ヘルパーは有料プランで利用可能",
+        "homeworkMonthlyMinutes": "AI宿題ヘルパー：月間{minutes}分のアクティブ利用",
+        "homeworkUnlimited": "AI宿題ヘルパー無制限",
+        "iepReportsNone": "保護者向けIEP進捗レポートは有料プランに付属",
+        "iepReportsMonthly": "毎月の保護者向けIEP進捗レポートと推奨事項",
+        "iepReportsWeekly": "毎週の保護者向けIEP進捗レポートと推奨事項",
+        "seatsParentsAndCaregivers": "保護者アカウント{parent}名＋追加ケアギバー{caregiver}名",
+        "seatsFullTeam": "保護者アカウント{parent}名＋ケアギバー{caregiver}名＋セラピスト{therapist}名＋任意の先生{teacher}名"
+      },
+      "proPremiumDiffBanner": "Aivo PremiumはAivo Proより月額{diff}高く、無制限のAI宿題ヘルパー、毎週の保護者向けIEP進捗レポート、全教科、セラピスト・任意の先生・追加ケアギバーの席が含まれます。",
+      "readExperiencesLink": "Aivoパイロット参加家庭の匿名体験談を読む →",
+      "tryPlanFree": "{name}を{days}日間無料で試す",
+      "trialCardNote": "対象世帯につき学習者1名 · カード不要 · 別途契約しない限り{days}日後にFreeへ戻ります。"
     },
     "appDownload": {
       "prompt": "アプリのほうがよいですか？iOS または Android で続けられます。",
@@ -22068,7 +22119,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/学習者/月 · 有効",
+                  "sub": "契約中プラン、学習者ごとの請求、お支払い方法を確認",
                   "title": "ファミリープラン"
                 },
                 {
@@ -26680,7 +26731,33 @@
       "needsActiveVersion": "エージェントが回答するには有効な計画バージョンが必要ですが、この計画にはまだ有効なバージョンがありません。",
       "announcePreparing": "リクエストを準備しています。",
       "announceRetrieving": "エビデンスを取得しています。",
-      "announceResponseReady": "回答の準備ができました：{state}。"
+      "announceResponseReady": "回答の準備ができました：{state}。",
+      "nextStepHeading": "次のステップ",
+      "nextStepPendingConsent": "下に同意のご判断待ちがあります。ご判断いただくまで現在のプランが維持されます。",
+      "nextStepNoPlan": "学校のIEPはまだ登録されていません。学校がプランを作成したら、メモを準備したり質問を送ったりできます。",
+      "nextStepDefault": "下の目標を確認したり、IEPチームに追跡可能な質問や変更依頼を送ったり、公開された進捗レポートを確認できます。"
+    },
+    "writingAssist": {
+      "recipientVisibility": "送信先と公開範囲: {recipient}",
+      "drafting": "作成中…",
+      "helpMeWrite": "文章作成をサポート",
+      "refining": "調整中…",
+      "makeClearer": "もっと分かりやすくする",
+      "undo": "元に戻す",
+      "offlineNotice": "オフラインのため文章作成サポートは利用できません。手動で入力を続けられます。",
+      "unavailableError": "現在、文章作成サポートを利用できません。入力内容は保持されているため、そのまま手動で送信できます。",
+      "starterBadge": "テンプレート（個別化なし）",
+      "evidenceStarterBadge": "記録に基づく下書き",
+      "suggestedWordingBadge": "提案された表現",
+      "dismiss": "閉じる",
+      "staleNotice": "読み込み中に入力されたため、下書きは変更されていません。",
+      "missingEvidence": "不足している記録: {details}",
+      "useWording": "この表現を使う",
+      "edit": "編集",
+      "announceReady": "提案された表現を確認できます。まだ送信されていません。",
+      "announceUnavailable": "文章作成サポートは利用できません。手動で入力を続けてください。",
+      "announceInserted": "提案された表現を下書きに挿入しました。まだ送信されていません。",
+      "announceRestored": "以前の表現に戻しました。"
     }
   },
   "staffIep": {
@@ -33758,6 +33835,20 @@
           "household_pending_verification": "世帯の確認がまだ完了していないため、この見積もりにはまだ割引が適用されません。"
         }
       }
+    },
+    "familyTrial": {
+      "cta": "{plan}を{days}日間無料で試す",
+      "starting": "開始しています…",
+      "continue": "続行",
+      "summary": "対象世帯につき学習者1名。カード不要。別途有料プランを契約しない限り、{days}日後にFreeへ戻ります。",
+      "confirmed": "{plan}のトライアルは{endsAt}に終了します。別途契約しない限り、その後はFreeへ戻ります。",
+      "activeNotice": "{plan}のトライアルは{endsAt}に終了します。別途契約しない限り、その後はFreeへ戻ります。",
+      "freeDuringTrial": "30日間トライアル中は無料",
+      "coParentNotice": "30日間のファミリー向けトライアルを開始・管理できるのは主保護者のみです。",
+      "separateCoverageNotice": "この学習者はすでに別のプランでカバーされています。",
+      "trialUsedError": "この世帯は別の30日間トライアルの対象外です。Freeを継続するか、別途ご契約ください。",
+      "ownerRequiredError": "主保護者がこの学習者の30日間トライアルを開始できます。",
+      "unavailableError": "現在トライアルを確認できませんでした。再試行するか、Freeで続行してください。"
     }
   },
   "provision": {

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Text } from "./ApprovedType";
 import { api } from "@mobile/shared";
 import type { LearnerSupportCase, LearnerSupportCaseList, SupportCaseEvidenceCounts } from "@/lib/api/support-cases";
 import { C, FONT } from "@mobile/theme";

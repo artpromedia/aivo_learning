@@ -40,13 +40,17 @@ ALLOWED_TESTIMONIAL_KEYS = {
     "after_snapshot",
     "redacted_quote",
     "is_supervision_spotlight",
+    "testimonial_source",
+    "permitted_channels",
     "verification_status",
     "consent_record_hash",
 }
 VALID_VERIFICATION_STATUSES = {
     "VERIFIED_GUARDIAN_CONSENT",
     "DEIDENTIFIED_GUARDIAN_RELEASE_ON_FILE",
-    "COMPOSITE_PILOT_FEEDBACK_PREVIEW",
+}
+VALID_TESTIMONIAL_SOURCES = {
+    "PILOT_PARENT_TESTIMONIAL",
 }
 FORBIDDEN_TESTIMONIAL_PII_RE = re.compile(
     r"\b(?:qatar|doha|dubai|abu\s*dhabi|texas|minnesota|rewired|son|daughter|boy|girl|school|clinic)\b"
@@ -317,6 +321,14 @@ def _verify_and_export_testimonials(
         status = str(raw["verification_status"])
         if status not in VALID_VERIFICATION_STATUSES:
             raise RuntimeError(f"Testimonial {tid} invalid verification_status: {status}")
+
+        source = str(raw["testimonial_source"])
+        if source != "PILOT_PARENT_TESTIMONIAL":
+            raise RuntimeError(f"Testimonial {tid} invalid testimonial_source: {source}")
+
+        channels = raw["permitted_channels"]
+        if not isinstance(channels, list) or not channels or not all(isinstance(c, str) for c in channels):
+            raise RuntimeError(f"Testimonial {tid} must specify non-empty permitted_channels list")
 
         for field in (
             "attribution_label",

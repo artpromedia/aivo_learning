@@ -23,7 +23,7 @@ export async function AdminConsoleShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="theme-workspace min-h-screen bg-canvas text-ink">
+    <div data-aivo-workspace="admin" className="theme-workspace min-h-screen bg-canvas text-ink">
       <SkipLink />
       <AdminConsoleTopbar user={user} areaLabel={areaLabel} />
       <div className="flex">

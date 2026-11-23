@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, TextInput, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, colorWithAlpha, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeamMember, TeamEntitlements, CollaborationSeatRole, Learner } from "@mobile/shared";

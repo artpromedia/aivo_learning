@@ -5177,8 +5177,8 @@
      {
       "id": "sel-k-gap-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5205,8 +5205,8 @@
         "gradeLabel": "K",
         "version": "1.0.0",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         }
        }
       ],
@@ -5241,8 +5241,8 @@
         "version": "1.0.0",
         "contentDigest": "a8e60037f85865d40b2471c9dd7e64c3e48b8c77b84f1e9bd299833f4fe35ab4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 18,
@@ -7525,8 +7525,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7555,8 +7555,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -7731,8 +7731,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7761,8 +7761,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -7939,8 +7939,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7969,8 +7969,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -8145,8 +8145,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8175,8 +8175,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -8353,8 +8353,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8383,8 +8383,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -8561,8 +8561,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8591,8 +8591,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -8769,8 +8769,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8799,8 +8799,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9002,8 +9002,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9032,8 +9032,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9208,8 +9208,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9238,8 +9238,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9416,8 +9416,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9446,8 +9446,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9654,8 +9654,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9684,8 +9684,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9862,8 +9862,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9892,8 +9892,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10068,8 +10068,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10098,8 +10098,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10276,8 +10276,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10306,8 +10306,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10484,8 +10484,8 @@
      {
       "id": "sel-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10514,8 +10514,8 @@
         "version": "1.0.0",
         "contentDigest": "24d6728839b752f15ba095dbfa7d50c066fae9526e2f946ca01b49c9db5f2896",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10692,8 +10692,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10722,8 +10722,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10901,8 +10901,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10931,8 +10931,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11109,8 +11109,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11139,8 +11139,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11346,8 +11346,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11376,8 +11376,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11554,8 +11554,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11584,8 +11584,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11762,8 +11762,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11792,8 +11792,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11970,8 +11970,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12000,8 +12000,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -12178,8 +12178,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12208,8 +12208,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -12386,8 +12386,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12416,8 +12416,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -12594,8 +12594,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12624,8 +12624,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -12802,8 +12802,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12832,8 +12832,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13010,8 +13010,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13040,8 +13040,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13218,8 +13218,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13248,8 +13248,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13455,8 +13455,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13485,8 +13485,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13663,8 +13663,8 @@
      {
       "id": "sel-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13693,8 +13693,8 @@
         "version": "1.0.0",
         "contentDigest": "34ea489bbb2a6d26fce75fd2ec0df1297fddb45f583bde1bf6ce5da7c9c21c5f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13871,8 +13871,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13901,8 +13901,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14079,8 +14079,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14109,8 +14109,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14287,8 +14287,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14317,8 +14317,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14495,8 +14495,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14525,8 +14525,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14703,8 +14703,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14733,8 +14733,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14911,8 +14911,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14941,8 +14941,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15119,8 +15119,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15149,8 +15149,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15327,8 +15327,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15357,8 +15357,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15535,8 +15535,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15565,8 +15565,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15743,8 +15743,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15773,8 +15773,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15951,8 +15951,8 @@
      {
       "id": "sel-3-5-depth-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15981,8 +15981,8 @@
         "version": "1.0.0",
         "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,
@@ -16159,8 +16159,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16189,8 +16189,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16367,8 +16367,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16397,8 +16397,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16575,8 +16575,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16605,8 +16605,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16783,8 +16783,8 @@
      {
       "id": "sel-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16813,8 +16813,8 @@
         "version": "1.0.0",
         "contentDigest": "b5d99aa5411383f2d390f6ef9880e9e8b9be0035475a1e512187a6b4e333894f",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16991,8 +16991,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17021,8 +17021,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17199,8 +17199,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17229,8 +17229,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17408,8 +17408,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17438,8 +17438,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17616,8 +17616,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17646,8 +17646,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17853,8 +17853,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17883,8 +17883,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18061,8 +18061,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18091,8 +18091,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18269,8 +18269,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18299,8 +18299,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18477,8 +18477,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18507,8 +18507,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18685,8 +18685,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18715,8 +18715,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18893,8 +18893,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18923,8 +18923,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19101,8 +19101,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19131,8 +19131,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19309,8 +19309,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19339,8 +19339,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19517,8 +19517,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19547,8 +19547,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19725,8 +19725,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19755,8 +19755,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19933,8 +19933,8 @@
      {
       "id": "sel-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19963,8 +19963,8 @@
         "version": "1.0.0",
         "contentDigest": "2e67cec76508a9f7b479b4e085ebf2441da37fefa92f9c102555692e2055eef1",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -20142,8 +20142,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -20172,8 +20172,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -20351,8 +20351,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -20381,8 +20381,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -20559,8 +20559,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -20589,8 +20589,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -20767,8 +20767,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -20797,8 +20797,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -20975,8 +20975,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21005,8 +21005,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -21183,8 +21183,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21213,8 +21213,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -21391,8 +21391,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21421,8 +21421,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -21600,8 +21600,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21630,8 +21630,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -21808,8 +21808,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21838,8 +21838,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22017,8 +22017,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22047,8 +22047,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22225,8 +22225,8 @@
      {
       "id": "sel-3-5-depth-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22255,8 +22255,8 @@
         "version": "1.0.0",
         "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 8,
@@ -22433,8 +22433,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22463,8 +22463,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22641,8 +22641,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22671,8 +22671,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22849,8 +22849,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22879,8 +22879,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23057,8 +23057,8 @@
      {
       "id": "sel-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23087,8 +23087,8 @@
         "version": "1.0.0",
         "contentDigest": "c37589c543e4cdbb62013a6cde92fcc84021f02e67559e2fdf914750bcf8cc8b",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23265,8 +23265,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23295,8 +23295,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23473,8 +23473,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23503,8 +23503,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23681,8 +23681,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23711,8 +23711,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23889,8 +23889,8 @@
      {
       "id": "sel-6-8-loops-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23919,8 +23919,8 @@
         "version": "1.0.0",
         "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -24097,8 +24097,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24127,8 +24127,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -24305,8 +24305,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24335,8 +24335,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -24513,8 +24513,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24543,8 +24543,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -24721,8 +24721,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24751,8 +24751,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -24929,8 +24929,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24959,8 +24959,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -25137,8 +25137,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -25167,8 +25167,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -25345,8 +25345,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -25375,8 +25375,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -25553,8 +25553,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -25583,8 +25583,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -25761,8 +25761,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -25791,8 +25791,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -25969,8 +25969,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -25999,8 +25999,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -26178,8 +26178,8 @@
      {
       "id": "sel-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -26208,8 +26208,8 @@
         "version": "1.0.0",
         "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -26386,8 +26386,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -26416,8 +26416,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -26594,8 +26594,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -26624,8 +26624,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -26802,8 +26802,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -26832,8 +26832,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -27010,8 +27010,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -27040,8 +27040,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -27218,8 +27218,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -27248,8 +27248,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -27426,8 +27426,8 @@
      {
       "id": "sel-6-8-loops-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -27456,8 +27456,8 @@
         "version": "1.0.0",
         "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -27634,8 +27634,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -27664,8 +27664,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -27842,8 +27842,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -27872,8 +27872,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -28050,8 +28050,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -28080,8 +28080,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -28258,8 +28258,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -28288,8 +28288,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -28466,8 +28466,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -28496,8 +28496,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -28674,8 +28674,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -28704,8 +28704,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -28882,8 +28882,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -28912,8 +28912,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -29090,8 +29090,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -29120,8 +29120,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -29298,8 +29298,8 @@
      {
       "id": "sel-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -29328,8 +29328,8 @@
         "version": "1.0.0",
         "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -29507,8 +29507,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -29537,8 +29537,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -29715,8 +29715,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -29745,8 +29745,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -29923,8 +29923,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -29953,8 +29953,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -30131,8 +30131,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -30161,8 +30161,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -30340,8 +30340,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -30370,8 +30370,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -30548,8 +30548,8 @@
      {
       "id": "sel-6-8-loops-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -30578,8 +30578,8 @@
         "version": "1.0.0",
         "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -30757,8 +30757,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -30787,8 +30787,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -30966,8 +30966,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -30996,8 +30996,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -31174,8 +31174,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -31204,8 +31204,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -31382,8 +31382,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -31412,8 +31412,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -31590,8 +31590,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -31620,8 +31620,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -31798,8 +31798,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -31828,8 +31828,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -32006,8 +32006,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -32036,8 +32036,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -32214,8 +32214,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -32244,8 +32244,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -32423,8 +32423,8 @@
      {
       "id": "sel-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -32453,8 +32453,8 @@
         "version": "1.0.0",
         "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -32631,8 +32631,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -32661,8 +32661,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -32837,8 +32837,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -32867,8 +32867,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -33046,8 +33046,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -33076,8 +33076,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -33252,8 +33252,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -33282,8 +33282,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -33461,8 +33461,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -33491,8 +33491,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -33667,8 +33667,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -33697,8 +33697,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -33873,8 +33873,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -33903,8 +33903,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -34079,8 +34079,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -34109,8 +34109,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -34285,8 +34285,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -34315,8 +34315,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -34491,8 +34491,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -34521,8 +34521,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -34700,8 +34700,8 @@
      {
       "id": "sel-9-12-depth-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -34730,8 +34730,8 @@
         "version": "1.0.0",
         "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -34908,8 +34908,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -34938,8 +34938,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -35114,8 +35114,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -35144,8 +35144,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -35320,8 +35320,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -35350,8 +35350,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -35526,8 +35526,8 @@
      {
       "id": "sel-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -35556,8 +35556,8 @@
         "version": "1.0.0",
         "contentDigest": "369256d6e2c7f9d7d23289b83f8eeb1ecfa53a2172d17906ad6c28dc1870d740",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -35735,8 +35735,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -35765,8 +35765,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -35944,8 +35944,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -35974,8 +35974,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -36153,8 +36153,8 @@
      {
       "id": "sel-9-12-depth-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -36183,8 +36183,8 @@
         "version": "1.0.0",
         "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -36361,8 +36361,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -36391,8 +36391,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -36569,8 +36569,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -36599,8 +36599,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -36778,8 +36778,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -36808,8 +36808,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -36987,8 +36987,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -37017,8 +37017,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -37196,8 +37196,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -37226,8 +37226,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -37404,8 +37404,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -37434,8 +37434,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -37613,8 +37613,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -37643,8 +37643,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -37822,8 +37822,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -37852,8 +37852,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -38031,8 +38031,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -38061,8 +38061,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -38240,8 +38240,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -38270,8 +38270,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -38449,8 +38449,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -38479,8 +38479,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -38658,8 +38658,8 @@
      {
       "id": "sel-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -38688,8 +38688,8 @@
         "version": "1.0.0",
         "contentDigest": "75f3d231a43b948bf28b36a8a81d31460f50860f38e0fd4bde3e990b926ca2b2",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -38867,8 +38867,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -38897,8 +38897,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -39076,8 +39076,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -39106,8 +39106,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -39285,8 +39285,8 @@
      {
       "id": "sel-9-12-depth-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -39315,8 +39315,8 @@
         "version": "1.0.0",
         "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -39494,8 +39494,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -39524,8 +39524,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -39703,8 +39703,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -39733,8 +39733,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -39912,8 +39912,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -39942,8 +39942,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -40121,8 +40121,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -40151,8 +40151,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -40330,8 +40330,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -40360,8 +40360,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -40539,8 +40539,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -40569,8 +40569,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -40748,8 +40748,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -40778,8 +40778,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -40957,8 +40957,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -40987,8 +40987,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -41166,8 +41166,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -41196,8 +41196,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -41375,8 +41375,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -41405,8 +41405,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -41584,8 +41584,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -41614,8 +41614,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -41793,8 +41793,8 @@
      {
       "id": "sel-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -41823,8 +41823,8 @@
         "version": "1.0.0",
         "contentDigest": "3c36493185dd40eb88d49a7cea9ceed8662f1bf9bfc1658b74bc7294812cf895",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -42002,8 +42002,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -42032,8 +42032,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -42211,8 +42211,8 @@
      {
       "id": "sel-9-12-depth-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -42241,8 +42241,8 @@
         "version": "1.0.0",
         "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 7,
@@ -42420,8 +42420,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -42450,8 +42450,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -42629,8 +42629,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -42659,8 +42659,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -42838,8 +42838,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -42868,8 +42868,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -43047,8 +43047,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -43077,8 +43077,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -43255,8 +43255,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -43285,8 +43285,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -43464,8 +43464,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -43494,8 +43494,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -43673,8 +43673,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -43703,8 +43703,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -43883,8 +43883,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -43913,8 +43913,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -44092,8 +44092,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -44122,8 +44122,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -44301,8 +44301,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -44331,8 +44331,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -44510,8 +44510,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -44540,8 +44540,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -44719,8 +44719,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -44749,8 +44749,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -44928,8 +44928,8 @@
      {
       "id": "sel-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -44958,8 +44958,8 @@
         "version": "1.0.0",
         "contentDigest": "8f12ce86c2b0b0e32f81f2c2bded3d1c93b4227f3a0dc2cff49d845d6179028d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,

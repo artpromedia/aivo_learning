@@ -10,6 +10,12 @@ import { emitHomeworkAudit } from "../lib/audit.js";
 import { checkOcrInput, OCR_BODY_LIMIT } from "../lib/ocr-input.js";
 import { ocrUploadSchema } from "./schemas.js";
 import { getHomeworkSessionForTest } from "./homework-sessions.js";
+import {
+  applyHomeworkHelperGate,
+  homeworkHelperGateFor,
+  isServiceCaller,
+  type HomeworkHelperGate,
+} from "../lib/homework-helper.js";
 
 async function bindExtractedProblems(
   db: any | null | undefined,
@@ -36,6 +42,8 @@ export function registerUploadRoutes(
   // `defaultOcrOrchestrator.registerOcrEngine(...)` — see orchestrator.ts header.
   provider: HomeworkOcrProvider = defaultOcrOrchestrator,
   db: any | null | undefined = null,
+  // Homework Helper gate (plan + monthly allowance); see lib/homework-helper.ts.
+  helperGate: HomeworkHelperGate = homeworkHelperGateFor(db),
 ): void {
   app.post<{ Params: { id: string }; Body: OcrExtractInput }>(
     "/api/homework-sessions/:id/upload",
@@ -52,6 +60,17 @@ export function registerUploadRoutes(
       // payloads to someone else's homework session.
       const ownership = await requireLearnerAccess(db, request, reply, body.learnerId);
       if (!ownership) return;
+      // Homework Helper gate (read-only), before any recognition is spent.
+      // An upload and its recognition time are never charged.
+      if (
+        !isServiceCaller(request) &&
+        !applyHomeworkHelperGate(
+          reply,
+          await helperGate.check({ db, learnerId: ownership.learnerId, tenantId: ownership.tenantId }),
+        )
+      ) {
+        return;
+      }
       const session =
         getHomeworkSessionForTest(request.params.id) ??
         (await loadHomeworkSessionState(db, request.params.id));
@@ -103,6 +122,15 @@ export function registerUploadRoutes(
       if (!ownership) return;
       if (body.learnerId && body.learnerId !== session.learnerId && body.learnerId !== ownership.learnerId) {
         return reply.code(403).send({ error: "Forbidden" });
+      }
+      if (
+        !isServiceCaller(request) &&
+        !applyHomeworkHelperGate(
+          reply,
+          await helperGate.check({ db, learnerId: ownership.learnerId, tenantId: ownership.tenantId }),
+        )
+      ) {
+        return;
       }
       const result = await provider.extract(body);
       await bindExtractedProblems(db, session, result.detectedProblems);

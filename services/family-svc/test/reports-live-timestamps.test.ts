@@ -32,13 +32,18 @@ async function tokenFor(claims: Record<string, unknown>) {
 
 test("report list: real source timestamps, no fabricated backdating", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const { tenants, users, learners, brainStates, iepGoals } = await import("@aivo/db");
+  const { tenants, users, learners, learnerPlanAssignments, brainStates, iepGoals } = await import("@aivo/db");
+  const { FAMILY_OFFER_2026_11_VERSION } = await import("@aivo/billing-entitlements");
   const stamp = Date.now();
 
   const [t] = await db.insert(tenants).values({ name: `rlt-${stamp}`, type: "B2C_FAMILY" } as any).returning();
   const [parent] = await db.insert(users).values({ tenantId: t.id, name: "P", role: "PARENT", email: `rlt-p-${stamp}@test.local` } as any).returning();
   const [lu] = await db.insert(users).values({ tenantId: t.id, name: "Kid", role: "LEARNER" } as any).returning();
   const [learner] = await db.insert(learners).values({ tenantId: t.id, userId: lu.id, parentId: parent.id, name: "Kid" } as any).returning();
+  await db.insert(learnerPlanAssignments).values({
+    tenantId: t.id, learnerId: learner.id, accountOwnerId: parent.id,
+    planId: "premium", planVersion: FAMILY_OFFER_2026_11_VERSION, status: "active", sponsorshipType: "consumer",
+  } as any);
 
   const token = await tokenFor({ sub: parent.id, tenantId: t.id, role: "PARENT" });
 

@@ -11,8 +11,9 @@
  *   - Grade 11: aivo.speech.11.self-practice-routine (Track a communication practice choice)
  *   - Grade 12: aivo.speech.12.independent-voice-routine (Use a self-directed voice-care routine)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

@@ -48,6 +48,7 @@ import {
   spedSignatures,
   spedSupplementaryAids,
   spedTeamMemberships,
+  loadEffectiveIepVersion,
   type Database,
   type SpedIepPlanRow,
 } from "@aivo/db";
@@ -58,7 +59,8 @@ import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit, type IepAuditEventType } from "../lib/audit.js";
 import { assembleVersionContent } from "../lib/version-content.js";
 import { listOwnPlanConsents } from "../lib/consent-binding.js";
-import { wordedProgressStatus } from "../domain/read-models.js";
+import { familyReleasedNoticeWhere } from "../lib/family-release.js";
+import { loadFamilyGoalProgress } from "../lib/goal-progress-view.js";
 import {
   exportIepGoalProgressCsvSchema,
   exportIepParentPackageSchema,
@@ -251,42 +253,51 @@ export function registerExportsRoutes(app: FastifyInstance, db: Database): void 
       const access = await requireGuardianOnLearner(db, claims, learnerId, { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
 
-      const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.learnerId, learnerId)).orderBy(desc(spedIepPlans.createdAt)).limit(1);
-      if (!plan) return reply.status(404).send({ error: "Not found" });
+      if (!access.learner) return reply.status(403).send({ error: "Forbidden" });
+      const tenantId = access.learner.tenantId;
 
-      let activeVersion: { id: string; versionNumber: number; effectiveStart: string | null; effectiveEnd: string | null } | null = null;
-      let goals: { id: string; statement: string; domain: string; progress: string }[] = [];
+      // The SAME version the family overview shows (`@aivo/db`
+      // selectEffectiveIepVersion). This route used to take the newest plan
+      // CREATED, so a second draft plan head produced a download with no
+      // effective version, goals or accommodations beside a correct overview.
+      const selection = await loadEffectiveIepVersion(db, { tenantId, learnerId });
+      const plan = selection.plan ?? selection.newestPlan;
+      if (!plan) return reply.status(404).send({ error: "Not found" });
+      const inForce = selection.version;
+
+      const activeVersion: { id: string; versionNumber: number; effectiveStart: string | null; effectiveEnd: string | null; contentHash: string } | null = inForce
+        ? { id: inForce.id, versionNumber: inForce.versionNumber, effectiveStart: inForce.effectiveStart, effectiveEnd: inForce.effectiveEnd, contentHash: inForce.contentHash }
+        : null;
+      let goals: Awaited<ReturnType<typeof loadFamilyGoalProgress>> = [];
       let accommodations: { id: string; name: string; description: string; settings: unknown }[] = [];
       let servicePrescriptions: { id: string; serviceType: string; frequencyCount: number; frequencyPeriod: string; sessionMinutes: number }[] = [];
-      if (plan.activeVersionId) {
-        const [version] = await db
-          .select({ id: spedIepVersions.id, versionNumber: spedIepVersions.versionNumber, effectiveStart: spedIepVersions.effectiveStart, effectiveEnd: spedIepVersions.effectiveEnd })
-          .from(spedIepVersions)
-          .where(eq(spedIepVersions.id, plan.activeVersionId));
-        activeVersion = version ?? null;
-
-        const goalRows = await db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(eq(spedGoals.versionId, plan.activeVersionId));
-        goals = await Promise.all(
-          goalRows.map(async (g) => {
-            const [snapshot] = await db.select({ status: spedProgressSnapshots.status }).from(spedProgressSnapshots).where(eq(spedProgressSnapshots.goalId, g.id)).orderBy(desc(spedProgressSnapshots.computedAt)).limit(1);
-            return { ...g, progress: snapshot ? wordedProgressStatus(snapshot.status as never) : "not enough data has been collected yet to say" };
-          }),
-        );
+      if (inForce) {
+        // Same freshest-evidence progress rule as the overview (lib/goal-progress-view.ts).
+        goals = await loadFamilyGoalProgress(db, { tenantId, versionId: inForce.id, noDataWording: "not enough data has been collected yet to say" });
         accommodations = await db
           .select({ id: spedAccommodations.id, name: spedAccommodations.name, description: spedAccommodations.description, settings: spedAccommodations.settings })
           .from(spedAccommodations)
-          .where(eq(spedAccommodations.versionId, plan.activeVersionId));
+          .where(and(eq(spedAccommodations.tenantId, tenantId), eq(spedAccommodations.versionId, inForce.id)));
         servicePrescriptions = await db
           .select({ id: spedServicePrescriptions.id, serviceType: spedServicePrescriptions.serviceType, frequencyCount: spedServicePrescriptions.frequencyCount, frequencyPeriod: spedServicePrescriptions.frequencyPeriod, sessionMinutes: spedServicePrescriptions.sessionMinutes })
           .from(spedServicePrescriptions)
-          .where(eq(spedServicePrescriptions.versionId, plan.activeVersionId));
+          .where(and(eq(spedServicePrescriptions.tenantId, tenantId), eq(spedServicePrescriptions.versionId, inForce.id)));
       }
 
+      const contextPlans = [plan, ...(selection.newestPlan && selection.newestPlan.id !== plan.id ? [selection.newestPlan] : [])];
       const [consents, notices, signatureStatuses] = await Promise.all([
-        listOwnPlanConsents(db, plan).then((rows) => rows.map((c) => ({ id: c.id, kind: c.kind, state: c.state, requestedAt: c.requestedAt, decidedAt: c.decidedAt }))),
-        db.select({ id: spedNotices.id, noticeType: spedNotices.noticeType, deliveryState: spedNotices.deliveryState, issuedAt: spedNotices.issuedAt, deliveredAt: spedNotices.deliveredAt }).from(spedNotices).where(eq(spedNotices.learnerId, learnerId)).orderBy(desc(spedNotices.createdAt)).limit(25),
-        plan.activeVersionId
-          ? db.select({ id: spedSignatures.id, signerRole: spedSignatures.signerRole, intent: spedSignatures.intent, validity: spedSignatures.validity, signedAt: spedSignatures.signedAt }).from(spedSignatures).where(eq(spedSignatures.versionId, plan.activeVersionId))
+        Promise.all(contextPlans.map((p) => listOwnPlanConsents(db, p))).then((lists) =>
+          lists.flat().map((c) => ({ id: c.id, kind: c.kind, state: c.state, requestedAt: c.requestedAt, decidedAt: c.decidedAt })),
+        ),
+        // Released notices only, filtered before ORDER BY / LIMIT (lib/family-release.ts).
+        db
+          .select({ id: spedNotices.id, noticeType: spedNotices.noticeType, deliveryState: spedNotices.deliveryState, issuedAt: spedNotices.issuedAt, deliveredAt: spedNotices.deliveredAt })
+          .from(spedNotices)
+          .where(familyReleasedNoticeWhere(tenantId, learnerId))
+          .orderBy(desc(spedNotices.issuedAt))
+          .limit(25),
+        inForce
+          ? db.select({ id: spedSignatures.id, signerRole: spedSignatures.signerRole, intent: spedSignatures.intent, validity: spedSignatures.validity, signedAt: spedSignatures.signedAt }).from(spedSignatures).where(eq(spedSignatures.versionId, inForce.id))
           : Promise.resolve([]),
       ]);
 
@@ -296,7 +307,7 @@ export function registerExportsRoutes(app: FastifyInstance, db: Database): void 
       const meetings = await db
         .select({ id: spedMeetings.id, meetingType: spedMeetings.meetingType, status: spedMeetings.status, agreedTime: spedMeetings.agreedTime, purpose: spedMeetings.purpose })
         .from(spedMeetings)
-        .where(eq(spedMeetings.planId, plan.id))
+        .where(and(eq(spedMeetings.tenantId, tenantId), inArray(spedMeetings.planId, contextPlans.map((p) => p.id))))
         .orderBy(desc(spedMeetings.createdAt))
         .limit(25);
 
@@ -309,6 +320,12 @@ export function registerExportsRoutes(app: FastifyInstance, db: Database): void 
         learnerId,
         plan: { id: plan.id, lifecycleState: plan.lifecycleState, effectiveStart: plan.effectiveStart, effectiveEnd: plan.effectiveEnd, annualReviewDue: plan.annualReviewDue },
         activeVersion,
+        // Additive: the selection status, and an already-agreed replacement
+        // that takes effect later (listed as upcoming, never as current).
+        planStatus: selection.status,
+        scheduledVersion: selection.scheduled
+          ? { id: selection.scheduled.version.id, versionNumber: selection.scheduled.version.versionNumber, effectiveStart: selection.scheduled.version.effectiveStart }
+          : null,
         goals,
         accommodations,
         servicePrescriptions,
@@ -391,10 +408,12 @@ export function registerExportsRoutes(app: FastifyInstance, db: Database): void 
             .select({ goalId: spedProgressSnapshots.goalId, status: spedProgressSnapshots.status, computedAt: spedProgressSnapshots.computedAt })
             .from(spedProgressSnapshots)
             .where(and(eq(spedProgressSnapshots.tenantId, tenantId), eq(spedProgressSnapshots.districtId, districtId)))
-            .orderBy(desc(spedProgressSnapshots.computedAt))
+            // Freshest underlying evidence first (same rule as lib/goal-progress-view.ts):
+            // recomputing an old period must not make it the goal's current status.
+            .orderBy(desc(spedProgressSnapshots.dataFreshAsOf), desc(spedProgressSnapshots.computedAt))
         : [];
 
-      // Latest snapshot per goal only (rows are ordered newest-first above).
+      // Latest-evidence snapshot per goal only (rows are ordered freshest-first above).
       const latestByGoal = new Map<string, { goalId: string; status: string }>();
       for (const s of snapshots) {
         if (!latestByGoal.has(s.goalId)) latestByGoal.set(s.goalId, { goalId: s.goalId, status: s.status });

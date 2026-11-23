@@ -9,8 +9,9 @@
  *   - Grade 4: aivo.art.4.match-target-color (Correct a color mixture)
  *   - Grade 5: aivo.art.5.trace-exchange-styles (Follow an artistic exchange)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

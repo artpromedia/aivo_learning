@@ -729,6 +729,70 @@ def test_pod_lifecycle_plan_refuses_unconfirmed_and_executes_persistent_fake_reh
     assert list(receipts_dir.glob("*.json"))
 
 
+def test_bakeoff_preflight_step_reports_an_unpinned_candidate_as_a_notice_under_errexit(tmp_path):
+    """The runner starts bash with errexit. Run the step's own script that way.
+
+    Run 44847895635 failed with exit 3: the script read ``rc=$?`` on the line
+    after the CLI call, which errexit never reaches, so the branch that turns
+    "candidate not pinned yet" into a notice was dead code.
+    """
+    import os
+    import subprocess
+
+    doc = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))
+    step = next(
+        s
+        for s in doc["jobs"]["bakeoff-preflight"]["steps"]
+        if str(s.get("name", "")).startswith("Check bakeoff readiness")
+    )
+    assert "shell" not in step, "this test assumes the runner's default shell (bash -e)"
+    script = tmp_path / "step.sh"
+    script.write_text(step["run"], encoding="utf-8")
+    env = {
+        **os.environ,
+        "RUNNER_TEMP": str(tmp_path),
+        "CANDIDATE": "omni-edu-9b",
+        "HW_PROFILE": "runpod-a100-pcie-80gb-vllm-cuda",
+    }
+    done = subprocess.run(
+        ["bash", "-e", str(script)],
+        cwd=REPO_ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    report = json.loads((tmp_path / "bakeoff-preflight.json").read_text(encoding="utf-8"))
+    if report["readyForLiveBakeoff"]:
+        # The candidate has since been pinned and reviewed: plain success.
+        assert done.returncode == 0, done.stderr
+        assert "::notice::" not in done.stdout
+    else:
+        assert report["blockers"], "a not-ready report names its blockers"
+        assert done.returncode == 0, f"exit {done.returncode}: {done.stderr[-400:]}"
+        assert "::notice::candidate not yet pinned/reviewed for live bakeoff" in done.stdout
+
+    # An unknown candidate is a real failure and must stay one (CLI exit 2).
+    refused = subprocess.run(
+        ["bash", "-e", str(script)],
+        cwd=REPO_ROOT,
+        env={**env, "CANDIDATE": "no-such-candidate"},
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert refused.returncode == 2, refused.stdout[-400:]
+
+    # No run block may read an exit code on its own line: under errexit that
+    # line is unreachable after a failing command.
+    for job_name, job in doc["jobs"].items():
+        for s in job["steps"]:
+            for line in str(s.get("run", "")).splitlines():
+                assert line.strip() != "rc=$?", f"{job_name}: bare `rc=$?` is dead under errexit"
+
+
 def test_bakeoff_preflight_reports_honest_blockers_and_ingests_verified_receipts(tmp_path):
     out = tmp_path / "bakeoff.json"
     rc = omniedu_live_ops.main(

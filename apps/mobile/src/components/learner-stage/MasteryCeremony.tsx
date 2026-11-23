@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Animated, Easing, findNodeHandle, I18nManager, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Animated, Easing, findNodeHandle, I18nManager, ScrollView, View, useWindowDimensions } from "react-native";
+import { Text } from "../ApprovedType";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { CeremonyState } from "@aivo/tutor-surface-protocol";
 import { markCeremonyPresented, shouldPlayCeremony } from "@aivo/stage-runtime/learner/recognition";

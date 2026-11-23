@@ -1,4 +1,5 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
+jest.setTimeout(15000);
 // COPPA ordering: these runs belong to an already-consented learner.
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
@@ -16,6 +17,7 @@ const baselineApi = {
   // the real one, so a start failure is classified exactly as in the app.
   classifyRunWriteFailure: jest.requireActual("@/lib/api/baseline-new").classifyRunWriteFailure,
   ADULT_BASELINE_UNSUPPORTED: "ADULT_BASELINE_UNSUPPORTED",
+  BASELINE_ACCESS_CONTEXT_UNAVAILABLE: "access_context_unavailable",
   BASELINE_BANK_INSUFFICIENT: "BASELINE_BANK_INSUFFICIENT",
   BASELINE_BANK_UNAVAILABLE: "BASELINE_BANK_UNAVAILABLE",
 };
@@ -37,6 +39,7 @@ const translations = {
   "mobile.pages.baseline.unsupportedTitle": "This discovery isn't ready for {name}'s level",
   "mobile.pages.baseline.unsupportedSub": "The reviewed activity bank cannot measure this grade band yet.",
   "mobile.pages.baseline.answeredDone": "Answered {answered} items",
+  "mobileAccessAndIep.accessSnapshotExpires": "Using your last authorized access settings · expires {expires}",
 };
 
 const firstItem = {
@@ -194,5 +197,62 @@ test("Baseline answer choices meet the 56px learner target and frame the item as
   const minHeight = Math.max(...style.map((s) => s.minHeight ?? 0));
   expect(minHeight).toBeGreaterThanOrEqual(56);
   expect(screen.queryByText(/%/)).toBeNull();
+  expectEmojiFree(screen.toJSON());
+});
+
+test("Baseline renders a dedicated recoverable retryable state on 503 access_context_unavailable", async () => {
+  baselineApi.startAdaptiveBaseline
+    .mockResolvedValueOnce({
+      status: "error",
+      error: { code: "access_context_unavailable", message: "access sources unavailable" },
+    })
+    .mockResolvedValueOnce({
+      status: "success",
+      data: { sessionId: "session-2", item: firstItem, done: false },
+    });
+
+  const screen = renderBaseline();
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("baseline-start"));
+  });
+  await waitFor(() => expect(screen.getByTestId("baseline-access-context-unavailable")).toBeTruthy());
+  expect(screen.queryByTestId("baseline-unavailable")).toBeNull();
+  expectEmojiFree(screen.toJSON());
+
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("baseline-access-context-retry"));
+  });
+  await waitFor(() => expect(screen.getByText("Which choice matches the picture?")).toBeTruthy());
+  expect(baselineApi.startAdaptiveBaseline).toHaveBeenCalledTimes(2);
+});
+
+test("Baseline surfaces last_authorized_snapshot with expiresAt and applies reducedMotion independently from reducedAudio", async () => {
+  baselineApi.startAdaptiveBaseline.mockResolvedValue({
+    status: "success",
+    data: {
+      sessionId: "session-3",
+      item: firstItem,
+      done: false,
+      accessContext: {
+        availability: {
+          state: "last_authorized_snapshot",
+          expiresAt: "2026-11-23T12:00:00.000Z",
+        },
+        sensory: {
+          reducedMotion: true,
+          reducedAudio: false,
+        },
+      },
+    },
+  });
+
+  const screen = renderBaseline();
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("baseline-start"));
+  });
+  await waitFor(() => expect(screen.getByTestId("baseline-access-snapshot-banner")).toBeTruthy());
+  expect(screen.getByTestId("baseline-access-snapshot-banner")).toHaveTextContent(/2026-11-23T12:00:00.000Z/);
+  expect(screen.getByTestId("baseline-reduced-motion")).toBeTruthy();
+  expect(screen.queryByTestId("baseline-reduced-audio")).toBeNull();
   expectEmojiFree(screen.toJSON());
 });

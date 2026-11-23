@@ -10,8 +10,9 @@
  *   - Grade 4: aivo.geography.4.link-trees-erosion (Test how plant cover holds soil)
  *   - Grade 5: aivo.geography.5.map-school-issue (Map where a school problem collects)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

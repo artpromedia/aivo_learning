@@ -578,6 +578,10 @@ export async function commitVersionActivation(
           responsibilitiesCarriedForward: carriedForward.length,
           actorId: input.actorId,
           authorityBasis: input.authorityBasis ?? null,
+          // Orders plan-head changes for any consumer (a compensation can
+          // restore a LOWER version number); also tells it whether the new
+          // head governs yet or only from `effectiveStart`.
+          headChangedAt: now.toISOString(),
         },
       });
 

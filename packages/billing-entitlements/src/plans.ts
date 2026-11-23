@@ -4,7 +4,7 @@
  * Replaces the legacy two-tier (`family` / `enterprise`, both all-access)
  * model with the four canonical plans. Prices shown to customers MUST come
  * from this catalog (and the verified Stripe Price); never hardcode
- * `$39.99` / `$59.99` independently in marketing, web, mobile, email, or
+ * `$119` / `$149.99` independently in marketing, web, mobile, email, or
  * checkout.
  */
 
@@ -74,11 +74,11 @@ export interface PlanCollaborationLimits {
 }
 
 /**
- * Catalog version. Bump when plan economics or inclusions change; the
- * value is stamped onto every `learner_plan_assignments` row so historical
- * assignments remain interpretable after a catalog change.
+ * The canonical catalog version: the approved U.S. family offer (Free $0,
+ * Pro $119/learner/month, Premium $149.99/learner/month). The outgoing
+ * 2026-08-15.1 ($39.99 / $59.99) packages had no subscribers and were removed.
  */
-export const PLAN_CATALOG_VERSION = "2026-08-15.1";
+export const PLAN_CATALOG_VERSION = "2026-11-22.1";
 
 export interface PlanDefinition {
   id: PlanId;
@@ -166,9 +166,8 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: tutorsForSubjects(CORE_SUBJECT_IDS),
     weeklyInstructionMinutes: 60,
     usagePooling: "all_included_subjects",
-    // Free: only the one primary parent. No caregiver / parent-invited
-    // teacher / parent-invited therapist seats.
-    collaborationLimits: { parent: 1, caregiver: 0, therapist: 0, teacher: 0 },
+    // Free: two parents (the primary parent is one of them); no other adult.
+    collaborationLimits: { parent: 2, caregiver: 0, therapist: 0, teacher: 0 },
     selfServeCheckout: false,
     active: true,
   },
@@ -178,10 +177,10 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     displayName: "Aivo Pro",
     audience: "consumer",
     currency: "USD",
-    amountCents: 3999,
+    amountCents: 11900,
     billingInterval: "month",
     pricingModel: "per_learner",
-    trialDays: 14,
+    trialDays: 0,
     requiresPaymentMethodForTrial: false,
     learnerLimit: null,
     coreSubjects: [...CORE_SUBJECT_IDS],
@@ -192,9 +191,8 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: tutorsForSubjects(CORE_SUBJECT_IDS),
     weeklyInstructionMinutes: null,
     usagePooling: null,
-    // Pro: one primary parent (no second guardian), one caregiver, one
-    // parent-invited therapist, one parent-invited teacher.
-    collaborationLimits: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 },
+    // Pro: two parents and one caregiver; no family-invited professional.
+    collaborationLimits: { parent: 2, caregiver: 1, therapist: 0, teacher: 0 },
     selfServeCheckout: true,
     active: true,
   },
@@ -204,10 +202,10 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     displayName: "Aivo Premium",
     audience: "consumer",
     currency: "USD",
-    amountCents: 5999,
+    amountCents: 14999,
     billingInterval: "month",
     pricingModel: "per_learner",
-    trialDays: 14,
+    trialDays: 0,
     requiresPaymentMethodForTrial: false,
     learnerLimit: null,
     coreSubjects: [...ALL_SUBJECT_IDS],
@@ -217,9 +215,8 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     includedTutors: [...ALL_TUTOR_KEYS],
     weeklyInstructionMinutes: null,
     usagePooling: null,
-    // Premium: primary parent + one additional parent/guardian, and two
-    // each of caregivers, parent-invited therapists, parent-invited teachers.
-    collaborationLimits: { parent: 2, caregiver: 2, therapist: 2, teacher: 2 },
+    // Premium: two parents, up to three caregivers, one therapist, and one optional teacher.
+    collaborationLimits: { parent: 2, caregiver: 3, therapist: 1, teacher: 1 },
     selfServeCheckout: true,
     active: true,
   },
@@ -275,9 +272,14 @@ export const PLAN_COLLABORATION_LIMITS: Record<
 };
 
 /**
- * The catalog seat limit for a (plan, role). Returns `null` for Enterprise
- * (contract-resolved) and for any plan that genuinely models the role as
- * unlimited. A `0` means the role is structurally excluded by the plan.
+ * The BASELINE-offer seat limit for a (plan, role). Returns `null` for
+ * Enterprise (contract-resolved) and for any plan that genuinely models the
+ * role as unlimited. A `0` means the role is structurally excluded by the plan.
+ *
+ * This reads the baseline offer only. Enforcement must use
+ * `collaborationLimitForOffer(planId, role, version)` (offers.ts) with the
+ * version stamped on the learner's purchase, so a family keeps the caps it
+ * bought and a newer offer's caps apply only to purchases made under it.
  */
 export function getPlanCollaborationLimit(
   planId: PlanId,
@@ -313,14 +315,15 @@ export function isSelfServePlan(id: PlanId): id is SelfServePlanId {
 }
 
 /**
- * Display price string sourced from the catalog. Never assemble a price
- * string from a hardcoded number elsewhere.
+ * Canonical display price string for the current catalog. Never assemble a
+ * price string from a hardcoded number elsewhere.
  */
 export function getDisplayPrice(id: PlanId): string {
   const p = PLAN_CATALOG[id];
   if (p.pricingModel === "contract") return "Contact sales";
-  if (p.amountCents === 0) return "$0";
-  const dollars = (p.amountCents! / 100).toFixed(2);
+  const cents = p.amountCents ?? 0;
+  if (cents === 0) return "$0";
+  const dollars = cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
   return `$${dollars}/learner/month`;
 }
 

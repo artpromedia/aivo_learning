@@ -21,3 +21,10 @@ Legend: ✅ parity today · 🔶 designed here (extension) · 🆕 designed here
 | Care team, readiness, brain, IEP, messages, progress | ✅ | ✅ (existing screens) |
 | Admin workspaces | ✅ | PE-01 web handoff (+ SPED approvals inbox phase 2) |
 | Bulk CSV import | ✅ | PE-05 |
+| Canonical IEP: district SPED command center & cohort-suppressed summaries | ✅ | PE-01 webOnly (school/district admin; never rendered on mobile) |
+| Canonical IEP: compliance-pack legal approval | ✅ | PE-01 webOnly (authenticated human district admin legal sign-off on web) |
+| Canonical IEP: IEP migration dry-run / apply / rollback | ✅ | PE-01 webOnly (district admin conflict resolution & signed apply/rollback) |
+| Canonical IEP: case-manager assignment / bootstrap | ✅ | PE-01 webOnly (school-scoped SPED lead / admin oversight) |
+| Canonical IEP: legal IEP version activation & PWN authoring | ✅ | PE-01 webOnly (desktop-class legal builder; mobile is read/implement/family-participate) |
+| Canonical IEP: recommendation apply saga | ✅ | PE-01 webOnly (multi-step canonical version amendment apply on web) |
+| Canonical IEP: provider billing / reporting ledger | ✅ | PE-01 webOnly (Medicaid/district provider billing and compliance ledger on web) |

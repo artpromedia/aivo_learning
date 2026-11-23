@@ -515,6 +515,9 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
           customerEmail: scope.user.email ?? null,
           plan: snapshot.planId,
           interval: snapshot.billingInterval,
+          // The offer the consumed quote was priced under, as stamped on the
+          // learner subscription row it created.
+          offerVersion: subscription.planVersion,
           learnerId: scope.learner.id,
           householdId: scope.household.id,
           priceSnapshotId: snapshot.id,

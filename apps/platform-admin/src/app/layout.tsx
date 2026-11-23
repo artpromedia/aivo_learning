@@ -8,6 +8,7 @@ import { htmlAttrsFor } from "@/i18n/config";
 import { clientMessages, type Messages } from "@/i18n/messages";
 import { resolveWorkspaceTheme } from "@/lib/theme/workspace-theme";
 import "./globals.css";
+import "@aivo/design-tokens/approved-frontend.css";
 
 /**
  * Self-hosted Aivo Design System fonts, vendored in ./fonts (latin-subset
@@ -90,6 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html
+      data-aivo-app="platform-admin"
       lang={lang}
       dir={dir}
       data-workspace-theme={resolveWorkspaceTheme()}

@@ -12,7 +12,8 @@ import * as React from "react";
 import { teachingVariantSourceLabelKey, type TeachingVariantId, type TeachingVariantSource } from "@aivo/lesson-shell/client";
 import type { TeachingCursorProps } from "@mobile/components/teaching/TeachingTelemetry";
 import { useTeachingTelemetry } from "@mobile/components/teaching/TeachingTelemetry";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
   FRACTION_VARIANT_SHAPE,

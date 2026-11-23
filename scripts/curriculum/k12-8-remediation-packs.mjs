@@ -26,7 +26,8 @@
  *   - `validateAuthoredPackFloor` at VERIFY_NOW (`2026-11-16T23:59:59Z`)
  *   - `k12-7-verify-pack.mjs` across every taught skill and declared tutor level
  *   - zero prompt overlap with the v3 assessment bank
- *   - honest `sealed_code_review` provenance (no fabricated human approval)
+ *   - review of record is the owner attestation `owner-attested:2026-11-20`
+ *     (`K12_8_REVIEW_OF_RECORD`); no reviewer is named and none is fabricated
  *
  * Usage:
  *   node scripts/curriculum/k12-8-remediation-packs.mjs         # write packs
@@ -1409,8 +1410,9 @@ function renderPackTs(spec, skillLoops) {
  * Skills taught (complete 7-phase loops, all 5 functioning levels):
 ${skillLoops.map((l) => ` *   - Grade ${l.grade}: ${l.exactSkillId} (${l.title})`).join("\n")}
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

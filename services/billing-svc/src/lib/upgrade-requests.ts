@@ -13,7 +13,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { learnerUpgradeRequests } from "@aivo/db";
 import {
   denialToUpgradeReason,
-  getDisplayPrice,
+  displayPriceForOffer,
+  resolveOfferVersion,
   getPlanDefinition,
   getSubjectMeta,
   getTutorMeta,
@@ -25,6 +26,7 @@ import {
   type TutorKey,
 } from "@aivo/billing-entitlements";
 import { enqueueOutbox } from "./outbox.js";
+import { acquisitionOfferVersion } from "./stripe.js";
 
 export interface CreateUpgradeRequestInput {
   learner: { id: string; tenantId: string | null; parentId: string | null; name: string | null };
@@ -33,6 +35,11 @@ export interface CreateUpgradeRequestInput {
   requestedTutorKey?: TutorKey | null;
   /** The resolver decision that triggered the gate. */
   access: LearnerTutorAccess;
+  /**
+   * The version stamped on the learner's current purchase, so the email
+   * prices the current plan as the family holds it. Omitted for Free.
+   */
+  storedPlanVersion?: string | null;
   /** Deep-link base, e.g. https://app.aivo.dev. */
   appBaseUrl?: string;
 }
@@ -161,11 +168,28 @@ function firstName(name: string | null): string {
   return name.trim().split(/\s+/)[0] || "Your child";
 }
 
-function planComparison(currentPlan: PlanId, recommended: PlanId | null) {
+/**
+ * The plans an upgrade email compares. The CURRENT plan is priced under the
+ * offer the family holds (`currentOfferVersion`); the RECOMMENDED plan is
+ * priced under the offer on sale, because that is what an upgrade would buy.
+ */
+function planComparison(
+  currentPlan: PlanId,
+  recommended: PlanId | null,
+  currentOfferVersion: string | null | undefined,
+) {
   const out: Array<{ id: PlanId; name: string; price: string }> = [];
-  for (const id of [currentPlan, recommended].filter(Boolean) as PlanId[]) {
-    const def = getPlanDefinition(id);
-    out.push({ id, name: def.displayName, price: getDisplayPrice(id) });
+  out.push({
+    id: currentPlan,
+    name: getPlanDefinition(currentPlan).displayName,
+    price: displayPriceForOffer(currentPlan, currentOfferVersion),
+  });
+  if (recommended) {
+    out.push({
+      id: recommended,
+      name: getPlanDefinition(recommended).displayName,
+      price: displayPriceForOffer(recommended, acquisitionOfferVersion()),
+    });
   }
   return out;
 }
@@ -201,7 +225,15 @@ function buildEmailPayload(
     reasonText: REASON_TEXT[reason] ?? "would like to do more on AIVO",
     currentPlan: getPlanDefinition(access.planId).displayName,
     recommendedPlan: recommended ? getPlanDefinition(recommended).displayName : null,
-    planComparison: planComparison(access.planId, recommended),
+    planComparison: planComparison(
+      access.planId,
+      recommended,
+      resolveOfferVersion({
+        planId: access.planId,
+        storedVersion: input.storedPlanVersion,
+        acquisitionVersion: acquisitionOfferVersion(),
+      }).version,
+    ),
     deepLink: `${base}/parent/billing/upgrade?learnerId=${learner.id}&plan=${planParam}`,
   };
 }

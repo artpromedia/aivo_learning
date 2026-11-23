@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import type { KPrekStatus, KResult, KSubjectProgress, KTryAtHomeTask } from "./kModel";
 import { C } from "@mobile/theme";

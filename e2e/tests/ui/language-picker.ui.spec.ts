@@ -88,18 +88,17 @@ test.describe("language picker — unified system journeys", () => {
     });
   });
 
-  test("marketing mobile drawer hosts the shared picker; Arabic flips the document to RTL", async ({ page }) => {
+  test("marketing mobile navigation hosts the shared picker; Arabic flips the document to RTL", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
-    // The drawer trigger (hamburger) is the md-hidden control.
-    await page.locator("header button[aria-controls='marketing-drawer']").click();
-    const drawer = page.locator("#marketing-drawer");
-    await expect(drawer).toBeVisible();
+    await page.locator("header button[aria-controls='primary-nav']").click();
+    const nav = page.locator("#primary-nav");
+    await expect(nav).toBeVisible();
 
     // The bespoke EN/العربية pair is gone; the shared picker is inside the drawer.
-    await expect(drawer.locator('a[href="/ar"]')).toHaveCount(0);
-    await drawer.getByTestId("lp-trigger").click();
+    await expect(nav.locator('a[href="/ar"]')).toHaveCount(0);
+    await nav.getByTestId("lp-trigger").click();
     await expect(page.getByTestId("lp-panel")).toBeVisible();
     await page.getByTestId("lp-option-ar").click();
 

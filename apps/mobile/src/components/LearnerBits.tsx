@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, Text, StyleSheet } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, RADIUS } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";

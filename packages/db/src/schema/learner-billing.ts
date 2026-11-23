@@ -16,6 +16,7 @@
 
 import {
   pgTable,
+  pgView,
   uuid,
   varchar,
   timestamp,
@@ -34,9 +35,7 @@ import { subscriptions } from "./billing.js";
 
 // ── per-learner plan ownership ──────────────────────────────────────────────
 
-export const learnerPlanAssignments = pgTable(
-  "learner_plan_assignments",
-  {
+const assignmentColumns = () => ({
     id: uuid("id").defaultRandom().primaryKey(),
     learnerId: uuid("learner_id")
       .references(() => learners.id)
@@ -62,7 +61,14 @@ export const learnerPlanAssignments = pgTable(
     enterpriseContractId: uuid("enterprise_contract_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-  },
+});
+
+export const effectiveLearnerPlanAssignments = pgView(
+  "effective_learner_plan_assignments", { ...assignmentColumns(), isFamilyTrial: boolean("is_family_trial").notNull() },
+).existing();
+
+export const learnerPlanAssignments = pgTable(
+  "learner_plan_assignments", assignmentColumns(),
   (t) => [
     index("learner_plan_assignments_learner_idx").on(t.learnerId),
     index("learner_plan_assignments_tenant_idx").on(t.tenantId),
@@ -80,6 +86,23 @@ export const learnerPlanAssignments = pgTable(
         sql`${t.status} in ('active','trialing','grace','past_due') and ${t.subscriptionItemId} is not null`,
       ),
   ],
+);
+
+export const familyPlanTrials = pgTable(
+  "family_plan_trials",
+  {
+    tenantId: uuid("tenant_id")
+      .primaryKey()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    id: uuid("id").defaultRandom().notNull().unique(),
+    learnerId: uuid("learner_id").references(() => learners.id, { onDelete: "set null" }),
+    accountOwnerId: uuid("account_owner_id").references(() => users.id, { onDelete: "set null" }),
+    planId: varchar("plan_id", { length: 20 }).notNull(),
+    planVersion: varchar("plan_version", { length: 40 }).notNull(),
+    supersededAt: timestamp("superseded_at", { withTimezone: true }),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("family_plan_trials_learner_idx").on(t.learnerId)],
 );
 
 // ── Pro additional-subject selections ───────────────────────────────────────

@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import type { NavDestination, NavRole } from "@aivo/nav-registry";
+import { webDestinations, type NavDestination, type NavRole } from "@aivo/nav-registry";
 import { DesktopSidebar } from "./DesktopSidebar";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { MoreMenu, type ShellUser } from "./MoreMenu";
 import { TabletRail } from "./TabletRail";
 import { useNavBadges } from "./useNavBadges";
-import type { NavContext } from "./navPrimitives";
+import { mostSpecificActiveId, type NavContext } from "./navPrimitives";
 
 /**
  * One navigation system for every breakpoint, driven by @aivo/nav-registry.
@@ -39,13 +39,19 @@ export function ResponsiveNavigation({
   // leaves the user staring at the menu they just used.
   React.useEffect(() => setMoreOpen(false), [pathname]);
 
+  const activeDestinationId = React.useMemo(
+    () => mostSpecificActiveId(webDestinations(role), pathname),
+    [role, pathname],
+  );
+
   const ctx = React.useMemo<NavContext>(
     () => ({
       pathname,
       activeLearnerId,
+      activeDestinationId,
       badge: (destination: NavDestination) => badgeFor(destination.badgeSource),
     }),
-    [pathname, activeLearnerId, badgeFor],
+    [pathname, activeLearnerId, activeDestinationId, badgeFor],
   );
 
   return (

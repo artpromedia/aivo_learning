@@ -1,8 +1,10 @@
 import {
   ALL_SUBJECT_IDS,
   ALL_TUTOR_KEYS,
-  PLAN_CATALOG,
+  BASELINE_CONSUMER_OFFER_VERSION,
   getTutorKeyForSubject,
+  offerTermsFor,
+  planDefinitionForOffer,
 } from "@aivo/billing-entitlements";
 import type { FamilyPlanId } from "./family-pricing-types";
 
@@ -11,11 +13,12 @@ import type { FamilyPlanId } from "./family-pricing-types";
  * M-2): price and billing period, how the plan starts, included instruction,
  * subject and tutor reach, collaboration allowance and material restrictions.
  *
- * Every field is DERIVED from the canonical PLAN_CATALOG — nothing is typed
- * here — and every value the catalog leaves open is an explicit state, never
- * a guess: weekly instruction is either a stated cap or `unlimited` (the
- * catalog's `null`), and a collaboration cap the catalog does not define is
- * `null` (unknown — never "unlimited"). Pure; client islands may share it.
+ * Every field is DERIVED from the canonical offer registry (`planDefinitionForOffer`
+ * / `offerTermsFor`) — nothing is typed here — and every value the catalog leaves
+ * open is an explicit state, never a guess: weekly instruction is either a stated
+ * cap or `unlimited` (the catalog's `null`), and a collaboration cap the catalog
+ * does not define is `null` (unknown — never "unlimited"). Pure; client islands
+ * may share it.
  */
 
 export type PlanRestriction =
@@ -55,6 +58,13 @@ export interface PlanDecisionVM {
   instruction:
     | { kind: "weekly_cap"; minutesPerWeek: number; pooledAcrossSubjects: boolean }
     | { kind: "unlimited" };
+  /** AI Homework Helper allowance per subscription month. */
+  homeworkAllowance:
+    | { kind: "not_included" }
+    | { kind: "monthly_cap"; minutesPerMonth: number }
+    | { kind: "unlimited" };
+  /** Automated parent IEP progress report + recommendations delivery cadence. */
+  iepReportCadence: "none" | "monthly" | "weekly";
   subjects: {
     /** Subjects included without choosing. */
     included: number;
@@ -75,12 +85,21 @@ export interface PlanDecisionVM {
   };
   /** Per-role invitable seats; null = not defined by the catalog (never "unlimited"). */
   collaboration: { parent: number | null; caregiver: number | null; therapist: number | null; teacher: number | null };
+  /** Care-team roles explicitly marked optional (e.g. teacher on Premium). */
+  optionalCollaborationRoles: readonly string[];
+  /** Whether Aivo Focus add-on is bundled in the base plan (always false). */
+  focusIncluded: boolean;
   restrictions: PlanRestriction[];
 }
 
-/** Build the decision fields for one family plan from the canonical catalog. */
-export function planDecision(id: FamilyPlanId, opts: { annualAmountCents: number | null }): PlanDecisionVM {
-  const def = PLAN_CATALOG[id];
+/** Build the decision fields for one family plan from the canonical offer registry. */
+export function planDecision(
+  id: FamilyPlanId,
+  opts: { annualAmountCents: number | null; offerVersion?: string },
+): PlanDecisionVM {
+  const version = opts.offerVersion ?? BASELINE_CONSUMER_OFFER_VERSION;
+  const def = planDefinitionForOffer(id, version);
+  const terms = offerTermsFor(id, version);
   const amountCents = def.amountCents ?? 0;
   const free = amountCents === 0;
 
@@ -99,6 +118,25 @@ export function planDecision(id: FamilyPlanId, opts: { annualAmountCents: number
   if (seats.caregiver === 0 && seats.therapist === 0 && seats.teacher === 0) restrictions.push("no_care_team_seats");
 
   const reachable = new Set([...def.coreSubjects, ...def.selectableSubjects]);
+  const homeworkAllowance: PlanDecisionVM["homeworkAllowance"] =
+    terms.homeworkHelper.access === "unlimited"
+      ? { kind: "unlimited" }
+      : terms.homeworkHelper.access === "limited"
+        ? {
+            kind: "monthly_cap",
+            minutesPerMonth: Math.floor((terms.homeworkHelper.monthlyActiveSeconds ?? 7200) / 60),
+          }
+        : { kind: "not_included" };
+
+  const iepReportCadence: PlanDecisionVM["iepReportCadence"] =
+    terms.parentIepReport.cadence === "weekly"
+      ? "weekly"
+      : terms.parentIepReport.cadence === "monthly"
+        ? "monthly"
+        : "none";
+
+  const optionalCollaborationRoles =
+    id === "premium" && (seats.teacher ?? 0) > 0 ? ["teacher"] : [];
 
   return {
     charge: {
@@ -119,6 +157,8 @@ export function planDecision(id: FamilyPlanId, opts: { annualAmountCents: number
             minutesPerWeek: def.weeklyInstructionMinutes,
             pooledAcrossSubjects: def.usagePooling === "all_included_subjects",
           },
+    homeworkAllowance,
+    iepReportCadence,
     subjects: {
       included: def.coreSubjects.length,
       chooseUpTo: def.selectableSubjectLimit,
@@ -132,6 +172,8 @@ export function planDecision(id: FamilyPlanId, opts: { annualAmountCents: number
       catalogTotal: ALL_TUTOR_KEYS.length,
     },
     collaboration: seats,
+    optionalCollaborationRoles,
+    focusIncluded: false,
     restrictions,
   };
 }

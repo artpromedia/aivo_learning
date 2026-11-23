@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 import type { LessonSupportsWire } from "@aivo/lesson-shell/client";
 import type { ExpandedExplainerDescriptor } from "@aivo/lesson-media";
 import type { LessonSessionView, SupportsReconcileNotice } from "@/lib/lesson-shell/useLessonSession";

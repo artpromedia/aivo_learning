@@ -84,5 +84,5 @@
   main { max-width: 100% !important; }
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1,h2,h3,h4,h5) { font-weight: 600; letter-spacing: -0.04em; }
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1,h2,h3,h4,h5) { font-weight: 750; letter-spacing: -0.04em; }
 .lucide { stroke-width: 1.75; }

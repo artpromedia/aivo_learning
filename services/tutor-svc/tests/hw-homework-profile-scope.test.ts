@@ -25,7 +25,10 @@ import {
   homeworkSessions,
   languageProfiles,
   learners,
+  learnerPlanAssignments,
+  effectiveLearnerPlanAssignments,
 } from "@aivo/db";
+import { FAMILY_OFFER_2026_11_VERSION } from "@aivo/billing-entitlements";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const ASSIGNMENT = "22222222-2222-4222-8222-222222222222";
@@ -187,6 +190,8 @@ describe("HW-1/HW-3 homework profile scope", () => {
         [{ id: ASSIGNMENT, learnerId: LEARNER, subject: "other", detectedSubject: "OTHER", status: "READY", homeworkMode: "STANDARD", extractedProblems: PROBLEMS, adaptedProblems: structuredClone(PROBLEMS) }],
       ],
       [learners, [{ id: LEARNER, tenantId: null, parentId: null, userId: null }]],
+      [learnerPlanAssignments, [{ learnerId: LEARNER, planId: "premium", planVersion: FAMILY_OFFER_2026_11_VERSION, status: "active", sponsorshipType: "consumer" }]],
+      [effectiveLearnerPlanAssignments, [{ learnerId: LEARNER, planId: "premium", planVersion: FAMILY_OFFER_2026_11_VERSION, status: "active", sponsorshipType: "consumer" }]],
       [languageProfiles, opts.language ? [{ preferred: opts.language, primary: "English" }] : []],
     ]),
     updates: [],

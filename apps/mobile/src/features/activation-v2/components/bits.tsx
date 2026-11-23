@@ -3,7 +3,8 @@
  * @mobile/components/ui — do not duplicate Card/GradientButton/Tag here.
  */
 import * as React from "react";
-import { Pressable, Switch, Text, View } from "react-native";
+import { Pressable, Switch, View } from "react-native";
+import { Text } from "../../../components/ApprovedType";
 import { C, RADIUS } from "@mobile/theme";
 import { MIN_TARGET } from "../accessibility/a11y";
 

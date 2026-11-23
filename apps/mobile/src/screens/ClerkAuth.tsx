@@ -21,15 +21,8 @@
  * the web flow renders, so the two clients cannot drift.
  */
 import * as React from "react";
-import {
-  BackHandler,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { BackHandler, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "../components/ApprovedType";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import * as WebBrowser from "expo-web-browser";
 import { makeRedirectUri } from "expo-auth-session";

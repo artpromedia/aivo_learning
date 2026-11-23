@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, StyleSheet, Text, type TextProps } from "react-native";
+import { Pressable, StyleSheet, type TextProps } from "react-native";
+import { Text } from "../../../ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 
 export function Copy({ large, style, ...props }: TextProps & { large: boolean }) {

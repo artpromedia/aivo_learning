@@ -9,7 +9,7 @@ import { PLAN_CATALOG } from "@aivo/billing-entitlements";
 import { minLengthFor, precheckPassword } from "@aivo/security/password-policy-shared";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
-import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
+import { rememberSignupPlan, rememberSignupTrialIntent, type SignupPlanId } from "@/lib/api/signupPlan";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { PasswordInput } from "./PasswordInput";
 import { RoleSelect } from "./RoleSelect";
@@ -23,7 +23,7 @@ const ROLE_OPTS: { id: SignupRole; icon: LucideIcon; labelKey: string; subKey: s
   { id: "DISTRICT_ADMIN", icon: Building2, labelKey: "districtAdminRole", subKey: "districtAdminRoleSub" },
 ];
 
-/** "$39.99" from the canonical catalog — never assembled from a literal. */
+/** "$119.00" from the canonical catalog — never assembled from a literal. */
 function planMonthlyPrice(plan: SignupPlanId): string {
   const cents = PLAN_CATALOG[plan].amountCents ?? 0;
   return `$${(cents / 100).toFixed(2)}`;
@@ -47,6 +47,10 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
   // is lost along the verify-email → sign-in hops (same-tab journeys).
   React.useEffect(() => {
     if (plan) rememberSignupPlan(plan);
+    if (typeof window !== "undefined") {
+      const intent = new URLSearchParams(window.location.search).get("intent");
+      if (intent === "trial") rememberSignupTrialIntent("trial");
+    }
   }, [plan]);
 
   // The signup hint and pre-submit check run the SAME policy the server

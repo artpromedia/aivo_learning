@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { View, ScrollView, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { getTutorShell } from "@aivo/lesson-shell/client";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";

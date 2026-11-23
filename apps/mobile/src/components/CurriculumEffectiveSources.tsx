@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
+import { Text } from "./ApprovedType";
 import { getEffectiveSources } from "@/lib/api/curriculum-effective-sources";
 import type { EffectiveSource, EffectiveSourcesResponse } from "@/lib/api/curriculum-effective-sources";
 import { useData } from "@mobile/useData";

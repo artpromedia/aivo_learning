@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { subjectDisplayName } from "@/lib/subjects/canonical";
 import {
@@ -25,6 +26,20 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
+
+const ENTITLEMENT_LOSS_CODES = new Set([
+  "SUBSCRIPTION_REQUIRED",
+  "NOT_ENTITLED",
+  "ENTITLEMENT_REQUIRED",
+  "SVC_403",
+  "FORBIDDEN",
+]);
+
+/** True when a paid product-report endpoint failed due to entitlement/subscription loss. */
+export function isEntitlementError(error: { code?: string; ref?: string } | undefined): boolean {
+  if (!error?.code) return false;
+  return ENTITLEMENT_LOSS_CODES.has(error.code.toUpperCase());
+}
 
 type Tab = "all" | "progress" | "iep" | "custom";
 
@@ -217,6 +232,15 @@ export function ReportsView() {
   );
 
   const [requestingCustom, setRequestingCustom] = React.useState(false);
+  const [customEntitlementLost, setCustomEntitlementLost] = React.useState(false);
+
+  React.useEffect(() => {
+    setCustomEntitlementLost(false);
+    setRequestingCustom(false);
+  }, [id]);
+
+  const reportsEntitlementLost = reports.status === "error" && isEntitlementError(reports.error);
+
   const requestCustom = async () => {
     if (!id) return;
     setRequestingCustom(true);
@@ -224,6 +248,11 @@ export function ReportsView() {
     setRequestingCustom(false);
     if (r.status === "success") {
       toast(t("requested"));
+    } else if (isEntitlementError(r.error)) {
+      setCustomEntitlementLost(true);
+      toast("Custom product reports are not included on your current plan. District-authorized IEP records remain available.", {
+        tone: "error",
+      });
     } else {
       toast(tc("states.errorToast"), { tone: "error" });
     }
@@ -332,56 +361,100 @@ export function ReportsView() {
         />
       </div>
 
-      {/* filter row — real client-side filters over the loaded reports */}
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <div className="relative flex items-center rounded-card border border-default bg-card">
-          <select
-            aria-label={t("filters.typeLabel")}
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
-            className="appearance-none rounded-card bg-transparent py-2.5 pl-3.5 pr-8  font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-action"
-          >
-            {typeOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt === "all" ? t("filters.allTypes") : t(`reportType.${opt}`)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted" aria-hidden />
+      {/* district-authorized IEP records access card — always available regardless of paid subscription */}
+      {id && (
+        <section
+          aria-label="District-authorized IEP records"
+          data-iep-records-access="true"
+          className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-emerald-200 bg-emerald-50/70 px-[18px] py-4"
+        >
+          <div className="min-w-[220px] flex-1">
+            <div className="text-sm font-extrabold text-emerald-950">District-authorized IEP records</div>
+            <p className="mt-0.5 text-xs font-semibold leading-relaxed text-emerald-900">
+              Your child&apos;s official IEP plan and school-released IEP progress reports are provided by your school district and remain available regardless of paid Aivo subscription status.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/family/${encodeURIComponent(id)}`}
+              className="inline-flex min-h-[40px] items-center rounded-md border border-emerald-700/30 bg-card px-3.5 text-xs font-extrabold text-emerald-900 hover:bg-emerald-100/60"
+            >
+              Open IEP plan
+            </Link>
+            <Link
+              href={`/family/${encodeURIComponent(id)}/reports`}
+              className="inline-flex min-h-[40px] items-center rounded-md bg-emerald-800 px-3.5 text-xs font-extrabold text-white hover:bg-emerald-900"
+            >
+              IEP progress reports
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* filter row — gated when paid product reports are not entitled */}
+      {!reportsEntitlementLost && (
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="relative flex items-center rounded-card border border-default bg-card">
+            <select
+              aria-label={t("filters.typeLabel")}
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
+              className="appearance-none rounded-card bg-transparent py-2.5 pl-3.5 pr-8  font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-action"
+            >
+              {typeOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt === "all" ? t("filters.allTypes") : t(`reportType.${opt}`)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted" aria-hidden />
+          </div>
+          <div className="relative flex items-center rounded-card border border-default bg-card">
+            <Calendar className="pointer-events-none absolute left-3.5 size-3.5 text-muted" aria-hidden />
+            <select
+              aria-label={t("filters.dateLabel")}
+              value={rangeFilter}
+              onChange={(e) => setRangeFilter(e.target.value as typeof rangeFilter)}
+              className="appearance-none rounded-card bg-transparent py-2.5 pl-9 pr-8  font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-action"
+            >
+              {rangeOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {t(`filters.range.${opt}`)}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted" aria-hidden />
+          </div>
+          <div className="flex min-w-[180px] flex-1 items-center gap-2 rounded-card border border-default bg-card px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-action">
+            <Search className="size-[15px] shrink-0 text-muted" aria-hidden />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t("filters.search")}
+              aria-label={t("filters.search")}
+              className="w-full bg-transparent  text-ink outline-none placeholder:text-muted"
+            />
+          </div>
         </div>
-        <div className="relative flex items-center rounded-card border border-default bg-card">
-          <Calendar className="pointer-events-none absolute left-3.5 size-3.5 text-muted" aria-hidden />
-          <select
-            aria-label={t("filters.dateLabel")}
-            value={rangeFilter}
-            onChange={(e) => setRangeFilter(e.target.value as typeof rangeFilter)}
-            className="appearance-none rounded-card bg-transparent py-2.5 pl-9 pr-8  font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-action"
-          >
-            {rangeOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {t(`filters.range.${opt}`)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted" aria-hidden />
-        </div>
-        <div className="flex min-w-[180px] flex-1 items-center gap-2 rounded-card border border-default bg-card px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-action">
-          <Search className="size-[15px] shrink-0 text-muted" aria-hidden />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("filters.search")}
-            aria-label={t("filters.search")}
-            className="w-full bg-transparent  text-ink outline-none placeholder:text-muted"
-          />
-        </div>
-      </div>
+      )}
 
       {/* report list with states */}
       <div className="mt-3.5">
         {reports.status === "loading" && <Loading label={tc("states.loading")} />}
-        {reports.status === "error" && (
+        {reportsEntitlementLost && (
+          <div
+            role="status"
+            data-entitlement-notice="reports"
+            className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950"
+          >
+            <div className="text-sm font-extrabold">Paid product reports are not included on your current plan</div>
+            <p className="mt-1 text-xs font-semibold leading-relaxed text-amber-900">
+              Aivo product progress reports and custom report requests require an active subscription. Your child&apos;s district-authorized IEP plan and school-released IEP progress reports are unaffected and available above.
+            </p>
+          </div>
+        )}
+        {reports.status === "error" && !reportsEntitlementLost && (
           <ErrorState
             title={t("errorTitle")}
             onRetry={reports.reload}
@@ -451,6 +524,22 @@ export function ReportsView() {
         )}
       </div>
 
+      {/* Automated parent IEP progress report schedule & boundary note */}
+      <div
+        data-testid="iep-report-cadence-banner"
+        className="mt-5 rounded-xl border border-subtle bg-surface px-4 py-3.5 text-xs leading-relaxed text-ink-2"
+      >
+        <p className="font-bold text-ink">
+          Parent IEP progress report &amp; recommendations schedule
+        </p>
+        <p className="mt-1">
+          Aivo Pro delivers one automated bundle each subscription month; Aivo Premium delivers one bundle every 7 days (including a 5th delivery in months with 5 due dates). When a period has limited recent evidence or no linked IEP goals yet, the summary notes what is missing rather than fabricating scores.
+        </p>
+        <p className="mt-1 text-muted">
+          Supplements your child&apos;s official school IEP; does not replace school IEP team decisions.
+        </p>
+      </div>
+
       {/* recent lessons, plain language — derived from the learner's REAL lesson runs */}
       <div className="mt-6 font-heading text-base font-bold text-ink">{t("plainTitle")}</div>
       <div className="mt-3">
@@ -481,24 +570,39 @@ export function ReportsView() {
         )}
       </div>
 
-      {/* custom report CTA */}
-      <div className="mt-5 flex flex-wrap items-center gap-3.5 rounded-lg border border-sky-200 bg-sky-50/60 px-[18px] py-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-white">
-          <Mail className="size-5 text-action" aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="text-sm font-extrabold text-slate-900">{t("customTitle")}</div>
-          <div className="text-xs text-muted">{t("customBody")}</div>
+      {/* custom report CTA — gated when paid custom reports are not entitled */}
+      {reportsEntitlementLost || customEntitlementLost ? (
+        !reportsEntitlementLost && (
+          <div
+            role="status"
+            data-entitlement-notice="custom"
+            className="mt-5 rounded-lg border border-amber-300 bg-amber-50 px-[18px] py-4 text-amber-950"
+          >
+            <div className="text-sm font-extrabold">Custom report requests are not included on your current plan</div>
+            <p className="mt-1 text-xs font-semibold leading-relaxed text-amber-900">
+              Your existing reports and district-authorized IEP records remain available.
+            </p>
+          </div>
+        )
+      ) : (
+        <div className="mt-5 flex flex-wrap items-center gap-3.5 rounded-lg border border-sky-200 bg-sky-50/60 px-[18px] py-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-white">
+            <Mail className="size-5 text-action" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-extrabold text-slate-900">{t("customTitle")}</div>
+            <div className="text-xs text-muted">{t("customBody")}</div>
+          </div>
+          <button
+            type="button"
+            onClick={requestCustom}
+            disabled={requestingCustom || !id}
+            className="rounded-md border border-action/60 bg-card px-4 py-2.5 text-sm font-extrabold text-action hover:bg-action/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+          >
+            {t("requestCustom")}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={requestCustom}
-          disabled={requestingCustom || !id}
-          className="rounded-md border border-action/60 bg-card px-4 py-2.5 text-sm font-extrabold text-action hover:bg-action/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
-        >
-          {t("requestCustom")}
-        </button>
-      </div>
+      )}
     </div>
   );
 }

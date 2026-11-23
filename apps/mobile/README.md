@@ -39,8 +39,11 @@ runtime dependencies.
 
 `next-intl` is web-only, so `src/i18n.tsx` is a tiny ICU-lite shim with the same
 surface the components rely on — `useTranslations(ns)` → `t(key, vals)` +
-`t.raw(key)` — reading the same catalog. Mobile copy lives under the `mobile.*`
-namespace in `messages/en.json`.
+`t.raw(key)` — reading the shared web catalogs plus `src/messages/*.json` mobile
+overlays. Missing locale keys fall back to English. The mobile-only
+`mobileAccessAndIep` messages currently fall back to English until their
+translations have been reviewed; the web catalog audit does not count overlay
+fallbacks.
 
 ## States & accessibility
 

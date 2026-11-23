@@ -1473,6 +1473,13 @@ export const iepPatchSchema = z.discriminatedUnion("kind", [
     .strict(),
   z
     .object({
+      kind: z.literal("set_effective_start"),
+      from: z.object({ effectiveStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable() }).strict(),
+      to: z.object({ effectiveStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict(),
+    })
+    .strict(),
+  z
+    .object({
       kind: z.literal("update_transportation"),
       transportationId: uuid,
       from: z.object({ required: z.boolean() }).strict(),

@@ -20,6 +20,10 @@ import {
 } from "@aivo/db";
 import { buildApp } from "../../server.js";
 import { clearHomeworkSessionsForTest } from "../homework-sessions.js";
+// These suites stub the database, so the plan cannot be resolved: they
+// exercise the routes with the Homework Helper gate open. The gate itself
+// is covered by homework-helper-gate.test.ts.
+import { permissiveHomeworkHelperGate } from "../../lib/homework-helper.js";
 
 const learnerId = "11111111-1111-1111-1111-111111111111";
 const parentId = "33333333-3333-3333-3333-333333333333";
@@ -128,7 +132,7 @@ function makeDb(fixture: SourceFixture) {
 }
 
 async function createCompanion(db: any) {
-  const app = await buildApp({ skipAuth: true, db });
+  const app = await buildApp({ skipAuth: true, homeworkHelperGate: permissiveHomeworkHelperGate, db });
   app.addHook("onRequest", async (req) => {
     (req as any).enterpriseContext = {
       actorId: parentId,

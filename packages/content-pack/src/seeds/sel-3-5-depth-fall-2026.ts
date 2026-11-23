@@ -9,8 +9,9 @@
  *   - Grade 3: aivo.sel.3.split-assignment-dates (Plan a multi-day assignment)
  *   - Grade 5: aivo.sel.5.measurable-goal-track (Set a goal I can measure)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

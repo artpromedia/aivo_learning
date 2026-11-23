@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { ParentPressable as Pressable, ParentResultBoundary } from "@mobile/components/mobile-parent";
 import type { SessionSummary } from "@aivo/lesson-shell/client";
 import { getLessonShellSummary } from "@/lib/api/lesson-shell";

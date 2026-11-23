@@ -268,6 +268,8 @@ export const billingPriceSnapshots = pgTable(
       .references(() => learners.id)
       .notNull(),
     planId: varchar("plan_id", { length: 20 }).notNull(),
+    /** Purchased/quoted catalog version (e.g. "2026-11-21.1"), covered by HMAC signature. */
+    planVersion: varchar("plan_version", { length: 40 }),
     /** monthly | annual. */
     billingInterval: varchar("billing_interval", { length: 10 }).notNull(),
     currency: varchar("currency", { length: 3 }).notNull().default("USD"),

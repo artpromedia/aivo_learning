@@ -29,6 +29,7 @@ import {
   spedSignatures,
   spedTasks,
   spedTeamMemberships,
+  loadEffectiveIepVersion,
   type Database,
 } from "@aivo/db";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
@@ -48,6 +49,9 @@ import { cadencePeriodDays, suppressSmallCohort, wordedProgressStatus, type Coho
 import { resolveActiveTimelineRules } from "../lib/active-compliance.js";
 import { assembleVersionContent } from "../lib/version-content.js";
 import { listOwnPlanConsents } from "../lib/consent-binding.js";
+import { familyReleasedNoticeWhere } from "../lib/family-release.js";
+import { loadFamilyGoalProgress } from "../lib/goal-progress-view.js";
+import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
 import { toIdeaEvent } from "./idea-events.js";
 import {
   getIepCaseloadActionsSchema,
@@ -183,22 +187,43 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       const access = await requireStaffOnLearner(db, claims, learnerId, "iep_implementation_read", { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
 
-      const [plan] = await db.select({ id: spedIepPlans.id, activeVersionId: spedIepPlans.activeVersionId }).from(spedIepPlans).where(eq(spedIepPlans.learnerId, learnerId)).orderBy(desc(spedIepPlans.createdAt)).limit(1);
-      if (!plan?.activeVersionId) return reply.send({ responsibilities: [], goals: [], accommodations: [] });
+      // The version in force (shared selector), tenant-scoped. Before: the
+      // newest plan CREATED with no tenant filter, so a second draft plan
+      // head blanked this view, and duties included superseded rows.
+      if (!access.learner) return reply.status(403).send({ error: "Forbidden" });
+      const tenantId = access.learner.tenantId;
+      const selection = await loadEffectiveIepVersion(db, { tenantId, learnerId });
+      const inForceId = selection.version?.id ?? (selection.status === "scheduled_only" ? selection.scheduled?.version.id : undefined);
+      if (!inForceId) return reply.send({ responsibilities: [], goals: [], accommodations: [], planStatus: selection.status, version: null, scheduledVersion: null });
+      const dutyVersionIds = [inForceId, ...(selection.scheduled && selection.scheduled.version.id !== inForceId ? [selection.scheduled.version.id] : [])];
 
       const [responsibilities, goals, accommodations] = await Promise.all([
         db
-          .select({ id: spedImplementationResponsibilities.id, subjectKind: spedImplementationResponsibilities.subjectKind, subjectId: spedImplementationResponsibilities.subjectId, subjectSummary: spedImplementationResponsibilities.subjectSummary, classContext: spedImplementationResponsibilities.classContext, acknowledgedAt: spedImplementationResponsibilities.acknowledgedAt })
+          .select({ id: spedImplementationResponsibilities.id, versionId: spedImplementationResponsibilities.versionId, subjectKind: spedImplementationResponsibilities.subjectKind, subjectId: spedImplementationResponsibilities.subjectId, subjectSummary: spedImplementationResponsibilities.subjectSummary, classContext: spedImplementationResponsibilities.classContext, state: spedImplementationResponsibilities.state, effectiveStart: spedImplementationResponsibilities.effectiveStart, acknowledgedAt: spedImplementationResponsibilities.acknowledgedAt })
           .from(spedImplementationResponsibilities)
-          .where(and(eq(spedImplementationResponsibilities.versionId, plan.activeVersionId), eq(spedImplementationResponsibilities.personId, claims.sub))),
-        db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(eq(spedGoals.versionId, plan.activeVersionId)),
-        db.select({ id: spedAccommodations.id, name: spedAccommodations.name, description: spedAccommodations.description, contexts: spedAccommodations.contexts }).from(spedAccommodations).where(eq(spedAccommodations.versionId, plan.activeVersionId)),
+          .where(
+            and(
+              eq(spedImplementationResponsibilities.tenantId, tenantId),
+              inArray(spedImplementationResponsibilities.versionId, dutyVersionIds),
+              eq(spedImplementationResponsibilities.personId, claims.sub),
+              inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES]),
+            ),
+          ),
+        db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(and(eq(spedGoals.tenantId, tenantId), eq(spedGoals.versionId, inForceId))),
+        db.select({ id: spedAccommodations.id, name: spedAccommodations.name, description: spedAccommodations.description, contexts: spedAccommodations.contexts }).from(spedAccommodations).where(and(eq(spedAccommodations.tenantId, tenantId), eq(spedAccommodations.versionId, inForceId))),
       ]);
 
       if (access.reason === "granted_support_access") {
         await emitIepAudit({ db, request: req, eventType: "IEP_DRILLDOWN_READ", tenantId: claims.tenantId ?? null, learnerId, details: { route: "getIepLearnerImplementation" } });
       }
-      return reply.send({ responsibilities, goals, accommodations });
+      return reply.send({
+        responsibilities,
+        goals,
+        accommodations,
+        planStatus: selection.status,
+        version: selection.version ? { id: selection.version.id, versionNumber: selection.version.versionNumber, effectiveStart: selection.version.effectiveStart } : null,
+        scheduledVersion: selection.scheduled ? { id: selection.scheduled.version.id, versionNumber: selection.scheduled.version.versionNumber, effectiveStart: selection.scheduled.version.effectiveStart } : null,
+      });
     },
   );
 
@@ -225,7 +250,23 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
           .where(and(eq(spedServiceDeliveries.tenantId, claims.tenantId), eq(spedServiceDeliveries.providerId, claims.sub), eq(spedServiceDeliveries.makeupRequired, true), isNull(spedServiceDeliveries.makeupOfDeliveryId))),
       ]);
 
-      return reply.send({ prescriptions, sessions, makeupLedger: makeupOwed });
+      // Current service lines only: prescriptions of each learner's version
+      // in force, plus a replacement activated for a later start (flagged).
+      // Before: every prescription the provider was ever named on, so a
+      // superseded V1 service kept showing beside its revised V2 line.
+      // Sessions and the makeup ledger are delivery records and stay whole.
+      const allowedVersionIds = new Map<string, "in_force" | "scheduled">();
+      for (const learnerId of new Set(prescriptions.map((p) => p.learnerId))) {
+        const selection = await loadEffectiveIepVersion(db, { tenantId: claims.tenantId, learnerId });
+        const inForce = selection.version?.id ?? (selection.status === "scheduled_only" ? selection.scheduled?.version.id : undefined);
+        if (inForce) allowedVersionIds.set(inForce, "in_force");
+        if (selection.scheduled && selection.scheduled.version.id !== inForce) allowedVersionIds.set(selection.scheduled.version.id, "scheduled");
+      }
+      const currentPrescriptions = prescriptions
+        .filter((p) => allowedVersionIds.has(p.versionId))
+        .map((p) => ({ ...p, appliesFromScheduledVersion: allowedVersionIds.get(p.versionId) === "scheduled" }));
+
+      return reply.send({ prescriptions: currentPrescriptions, sessions, makeupLedger: makeupOwed });
     },
   );
 
@@ -238,76 +279,51 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       const access = await requireGuardianOnLearner(db, claims, learnerId, { supportReason: supportReasonFrom(req) });
       if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
 
-      // The plan the family is shown is the one IN FORCE: the newest plan
-      // with an active version. A newer plan head still being drafted is
-      // staff work in progress and must not blank out the family's view of
-      // the plan their child is being served under. Tenant-scoped.
-      const learnerPlans = await db
-        .select()
-        .from(spedIepPlans)
-        .where(and(eq(spedIepPlans.tenantId, access.learner.tenantId), eq(spedIepPlans.learnerId, learnerId)))
-        .orderBy(desc(spedIepPlans.createdAt));
-      const plan = learnerPlans.find((p) => p.activeVersionId) ?? learnerPlans[0];
+      // The version the family is shown is the one IN FORCE today, chosen by
+      // the shared selector every family and staff reader uses
+      // (`@aivo/db` selectEffectiveIepVersion): a newer draft plan head never
+      // blanks it out, an activated replacement with a later start date is
+      // reported as `scheduled` while the prior version stays in force, and
+      // archived plans never govern. Tenant-scoped.
+      const selection = await loadEffectiveIepVersion(db, { tenantId: access.learner.tenantId, learnerId });
+      const plan = selection.plan ?? selection.newestPlan;
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
-      let versionSummary: { id: string; versionNumber: number; effectiveStart: string | null; effectiveEnd: string | null } | null = null;
-      let goalsWithProgress: {
-        id: string;
-        statement: string;
-        domain: string;
-        progress: string;
-        snapshotAsOf: string | null;
-        latestObservationAt: string | null;
-        snapshotStale: boolean;
-      }[] = [];
-      if (plan.activeVersionId) {
-        const [version] = await db.select({ id: spedIepVersions.id, versionNumber: spedIepVersions.versionNumber, effectiveStart: spedIepVersions.effectiveStart, effectiveEnd: spedIepVersions.effectiveEnd }).from(spedIepVersions).where(eq(spedIepVersions.id, plan.activeVersionId));
-        versionSummary = version ?? null;
-        const goals = await db.select({ id: spedGoals.id, statement: spedGoals.statement, domain: spedGoals.domain }).from(spedGoals).where(eq(spedGoals.versionId, plan.activeVersionId));
-        goalsWithProgress = await Promise.all(
-          goals.map(async (g) => {
-            const [snapshot] = await db
-              .select({
-                status: spedProgressSnapshots.status,
-                dataFreshAsOf: spedProgressSnapshots.dataFreshAsOf,
-                computedAt: spedProgressSnapshots.computedAt,
-              })
-              .from(spedProgressSnapshots)
-              .where(eq(spedProgressSnapshots.goalId, g.id))
-              // Freshest EVIDENCE first: a snapshot computed later for an
-              // older reporting period must not present as current progress.
-              .orderBy(desc(spedProgressSnapshots.dataFreshAsOf), desc(spedProgressSnapshots.computedAt))
-              .limit(1);
-            const [latestObs] = await db
-              .select({ observedAt: spedGoalObservations.observedAt })
-              .from(spedGoalObservations)
-              .where(and(eq(spedGoalObservations.goalId, g.id), isNull(spedGoalObservations.excludedAt), isNull(spedGoalObservations.supersededById)))
-              .orderBy(desc(spedGoalObservations.observedAt))
-              .limit(1);
-            const snapshotWatermark = snapshot?.dataFreshAsOf ?? snapshot?.computedAt ?? null;
-            const latestObsDate = latestObs?.observedAt ?? null;
-            const snapshotStale = Boolean(
-              latestObsDate && (!snapshotWatermark || latestObsDate.getTime() > snapshotWatermark.getTime()),
-            );
-            return {
-              ...g,
-              progress: snapshot ? wordedProgressStatus(snapshot.status as never) : "no progress data has been recorded yet",
-              snapshotAsOf: snapshotWatermark ? snapshotWatermark.toISOString() : null,
-              latestObservationAt: latestObsDate ? latestObsDate.toISOString() : null,
-              snapshotStale,
-            };
-          }),
-        );
-      }
+      const shownVersion = selection.version;
+      const versionSummary = shownVersion
+        ? { id: shownVersion.id, versionNumber: shownVersion.versionNumber, effectiveStart: shownVersion.effectiveStart, effectiveEnd: shownVersion.effectiveEnd }
+        : null;
+      const goalsWithProgress = shownVersion
+        ? await loadFamilyGoalProgress(db, { tenantId: access.learner.tenantId, versionId: shownVersion.id, noDataWording: "no progress data has been recorded yet" })
+        : [];
 
+      // Plan-level items the family is deliberately asked to act on (pending
+      // consents, meetings) can belong to the plan in force OR to a newer
+      // plan head under review — both are listed, never only one.
+      const contextPlans = [plan, ...(selection.newestPlan && selection.newestPlan.id !== plan.id ? [selection.newestPlan] : [])];
       const [consentsPending, notices, meetings] = await Promise.all([
         // The learner's OWN pending consents (C07): tenant + learner + plan
         // scoped and re-resolved, never `plan_id` alone — a legacy row of
         // another learner is not this family's decision to see or make.
-        listOwnPlanConsents(db, plan).then((rows) => rows.filter((c) => c.state === "pending").map((c) => ({ id: c.id, kind: c.kind, requestedAt: c.requestedAt }))),
-        db.select({ id: spedNotices.id, noticeType: spedNotices.noticeType, deliveryState: spedNotices.deliveryState, issuedAt: spedNotices.issuedAt }).from(spedNotices).where(eq(spedNotices.learnerId, learnerId)).orderBy(desc(spedNotices.createdAt)).limit(10),
+        Promise.all(contextPlans.map((p) => listOwnPlanConsents(db, p))).then((lists) =>
+          lists.flat().filter((c) => c.state === "pending").map((c) => ({ id: c.id, kind: c.kind, requestedAt: c.requestedAt })),
+        ),
+        // Released notices only (lib/family-release.ts): the release filter
+        // is in the WHERE clause, so drafts can neither appear nor push an
+        // issued notice out of the limit.
+        db
+          .select({ id: spedNotices.id, noticeType: spedNotices.noticeType, deliveryState: spedNotices.deliveryState, issuedAt: spedNotices.issuedAt })
+          .from(spedNotices)
+          .where(familyReleasedNoticeWhere(access.learner.tenantId, learnerId))
+          .orderBy(desc(spedNotices.issuedAt))
+          .limit(10),
         // Deliberately EXCLUDES `notes`/`decisions`/`unresolvedIssues` — team-internal fields.
-        db.select({ id: spedMeetings.id, meetingType: spedMeetings.meetingType, status: spedMeetings.status, agreedTime: spedMeetings.agreedTime, purpose: spedMeetings.purpose }).from(spedMeetings).where(eq(spedMeetings.planId, plan.id)).orderBy(desc(spedMeetings.createdAt)).limit(10),
+        db
+          .select({ id: spedMeetings.id, meetingType: spedMeetings.meetingType, status: spedMeetings.status, agreedTime: spedMeetings.agreedTime, purpose: spedMeetings.purpose })
+          .from(spedMeetings)
+          .where(and(eq(spedMeetings.tenantId, access.learner.tenantId), inArray(spedMeetings.planId, contextPlans.map((p) => p.id))))
+          .orderBy(desc(spedMeetings.createdAt))
+          .limit(10),
       ]);
 
       const namesByLearner = await resolveLearnerNames(db, access.learner.tenantId, [learnerId]);
@@ -317,6 +333,12 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
         learnerId,
         learnerName: namesByLearner.get(learnerId) ?? null,
         version: versionSummary,
+        // Additive: why `version` is what it is, and the replacement already
+        // agreed for a later date (shown as upcoming, never as current).
+        planStatus: selection.status,
+        scheduledVersion: selection.scheduled
+          ? { id: selection.scheduled.version.id, versionNumber: selection.scheduled.version.versionNumber, effectiveStart: selection.scheduled.version.effectiveStart, effectiveEnd: selection.scheduled.version.effectiveEnd }
+          : null,
         goals: goalsWithProgress,
         consentsPending,
         notices,
@@ -410,8 +432,13 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       const access = await requireStaffOnLearner(db, claims, learnerId, "iep_evidence_readiness_read", { supportReason: supportReasonFrom(req) });
       if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
 
-      const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.learnerId, learnerId)).orderBy(desc(spedIepPlans.createdAt)).limit(1);
+      // Readiness is measured on the version IN FORCE (shared selector), not
+      // on whichever plan head was created last: a second draft plan head
+      // used to report "no active version" for a learner being served.
+      const selection = await loadEffectiveIepVersion(db, { tenantId: access.learner.tenantId, learnerId });
+      const plan = selection.plan ?? selection.newestPlan;
       if (!plan) return reply.status(404).send({ error: "Not found" });
+      const inForceVersionId = selection.version?.id ?? null;
 
       // Source-document ledger state is deliberately NOT fabricated: this
       // service has no `sped_source_documents`-shaped table (evidence
@@ -424,7 +451,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
         unavailableReason: "iep-svc has no source-document ledger table; document upload/extraction state is owned by the evidence-ingestion pipeline outside this service's schema",
       };
 
-      if (!plan.activeVersionId) {
+      if (!inForceVersionId) {
         return reply.send({
           learnerId,
           planId: plan.id,
@@ -437,11 +464,11 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       }
 
       const [content, version, unlinkedRow] = await Promise.all([
-        assembleVersionContent(db, plan.activeVersionId),
+        assembleVersionContent(db, inForceVersionId),
         db
           .select({ id: spedIepVersions.id, evidenceSnapshotId: spedIepVersions.evidenceSnapshotId, evidenceSnapshotHash: spedIepVersions.evidenceSnapshotHash })
           .from(spedIepVersions)
-          .where(eq(spedIepVersions.id, plan.activeVersionId)),
+          .where(eq(spedIepVersions.id, inForceVersionId)),
         db
           .select({ count: sql<number>`COUNT(*)` })
           .from(spedGoalObservations)
@@ -514,7 +541,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       return reply.send({
         learnerId,
         planId: plan.id,
-        versionId: plan.activeVersionId,
+        versionId: inForceVersionId,
         goals,
         unlinkedEvidence: { count: Number(unlinkedRow[0]?.count ?? 0) },
         evidenceSnapshot: version[0]?.evidenceSnapshotId ? { id: version[0].evidenceSnapshotId, hash: version[0].evidenceSnapshotHash } : null,

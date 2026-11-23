@@ -5,7 +5,8 @@
  *
  * Canonical writes remain exclusively inside `services/iep-svc` (`CANONICAL_OWNERSHIP.md`).
  */
-import { and, eq, gt, inArray, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { loadEffectiveIepVersion } from "./iep-effective-version.js";
 import {
   iepGoals,
   iepPresentLevels,
@@ -276,6 +277,13 @@ export async function readActiveCanonicalIepVoiceAuthority(
   goals: CanonicalIepGoalProjection[];
 }> {
   const d = db as any;
+  // The version IN FORCE (shared selector): before, any version in state
+  // `active` counted, so during the window between an amendment's approval
+  // and its start date this showed V2 while families, staff and Discovery
+  // saw V1. Nothing in force → nothing to conflict with.
+  const selection = await loadEffectiveIepVersion(db, { tenantId, learnerId });
+  if (selection.status !== "in_force" || !selection.version) return { accommodations: [], goals: [] };
+  const versionId = selection.version.id;
   const [accomRows, goalRows] = await Promise.all([
     d
       .select({
@@ -285,16 +293,7 @@ export async function readActiveCanonicalIepVoiceAuthority(
         settings: spedAccommodations.settings,
       })
       .from(spedAccommodations)
-      .innerJoin(spedIepVersions, eq(spedAccommodations.versionId, spedIepVersions.id))
-      .innerJoin(spedIepPlans, eq(spedAccommodations.planId, spedIepPlans.id))
-      .where(
-        and(
-          eq(spedAccommodations.tenantId, tenantId),
-          eq(spedAccommodations.learnerId, learnerId),
-          or(eq(spedIepVersions.state, "active"), eq(spedIepPlans.activeVersionId, spedIepVersions.id)),
-          sql`${spedIepVersions.state} NOT IN ('voided', 'superseded', 'historical')`,
-        ),
-      )
+      .where(and(eq(spedAccommodations.tenantId, tenantId), eq(spedAccommodations.learnerId, learnerId), eq(spedAccommodations.versionId, versionId)))
       .limit(100),
     d
       .select({
@@ -305,16 +304,7 @@ export async function readActiveCanonicalIepVoiceAuthority(
         skillRefs: spedGoals.skillRefs,
       })
       .from(spedGoals)
-      .innerJoin(spedIepVersions, eq(spedGoals.versionId, spedIepVersions.id))
-      .innerJoin(spedIepPlans, eq(spedGoals.planId, spedIepPlans.id))
-      .where(
-        and(
-          eq(spedGoals.tenantId, tenantId),
-          eq(spedGoals.learnerId, learnerId),
-          or(eq(spedIepVersions.state, "active"), eq(spedIepPlans.activeVersionId, spedIepVersions.id)),
-          sql`${spedIepVersions.state} NOT IN ('voided', 'superseded', 'historical')`,
-        ),
-      )
+      .where(and(eq(spedGoals.tenantId, tenantId), eq(spedGoals.learnerId, learnerId), eq(spedGoals.versionId, versionId)))
       .limit(100),
   ]);
 

@@ -343,4 +343,70 @@ describe("RecommendationReview — the full outstanding chain is always visible 
     expect(text()).toMatch(/stale base version/i);
     expect(text()).toMatch(/rebase/i);
   });
+
+  it("renders set_effective_start as a required date field with bounds hint and submits the edited date", async () => {
+    getRecommendation.mockResolvedValue({
+      status: "success",
+      data: {
+        ...REC,
+        patches: [
+          {
+            kind: "set_effective_start",
+            from: { effectiveStart: "2026-09-01" },
+            to: { effectiveStart: "2027-01-15" },
+          },
+        ],
+      },
+    });
+    decideRecommendation.mockResolvedValue({
+      status: "success",
+      data: {
+        decision: {
+          id: "d-eff",
+          recommendationId: "r1",
+          outcome: "modified",
+          reason: "Aligned to second semester start.",
+          decidedBy: "u1",
+          decidedByRole: "case_manager",
+          decidedAt: "2026-11-21T00:00:00Z",
+        },
+        saga: null,
+      },
+    });
+    await render(<RecommendationReview learnerId="l1" recommendationId="r1" />);
+    expect(text()).toContain("Set the date the amendment takes effect");
+    expect(text()).toContain("2026-09-01");
+    expect(text()).toContain("2027-01-15");
+
+    act(() => button(/^Modified$/).click());
+    const dateInput = container!.querySelector<HTMLInputElement>("#patch-0-to-effectiveStart")!;
+    expect(dateInput).toBeTruthy();
+    expect(dateInput.type).toBe("date");
+    expect(dateInput.required).toBe(true);
+    expect(text()).toMatch(/cannot precede the base/i);
+
+    // Clearing the required date blocks confirmation.
+    setValue(dateInput, "");
+    setValue(container!.querySelector<HTMLTextAreaElement>("#decision-reason")!, "Aligned to second semester start.");
+    expect(text()).toContain("is required");
+    expect(button(/Confirm modified/).disabled).toBe(true);
+
+    // Valid future date submits cleanly.
+    setValue(dateInput, "2027-02-01");
+    expect(button(/Confirm modified/).disabled).toBe(false);
+    act(() => button(/Confirm modified/).click());
+    await waitFor(() => decideRecommendation.mock.calls.length > 0, "set_effective_start decision submit");
+
+    expect(decideRecommendation).toHaveBeenCalledWith("r1", {
+      outcome: "modified",
+      reason: "Aligned to second semester start.",
+      modifiedPatches: [
+        {
+          kind: "set_effective_start",
+          from: { effectiveStart: "2026-09-01" },
+          to: { effectiveStart: "2027-02-01" },
+        },
+      ],
+    });
+  });
 });

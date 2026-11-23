@@ -111,6 +111,8 @@ let dbmod: any;
 let aiServer: Server | null = null;
 let aiBehavior: "ok" | "hang" = "ok";
 let aiCalls = 0;
+/** How long each hung model call stayed open before the client closed it. */
+const hungCallHeldOpenMs: number[] = [];
 
 // Dedicated grade cell ("8") so parallel suites never collide on generated_lesson_scripts cache.
 const SUITE_GRADE = "8";
@@ -222,9 +224,14 @@ before(async () => {
     req.on("end", () => {
       aiCalls += 1;
       if (aiBehavior === "hang") {
-        // Deliberately never write headers/end until client aborts via AbortSignal.timeout
-        req.on("close", () => {
-          if (!res.writableEnded) res.destroy();
+        // Deliberately never write headers/end until the client aborts via
+        // AbortSignal.timeout. The RESPONSE's close is the signal: since Node
+        // 16 a request's own "close" fires as soon as its body has been read,
+        // so listening on `req` destroyed the socket at once and the client
+        // saw a socket error after a few milliseconds, never a timeout.
+        const arrivedAt = Date.now();
+        res.on("close", () => {
+          hungCallHeldOpenMs.push(Date.now() - arrivedAt);
         });
         return;
       }
@@ -281,6 +288,7 @@ test("hung model call aborts via AbortSignal.timeout and falls back cleanly to c
   await clearSuiteGeneratedCells();
 
   const learner = await seedLearner();
+  const heldBefore = hungCallHeldOpenMs.length;
   const startedAt = Date.now();
   const res = await app.inject({
     method: "POST",
@@ -293,7 +301,28 @@ test("hung model call aborts via AbortSignal.timeout and falls back cleanly to c
   assert.equal(res.statusCode, 200);
   const body = res.json();
   assert.equal(body.status, "ready");
-  assert.ok(elapsedMs < 5_000, `expected fast timeout abort, took ${elapsedMs}ms`);
+
+  // The abort itself, measured where it happens: the stub never answers, so
+  // the only thing that can close the call is the client's 80 ms timeout. The
+  // lower bound rules out a call that was dropped at once (which is what this
+  // stub used to do). The upper bound is about half the 15 s default
+  // (DEFAULT_AI_GENERATE_TIMEOUT_MS): the timer fires only when the event loop
+  // is free, and prepare does synchronous work meanwhile, so the call stays
+  // open 330-450 ms on an idle 4-CPU host and several times that on a loaded
+  // CI runner.
+  for (let i = 0; i < 50 && hungCallHeldOpenMs.length === heldBefore; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  const held = hungCallHeldOpenMs.slice(heldBefore);
+  assert.ok(held.length >= 1, "the hung model call was closed by the client");
+  for (const ms of held) {
+    assert.ok(ms >= 50 && ms < 8_000, `expected the 80 ms timeout to close the hung call, it stayed open ${ms}ms`);
+  }
+  // The whole prepare did not wait out the default timeout. This bound used to
+  // be 5 s, which also timed the lesson composition that follows the abort and
+  // failed on a loaded CI runner (5099 ms, 6007 ms) although the abort was
+  // prompt; the abort is now asserted directly above.
+  assert.ok(elapsedMs < 15_000, `prepare waited out the default model timeout: ${elapsedMs}ms`);
   assertNoAnswerKeysOnWire(body.lesson, "authored fallback prepare");
 
   const { eq } = await import("drizzle-orm");

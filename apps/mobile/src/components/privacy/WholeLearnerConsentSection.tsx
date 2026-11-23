@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, StyleSheet, Linking } from "react-native";
+import { View, StyleSheet, Linking } from "react-native";
+import { Text } from "../ApprovedType";
 import { C, FONT, TARGET } from "@mobile/theme";
 import { api, useResult } from "@mobile/shared";
 import { useTranslations } from "@mobile/i18n";

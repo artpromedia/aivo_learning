@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput } from "react-native";
+import { View, Pressable } from "react-native";
+import { Text, TextInput } from "./ApprovedType";
 import { api } from "@mobile/shared";
 import {
   correctWeeklyPlan,

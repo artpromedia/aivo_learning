@@ -10,8 +10,9 @@
  *   - Grade 7: aivo.art.7.caption-each-piece (Give portfolio works useful context)
  *   - Grade 8: aivo.art.8.push-material-limits (Investigate an unusual material use)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

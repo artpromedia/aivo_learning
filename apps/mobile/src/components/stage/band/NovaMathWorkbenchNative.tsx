@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text, TextInput } from "../../ApprovedType";
 import { speakStageText } from "../stageSpeech";
 import Svg, { Line, Rect, Circle, Path, Text as SvgText } from "react-native-svg";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";

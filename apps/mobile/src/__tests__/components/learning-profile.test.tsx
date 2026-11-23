@@ -151,18 +151,15 @@ test("success(null) shows the empty state", async () => {
   await waitFor(() => expect(screen.getByText("No learning profile yet")).toBeTruthy());
 });
 
-test("an offline acknowledge queues (pinned to the revision) and shows the device-pending badge", async () => {
+test("an offline acknowledge refuses to queue and requires reconnection to verify authority", async () => {
   (getFamilyLearningProfile as jest.Mock).mockReturnValue(ok(view()));
   (acknowledgeProfileRevision as jest.Mock).mockReturnValue(err("FAMILY_PROFILE_UNAVAILABLE"));
   render(<LearningProfile />);
   await waitFor(() => expect(screen.getByText("Acknowledge this version")).toBeTruthy());
   fireEvent.press(screen.getByText("Acknowledge this version"));
-  await waitFor(() =>
-    expect(mockEnqueue).toHaveBeenCalledWith(
-      expect.objectContaining({ learnerId: "l-ada", revisionId: "rev-1", decision: "approved" }),
-    ),
-  );
-  await waitFor(() => expect(screen.getByText("Will sync")).toBeTruthy());
+  await waitFor(() => expect(screen.getByTestId("learning-profile-reconnect-required")).toBeTruthy());
+  expect(mockEnqueue).not.toHaveBeenCalled();
+  expect(screen.queryByText("Will sync")).toBeNull();
 });
 
 test("a 409 on acknowledge shows the superseded banner", async () => {

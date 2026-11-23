@@ -1031,7 +1031,7 @@
       "districtAdminRole": "Administrateur de district",
       "districtAdminRoleSub": "Pour les administrateurs au niveau du district.",
       "planStarting": "Démarrage : {plan}",
-      "planPaidSummary": "Essai gratuit de 14 jours — sans carte requise. Ensuite, {price}/apprenant/mois.",
+      "planPaidSummary": "Essai gratuit de 30 jours — sans carte requise. Ensuite, {price}/apprenant/mois.",
       "planFreeSummary": "Gratuit pour toujours — sans carte, jamais. 2 tuteurs (Sage et Nova) et 60 minutes d’apprentissage par semaine.",
       "planChangeNote": "Vous pourrez confirmer ou modifier ce choix pendant la configuration."
     },
@@ -1612,7 +1612,7 @@
       "howWeProtect": "Comment nous les protégeons →",
       "cta": "Ajouter l’apprenant et continuer",
       "doneTitle": "{name} a été ajouté·e ! 🎉",
-      "doneBody": "Ensuite, choisissez le forfait qui convient à votre famille : commencez avec Free ou démarrez un essai gratuit de 14 jours. Puis une évaluation courte et sereine construit un plan de départ sur mesure.",
+      "doneBody": "Ensuite, choisissez le forfait qui convient à votre famille : commencez avec Free ou démarrez un essai gratuit de 30 jours. Puis une évaluation courte et sereine construit un plan de départ sur mesure.",
       "later": "Je le ferai plus tard",
       "createError": "Impossible d’ajouter l’apprenant — veuillez réessayer.",
       "creating": "Ajout en cours…",
@@ -2110,14 +2110,14 @@
     "plan": {
       "eyebrow": "Choisissez votre forfait",
       "title": "Choisissez le forfait qui convient",
-      "subtitle": "Commencez avec Free, ou démarrez un essai gratuit de 14 jours d’un forfait payant. Rien ne démarre tant que vous n’avez pas confirmé votre choix.",
+      "subtitle": "Commencez avec Free, ou démarrez un essai gratuit de 30 jours d’un forfait payant. Rien ne démarre tant que vous n’avez pas confirmé votre choix.",
       "fallbackNotice": "Impossible de charger les tarifs en direct — affichage du catalogue de forfaits intégré.",
       "fromSignup": "Choisi à l’inscription",
       "catalogMismatch": "Nous n’avons pas pu confirmer les prix actuels ; les forfaits payants sont donc indisponibles pour le moment. Vous pouvez commencer avec Free.",
       "mostPopular": "Le plus populaire",
       "perLearnerMonth": "/apprenant/mois",
       "freeForever": "Gratuit pour toujours",
-      "trialBadge": "Essai gratuit de 14 jours",
+      "trialBadge": "Essai gratuit de 30 jours",
       "cardRequiredNote": "Carte requise — aucun débit aujourd’hui",
       "noCardNote": "Sans carte — jamais",
       "learnerLimitOne": "1 profil d’apprenant",
@@ -2138,7 +2138,7 @@
       "freeDoneTitle": "Vous êtes prêt avec Aivo Free",
       "freeDoneBody": "Voici ce qui est inclus dès aujourd’hui — vous pourrez passer à un forfait supérieur à tout moment depuis Paramètres → Facturation.",
       "freeDoneCta": "Continuer vers l’évaluation",
-      "trialTitle": "Démarrez votre essai gratuit de 14 jours de {plan}",
+      "trialTitle": "Démarrez votre essai gratuit de 30 jours de {plan}",
       "trialLength": "Votre essai gratuit dure {days} jours.",
       "trialIncludes": "Tout ce qui figure sur la carte {plan} est inclus dès le premier jour.",
       "trialCard": "Carte requise maintenant — vous ne serez PAS débité aujourd’hui.",
@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "appliquée automatiquement selon la position dans le foyer",
       "summaryTotalLabel": "Total mensuel de votre foyer",
       "ladderBody": "{name} : un apprenant, un abonnement. Ajoutez d'autres apprenants plus tard et chacun économise davantage — automatiquement, sur le prix de son propre forfait :",
-      "freeErrContinueNote": "Vous pouvez continuer maintenant sans forfait confirmé et en choisir un plus tard dans Paramètres → Facturation."
+      "freeErrContinueNote": "Vous pouvez continuer maintenant sans forfait confirmé et en choisir un plus tard dans Paramètres → Facturation.",
+      "subscribeSeparately": "S’abonner séparément",
+      "paidCheckoutConsent": "J’accepte de démarrer un abonnement payant au tarif et selon la périodicité indiqués lors du paiement."
     },
     "school": {
       "title": "À quelle école va {name} ?",
@@ -11155,7 +11157,8 @@
         "privacy": "Confidentialité",
         "terms": "Conditions",
         "coppa": "Avis COPPA",
-        "ferpa": "Avis FERPA"
+        "ferpa": "Avis FERPA",
+        "familyExperiences": "Témoignages de familles"
       },
       "descriptions": {
         "howItWorks": "De la première évaluation aux leçons quotidiennes",
@@ -11997,7 +12000,7 @@
       },
       "cta": {
         "title": "Commencez gratuitement pour votre famille",
-        "body": "Une façon plus douce d’apprendre pour votre enfant — commencez gratuitement sans carte, ou essayez un forfait payant gratuitement pendant 14 jours.",
+        "body": "Une façon plus douce d’apprendre pour votre enfant — commencez gratuitement sans carte, ou essayez un forfait payant gratuitement pendant 30 jours.",
         "primary": "Commencer avec Free",
         "primaryHref": "/signup",
         "secondary": "Voir les tarifs",
@@ -12761,7 +12764,7 @@
           },
           {
             "q": "Combien cela coûte-t-il ?",
-            "a": "Les familles peuvent commencer gratuitement sans carte, ou essayer un forfait payant gratuitement pendant 14 jours, sans carte requise. Les tarifs écoles et districts sont sur mesure — voir la page des tarifs."
+            "a": "Les familles peuvent commencer gratuitement sans carte, ou essayer un forfait payant gratuitement pendant 30 jours, sans carte requise. Les tarifs écoles et districts sont sur mesure — voir la page des tarifs."
           }
         ]
       },
@@ -14820,8 +14823,8 @@
       },
       "hero": {
         "eyebrow": "Apprentissage adaptatif et accompagnement des apprenants pensés pour la neurodiversité",
-        "headline": "Chaque apprenant compris. Chaque leçon adaptée. Chaque adulte aligné.",
-        "body": "Aivo offre un accompagnement quotidien personnalisé aux apprenants en difficulté avec l'enseignement classique, maintient l'alignement entre familles et éducateurs, et transforme l'activité d'apprentissage en preuves de progrès exploitables par les adultes.",
+        "headline": "L'aide aux devoirs qui commence exactement là où votre enfant bloque.",
+        "body": "Aide aux devoirs étape par étape, leçons quotidiennes adaptées et bilans IEP clairs pour aligner les parents et l'équipe d'accompagnement.",
         "card": {
           "title": "Le plan du jour pour Maya",
           "subtitle": "Issu de son profil d'apprenant · mis à jour après chaque séance",
@@ -14832,8 +14835,8 @@
           "why": "Maya a confondu 3/4 et 4/3 mardi. Nova réexplique avec des barres de fractions visuelles avant d'aborder de nouvelles notions.",
           "transparency": "Les adultes voient aussi ce raisonnement. Rien n'est une boîte noire."
         },
-        "offerDetails": "Créez votre compte parent et choisissez Aivo Free sur l'écran des offres. Sans carte bancaire.",
-        "scopeLine": "Un accompagnement éducatif, pas un diagnostic d'autisme ni médical.",
+        "offerDetails": "Évaluation gratuite. Aucune carte requise pour commencer.",
+        "scopeLine": "Accompagnement éducatif, et non diagnostic médical ou clinique.",
         "forSchools": "Écoles et districts scolaires",
         "forPartners": "Pour les partenaires",
         "coach": {
@@ -14845,6 +14848,17 @@
           "question": "Quelle barre montre trois quarts ?",
           "planLabel": "Programme du jour",
           "caption": "Écrans illustratifs avec un apprenant synthétique — pas des captures du produit."
+        },
+        "fractionDiagram": {
+          "stageLabel": "Aide aux devoirs",
+          "prompt": "Comparer 3/4 et 2/3",
+          "tutorHint": "Les deux barres montrent le même entier. 3/4 dépasse 2/3 de 1/12.",
+          "parentNote": "Vue parent : Fractions comparées avec un indice visuel.",
+          "toggleShowLabel": "Afficher l'indice 1/12",
+          "toggleHideLabel": "Masquer l'indice 1/12",
+          "accessibleSummary": "Deux barres d'un même entier alignées de 0 à 1. La barre du haut montre 3/4 et celle du bas 2/3. 3/4 dépasse 2/3 de 1/12.",
+          "wholeLabel": "1 entier",
+          "seeExample": "Voir un exemple de devoir"
         }
       },
       "audience": {
@@ -15145,6 +15159,21 @@
             }
           },
           "ctaNote": "Créez votre compte parent et choisissez Aivo Free. Sans carte bancaire. Un accompagnement éducatif, pas un diagnostic."
+        },
+        "reportPreview": {
+          "eyebrow": "Bilan de progression IEP pour les parents",
+          "badge": "Exemple illustratif",
+          "goalTitle": "Objectif : Comparer des fractions de dénominateurs différents",
+          "evidenceLine": "1 résolu en autonomie · 2 résolus avec indice visuel",
+          "nextStep": "Étape suivante : Placer 2/3 et 3/4 sur une même droite graduée.",
+          "cadenceNote": "Livré chaque mois avec Aivo Pro et chaque semaine avec Aivo Premium. Complète l'IEP scolaire officiel de votre enfant sans remplacer les décisions de l'équipe scolaire responsable de l'IEP."
+        },
+        "careTeamPreview": {
+          "eyebrow": "Partage optionnel avec l'équipe",
+          "badge": "Contrôlé par le parent",
+          "title": "Aligner chaque adulte sans réexpliquer les devoirs",
+          "body": "Ajoutez un second parent et un proche aidant avec Aivo Pro, ou trois proches aidants, un thérapeute et un enseignant optionnel avec Aivo Premium.",
+          "boundaryNote": "Chaque invitation est facultative et gérée par le parent principal. La révocation est immédiate."
         }
       },
       "ongoing": {
@@ -15194,7 +15223,8 @@
         "free": "Gratuit",
         "schoolQuoted": "Écoles et districts : tarif par siège sur devis",
         "seePricing": "Voir les tarifs",
-        "unavailable": "Voir les tarifs"
+        "unavailable": "Voir les tarifs",
+        "readExperiences": "Témoignages de familles"
       }
     },
     "gtm": {
@@ -15935,6 +15965,14 @@
               {
                 "q": "Que se passe-t-il après l'évaluation ?",
                 "a": "Continuez avec Aivo Free, ou choisissez une formule payante si vous voulez davantage — c'est votre choix. Le profil continue d'évoluer au fil du travail de votre apprenant, et vous décidez qui d'autre peut le voir."
+              },
+              {
+                "q": "Comment fonctionne la limite de temps de l'Aide aux devoirs IA ?",
+                "a": "Aivo Pro inclut 120 minutes actives par mois d'abonnement et sauvegarde le travail en cours si le solde est épuisé, tout en laissant les leçons accessibles. Aivo Premium est illimité."
+              },
+              {
+                "q": "Dois-je inviter l'enseignant ou le thérapeute de mon enfant ?",
+                "a": "Non. Chaque invitation est entièrement facultative et contrôlée par les parents."
               }
             ]
           }
@@ -17307,9 +17345,22 @@
         "weeklyMinutes": "{minutes} minutes d'enseignement par semaine",
         "weeklyUnlimited": "Temps d'enseignement illimité",
         "seatsNone": "Compte parent principal uniquement — aucune place supplémentaire pour l'équipe d'accompagnement",
+        "seatsParentsOnly": "{parent} comptes parents — aucun siège supplémentaire pour l’équipe de suivi",
         "seatsEach": "{each, plural, one {Une place d'équipe d'accompagnement pour chacun} other {# places d'équipe d'accompagnement pour chacun}} : un aidant, un enseignant et un thérapeute",
-        "seatsPerRole": "Places d'équipe d'accompagnement : {caregiver, plural, one {# aidant} other {# aidants}} · {teacher, plural, one {# enseignant} other {# enseignants}} · {therapist, plural, one {# thérapeute} other {# thérapeutes}}"
-      }
+        "seatsPerRole": "Places d'équipe d'accompagnement : {caregiver, plural, one {# aidant} other {# aidants}} · {teacher, plural, one {# enseignant} other {# enseignants}} · {therapist, plural, one {# thérapeute} other {# thérapeutes}}",
+        "homeworkNotIncluded": "Aide aux devoirs IA incluse dans les formules payantes",
+        "homeworkMonthlyMinutes": "Aide aux devoirs IA : {minutes} minutes actives par mois",
+        "homeworkUnlimited": "Aide aux devoirs IA illimitée",
+        "iepReportsNone": "Bilans de progression IEP pour parents inclus dans les formules payantes",
+        "iepReportsMonthly": "Bilan mensuel de progression IEP et recommandations",
+        "iepReportsWeekly": "Bilan hebdomadaire de progression IEP et recommandations",
+        "seatsParentsAndCaregivers": "{parent} comptes parents + {caregiver} proche aidant supplémentaire",
+        "seatsFullTeam": "{parent} comptes parents + {caregiver} proches aidants + {therapist} thérapeute + {teacher} enseignant optionnel"
+      },
+      "proPremiumDiffBanner": "Aivo Premium coûte {diff} de plus par mois qu'Aivo Pro — avec Aide aux devoirs IA illimitée, bilans IEP hebdomadaires pour les parents, toutes les matières ainsi que des accès thérapeute, enseignant optionnel et proches aidants.",
+      "readExperiencesLink": "Lire les témoignages anonymisés des familles du pilote Aivo →",
+      "tryPlanFree": "Essayez {name} gratuitement pendant {days} jours",
+      "trialCardNote": "Un apprenant par foyer éligible · Sans carte bancaire · Retour à Free après {days} jours sans abonnement."
     },
     "appDownload": {
       "prompt": "Vous préférez l’application ? Continuez sur iOS ou Android.",
@@ -22068,7 +22119,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "39,99 $/apprenant/mois · actif",
+                  "sub": "Voir la formule active, la facturation par élève et le moyen de paiement",
                   "title": "Forfait Famille"
                 },
                 {
@@ -26680,7 +26731,33 @@
       "needsActiveVersion": "L'agent a besoin d'une version active du plan pour répondre, et ce plan n'en a pas encore.",
       "announcePreparing": "Préparation de votre demande.",
       "announceRetrieving": "Récupération des preuves.",
-      "announceResponseReady": "Réponse prête : {state}."
+      "announceResponseReady": "Réponse prête : {state}.",
+      "nextStepHeading": "Ma prochaine étape",
+      "nextStepPendingConsent": "Une décision de consentement vous attend ci-dessous. Votre plan actuel reste en vigueur tant que vous n’avez pas décidé.",
+      "nextStepNoPlan": "Aucun IEP scolaire n’est encore enregistré. Vous pouvez préparer des notes ou envoyer une question dès que l’école ouvrira un plan.",
+      "nextStepDefault": "Vous pouvez consulter les objectifs ci-dessous, envoyer une question ou une demande de modification suivie à l’équipe IEP, ou consulter les rapports de progrès publiés."
+    },
+    "writingAssist": {
+      "recipientVisibility": "Destinataire et visibilité : {recipient}",
+      "drafting": "Rédaction…",
+      "helpMeWrite": "Aidez-moi à écrire",
+      "refining": "Reformulation…",
+      "makeClearer": "Rendre plus clair",
+      "undo": "Annuler",
+      "offlineNotice": "Hors ligne — l’aide à la rédaction nécessite une connexion. Vous pouvez toujours écrire manuellement.",
+      "unavailableError": "L’aide à la rédaction est indisponible pour le moment. Votre texte est conservé et vous pouvez poursuivre manuellement.",
+      "starterBadge": "Modèle de départ (non personnalisé)",
+      "evidenceStarterBadge": "Ébauche fondée sur les preuves",
+      "suggestedWordingBadge": "Formulation suggérée",
+      "dismiss": "Fermer",
+      "staleNotice": "Vous avez saisi du texte pendant le chargement ; votre brouillon n’a pas été modifié.",
+      "missingEvidence": "Preuves manquantes : {details}",
+      "useWording": "Utiliser cette formulation",
+      "edit": "Modifier",
+      "announceReady": "Une formulation suggérée est prête à être relue. Rien n’a été envoyé.",
+      "announceUnavailable": "Aide à la rédaction indisponible. Poursuivez manuellement.",
+      "announceInserted": "Formulation suggérée insérée dans votre brouillon. Rien n’a été envoyé.",
+      "announceRestored": "Votre formulation précédente a été restaurée."
     }
   },
   "staffIep": {
@@ -33758,6 +33835,20 @@
           "household_pending_verification": "votre foyer est encore en cours de vérification, donc aucune remise ne s’applique encore à ce devis."
         }
       }
+    },
+    "familyTrial": {
+      "cta": "Essayez {plan} gratuitement pendant {days} jours",
+      "starting": "Démarrage…",
+      "continue": "Continuer",
+      "summary": "Un apprenant par foyer éligible. Sans carte bancaire. Après {days} jours, cet apprenant revient sur Free sauf abonnement payant distinct.",
+      "confirmed": "Votre essai {plan} se termine le {endsAt}. Ensuite, cet apprenant revient sur Free sauf abonnement.",
+      "activeNotice": "Votre essai {plan} se termine le {endsAt}. Ensuite, cet apprenant revient sur Free sauf abonnement.",
+      "freeDuringTrial": "Gratuit pendant votre essai de 30 jours",
+      "coParentNotice": "Seul le parent principal peut démarrer ou gérer l’essai familial de 30 jours.",
+      "separateCoverageNotice": "Cet apprenant bénéficie déjà d’une couverture distincte.",
+      "trialUsedError": "Ce foyer n’est pas éligible à un autre essai de 30 jours. Vous pouvez rester sur Free ou vous abonner séparément.",
+      "ownerRequiredError": "Le parent principal peut démarrer l’essai de 30 jours pour cet apprenant.",
+      "unavailableError": "Impossible de confirmer l’essai pour le moment. Réessayez ou continuez sur Free."
     }
   },
   "provision": {

@@ -53,6 +53,8 @@ beforeEach(() => {
   process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
   process.env.STRIPE_PRICE_PRO = "price_pro_test";
   process.env.STRIPE_PRICE_PREMIUM = "price_premium_test";
+  process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_pro_test";
+  process.env.STRIPE_PRICE_PREMIUM_TRIAL30 = "price_premium_test";
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -86,7 +88,15 @@ describe("F-34 BFF checkout session route", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: unknown, init?: RequestInit) => {
-        calls.push({ url: String(url), init });
+        const u = String(url);
+        calls.push({ url: u, init });
+        if (u.includes("/v1/prices/")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ id: "price_pro_test", unit_amount: 11900, currency: "usd", active: true, recurring: { interval: "month" } }),
+          } as unknown as Response;
+        }
         return {
           ok: true,
           status: 200,
@@ -104,20 +114,17 @@ describe("F-34 BFF checkout session route", () => {
     expect(body.data?.checkoutUrl).toBe("https://checkout.stripe.com/c/cs_test_123");
     expect(body.data?.sessionId).toBe("cs_test_123");
 
-    // Called the Stripe REST API with the configured price + subscription mode.
-    expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe("https://api.stripe.com/v1/checkout/sessions");
-    const sentBody = decodeURIComponent(String(calls[0].init?.body).replace(/\+/g, " "));
+    // Verified the Stripe Price and then created the Checkout Session in subscription mode.
+    const sessionCall = calls.find((c) => c.url === "https://api.stripe.com/v1/checkout/sessions");
+    expect(sessionCall).toBeDefined();
+    const sentBody = decodeURIComponent(String(sessionCall?.init?.body).replace(/\+/g, " "));
     expect(sentBody).toContain("price_pro_test");
     expect(sentBody).toContain("mode=subscription");
-    expect(String((calls[0].init?.headers as Record<string, string>)["authorization"])).toContain("sk_test_dummy");
+    expect(String((sessionCall?.init?.headers as Record<string, string>)["authorization"])).toContain("sk_test_dummy");
 
-    // The advertised 14-day no-card trial (catalog v2026-08-15.1, mirrors
-    // billing-svc): no card collected up front; Stripe pauses at trial end if
-    // no payment method was added.
-    expect(sentBody).toContain("subscription_data[trial_period_days]=14");
-    expect(sentBody).toContain("payment_method_collection=if_required");
-    expect(sentBody).toContain("subscription_data[trial_settings][end_behavior][missing_payment_method]=pause");
+    // Under offer 2026-11-22.1, paid checkout starts a direct subscription (0 provider trial days;
+    // the 30-day family trial is granted separately with no payment method).
+    expect(sentBody).not.toContain("subscription_data[trial_period_days]");
 
     // Canonical billing-svc attribution: tenant in client_reference_id + aivo_* metadata
     // (on the session AND the subscription), plus the legacy web-fallback keys.
@@ -140,6 +147,34 @@ describe("F-34 BFF checkout session route", () => {
     expect(rows[0].status).toBe("pending");
     expect(rows[0].gateway).toBe("stripe");
     expect(rows[0].plan).toBe("pro");
+    expect(rows[0].amountCents).toBe(11900);
+  });
+
+  it("refuses checkout with 503 offer.price_mismatch when Stripe Price amount differs from active offer", async () => {
+    process.env.STRIPE_PRICE_PRO = "price_pro_old_3999";
+    process.env.STRIPE_PRICE_PRO_TRIAL30 = "price_pro_old_3999";
+    const calls: { url: string; init?: RequestInit }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown, init?: RequestInit) => {
+        const u = String(url);
+        calls.push({ url: u, init });
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ id: "price_pro_old_3999", unit_amount: 3999, currency: "usd", active: true, recurring: { interval: "month" } }),
+        } as unknown as Response;
+      }),
+    );
+
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    const res = await POST(req({ tenantId: T, planId: "pro", learnerId: "learner-9", termsAccepted: true }));
+    const body = await json(res);
+
+    expect(res.status).toBe(503);
+    expect(body.error?.code).toBe("offer.price_mismatch");
+    expect(body.error?.message).toMatch(/unit_amount 3999 != 11900/);
+    expect(calls.some((c) => c.url.includes("/v1/checkout/sessions"))).toBe(false);
   });
 
   it("UX pack M-2: hands back into the signup journey when the plan step passes same-origin return URLs", async () => {
@@ -147,7 +182,15 @@ describe("F-34 BFF checkout session route", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: unknown, init?: RequestInit) => {
-        calls.push({ url: String(url), init });
+        const u = String(url);
+        calls.push({ url: u, init });
+        if (u.includes("/v1/prices/")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ id: "price_pro_test", unit_amount: 11900, currency: "usd", active: true, recurring: { interval: "month" } }),
+          } as unknown as Response;
+        }
         return { ok: true, status: 200, json: async () => ({ id: "cs_test_journey", url: "https://checkout.stripe.com/c/cs_test_journey" }) } as unknown as Response;
       }),
     );
@@ -163,11 +206,12 @@ describe("F-34 BFF checkout session route", () => {
       }),
     );
     expect(res.status).toBe(200);
-    const form = new URLSearchParams(String(calls[0].init?.body));
+    const sessionCall = calls.find((c) => c.url === "https://api.stripe.com/v1/checkout/sessions")!;
+    const form = new URLSearchParams(String(sessionCall.init?.body));
     expect(form.get("success_url")).toBe("http://localhost/onboarding/assessment?learnerId=learner-9");
     expect(form.get("cancel_url")).toBe("http://localhost/onboarding/plan?learnerId=learner-9&plan=pro&checkout=cancelled");
     // A journey-specific session never reuses the default flow's idempotency key.
-    const key = String((calls[0].init?.headers as Record<string, string>)["idempotency-key"] ?? "");
+    const key = String((sessionCall.init?.headers as Record<string, string>)["idempotency-key"] ?? "");
     expect(key).toMatch(/:[0-9a-f]{12}$/);
   });
 
@@ -176,7 +220,15 @@ describe("F-34 BFF checkout session route", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: unknown, init?: RequestInit) => {
-        calls.push({ url: String(url), init });
+        const u = String(url);
+        calls.push({ url: u, init });
+        if (u.includes("/v1/prices/")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ id: "price_premium_test", unit_amount: 14999, currency: "usd", active: true, recurring: { interval: "month" } }),
+          } as unknown as Response;
+        }
         return { ok: true, status: 200, json: async () => ({ id: "cs_test_default", url: "https://checkout.stripe.com/c/cs_test_default" }) } as unknown as Response;
       }),
     );
@@ -191,7 +243,8 @@ describe("F-34 BFF checkout session route", () => {
         cancelUrl: "http://localhost/admin/district",
       }),
     );
-    const form = new URLSearchParams(String(calls[0].init?.body));
+    const sessionCall = calls.find((c) => c.url === "https://api.stripe.com/v1/checkout/sessions")!;
+    const form = new URLSearchParams(String(sessionCall.init?.body));
     expect(form.get("success_url")).toContain("http://localhost/parent/billing/success?learnerId=learner-9&plan=premium");
     expect(form.get("cancel_url")).toContain("http://localhost/parent/billing/upgrade?learnerId=learner-9&plan=premium&canceled=1");
   });
@@ -199,13 +252,20 @@ describe("F-34 BFF checkout session route", () => {
   it("fails LOUD (502) and records a failed intent when Stripe rejects the request", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
-        ({
+      vi.fn(async (url: unknown) => {
+        if (String(url).includes("/v1/prices/")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ id: "price_premium_test", unit_amount: 14999, currency: "usd", active: true, recurring: { interval: "month" } }),
+          } as unknown as Response;
+        }
+        return {
           ok: false,
           status: 400,
           json: async () => ({ error: { message: "No such price: price_pro_test" } }),
-        }) as unknown as Response,
-      ),
+        } as unknown as Response;
+      }),
     );
 
     const { POST } = await import("../../app/api/billing/checkout/session/route");
@@ -248,6 +308,8 @@ describe("F-34 BFF checkout session route", () => {
   it("fails LOUD (503 STRIPE_PRICE_UNCONFIGURED) when no price is set for the plan", async () => {
     delete process.env.STRIPE_PRICE_PRO;
     delete process.env.STRIPE_PRICE_PREMIUM;
+    delete process.env.STRIPE_PRICE_PRO_TRIAL30;
+    delete process.env.STRIPE_PRICE_PREMIUM_TRIAL30;
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
@@ -265,6 +327,8 @@ describe("F-34 BFF checkout session route", () => {
     // must now fail loud even when the family price is configured.
     delete process.env.STRIPE_PRICE_PRO;
     delete process.env.STRIPE_PRICE_PREMIUM;
+    delete process.env.STRIPE_PRICE_PRO_TRIAL30;
+    delete process.env.STRIPE_PRICE_PREMIUM_TRIAL30;
     process.env.STRIPE_PRICE_FAMILY = "price_family_legacy";
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -275,7 +339,7 @@ describe("F-34 BFF checkout session route", () => {
 
     expect(res.status).toBe(503);
     expect(body.error?.code).toBe("STRIPE_PRICE_UNCONFIGURED");
-    expect(body.error?.message).toMatch(/STRIPE_PRICE_PREMIUM/);
+    expect(body.error?.message).toMatch(/STRIPE_PRICE_PREMIUM_TRIAL30/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

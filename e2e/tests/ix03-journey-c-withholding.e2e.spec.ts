@@ -223,6 +223,18 @@ function expectHomeworkReplyShape(body: unknown, label: string): void {
     enforced: null,
     outcome: null,
   };
+  const helperShape = {
+    state: "limited",
+    metered: true,
+    limitSeconds: null,
+    usedSeconds: 0,
+    remainingSeconds: null,
+    periodStart: null,
+    resetsAt: null,
+    planId: "",
+    offerVersion: "",
+    exhausted: false,
+  } satisfies NonNullable<HomeworkHelpReplyPayload["homeworkHelper"]>;
   const fixture = {
     ...FIXTURE_HOMEWORK_HELP_REPLY,
     learnerContext: {
@@ -230,6 +242,7 @@ function expectHomeworkReplyShape(body: unknown, label: string): void {
       accessPlan: reply?.learnerContext?.accessPlan === null ? null : accessPlanShape,
     },
     ...(reply?.presentation === undefined ? {} : { presentation: presentationShape }),
+    ...(reply?.homeworkHelper === undefined ? {} : { homeworkHelper: helperShape }),
   };
   expectReplyShape(body, fixture, HOMEWORK_OPTIONAL, label);
 }

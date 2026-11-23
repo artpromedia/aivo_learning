@@ -1,4 +1,17 @@
 {
+  "familyOfferCopy": {
+    "learn": "学ぶ",
+    "practice": "練習",
+    "check": "確認",
+    "lessonProgress": "レッスンの進み具合：{phase}",
+    "homeworkPaused": "宿題ヘルパーは今月、一時停止しています",
+    "homeworkReset": "取り組んだ内容は保存され、通常のレッスンは引き続き利用できます。宿題ヘルパーの月間利用時間は {date} にリセットされます。保護者はいつでもプランの詳細を確認できます。",
+    "homeworkResetUnknown": "取り組んだ内容は保存され、通常のレッスンは引き続き利用できます。保護者はいつでも月間リセット日やプランの選択肢を確認できます。",
+    "regularLessons": "通常のレッスンへ",
+    "savedNotes": "保存したメモをここに残す",
+    "iepCadence": "IEP 進捗レポート：Aivo Pro は毎月 · Aivo Premium は毎週",
+    "iepDisclaimer": "お子様の学校の正式な IEP を補足するものであり、学校の IEP チームの決定に代わるものではありません。"
+  },
   "learnerOutcome": {
     "hearIt": "読み上げる",
     "phaseLabel": "レッスンの段階",

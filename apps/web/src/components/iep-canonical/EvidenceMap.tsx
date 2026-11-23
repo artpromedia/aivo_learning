@@ -26,22 +26,45 @@
  *      was ever fetched (there is no GET-by-id evidence endpoint at all).
  */
 import * as React from "react";
+import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import {
   assignObservationGoal,
   getEvidenceReadiness,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
   type EvidenceReadinessGoalWire,
   type EvidenceReadinessWire,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { NotEnabledState } from "./NotEnabledState";
 import { Pill } from "./Pill";
 import { Freshness } from "./Freshness";
 import { EVIDENCE_STATE_META } from "./tokens";
 import type { StateVisual } from "./tokens";
+
+function isUnauthorizedError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+function isForbiddenError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "IEP_CAPABILITY_REQUIRED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
+}
 
 /**
  * Safe lookup into the closed 7-state map for a wire field the backend types
@@ -53,7 +76,7 @@ function evidenceStateMeta(state: string): StateVisual {
 }
 
 export function EvidenceMap({ learnerId }: { learnerId: string }) {
-  const r = useResult(() => getEvidenceReadiness(learnerId), [learnerId]);
+  const r = useResult(() => getEvidenceReadiness(learnerId), [learnerId], { identity: learnerId });
   const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
   React.useEffect(() => {
     if (r.status === "success") setFetchedAt(Date.now());
@@ -72,6 +95,48 @@ export function EvidenceMap({ learnerId }: { learnerId: string }) {
   }
   if (r.status === "error") {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
+    if (isCanonicalRetired(r.error)) {
+      return (
+        <div className="mx-auto max-w-lg p-5">
+          <div role="alert" className="rounded-lg border border-default bg-card p-5">
+            <h1 className="text-sm font-extrabold text-ink">This evidence map route has been retired</h1>
+            <p className="mt-1.5 text-xs text-ink-2">
+              {r.error?.message || "This canonical evidence readiness route has been retired."}
+            </p>
+          </div>
+        </div>
+      );
+    }
+    if (isUnauthorizedError(r.error)) {
+      return (
+        <div className="mx-auto max-w-md p-5">
+          <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-5">
+            <h1 className="text-sm font-extrabold text-amber-950">Your session has expired</h1>
+            <p className="mt-1.5 text-xs text-amber-900">
+              Please log in again to load this learner&apos;s evidence map.
+            </p>
+            <Link
+              href="/signin"
+              className="mt-3 inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white"
+            >
+              Log in again
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    if (isForbiddenError(r.error)) {
+      return (
+        <div className="mx-auto max-w-md p-5">
+          <PermissionDenied
+            title="You don't have access to this learner's evidence map"
+            body="Your account is not authorized to view evidence readiness for this learner. This access attempt was logged."
+            actionLabel="Back to caseload"
+            actionHref="/staff/me/caseload"
+          />
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-lg p-5">
         <ErrorState title="Could not load evidence readiness" onRetry={r.reload} />

@@ -3,7 +3,12 @@
 import * as React from "react";
 import { MessageCircleQuestion } from "lucide-react";
 import type { AgentTurnResponse } from "@aivo/iep-contracts";
-import { createAgentSession, createAgentTurn } from "@/lib/api/iepCanonical";
+import { createAgentSession, createAgentTurn, onCanonicalAccessDenied } from "@/lib/api/iepCanonical";
+import {
+  isAccessRevokedError,
+  isServiceUnavailableError,
+  isSessionExpiredError,
+} from "@/components/family-iep/home/familyHomeState";
 import { AgentResponseCard, type AgentPendingPhase } from "./AgentResponseCard";
 
 /**
@@ -21,12 +26,52 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
   const [pendingPhase, setPendingPhase] = React.useState<AgentPendingPhase | null>(null);
   const [response, setResponse] = React.useState<AgentTurnResponse | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const learnerRef = React.useRef(learnerId);
+  const inFlightRef = React.useRef(false);
 
-  async function ensureSession(): Promise<string | null> {
+  // Immediately clear all conversation state on learner switch so another
+  // child's session, question, or response can never bleed across learners.
+  React.useEffect(() => {
+    learnerRef.current = learnerId;
+    inFlightRef.current = false;
+    setSessionId(null);
+    setResponse(null);
+    setText("");
+    setError(null);
+    setPendingPhase(null);
+  }, [learnerId]);
+
+  React.useEffect(() => {
+    if (typeof onCanonicalAccessDenied !== "function") return;
+    return onCanonicalAccessDenied((ev) => {
+      if (ev.status === 403) {
+        inFlightRef.current = false;
+        setSessionId(null);
+        setResponse(null);
+        setText("");
+        setPendingPhase(null);
+        setError("You no longer have permission to ask about this learner's IEP.");
+      }
+    });
+  }, []);
+
+  async function ensureSession(activeLearnerId: string): Promise<string | null> {
     if (sessionId) return sessionId;
-    const created = await createAgentSession(learnerId, { mode: "parent_explanation" });
+    const created = await createAgentSession(activeLearnerId, { mode: "parent_explanation" });
+    if (learnerRef.current !== activeLearnerId) return null;
     if (created.status !== "success" || !created.data) {
-      setError(created.error?.message ?? "Could not start a conversation with the agent.");
+      if (isAccessRevokedError(created.error)) {
+        setSessionId(null);
+        setResponse(null);
+        setText("");
+        setError("You do not have permission to ask about this learner's IEP.");
+      } else if (isSessionExpiredError(created.error)) {
+        setError("Your session has expired. Please sign in again to continue.");
+      } else if (isServiceUnavailableError(created.error)) {
+        setError("The IEP service is temporarily unavailable. Your question was kept — please try again.");
+      } else {
+        setError(created.error?.message ?? "Could not start a conversation with the agent.");
+      }
       return null;
     }
     setSessionId(created.data.id);
@@ -35,31 +80,49 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
 
   async function send() {
     const input = text.trim();
-    if (!input || pendingPhase) return;
+    if (!input || pendingPhase || inFlightRef.current) return;
     if (!baseVersionId) {
       setError("The agent needs an active plan version to answer from, and this plan doesn't have one yet.");
       return;
     }
+    const activeLearnerId = learnerId;
+    inFlightRef.current = true;
     setError(null);
-    setText("");
     setPendingPhase("preparing");
-    const sid = await ensureSession();
-    if (!sid) {
-      setPendingPhase(null);
-      return;
-    }
-    setPendingPhase("retrieving_evidence");
-    const result = await createAgentTurn(sid, {
-      input,
-      requestKey: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `k-${Date.now()}`,
-      baseVersionId,
-      mode: "parent_explanation",
-    });
-    setPendingPhase(null);
-    if (result.status === "success" && result.data) {
-      setResponse(result.data);
-    } else {
-      setError(result.error?.message ?? "The agent could not answer that right now.");
+    try {
+      const sid = await ensureSession(activeLearnerId);
+      if (!sid || learnerRef.current !== activeLearnerId) {
+        return;
+      }
+      setPendingPhase("retrieving_evidence");
+      const result = await createAgentTurn(sid, {
+        input,
+        requestKey: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `k-${Date.now()}`,
+        baseVersionId,
+        mode: "parent_explanation",
+      });
+      if (learnerRef.current !== activeLearnerId) return;
+      if (result.status === "success" && result.data) {
+        setResponse(result.data);
+        // Clear the draft question ONLY after the turn succeeds so a failed turn never discards input.
+        setText("");
+      } else if (isAccessRevokedError(result.error)) {
+        setSessionId(null);
+        setResponse(null);
+        setText("");
+        setError("You do not have permission to ask about this learner's IEP.");
+      } else if (isSessionExpiredError(result.error)) {
+        setError("Your session has expired. Please sign in again to continue.");
+      } else if (isServiceUnavailableError(result.error)) {
+        setError("The IEP service is temporarily unavailable. Your question was kept — please try again.");
+      } else {
+        setError(result.error?.message ?? "The agent could not answer that right now.");
+      }
+    } finally {
+      inFlightRef.current = false;
+      if (learnerRef.current === activeLearnerId) {
+        setPendingPhase(null);
+      }
     }
   }
 

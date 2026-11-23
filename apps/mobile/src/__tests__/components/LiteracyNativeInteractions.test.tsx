@@ -83,7 +83,7 @@ it("TraceNative scopes Arabic direction to target text and submits the raw strok
   const { getByTestId, getByText } = render(
     <TraceNative scene={scene} tutor={tutor} awaitingNext={false} ladder={state as never} register="prek2" />,
   );
-  expect(getByText("ا").props.style.writingDirection).toBe("rtl");
+  expect(StyleSheet.flatten(getByText("ا").props.style).writingDirection).toBe("rtl");
   await act(async () => { fireEvent.press(getByText(/Down/)); });
   await act(async () => { fireEvent.press(getByTestId("band-check")); });
   await waitFor(() => expect(state.landed).toHaveBeenCalledWith({ sequence: ["down"] }, expect.anything()));
@@ -183,7 +183,7 @@ it("ConverseNative changes a reply, submits turn assignments, and applies RTL to
   const { getAllByText } = render(
     <ConverseNative scene={rtlScene} tutor={tutor} awaitingNext={false} ladder={state as never} register="prek2" />,
   );
-  expect(getAllByText(/Que voudrais-tu/).some((element) => element.props.style.writingDirection === "rtl")).toBe(true);
+  expect(getAllByText(/Que voudrais-tu/).some((element) => StyleSheet.flatten(element.props.style).writingDirection === "rtl")).toBe(true);
 });
 
 it("ReaderNative recovers from corrupt storage and persists Easier reading", async () => {

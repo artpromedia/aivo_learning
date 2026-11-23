@@ -44,9 +44,9 @@
 .shop-inner .empty-state {
   max-width: 48rem;
   margin-inline: auto;
-  border: 1px solid #d9e1df;
-  border-radius: 0.75rem;
-  background: #fff;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--card);
   padding: clamp(1.5rem, 5vw, 3rem);
   text-align: center;
 }
@@ -129,9 +129,9 @@
 .shop-inner .policy-section,
 .shop-inner .detail-copy,
 .shop-inner .detail-gallery {
-  border: 1px solid #d9e1df;
+  border: 1px solid var(--border-default);
   border-radius: 0.7rem;
-  background: #fff;
+  background: var(--card);
 }
 
 .shop-inner .cart-lines,
@@ -245,9 +245,9 @@
 .shop-inner .policy-highlights > div {
   display: grid;
   gap: 0.3rem;
-  border: 1px solid #d9e1df;
+  border: 1px solid var(--border-default);
   border-radius: 0.65rem;
-  background: #fff;
+  background: var(--card);
   padding: 1rem;
 }
 
@@ -373,7 +373,7 @@
   min-height: 2.75rem;
   border: 1px solid #b9c7c3;
   border-radius: 0.35rem;
-  background: #fff;
+  background: var(--card);
   color: #18252b;
 }
 
@@ -431,7 +431,7 @@
 .shop-inner .colour-options button {
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid #fff;
+  border: 2px solid var(--card);
   border-radius: 50%;
   box-shadow: 0 0 0 1px #71817c;
 }
@@ -443,7 +443,7 @@
 }
 
 .shop-inner .detail-accordions details {
-  border-top: 1px solid #d9e1df;
+  border-top: 1px solid var(--border-default);
   padding-block: 0.9rem;
 }
 

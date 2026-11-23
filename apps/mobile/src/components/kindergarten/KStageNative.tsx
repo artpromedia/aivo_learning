@@ -8,7 +8,8 @@
  * completion receipt is polled until every hop is delivered.
  */
 import * as React from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { Text } from "../ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { speak } from "@mobile/speak";
 import { getBaselineAccessModes } from "@/lib/api/baseline-access-modes";

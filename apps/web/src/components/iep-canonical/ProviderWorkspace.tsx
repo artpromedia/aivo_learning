@@ -25,12 +25,14 @@
  *      the prescription's session length), never blended into one score.
  */
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import {
   getProviderServices,
   logServiceDelivery,
   isCanonicalNotEnabled,
+  isCanonicalRetired,
   type LogServiceDeliveryInput,
   type ServiceDeliveryWire,
   type ServicePrescriptionWire,
@@ -39,10 +41,32 @@ import { useResult } from "@/lib/api/useResult";
 import { useLearnerNames } from "@/lib/api/useLearnerNames";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { NotEnabledState } from "./NotEnabledState";
 import { Pill } from "./Pill";
 import { Freshness } from "./Freshness";
+import { ReceiptChip } from "./ReceiptChip";
 import { SERVICE_SESSION_OUTCOME_META } from "./tokens";
+
+function isUnauthorizedError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_401" ||
+    error.code === "UNAUTHENTICATED" ||
+    error.code === "UNAUTHORIZED" ||
+    error.ref === "AIVO-IEP-CANONICAL-401"
+  );
+}
+
+function isForbiddenError(error?: { code: string; ref?: string }): boolean {
+  if (!error) return false;
+  return (
+    error.code === "SVC_403" ||
+    error.code === "FORBIDDEN" ||
+    error.code === "IEP_CAPABILITY_REQUIRED" ||
+    error.ref === "AIVO-IEP-CANONICAL-403"
+  );
+}
 
 const OUTCOME_VALUES: LogServiceDeliveryInput["outcome"][] = [
   "delivered",
@@ -94,6 +118,46 @@ export function ProviderWorkspace() {
   }
   if (r.status === "error") {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
+    if (isCanonicalRetired(r.error)) {
+      return (
+        <div className="mx-auto max-w-lg p-5">
+          <div role="alert" className="rounded-lg border border-default bg-card p-5">
+            <h1 className="text-sm font-extrabold text-ink">This provider service view has been retired</h1>
+            <p className="mt-1.5 text-xs text-ink-2">
+              {r.error?.message || "This canonical route has been retired."}
+            </p>
+          </div>
+        </div>
+      );
+    }
+    if (isUnauthorizedError(r.error)) {
+      return (
+        <div className="mx-auto max-w-md p-5">
+          <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-5">
+            <h1 className="text-sm font-extrabold text-amber-950">Your session has expired</h1>
+            <p className="mt-1.5 text-xs text-amber-900">
+              Please log in again to load your assigned service prescriptions and log sessions.
+            </p>
+            <Link
+              href="/signin"
+              className="mt-3 inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white"
+            >
+              Log in again
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    if (isForbiddenError(r.error)) {
+      return (
+        <div className="mx-auto max-w-md p-5">
+          <PermissionDenied
+            title="You don't have access to the provider service workspace"
+            body="Your account does not currently hold service provider access for this district. Contact your school administrator if you believe this is an error."
+          />
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-lg p-5">
         <ErrorState title={t("errorBootTitle")} onRetry={r.reload} />
@@ -128,7 +192,13 @@ export function ProviderWorkspace() {
 
       <AssignedLearners prescriptionsByLearner={prescriptionsByLearner} nameFor={nameFor} />
 
-      <LogSessionForm prescriptions={data.prescriptions} onLogged={r.reload} nameFor={nameFor} />
+      <LogSessionForm
+        prescriptions={data.prescriptions}
+        makeupLedger={data.makeupLedger}
+        prescriptionsById={prescriptionsById}
+        onLogged={r.reload}
+        nameFor={nameFor}
+      />
 
       <ThisWeekSessions sessions={data.sessions} prescriptionsById={prescriptionsById} />
 
@@ -181,17 +251,61 @@ function AssignedLearners({
         <ul className="grid gap-2.5 sm:grid-cols-2">
           {learnerIds.map((learnerId) => {
             const rx = prescriptionsByLearner.get(learnerId)!;
+            const inForce = rx.filter((p) => !p.appliesFromScheduledVersion);
+            const scheduled = rx.filter((p) => p.appliesFromScheduledVersion === true);
             return (
               <li key={learnerId} className="rounded-lg border border-default bg-card p-3.5">
-                <div className="text-xs font-bold text-ink-2">{t("learnerLabel", { name: nameFor(learnerId) ?? tName("nameUnavailable") })}</div>
-                <ul className="mt-1.5 flex flex-col gap-1">
-                  {rx.map((p) => (
-                    <li key={p.id} className="text-xs text-muted-strong">
-                      <span className="font-bold text-ink-2">{p.serviceType}</span> —{" "}
-                      {t("sessionSummary", { count: p.frequencyCount, period: p.frequencyPeriod, minutes: p.sessionMinutes, groupSize: p.groupSize.replace(/_/g, " ") })}
-                    </li>
-                  ))}
-                </ul>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold text-ink-2">
+                    {t("learnerLabel", { name: nameFor(learnerId) ?? tName("nameUnavailable") })}
+                  </div>
+                  <Link
+                    href={`/learners/${encodeURIComponent(learnerId)}/iep`}
+                    className="text-xs font-bold text-action underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                  >
+                    Open IEP
+                  </Link>
+                </div>
+
+                {inForce.length > 0 && (
+                  <div className="mt-2">
+                    <div className="text-xs font-extrabold uppercase tracking-wide text-emerald-800">
+                      Current (in force)
+                    </div>
+                    <ul className="mt-1 flex flex-col gap-1">
+                      {inForce.map((p) => (
+                        <li key={p.id} className="text-xs text-muted-strong">
+                          <span className="font-bold text-ink-2">{p.serviceType}</span> —{" "}
+                          {t("sessionSummary", { count: p.frequencyCount, period: p.frequencyPeriod, minutes: p.sessionMinutes, groupSize: p.groupSize.replace(/_/g, " ") })}
+                          <span className="ml-1.5 text-xs text-muted">
+                            ({p.startDate} – {p.endDate})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {scheduled.length > 0 && (
+                  <div className="mt-2.5 rounded-input border border-sky-200 bg-sky-50/70 p-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-pill bg-sky-100 px-2 py-0.5 text-xs font-extrabold text-sky-900">
+                        Upcoming (scheduled version)
+                      </span>
+                    </div>
+                    <ul className="mt-1.5 flex flex-col gap-1">
+                      {scheduled.map((p) => (
+                        <li key={p.id} className="text-xs text-sky-950">
+                          <span className="font-bold">{p.serviceType}</span> —{" "}
+                          {t("sessionSummary", { count: p.frequencyCount, period: p.frequencyPeriod, minutes: p.sessionMinutes, groupSize: p.groupSize.replace(/_/g, " ") })}
+                          <span className="ml-1.5 text-xs text-sky-800">
+                            ({p.startDate} – {p.endDate})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </li>
             );
           })}
@@ -279,6 +393,12 @@ function MakeupLedger({
               <span className="font-bold text-ink-2">{prescriptionsById.get(d.servicePrescriptionId)?.serviceType ?? t("unknownService")}</span>
               <span className="text-muted-faint">{t("makeupOriginally", { date: new Date(d.scheduledFor).toLocaleDateString() })}</span>
               <span className="text-muted-faint">{t("makeupLearner", { name: nameFor(d.learnerId) ?? tName("nameUnavailable") })}</span>
+              <Link
+                href={`/learners/${encodeURIComponent(d.learnerId)}/iep`}
+                className="ml-auto font-bold text-action underline underline-offset-2"
+              >
+                Open IEP
+              </Link>
             </li>
           ))}
         </ul>
@@ -289,10 +409,14 @@ function MakeupLedger({
 
 function LogSessionForm({
   prescriptions,
+  makeupLedger,
+  prescriptionsById,
   onLogged,
   nameFor,
 }: {
   prescriptions: ServicePrescriptionWire[];
+  makeupLedger: ServiceDeliveryWire[];
+  prescriptionsById: Map<string, ServicePrescriptionWire>;
   onLogged: () => void;
   nameFor: (learnerId: string) => string | null;
 }) {
@@ -306,11 +430,44 @@ function LogSessionForm({
   const [learnerAttended, setLearnerAttended] = React.useState(true);
   const [providerAttended, setProviderAttended] = React.useState(true);
   const [cancellationReason, setCancellationReason] = React.useState("");
+  const [selectedGoalIds, setSelectedGoalIds] = React.useState<string[]>([]);
+  const [makeupOfDeliveryId, setMakeupOfDeliveryId] = React.useState("");
   const [note, setNote] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [result, setResult] = React.useState<
-    { kind: "success"; makeupRequired: boolean } | { kind: "error"; message: string } | null
+    | { kind: "success"; makeupRequired: boolean; deliveryId: string; createdAt: string }
+    | { kind: "error"; message: string }
+    | null
   >(null);
+
+  const inForcePrescriptions = React.useMemo(
+    () => prescriptions.filter((p) => !p.appliesFromScheduledVersion),
+    [prescriptions],
+  );
+  const scheduledPrescriptions = React.useMemo(
+    () => prescriptions.filter((p) => p.appliesFromScheduledVersion === true),
+    [prescriptions],
+  );
+  const selectedPrescription = React.useMemo(
+    () => prescriptions.find((p) => p.id === prescriptionId) ?? null,
+    [prescriptions, prescriptionId],
+  );
+  const eligibleMakeups = React.useMemo(
+    () => (selectedPrescription ? makeupLedger.filter((d) => d.learnerId === selectedPrescription.learnerId) : []),
+    [selectedPrescription, makeupLedger],
+  );
+
+  const onSelectPrescription = (nextId: string) => {
+    setPrescriptionId(nextId);
+    setSelectedGoalIds([]);
+    setMakeupOfDeliveryId("");
+  };
+
+  const toggleGoal = (goalId: string) => {
+    setSelectedGoalIds((prev) =>
+      prev.includes(goalId) ? prev.filter((id) => id !== goalId) : [...prev, goalId],
+    );
+  };
 
   const missed = outcome.startsWith("missed_");
 
@@ -328,16 +485,25 @@ function LogSessionForm({
         learnerAttended,
         providerAttended,
         cancellationReason: cancellationReason || undefined,
+        makeupOfDeliveryId: makeupOfDeliveryId || undefined,
+        goalIds: selectedGoalIds.length > 0 ? selectedGoalIds : undefined,
         note: note || undefined,
         sourceEventId: newSourceEventId(),
       });
       if (res.status === "success" && res.data) {
         // Truth comes back from the server, never from the outcome the caller picked.
-        setResult({ kind: "success", makeupRequired: res.data.makeupRequired });
+        setResult({
+          kind: "success",
+          makeupRequired: res.data.makeupRequired,
+          deliveryId: res.data.id,
+          createdAt: res.data.createdAt,
+        });
         setScheduledFor("");
         setCancellationReason("");
         setNote("");
         setDeliveredMinutes("");
+        setSelectedGoalIds([]);
+        setMakeupOfDeliveryId("");
         onLogged();
       } else {
         setResult({ kind: "error", message: errorText(res.error, t("errorLogGeneric")) });
@@ -362,16 +528,37 @@ function LogSessionForm({
           <select
             id="pw-rx"
             value={prescriptionId}
-            onChange={(e) => setPrescriptionId(e.target.value)}
+            onChange={(e) => onSelectPrescription(e.target.value)}
             className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             <option value="">{t("prescriptionPlaceholder")}</option>
-            {prescriptions.map((p) => (
-              <option key={p.id} value={p.id}>
-                {t("prescriptionOption", { service: p.serviceType, name: nameFor(p.learnerId) ?? tName("nameUnavailable") })}
-              </option>
-            ))}
+            {inForcePrescriptions.length > 0 && (
+              <optgroup label="Current (in-force) prescriptions">
+                {inForcePrescriptions.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {t("prescriptionOption", { service: p.serviceType, name: nameFor(p.learnerId) ?? tName("nameUnavailable") })} ({p.startDate} – {p.endDate})
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {scheduledPrescriptions.length > 0 && (
+              <optgroup label="Upcoming (scheduled version — not yet in effect)">
+                {scheduledPrescriptions.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    [Upcoming — starts {p.startDate}] {t("prescriptionOption", { service: p.serviceType, name: nameFor(p.learnerId) ?? tName("nameUnavailable") })} ({p.startDate} – {p.endDate})
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
+          {selectedPrescription?.appliesFromScheduledVersion && (
+            <p
+              role="note"
+              className="mt-2 max-w-md rounded-input border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950"
+            >
+              Upcoming prescription (scheduled version): effective {selectedPrescription.startDate} – {selectedPrescription.endDate}. Confirm you are not logging a current session against a future prescription.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-3">
@@ -418,6 +605,49 @@ function LogSessionForm({
             />
           </div>
         </div>
+
+        {selectedPrescription && selectedPrescription.goalIds.length > 0 && (
+          <fieldset className="flex flex-col gap-1.5 rounded-input border border-default bg-surface p-3 max-w-md">
+            <legend className="px-1 text-xs font-bold text-ink-2">
+              Goals addressed in this session (optional)
+            </legend>
+            <div className="flex flex-wrap gap-3">
+              {selectedPrescription.goalIds.map((gid, index) => (
+                <label key={gid} className="flex items-center gap-1.5 text-xs font-semibold text-ink-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedGoalIds.includes(gid)}
+                    onChange={() => toggleGoal(gid)}
+                    value={gid}
+                  />
+                  <span>Goal {index + 1}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {eligibleMakeups.length > 0 && (
+          <div>
+            <label htmlFor="pw-makeup-of" className="block text-xs font-bold text-ink-2">
+              Log as make-up for an owed session (optional)
+            </label>
+            <select
+              id="pw-makeup-of"
+              value={makeupOfDeliveryId}
+              onChange={(e) => setMakeupOfDeliveryId(e.target.value)}
+              className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              <option value="">Not a make-up session</option>
+              {eligibleMakeups.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {prescriptionsById.get(d.servicePrescriptionId)?.serviceType ?? t("unknownService")} — originally{" "}
+                  {new Date(d.scheduledFor).toLocaleDateString()} ({d.id.slice(0, 8)})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-1.5 text-xs font-bold text-ink-2">
@@ -470,9 +700,11 @@ function LogSessionForm({
       </form>
 
       {result?.kind === "success" && (
-        <p role="status" className="mt-2.5 text-xs font-bold text-emerald-700">
-          {result.makeupRequired ? t("successMakeup") : t("successNoMakeup")}
-        </p>
+        <div role="status" className="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
+          <span>{result.makeupRequired ? t("successMakeup") : t("successNoMakeup")}</span>
+          <ReceiptChip id={result.deliveryId} at={result.createdAt} label="Delivery receipt" />
+          <span className="font-mono text-xs text-muted-strong">ID: {result.deliveryId}</span>
+        </div>
       )}
       {result?.kind === "error" && (
         <p role="alert" className="mt-2.5 text-xs font-bold text-error">

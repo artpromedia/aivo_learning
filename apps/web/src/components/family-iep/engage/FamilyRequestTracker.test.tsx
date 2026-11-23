@@ -167,4 +167,40 @@ describe("FamilyRequestTracker", () => {
     expect(container.textContent).toContain("Request not found");
     expect(container.textContent).not.toContain("FR-ABCD2345");
   });
+
+  it("shows plain-language 'Awaiting school response' for open pre-response requests and resets reply state on learner switch", async () => {
+    await render("l1");
+    expect(container.textContent).toContain("Awaiting school response");
+    await act(async () => typeInto(container.querySelector("#family-request-reply") as HTMLTextAreaElement, "Learner 1 draft reply"));
+    expect((container.querySelector("#family-request-reply") as HTMLTextAreaElement).value).toBe("Learner 1 draft reply");
+
+    getFamilyRequest.mockResolvedValue({
+      status: "success",
+      data: { request: { ...REQUEST, id: "req-2", learnerId: "l2", reference: "FR-ZZZZ9999" }, history: HISTORY },
+    });
+    await act(async () => {
+      root.render(<FamilyRequestTracker learnerId="l2" requestId="req-2" />);
+    });
+    expect((container.querySelector("#family-request-reply") as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("distinguishes 401 session expired, 403 access denied, and 503 service unavailable", async () => {
+    getFamilyRequest.mockResolvedValue({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await act(async () => {
+      root.render(<FamilyRequestTracker key="401" learnerId="l1" requestId="req-1" />);
+    });
+    expect(container.querySelector('[data-error-kind="session-expired"]')).toBeTruthy();
+
+    getFamilyRequest.mockResolvedValue({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await act(async () => {
+      root.render(<FamilyRequestTracker key="403" learnerId="l1" requestId="req-1" />);
+    });
+    expect(container.querySelector('[data-error-kind="access-denied"]')).toBeTruthy();
+
+    getFamilyRequest.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "Unavailable" } });
+    await act(async () => {
+      root.render(<FamilyRequestTracker key="503" learnerId="l1" requestId="req-1" />);
+    });
+    expect(container.querySelector('[data-error-kind="service-unavailable"]')).toBeTruthy();
+  });
 });

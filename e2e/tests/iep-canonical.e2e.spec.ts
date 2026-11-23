@@ -499,10 +499,10 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     const hashAfterRes = await http("GET", `${A()}/api/iep/versions/${versionId}`, { token: caseManager.token });
     expect(hashAfterRes.json.contentHash, "[S5] adding draft content must change the version's content hash").not.toBe(hashBefore);
 
-    // The provider relationship this row grants is exercised over real HTTP later (S12).
+    // Draft prescriptions are not deliverable and must not appear in the provider's current services.
     const check = await http("GET", `${A()}/api/iep/providers/me/services`, { token: provider.token });
-    expect(check.status, "[S5] provider read model should already see the prescribed service").toBe(200);
-    expect(check.json.prescriptions.some((p: any) => p.id === servicePrescriptionId), "[S5] provider's own prescription must be visible").toBe(true);
+    expect(check.status, "[S5] provider service read model should succeed").toBe(200);
+    expect(check.json.prescriptions.some((p: any) => p.id === servicePrescriptionId), "[S5] draft prescriptions must not appear as current services").toBe(false);
   });
 
   test("S6: lifecycle transitions draft → approved over HTTP", async () => {
@@ -790,6 +790,7 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
 
     const res = await http("GET", `${A()}/api/iep/providers/me/services`, { token: provider.token });
     expect(res.status, "[S13] provider service read model should succeed").toBe(200);
+    expect(res.json.prescriptions.some((p: any) => p.id === servicePrescriptionId), "[S13] the activated provider prescription must be visible").toBe(true);
     const sessionIds = res.json.sessions.map((s: any) => s.id);
     expect(sessionIds, "[S13] the provider-cancelled session must appear in the week's sessions").toContain(cancelledId);
     expect(sessionIds, "[S13] the make-up session must appear in the week's sessions").toContain(makeupId);

@@ -1,10 +1,10 @@
 import * as React from "react";
-import { Archive, CircleDot, PenLine } from "lucide-react";
+import { Archive, CalendarClock, CircleDot, Clock, PenLine } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { VERSION_BANNER_META } from "./tokens";
 
 export interface VersionBannerProps {
-  state: "active" | "draft" | "historical" | "superseded" | "voided" | string;
+  state: "active" | "scheduled" | "lapsed" | "draft" | "historical" | "superseded" | "voided" | string;
   versionNumber: number;
   effectiveStart?: string | null;
   effectiveEnd?: string | null;
@@ -13,12 +13,22 @@ export interface VersionBannerProps {
   className?: string;
 }
 
+function isFutureIsoDate(isoDate?: string | null): boolean {
+  if (!isoDate) return false;
+  const normalized = isoDate.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  return normalized > today;
+}
+
 /**
- * Mandatory chrome (01-information-architecture.md): `CURRENT ACTIVE`
- * (purple), `DRAFT AMENDMENT` (amber + watermark strip), `HISTORICAL /
- * SUPERSEDED` (gray, names the superseding version). A draft never renders
- * with active-plan chrome. `role="status"`, first landmark after the
- * header, state announced in TEXT (never color-only).
+ * Mandatory chrome (01-information-architecture.md): `CURRENT ACTIVE`,
+ * `SCHEDULED` (future-effective activated amendment), `LAPSED` (effective
+ * period ended), `DRAFT AMENDMENT` (amber + watermark strip), `HISTORICAL /
+ * SUPERSEDED` (gray, names the superseding version). A draft or future-
+ * effective amendment never renders with `CURRENT ACTIVE` chrome.
+ * `role="status"`, first landmark after the header, state announced in TEXT
+ * (never color-only).
  */
 export function VersionBanner({
   state,
@@ -28,10 +38,22 @@ export function VersionBanner({
   supersededByVersionNumber,
   className,
 }: VersionBannerProps) {
-  const meta = VERSION_BANNER_META[state] ?? VERSION_BANNER_META.historical;
-  const isDraft = state === "draft";
-  const isHistorical = state === "historical" || state === "superseded" || state === "voided";
-  const BannerIcon = isDraft ? PenLine : isHistorical ? Archive : CircleDot;
+  const effectiveState =
+    state === "active" && isFutureIsoDate(effectiveStart) ? "scheduled" : state;
+  const meta = VERSION_BANNER_META[effectiveState] ?? VERSION_BANNER_META.historical;
+  const isDraft = effectiveState === "draft";
+  const isScheduled = effectiveState === "scheduled";
+  const isLapsed = effectiveState === "lapsed";
+  const isHistorical = effectiveState === "historical" || effectiveState === "superseded" || effectiveState === "voided";
+  const BannerIcon = isDraft
+    ? PenLine
+    : isScheduled
+      ? CalendarClock
+      : isLapsed
+        ? Clock
+        : isHistorical
+          ? Archive
+          : CircleDot;
 
   return (
     <div
@@ -58,7 +80,7 @@ export function VersionBanner({
         <span className="text-sm font-bold">— Version {versionNumber}</span>
         {effectiveStart && (
           <span className="text-xs font-semibold">
-            effective {effectiveStart}
+            {isScheduled ? "takes effect" : "effective"} {effectiveStart}
             {effectiveEnd ? ` – ${effectiveEnd}` : ""}
           </span>
         )}
@@ -66,6 +88,16 @@ export function VersionBanner({
       {isDraft && (
         <p className="relative mt-1 text-xs font-semibold">
           Draft amendment — the changes shown here are proposed and are not yet part of the legal record.
+        </p>
+      )}
+      {isScheduled && (
+        <p className="relative mt-1 text-xs font-semibold">
+          Scheduled amendment — activated and takes effect on {effectiveStart ?? "its scheduled start date"}. It is not yet in force.
+        </p>
+      )}
+      {isLapsed && (
+        <p className="relative mt-1 text-xs font-semibold">
+          Lapsed — this version&apos;s effective period ended{effectiveEnd ? ` on ${effectiveEnd}` : ""} and no successor is currently in force.
         </p>
       )}
       {isHistorical && (

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Image, StyleSheet } from "react-native";
+import { View, Image, StyleSheet } from "react-native";
+import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { MobileButton, MobileField, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { UnitNotice } from "@mobile/components/mobile-learner-auth-b";

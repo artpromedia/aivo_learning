@@ -179,6 +179,24 @@ describe("CaseManagerHome — truthful error states (§3.4: banners only from re
     await render(<CaseManagerHome />);
     expect(text()).toMatch(/isn't turned on here yet/i);
   });
+
+  it("handles 403 PermissionDenied, 401 expired session, and 410 retired route cleanly", async () => {
+    getStaffCaseloadActions.mockResolvedValue({ status: "success", data: [] });
+
+    getStaffCaseload.mockResolvedValueOnce({ status: "error", error: { code: "SVC_403", message: "Forbidden" } });
+    await render(<CaseManagerHome />);
+    expect(text()).toMatch(/don't have access to the case manager home/i);
+    if (root) act(() => root!.unmount());
+
+    getStaffCaseload.mockResolvedValueOnce({ status: "error", error: { code: "SVC_401", message: "Unauthorized" } });
+    await render(<CaseManagerHome />);
+    expect(text()).toMatch(/session has expired/i);
+    if (root) act(() => root!.unmount());
+
+    getStaffCaseload.mockResolvedValueOnce({ status: "error", error: { code: "IEP_CANONICAL_RETIRED", message: "Retired" } });
+    await render(<CaseManagerHome />);
+    expect(text()).toMatch(/retired/i);
+  });
 });
 
 describe("CaseManagerHome — honest empty states", () => {

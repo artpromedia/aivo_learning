@@ -21,6 +21,7 @@ import {
 } from "@aivo/db";
 import {
   deriveLifecycleStatus,
+  getConsumerOffer,
   isAddOnId,
   isStoredPlanId,
   isTutorSku,
@@ -32,7 +33,7 @@ import {
   getStripe,
   getWebhookSecret,
   getAddOnForPriceId,
-  getPlanForPriceId,
+  resolveStripePrice,
   retrieveStripeSubscription,
   stripeConfigured,
   StripeNotConfiguredError,
@@ -43,6 +44,7 @@ import {
   STRIPE_METADATA_SUBJECTS_KEY,
   STRIPE_METADATA_CONSENT_AT_KEY,
   STRIPE_METADATA_CONSENT_VERSION_KEY,
+  STRIPE_METADATA_OFFER_VERSION_KEY,
   STRIPE_METADATA_ADDON_KEY,
   STRIPE_METADATA_PURCHASE_KIND_KEY,
   STRIPE_PURCHASE_KIND_ADDON,
@@ -804,8 +806,18 @@ async function handleSubscriptionUpsert(
   // API price swap must never leave the local plan stale); metadata is the
   // fallback for grandfathered/legacy prices that have no env mapping.
   // Neither naming a plan grants no paid plan (O40): see UNMAPPED_PRICE_PLAN.
+  const resolvedPrice = resolveStripePrice(primaryPriceId);
   const resolvedPlan: StoredPlanId | null =
-    getPlanForPriceId(primaryPriceId) ?? readPlanFromMetadata(sub.metadata);
+    resolvedPrice?.plan ?? readPlanFromMetadata(sub.metadata);
+  // Offer version of the purchase record: the offer of the billed Price is
+  // authoritative; the checkout stamp is the fallback for a Price with no env
+  // mapping. Neither naming one leaves the learner's stored version alone
+  // (or baseline for a new assignment): see `assignmentPlanVersion`.
+  const offerVersion: string | null =
+    resolvedPrice?.offerVersion ??
+    getConsumerOffer(sub.metadata?.[STRIPE_METADATA_OFFER_VERSION_KEY] as string | undefined)
+      ?.version ??
+    null;
   const stripeCustomerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const stripeStatus = sub.status as string;
   const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
@@ -1056,6 +1068,7 @@ async function handleSubscriptionUpsert(
         cancelAtPeriodEnd,
         selectedSubjects:
           (sub.metadata?.[STRIPE_METADATA_SUBJECTS_KEY] as string | undefined) ?? null,
+        offerVersion,
       });
       if (result) {
         await emitBillingAudit(db, log, {

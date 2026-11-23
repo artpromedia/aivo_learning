@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../ApprovedType";
 import { KnowledgeCollectionSchema, type KnowledgeCollection as Collection } from "@aivo/tutor-surface-protocol";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import { C, FONT, RADIUS } from "@mobile/theme";

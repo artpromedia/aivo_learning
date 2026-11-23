@@ -5,7 +5,8 @@
  * never collides with the home indicator. Screens own only their content.
  */
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../../../components/ApprovedType";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { C, FONT, RADIUS } from "@mobile/theme";

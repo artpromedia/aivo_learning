@@ -9,8 +9,9 @@
  *   - Grade 7: ccss-ela.7.L.5a (Catch the allusion)
  *   - Grade 8: ccss-ela.8.L.5a (Irony and puns, decoded)
  *
- * Provenance: AI-authored remediation loops sealed as code review only
- * (pending independent qualified educator/specialist review and curriculum-owner PR approval).
+ * Provenance: AI-authored remediation loops. Human review of record is the
+ * owner attestation owner-attested:2026-11-20 (the project owner stated that
+ * all remediation packs have been human reviewed; no individual reviewer is named).
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import {

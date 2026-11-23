@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, type ViewStyle } from "react-native";
+import { View, Pressable, StyleSheet, type ViewStyle } from "react-native";
+import { Text } from "./ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
 import { ACTIVE_WORKSPACE_THEME, C, FONT, GRADIENT, RADIUS, radiusAction, radiusCard, shadow, shadowPurple, avatarBg, tagStyle, isCountTag, ART } from "@mobile/theme";
 import { Icon } from "@mobile/icons";

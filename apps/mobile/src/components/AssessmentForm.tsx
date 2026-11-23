@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, ActivityIndicator, AppState, StyleSheet } from "react-native";
+import { View, Pressable, ScrollView, ActivityIndicator, AppState, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";

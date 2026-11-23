@@ -31,19 +31,20 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
   const storeLinks = resolveAppStoreLinks();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-subtle bg-header-surface backdrop-blur-lg">
+    <header data-aivo-masthead="marketing" className="sticky top-0 z-40 border-b border-default bg-canvas">
       <SkipLink />
       <div
-        className={`relative mx-auto grid max-w-marketing-home grid-cols-[1fr_auto] items-center gap-4 px-6 lg:grid-cols-[1fr_auto_1fr] ${
-          compact ? "h-header-h-compact" : "h-header-h"
+        data-aivo-nav-row
+        className={`relative mx-auto grid max-w-[1460px] grid-cols-[1fr_auto] items-center gap-3 px-[clamp(12px,1.5vw,26px)] min-[1101px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] ${
+          compact ? "min-h-[64px]" : "min-h-[64px] min-[1101px]:min-h-[76px]"
         }`}
       >
         <Link href="/" className="flex min-h-11 items-center justify-self-start" aria-label={t("home")}>
-          <AivoLogo className={compact ? "h-[26px] w-auto" : "h-7 w-auto"} />
+          <AivoLogo className={compact ? "h-[34px] w-auto" : "h-[34px] w-auto min-[1101px]:h-[40px]"} />
         </Link>
 
         <MegaMenu />
-        <div className="flex items-center justify-self-end gap-2 sm:gap-3">
+        <div className="flex items-center justify-self-end gap-2.5 sm:gap-4">
           {/* The shared, contract-driven switcher replaces the bespoke Arabic-only pill:
               every published locale, native names, no flags — same rows as every other
               surface. */}

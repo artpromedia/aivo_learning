@@ -7,11 +7,18 @@
  */
 import {
   appleNotificationEvents,
+  effectiveLearnerPlanAssignments,
   focusAddonSubscriptions,
   googlePlayNotificationEvents,
   googlePlayTransactions,
+  learnerPlanAssignments,
   stripeWebhookEvents,
 } from "@aivo/db";
+
+const VIEW_ALIASES = new Map<unknown, unknown>([
+  [effectiveLearnerPlanAssignments, learnerPlanAssignments],
+]);
+const canonicalTable = (t: unknown) => VIEW_ALIASES.get(t) ?? t;
 
 export const CONFLICT_KEYS = new Map<unknown, string[]>([
   [googlePlayTransactions, ["purchaseToken"]],
@@ -27,13 +34,14 @@ const tsKeyCache = new Map<unknown, Map<string, string>>();
 
 /** Map a db column name (snake_case) to the drizzle TS property key. */
 function tsKeyFor(t: any, dbName: string): string {
-  let m = tsKeyCache.get(t);
+  const target = canonicalTable(t);
+  let m = tsKeyCache.get(target);
   if (!m) {
     m = new Map();
-    for (const [k, v] of Object.entries(t as Record<string, any>)) {
+    for (const [k, v] of Object.entries(target as Record<string, any>)) {
       if (v && typeof v === "object" && typeof v.name === "string") m.set(v.name, k);
     }
-    tsKeyCache.set(t, m);
+    tsKeyCache.set(target, m);
   }
   return m.get(dbName) ?? dbName;
 }
@@ -97,10 +105,11 @@ let seq = 0;
 export function makeDb(): FakeDb {
   const store = new Map<unknown, any[]>();
   const rowsFor = (t: unknown) => {
-    let r = store.get(t);
+    const key = canonicalTable(t);
+    let r = store.get(key);
     if (!r) {
       r = [];
-      store.set(t, r);
+      store.set(key, r);
     }
     return r;
   };

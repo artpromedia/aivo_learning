@@ -59,7 +59,7 @@ test("short landscape gives the coach full window height beside the retained wor
   expect(view.getByTestId("learner-stage-runtime")).toBe(workspace);
   expect(view.getByTestId("stage-choice-right").props.accessibilityState.selected).toBe(true);
 });
-test("the first authored hint reserves its landscape column beside a long expandable Warm-up prompt", async () => {
+test("the first authored hint reserves its landscape column beside an untruncated Warm-up prompt", async () => {
   jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 915, height: 412, scale: 1, fontScale: 1 });
   const title = "Warm-up: compare the shaded parts of these equal-sized fraction bars, then tap the bar that shows one half.";
   const cue = "Look at Bar A: one of its two equal parts is shaded, so Bar A shows one half.";
@@ -75,8 +75,7 @@ test("the first authored hint reserves its landscape column beside a long expand
   expect(within(coach).getByText(cue)).toBeTruthy();
   expect(within(coach).getByTestId("stage-coach-replay")).toBeTruthy();
   expect(within(coach).getByTestId("stage-coach-return")).toBeTruthy();
-  fireEvent.press(view.getByText(title));
-  expect(view.getAllByText(title)).toHaveLength(2);
+  expect(view.getByText(title).props.numberOfLines).toBeUndefined();
   expect(view.getByTestId("stage-choice-right").props.accessibilityState.selected).toBe(true);
   expect(StyleSheet.flatten(view.getByTestId("stage-host-coach").props.style).flexShrink).toBe(0);
 });

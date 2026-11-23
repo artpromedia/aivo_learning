@@ -8,7 +8,8 @@
  * durable server marks — never optimistic.
  */
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text } from "./ApprovedType";
 import { useApp } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useTranslations } from "@mobile/i18n";

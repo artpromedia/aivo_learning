@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View, findNodeHandle } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, View, findNodeHandle } from "react-native";
+import { Text } from "./ApprovedType";
 import { C, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";

@@ -98,6 +98,7 @@ export {
   normalizeSkillCode,
   skillCodeMatchesSkill,
   graphSkillIdsMatchSkill,
+  canonicalGraphSkillId,
   LESSON_INSTRUCTION_CONTRACT_VERSION,
   READING_DEMAND_TOLERANCE_GRADES,
   type LessonInstructionContractVersion,

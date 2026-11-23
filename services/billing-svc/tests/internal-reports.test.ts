@@ -94,8 +94,8 @@ test(
     assert.equal(res.statusCode, 200);
     const body = res.json();
     assert.equal(body.plan, "premium");
-    // pro 39.99 + premium 59.99 + free 0 = 99.98
-    assert.equal(body.mrrUsd, 99.98);
+    // pro 119.00 + premium 149.99 + free 0 = 268.99
+    assert.equal(body.mrrUsd, 268.99);
     assert.equal(body.seatsLicensed, 500);
     assert.equal(body.seatsActive, 437);
     await app.close();
@@ -161,7 +161,7 @@ test("tenantBillingFacts: without a pool, catalog price per recognized sub; cust
       { plan: "premium", status: null, stripeStatus: "trialing" },
     ],
   });
-  assert.equal(consumer.mrrCents, 3999 + 5999);
+  assert.equal(consumer.mrrCents, 11900 + 14999);
   assert.equal(consumer.seats, null);
   assert.equal(consumer.basis, "plan_catalog");
   const custom = tenantBillingFacts({
@@ -202,7 +202,7 @@ test(
     const body = res.json();
     const byId = new Map(body.accounts.map((a: any) => [a.tenantId, a]));
     assert.equal(byId.size, 2);
-    assert.equal((byId.get(TENANT) as any).mrrCents, 3999);
+    assert.equal((byId.get(TENANT) as any).mrrCents, 11900);
     assert.equal((byId.get(T2) as any).mrrCents, 3000);
     assert.equal((byId.get(T2) as any).seats, 3);
     assert.equal(typeof body.sourceAsOf, "string");

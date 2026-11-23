@@ -1031,7 +1031,7 @@
       "districtAdminRole": "Administrador de distrito",
       "districtAdminRoleSub": "Para administradores a nivel de distrito.",
       "planStarting": "Empezando: {plan}",
-      "planPaidSummary": "Prueba gratis de 14 días — sin tarjeta. Después, {price}/estudiante/mes.",
+      "planPaidSummary": "Prueba gratis de 30 días — sin tarjeta. Después, {price}/estudiante/mes.",
       "planFreeSummary": "Gratis para siempre — sin tarjeta, nunca. 2 tutores (Sage y Nova) y 60 minutos de aprendizaje por semana.",
       "planChangeNote": "Lo confirmarás o cambiarás durante la configuración."
     },
@@ -1612,7 +1612,7 @@
       "howWeProtect": "Cómo la protegemos →",
       "cta": "Añadir estudiante y continuar",
       "doneTitle": "¡{name} ha sido agregado! 🎉",
-      "doneBody": "Ahora, elige el plan que encaja con tu familia: empieza con Free o inicia una prueba gratis de 14 días. Después, una evaluación breve y tranquila crea un plan inicial a su medida.",
+      "doneBody": "Ahora, elige el plan que encaja con tu familia: empieza con Free o inicia una prueba gratis de 30 días. Después, una evaluación breve y tranquila crea un plan inicial a su medida.",
       "later": "Lo haré más tarde",
       "createError": "No se pudo añadir al estudiante; inténtalo de nuevo.",
       "creating": "Añadiendo…",
@@ -2110,14 +2110,14 @@
     "plan": {
       "eyebrow": "Elige tu plan",
       "title": "Elige el plan que encaja",
-      "subtitle": "Empieza con Free o inicia una prueba gratis de 14 días de un plan de pago. Nada empieza hasta que confirmes tu elección.",
+      "subtitle": "Empieza con Free o inicia una prueba gratis de 30 días de un plan de pago. Nada empieza hasta que confirmes tu elección.",
       "fallbackNotice": "No se pudieron cargar los precios en vivo — mostramos el catálogo de planes integrado.",
       "fromSignup": "Elegido al registrarte",
       "catalogMismatch": "No pudimos confirmar los precios actuales, así que los planes de pago no están disponibles ahora. Puedes empezar con Free.",
       "mostPopular": "El más popular",
       "perLearnerMonth": "/estudiante/mes",
       "freeForever": "Gratis para siempre",
-      "trialBadge": "Prueba gratis de 14 días",
+      "trialBadge": "Prueba gratis de 30 días",
       "cardRequiredNote": "Se requiere tarjeta — hoy no se cobra nada",
       "noCardNote": "Sin tarjeta — nunca",
       "learnerLimitOne": "1 perfil de estudiante",
@@ -2138,7 +2138,7 @@
       "freeDoneTitle": "Ya tienes Aivo Free",
       "freeDoneBody": "Esto es lo que incluye hoy — puedes mejorar el plan cuando quieras desde Ajustes → Facturación.",
       "freeDoneCta": "Continuar a la evaluación",
-      "trialTitle": "Empieza tu prueba gratis de 14 días de {plan}",
+      "trialTitle": "Empieza tu prueba gratis de 30 días de {plan}",
       "trialLength": "Tu prueba gratis dura {days} días.",
       "trialIncludes": "Todo lo que aparece en la tarjeta de {plan} está incluido desde el primer día.",
       "trialCard": "Se requiere tarjeta ahora — hoy NO se te cobrará nada.",
@@ -2164,7 +2164,9 @@
       "summaryDiscountAuto": "se aplica automáticamente según la posición en el hogar",
       "summaryTotalLabel": "Total mensual de tu hogar",
       "ladderBody": "{name} es un estudiante con su propia suscripción. Añade más estudiantes después y cada uno ahorra más — automáticamente, sobre el precio de su propio plan:",
-      "freeErrContinueNote": "Puedes continuar ahora sin un plan confirmado y elegir uno más tarde en Configuración → Facturación."
+      "freeErrContinueNote": "Puedes continuar ahora sin un plan confirmado y elegir uno más tarde en Configuración → Facturación.",
+      "subscribeSeparately": "Suscribirse por separado",
+      "paidCheckoutConsent": "Acepto iniciar una suscripción de pago al precio y con la frecuencia de facturación mostrados al pagar."
     },
     "school": {
       "title": "¿A qué escuela va {name}?",
@@ -11155,7 +11157,8 @@
         "privacy": "Privacidad",
         "terms": "Términos",
         "coppa": "Aviso de COPPA",
-        "ferpa": "Aviso de FERPA"
+        "ferpa": "Aviso de FERPA",
+        "familyExperiences": "Experiencias de familias"
       },
       "descriptions": {
         "howItWorks": "De la primera evaluación a las lecciones diarias",
@@ -11997,7 +12000,7 @@
       },
       "cta": {
         "title": "Empieza gratis para tu familia",
-        "body": "Una forma más amable de aprender para tu hijo — empieza gratis sin tarjeta, o prueba un plan de pago gratis durante 14 días.",
+        "body": "Una forma más amable de aprender para tu hijo — empieza gratis sin tarjeta, o prueba un plan de pago gratis durante 30 días.",
         "primary": "Empezar con Free",
         "primaryHref": "/signup",
         "secondary": "Ver precios",
@@ -12761,7 +12764,7 @@
           },
           {
             "q": "¿Cuánto cuesta?",
-            "a": "Las familias pueden empezar gratis sin tarjeta, o probar un plan de pago gratis durante 14 días sin tarjeta. Los precios para escuelas y distritos son a medida — consulta la página de precios."
+            "a": "Las familias pueden empezar gratis sin tarjeta, o probar un plan de pago gratis durante 30 días sin tarjeta. Los precios para escuelas y distritos son a medida — consulta la página de precios."
           }
         ]
       },
@@ -14820,8 +14823,8 @@
       },
       "hero": {
         "eyebrow": "Aprendizaje adaptativo y apoyo al estudiante con enfoque neurodivergente",
-        "headline": "Cada estudiante comprendido. Cada lección adaptada. Cada adulto alineado.",
-        "body": "Aivo brinda a los estudiantes que tienen dificultades con la enseñanza convencional un apoyo diario personalizado, mantiene alineadas a las familias y a los educadores, y convierte la actividad de aprendizaje en evidencia de progreso sobre la que los adultos pueden actuar.",
+        "headline": "Ayuda con la tarea que empieza justo donde tu hijo se atasca.",
+        "body": "Asistente de tareas paso a paso, lecciones diarias adaptadas e informes claros de progreso del IEP para mantener alineados a padres y equipo de apoyo.",
         "card": {
           "title": "El plan de hoy para Maya",
           "subtitle": "De su Perfil del Estudiante · actualizado después de cada sesión",
@@ -14832,8 +14835,8 @@
           "why": "Maya confundió 3/4 y 4/3 el martes. Nova vuelve a enseñar con barras visuales de fracciones antes del material nuevo.",
           "transparency": "Los adultos también ven este razonamiento. Nada es una caja negra."
         },
-        "offerDetails": "Crea tu cuenta de madre/padre y elige Aivo Free en la pantalla de planes. Sin tarjeta de crédito.",
-        "scopeLine": "Orientación educativa, no un diagnóstico de autismo ni médico.",
+        "offerDetails": "Evaluación gratuita. No se necesita tarjeta para empezar.",
+        "scopeLine": "Orientación educativa, no un diagnóstico médico ni clínico.",
         "forSchools": "Escuelas y distritos escolares",
         "forPartners": "Para aliados",
         "coach": {
@@ -14845,6 +14848,17 @@
           "question": "¿Qué barra muestra tres cuartos?",
           "planLabel": "Plan de hoy",
           "caption": "Pantallas ilustrativas con un estudiante sintético — no son capturas del producto."
+        },
+        "fractionDiagram": {
+          "stageLabel": "Asistente de tareas",
+          "prompt": "Compara 3/4 y 2/3",
+          "tutorHint": "Ambas barras muestran el mismo entero. 3/4 llega 1/12 más lejos que 2/3.",
+          "parentNote": "Vista para padres: Comparó fracciones con una pista visual.",
+          "toggleShowLabel": "Ver pista de 1/12",
+          "toggleHideLabel": "Ocultar pista de 1/12",
+          "accessibleSummary": "Dos barras del mismo entero alineadas de 0 a 1. La superior muestra 3/4 y la inferior 2/3. 3/4 supera a 2/3 por 1/12.",
+          "wholeLabel": "1 entero",
+          "seeExample": "Ver ejemplo de tarea"
         }
       },
       "audience": {
@@ -15145,6 +15159,21 @@
             }
           },
           "ctaNote": "Crea tu cuenta de madre/padre y elige Aivo Free. Sin tarjeta de crédito. Orientación educativa, no un diagnóstico."
+        },
+        "reportPreview": {
+          "eyebrow": "Informe de progreso del IEP para padres",
+          "badge": "Ejemplo ilustrativo",
+          "goalTitle": "Meta: Comparar fracciones con distinto denominador",
+          "evidenceLine": "1 resuelto de forma independiente · 2 con pista visual",
+          "nextStep": "Siguiente paso: Ubicar 2/3 y 3/4 en la misma recta numérica.",
+          "cadenceNote": "Entrega mensual en Aivo Pro y semanal en Aivo Premium. Complementa el IEP escolar oficial sin reemplazar sus decisiones."
+        },
+        "careTeamPreview": {
+          "eyebrow": "Equipo de apoyo opcional",
+          "badge": "Controlado por padres",
+          "title": "Mantén alineados a los adultos sin repetir la tarea",
+          "body": "Agrega un segundo padre y un cuidador en Aivo Pro, o amplía a tres cuidadores adicionales, un terapeuta y un docente opcional en Aivo Premium.",
+          "boundaryNote": "Cada invitación es opcional y la administra el padre principal. Revocar el acceso surte efecto de inmediato."
         }
       },
       "ongoing": {
@@ -15194,7 +15223,8 @@
         "free": "Gratis",
         "schoolQuoted": "Escuelas y distritos: precio por asiento, con cotización",
         "seePricing": "Ver precios",
-        "unavailable": "Ver precios"
+        "unavailable": "Ver precios",
+        "readExperiences": "Experiencias de familias"
       }
     },
     "gtm": {
@@ -15935,6 +15965,14 @@
               {
                 "q": "¿Qué pasa después de la evaluación?",
                 "a": "Sigue aprendiendo con Aivo Free o elige un plan de pago si quieres más — tú decides. El perfil se sigue actualizando a medida que tu estudiante avanza, y tú decides quién más puede verlo."
+              },
+              {
+                "q": "¿Cómo gestiona los límites de tiempo el Asistente de tareas con IA?",
+                "a": "Aivo Pro incluye 120 minutos activos al mes de suscripción y guarda el trabajo en curso si se agota el saldo, manteniendo abiertas las lecciones habituales. Aivo Premium ofrece uso ilimitado."
+              },
+              {
+                "q": "¿Tengo que invitar al docente o terapeuta de mi hijo?",
+                "a": "No. Toda invitación al equipo de apoyo es opcional y está bajo el control de los padres."
               }
             ]
           }
@@ -17307,9 +17345,22 @@
         "weeklyMinutes": "{minutes} minutos de instrucción por semana",
         "weeklyUnlimited": "Tiempo de instrucción ilimitado",
         "seatsNone": "Solo la cuenta del padre o madre principal; sin plazas adicionales para el equipo de apoyo",
+        "seatsParentsOnly": "{parent} cuentas de padres — sin asientos adicionales del equipo de apoyo",
         "seatsEach": "{each, plural, one {Una plaza de equipo de apoyo para cada uno} other {# plazas de equipo de apoyo para cada uno}}: un cuidador, un docente y un terapeuta",
-        "seatsPerRole": "Plazas de equipo de apoyo: {caregiver, plural, one {# cuidador} other {# cuidadores}} · {teacher, plural, one {# docente} other {# docentes}} · {therapist, plural, one {# terapeuta} other {# terapeutas}}"
-      }
+        "seatsPerRole": "Plazas de equipo de apoyo: {caregiver, plural, one {# cuidador} other {# cuidadores}} · {teacher, plural, one {# docente} other {# docentes}} · {therapist, plural, one {# terapeuta} other {# terapeutas}}",
+        "homeworkNotIncluded": "Asistente de tareas con IA disponible en planes de pago",
+        "homeworkMonthlyMinutes": "Asistente de tareas con IA: {minutes} minutos activos al mes",
+        "homeworkUnlimited": "Asistente de tareas con IA ilimitado",
+        "iepReportsNone": "Informes de progreso del IEP para padres en planes de pago",
+        "iepReportsMonthly": "Informe mensual de progreso del IEP y recomendaciones",
+        "iepReportsWeekly": "Informe semanal de progreso del IEP y recomendaciones",
+        "seatsParentsAndCaregivers": "{parent} cuentas de padres + {caregiver} cuidador adicional",
+        "seatsFullTeam": "{parent} cuentas de padres + {caregiver} cuidadores + {therapist} terapeuta + {teacher} docente opcional"
+      },
+      "proPremiumDiffBanner": "Aivo Premium cuesta {diff} más al mes que Aivo Pro — y añade Asistente de tareas con IA ilimitado, informes semanales del IEP para padres, todas las materias y plazas para terapeuta, docente opcional y cuidadores adicionales.",
+      "readExperiencesLink": "Leer experiencias anónimas de familias del piloto de Aivo →",
+      "tryPlanFree": "Prueba {name} gratis durante {days} días",
+      "trialCardNote": "Un estudiante por hogar elegible · Sin tarjeta · Vuelve a Free después de {days} días salvo suscripción."
     },
     "appDownload": {
       "prompt": "¿Prefieres la app? Continúa en iOS o Android.",
@@ -22068,7 +22119,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "sub": "$39.99/estudiante/mes · activo",
+                  "sub": "Ver plan activo, facturación por estudiante y método de pago",
                   "title": "Plan familiar"
                 },
                 {
@@ -26680,7 +26731,33 @@
       "needsActiveVersion": "El agente necesita una versión activa del plan para responder, y este plan todavía no tiene ninguna.",
       "announcePreparing": "Preparando tu solicitud.",
       "announceRetrieving": "Recuperando evidencia.",
-      "announceResponseReady": "Respuesta lista: {state}."
+      "announceResponseReady": "Respuesta lista: {state}.",
+      "nextStepHeading": "Mi próximo paso",
+      "nextStepPendingConsent": "Hay una decisión de consentimiento pendiente más abajo. Su plan actual sigue vigente hasta que decida.",
+      "nextStepNoPlan": "Aún no hay un IEP escolar registrado. Puede preparar notas o enviar una pregunta cuando la escuela abra un plan.",
+      "nextStepDefault": "Puede revisar las metas abajo, enviar una pregunta o solicitud de cambio con seguimiento al equipo del IEP, o consultar los informes de progreso publicados."
+    },
+    "writingAssist": {
+      "recipientVisibility": "Destinatario y visibilidad: {recipient}",
+      "drafting": "Redactando…",
+      "helpMeWrite": "Ayúdame a escribir",
+      "refining": "Mejorando…",
+      "makeClearer": "Hacerlo más claro",
+      "undo": "Deshacer",
+      "offlineNotice": "Sin conexión: la ayuda de redacción necesita conexión. Aún puede escribir manualmente.",
+      "unavailableError": "La ayuda de redacción no está disponible en este momento. Su texto está a salvo y puede seguir escribiendo y enviar manualmente.",
+      "starterBadge": "Plantilla inicial (no personalizada)",
+      "evidenceStarterBadge": "Borrador basado en evidencia",
+      "suggestedWordingBadge": "Redacción sugerida",
+      "dismiss": "Descartar",
+      "staleNotice": "Escribió mientras se cargaba, así que su borrador no se modificó.",
+      "missingEvidence": "Evidencia faltante: {details}",
+      "useWording": "Usar esta redacción",
+      "edit": "Editar",
+      "announceReady": "La redacción sugerida está lista para revisar. No se envió nada.",
+      "announceUnavailable": "Ayuda de redacción no disponible. Continúe escribiendo manualmente.",
+      "announceInserted": "Se insertó la redacción sugerida en su borrador. No se envió nada.",
+      "announceRestored": "Se restauró su redacción anterior."
     }
   },
   "staffIep": {
@@ -33758,6 +33835,20 @@
           "household_pending_verification": "tu hogar aún se está verificando, así que no se aplica ningún descuento a esta cotización todavía."
         }
       }
+    },
+    "familyTrial": {
+      "cta": "Prueba {plan} gratis durante {days} días",
+      "starting": "Iniciando…",
+      "continue": "Continuar",
+      "summary": "Un estudiante por hogar elegible. Sin tarjeta. Después de {days} días el estudiante vuelve a Free salvo suscripción de pago aparte.",
+      "confirmed": "Tu prueba de {plan} finaliza el {endsAt}. Luego este estudiante vuelve a Free salvo suscripción.",
+      "activeNotice": "Tu prueba de {plan} finaliza el {endsAt}. Luego este estudiante vuelve a Free salvo suscripción.",
+      "freeDuringTrial": "Gratis durante tu prueba de 30 días",
+      "coParentNotice": "Solo el padre o tutor principal puede iniciar o gestionar la prueba familiar de 30 días.",
+      "separateCoverageNotice": "Este estudiante ya tiene cobertura de otro plan.",
+      "trialUsedError": "Este hogar no es elegible para otra prueba de 30 días. Puedes seguir en Free o suscribirte por separado.",
+      "ownerRequiredError": "El padre o tutor principal puede iniciar la prueba de 30 días para este estudiante.",
+      "unavailableError": "No pudimos confirmar la prueba en este momento. Inténtalo de nuevo o continúa en Free."
     }
   },
   "provision": {

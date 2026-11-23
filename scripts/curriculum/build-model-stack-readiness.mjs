@@ -30,6 +30,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { reviewFieldsOf } from "./k12-9-review-queue-lib.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
@@ -180,7 +181,7 @@ function buildWorkingLevelCoverage({
         : "reviewed_7_phase_objective_loop_or_scored_lesson",
       evidenceNote: isPreK
         ? "Adult 4-state observation ladder only (independent/prompted/partner_assisted/not_observed)."
-        : "Requires unassisted independent check + fresh retry on misconception; human SME review pending for K12-8 remediation packs.",
+        : "Requires unassisted independent check + fresh retry on misconception; K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20; no reviewer named).",
     },
     below_grade_within_3: {
       supported: !isPreK,
@@ -279,7 +280,8 @@ export async function buildModelStackReadiness() {
         packId: pack.id,
         packVersion: pack.version,
         contentDigest: pack.review?.contentDigest ?? null,
-        reviewStatus: "pending_human_review",
+        reviewStatus: reviewFieldsOf(pack).status,
+        reviewOfRecord: reviewFieldsOf(pack).attestation,
         codeReviewSeal: pack.review?.reviewedBy ?? null,
         tutorKey: spec.tutorKey,
         gradeBand: pack.gradeBand,
@@ -364,7 +366,8 @@ export async function buildModelStackReadiness() {
         skillId: rem.skillId,
         skillGraphRefs: rem.skillGraphRefs,
         functioningLevelsCovered: rem.functioningLevelsCovered,
-        reviewStatus: "pending_human_review",
+        reviewStatus: rem.reviewStatus,
+        reviewOfRecord: rem.reviewOfRecord,
         reproducibleCaseId: reproCase?.caseId ?? null,
         reproducibleCasePackId: reproCase?.servedContentVersion?.packId ?? null,
       },
@@ -384,7 +387,7 @@ export async function buildModelStackReadiness() {
     baseAuditSha: BASE_SHA,
     candidateBranch: "feat/model-stack-curriculum-inventory-evals",
     honestyNotice:
-      "All 70 previously unavailable cells (210 platform rows) now resolve complete 7-phase reviewed-graph objective loops at all 5 functioning levels and move from `unavailable` to `untested` (`scored_teaching_unqualified`). Live web/iOS/Android journeys remain `passed: 0` pending client execution, and all 26 new K12-8 packs remain `pending_human_review` pending qualified specialist review.",
+      "All 70 previously unavailable cells (210 platform rows) now resolve complete 7-phase reviewed-graph objective loops at all 5 functioning levels and move from `unavailable` to `untested` (`scored_teaching_unqualified`). Live web/iOS/Android journeys remain `passed: 0` until client execution. The 26 K12-8 packs carry the owner attestation of human review (`owner-attested:2026-11-20`); no individual reviewer is named.",
     summary: {
       beforeUnavailableCells: baseUnavailableByCell.size,
       beforeUnavailablePlatformRows: baseUnavailableRows.length,
@@ -903,7 +906,8 @@ export async function buildModelStackReadiness() {
               packVersion: rem.packVersion,
               contentDigest: rem.contentDigest,
               skillId: rem.skillId,
-              reviewStatus: "pending_human_review",
+              reviewStatus: rem.reviewStatus,
+              reviewOfRecord: rem.reviewOfRecord,
             }
           : null,
         objectiveCountInCell: sampleRow.objectiveIds?.length ?? 0,
@@ -960,7 +964,7 @@ export async function buildModelStackReadiness() {
     baseAuditSha: BASE_SHA,
     candidateBranch: "feat/model-stack-curriculum-inventory-evals",
     honestyNotice:
-      "Static source/registry inventory + offline contract verification only. All 672 platform rows have 0 unavailable and 0 passed; live web/iOS/Android journeys await Devin/platform execution with real device receipts, and all 26 K12-8 remediation packs remain pending qualified human educator review.",
+      "Static source/registry inventory + offline contract verification only. All 672 platform rows have 0 unavailable and 0 passed; live web/iOS/Android journeys await Devin/platform execution with real device receipts. The 26 K12-8 remediation packs carry the owner attestation of human review (owner-attested:2026-11-20); no individual reviewer is named.",
     denominators: {
       grades: GRADES.length,
       developmentalBands: Object.keys(bandRollup).length,
@@ -1003,7 +1007,7 @@ export async function buildModelStackReadiness() {
     `- **Candidate Branch**: \`feat/model-stack-curriculum-inventory-evals\``,
     `- **Before**: \`${remediationTicketsDoc.summary.beforeUnavailableCells}\` unavailable cells (\`${remediationTicketsDoc.summary.beforeUnavailablePlatformRows}\` unavailable platform rows)`,
     `- **After**: \`${remediationTicketsDoc.summary.afterUnavailableCells}\` unavailable cells (\`${remediationTicketsDoc.summary.afterUnavailablePlatformRows}\` unavailable platform rows), \`${remediationTicketsDoc.summary.afterUntestedPlatformRows}\` untested, \`${remediationTicketsDoc.summary.afterPassedPlatformRows}\` passed`,
-    `- **Remediation Packs Authored**: \`${REMEDIATION_PACK_SPECS.length}\` additive K12-8 seed packs (all \`pending_human_review\`; zero fabricated approvals or client receipts)`,
+    `- **Remediation Packs Authored**: \`${REMEDIATION_PACK_SPECS.length}\` additive K12-8 seed packs (review of record \`owner-attested:2026-11-20\`, the owner's statement that they were human reviewed; no reviewer named, zero fabricated approvals or client receipts)`,
     "",
     "## Summary by Developmental Band",
     "",

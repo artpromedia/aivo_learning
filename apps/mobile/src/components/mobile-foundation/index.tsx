@@ -1,8 +1,6 @@
 import * as React from "react";
-import {
-  ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, TextInput, View,
-  type StyleProp, type TextInputProps, type ViewStyle,
-} from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { Text, TextInput } from "../ApprovedType";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";

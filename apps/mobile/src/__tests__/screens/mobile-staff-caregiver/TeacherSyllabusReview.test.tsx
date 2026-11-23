@@ -220,7 +220,13 @@ describe("5a — review with unsaved edits", () => {
     await renderReview(detailAt(7, { validatedRevision: 7 }));
     expect(disabled("review-publish")).toBe(false);
     fireEvent.press(screen.getByTestId("review-publish"));
-    fireEvent.press(screen.getByText(/Maya/));
+    const targetRow = screen.getByTestId("publish-target-learner-l1");
+    expect(targetRow.props.accessibilityState).toEqual({ checked: false, selected: false });
+    fireEvent.press(targetRow);
+    expect(screen.getByTestId("publish-target-learner-l1").props.accessibilityState).toEqual({
+      checked: true,
+      selected: true,
+    });
 
     mockRevisionApi.publishCurriculumVersionAtRevision.mockResolvedValue(
       conflictAt(9, { version: { title: "Grade 4 Maths" }, units: unitsAt({ goal: "Their goal", idSuffix: "-r9" }) }),

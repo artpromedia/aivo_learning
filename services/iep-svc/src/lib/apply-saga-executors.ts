@@ -171,6 +171,32 @@ async function deactivateVersion(ctx: ApplySagaExecutorCtx, versionId: string, r
     .update(spedIepPlans)
     .set({ activeVersionId: restoreVersionId, updatedAt: now })
     .where(eq(spedIepPlans.id, ctx.plan.id));
+  if (restoreVersionId) {
+    // The restored version is the plan head again: say so. Before, only the
+    // supersession of the amendment was published, so a consumer driven by
+    // events alone stayed on the voided amendment. `headChangedAt` orders
+    // head changes; version numbers cannot (the restored one is lower).
+    const [restored] = await tx
+      .select({ versionNumber: spedIepVersions.versionNumber, contentHash: spedIepVersions.contentHash, effectiveStart: spedIepVersions.effectiveStart })
+      .from(spedIepVersions)
+      .where(eq(spedIepVersions.id, restoreVersionId));
+    await enqueueOutboxEvent(ctx.tx, {
+      eventType: EVENTS.IEP_VERSION_ACTIVATED,
+      tenantId: ctx.plan.tenantId,
+      learnerId: ctx.plan.learnerId,
+      correlationId: ctx.correlationId,
+      payload: {
+        versionId: restoreVersionId,
+        planId: ctx.plan.id,
+        versionNumber: restored?.versionNumber ?? null,
+        contentHash: restored?.contentHash ?? null,
+        effectiveStart: restored?.effectiveStart ?? null,
+        priorActiveVersionId: versionId,
+        causeCode: "amendment_compensated",
+        headChangedAt: now.toISOString(),
+      },
+    });
+  }
   await enqueueOutboxEvent(ctx.tx, {
     eventType: "iep.access.superseded",
     tenantId: ctx.plan.tenantId,
@@ -221,6 +247,13 @@ export function buildApplySagaExecutors(ctx: ApplySagaExecutorCtx): Record<SagaS
     async run() {
       const [maxRow] = await tx.select({ max: max(spedIepVersions.versionNumber) }).from(spedIepVersions).where(eq(spedIepVersions.planId, ctx.plan.id));
       const versionNumber = (maxRow?.max ?? 0) + 1;
+      // The amendment carries the base version's effective window: before, it
+      // had none, so an amendment silently extended the plan past its annual
+      // end. A `set_effective_start` patch may then move the start later.
+      const [base] = await tx
+        .select({ effectiveStart: spedIepVersions.effectiveStart, effectiveEnd: spedIepVersions.effectiveEnd })
+        .from(spedIepVersions)
+        .where(eq(spedIepVersions.id, ctx.recommendation.baseVersionId));
       const newVersionId = crypto.randomUUID();
       const [newVersion] = await tx
         .insert(spedIepVersions)
@@ -235,6 +268,8 @@ export function buildApplySagaExecutors(ctx: ApplySagaExecutorCtx): Record<SagaS
           state: "draft",
           contentHash: "pending",
           amendmentOfVersionId: ctx.recommendation.baseVersionId,
+          effectiveStart: base?.effectiveStart ?? null,
+          effectiveEnd: base?.effectiveEnd ?? null,
           reason: "amendment",
           createdBy: ctx.decision.decidedBy,
           source: "applied_recommendation",

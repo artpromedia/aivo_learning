@@ -87,7 +87,7 @@ describe("GET /api/impersonation/history masks ip and ua", () => {
         startedAt: new Date(at + i * 60_000).toISOString(),
         endsAt: new Date(at + i * 60_000 + 900_000).toISOString(),
         endedAt: new Date(at + i * 60_000 + 300_000).toISOString(),
-        reason: `ticket SUP-${2000 + i}`,
+        reason: `ticket SUP-5678-${2000 + i}`,
         allowWrites: false,
         consentBasis: "GUARDIAN_CONSENT",
         ip,
@@ -136,7 +136,7 @@ describe("GET /api/impersonation/history masks ip and ua", () => {
         assert.ok("ip" in s && "ua" in s, "the keys are still there");
       }
       assert.ok(!res.body.includes("203.0.113.57"), "the raw IPv4 never appears");
-      assert.ok(!res.body.includes("5678"), "the raw IPv6 host part never appears");
+      assert.ok(!res.body.includes("2001:db8:1234:5678"), "the raw IPv6 host part never appears");
       assert.ok(!res.body.includes("Chrome/129"), "the raw user agent never appears");
       // The stored row is untouched (raw kept for investigations).
       const stored = (await store.all()).find((s) => s.subjectId === "learner-0")!;

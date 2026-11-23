@@ -404,6 +404,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  [
+    "familyPlanTrials",
+    "family_plan_trials",
+    ["learner_id"],
+    "review_required",
+  ],
   ["focusAddonEvents", "focus_addon_events", ["learner_id"], "review_required"],
   [
     "focusAddonSubscriptions",
@@ -465,6 +471,26 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "homeworkAssignments",
     "homework_assignments",
+    ["learner_id"],
+    "review_required",
+  ],
+  // Homework Helper monthly meter (0423). Usage counters, same class as the
+  // weekly usage ledger: the owner classifies them with that ledger.
+  [
+    "homeworkHelperUsageEvents",
+    "homework_helper_usage_events",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "homeworkHelperUsagePeriods",
+    "homework_helper_usage_periods",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "homeworkHelperUsageSessions",
+    "homework_helper_usage_sessions",
     ["learner_id"],
     "review_required",
   ],
@@ -932,6 +958,20 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // Parent IEP report bundles and their delivery claims (0423). family-svc
+  // writes them; export and erasure ownership is not implemented yet.
+  [
+    "parentIepReportBundles",
+    "parent_iep_report_bundles",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "parentIepReportDeliveries",
+    "parent_iep_report_deliveries",
+    ["learner_id"],
+    "review_required",
+  ],
   [
     "parentInAppNotifications",
     "parent_in_app_notifications",
@@ -1054,6 +1094,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["spedConsents", "sped_consents", ["learner_id"], "review_required"],
   ["spedEsyDecisions", "sped_esy_decisions", ["learner_id"], "review_required"],
   ["spedExcusals", "sped_excusals", ["learner_id"], "review_required"],
+  ["spedFamilyDrafts", "sped_family_drafts", ["learner_id"], "delete"],
   ["spedFamilyRequests", "sped_family_requests", ["learner_id"], "review_required"],
   [
     "spedGoalObservations",

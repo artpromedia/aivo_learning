@@ -25,7 +25,7 @@ export async function RoleAppShell({ navGroup, user, areaLabel, children }: Role
   const registryDriven = isRegistryRole(navGroup);
 
   return (
-    <div className="theme-workspace flex min-h-screen bg-canvas text-ink">
+    <div data-aivo-workspace={navGroup} className="theme-workspace flex min-h-screen bg-canvas text-ink">
       <SkipLink />
       {registryDriven ? (
         <ResponsiveNavigation

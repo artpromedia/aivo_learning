@@ -48,6 +48,8 @@ export type PublicationAuthorityLevel = "teacher" | "district" | "platform";
 export interface PublicationScope {
   scopeType: "DISTRICT" | "SCHOOL" | "CLASSROOM" | "LEARNER";
   scopeId: string;
+  /** Optional scope-owner tenant (e.g. a cross-tenant parent-invited learner). */
+  tenantId?: string | null;
 }
 
 export interface PublishCurriculumVersionInput {
@@ -226,7 +228,9 @@ export async function publishCurriculumVersion(
       return fail("version_not_found", "Version not found");
     }
     const subject: string = versionRow.subject;
-    const keys = input.scopes.map((s) => lockKey(input.tenantId, s, subject)).sort();
+    const scopeTenantOf = (s: PublicationScope): string | null =>
+      s.tenantId !== undefined ? s.tenantId : (input.tenantId ?? versionRow.tenantId ?? null);
+    const keys = input.scopes.map((s) => lockKey(scopeTenantOf(s), s, subject)).sort();
     for (const key of keys) {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${key}))`);
     }
@@ -370,12 +374,17 @@ export async function publishCurriculumVersion(
       .for("update");
 
     const scopePairs = new Set(input.scopes.map((s) => `${s.scopeType}|${s.scopeId}`));
+    const scopeTenants = new Map<string, string | null>(
+      input.scopes.map((s) => [`${s.scopeType}|${s.scopeId}`, scopeTenantOf(s)]),
+    );
     if (input.linkExisting?.rejectOtherAuthority) {
       // Checked under the scope lock and BEFORE any write: a mandate that
       // landed between the caller's read and this transaction is still seen.
       for (const row of prior) {
-        if (!scopePairs.has(`${row.scopeType}|${row.scopeId}`)) continue;
-        if (input.tenantId !== null && row.tenantId !== null && row.tenantId !== input.tenantId) continue;
+        const scopeKey = `${row.scopeType}|${row.scopeId}`;
+        if (!scopePairs.has(scopeKey)) continue;
+        const expectedTenant = scopeTenants.get(scopeKey) ?? input.tenantId;
+        if (expectedTenant !== null && row.tenantId !== null && row.tenantId !== expectedTenant) continue;
         const level =
           row.authorityLevel ??
           (row.reason === "teacher_publish" ? "teacher" : row.reason === "district_publish" ? "district" : null);
@@ -392,10 +401,12 @@ export async function publishCurriculumVersion(
     const supersededEvents: Array<Record<string, unknown>> = [];
 
     for (const row of prior) {
-      if (!scopePairs.has(`${row.scopeType}|${row.scopeId}`)) continue;
+      const scopeKey = `${row.scopeType}|${row.scopeId}`;
+      if (!scopePairs.has(scopeKey)) continue;
       // Tenant guard: never touch another tenant's rows even on scope-id
       // collision.
-      if (input.tenantId !== null && row.tenantId !== null && row.tenantId !== input.tenantId) continue;
+      const expectedTenant = scopeTenants.get(scopeKey) ?? input.tenantId;
+      if (expectedTenant !== null && row.tenantId !== null && row.tenantId !== expectedTenant) continue;
       // Exact duplicate: same version, same scope, same window start →
       // idempotent success for that scope, no new row.
       if (
@@ -487,11 +498,12 @@ export async function publishCurriculumVersion(
       if (alreadyAssigned.some((a) => a.scopeType === scope.scopeType && a.scopeId === scope.scopeId)) {
         continue;
       }
+      const scopeTenant = scopeTenantOf(scope);
       const [asg] = await tx
         .insert(curriculumAssignments)
         .values({
           curriculumVersionId: input.versionId,
-          tenantId: input.tenantId ?? versionRow.tenantId ?? null,
+          tenantId: scopeTenant,
           scopeType: scope.scopeType,
           scopeId: scope.scopeId,
           subject,
@@ -509,7 +521,7 @@ export async function publishCurriculumVersion(
       createdEvents.push({
         assignmentId: asg.id,
         curriculumVersionId: input.versionId,
-        tenantId: input.tenantId ?? versionRow.tenantId ?? null,
+        tenantId: scopeTenant,
         scopeType: scope.scopeType,
         scopeId: scope.scopeId,
         subject,

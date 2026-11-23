@@ -1,4 +1,17 @@
 {
+  "familyOfferCopy": {
+    "learn": "学习",
+    "practice": "练习",
+    "check": "检查",
+    "lessonProgress": "课程进度：{phase}",
+    "homeworkPaused": "本月家庭作业助手已暂停",
+    "homeworkReset": "你的作业已保存，常规课程仍可使用。你的家庭作业助手月度分钟数将在 {date} 重置。家长可以随时查看套餐详情。",
+    "homeworkResetUnknown": "你的作业已保存，常规课程仍可使用。家长可以随时查看月度重置日期或套餐选项。",
+    "regularLessons": "前往常规课程",
+    "savedNotes": "将保存的笔记留在这里",
+    "iepCadence": "IEP 进度报告：Aivo Pro 每月一次 · Aivo Premium 每周一次",
+    "iepDisclaimer": "此报告补充孩子的学校正式 IEP，不替代学校 IEP 团队的决定。"
+  },
   "learnerOutcome": {
     "hearIt": "听一听",
     "phaseLabel": "课程步骤",

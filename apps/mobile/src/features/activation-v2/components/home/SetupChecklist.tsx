@@ -5,7 +5,8 @@
  * gating (care-team seats are Pro+). Done items collapse to a single row.
  */
 import * as React from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "../../../../components/ApprovedType";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { MIN_TARGET } from "../../accessibility/a11y";

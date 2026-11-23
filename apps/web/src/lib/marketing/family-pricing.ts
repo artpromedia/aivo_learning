@@ -3,8 +3,13 @@ import "server-only";
 import {
   ADDON_CATALOG,
   ADDON_CATALOG_VERSION,
+  BASELINE_CONSUMER_OFFER_VERSION,
+  FAMILY_TRIAL,
+  FAMILY_TRIAL_OFFER_VERSION,
   PLAN_CATALOG,
+  getConsumerOffer,
   listAmountCentsForPlan,
+  planCatalogForOffer,
   type PlanId,
 } from "@aivo/billing-entitlements";
 import { readServedBillingCatalog, type ServedBillingCatalog, type ReadOptions } from "@/server/services/billing/publicCatalog";
@@ -30,23 +35,24 @@ export { paidPlans, savingsRenderable } from "./family-pricing-types";
  * The ONE server-side adapter behind every public family-pricing surface.
  *
  * Sources, in order of authority:
- *   1. `@aivo/billing-entitlements` PLAN_CATALOG / ADDON_CATALOG — the
- *      canonical plan economics (prices, trial terms, inclusions, seats). Read
- *      locally through `getMarketingPricing()`; never typed here.
+ *   1. `@aivo/billing-entitlements` offer registry (`planCatalogForOffer` /
+ *      `ADDON_CATALOG`) — canonical plan economics per offer version (prices,
+ *      trial terms, inclusions, seats). Read locally through
+ *      `getMarketingPricing()`; never typed here.
  *   2. The SERVED billing catalog (`readServedBillingCatalog`) — the only
- *      trustworthy source for the household discount ladder and annual
- *      availability, because billing-svc resolves both through the rollout
- *      flag checkout honors.
+ *      trustworthy source for which offer version is on sale, the household
+ *      discount ladder, and annual availability, because billing-svc resolves
+ *      all three through the rollout flags checkout honors.
  *   3. Marketing approval flags (`pricing.annual.enabled`, `focus.readiness`).
  *
  * Fail-closed rules:
- *   - served amounts / trial terms that disagree with the canonical catalog
- *     DEGRADE the whole surface (`catalog_mismatch`) — marketing must not pick
- *     a side in a price disagreement;
+ *   - an unregistered `offerVersion`, conflicting per-plan offer versions, or
+ *     served amounts / trial terms that disagree with `planCatalogForOffer(offerVersion)`
+ *     DEGRADE the whole surface (`catalog_mismatch`);
  *   - a served ladder with no discounted position is `flat` — nothing numeric
  *     about savings renders (never a default ladder);
  *   - billing unreachable/unconfigured/malformed → `policy: null`, annual
- *     unavailable, plans still canonical (never fabricated);
+ *     unavailable, plans still canonical baseline (never fabricated);
  *   - annual renders only when the flag is on AND billing serves annual
  *     amounts for every paid plan that equal the canonical annual rule AND
  *     the signup checkout can charge an annual interval
@@ -69,6 +75,7 @@ function degradedVm(reason: FamilyPricingViewModel["degradedReason"], catalogVer
     degraded: true,
     degradedReason: reason,
     catalogVersion,
+    offerVersion: catalogVersion,
     plans: [],
     annualAvailable: false,
     policy: null,
@@ -86,20 +93,62 @@ function degradedVm(reason: FamilyPricingViewModel["degradedReason"], catalogVer
 }
 
 /**
- * Served plans must agree with the canonical catalog on every customer-visible
- * economic fact we render. Any disagreement is a cross-system drift, which is
- * exactly what this surface exists to make impossible to publish.
+ * Resolve the consumer offer version advertised by a served billing catalog.
+ * Returns `null` when the catalog names an unregistered offer version or when
+ * its consumer plans disagree on which offer they were built from.
+ * An older served catalog that omits `offerVersion` reads as the baseline offer.
  */
-export function servedMatchesCanonical(served: ServedBillingCatalog, local: readonly MarketingPlan[]): boolean {
-  for (const plan of local) {
-    const s = served.plans.find((p) => p.id === plan.id);
+export function resolveServedOfferVersion(served: ServedBillingCatalog): string | null {
+  const candidates = new Set<string>();
+  if (typeof served.offerVersion === "string" && served.offerVersion.trim() !== "") {
+    candidates.add(served.offerVersion.trim());
+  }
+  for (const id of FAMILY_PLAN_IDS) {
+    const p = served.plans.find((x) => x.id === id);
+    const v = typeof p?.offerVersion === "string" ? p.offerVersion.trim() : "";
+    if (v) candidates.add(v);
+  }
+  if (candidates.size === 0) return BASELINE_CONSUMER_OFFER_VERSION;
+  if (candidates.size > 1) return null;
+  const [version] = candidates;
+  return getConsumerOffer(version)?.version ?? null;
+}
+
+/**
+ * Served plans must agree with the canonical catalog for the served offer
+ * version on every customer-visible economic fact we render. Any disagreement
+ * is a cross-system drift, which is exactly what this surface exists to make
+ * impossible to publish.
+ */
+export function servedMatchesCanonical(
+  served: ServedBillingCatalog,
+  local?: readonly MarketingPlan[],
+): boolean {
+  const servedOfferVersion = resolveServedOfferVersion(served);
+  if (!servedOfferVersion) return false;
+  const canonical = planCatalogForOffer(servedOfferVersion);
+  const idsToCheck: readonly PlanId[] = local ? local.map((p) => p.id) : FAMILY_PLAN_IDS;
+
+  for (const id of idsToCheck) {
+    const s = served.plans.find((p) => p.id === id);
     if (!s) return false;
-    if (s.amountCents !== undefined && (s.amountCents ?? null) !== plan.amountCents) return false;
-    if (s.trialDays !== undefined && s.trialDays !== plan.trialDays) return false;
-    if (s.requiresPaymentMethodForTrial !== undefined && s.requiresPaymentMethodForTrial !== plan.requiresCardForTrial) {
+    const expected = canonical[id];
+    const localPlan = local?.find((p) => p.id === id);
+    const expectedAmount =
+      localPlan && (!localPlan.offerVersion || localPlan.offerVersion === servedOfferVersion)
+        ? expected.amountCents
+        : expected.amountCents;
+    if (s.amountCents !== undefined && (s.amountCents ?? null) !== expectedAmount) return false;
+    if (s.trialDays !== undefined && s.trialDays !== expected.trialDays) return false;
+    if (
+      s.requiresPaymentMethodForTrial !== undefined &&
+      s.requiresPaymentMethodForTrial !== expected.requiresPaymentMethodForTrial
+    ) {
       return false;
     }
-    if (s.selfServeCheckout !== undefined && s.selfServeCheckout !== plan.selfServeCheckout) return false;
+    if (s.selfServeCheckout !== undefined && s.selfServeCheckout !== expected.selfServeCheckout) {
+      return false;
+    }
   }
   return true;
 }
@@ -118,20 +167,25 @@ function policyFromServed(served: ServedBillingCatalog | null): { policy: Househ
 
 /**
  * Annual is real only when the flag is on AND billing serves the canonical
- * annual amount for every paid plan AND the signup checkout can charge it.
+ * annual amount for every paid plan under the served offer AND the signup
+ * checkout can charge it.
  */
 function annualFromServed(
   flagOn: boolean,
   served: ServedBillingCatalog | null,
   local: readonly MarketingPlan[],
   checkoutIntervals: readonly ("monthly" | "annual")[],
+  offerVersion: string,
 ): boolean {
   if (!flagOn || !served || !checkoutIntervals.includes("annual")) return false;
   return local
     .filter((p) => p.selfServeCheckout && (p.amountCents ?? 0) > 0)
     .every((p) => {
       const s = served.plans.find((x) => x.id === p.id);
-      const expected = p.id === "pro" || p.id === "premium" ? listAmountCentsForPlan(p.id, "annual") : null;
+      const expected =
+        p.id === "pro" || p.id === "premium"
+          ? listAmountCentsForPlan(p.id, "annual", offerVersion)
+          : null;
       return !!s && typeof s.annualAmountCents === "number" && s.annualAmountCents > 0 && s.annualAmountCents === expected;
     });
 }
@@ -157,13 +211,19 @@ function focusFromCatalogs(served: ServedBillingCatalog | null): FocusAddOnVM | 
   };
 }
 
-function toFamilyPlan(plan: MarketingPlan, annualAvailable: boolean): FamilyPlanVM | null {
+function toFamilyPlan(
+  plan: MarketingPlan,
+  annualAvailable: boolean,
+  offerVersion: string,
+): FamilyPlanVM | null {
   if (!isFamilyPlanId(plan.id)) return null;
   const amountCents = plan.amountCents ?? 0;
   const annualAmountCents =
     annualAvailable && (plan.id === "pro" || plan.id === "premium") && amountCents > 0
-      ? listAmountCentsForPlan(plan.id, "annual")
+      ? listAmountCentsForPlan(plan.id, "annual", offerVersion)
       : null;
+  const offersFamilyTrial =
+    (plan.id === "pro" || plan.id === "premium") && offerVersion === FAMILY_TRIAL_OFFER_VERSION;
   return {
     id: plan.id,
     name: plan.name,
@@ -173,6 +233,10 @@ function toFamilyPlan(plan: MarketingPlan, annualAvailable: boolean): FamilyPlan
     annualDisplayPrice: annualAmountCents === null ? null : formatCents(annualAmountCents),
     trialDays: plan.trialDays,
     requiresCardForTrial: plan.requiresCardForTrial,
+    trialPromotable: plan.trialPromotable,
+    familyTrial: offersFamilyTrial ? { ...FAMILY_TRIAL } : null,
+    trialHref: offersFamilyTrial ? appHostUrl(`/signup?plan=${plan.id}&intent=trial`) : null,
+    offerVersion,
     weeklyMinutes: plan.weeklyMinutes,
     coreSubjectCount: plan.coreSubjectCount,
     includedTutorCount: plan.includedTutorCount,
@@ -181,7 +245,7 @@ function toFamilyPlan(plan: MarketingPlan, annualAvailable: boolean): FamilyPlan
     selfServeCheckout: plan.selfServeCheckout,
     featured: plan.id === "pro",
     signupHref: appHostUrl(`/signup?plan=${plan.id}`),
-    decision: planDecision(plan.id, { annualAmountCents }),
+    decision: planDecision(plan.id, { annualAmountCents, offerVersion }),
   };
 }
 
@@ -197,15 +261,24 @@ export interface FamilyPricingOptions {
 }
 
 export async function getFamilyPricingViewModel(opts: FamilyPricingOptions = {}): Promise<FamilyPricingViewModel> {
-  const local = getMarketingPricing(FAMILY_PLAN_IDS);
+  const read = await readServedBillingCatalog(opts.read);
+  const served = read.status === "served" ? read.catalog : null;
+
+  const resolvedOfferVersion = served
+    ? resolveServedOfferVersion(served)
+    : BASELINE_CONSUMER_OFFER_VERSION;
+  if (!resolvedOfferVersion) {
+    console.warn("[family-pricing] served billing catalog named an unregistered or conflicting offerVersion — degrading the public pricing surface");
+    return degradedVm("catalog_mismatch", BASELINE_CONSUMER_OFFER_VERSION);
+  }
+
+  const local = getMarketingPricing(FAMILY_PLAN_IDS, resolvedOfferVersion);
   if (local.degraded || local.plans.length !== FAMILY_PLAN_IDS.length) {
     return degradedVm("catalog_unreadable", local.catalogVersion);
   }
 
-  const read = await readServedBillingCatalog(opts.read);
-  const served = read.status === "served" ? read.catalog : null;
   if (served && !servedMatchesCanonical(served, local.plans)) {
-    console.warn("[family-pricing] served billing catalog disagrees with PLAN_CATALOG — degrading the public pricing surface");
+    console.warn("[family-pricing] served billing catalog disagrees with canonical offer catalog — degrading the public pricing surface");
     return degradedVm("catalog_mismatch", local.catalogVersion);
   }
 
@@ -214,14 +287,18 @@ export async function getFamilyPricingViewModel(opts: FamilyPricingOptions = {})
     served,
     local.plans,
     opts.checkoutIntervals ?? SIGNUP_CHECKOUT_INTERVALS,
+    resolvedOfferVersion,
   );
   const { policy, state } = policyFromServed(served);
-  const plans = local.plans.map((p) => toFamilyPlan(p, annualAvailable)).filter((p): p is FamilyPlanVM => p !== null);
+  const plans = local.plans
+    .map((p) => toFamilyPlan(p, annualAvailable, resolvedOfferVersion))
+    .filter((p): p is FamilyPlanVM => p !== null);
 
   return {
     degraded: false,
     degradedReason: null,
     catalogVersion: local.catalogVersion,
+    offerVersion: resolvedOfferVersion,
     plans,
     annualAvailable,
     policy,

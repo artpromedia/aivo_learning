@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "./ApprovedType";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, SPACE } from "@mobile/theme";
 import type { LearnerSkillProgress as Skill } from "@/lib/lesson-shell/skill-progress";

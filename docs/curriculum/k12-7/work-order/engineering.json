@@ -3273,8 +3273,8 @@
      {
       "id": "stem-engineering-k-gap-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3309,8 +3309,8 @@
         "gradeLabel": "K",
         "version": "1.0.0",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         }
        }
       ],
@@ -3345,8 +3345,8 @@
         "version": "1.0.0",
         "contentDigest": "3080ef0466ac3aa65dbc82cbe2f80c9433d3e65c410b0dbbdea6e540e045f004",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 18,
@@ -3816,8 +3816,8 @@
      {
       "id": "stem-engineering-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -3846,8 +3846,8 @@
         "version": "1.0.0",
         "contentDigest": "7fdb0c925e293fc074d514b2903f679906c7dc2141c890767cc6e24a0f6dee4c",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -4051,8 +4051,8 @@
      {
       "id": "stem-engineering-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4081,8 +4081,8 @@
         "version": "1.0.0",
         "contentDigest": "7fdb0c925e293fc074d514b2903f679906c7dc2141c890767cc6e24a0f6dee4c",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -4257,8 +4257,8 @@
      {
       "id": "stem-engineering-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4287,8 +4287,8 @@
         "version": "1.0.0",
         "contentDigest": "7fdb0c925e293fc074d514b2903f679906c7dc2141c890767cc6e24a0f6dee4c",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -4465,8 +4465,8 @@
      {
       "id": "stem-engineering-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4495,8 +4495,8 @@
         "version": "1.0.0",
         "contentDigest": "7fdb0c925e293fc074d514b2903f679906c7dc2141c890767cc6e24a0f6dee4c",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -4673,8 +4673,8 @@
      {
       "id": "stem-engineering-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4703,8 +4703,8 @@
         "version": "1.0.0",
         "contentDigest": "7fdb0c925e293fc074d514b2903f679906c7dc2141c890767cc6e24a0f6dee4c",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -4881,8 +4881,8 @@
      {
       "id": "stem-engineering-g1-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -4911,8 +4911,8 @@
         "version": "1.0.0",
         "contentDigest": "7fdb0c925e293fc074d514b2903f679906c7dc2141c890767cc6e24a0f6dee4c",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -5089,8 +5089,8 @@
      {
       "id": "stem-engineering-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5119,8 +5119,8 @@
         "version": "1.0.0",
         "contentDigest": "eb713183a991eb7ce2804fbe79e92448fd85f9e2cf90d377ecc0c831065d62b4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -5297,8 +5297,8 @@
      {
       "id": "stem-engineering-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5327,8 +5327,8 @@
         "version": "1.0.0",
         "contentDigest": "eb713183a991eb7ce2804fbe79e92448fd85f9e2cf90d377ecc0c831065d62b4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -5505,8 +5505,8 @@
      {
       "id": "stem-engineering-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5535,8 +5535,8 @@
         "version": "1.0.0",
         "contentDigest": "eb713183a991eb7ce2804fbe79e92448fd85f9e2cf90d377ecc0c831065d62b4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -5713,8 +5713,8 @@
      {
       "id": "stem-engineering-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5743,8 +5743,8 @@
         "version": "1.0.0",
         "contentDigest": "eb713183a991eb7ce2804fbe79e92448fd85f9e2cf90d377ecc0c831065d62b4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -5921,8 +5921,8 @@
      {
       "id": "stem-engineering-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -5951,8 +5951,8 @@
         "version": "1.0.0",
         "contentDigest": "eb713183a991eb7ce2804fbe79e92448fd85f9e2cf90d377ecc0c831065d62b4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -6129,8 +6129,8 @@
      {
       "id": "stem-engineering-g2-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6159,8 +6159,8 @@
         "version": "1.0.0",
         "contentDigest": "eb713183a991eb7ce2804fbe79e92448fd85f9e2cf90d377ecc0c831065d62b4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -6337,8 +6337,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6367,8 +6367,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -6572,8 +6572,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6602,8 +6602,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -6780,8 +6780,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -6810,8 +6810,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -6991,8 +6991,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7021,8 +7021,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -7199,8 +7199,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7229,8 +7229,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -7407,8 +7407,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7437,8 +7437,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -7616,8 +7616,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7646,8 +7646,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -7824,8 +7824,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -7854,8 +7854,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -8032,8 +8032,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8062,8 +8062,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -8249,8 +8249,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8286,8 +8286,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -8520,8 +8520,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8559,8 +8559,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -8804,8 +8804,8 @@
      {
       "id": "stem-engineering-g3-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -8849,8 +8849,8 @@
         "version": "1.0.0",
         "contentDigest": "5414d5487eef8cd55586bd41f2cd43f0af2985caa2f2b9c5c4deee378af25dee",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9052,8 +9052,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9082,8 +9082,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9260,8 +9260,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9290,8 +9290,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9468,8 +9468,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9498,8 +9498,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9676,8 +9676,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9706,8 +9706,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -9884,8 +9884,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -9914,8 +9914,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10092,8 +10092,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10122,8 +10122,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10300,8 +10300,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10330,8 +10330,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10509,8 +10509,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10539,8 +10539,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10718,8 +10718,8 @@
      {
       "id": "stem-engineering-g4-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10748,8 +10748,8 @@
         "version": "1.0.0",
         "contentDigest": "e6b40e0c3bbda19718b70988a2db12b707996f69e33ee64771bc3c99f0463da5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -10926,8 +10926,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -10956,8 +10956,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11134,8 +11134,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11164,8 +11164,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11343,8 +11343,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11373,8 +11373,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11552,8 +11552,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11582,8 +11582,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11760,8 +11760,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11790,8 +11790,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -11968,8 +11968,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -11998,8 +11998,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -12177,8 +12177,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12207,8 +12207,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -12385,8 +12385,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12415,8 +12415,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -12594,8 +12594,8 @@
      {
       "id": "stem-engineering-g5-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12624,8 +12624,8 @@
         "version": "1.0.0",
         "contentDigest": "aa48e26c9c04450f84f105672ee21f235e4d11558cac8feadb0f33ca6e141044",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -12802,8 +12802,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -12832,8 +12832,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13010,8 +13010,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13040,8 +13040,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13218,8 +13218,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13248,8 +13248,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13427,8 +13427,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13457,8 +13457,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13635,8 +13635,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13665,8 +13665,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -13843,8 +13843,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -13873,8 +13873,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14051,8 +14051,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14081,8 +14081,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14259,8 +14259,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14289,8 +14289,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14467,8 +14467,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14497,8 +14497,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -14932,8 +14932,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -14970,8 +14970,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15157,8 +15157,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15194,8 +15194,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15394,8 +15394,8 @@
      {
       "id": "stem-engineering-g6-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15432,8 +15432,8 @@
         "version": "1.0.0",
         "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15610,8 +15610,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15640,8 +15640,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -15819,8 +15819,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -15849,8 +15849,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16027,8 +16027,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16057,8 +16057,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16235,8 +16235,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16265,8 +16265,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16443,8 +16443,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16473,8 +16473,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16652,8 +16652,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16682,8 +16682,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -16861,8 +16861,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -16891,8 +16891,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17069,8 +17069,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17099,8 +17099,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17278,8 +17278,8 @@
      {
       "id": "stem-engineering-g7-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17308,8 +17308,8 @@
         "version": "1.0.0",
         "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17487,8 +17487,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17517,8 +17517,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17696,8 +17696,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17726,8 +17726,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -17905,8 +17905,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -17935,8 +17935,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18114,8 +18114,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18144,8 +18144,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18323,8 +18323,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18353,8 +18353,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18532,8 +18532,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18562,8 +18562,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18741,8 +18741,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18771,8 +18771,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -18950,8 +18950,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -18980,8 +18980,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19159,8 +19159,8 @@
      {
       "id": "stem-engineering-g8-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19189,8 +19189,8 @@
         "version": "1.0.0",
         "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19365,8 +19365,8 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19395,8 +19395,8 @@
         "version": "1.0.0",
         "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19573,8 +19573,8 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19603,8 +19603,8 @@
         "version": "1.0.0",
         "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19781,8 +19781,8 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -19811,8 +19811,8 @@
         "version": "1.0.0",
         "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -19987,8 +19987,8 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -20017,8 +20017,8 @@
         "version": "1.0.0",
         "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -20193,8 +20193,8 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -20223,8 +20223,8 @@
         "version": "1.0.0",
         "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -20401,8 +20401,8 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -20431,8 +20431,8 @@
         "version": "1.0.0",
         "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -20836,8 +20836,8 @@
      {
       "id": "stem-engineering-g9-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -20874,8 +20874,8 @@
         "version": "1.0.0",
         "contentDigest": "32a94f70dc68e543bb6fb75dbbee9388d5ebddf167f55285eed690e35b916865",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -21491,8 +21491,8 @@
      {
       "id": "stem-engineering-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21521,8 +21521,8 @@
         "version": "1.0.0",
         "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -21700,8 +21700,8 @@
      {
       "id": "stem-engineering-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21730,8 +21730,8 @@
         "version": "1.0.0",
         "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -21909,8 +21909,8 @@
      {
       "id": "stem-engineering-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -21939,8 +21939,8 @@
         "version": "1.0.0",
         "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22118,8 +22118,8 @@
      {
       "id": "stem-engineering-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22148,8 +22148,8 @@
         "version": "1.0.0",
         "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22327,8 +22327,8 @@
      {
       "id": "stem-engineering-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22357,8 +22357,8 @@
         "version": "1.0.0",
         "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22536,8 +22536,8 @@
      {
       "id": "stem-engineering-g10-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22566,8 +22566,8 @@
         "version": "1.0.0",
         "contentDigest": "d9ab7daee45b53e4a21ff3069514cd45f577d9edb3b0c228f951480425f4f7d4",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22744,8 +22744,8 @@
      {
       "id": "stem-engineering-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22774,8 +22774,8 @@
         "version": "1.0.0",
         "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -22953,8 +22953,8 @@
      {
       "id": "stem-engineering-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -22983,8 +22983,8 @@
         "version": "1.0.0",
         "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23162,8 +23162,8 @@
      {
       "id": "stem-engineering-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23192,8 +23192,8 @@
         "version": "1.0.0",
         "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23371,8 +23371,8 @@
      {
       "id": "stem-engineering-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23401,8 +23401,8 @@
         "version": "1.0.0",
         "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23580,8 +23580,8 @@
      {
       "id": "stem-engineering-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23610,8 +23610,8 @@
         "version": "1.0.0",
         "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23789,8 +23789,8 @@
      {
       "id": "stem-engineering-g11-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -23819,8 +23819,8 @@
         "version": "1.0.0",
         "contentDigest": "07598463852b32eb2c64e838ff6417a6fdd5bfe7650eec624a924908f39d949d",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -23998,8 +23998,8 @@
      {
       "id": "stem-engineering-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24028,8 +24028,8 @@
         "version": "1.0.0",
         "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -24207,8 +24207,8 @@
      {
       "id": "stem-engineering-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24237,8 +24237,8 @@
         "version": "1.0.0",
         "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -24416,8 +24416,8 @@
      {
       "id": "stem-engineering-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24446,8 +24446,8 @@
         "version": "1.0.0",
         "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -24625,8 +24625,8 @@
      {
       "id": "stem-engineering-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24655,8 +24655,8 @@
         "version": "1.0.0",
         "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -24833,8 +24833,8 @@
      {
       "id": "stem-engineering-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -24863,8 +24863,8 @@
         "version": "1.0.0",
         "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,
@@ -25042,8 +25042,8 @@
      {
       "id": "stem-engineering-g12-lessons-fall-2026",
       "reviewOfRecord": {
-       "kind": "sealed_code_review",
-       "date": "2026-11-16"
+       "kind": "owner_attested",
+       "date": "2026-11-20"
       }
      }
     ],
@@ -25072,8 +25072,8 @@
         "version": "1.0.0",
         "contentDigest": "63e42080139f6d3c4b1cc6f3e77ce61b7b78b94d8363081a7be765b1f2520abd",
         "reviewOfRecord": {
-         "kind": "sealed_code_review",
-         "date": "2026-11-16"
+         "kind": "owner_attested",
+         "date": "2026-11-20"
         },
         "scorers": {
          "keyed": 6,

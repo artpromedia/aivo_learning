@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ApprovedType";
 import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import { useTranslations } from "@mobile/i18n";
 import { C, RADIUS } from "@mobile/theme";
