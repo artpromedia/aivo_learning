@@ -188,9 +188,13 @@ and `actions: read` only; nothing is minted, no secret is added, no sunset or an
 changes.
 
 1. **Bind OIDC subjects to the workflow** (repository setting, once):
-   `gh api -X PUT repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/oidc/customization/sub -F use_default=false -f 'include_claim_keys[]=repo' -f 'include_claim_keys[]=context' -f 'include_claim_keys[]=job_workflow_ref'`.
-   Subjects then read
-   `repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:<env>:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/model-production-readiness.yml@refs/heads/main`.
+   `gh api -X PUT repos/artpromedia/aivo_learning/actions/oidc/customization/sub -F use_default=false -f 'include_claim_keys[]=repo' -f 'include_claim_keys[]=context' -f 'include_claim_keys[]=job_workflow_ref'`.
+   The repository was renamed (formerly `artpromedia/AIVO-LEARNING-ENTERPRISE-READY`), so GitHub
+   issues **immutable** subjects whose repo segment carries the owner and repository ids; the
+   `job_workflow_ref` segment keeps plain names. Subjects then read
+   `repo:artpromedia@50024149/aivo_learning@1274550560:environment:<env>:job_workflow_ref:artpromedia/aivo_learning/.github/workflows/model-production-readiness.yml@refs/heads/main`.
+   Copy the exact subject from a run's `access.subject` rather than composing it by hand: a grant
+   for the pre-rename subject never matches again and is refused as `subject-not-granted`.
    Until this is done the audit reports `audit-identity-subject-not-workflow-bound` (never GO).
 2. **Grant only `read`** to that subject in each environment's `model-serving-workload-trust`
    `trust.json` (issuer `https://token.actions.githubusercontent.com`, mirrored `github-jwks.json`,
@@ -383,7 +387,7 @@ binding, so it can only GO after an approved traffic activation; while traffic i
 engaged, ceiling below canary) it HOLDs, and so does the post-rollout verdict's model scope.
 
 Operator prerequisite (per Environment, once): grant ONLY `["read", "invoke"]` to
-`repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:<env>:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/reusable-model-serving-gate.yml@refs/heads/main`
+`repo:artpromedia@50024149/aivo_learning@1274550560:environment:<env>:job_workflow_ref:artpromedia/aivo_learning/.github/workflows/reusable-model-serving-gate.yml@refs/heads/main`
 in `model-serving-workload-trust`. Because GitHub names the CALLED file in `job_workflow_ref`, this
 grant never reaches the audit job, whose subject keeps `read` only (§5).
 

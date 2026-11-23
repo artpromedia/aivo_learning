@@ -71,7 +71,8 @@ unwatched. The certificate's `ops.model-rollback` is satisfied by a staging run.
 
 Prerequisites (staging Environment): the `model-serving-workload-trust` grants
 `["read", "rollback"]` to
-`repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:staging:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main`
+`repo:artpromedia@50024149/aivo_learning@1274550560:environment:staging:job_workflow_ref:artpromedia/aivo_learning/.github/workflows/ops-drill-model-rollback.yml@refs/heads/main`
+(the post-rename immutable subject, `docs/ops/model-readiness-audit.md` §5)
 (plus the serving gate's grant, §6); `STAGING_KUBE_CONFIG` with `get` on services and `port-forward`
 on `service/model-serving-svc`; the repository OIDC subject includes `job_workflow_ref`
 (`docs/ops/model-readiness-audit.md` §5).
@@ -202,7 +203,7 @@ after the SAME run's audit concluded GO, for exactly the committed pools
 (`scripts/ci/production-release-scope.json` `model.requiredPools`), with a `model-serving:read` and
 a separate `model-serving:invoke` assertion bound to the reusable file. Trust grant per
 Environment: `["read", "invoke"]` to
-`repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:<env>:job_workflow_ref:artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/reusable-model-serving-gate.yml@refs/heads/main`.
+`repo:artpromedia@50024149/aivo_learning@1274550560:environment:<env>:job_workflow_ref:artpromedia/aivo_learning/.github/workflows/reusable-model-serving-gate.yml@refs/heads/main`.
 
 ## 7. Binding a run to the certificate, and what is still open
 
