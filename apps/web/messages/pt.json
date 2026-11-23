@@ -17360,7 +17360,7 @@
       "proPremiumDiffBanner": "O Aivo Premium custa {diff} a mais por mês que o Aivo Pro — incluindo Assistente de tarefas com IA ilimitado, relatórios semanais de IEP para pais, todas as matérias e vagas para terapeuta, professor opcional e cuidadores extras.",
       "readExperiencesLink": "Ler experiências anonimizadas de famílias do piloto Aivo →",
       "tryPlanFree": "Experimente {name} grátis por {days} dias",
-      "trialCardNote": "Um estudante por família elegível · Sem cartão · Volta ao Free após {days} dias salvo assinatura."
+      "trialCardNote": "Um aluno por família elegível · Sem cartão · Volta ao Free após {days} dias salvo assinatura."
     },
     "appDownload": {
       "prompt": "Prefere o app? Continue no iOS ou Android.",
@@ -33840,14 +33840,14 @@
       "cta": "Experimente {plan} grátis por {days} dias",
       "starting": "Iniciando…",
       "continue": "Continuar",
-      "summary": "Um estudante por família elegível. Sem cartão. Após {days} dias este estudante volta ao Free salvo assinatura paga separada.",
-      "confirmed": "Seu teste do {plan} termina em {endsAt}. Depois este estudante volta ao Free salvo assinatura.",
-      "activeNotice": "Seu teste do {plan} termina em {endsAt}. Depois este estudante volta ao Free salvo assinatura.",
+      "summary": "Um aluno por família elegível. Sem cartão. Após {days} dias este aluno volta ao Free salvo assinatura paga separada.",
+      "confirmed": "Seu teste do {plan} termina em {endsAt}. Depois este aluno volta ao Free salvo assinatura.",
+      "activeNotice": "Seu teste do {plan} termina em {endsAt}. Depois este aluno volta ao Free salvo assinatura.",
       "freeDuringTrial": "Grátis durante o teste de 30 dias",
       "coParentNotice": "Apenas o responsável principal pode iniciar ou gerenciar o teste familiar de 30 dias.",
-      "separateCoverageNotice": "Este estudante já possui cobertura de outro plano.",
+      "separateCoverageNotice": "Este aluno já possui cobertura de outro plano.",
       "trialUsedError": "Esta família não é elegível para outro teste de 30 dias. Você pode manter o Free ou assinar separadamente.",
-      "ownerRequiredError": "O responsável principal pode iniciar o teste de 30 dias para este estudante.",
+      "ownerRequiredError": "O responsável principal pode iniciar o teste de 30 dias para este aluno.",
       "unavailableError": "Não foi possível confirmar o teste agora. Tente novamente ou continue no Free."
     }
   },
