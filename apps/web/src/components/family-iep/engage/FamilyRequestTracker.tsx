@@ -37,6 +37,7 @@ import { useErrorText } from "@/lib/errors/useErrorText";
 import { Loading } from "@/components/states/Loading";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
 import { fmtDateTime, isPermissionDenied } from "@/components/family-iep/decide/shared";
+import { WritingAssistPanel } from "@/components/iep/WritingAssistPanel";
 
 const KNOWN_KINDS = new Set([
   "submitted",
@@ -245,6 +246,16 @@ export function FamilyRequestTracker({ learnerId, requestId }: { learnerId: stri
             maxLength={4000}
             rows={3}
             className="rounded-input border border-default bg-card p-3 text-sm text-ink"
+          />
+          <WritingAssistPanel
+            learnerId={learnerId}
+            purpose="family_reply"
+            recipientLabel="School IEP team (added to this tracked request thread)"
+            currentText={replyText}
+            onApplyText={setReplyText}
+            threadRequestId={request.id}
+            baseVersionId={request.versionId ?? null}
+            testIdPrefix="family-reply-assist"
           />
           <div className="flex flex-wrap gap-2.5">
             <button

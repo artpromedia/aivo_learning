@@ -191,6 +191,17 @@ function ParentIepReviewCanonicalContent({
         </View>
       ) : null}
 
+      <Card style={{ marginBottom: 14 }} testID="parent-iep-next-step-card">
+        <Text style={s.cardHead}>My next step</Text>
+        <Text style={s.body}>
+          {overview.consentsPending.length > 0
+            ? "A consent decision is waiting for you below. Your current plan stays in place until you decide."
+            : planStatus === "no_plan"
+              ? "No school IEP is on file yet. You can prepare notes or send a question once the school opens a plan."
+              : "You can review goals below, send a tracked question or change request to the IEP team, or check released progress reports."}
+        </Text>
+      </Card>
+
       <Card style={{ marginBottom: 14 }}>
         <Text style={s.cardHead}>{t("goalsHeading")}</Text>
         {overview.goals.length > 0 ? (

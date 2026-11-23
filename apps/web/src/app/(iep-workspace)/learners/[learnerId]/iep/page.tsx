@@ -13,8 +13,23 @@ import { iepWorkspaceBackHref } from "@/lib/iep/workspaceAccess";
  * is part of the route" contract from 01-information-architecture.md — the
  * migration never asks anyone to bookmark a new page.
  */
-export default async function StaffIepPage({ params }: { params: Promise<{ learnerId: string }> }) {
+function safeReturnHref(raw: string | undefined, fallback: string): string {
+  if (!raw) return fallback;
+  if (/^\/(parent|family|teacher|therapist|admin)\//.test(raw) && !raw.includes("//")) {
+    return raw;
+  }
+  return fallback;
+}
+
+export default async function StaffIepPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ learnerId: string }>;
+  searchParams?: Promise<{ returnTo?: string }>;
+}) {
   const { learnerId } = await params;
+  const sp = searchParams ? await searchParams : undefined;
   const user = await getCurrentUser();
   const role = user?.role ?? "teacher";
 
@@ -26,7 +41,9 @@ export default async function StaffIepPage({ params }: { params: Promise<{ learn
     return <LearnerOverviewCanonical learnerId={learnerId} />;
   }
 
+  const backHref = safeReturnHref(sp?.returnTo, iepWorkspaceBackHref(user?.role, learnerId));
+
   // currentUserId scopes the signature affordance to the caller's own signer
   // row (signatures are personal legal acts — ADR 0010).
-  return <LivingIEP learnerId={learnerId} backHref={iepWorkspaceBackHref(user?.role)} readOnly={role === "parent"} currentUserId={user?.id} />;
+  return <LivingIEP learnerId={learnerId} backHref={backHref} readOnly={role === "parent"} currentUserId={user?.id} />;
 }

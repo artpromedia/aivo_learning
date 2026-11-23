@@ -9,6 +9,7 @@ import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { PermissionDenied } from "@mobile/components/StateKit";
 import { MobileCard, MobileButton, MobileState } from "@mobile/components/mobile-foundation";
+import { IepWritingAssist } from "../components/IepWritingAssist";
 
 import { Icon } from "@mobile/icons";
 import {
@@ -782,6 +783,14 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
             editable={!sending}
             accessibilityLabel={t("supportLabel")}
             style={s.inputMulti}
+          />
+          <IepWritingAssist
+            learnerId={learnerId}
+            purpose="classroom_observation"
+            recipientLabel="IEP progress evidence record (classroom observation — teacher authored)"
+            currentText={draft.support}
+            onApplyText={(next) => setDraft((prev) => (prev ? { ...prev, support: next } : prev))}
+            testIDPrefix="mobile-teacher-observation-assist"
           />
           <Text style={s.fieldLabel}>{t("instrumentLabel")}</Text>
           <TextInput

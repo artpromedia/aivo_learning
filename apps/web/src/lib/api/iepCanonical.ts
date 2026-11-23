@@ -2675,3 +2675,141 @@ export function importIntoIepDraft(input: {
 }): Promise<Result<{ importId: string; state: string; contentHash: string; imported: number; idempotent: boolean; reviewItems: IepImportReviewItemWire[] }>> {
   return callCanonical(`/imports`, { method: "POST", body: input });
 }
+
+/* --------------------- Private plan-less family drafts ------------------- */
+
+export type FamilyDraftKind = "strength" | "concern" | "question" | "meeting_note";
+
+export interface FamilyDraftWire {
+  id: string;
+  learnerId: string;
+  ownerRelationship: string;
+  kind: FamilyDraftKind;
+  topic: FamilyRequestTopic;
+  title: string;
+  body: string;
+  version: number;
+  visibility: "private_family";
+  sharedRequestId: string | null;
+  sharedAt: string | null;
+  retentionUntil: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function listFamilyDrafts(learnerId: string): Promise<Result<{ drafts: FamilyDraftWire[] }>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/family-drafts`);
+}
+
+export function createFamilyDraft(
+  learnerId: string,
+  input: {
+    clientDraftId: string;
+    kind: FamilyDraftKind;
+    topic?: FamilyRequestTopic;
+    title?: string;
+    body: string;
+  },
+): Promise<Result<{ draft: FamilyDraftWire; replayed: boolean }>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/family-drafts`, {
+    method: "POST",
+    body: input,
+  });
+}
+
+export function updateFamilyDraft(
+  draftId: string,
+  input: {
+    expectedVersion: number;
+    kind?: FamilyDraftKind;
+    topic?: FamilyRequestTopic;
+    title?: string;
+    body?: string;
+  },
+): Promise<Result<{ draft: FamilyDraftWire }>> {
+  return callCanonical(`/family-drafts/${encodeURIComponent(draftId)}`, {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+export function deleteFamilyDraft(draftId: string): Promise<Result<{ deleted: boolean; id: string }>> {
+  return callCanonical(`/family-drafts/${encodeURIComponent(draftId)}`, {
+    method: "DELETE",
+  });
+}
+
+export function shareFamilyDraft(
+  draftId: string,
+  input: {
+    clientRequestId: string;
+    topic?: FamilyRequestTopic;
+    versionId?: string;
+  },
+): Promise<Result<{ sharedRequestId: string; reference: string; routed: boolean; state: string; replayed: boolean }>> {
+  return callCanonical(`/family-drafts/${encodeURIComponent(draftId)}/share`, {
+    method: "POST",
+    body: input,
+  });
+}
+
+/* ---------------- Suggestion-only "Help me write" assist ----------------- */
+
+export type WritingAssistPurpose =
+  | "family_strength"
+  | "family_concern"
+  | "family_question"
+  | "meeting_note"
+  | "change_request"
+  | "family_reply"
+  | "classroom_observation"
+  | "progress_note"
+  | "staff_response";
+
+export type WritingAssistMode = "help_write" | "make_clearer";
+
+export interface WritingAssistReferenceWire {
+  id: string;
+  kind: string;
+  label: string;
+  excerpt: string;
+  date: string | null;
+  visibility: "family" | "shared" | "staff";
+  revision: string | null;
+  href: string | null;
+}
+
+export interface WritingAssistResponseWire {
+  scope: "family_private" | "school_pre_version" | "school_version_bound";
+  audience: AgentAudience;
+  purpose: WritingAssistPurpose;
+  mode: WritingAssistMode;
+  sourceKind: "model" | "evidence_grounded_starter" | "starter";
+  personalized: boolean;
+  proposedWording: string;
+  references: WritingAssistReferenceWire[];
+  missingEvidence: string[];
+  disagreements: string[];
+  disclaimer: string;
+  generatedAt: string;
+  requestId: string;
+}
+
+export function requestWritingAssist(
+  learnerId: string,
+  input: {
+    purpose: WritingAssistPurpose;
+    mode?: WritingAssistMode;
+    currentText?: string;
+    sectionKey?: string;
+    threadRequestId?: string;
+    baseVersionId?: string;
+    language?: string;
+    requestId: string;
+  },
+): Promise<Result<WritingAssistResponseWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/writing-assist`, {
+    method: "POST",
+    body: input,
+  });
+}
