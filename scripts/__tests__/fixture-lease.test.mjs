@@ -194,7 +194,7 @@ test("a lease minted under a DIFFERENT tenant is refused — even when expired",
 // ─────────────────────────────────────────────────────────────────────────────
 
 test("owners are unique per run, per attempt, and per lane", () => {
-  const base = { GITHUB_REPOSITORY: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY", GITHUB_RUN_ID: "424242", GITHUB_RUN_ATTEMPT: "1" };
+  const base = { GITHUB_REPOSITORY: "artpromedia/aivo_learning", GITHUB_RUN_ID: "424242", GITHUB_RUN_ATTEMPT: "1" };
   const androidS1 = leaseOwner("android-shard1", base);
   const androidS2 = leaseOwner("android-shard2", base);
   const ios = leaseOwner("ios-shard1", base);
@@ -202,7 +202,7 @@ test("owners are unique per run, per attempt, and per lane", () => {
   const otherRun = leaseOwner("android-shard1", { ...base, GITHUB_RUN_ID: "424243" });
   const all = new Set([androidS1, androidS2, ios, rerun, otherRun]);
   assert.equal(all.size, 5, "shard, platform, attempt and run each produce a distinct owner");
-  assert.equal(androidS1, "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/424242/1#android-shard1");
+  assert.equal(androidS1, "artpromedia/aivo_learning/424242/1#android-shard1");
   assert.equal(leaseOwner("local", { USER: "Ada Lovelace" }), "local:ada-lovelace#local");
 });
 

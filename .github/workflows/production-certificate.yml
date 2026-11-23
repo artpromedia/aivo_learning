@@ -83,7 +83,7 @@ concurrency:
 jobs:
   certificate:
     if: >-
-      ${{ github.repository == 'artpromedia/AIVO-LEARNING-ENTERPRISE-READY' &&
+      ${{ github.repository == 'artpromedia/aivo_learning' &&
           (github.event_name == 'workflow_dispatch' ||
            (github.event.workflow_run.event == 'workflow_dispatch' &&
             github.event.workflow_run.repository.full_name == github.repository)) }}

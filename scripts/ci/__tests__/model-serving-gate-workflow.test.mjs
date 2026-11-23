@@ -29,7 +29,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..", "..", "..");
 const CALLER = ".github/workflows/model-production-readiness.yml";
 const CALLEE = ".github/workflows/reusable-model-serving-gate.yml";
-const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+const REPO = "artpromedia/aivo_learning";
 const NOW_MS = Date.parse("2026-09-24T10:00:00Z");
 const secret = "request-credential-must-never-appear";
 

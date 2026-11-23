@@ -32,7 +32,7 @@ env:
 
 jobs:
   supply-chain-preflight:
-    if: github.repository == 'artpromedia/AIVO-LEARNING-ENTERPRISE-READY' && github.ref == 'refs/heads/main'
+    if: github.repository == 'artpromedia/aivo_learning' && github.ref == 'refs/heads/main'
     name: Registry + base-digest preflight (BLOCKED_REAL_ENV when absent)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -239,7 +239,7 @@ jobs:
           python3 - "$RUNNER_TEMP/provenance.json" <<'PY'
           import json, os, sys
           predicate = {
-              "buildType": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/model-runtime-balancer-supply-chain",
+              "buildType": "https://github.com/artpromedia/aivo_learning/model-runtime-balancer-supply-chain",
               "builder": {"id": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"},
               "invocation": {"configSource": {"uri": f"git+https://github.com/{os.environ['GITHUB_REPOSITORY']}", "digest": {"sha1": os.environ["GITHUB_SHA"]}, "entryPoint": "infra/runpod/balancer/Dockerfile"}},
               "materials": [{"uri": os.environ["BASE_REPOSITORY"], "digest": {"sha256": os.environ["BASE_DIGEST"].split(":", 1)[1]}}],

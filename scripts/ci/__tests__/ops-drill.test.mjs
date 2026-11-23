@@ -23,7 +23,7 @@ import {
 } from "../ops-drill.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const REPO = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY";
+const REPO = "artpromedia/aivo_learning";
 const SHA = "3f2a9c1d".repeat(5);
 const OTHER = "0bad0bad".repeat(5);
 const MANIFEST = "a".repeat(64);

@@ -1,7 +1,7 @@
 {
   "schema": "aivo.candidate-evidence.policy/v1",
   "description": "P01 trusted-evidence policy for promoting ONE exact candidate SHA. Workflows are pinned by file path AND numeric workflow id (a display name, a staging tag, an older successful attempt or a same-named job in another workflow never counts). The most recently EXECUTED identity-matching run is the evidence and it is judged on its LATEST attempt; pending, missing, failed, cancelled, skipped-required, stale and identity-mismatched evidence all HOLD. Consumed by scripts/ci/verify-candidate-evidence.mjs; operator flow in docs/devops/candidate-evidence-verdict.md. Changing a requirement here is a reviewed release-policy decision; a non-HOLD verdict is only consumed under the policy it was evaluated with (policy.sha256).",
-  "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+  "repository": "artpromedia/aivo_learning",
   "defaults": {
     "branches": ["main"],
     "maxAgeHours": 168,

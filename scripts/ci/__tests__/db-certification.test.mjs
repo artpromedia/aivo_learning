@@ -228,7 +228,7 @@ function env(extra = {}) {
     AIVO_TEST_DATABASE_URL: OWNER_URL,
     AIVO_RLS_RUNTIME_DATABASE_URL: RUNTIME_URL,
     GITHUB_SHA: SHA,
-    GITHUB_REPOSITORY: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+    GITHUB_REPOSITORY: "artpromedia/aivo_learning",
     GITHUB_RUN_ID: "1",
     ...extra,
   };

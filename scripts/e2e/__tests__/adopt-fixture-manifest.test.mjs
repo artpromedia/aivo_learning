@@ -24,7 +24,7 @@ const LOCAL_REVISION = /^revision:\s*(\S+)\s*$/m.exec(
   readFileSync(path.join(ROOT, "e2e/fixtures/required-state.yaml"), "utf8"),
 )[1];
 const SHA = "74f74879fb77de2316f9446d614751b0090b1cbd";
-const OWNER = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/424242/1";
+const OWNER = "artpromedia/aivo_learning/424242/1";
 
 function baseManifest(overrides = {}) {
   const resolvedEnv = { MAESTRO_LEARNER_ID: "5e4b6fd1-b51d-4462-b2c3-ac5f97964142" };
@@ -78,7 +78,7 @@ const refusalCases = [
   ["stale required-state revision", { fixtureRevision: "r2020-01-01.1" }, /evidence against a stale contract is void/],
   ["foreign never-existing revision", { fixtureRevision: "r2099-12-31.99" }, /evidence against a stale contract is void/],
   ["wrong release SHA", { releaseSha: "a".repeat(40) }, /wrong-release manifest is never adopted/],
-  ["another run's owner", { owner: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/999/1" }, /another run's lease generation is never adopted/],
+  ["another run's owner", { owner: "artpromedia/aivo_learning/999/1" }, /another run's lease generation is never adopted/],
   ["missing generation", { generation: undefined }, /generation is absent/],
   // Mobile E2E #595: the converge FAILED (therapist.primary, roles.exact) — its
   // manifest must never be adopted, even by a lane whose own aliases verified.
