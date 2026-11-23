@@ -39,11 +39,12 @@ tags:
     visible:
       id: "objective-text-1-1"
     timeout: 20000
-- tapOn:
-    id: "objective-text-1-1"
-- eraseText: 128
-# typing-guard-exempt: authored fixture text changes the seeded objective.
-- inputText: Compare fractions using fraction strips.
+# Authored fixture text replaces the seeded two-line objective.
+- runFlow:
+    file: ../helpers/replace-multiline-text.yaml
+    env:
+      MULTILINE_FIELD_ID: "objective-text-1-1"
+      TEXT: "Compare fractions using fraction strips."
 - runFlow:
     when:
       platform: Android

@@ -1,0 +1,51 @@
+# Replaces the whole text of a pre-filled MULTILINE field (MULTILINE_FIELD_ID) with TEXT.
+#
+# On Android a tap leaves the cursor wherever it lands in the wrapped text,
+# and eraseText only deletes backwards from the cursor. One tap + erase can
+# therefore keep the tail of the old value: exact-release 45266597854
+# android-shard1 left "Compare fractions using fractions strips.mber line."
+# in objective-text-1-1, while the same steps passed in the sibling flow.
+# Each tap + erase round deletes everything before the tap point, and what
+# remains shrinks to the left of the field's centre, so three rounds empty a
+# two-line field. Android then checks the typed value and retypes once.
+# iOS keeps the single tap + erase: its tap puts the cursor at the end.
+# Unlike type-verified, this targets controlled fields, so it takes its own
+# MULTILINE_FIELD_ID rather than type-verified's FIELD_ID contract.
+appId: com.aivo.mobile
+---
+- tapOn:
+    id: ${MULTILINE_FIELD_ID}
+- eraseText: 128
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: ${MULTILINE_FIELD_ID}
+      - eraseText: 128
+      - tapOn:
+          id: ${MULTILINE_FIELD_ID}
+      - eraseText: 128
+# typing-guard-exempt: the field was emptied above; Android verifies and retypes below.
+- inputText: ${TEXT}
+- runFlow:
+    when:
+      platform: Android
+      notVisible:
+        id: ${MULTILINE_FIELD_ID}
+        text: ${TEXT}
+    commands:
+      - tapOn:
+          id: ${MULTILINE_FIELD_ID}
+      - eraseText: 128
+      - tapOn:
+          id: ${MULTILINE_FIELD_ID}
+      - eraseText: 128
+      - tapOn:
+          id: ${MULTILINE_FIELD_ID}
+      - eraseText: 128
+      # typing-guard-exempt: retype after a mismatch; asserted just below.
+      - inputText: ${TEXT}
+      - assertVisible:
+          id: ${MULTILINE_FIELD_ID}
+          text: ${TEXT}
