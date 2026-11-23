@@ -4317,16 +4317,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  const convergeProEntitlement = async (learnerId: string, leaseResource: "tenant.entitlements" | "invite.collaboration") => {
+  const convergePlanEntitlement = async (
+    learnerId: string,
+    leaseResource: "tenant.entitlements" | "invite.collaboration",
+    planId: "pro" | "premium",
+  ) => {
     if (!api.billing) throw new Error("ordinary billing subjects read is not wired");
     let subjects = await api.billing.subjects(session!, learnerId);
     let repaired = false;
-    if (subjects.planId !== "pro" && convergesMutable && holdsResource(leaseResource)) {
+    if (subjects.planId !== planId && convergesMutable && holdsResource(leaseResource)) {
       if (!api.fixtures?.proEntitlement || !api.fixtures.proEntitlementLocal) {
-        throw new Error("Pro fixture operations are not wired (family-svc + web stores)");
+        throw new Error("Plan fixture operations are not wired (family-svc + web stores)");
       }
-      await api.fixtures.proEntitlement({ learnerId, planId: "pro" });
-      await api.fixtures.proEntitlementLocal({ learnerId, planId: "pro" });
+      await api.fixtures.proEntitlementLocal({ learnerId, planId });
+      await api.fixtures.proEntitlement({ learnerId, planId });
       subjects = await api.billing.subjects(session!, learnerId);
       repaired = true;
     }
@@ -4382,7 +4386,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (verb !== "cleanup") {
         // Both fixture endpoints update only this learner's assignment; its
         // plan and caregiver seat share the exclusive invitation lease.
-        const { subjects } = await convergeProEntitlement(collaborationId, "invite.collaboration");
+        const { subjects } = await convergePlanEntitlement(collaborationId, "invite.collaboration", "pro");
         if (subjects.planId !== "pro") {
           throw new Error(`learner.collaboration requires an active Pro entitlement; ordinary billing read reports ${subjects.planId} (run converge with the invite.collaboration lease)`);
         }
@@ -5107,7 +5111,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── care-team.beta.teacher-seat — Pro entitlement + genuinely free seat ────
+  // ── care-team.beta.teacher-seat — Premium entitlement + genuinely free seat ────
   diagAlias("care-team.beta.teacher-seat");
   if (!sel("care-team.beta.teacher-seat")) {
     /* excluded by --only */
@@ -5118,15 +5122,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      const { subjects, repaired } = await convergeProEntitlement(betaId, "tenant.entitlements");
+      const { subjects, repaired } = await convergePlanEntitlement(betaId, "tenant.entitlements", "premium");
       if (repaired) action = "created";
-      const hasPro = subjects.planId === "pro";
+      const hasPremium = subjects.planId === "premium";
       postcondition(
         "beta.entitlement.exact",
-        hasPro,
-        hasPro
-          ? "learner.beta holds the non-chargeable Pro entitlement (ordinary billing subjects read)"
-          : `learner.beta ordinary billing subjects read reports planId=${subjects.planId}; requires pro`,
+        hasPremium,
+        hasPremium
+          ? "learner.beta holds the non-chargeable Premium entitlement (ordinary billing subjects read)"
+          : `learner.beta ordinary billing subjects read reports planId=${subjects.planId}; requires premium`,
       );
 
       const configuredEmail = env.MAESTRO_CARE_TEAM_INVITE_EMAIL;
@@ -5195,12 +5199,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             : teacherConflictDetail
           : teacherConflictDetail,
       );
-      if (hasPro && seatFree && noOtherTeacher) {
+      if (hasPremium && seatFree && noOtherTeacher) {
         put(
           "care-team.beta.teacher-seat",
           action,
           verified(
-            `learner.beta is Pro and has a genuinely free teacher seat (ordinary member and roles.teacher.availableCount reads); removed ${staleFixtureMembers.length} exact-email fixture member(s)`,
+            `learner.beta is Premium and has a genuinely free teacher seat (ordinary member and roles.teacher.availableCount reads); removed ${staleFixtureMembers.length} exact-email fixture member(s)`,
           ),
           { learnerId: betaId },
           { ...seatState, exactEmailRowsRemoved: staleFixtureMembers.length },
@@ -5212,7 +5216,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           failedV(
             teacherConflict
               ? teacherConflictDetail
-              : `learner.beta ordinary plan=${subjects.planId}, teacher.availableCount=${String(seat.teacherAvailableCount)}; requires Pro and at least one free seat`,
+              : `learner.beta ordinary plan=${subjects.planId}, teacher.availableCount=${String(seat.teacherAvailableCount)}; requires Premium and at least one free seat`,
           ),
           { learnerId: betaId },
           seatState,

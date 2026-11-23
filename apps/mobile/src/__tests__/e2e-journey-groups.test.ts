@@ -184,7 +184,7 @@ test("IEP preflight leases its teacher and quiz fixtures", () => {
   assert.ok(iepAliases.includes("quiz.assigned_unsubmitted"));
 });
 
-test("CareTeam invitation preflight converges Beta's free Pro teacher seat", () => {
+test("CareTeam invitation preflight converges Beta's free Premium teacher seat", () => {
   assert.deepEqual(GROUPS["care-team"].mutates, ["learner.beta.care-team"]);
   const aliases = preflightAliasesForFlows(["care-team-invitation-access.yaml"]);
   assert.ok(aliases.includes("learner.beta"));

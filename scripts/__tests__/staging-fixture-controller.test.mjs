@@ -64,6 +64,9 @@ const REQUIRED_STATE = readFileSync(path.resolve(HERE, "../../e2e/fixtures/requi
 const SCHEMA = JSON.parse(
   readFileSync(path.resolve(HERE, "../../e2e/fixtures/journey-fixture.schema.json"), "utf8"),
 );
+const OFFER = JSON.parse(
+  readFileSync(path.resolve(HERE, "../../packages/billing-entitlements/fixtures/offers/offer.2026-11-22.1.json"), "utf8"),
+);
 
 const BASE = "https://staging.aivolearning.com";
 const PARENT_EMAIL = "e2e-parent@example.com";
@@ -497,7 +500,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
           String(m.role).toLowerCase() === "teacher" &&
           ["pending", "accepted", "active", "suspended"].includes(String(m.status).toLowerCase()),
         ).length;
-        const teacherAvailableCount = planId === "pro" ? Math.max(0, 1 - occupied) : 0;
+        const limit = OFFER.plans[planId]?.collaborationLimits.teacher ?? 0;
+        const teacherAvailableCount = Math.max(0, limit - occupied);
         calls.teamEntitlements.push({ learnerId, teacherAvailableCount });
         return { teacherAvailableCount };
       },
@@ -1256,13 +1260,12 @@ test("converge on EMPTY staging provisions accounts/learners/relationships/entit
   // readiness op ran and the roster re-read now reports setup complete.
   assert.deepEqual(calls.learnerReadiness.map((c) => c.direction), ["ready", "ready", "ready"], "readiness evidence established for alpha, beta and collaboration (never for the setup-incomplete learner)");
   assert.equal(entryOf(result.manifest, "learner.setup_incomplete").verification.status, "verified");
-  // Billing entitlement: both canonical + web-local Pro assignments are
-  // converged for Alpha and Beta, then the ordinary subjects reads report Pro.
-  assert.equal(calls.proEntitlement.length, 3, "converge establishes separate Pro entitlements for Alpha, Beta and Collab");
+  // Beta needs Premium for a teacher seat; Alpha and Collab remain on Pro.
+  assert.equal(calls.proEntitlement.length, 3, "converge establishes separate entitlements for Alpha, Beta and Collab");
   assert.equal(calls.proEntitlementLocal.length, 3, "converge mirrors all three entitlements into the web-local store");
   const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
-  assert.deepEqual(calls.proEntitlement.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "pro" });
-  assert.deepEqual(calls.proEntitlementLocal.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "pro" });
+  assert.deepEqual(calls.proEntitlement.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "premium" });
+  assert.deepEqual(calls.proEntitlementLocal.find((c) => c.learnerId === betaId), { learnerId: betaId, planId: "premium" });
   assert.equal(entryOf(result.manifest, "care-team.beta.teacher-seat").expectedState.teacherAvailableCount, 1);
   assert.equal(entryOf(result.manifest, "care-team.beta.teacher-seat").verification.status, "verified");
   assert.equal(entryOf(result.manifest, "billing.pro_upgrade_subject").verification.status, "verified");
@@ -1627,6 +1630,59 @@ test("baseline handoff fails immediately if the guardian consent grant fails", a
   assert.match(entry.verification.detail, /guardian consent grant failed: HTTP 503/);
   assert.equal(calls.baselineReadiness.length, 1);
   assert.deepEqual(calls.parentAssessmentWrites, []);
+});
+
+test("Beta seat preflight repairs a Pro fixture to Premium only with the entitlement lease", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const betaId = entryOf(first.manifest, "learner.beta").resolvedIds.learnerId;
+  state.planCanonicalByLearner.set(betaId, "pro");
+  state.planLocalByLearner.set(betaId, "pro");
+  calls.proEntitlement.length = 0;
+  calls.proEntitlementLocal.length = 0;
+
+  const noLease = await runController(...opts("preflight", api, {
+    env, lane: "beta-no-plan-lease", leaseStore: new InMemoryLeaseStore(),
+    only: ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"],
+    leaseResources: ["learner.beta.care-team"],
+  }));
+  assert.equal(entryOf(noLease.manifest, "care-team.beta.teacher-seat").verification.status, "failed");
+  assert.deepEqual(calls.proEntitlement, []);
+  assert.deepEqual(calls.proEntitlementLocal, []);
+
+  const repaired = await runController(...opts("preflight", api, {
+    env, lane: "beta-with-plan-lease", leaseStore: new InMemoryLeaseStore(),
+    only: ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"],
+    leaseResources: ["learner.beta.care-team", "tenant.entitlements"],
+  }));
+  assert.equal(entryOf(repaired.manifest, "care-team.beta.teacher-seat").verification.status, "verified");
+  assert.deepEqual(calls.proEntitlement, [{ learnerId: betaId, planId: "premium" }]);
+  assert.deepEqual(calls.proEntitlementLocal, [{ learnerId: betaId, planId: "premium" }]);
+  assert.equal(pcOf(repaired, "care-team.beta.teacher-seat.free").status, "pass");
+});
+
+test("Beta seat plan repair retries after the canonical fixture write fails", async () => {
+  const { api, state, env, first } = await convergedFixture();
+  const betaId = entryOf(first.manifest, "learner.beta").resolvedIds.learnerId;
+  state.planCanonicalByLearner.set(betaId, "pro");
+  state.planLocalByLearner.set(betaId, "pro");
+  const writeCanonical = api.fixtures.proEntitlement;
+  api.fixtures.proEntitlement = async () => { throw new Error("canonical write failed"); };
+  const options = () => opts("preflight", api, {
+    env, lane: "beta-retry", leaseStore: new InMemoryLeaseStore(),
+    only: ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"],
+    leaseResources: ["learner.beta.care-team", "tenant.entitlements"],
+  });
+
+  const failed = await runController(...options());
+  assert.equal(entryOf(failed.manifest, "care-team.beta.teacher-seat").verification.status, "failed");
+  assert.equal(state.planLocalByLearner.get(betaId), "premium");
+  assert.equal(state.planCanonicalByLearner.get(betaId), "pro");
+
+  api.fixtures.proEntitlement = writeCanonical;
+  const retried = await runController(...options());
+  assert.equal(entryOf(retried.manifest, "care-team.beta.teacher-seat").verification.status, "verified");
+  assert.equal(state.planCanonicalByLearner.get(betaId), "premium");
+  assert.equal(state.planLocalByLearner.get(betaId), "premium");
 });
 
 test("Beta seat cleanup removes only the exact non-revoked teacher invite and verifies the ordinary available-count read", async () => {
@@ -2194,12 +2250,12 @@ test("provision with the fixtures capability converges every alias with the cont
   assert.deepEqual(calls.proEntitlement, [
     { learnerId: collaborationId, planId: "pro" },
     { learnerId: alphaId, planId: "pro" },
-    { learnerId: betaId, planId: "pro" },
+    { learnerId: betaId, planId: "premium" },
   ]);
   assert.deepEqual(calls.proEntitlementLocal, [
     { learnerId: collaborationId, planId: "pro" },
     { learnerId: alphaId, planId: "pro" },
-    { learnerId: betaId, planId: "pro" },
+    { learnerId: betaId, planId: "premium" },
   ]);
   assert.deepEqual(calls.focusEntitlement, [{ learnerId: alphaId }]);
   assert.equal(entryOf(result.manifest, "focus.entitlement").verification.status, "verified");
