@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { summarizeProductRoute, evaluateProductRoute } from "../model-product-route.mjs";
 import { summarizeDeployment } from "../model-production-readiness.mjs";
+import { envBlock } from "../production-model-traffic.mjs";
 
 const sha = "a".repeat(40);
 const digest = `sha256:${"b".repeat(64)}`;
@@ -79,6 +80,19 @@ test("indirect controls, duplicates and envFrom are unresolved, without reading/
     assert.ok(!JSON.stringify(route).includes("secret-sentinel"));
   }
   assert.ok(!JSON.stringify(project(fixture({ AIVO_SELF_HOSTED_TENANTS: "secret-sentinel" }))).includes("secret-sentinel"));
+});
+
+test("the committed ai-svc values resolve every route control despite the pod's envFrom, without routing learners", () => {
+  for (const environment of ["production", "staging"]) {
+    const values = envBlock(readFileSync(new URL(`../../../infra/helm/aivo-service/values-${environment}-ai-svc.yaml`, import.meta.url), "utf8"));
+    const f = fixture();
+    f.container.env = Object.entries(values).map(([name, value]) => ({ name, value: String(value) }));
+    f.container.envFrom = [{ secretRef: { name: "ai-svc-external" } }, { configMapRef: { name: "aivo-enterprise-flags" } }];
+    f.options.namespace = environment === "production" ? "aivo-prod" : "aivo-staging";
+    const route = project(f);
+    assert.deepEqual(route.unresolvedControls, [], environment);
+    assert.deepEqual(evaluateProductRoute(route), ["product-route-not-qualified:allLearnersRouted"], environment);
+  }
 });
 
 test("explicit route controls can be resolved despite unrelated envFrom", () => {

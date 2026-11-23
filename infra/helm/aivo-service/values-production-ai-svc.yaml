@@ -94,6 +94,20 @@ env:
   AIVO_FEATURE_DUAL_MODEL_ROUTING: "true"
   AIVO_DUAL_MODEL_ROLLOUT_STAGE: "internal_eval"
   AIVO_DUAL_MODEL_ROLLOUT_PERCENT: "0"
+  # The remaining product-route controls, pinned as literals at the values
+  # ai-svc already resolves from its code defaults (routing/flags.py,
+  # self_hosted_route.py). The pod also loads envFrom Secrets/ConfigMaps, so
+  # an absent key is unobservable to the readiness audit
+  # (scripts/ci/model-product-route.mjs → product-route-config-unresolved).
+  # Per-model overrides repeat the global value because Kubernetes drops an
+  # empty env value. Learner exposure is still set by the rollout stage above.
+  AIVO_KILL_DUAL_MODEL_ROUTING: "false"
+  AIVO_DUAL_MODEL_DEFAULT_MODEL_ID: "aivo-tutor"
+  AIVO_SELF_HOSTED_FIRST: "on"
+  AIVO_SELF_HOSTED_ROLLOUT_PERCENT: "100"
+  AIVO_SELF_HOSTED_ROLLOUT_PERCENT_AIVO_TUTOR: "100"
+  AIVO_SELF_HOSTED_TENANTS: "*"
+  AIVO_SELF_HOSTED_TENANTS_AIVO_TUTOR: "*"
   # BX03 — the lesson/practice CONTENT-GENERATION ladder. Self-hosted only by
   # contract: a hosted id in this list refuses to boot
   # (main.assert_lesson_generation_chain_self_hosted), and /api/ai/generate
