@@ -25,8 +25,8 @@ production or a device.
 | R4 domain draft restore | In progress | C5, CR-A | resume field is `taskSupport.drafts[stepId]`, not `taskDrafts` |
 | R5 work receipt | Merged, two fields in progress | C5, CR-A | `workReceipt.status`, not `receipt.disposition` |
 | R6 kindergarten artifacts | In progress | C13 | reference object from `learner-work/v1` |
-| R7 homework confirmation | In progress | C18 | see R7 |
-| R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim |
+| R7 homework confirmation | Merged | C18 | confirm is `POST …/homework/:assignmentId/confirmation`; see R7 |
+| R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
 | R10 Today resume target | In progress | CR-C | `resume` on the Today target |
 | R11 secondary evidence forms | Not started | C17, C8, C22–C24 | waits on C9 |
@@ -137,14 +137,73 @@ coaching: {
   `packages/answer-withholding/fixtures/homework-coaching-contract.json`, and
   `GET /api/ai/homework/coaching-contract` publishes them.
 
-In progress under C3: when `action.action === "parallel_example"`, an `example`
-object `{ exampleId, text, disclosureVerified: true }` beside the action. It is
-absent when the example did not clear the release decision, so the rule for the
-client is: no `disclosureVerified: true`, no example on screen, in audio or in
-an accessible label. The same payload will back the worksheet example cards.
+Verified parallel example (C3). When `action.action === "parallel_example"`
+and the release decision cleared the example against this item, the reply
+carries it beside the action:
 
-Today the only approved example is the deterministic arithmetic one the ladder
-already serves, so word problems have no `parallel_example`.
+```
+coaching.example: { exampleId, text, disclosureVerified: true }
+```
+
+`exampleId === action.example_ref`. The object is absent when the example did
+not clear; there is no false-with-text form. The rule for the client: no
+`disclosureVerified: true`, no example on screen, in audio or in an accessible
+label. `response` is always the cleared text (feedback, then the example on its
+own line, then the question).
+
+Release block (C3), on every reply, stored helper turn and replay:
+
+```
+release: { version: "homework-release/1",
+           verdict: "released" | "neutral_cue",
+           itemId,
+           channels: ["chat_text","transcript","caption","tts",
+                      "accessible_label","replay"],
+           textDigest: "sha256:<first 16 hex of SHA-256 of response>" }
+```
+
+A spoken form, caption or accessible label of a helper turn must be the
+`response` string; `textDigest` lets a client check a derived string. On state
+and resumed start, a helper turn the decision would not release today is shown
+as the neutral cue with `coaching.action: null`.
+
+Worksheet example cards (C3, for B1 and B3). Read `exampleCards` from
+`POST /api/tutors/homework/session/start` (new and resumed) and
+`GET /api/tutors/homework/session/:sessionId/state`. There is no separate
+endpoint:
+
+```
+exampleCards: {
+  version: "homework-release/1",
+  registry: "homework-example-cards/1",
+  fallback: { kind: "neutral_question", text },
+  items: { "<itemNumber>": {
+      itemId,
+      examples: [{ exampleId, text, disclosureVerified: true }],
+      guided: string[], suggestedReplies: string[] } } }
+```
+
+- `exampleId` is the card id (the Homework Studio `domainKey`). An uncleared
+  card is not listed.
+- `guided` and `suggestedReplies` list the card ids whose guided prompts and
+  coach prompts are cleared for that item.
+- `registry` names the card set the server judged. If the client catalog
+  differs, show the neutral question.
+- Both clients still render the catalog card unconditionally today; gating on
+  this field is the B1 change.
+
+Types and fixtures are in `@aivo/ui-state-contracts`:
+`HomeworkReleasePayload`, `HomeworkVerifiedExamplePayload`,
+`HomeworkExampleCardReleasePayload`, `FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE`,
+`FIXTURE_HOMEWORK_EXAMPLE_CARDS`. The per-channel matrix and the uncovered
+paths are in `docs/homework-helper-2026-11-06/C3-release-decision.md`.
+
+A behaviour change learners will notice: when a learner offers their own
+answer, a reply that restates it ("Yes, 42 is right!") is no longer served.
+They get a "how can you check it" question or the review ladder line.
+
+Today the only approved chat example is the deterministic arithmetic one the
+ladder already serves, so word problems have no `parallel_example`.
 
 Deploy order: ai-svc before tutor-svc. New tutor-svc against old ai-svc serves
 the neutral cue on every turn.
@@ -177,6 +236,117 @@ self-report and no longer change rewards.
 For an independent demonstration to be recognised, the check must be sent with
 `studioPhase: "attempt"` before any helper reply on that item. Mobile sends no
 `studioPhase` today, so it never produces one.
+
+### R7 and addendum. Homework confirmation and work identity (C18)
+
+All routes are tutor-svc and are on the web BFF allow-list. Error bodies are
+`{ error, code, … }`. `itemNumber` is the item's number; `itemIndex` is
+0-based. Every field and route here is optional: a client that sends none of
+them behaves as before.
+
+Identity:
+
+- `questionId` is the coaching item id, `hw:<assignmentId>:<itemNumber>:<12 hex>`,
+  the same value every chat reply carries as `coaching.itemId`. It changes when
+  the question is corrected or its wording is re-adapted.
+- `questionRevision` is an integer that only moves forward and changes only
+  when the question's source is corrected. Sending it alone is enough for stale
+  detection.
+- `workId` is `hw-work:<sessionId>:<itemNumber>`; `workRevision` is +1 per save
+  or rebind.
+
+Opt in. Send `confirmationContract: "homework-confirmation/1"` in the body of
+`POST /api/tutors/homework/upload`. Without it the assignment is legacy: nothing
+is blocked and statuses read `legacy_unrecorded`.
+
+Recognition. The upload response adds `assignment.confirmation`, and
+`GET /api/tutors/homework/:assignmentId/recognition` adds the same per
+question:
+
+```
+{ contract, required, assignmentId, assignmentVersion,
+  source: { kind: "photo" | "typed", artifactId | null },
+  unconfirmedCount,
+  items: [{ itemNumber, questionIndex, questionId, questionRevision, revisedAt,
+            status: "confirmed" | "unconfirmed" | "legacy_unrecorded",
+            basis: "explicit" | "typed_source" | "stage_intake" | null,
+            reason: "never_confirmed" | "recognition_uncertain"
+                  | "corrected_since_confirmation" | null,
+            confirmedBy: "learner" | "adult" | null, confirmedAt,
+            coachingBlocked,
+            question: { text, choices[], visualSupports[] },
+            needsConfirmation, confidence, confidenceSource,
+            uncertainSpans: [], uncertainSpansAvailable: false }] }
+```
+
+`uncertainSpans` is always empty and `uncertainSpansAvailable` is `false`. The
+OCR pipeline stores one confidence per problem and no span or token data, so
+nothing is fabricated. Ask the learner to check the whole question.
+
+Confirm. `POST /api/tutors/homework/:assignmentId/confirmation`, one operation
+for photo and typed assignments. It needs no session.
+
+- Body: `{ learnerId, expectedVersion, artifactId?, itemIndex? | itemNumber? |
+  items?: [{ itemIndex? | itemNumber? }] | all?: true }`.
+- 200: `{ assignmentId, assignmentVersion, artifactId, questionId?,
+  questionRevision?, confirmed: [{ itemNumber, questionIndex, questionId,
+  questionRevision, status, reason, replayed, confirmedBy, confirmedAt }],
+  confirmation }`. The top-level `questionId` and `questionRevision` are present
+  when exactly one question was confirmed. A repeat is a replay.
+- Errors: 400; 401; 403 `learner_access_denied`; 404; 409 `stale_version`;
+  409 `artifact_mismatch`; 409 `assignment_cancelled`; 422
+  `invalid_question_index`; 422 `nothing_to_confirm`; 422 `question_empty`.
+- The confirm call does not take `questionText`. To change the text or
+  subject, call the existing correction route
+  (`POST /api/tutors/homework/:assignmentId/correction`) first, then confirm
+  with the new version. The correction response adds `questionsChanged` and
+  `confirmation`; a corrected question comes back `unconfirmed`.
+
+Session start. `POST /api/tutors/homework/session/start` returns 409
+`unconfirmed_question` when a new session would start on an unconfirmed
+question; no session is created. An open session is always resumed, including
+after a correction. Start, resume and `GET …/session/:sessionId/state` add
+`recognition` and `work`.
+
+Work. `Work` is `{ workId, workRevision, itemNumber, attemptId, savedAt,
+questionId, questionRevision, current, rebindRequired, value, receipt,
+steps: [{ stepId, kind, workRef }], rebinds[] }`, where `value` is a
+`learner-work/v1` envelope and `receipt` has status `draft` or `conflict`.
+
+- `GET /api/tutors/homework/session/:sessionId/work[?itemNumber=]`
+- `PUT /api/tutors/homework/session/:sessionId/work` with
+  `{ itemNumber, questionRevision, questionId?, baseRevision, value }` returns
+  `{ saved, replayed, workId, workRevision, savedAt, work, receipt }`. Errors
+  include 409 `stale_question_revision`, 409 `stale_work_revision`, 409
+  `work_rebind_required`, 409 `work_interpretation_unconfirmed`, 409
+  `work_artifact_kind_not_supported` (voice references), 403
+  `work_artifact_not_authorized`, 413 `work_too_large`. Saving is allowed while
+  a question is unconfirmed and never scores.
+- `POST /api/tutors/homework/session/:sessionId/work/rebind` with
+  `{ itemNumber, questionRevision, questionId?, baseRevision }`.
+
+After a material correction the saved work is kept and reads `current: false`,
+`rebindRequired: true`, `receipt.status: "conflict"`, `receipt.reasonCode:
+"question_corrected"`. Show it, let the learner confirm the corrected question,
+then call rebind.
+
+Coaching and checks. `POST /api/tutors/homework/session/:sessionId/message`
+takes optional `questionId`, `questionRevision`, `workId`, `workRevision` and
+`selectedStepId`. New refusals, with nothing stored or charged and no model
+call: 409 `unconfirmed_question`, 409 `stale_question_revision`, 409
+`stale_work_revision`, 409 `work_rebind_required`, 422 `invalid_work_step`.
+
+Typed stage entry. learning-svc
+`POST /api/learning/lesson-shell/homework/intake/:intakeId/confirm` now returns
+`questionId: "hw-intake:<intakeId>"` and `questionRevision: 1` for an intake
+with no assignment. The stage's coaching and check routes do not accept
+`questionId` or `workId`; they keep the lesson-shell binding
+(`stale_task_binding`, `draft_conflict`, `stale_cursor`).
+
+Differences from the request: there is no `intakeId`-based confirm for photos
+and no `sourceRef` field (`source.artifactId` identifies the page); the confirm
+body has no `questionText`, `subject` or `correctionsVersion`; and
+`uncertainSpans` is empty for the reason above.
 
 ## Contracts in progress
 
@@ -215,26 +385,6 @@ with a `responseMode` covering ink, voice, photo, symbol, observation and
 defer. Which endpoint mints each reference for a kindergarten session, and the
 exact body and receipt, will be stated when C13 merges. No mastery is awarded
 for strokes, recognition confidence, a deferral or an observation.
-
-### R7 and addendum. Homework confirmation and work identity (C18)
-
-Target capabilities, with final names to follow when C18 merges:
-
-- one confirm operation for both entries (typed, and photo bound to
-  assignment, artifact and item index) returning a stable question identity
-  and a forward-only revision;
-- message and check routes that accept the question identity and revision, a
-  work id and revision, and an optional selected step id, with distinct 409
-  codes for a stale question and stale work;
-- 409 `unconfirmed_question` for coaching requested before confirmation;
-- `uncertainSpans` only if the recognition pipeline really produces span-level
-  confidence. If it does not, the response will carry an empty array and an
-  explicit "not available" flag, and the client should ask the learner to check
-  the whole question.
-
-The question identity is expected to be the item id already used by the
-coaching contract, `hw:<assignmentId>:<itemNumber>:<digest>`. A material
-correction changes the digest.
 
 ### R10. Today resume target (CR-C)
 
