@@ -4266,6 +4266,8 @@
             "fresh": "Essayer un nouvel exemple",
             "choices": "Choisis une réponse",
             "hint": "Afficher un indice",
+            "showMeHow": "Montre-moi comment faire",
+            "skipQuestion": "Passer cette activité",
             "notice": "Observe le raisonnement.",
             "lookAgain": "Compare ton choix à l’explication.",
             "continue": "Continuer",

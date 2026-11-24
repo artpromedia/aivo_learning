@@ -8156,6 +8156,8 @@
             "fresh": "Try a fresh example",
             "choices": "Choose an answer",
             "hint": "Show a hint",
+            "showMeHow": "Show me how",
+            "skipQuestion": "Skip this one",
             "notice": "Notice the reasoning.",
             "lookAgain": "Compare your choice with the explanation.",
             "continue": "Continue",

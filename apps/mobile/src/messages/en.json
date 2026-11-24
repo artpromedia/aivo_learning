@@ -1782,6 +1782,8 @@
             "guided": "Try together",
             "fresh": "Try a fresh example",
             "hint": "Show a hint",
+            "showMeHow": "Show me how",
+            "skipQuestion": "Skip this one",
             "notice": "Notice the reasoning.",
             "lookAgain": "Compare your choice with the explanation.",
             "continue": "Continue",

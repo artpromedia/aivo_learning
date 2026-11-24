@@ -55,7 +55,13 @@ it.each(segments)("$model.kind renders a validated generated segment and complet
   expect(api.queryByTestId("atlas-feedback")).toBeNull();
   press(api, "Continue"); expect(api.getByTestId("atlas-stage-guided")).toBeTruthy();
   press(api, "Show a hint"); expect(api.getByText(segment.model.guided.hints[0]!)).toBeTruthy();
-  fireEvent.press(options[0]!); expect(api.getByTestId("atlas-feedback")).toHaveTextContent(`Compare your choice with the explanation. ${segment.model.guided.right}`);
+  const wrong = segment.model.guided.correct === 0 ? 1 : 0;
+  fireEvent.press(options[wrong]!);
+  expect(api.getByTestId("atlas-feedback")).toHaveTextContent("Compare your choice with the explanation.");
+  expect(api.getByTestId("atlas-feedback")).not.toHaveTextContent(segment.model.guided.right);
+  expect(api.getByTestId(`atlas-choice-${wrong}`).props.accessibilityState.selected).toBe(true);
+  fireEvent.press(options[segment.model.guided.correct]!);
+  expect(api.getByTestId("atlas-feedback").props.children).toContain(segment.model.guided.right);
   press(api, "Continue"); expect(api.getByTestId("atlas-stage-misconception")).toBeTruthy();
   press(api, "Yes"); expect(api.getByText(segment.model.misconception.feedbackYes)).toBeTruthy();
   press(api, "No"); expect(api.getByText(segment.model.misconception.feedbackNo)).toBeTruthy();
@@ -113,6 +119,27 @@ it("toggles map layers and always provides a text equivalent", async () => {
   fireEvent.press(api.getByRole("button", { name: "Text and table equivalent" })); expect(api.getByTestId("atlas-table")).toBeTruthy();
 });
 
+it("reveals Atlas hints one at a time and keeps the answer hidden after a wrong choice", async () => {
+  const segment = JSON.parse(JSON.stringify(segments[0]!)) as AtlasSegment;
+  segment.model.guided.hints = [segment.model.guided.hints[0]!, "A second hint."];
+  const api = await mount(segment);
+  advance(api, "model");
+  press(api, "Show a hint");
+  expect(api.getByText(segment.model.guided.hints[0]!)).toBeTruthy();
+  expect(api.queryByText(segment.model.guided.hints[1]!)).toBeNull();
+  press(api, "Show a hint");
+  expect(api.getByTestId("atlas-hint")).toHaveTextContent(segment.model.guided.hints[1]!);
+  const wrong = segment.model.guided.correct === 0 ? 1 : 0;
+  fireEvent.press(api.getByTestId(`atlas-choice-${wrong}`));
+  expect(api.queryByText(segment.model.guided.right)).toBeNull();
+  expect(api.getByRole("button", { name: "Continue" }).props.accessibilityState.disabled).toBe(true);
+  press(api, "Show me how");
+  expect(api.getByTestId("atlas-worked-example")).toHaveTextContent(segment.model.guided.right);
+  expect(api.getByRole("button", { name: "Continue" }).props.accessibilityState.disabled).toBe(false);
+  press(api, "Skip this one");
+  expect(api.getByTestId("atlas-stage-misconception")).toBeTruthy();
+});
+
 it.each(segments)("$model.kind emits one event per teaching action", async segment => {
   const send = jest.fn();
   const api = await mount(segment, {}, send);
@@ -132,7 +159,11 @@ it.each(segments)("$model.kind emits one event per teaching action", async segme
   expect(events("teaching_beat_viewed")).toHaveLength(3);
   advance(api, "reteach");
   fireEvent.press(api.getByTestId("atlas-choice-0"));
-  expect(events("teaching_guided_attempt")).toHaveLength(1);
+  expect(events("teaching_guided_attempt")).toHaveLength(2);
+  expect(events("teaching_guided_attempt")[1]![2]).toMatchObject({
+    taskId: segment.model.misconception.fresh.id,
+    correct: segment.model.misconception.fresh.correct === 0,
+  });
 });
 
 it("restores a server reteach cursor and reports cursor changes", async () => {

@@ -1701,6 +1701,8 @@
             "guided": "Essayer ensemble",
             "fresh": "Essayer un nouvel exemple",
             "hint": "Afficher un indice",
+            "showMeHow": "Montre-moi comment faire",
+            "skipQuestion": "Passer cette activité",
             "notice": "Observe le raisonnement.",
             "lookAgain": "Compare ton choix à l’explication.",
             "continue": "Continuer",
