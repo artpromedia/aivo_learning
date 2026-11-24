@@ -66,6 +66,12 @@ import { EndEarlyDialog } from "./EndEarlyDialog";
 import { CompleteOverlay } from "./CompleteOverlay";
 import { CompletionCeremony } from "../stage/MasteryCeremony";
 import { DomainSurfaceSlot } from "./DomainSurfaceSlot";
+import { StudioSliceWeb } from "@/components/learner/studio-slices/StudioSliceWeb";
+import {
+  createServedLessonHost,
+  createStudioPorts,
+  servedLessonRequestFromStudioTask,
+} from "@/lib/studio-slices/host";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
 import { LessonHeader } from "./LessonHeader";
@@ -264,6 +270,42 @@ export function LessonShellClient({
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
   const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, todayTarget, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const studioScope = JSON.stringify([
+    scoringActor?.actorId ?? learnerId,
+    scoringActor?.tenantId ?? "",
+    learnerId,
+    view.sessionId,
+  ]);
+  const studioScopeRef = React.useRef(studioScope);
+  const studioPreparedRef = React.useRef<unknown>(null);
+  studioScopeRef.current = studioScope;
+  const studioTaskPayload = (view.step as (typeof view.step & { studioTask?: unknown }))?.studioTask;
+  studioPreparedRef.current =
+    studioTaskPayload && typeof studioTaskPayload === "object" && !Array.isArray(studioTaskPayload)
+      ? {
+          ...(studioTaskPayload as Record<string, unknown>),
+          ...(view.taskSupport ? { taskSupport: view.taskSupport } : {}),
+        }
+      : null;
+  const studioHost = React.useMemo(
+    () => createServedLessonHost({
+      scope: studioScope,
+      getCurrentScope: () => studioScopeRef.current,
+      getPrepared: () => studioPreparedRef.current,
+    }),
+    [studioScope],
+  );
+  const studioPorts = React.useMemo(
+    () => createStudioPorts({
+      scope: studioScope,
+      getCurrentScope: () => studioScopeRef.current,
+      sessionId: view.sessionId ?? "",
+      stepId: view.step?.id ?? "",
+      getPrepared: () => studioPreparedRef.current,
+    }),
+    [studioScope, view.sessionId, view.step?.id],
+  );
+  React.useEffect(() => () => studioPorts.dispose(), [studioPorts]);
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",
@@ -923,6 +965,8 @@ export function LessonShellClient({
   // ---------------------------------------------------------------- inStep
   const step = view.step;
   const lesson = view.lesson;
+  const studioTask = (step as (typeof step & { studioTask?: unknown }))?.studioTask;
+  const studioRequest = servedLessonRequestFromStudioTask(studioTask);
   const saveNotice = view.saveForReturn && view.saveForReturn.state !== "confirmed" ? td03("endEarly.saveUnconfirmed") : null;
   const responseInterpretation = view.lastAnswer?.verdict.responseInterpretation;
   const answerVerdictKey = view.lastAnswer?.attemptKey ?? null;
@@ -1373,7 +1417,15 @@ export function LessonShellClient({
         {accessBarrierKeys.length > 0 && <AccessBarrierNotice supportKeys={accessBarrierKeys} supports={view.supports} />}
         {/* D02/D03: the step's versioned domain activity (registry-keyed,
             honest "general practice" note for an unknown schema). */}
-        {step.domainTask && !view.stagePresentation?.eligible ? (
+        {studioTask ? (
+          <StudioSliceWeb
+            key={studioScope}
+            request={studioRequest}
+            host={studioHost}
+            ports={studioPorts}
+            onBack={() => void handleExit()}
+          />
+        ) : step.domainTask && !view.stagePresentation?.eligible ? (
           <DomainTaskPanel
             step={step}
             register={presentationHandle.ageBand ?? registerFallbackForContentBand("k5")}
@@ -1401,7 +1453,7 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {view.stagePresentation?.eligible ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
+        {!studioTask && (view.stagePresentation?.eligible ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
           <StepActivity
             key={step.id}
             step={step}
@@ -1445,7 +1497,7 @@ export function LessonShellClient({
             reducedMotion={reducedMotion}
             preservedStageDraft={preservedStageDraft}
           />
-        )}
+        ))}
       </div>
 
       {/* D01 §1 / C04: the attempt's sync state — saved / awaiting check /

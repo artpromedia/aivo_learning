@@ -69,6 +69,9 @@ vi.mock("@/lib/lesson-shell/useStageSound", () => ({
   },
 }));
 vi.mock("@/lib/api/learner-stage", () => ({ getLearnerStageEnabled: vi.fn().mockResolvedValue(true) }));
+vi.mock("@/components/learner/studio-slices/StudioSliceWeb", () => ({
+  StudioSliceWeb: () => <div data-testid="studio-slice-web" />,
+}));
 vi.mock("../stage/MasteryCeremony", () => ({
   CompletionCeremony: () => <div data-testid="completion-ceremony" />,
 }));
@@ -316,5 +319,44 @@ describe("LessonShellClient — quiet by default, agentRefusal, and stage intere
     expect(usePlainBtn).toBeTruthy();
     act(() => usePlainBtn.click());
     expect(host.querySelector('[data-stage-interest="plain"]')).toBeTruthy();
+  });
+
+  it("keeps the existing activity without studioTask and mounts Studio Slices when served", () => {
+    act(() => {
+      root.render(
+        <LessonShellClient
+          learnerId="lrn-1"
+          tutorSlug="nova"
+          useSession={() => makeView() as never}
+        />,
+      );
+    });
+    expect(host.querySelector('[data-testid="studio-slice-web"]')).toBeNull();
+    expect(host.textContent).toContain(guided.prompt);
+
+    act(() => {
+      root.render(
+        <LessonShellClient
+          learnerId="lrn-1"
+          tutorSlug="nova"
+          useSession={() => makeView({
+            step: {
+              ...guided,
+              studioTask: {
+                learnerKey: "lrn-1",
+                assignmentId: "assignment-1",
+                occurrenceId: "occurrence-1",
+                profileRevision: "profile-1",
+                objectiveId: "objective-1",
+                objectiveVersion: "objective-v1",
+                rubricId: "rubric-1",
+                rubricVersion: "rubric-v1",
+              },
+            },
+          }) as never}
+        />,
+      );
+    });
+    expect(host.querySelector('[data-testid="studio-slice-web"]')).toBeTruthy();
   });
 });

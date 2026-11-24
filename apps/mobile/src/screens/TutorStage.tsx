@@ -67,6 +67,12 @@ import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/C
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
 import { LearnerStageHost, LearnerStageWorkspace } from "@mobile/components/learner-stage/LearnerStageHost.native";
+import { StudioSliceNative } from "./StudioSliceNative";
+import {
+  createServedLessonHost,
+  createStudioPorts,
+  servedLessonRequestFromStudioTask,
+} from "@mobile/lib/studioSlices/host";
 import { createNativeStageJournalStorage } from "@mobile/lib/stageJournalStorage";
 import * as StageCrypto from "expo-crypto";
 import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
@@ -335,6 +341,43 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     engagementAccountId: currentUser?.userId ?? "",
     engagementTenantId: currentUser?.tenantId,
   });
+  const studioScope = JSON.stringify([
+    currentUser?.userId ?? learnerId,
+    currentUser?.tenantId ?? "",
+    learnerId,
+    session.sessionId,
+  ]);
+  const studioScopeRef = React.useRef(studioScope);
+  const studioPreparedRef = React.useRef<unknown>(null);
+  studioScopeRef.current = studioScope;
+  const studioTaskPayload = (session.step as (typeof session.step & { studioTask?: unknown }))?.studioTask;
+  studioPreparedRef.current =
+    studioTaskPayload && typeof studioTaskPayload === "object" && !Array.isArray(studioTaskPayload)
+      ? {
+          ...(studioTaskPayload as Record<string, unknown>),
+          ...(session.taskSupport ? { taskSupport: session.taskSupport } : {}),
+        }
+      : null;
+  const studioHost = React.useMemo(
+    () => createServedLessonHost({
+      scope: studioScope,
+      getCurrentScope: () => studioScopeRef.current,
+      getPrepared: () => studioPreparedRef.current,
+    }),
+    [studioScope],
+  );
+  const studioPorts = React.useMemo(
+    () => createStudioPorts({
+      scope: studioScope,
+      getCurrentScope: () => studioScopeRef.current,
+      sessionId: session.sessionId ?? "",
+      stepId: session.step?.id ?? "",
+      getPrepared: () => studioPreparedRef.current,
+      randomUUID: () => StageCrypto.randomUUID(),
+    }),
+    [studioScope, session.sessionId, session.step?.id],
+  );
+  React.useEffect(() => () => studioPorts.dispose(), [studioPorts]);
   const serverRealizedTeaching = Boolean(session.lesson?.teaching?.realization);
   React.useEffect(() => {
     if (resolution.state !== "known" || session.status !== "inStep" || serverRealizedTeaching) {
@@ -1014,6 +1057,8 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   } else if (session.step && session.lesson && session.tutor) {
     const problemId = session.stagePresentation?.eligible ? session.stagePresentation.state.snapshot?.ref.problemId : null;
     const step = session.lesson.steps.find((entry) => entry.id === problemId) ?? session.step;
+    const studioTask = (step as typeof step & { studioTask?: unknown }).studioTask;
+    const studioRequest = servedLessonRequestFromStudioTask(studioTask);
     // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only.
     // Descriptor absent (flag off) ⇒ slot null ⇒ the card is unchanged.
     const quickExplainerSlot =
@@ -1143,7 +1188,15 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         }}
       />
     ) : null;
-    const activity = (
+    const activity = studioTask ? (
+      <StudioSliceNative
+        key={studioScope}
+        request={studioRequest}
+        host={studioHost}
+        ports={studioPorts}
+        onBack={exitAndSave}
+      />
+    ) : (
       <>
       {domainPanel}
       {session.resumeOutcome?.status === "not_resumed" ? (

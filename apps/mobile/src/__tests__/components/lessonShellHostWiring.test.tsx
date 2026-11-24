@@ -157,6 +157,10 @@ jest.mock("@mobile/components/PhoneLessonFrame", () => ({
     return <View>{back}{children}{fab}</View>;
   },
 }));
+jest.mock("../../screens/StudioSliceNative", () => {
+  const { View } = jest.requireActual("react-native");
+  return { StudioSliceNative: () => <View testID="studio-slice-native" /> };
+});
 
 jest.mock("@mobile/components/lessonShell", () => {
   const React = jest.requireActual("react");
@@ -319,7 +323,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => {
 });
 
 const mockSession = jest.requireMock("@/lib/lesson-shell/useLessonSession").__mockSession as {
-  step: { id: string; kind: string; prompt: string; responseMethod?: string; domainTask?: unknown };
+  step: { id: string; kind: string; prompt: string; responseMethod?: string; domainTask?: unknown; studioTask?: unknown };
   status: string;
   renderProfile: { reducedMotion?: boolean };
   lesson: { id: string; title: string; steps: { id: string; kind: string; prompt: string; responseMethod?: string }[] };
@@ -363,6 +367,31 @@ test("mounts the service task phase beside the lesson goal", () => {
   render(<TutorStage />);
   expect(screen.getByTestId("lesson-phase-strip-native")).toBeTruthy();
   expect(screen.getByText("phase.teaching")).toBeTruthy();
+});
+
+test("keeps the existing activity without studioTask and mounts the served Studio Slice", () => {
+  const { rerender } = render(<TutorStage />);
+  expect(screen.getByTestId("response-control")).toBeTruthy();
+  expect(screen.queryByTestId("studio-slice-native")).toBeNull();
+
+  const step = {
+    ...mockSession.step,
+    studioTask: {
+      learnerKey: "learner-1",
+      assignmentId: "assignment-1",
+      occurrenceId: "occurrence-1",
+      profileRevision: "profile-1",
+      objectiveId: "objective-1",
+      objectiveVersion: "objective-v1",
+      rubricId: "rubric-1",
+      rubricVersion: "rubric-v1",
+    },
+  };
+  mockSession.step = step;
+  mockSession.lesson.steps = [step];
+  rerender(<TutorStage />);
+  expect(screen.getByTestId("studio-slice-native")).toBeTruthy();
+  expect(screen.queryByTestId("response-control")).toBeNull();
 });
 
 test("completion offers only the existing next journey, without predicting bridge re-entry", () => {

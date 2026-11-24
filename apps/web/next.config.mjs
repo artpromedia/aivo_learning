@@ -33,6 +33,9 @@ const nextConfig = {
   ...(serverBuild ? {} : { output: "standalone" }),
   // Monorepo: trace from the repo root so PGlite's WASM and any hoisted deps are copied in.
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  outputFileTracingExcludes: {
+    "/learner/studio-preview": ["./src/app/learner/(app)/studio-preview/StudioSlicePreview.tsx"],
+  },
   // PGlite ships WASM and must not be bundled — it runs in the Node server runtime
   // (route handlers). Swapping to managed Postgres is a DATABASE_URL change only.
   serverExternalPackages: ["@electric-sql/pglite"],
@@ -58,7 +61,10 @@ const nextConfig = {
   // .next/cache, so a CI build pays for a cache it never reads back.
   // `cache: false` is webpack's own default for a production build. A local
   // build keeps the cache, which makes the next one faster.
-  webpack(config, { dev }) {
+  webpack(config, { dev, webpack }) {
+    if (!dev) {
+      config.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /StudioSlicePreview/ }));
+    }
     if (!dev && !persistBuildCache) config.cache = false;
     return config;
   },
