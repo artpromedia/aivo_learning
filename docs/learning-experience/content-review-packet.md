@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 52 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 53 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -70,14 +70,15 @@ Until every listed group has approved an item, the product keeps showing it as *
 42. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit` v1)
 43. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups** (`nova.two-sample-inference` v1)
 44. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit.v2` v2)
-45. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
-46. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
-47. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
-48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
-49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
-50. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
-51. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
-52. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
+45. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups** (`nova.two-sample-inference.v2` v2)
+46. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
+47. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
+48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
+49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
+50. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
+51. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
+52. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
+53. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
 
 ---
 
@@ -5786,7 +5787,270 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 45. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
+## 45. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups
+
+`scored_lesson_forms` · key `nova.two-sample-inference.v2` · version 2 · fingerprint `406aae2693a7ce312f92bd52a259e24bc1e1459d8bbe3200939294ac13406a78`
+
+**Where it is used:** Shown to learners whose objective is aivo.math.12.two-sample-inference. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence. The independent check, the transfer item and the reserve forms are evidence forms: the learner's own work is read by the registered constructed-response definitions listed in the content, and work they cannot read is kept for educator review. Served only to a client that declares it renders evidence forms; other clients are served version 1.
+
+### Content
+
+**Skill:** `aivo.math.12.two-sample-inference` (AIVO-STAT.12.INF.2), written for grade 12 Mathematics (Statistics), language en.
+
+**Learner's goal:** "I can use separate samples to check how much two groups might differ while allowing for chance variation."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Checks conditions and uses a two-proportion interval or test to compare two independent groups, reporting the group order and a conclusion about the population proportions.
+1. Checks conditions and uses a two-mean interval or test with independent samples, reporting the group order and a conclusion about the population means.
+
+**How the idea is shown.** Worked model: Four-step check (independence/counts, group order, uncertainty interval, causal scope) on a two-group study-habit survey. Reteach: Centered zero-reference number line contrasting intervals that cross 0 against intervals strictly on one side of 0.
+
+**Lesson card.** Title: "Estimate or test a gap between independent groups" · Goal: "Verify conditions, track subtraction order, interpret uncertainty, and match conclusions to study design when comparing two independent groups." · Why: "Two groups rarely have identical numbers — inference separates real differences from ordinary chance variation." · By the end: "You will compare two independent groups yourself: name the order, check conditions, build an interval, and state a conclusion the study design supports." · Next: "Compare matched-pairs designs against independent two-sample designs so paired data are never analyzed as independent."
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "If Group A scores 64% and Group B scores 59% in two small polls, what should you check before claiming Group A is ahead?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| How much chance variation and study design allow |
+| Nothing — 64% is already bigger than 59% |
+| Not sure yet |
+
+**Step 2 (learn). Worked model.** Four checks before claiming a two-group gap.
+
+Directions: "Watch how a statistician checks conditions, order, uncertainty, and study design together."
+
+Read aloud: "Before claiming a difference between two independent groups, check four things: independence and count conditions, subtraction order, whether zero sits inside the interval, and whether random assignment exists before making any causal claim."
+
+- Picture described as: "Morning minus Afternoon club 95% CI: (0.03, 0.17) — positive gap, observational association only."
+
+Words explained: "group order — which population is subtracted from which, such as (p_A - p_B)" · "scope of inference — random sampling supports generalizing to populations; random assignment supports causal claims"
+
+What the tutor says, one idea at a time:
+
+1. Suppose independent random surveys of Morning Club (n = 110) and Afternoon Club (n = 105) check daily reading rates, with at least 10 yes and 10 no in each group.
+2. Step 1 — Conditions: two independent random groups and all yes and no counts are at least 10, so the two-proportion interval is valid.
+3. Step 2 — Group order and uncertainty: suppose the 95% confidence interval for (p_morning - p_afternoon) is (0.03, 0.17). Every value is positive, so we estimate Morning Club's population rate is 3 to 17 percentage points higher.
+4. Step 3 — Scope of inference: because students chose their club rather than being randomly assigned, we report an association between club populations and do NOT claim the meeting time causes higher reading.
+
+**Step 3 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together: independent random surveys of West Campus (n = 90) and East Campus (n = 95) students ask whether they pack lunch. Conditions are met, and the 95% confidence interval for (p_west - p_east) is (-0.04, 0.11). What does this interval support?"
+
+- Picture described as: "Lunch survey: 95% CI for p_west - p_east is (-0.04, 0.11)."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Convincing evidence that the first group packs lunch more often because most of the interval is positive | no | `treated_interval_containing_zero_as_proof_of_difference` | Even when more of the interval is positive, 0 still sits inside (-0.04, 0.11), so equal proportions remain plausible. |
+| No convincing evidence of a population difference because 0 is inside (-0.04, 0.11), so chance variation could explain the observed gap | **yes** |  |  |
+| No conclusion can be drawn without knowing the exact number of students in the whole school | no | `ignored_independence_or_count_condition` | Once independence and large-count conditions are verified, the confidence interval validly quantifies sampling uncertainty. |
+
+Hints, in order: "Check whether 0 (zero difference between the two groups) falls inside (-0.04, 0.11)."
+
+Another way to explain it: "Plausible values range from -4 percentage points to +11 percentage points, including 0, so a true gap is not established."
+
+After a right answer: "Exactly — when 0 sits inside the interval, sampling variability could easily explain the gap."
+
+If the learner does not get this on the first try, the lesson reteaches (`treated_interval_containing_zero_as_proof_of_difference`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Check where zero sits on the interval line.
+>
+> Directions: "Let's place the confidence interval on a number line with 0 marked in the center."
+>
+> Read aloud: "Place zero at the center of the number line. When a confidence interval for Group one minus Group two crosses zero, zero is a plausible value, so the data do not establish a reliable difference between the populations."
+>
+> - Picture: same-size bars: "negative side (< 0)" (4 of 10 equal parts shaded); "positive side (> 0)" (6 of 10 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. Every two-group interval estimates (Group 1 minus Group 2). A positive number means Group 1 is higher; a negative number means Group 2 is higher; 0 means no difference.
+> 2. If 0 sits INSIDE the interval (for example from -0.05 to +0.09), then 'no real difference between the groups' is still a plausible value.
+> 3. Only when the ENTIRE interval sits strictly above 0 (or strictly below 0) do we have evidence of a directional gap — and even then, causal claims require random assignment, not an observational survey.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. Random independent surveys of weekday and weekend commuters give a 95% confidence interval for (p_weekday - p_weekend) of (-0.06, 0.08), with all conditions met. What conclusion follows?"
+>
+> - Picture described as: "Commuter survey: 95% CI for p_weekday - p_weekend is (-0.06, 0.08)."
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | Because 0 lies inside (-0.06, 0.08), the survey does not provide convincing evidence of a difference in population proportions | **yes** |  |  |
+> | Weekday commuters definitely have a higher proportion because 0.08 is farther from 0 than -0.06 | no | `treated_interval_containing_zero_as_proof_of_difference` | Even though 0.08 is positive, 0 and negative values are also plausible inside (-0.06, 0.08). Check whether the entire interval stays above 0. |
+> | Riding on weekdays causes commuters to change habits | no | `claimed_causation_from_observational_data` | This study was an observational survey rather than a randomized experiment, and the interval crosses 0. |
+>
+> Hints, in order: "Ask whether 0 falls between -0.06 and 0.08."
+>
+> Another way to explain it: "Since -0.06 < 0 < 0.08, no difference (p_weekday = p_weekend) remains plausible."
+>
+> After a right answer: "Yes — because 0 sits inside (-0.06, 0.08), we cannot claim a clear difference between the two population proportions."
+>
+
+**Step 4 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "An engineer compares battery runtime (hours) for two independent brands using 40 randomly chosen Brand X cells and 40 randomly chosen Brand Y cells. Neither distribution has extreme outliers, and the 95% CI for (mu_X - mu_Y) is (0.8, 2.4) hours. Which statement checks conditions and reports group order accurately?"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Conditions are met (independent random groups, n >= 30 each); we are 95% confident Brand X's mean runtime exceeds Brand Y's mean runtime by 0.8 to 2.4 hours | **yes** |  |  |
+| Conditions are not met because two-mean inference requires identical sample variances before computing an interval | no | `ignored_independence_or_count_condition` | Unpooled two-sample t intervals do not require equal variances; independence and sample size / shape conditions are what matter. |
+| Brand Y's mean runtime exceeds Brand X's by 0.8 to 2.4 hours | no | `reversed_group_subtraction_order` | Look at the order (mu_X - mu_Y): a positive interval means mu_X is greater than mu_Y. |
+
+Hints, in order: "Check n = 40 against the Central Limit Theorem guideline (n >= 30) and check the order mu_X - mu_Y."
+
+Another way to explain it: "Independent draws with n = 40 each satisfy two-sample t conditions, and (0.8, 2.4) > 0 shows Brand X averages longer runtime."
+
+After a right answer: "Clear two-mean inference — both conditions and subtraction order are verified."
+
+**Step 5 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "Your turn, on your own. Separate random samples of residents in two towns were asked whether they support a new bike lane: 118 of 200 Riverside residents and 81 of 180 Hillcrest residents said yes. Estimate the difference between the two towns' population proportions with a 95% confidence interval, and say what you can conclude."
+
+After a right answer: "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to what random samples can show."
+
+**Step 6 (show). Transfer item (same skill, new setting).**
+
+Directions: "A new kind of study. 64 student volunteers were randomly assigned to one of two study apps for four weeks: 32 used a Flashcard app and 32 used a Quiz app. Their score gains: Flashcard app mean 14.2 points (SD 3.1), Quiz app mean 11.6 points (SD 3.4); neither group's gains were strongly skewed. Estimate the difference in mean gains with a 95% confidence interval, and say what you can conclude, and about whom."
+
+After a right answer: "You used the randomized design for what it supports, and kept the conclusion to people like these volunteers."
+
+**Step 7 (reflect). Reflection (not scored).**
+
+Directions: "Which inference check do you want to double-check every time?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Whether 0 falls inside the interval |
+| Which group comes first in subtraction |
+| Observational association vs randomized cause |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "A fresh one, on your own. Separate random samples of households were asked whether they use a curbside recycling bin every week: 54 of 150 Lakeview households and 70 of 140 Pinecrest households said yes. Estimate the difference between the two population proportions with a 95% confidence interval, and say what you can conclude."
+
+After a right answer: "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to the two sampled populations."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "Separate random samples of bus riders on two routes were asked whether their bus usually arrives on time: 90 of 120 Eastside riders and 78 of 130 Westside riders said yes. Estimate the difference between the two population proportions with a 95% confidence interval, and say what you can conclude."
+
+After a right answer: "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to the two sampled populations."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `ts-guided` | guided | 0 | `stat.two-prop-zero-check` | interval: (-0.04, 0.11); containsZero: true; studyType: observational | student lunch-packing survey | Keyed choice concludes no convincing evidence of a difference because 0 lies in (-0.04, 0.11). |
+| `ts-fresh-sleep~reteach-followup` | guided_reteach | 0 | `stat.two-prop-zero-check` | interval: (-0.06, 0.08); containsZero: true; studyType: observational | weekday vs weekend commuter survey | Keyed choice concludes no convincing difference because 0 lies in (-0.06, 0.08). |
+| `ts-two-mean-conditions` | practice | 1 | `stat.two-mean-ci` | interval: (0.8, 2.4); n1: 40; n2: 40; domain: battery_runtime | independent battery runtime comparison | Keyed choice confirms independent n >= 30 conditions and reports Brand X exceeds Brand Y by 0.8 to 2.4 hours. |
+| `ts-check-bike-lane-work` | independent | 0 | `stat.two-prop-inference-from-work` | counts: 118/200 vs 81/180; estimate: 0.14; interval: (0.040, 0.240); studyType: random_samples; domain: bike_lane_survey | Riverside vs Hillcrest bike-lane survey, learner's own interval | The learner's own group order, method, conditions, estimate, 95% interval and conclusion, read by nova.two-sample.check@1. Also accepted: Either group order, with the estimate and the interval signed for that order.; A proportion difference as a decimal or in percentage points.; A z or t critical value, and rounding, within each item's tolerance.; A conclusion worded in other ways; one the rubric cannot place goes to a person, never marked wrong. |
+| `ts-transfer-study-apps-work` | transfer | 1 | `stat.two-mean-experiment-from-work` | means: 14.2 vs 11.6; sds: 3.1 vs 3.4; n: 32 vs 32; estimate: 2.6; interval: (0.97, 4.23); studyType: randomized_experiment_volunteers; domain: study_apps | randomized study-app experiment on volunteers, learner's own interval | The learner's own group order, method, conditions, estimate, 95% interval and a causal conclusion scoped to people like the volunteers, read by nova.two-sample.transfer@1. Also accepted: Either group order, with the estimate and the interval signed for that order.; A proportion difference as a decimal or in percentage points.; A z or t critical value, and rounding, within each item's tolerance.; A conclusion worded in other ways; one the rubric cannot place goes to a person, never marked wrong. |
+| `ts-recheck-recycling-work` | recheck | 0 | `stat.two-prop-inference-from-work` | counts: 54/150 vs 70/140; estimate: -0.14; interval: (-0.253, -0.027); studyType: random_samples; domain: recycling_survey | Lakeview vs Pinecrest recycling survey, learner's own interval | The learner's own group order, method, conditions, estimate, 95% interval and conclusion, read by nova.two-sample.recheck@1. Also accepted: Either group order, with the estimate and the interval signed for that order.; A proportion difference as a decimal or in percentage points.; A z or t critical value, and rounding, within each item's tolerance.; A conclusion worded in other ways; one the rubric cannot place goes to a person, never marked wrong. |
+| `ts-delayed-riders-work` | delayed | 0 | `stat.two-prop-inference-from-work` | counts: 90/120 vs 78/130; estimate: 0.15; interval: (0.036, 0.264); studyType: random_samples; domain: rider_survey | Eastside vs Westside rider survey, learner's own interval | The learner's own group order, method, conditions, estimate, 95% interval and conclusion, read by nova.two-sample.delayed@1. Also accepted: Either group order, with the estimate and the interval signed for that order.; A proportion difference as a decimal or in percentage points.; A z or t critical value, and rounding, within each item's tolerance.; A conclusion worded in other ways; one the rubric cannot place goes to a person, never marked wrong. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `claimed_causation_from_observational_data` | Makes a causal claim from an observational survey lacking random assignment to treatments. | Contrast random sampling (generalization) with random assignment (causation) using the greenhouse transfer example. |
+| `treated_interval_containing_zero_as_proof_of_difference` | Treats an asymmetric confidence interval containing 0 as convincing evidence of a real population difference. | Re-model with the zero-centered number line showing that 0 remains a plausible true difference inside the interval. |
+| `reversed_group_subtraction_order` | Interprets a positive or negative interval/difference in the opposite group direction. | Write the subtraction expression (Group 1 - Group 2) explicitly above the interval endpoints and test the sign. |
+| `ignored_independence_or_count_condition` | Skips checking independence/count conditions, invents an equal-variance requirement, or confuses group means with every individual observation. | Review the exact two-proportion and two-mean condition checklists and distinguish population parameters from individual outcomes. |
+
+**Aids that leave the response the learner's own:**
+
+- Formula sheet, graphing/statistical calculator, and screen-reader navigable entry of the form. Standard AP Statistics tools leave the group order, condition checks, interpretation and scope of inference with the learner.
+- Read-aloud of scenario prompts and untimed response. Supports reading and processing access without supplying statistical conclusions.
+
+**Help that changes the evidence:**
+
+- Prompting whether 0 is inside the interval or identifying observational vs experimental design. Supplies target statistical reasoning; the form is then supported, never independent, and the reserve recheck (`ts-recheck-recycling-work`) is served.
+
+**Ways to answer every scored form:** Typed, dictated or AAC entry of each field, with screen-reader accessible interval entry; Keyboard or switch navigation of the form fields.
+
+**Not available, or would change what is measured:**
+
+- Rapid arithmetic computation without context interpretation: The objective measures valid condition checking, group-order reporting, and scope-of-inference interpretation in context.
+- Selecting a prewritten interpretation: The form reads the learner's own comparison and conclusion; a selected interpretation cannot show them.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+- [ ] Each evidence form asks for the learner's own work on the objective, and each criterion (listed under constructedResponses, with what it accepts) credits that work and nothing else.
+- [ ] Work a criterion cannot read is kept for educator review and is never a miss; the review note says what a reviewer judges.
+
+### Sign-off
+
+**Certified Mathematics (Statistics) teacher or curriculum specialist, registered for math, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-nova.two-sample-inference.v2-v2-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "nova.two-sample-inference.v2",
+  "contentVersion": 2,
+  "contentDigest": "406aae2693a7ce312f92bd52a259e24bc1e1459d8bbe3200939294ac13406a78",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 46. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
 
 `concept_bundle` · key `bundle.science.cells.plant-animal` · version 1 · fingerprint `40167cf3de85385ae4de48efe0177310c77ff77624703425dc02f35572ccd5b6`
 
@@ -5873,7 +6137,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 46. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
+## 47. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
 
 `concept_bundle` · key `bundle.science.ecosystems.matter-energy` · version 1 · fingerprint `850feb9cba6003f8c477139ef0ca545c9be39d69eb8d46f513098434a72bbe10`
 
@@ -5958,7 +6222,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 47. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
+## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.3.NF.A.3a` · version 1 · fingerprint `b033d7d0446ff8649e0502e769099b1abdbb438dcfdc6ccf59713a6b33946e7f`
 
@@ -6039,7 +6303,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
+## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.1.RF.4c` · version 1 · fingerprint `322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506`
 
@@ -6120,7 +6384,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
+## 50. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.5.NF.A.1` · version 1 · fingerprint `20ffeeb029e7be0b4aca20e82d44b4df695731a685c826c3f81ef18164d29588`
 
@@ -6201,7 +6465,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 50. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
+## 51. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.4.RL.1` · version 1 · fingerprint `d823c29708ac44efc2037c62ecd9fd29806e0d39e3de6166be54e7905a5273ab`
 
@@ -6282,7 +6546,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 51. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
+## 52. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.5.RI.2` · version 1 · fingerprint `6bc610304a28ad7db1635b706c394fc226045ce158548b959b1469803329e4e9`
 
@@ -6363,7 +6627,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 52. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
+## 53. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-writing.4.W.1` · version 1 · fingerprint `d563b46ed4d512ea6d24c14a9ea1e2f0dc6a619bf8e8a75c1a7078ceac753b87`
 

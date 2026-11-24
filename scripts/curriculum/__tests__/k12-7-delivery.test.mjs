@@ -348,9 +348,9 @@ describe("the committed work order", () => {
     assert.equal(index.delivery.studioPracticeWrappers.pendingReview, 2);
     assert.match(index.delivery.studioPracticeWrappers.attestation, /^owner-attested:/);
     const packet = readFileSync(join(REPO, "docs/learning-experience/content-review-packet.md"), "utf8");
-    // Six lessons; C22, C23 and C8 list version 2 of three of them beside
-    // version 1, each its own review item keyed by its template id.
-    assert.equal(index.delivery.scoredLessons.length, 9);
+    // Six lessons; C22, C23, C8 and C24 list version 2 of four of them
+    // beside version 1, each its own review item keyed by its template id.
+    assert.equal(index.delivery.scoredLessons.length, 10);
     for (const l of index.delivery.scoredLessons) {
       assert.equal(l.reviewStatus, "draft_pending_review");
       assert.equal(l.reviewKey, l.version === 1 ? l.key : l.id);

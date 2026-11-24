@@ -19,7 +19,14 @@
  * educator and an access specialist review before serving as graph evidence.
  */
 import type { Step } from "../types.js";
+import { projectEvidenceForm, type ConstructedResponseDefinition } from "../constructed-response-scoring.js";
 import type { ScoredForm, ScoredLessonDefinition } from "./forms.js";
+import {
+  NOVA_TWO_SAMPLE_CHECK_FORM,
+  NOVA_TWO_SAMPLE_DELAYED_FORM,
+  NOVA_TWO_SAMPLE_RECHECK_FORM,
+  NOVA_TWO_SAMPLE_TRANSFER_FORM,
+} from "./nova-two-sample-inference-forms.js";
 
 const TARGET = "aivo.math.12.two-sample-inference";
 const KEY = "nova.two-sample-inference";
@@ -617,4 +624,248 @@ export const NOVA_TWO_SAMPLE_INFERENCE: ScoredLessonDefinition = {
     ],
   },
   replacesStudioPractice: null,
+};
+
+/* ------------------------------------------------------------------------ */
+/* Version 2 (C24): the independent check, the transfer item and the reserve  */
+/* forms are answered with the learner's own comparison and conclusion.       */
+/* ------------------------------------------------------------------------ */
+//
+// Version 1 offered prewritten interpretations as choices. In version 2 the
+// learner reports the group order, the method and why it fits, the
+// conditions, the point estimate, the 95% interval and a conclusion the
+// sampling design supports, each read on its own (definitions in
+// `nova-two-sample-inference-forms.ts`). Either group order is accepted with
+// its sign. Every item uses new data: two independent random surveys for the
+// check, the recheck and the delayed form, and a randomized experiment on
+// volunteers for the transfer item. The model, the guided item, its reteach
+// and the two-mean practice are version 1's, unchanged.
+//
+// Version 1 stays registered for the sessions prepared on it. Both versions
+// pass the one serving gate (`scoredLessonServingGate`): either is offered
+// only to a learner enrolled in one of the course-scope courses (AP
+// Statistics, Statistics); version 2 only on a client that declares it
+// renders evidence forms, and any other client of an enrolled learner is
+// offered version 1 (`servableScoredLessonTemplates`).
+
+const VERSION_2 = 2;
+
+/** A step answered by the learner's own work in an evidence form: no key, no hint, no worked alternative. */
+function formStep(definition: ConstructedResponseDefinition, step: Omit<Step, "kind" | "hints" | "evidenceForm" | "objectiveRole" | "constructId" | "stage">): Step {
+  return {
+    stage: "show",
+    kind: "mcq",
+    hints: [],
+    objectiveRole: "target",
+    constructId: TARGET,
+    ...step,
+    evidenceForm: projectEvidenceForm(definition),
+  } as Step;
+}
+
+const CHECK_V2 = formStep(NOVA_TWO_SAMPLE_CHECK_FORM, {
+  id: "ts-check-bike-lane-work",
+  purpose: "independent_check",
+  isCheck: true,
+  noHintPenalty: true,
+  prompt:
+    "Your turn, on your own. Separate random samples of residents in two towns were asked whether they support a new bike lane: 118 of 200 Riverside residents and 81 of 180 Hillcrest residents said yes. Estimate the difference between the two towns' population proportions with a 95% confidence interval, and say what you can conclude.",
+  simplePrompt: "Riverside: 118 of 200 said yes. Hillcrest: 81 of 180 said yes. Random samples. Build a 95% interval for the difference and conclude.",
+  visual: {
+    type: "passage",
+    sentences: [
+      "Riverside: random sample of 200 residents, 118 said yes.",
+      "Hillcrest: random sample of 180 residents, 81 said yes.",
+      "The two samples were taken separately.",
+    ],
+  },
+  feedbackRight: "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to what random samples can show.",
+  masteryDelta: 12,
+});
+
+const TRANSFER_V2 = formStep(NOVA_TWO_SAMPLE_TRANSFER_FORM, {
+  id: "ts-transfer-study-apps-work",
+  purpose: "transfer",
+  prompt:
+    "A new kind of study. 64 student volunteers were randomly assigned to one of two study apps for four weeks: 32 used a Flashcard app and 32 used a Quiz app. Their score gains: Flashcard app mean 14.2 points (SD 3.1), Quiz app mean 11.6 points (SD 3.4); neither group's gains were strongly skewed. Estimate the difference in mean gains with a 95% confidence interval, and say what you can conclude, and about whom.",
+  simplePrompt: "Volunteers randomly assigned. Flashcard app: n = 32, mean 14.2, SD 3.1. Quiz app: n = 32, mean 11.6, SD 3.4. Build a 95% interval and conclude.",
+  visual: {
+    type: "passage",
+    sentences: [
+      "Flashcard app: 32 volunteers, mean gain 14.2 points, SD 3.1.",
+      "Quiz app: 32 volunteers, mean gain 11.6 points, SD 3.4.",
+      "Volunteers were randomly assigned to an app.",
+    ],
+  },
+  feedbackRight: "You used the randomized design for what it supports, and kept the conclusion to people like these volunteers.",
+  masteryDelta: 12,
+});
+
+const RECHECK_V2 = formStep(NOVA_TWO_SAMPLE_RECHECK_FORM, {
+  id: "ts-recheck-recycling-work",
+  purpose: "independent_check",
+  isCheck: true,
+  noHintPenalty: true,
+  prompt:
+    "A fresh one, on your own. Separate random samples of households were asked whether they use a curbside recycling bin every week: 54 of 150 Lakeview households and 70 of 140 Pinecrest households said yes. Estimate the difference between the two population proportions with a 95% confidence interval, and say what you can conclude.",
+  simplePrompt: "Lakeview: 54 of 150 said yes. Pinecrest: 70 of 140 said yes. Random samples. Build a 95% interval for the difference and conclude.",
+  visual: {
+    type: "passage",
+    sentences: [
+      "Lakeview: random sample of 150 households, 54 said yes.",
+      "Pinecrest: random sample of 140 households, 70 said yes.",
+      "The two samples were taken separately.",
+    ],
+  },
+  feedbackRight: "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to the two sampled populations.",
+  masteryDelta: 12,
+});
+
+const DELAYED_V2 = formStep(NOVA_TWO_SAMPLE_DELAYED_FORM, {
+  id: "ts-delayed-riders-work",
+  purpose: "retention",
+  isCheck: true,
+  noHintPenalty: true,
+  prompt:
+    "Separate random samples of bus riders on two routes were asked whether their bus usually arrives on time: 90 of 120 Eastside riders and 78 of 130 Westside riders said yes. Estimate the difference between the two population proportions with a 95% confidence interval, and say what you can conclude.",
+  simplePrompt: "Eastside: 90 of 120 said yes. Westside: 78 of 130 said yes. Random samples. Build a 95% interval for the difference and conclude.",
+  visual: {
+    type: "passage",
+    sentences: [
+      "Eastside: random sample of 120 riders, 90 said yes.",
+      "Westside: random sample of 130 riders, 78 said yes.",
+      "The two samples were taken separately.",
+    ],
+  },
+  feedbackRight: "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to the two sampled populations.",
+  masteryDelta: 12,
+});
+
+/** A form record for a step answered in an evidence form: scored by the registered definition the step's form names. */
+function workForm(form: Omit<ScoredForm, "construct" | "scoring">, description: string, variants: string[]): ScoredForm {
+  return {
+    construct: TARGET,
+    ...form,
+    scoring: {
+      rule: "constructed_response",
+      description,
+      acceptableVariants: variants,
+    },
+  };
+}
+
+const WORK_VARIANTS = [
+  "Either group order, with the estimate and the interval signed for that order.",
+  "A proportion difference as a decimal or in percentage points.",
+  "A z or t critical value, and rounding, within each item's tolerance.",
+  "A conclusion worded in other ways; one the rubric cannot place goes to a person, never marked wrong.",
+];
+
+const FORMS_V2: ScoredForm[] = [
+  ...FORMS.filter((form) => form.role === "guided" || form.role === "guided_reteach" || form.role === "practice"),
+  workForm(
+    {
+      formId: CHECK_V2.id,
+      role: "independent",
+      evidenceStatement: 0,
+      family: "stat.two-prop-inference-from-work",
+      parameters: { counts: "118/200 vs 81/180", estimate: 0.14, interval: "(0.040, 0.240)", studyType: "random_samples", domain: "bike_lane_survey" },
+      context: "Riverside vs Hillcrest bike-lane survey, learner's own interval",
+      stimulusFingerprint: "aivo.math.12.2samp:work:bike-lane:riverside-hillcrest",
+      disclosure: [["0.04", "0.24"], ["4 and 24 percentage points"]],
+    },
+    "The learner's own group order, method, conditions, estimate, 95% interval and conclusion, read by nova.two-sample.check@1.",
+    WORK_VARIANTS,
+  ),
+  workForm(
+    {
+      formId: TRANSFER_V2.id,
+      role: "transfer",
+      evidenceStatement: 1,
+      family: "stat.two-mean-experiment-from-work",
+      parameters: { means: "14.2 vs 11.6", sds: "3.1 vs 3.4", n: "32 vs 32", estimate: 2.6, interval: "(0.97, 4.23)", studyType: "randomized_experiment_volunteers", domain: "study_apps" },
+      context: "randomized study-app experiment on volunteers, learner's own interval",
+      stimulusFingerprint: "aivo.math.12.2samp:work:study-apps:flashcard-quiz",
+      disclosure: [["0.97", "4.23"], ["1.0 to 4.2"]],
+    },
+    "The learner's own group order, method, conditions, estimate, 95% interval and a causal conclusion scoped to people like the volunteers, read by nova.two-sample.transfer@1.",
+    WORK_VARIANTS,
+  ),
+  workForm(
+    {
+      formId: RECHECK_V2.id,
+      role: "recheck",
+      evidenceStatement: 0,
+      family: "stat.two-prop-inference-from-work",
+      parameters: { counts: "54/150 vs 70/140", estimate: -0.14, interval: "(-0.253, -0.027)", studyType: "random_samples", domain: "recycling_survey" },
+      context: "Lakeview vs Pinecrest recycling survey, learner's own interval",
+      stimulusFingerprint: "aivo.math.12.2samp:work:recycling:lakeview-pinecrest",
+      disclosure: [["-0.25", "-0.03"], ["0.03 and 0.25"]],
+    },
+    "The learner's own group order, method, conditions, estimate, 95% interval and conclusion, read by nova.two-sample.recheck@1.",
+    WORK_VARIANTS,
+  ),
+  workForm(
+    {
+      formId: DELAYED_V2.id,
+      role: "delayed",
+      evidenceStatement: 0,
+      family: "stat.two-prop-inference-from-work",
+      parameters: { counts: "90/120 vs 78/130", estimate: 0.15, interval: "(0.036, 0.264)", studyType: "random_samples", domain: "rider_survey" },
+      context: "Eastside vs Westside rider survey, learner's own interval",
+      stimulusFingerprint: "aivo.math.12.2samp:work:riders:eastside-westside",
+      disclosure: [["0.036", "0.264"], ["0.04", "0.26"]],
+    },
+    "The learner's own group order, method, conditions, estimate, 95% interval and conclusion, read by nova.two-sample.delayed@1.",
+    WORK_VARIANTS,
+  ),
+];
+
+const LESSON_V1 = NOVA_TWO_SAMPLE_INFERENCE.template.lesson;
+
+export const NOVA_TWO_SAMPLE_INFERENCE_V2: ScoredLessonDefinition = {
+  ...NOVA_TWO_SAMPLE_INFERENCE,
+  version: VERSION_2,
+  template: {
+    ...NOVA_TWO_SAMPLE_INFERENCE.template,
+    id: `${KEY}.v${VERSION_2}`,
+    version: VERSION_2,
+    scoredLesson: { key: KEY, version: VERSION_2 },
+    lesson: {
+      ...LESSON_V1,
+      byEnd: "You will compare two independent groups yourself: name the order, check conditions, build an interval, and state a conclusion the study design supports.",
+      steps: LESSON_V1.steps.map((step) => {
+        if (step.id === INDEPENDENT_CHECK.id) return CHECK_V2;
+        if (step.id === TRANSFER.id) return TRANSFER_V2;
+        return step;
+      }),
+    },
+  },
+  forms: FORMS_V2,
+  reserve: { recheck: [RECHECK_V2], delayed: [DELAYED_V2] },
+  aids: {
+    preserveIndependence: [
+      { aid: "Formula sheet, graphing/statistical calculator, and screen-reader navigable entry of the form", effect: "Standard AP Statistics tools leave the group order, condition checks, interpretation and scope of inference with the learner." },
+      { aid: "Read-aloud of scenario prompts and untimed response", effect: "Supports reading and processing access without supplying statistical conclusions." },
+    ],
+    changeEvidence: [
+      { aid: "Prompting whether 0 is inside the interval or identifying observational vs experimental design", effect: "Supplies target statistical reasoning; the form is then supported, never independent, and the reserve recheck (`ts-recheck-recycling-work`) is served." },
+    ],
+  },
+  responseMethods: {
+    supported: [
+      "Typed, dictated or AAC entry of each field, with screen-reader accessible interval entry",
+      "Keyboard or switch navigation of the form fields",
+    ],
+    notSupported: [
+      {
+        method: "Rapid arithmetic computation without context interpretation",
+        reason: "The objective measures valid condition checking, group-order reporting, and scope-of-inference interpretation in context.",
+      },
+      {
+        method: "Selecting a prewritten interpretation",
+        reason: "The form reads the learner's own comparison and conclusion; a selected interpretation cannot show them.",
+      },
+    ],
+  },
 };

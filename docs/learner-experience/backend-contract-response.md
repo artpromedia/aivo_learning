@@ -29,7 +29,7 @@ production or a device.
 | R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
 | R10 Today resume target | Merged, opt-in per request | CR-C | `target.resume` and `target.rewards`; see R10 |
-| R11 secondary evidence forms | Contract and scorer merged; Grade 8 debugging (C22) and Grade 10 planning (C23) serve forms to clients that declare `evidence_form` | C17, then C8, C22–C24 | `step.evidenceForm`; the response rides in `work`; see R11 |
+| R11 secondary evidence forms | Contract and scorer merged; Grade 8 debugging (C22), Grade 10 planning (C23), Grade 11 calculus (C8) and Grade 12 statistics (C24) serve forms to clients that declare `evidence_form` | C17, then C8, C22–C24 | `step.evidenceForm`; the response rides in `work`; declare `clientCapabilities.evidence_form: true` on prepare; see R11 |
 | R12 unscored skip or defer | Merged | C6, CR-A | on `POST …/answer`, not a new route |
 | R13 generated studio task | Merged for four of the seven actions | C9 | `studioTask`, contract `aivo.studio-task.v1`; see R13 |
 | R14 studio response, review, resume | Merged | C16, C17 | a `studio` field on `PUT …/task-draft` and `POST …/answer`, not new routes; see R14 |
@@ -1289,11 +1289,11 @@ from `Work` to it (`studioResponseFromWork`).
   storage and the speech relay configured, which is not available in the
   backend environment. It belongs in the release matrix (C12).
 
-### R11. Secondary evidence forms (C17, C22 and C23 merged; C8 and C24 not started)
+### R11. Secondary evidence forms (C17, C8, C22, C23 and C24 merged)
 
-The contract and the scorer are merged. The Grade 8 debugging and Grade 10
-planning lessons serve forms (see "Lessons that serve a form" below); the
-calculus and statistics definitions are separate orders.
+The contract and the scorer are merged. Four scored lessons serve forms:
+Grade 8 debugging, Grade 10 planning, Grade 11 calculus and Grade 12
+statistics (see "Lessons that serve a form" below).
 
 A step that asks for the learner's own work on a fresh independent check
 carries:
@@ -1340,11 +1340,12 @@ of them the step closes unscored. A response an accessible route gives
 (`inputMode: "aac"`, `"switch"`, `"partner"`) earns what the same response
 earns typed.
 
-#### Lessons that serve a form (C22, C23)
+#### Lessons that serve a form (C22, C23, C8, C24)
 
-Two scored lessons now have a version 2 whose independent check, transfer
-item and reserve forms are evidence forms. Version 1 (selections) stays
-registered and is what every client gets unless it declares the renderer:
+Four scored lessons now have a version 2 whose independent check, transfer
+item and reserve forms are evidence forms (`kind` stays `"mcq"`, `choices`
+is absent). Version 1 (selections) stays registered and is what every
+client gets unless it declares the renderer:
 
 ```
 POST /api/learning/lesson-shell/prepare
@@ -1359,10 +1360,32 @@ then; a client that cannot render a form and is resumed onto a version 2
 session gets `recorded` / `form_response_required` for a tap and is never
 marked wrong.
 
+All four go through one serving gate at prepare, with the one capability
+name above:
+
+- **Renderer.** Version 2 is selected only for a client that declares
+  `evidence_form: true`; any other client is selected version 1.
+- **Course.** A lesson whose course scope names courses (any assignment
+  status other than `band_sequence_validated`) is offered, at either
+  version, only to a learner enrolled in one of them, read from the class's
+  resolved course and the learner's active classroom enrollments. Of the
+  four, only the calculus lesson (Calculus or AP Calculus AB) and the
+  statistics lesson (AP Statistics or Statistics) carry such a scope; the
+  Pixel and Compass lessons carry none and are served as before. A learner
+  who is not enrolled is selected neither version and gets what the
+  objective served before scored lessons (studio practice or the authored
+  rotation); nothing new is shown.
+
+A version the gate withholds is logged by reason code
+(`lesson_shell.scored_lesson_withheld`, `evidence_form_unsupported` or
+`course_not_enrolled`); nothing about it is sent to the client.
+
 | Lesson | Version 2 template | Forms (`formId@version`) |
 | --- | --- | --- |
 | Pixel, Grade 8, `csta.2-AP-17` | `pixel.debug-boundary-error.v2` | `pixel.debug-test-table@1` (check), `.transfer@1`, `.recheck@1`, `.delayed@1` |
 | Compass, Grade 10, `aivo.executive-function.10.replan-on-constraint` | `compass.replan-on-constraint.v2` | `compass.replan-schedule@1` (check), `.transfer@1`, `.recheck@1`, `.delayed@1` |
+| Nova, Grade 11, `aivo.math.11.derivative-as-limit` (Calculus, AP Calculus AB) | `nova.derivative-as-limit.v2` | `nova.derivative-limit.check@1`, `.transfer@1`, `.recheck@1`, `.delayed@1` |
+| Nova, Grade 12, `aivo.math.12.two-sample-inference` (AP Statistics, Statistics) | `nova.two-sample-inference.v2` | `nova.two-sample.check@1`, `.transfer@1`, `.recheck@1`, `.delayed@1` |
 
 Debugging form fields: `tests` (table, 5 rows by 3 columns: input list,
 expected result, what the program does) and `repair` (text). The program
@@ -1372,6 +1395,14 @@ one row per day with `rowLabels` "Day 1"…, one column per person) and
 `tradeoff` (text). The tasks, the old plan and the deadline are printed in
 `visual.passage`. `workEvidence.feedback.cue` may name a row or a day ("Trace
 row 2 again…", "Look at Day 4…"); its `target` is the field.
+
+Calculus form fields: `steps` (table, 3 rows by 2 columns: `Step h`, `Secant
+slope`), `quotient` (text), `limit` (number; the transfer item expects a
+unit typed with it, e.g. `7 m/s`) and `meaning` (text). Statistics form
+fields: `difference` (text), `method` (text), `conditions` (text),
+`estimate` (number), `interval` (interval) and `conclusion` (text). A table
+row may be left empty (two filled rows are enough). An estimate or interval
+may be typed as a proportion (`0.14`) or in percentage points (`14`, `14%`).
 
 ## Related merged behaviour the client will notice
 

@@ -1679,6 +1679,10 @@
           "minCases": 8
         },
         {
+          "file": "tests/c24-two-sample-forms.integration.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
           "minCases": 1
         },

@@ -4197,6 +4197,7 @@ No record is committed, so no review is counted: each lesson is disabled by its 
 | `aivo.math.11.derivative-as-limit` | `nova.derivative-as-limit.v1` | `nova.derivative-as-limit` v1 | `814061a637202f35` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 | `aivo.math.11.derivative-as-limit` | `nova.derivative-as-limit.v2` | `nova.derivative-as-limit` v2 | `59f12d418a7cfa6b` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 | `aivo.math.12.two-sample-inference` | `nova.two-sample-inference.v1` | `nova.two-sample-inference` v1 | `7d8096c37effe3fd` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `aivo.math.12.two-sample-inference` | `nova.two-sample-inference.v2` | `nova.two-sample-inference` v2 | `406aae2693a7ce31` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 
 ## Work owed, by kind
 

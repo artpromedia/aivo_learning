@@ -17,7 +17,7 @@ import type { ScoredForm, ScoredLessonDefinition } from "./forms.js";
 import { COMPASS_REPLAN_CONSTRAINT, COMPASS_REPLAN_CONSTRAINT_V2 } from "./compass-replan-constraint.js";
 import { NOVA_DERIVATIVE_LIMIT, NOVA_DERIVATIVE_LIMIT_V2 } from "./nova-derivative-limit.js";
 import { NOVA_EQUIVALENT_FRACTIONS } from "./nova-equivalent-fractions.js";
-import { NOVA_TWO_SAMPLE_INFERENCE } from "./nova-two-sample-inference.js";
+import { NOVA_TWO_SAMPLE_INFERENCE, NOVA_TWO_SAMPLE_INFERENCE_V2 } from "./nova-two-sample-inference.js";
 import { PIXEL_DEBUG_BOUNDARY, PIXEL_DEBUG_BOUNDARY_V2 } from "./pixel-debug-boundary.js";
 import { SAGE_SELF_CORRECT } from "./sage-self-correct.js";
 import { scoredLessonServingGate, type ScoredLessonEligibility } from "./serving-gate.js";
@@ -44,6 +44,8 @@ export const SCORED_LESSON_DEFINITIONS: readonly ScoredLessonDefinition[] = [
   NOVA_TWO_SAMPLE_INFERENCE,
   // C8: the checks are the learner's own secant table, quotient, limit and meaning (constructed-response/v1).
   NOVA_DERIVATIVE_LIMIT_V2,
+  // C24: the checks are the learner's own two-sample comparison and conclusion (constructed-response/v1).
+  NOVA_TWO_SAMPLE_INFERENCE_V2,
 ];
 
 export interface ScoredLessonSet {

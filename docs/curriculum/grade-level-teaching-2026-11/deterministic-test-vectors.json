@@ -56,7 +56,7 @@
           "grade": "12",
           "skillId": "aivo.math.12.two-sample-inference",
           "eligibility": { "enrolledCourses": ["AP Statistics"], "evidenceForms": true },
-          "expectedTemplateId": "nova.two-sample-inference.v1",
+          "expectedTemplateId": "nova.two-sample-inference.v2",
           "expectedCourseStatus": "elective_when_assigned"
         },
         {
@@ -65,7 +65,7 @@
           "grade": "12",
           "skillId": "aivo.math.11.derivative-as-limit",
           "eligibility": { "enrolledCourses": ["Calculus"], "evidenceForms": true },
-          "mustNotSelectTemplateId": "nova.two-sample-inference.v1"
+          "mustNotSelectTemplateId": "nova.two-sample-inference.v2"
         }
       ]
     },
@@ -162,7 +162,8 @@
         "nova.two-sample-inference.v1",
         "pixel.debug-boundary-error.v2",
         "compass.replan-on-constraint.v2",
-        "nova.derivative-as-limit.v2"
+        "nova.derivative-as-limit.v2",
+        "nova.two-sample-inference.v2"
       ]
     },
     {
@@ -195,7 +196,7 @@
     {
       "id": "V13-pending-human-review-stays-draft",
       "category": "review_gate_honesty",
-      "expectedScoredLessonCount": 9,
+      "expectedScoredLessonCount": 10,
       "expectedReviewStatus": "draft_pending_review",
       "expectedQualifiedScoredCount": 0
     },

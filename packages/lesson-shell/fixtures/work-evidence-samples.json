@@ -2,6 +2,598 @@
   "contract": "work-evidence/v1",
   "note": "Sample answer responses observed by learning-svc tests/c17-*.integration.test.ts over Postgres (stub generation, synthetic work). Session ids, attempt keys, digests, receipt ids and times are placeholders. Rewrite with UPDATE_WORK_EVIDENCE_SAMPLES=1.",
   "samples": {
+    "c24.check.correct-arithmetic-unsupported-claim": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try — let's look again.",
+        "validity": "valid",
+        "reasonCode": "criterion_not_met",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "ts-check-bike-lane-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "criterion_not_met",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.two-sample.check",
+              "version": 1
+            },
+            "rubricId": "nova.two-sample.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "ts-check-bike-lane-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "nova.two-sample.check@1",
+          "criteria": [
+            {
+              "id": "group-order",
+              "outcome": "met"
+            },
+            {
+              "id": "method",
+              "outcome": "met"
+            },
+            {
+              "id": "conditions",
+              "outcome": "met"
+            },
+            {
+              "id": "estimate",
+              "outcome": "met"
+            },
+            {
+              "id": "interval",
+              "outcome": "met"
+            },
+            {
+              "id": "conclusion",
+              "outcome": "not_met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "conclusion",
+            "target": {
+              "kind": "field",
+              "id": "conclusion"
+            },
+            "cue": "An interval describes each group as a whole. Does it tell you about every single one?"
+          }
+        }
+      }
+    },
+    "c24.check.hinted-revision": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 6,
+        "feedback": "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to what random samples can show.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "supported",
+          "lessonSessionId": "<session>",
+          "stepId": "ts-check-bike-lane-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 1,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": true,
+          "reasonCode": "hint_used",
+          "recordedAt": "<time>",
+          "assistance": "cue",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.two-sample.check",
+              "version": 1
+            },
+            "rubricId": "nova.two-sample.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "ts-check-bike-lane-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "supported_success",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "supported_success",
+          "rubricId": "nova.two-sample.check@1",
+          "criteria": [
+            {
+              "id": "group-order",
+              "outcome": "met"
+            },
+            {
+              "id": "method",
+              "outcome": "met"
+            },
+            {
+              "id": "conditions",
+              "outcome": "met"
+            },
+            {
+              "id": "estimate",
+              "outcome": "met"
+            },
+            {
+              "id": "interval",
+              "outcome": "met"
+            },
+            {
+              "id": "conclusion",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c24.check.outside-rubric": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your response is saved. We can check the idea another way.",
+        "validity": "unscored",
+        "reasonCode": "outside_rubric_review",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "ts-check-bike-lane-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "outside_rubric_review",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.two-sample.check",
+              "version": 1
+            },
+            "rubricId": "nova.two-sample.check@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "ts-check-bike-lane-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "outside_rubric_review",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "outside_rubric_review",
+          "rubricId": "nova.two-sample.check@1",
+          "criteria": [
+            {
+              "id": "group-order",
+              "outcome": "met"
+            },
+            {
+              "id": "method",
+              "outcome": "met"
+            },
+            {
+              "id": "conditions",
+              "outcome": "met"
+            },
+            {
+              "id": "estimate",
+              "outcome": "met"
+            },
+            {
+              "id": "interval",
+              "outcome": "met"
+            },
+            {
+              "id": "conclusion",
+              "outcome": "outside_rubric"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c24.check.reversed-order-consistent-sign": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to what random samples can show.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "ts-check-bike-lane-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.two-sample.check",
+              "version": 1
+            },
+            "rubricId": "nova.two-sample.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "ts-check-bike-lane-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "nova.two-sample.check@1",
+          "criteria": [
+            {
+              "id": "group-order",
+              "outcome": "met"
+            },
+            {
+              "id": "method",
+              "outcome": "met"
+            },
+            {
+              "id": "conditions",
+              "outcome": "met"
+            },
+            {
+              "id": "estimate",
+              "outcome": "met"
+            },
+            {
+              "id": "interval",
+              "outcome": "met"
+            },
+            {
+              "id": "conclusion",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c24.check.unjustified-causal-claim": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try — let's look again.",
+        "validity": "valid",
+        "reasonCode": "criterion_not_met",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "ts-check-bike-lane-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "criterion_not_met",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.two-sample.check",
+              "version": 1
+            },
+            "rubricId": "nova.two-sample.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "ts-check-bike-lane-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "nova.two-sample.check@1",
+          "criteria": [
+            {
+              "id": "group-order",
+              "outcome": "met"
+            },
+            {
+              "id": "method",
+              "outcome": "met"
+            },
+            {
+              "id": "conditions",
+              "outcome": "met"
+            },
+            {
+              "id": "estimate",
+              "outcome": "met"
+            },
+            {
+              "id": "interval",
+              "outcome": "met"
+            },
+            {
+              "id": "conclusion",
+              "outcome": "not_met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "conclusion",
+            "target": {
+              "kind": "field",
+              "id": "conclusion"
+            },
+            "cue": "These groups were surveyed, not assigned. Can this study show that one thing causes another?"
+          }
+        }
+      }
+    },
+    "c24.check.valid-interval-interpretation": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "You named the order, checked the conditions, matched the sign to your order, and kept your conclusion to what random samples can show.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "ts-check-bike-lane-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.two-sample.check",
+              "version": 1
+            },
+            "rubricId": "nova.two-sample.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "ts-check-bike-lane-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "nova.two-sample.check@1",
+          "criteria": [
+            {
+              "id": "group-order",
+              "outcome": "met"
+            },
+            {
+              "id": "method",
+              "outcome": "met"
+            },
+            {
+              "id": "conditions",
+              "outcome": "met"
+            },
+            {
+              "id": "estimate",
+              "outcome": "met"
+            },
+            {
+              "id": "interval",
+              "outcome": "met"
+            },
+            {
+              "id": "conclusion",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c24.transfer.fresh-unaided": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "You used the randomized design for what it supports, and kept the conclusion to people like these volunteers.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "ts-transfer-study-apps-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.two-sample.transfer",
+              "version": 1
+            },
+            "rubricId": "nova.two-sample.transfer@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "ts-transfer-study-apps-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "nova.two-sample.transfer@1",
+          "criteria": [
+            {
+              "id": "group-order",
+              "outcome": "met"
+            },
+            {
+              "id": "method",
+              "outcome": "met"
+            },
+            {
+              "id": "conditions",
+              "outcome": "met"
+            },
+            {
+              "id": "estimate",
+              "outcome": "met"
+            },
+            {
+              "id": "interval",
+              "outcome": "met"
+            },
+            {
+              "id": "conclusion",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
     "c8.check.6-with-work": {
       "status": 200,
       "body": {

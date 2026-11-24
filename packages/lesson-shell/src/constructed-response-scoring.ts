@@ -47,6 +47,7 @@ import { DEBUG_TEST_TABLE_DEFINITIONS } from "./constructed-response-debug-test-
 import { REPLAN_DEFINITIONS } from "./constructed-response-replan.js";
 import { RubricPatternError, compilePattern, matchesAny } from "./task-support/rubric.js";
 import { NOVA_DERIVATIVE_LIMIT_DEFINITIONS } from "./scored-lessons/nova-derivative-limit-forms.js";
+import { NOVA_TWO_SAMPLE_INFERENCE_DEFINITIONS } from "./scored-lessons/nova-two-sample-inference-forms.js";
 
 export const CONSTRUCTED_RESPONSE_SCORER_VERSION = "constructed-response-scorer/1" as const;
 
@@ -544,6 +545,8 @@ export const CONSTRUCTED_RESPONSE_DEFINITIONS: readonly ConstructedResponseDefin
   ...REPLAN_DEFINITIONS,
   // C8: Grade 11 derivative as a limit from the learner's own work (`aivo.math.11.derivative-as-limit`).
   ...NOVA_DERIVATIVE_LIMIT_DEFINITIONS,
+  // C24: Grade 12 two-sample inference from the learner's own comparison (`aivo.math.12.two-sample-inference`).
+  ...NOVA_TWO_SAMPLE_INFERENCE_DEFINITIONS,
 ];
 
 /**
@@ -561,6 +564,8 @@ export const CONSTRUCTED_RESPONSE_DEFINITIONS_BY_OBJECTIVE: Readonly<Record<stri
   "aivo.executive-function.10.replan-on-constraint": REPLAN_DEFINITIONS.map(evidenceFormTag),
   // C8
   "aivo.math.11.derivative-as-limit": NOVA_DERIVATIVE_LIMIT_DEFINITIONS.map(evidenceFormTag),
+  // C24
+  "aivo.math.12.two-sample-inference": NOVA_TWO_SAMPLE_INFERENCE_DEFINITIONS.map(evidenceFormTag),
 };
 
 /** The definition tags registered for an objective (empty when none is). */

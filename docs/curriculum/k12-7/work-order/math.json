@@ -118409,6 +118409,47 @@
         "responseMethodsNotSupported": [
          "Rapid arithmetic computation without context interpretation"
         ]
+       },
+       {
+        "kind": "scored_lesson",
+        "id": "nova.two-sample-inference.v2",
+        "version": 2,
+        "gradeBand": "12",
+        "locale": "en",
+        "passedCompletenessGate": true,
+        "gate": "AIVO_FEATURE_SCORED_LESSONS",
+        "gateOpenInCommittedConfig": false,
+        "review": {
+         "kind": "scored_lesson_forms",
+         "key": "nova.two-sample-inference.v2",
+         "contentVersion": 2,
+         "contentDigest": "406aae2693a7ce312f92bd52a259e24bc1e1459d8bbe3200939294ac13406a78",
+         "status": "draft_pending_review",
+         "requiredGroups": [
+          "subject_teacher (registered for the subject)",
+          "access_specialist"
+         ],
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
+        },
+        "forms": {
+         "guided": 1,
+         "guided_reteach": 1,
+         "practice": 1,
+         "independent": 1,
+         "transfer": 1,
+         "recheck": 1,
+         "delayed": 1
+        },
+        "responseMethods": [
+         "Typed, dictated or AAC entry of each field, with screen-reader accessible interval entry",
+         "Keyboard or switch navigation of the form fields"
+        ],
+        "responseMethodsNotSupported": [
+         "Rapid arithmetic computation without context interpretation",
+         "Selecting a prewritten interpretation"
+        ]
        }
       ],
       "eligibleToServe": false,
@@ -118422,7 +118463,9 @@
       "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
       "responseMethods": [
        "Touch, keyboard, or switch selection of statistical interpretations",
-       "Screen-reader accessible interval notation and condition summaries"
+       "Screen-reader accessible interval notation and condition summaries",
+       "Typed, dictated or AAC entry of each field, with screen-reader accessible interval entry",
+       "Keyboard or switch navigation of the form fields"
       ]
      }
     ],
@@ -118442,10 +118485,10 @@
      "rubricActivities": 1
     },
     "scoredLesson": {
-     "independent": 1,
-     "transfer": 1,
-     "reserveRecheck": 1,
-     "reserveDelayed": 1
+     "independent": 2,
+     "transfer": 2,
+     "reserveRecheck": 2,
+     "reserveDelayed": 2
     },
     "delayedFormAvailable": true,
     "assessmentItemsAcceptedForImport": 0

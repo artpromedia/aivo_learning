@@ -217,6 +217,19 @@
     "reviewBasis": "no review record is committed for scored lessons",
     "gate": "AIVO_FEATURE_SCORED_LESSONS",
     "passedCompletenessGate": true
+   },
+   {
+    "skill": "aivo.math.12.two-sample-inference",
+    "id": "nova.two-sample-inference.v2",
+    "key": "nova.two-sample-inference",
+    "reviewKey": "nova.two-sample-inference.v2",
+    "version": 2,
+    "contentDigest": "406aae2693a7ce312f92bd52a259e24bc1e1459d8bbe3200939294ac13406a78",
+    "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
+    "gate": "AIVO_FEATURE_SCORED_LESSONS",
+    "passedCompletenessGate": true
    }
   ],
   "scoredLessonReviewRecord": null,
@@ -44736,7 +44749,7 @@
    "file": "work-order/math.json",
    "rows": 549,
    "remaining": 0,
-   "sha256": "6e056a6c9686eacbef89774070e2145d4e004d2c579b8c7a299c7da100ca1b1c"
+   "sha256": "23472e45c46f3f614497a79543ad69545e088f0e5e882b8cba8bc91350e1e63f"
   },
   {
    "subject": "music",
