@@ -306,7 +306,9 @@ export const householdOwnershipCases = pgTable(
       .references(() => users.id),
     kind: varchar('kind', { length: 16 }).notNull(),
     proposedSuccessorId: uuid('proposed_successor_id').references(() => users.id),
-    affectedLearnerIds: uuid('affected_learner_ids').array().notNull(),
+    // DB column learner_ids (0435): the shared erasure-fence function and
+    // 0353's fence loop recognize the roster array by that name.
+    affectedLearnerIds: uuid('learner_ids').array().notNull(),
     successorVerifiedAllLearners: boolean('successor_verified_all_learners').notNull().default(false),
     status: varchar('status', { length: 16 }).notNull().default('pending'),
     revision: integer('revision').notNull().default(1),

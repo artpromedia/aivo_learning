@@ -29,11 +29,14 @@
  */
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { createDb } from "../index.js";
 import { learnerAdaptiveProfiles } from "../schema/adaptive.js";
+import { learners } from "../schema/learners.js";
+import { tenants } from "../schema/tenants.js";
+import { users } from "../schema/users.js";
 import {
   selectGoverningRevision,
   selectNewerRevisionContext,
@@ -52,6 +55,7 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let db: any;
   const learnerIds: string[] = [];
+  const tenantIds: string[] = [];
 
   function revision(
     tenantId: string,
@@ -72,10 +76,28 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
     };
   }
 
-  function newLearner() {
+  // The selector's discovery gate (0433) fails closed for a learner id with
+  // no learners row under the tenant, so every fixture learner is a real one.
+  async function newLearner() {
     const learnerId = randomUUID();
+    const tenantId = randomUUID();
     learnerIds.push(learnerId);
-    return { tenantId: randomUUID(), learnerId };
+    tenantIds.push(tenantId);
+    const parentId = randomUUID();
+    const userId = randomUUID();
+    await db.execute(
+      sql`INSERT INTO tenants (id, name) VALUES (${tenantId}::uuid, ${"governed-profile fixture"})`,
+    );
+    await db.execute(
+      sql`INSERT INTO users (id, tenant_id, name, role)
+          VALUES (${parentId}::uuid, ${tenantId}::uuid, ${"Fixture Parent"}, 'PARENT'),
+                 (${userId}::uuid, ${tenantId}::uuid, ${"Fixture Learner"}, 'LEARNER')`,
+    );
+    await db.execute(
+      sql`INSERT INTO learners (id, tenant_id, user_id, parent_id, name)
+          VALUES (${learnerId}::uuid, ${tenantId}::uuid, ${userId}::uuid, ${parentId}::uuid, ${"Fixture Learner"})`,
+    );
+    return { tenantId, learnerId };
   }
 
   beforeAll(() => {
@@ -85,12 +107,17 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
   afterAll(async () => {
     if (learnerIds.length > 0) {
       await db.delete(learnerAdaptiveProfiles).where(inArray(learnerAdaptiveProfiles.learnerId, learnerIds));
+      await db.delete(learners).where(inArray(learners.id, learnerIds));
+    }
+    if (tenantIds.length > 0) {
+      await db.delete(users).where(inArray(users.tenantId, tenantIds));
+      await db.delete(tenants).where(inArray(tenants.id, tenantIds));
     }
     await db.$client?.end?.({ timeout: 2 });
   });
 
   it("finds the approved revision beneath more than ten newer pending/superseded revisions", async () => {
-    const { tenantId, learnerId } = newLearner();
+    const { tenantId, learnerId } = await newLearner();
     const [approved] = await db
       .insert(learnerAdaptiveProfiles)
       .values(revision(tenantId, learnerId, 1, "approved", "baseline"))
@@ -123,7 +150,7 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
   });
 
   it("a newer pending revision never displaces the governing one; a newer approved one does", async () => {
-    const { tenantId, learnerId } = newLearner();
+    const { tenantId, learnerId } = await newLearner();
     const [v1] = await db
       .insert(learnerAdaptiveProfiles)
       .values(revision(tenantId, learnerId, 1, "approved", "baseline"))
@@ -151,7 +178,7 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
   });
 
   it("is tenant-scoped: the same learner_id under another tenant never leaks", async () => {
-    const { tenantId, learnerId } = newLearner();
+    const { tenantId, learnerId } = await newLearner();
     const foreignTenant = randomUUID();
     const [own] = await db
       .insert(learnerAdaptiveProfiles)
@@ -170,12 +197,16 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
       newestPending: null,
       newerNonGoverningCount: 0,
     });
-    // And the foreign tenant sees only its own rows.
-    expect((await selectGoverningRevision(db, { tenantId: foreignTenant, learnerId }))?.profileVersion).toBe(5);
+    // The foreign tenant sees NOTHING for this learner — not even rows
+    // inserted under its own tenant id: the learner belongs to another
+    // tenant, so the discovery gate (0433) fails closed before any profile
+    // row is considered. Stronger than the old row-level scoping, which let
+    // a tenant read synthetic profile rows for someone else's learner.
+    expect(await selectGoverningRevision(db, { tenantId: foreignTenant, learnerId })).toBeNull();
   });
 
   it("no approved revision → null, and pending revisions are still reported", async () => {
-    const { tenantId, learnerId } = newLearner();
+    const { tenantId, learnerId } = await newLearner();
     await db
       .insert(learnerAdaptiveProfiles)
       .values([revision(tenantId, learnerId, 1, "superseded"), revision(tenantId, learnerId, 2, "pending_review")]);
@@ -187,7 +218,7 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
   });
 
   it("reports the newest pending revision and the count from ONE snapshot: an approval between reads never splits them", async () => {
-    const { tenantId, learnerId } = newLearner();
+    const { tenantId, learnerId } = await newLearner();
     await db.insert(learnerAdaptiveProfiles).values(revision(tenantId, learnerId, 1, "approved", "baseline"));
     const [pending] = await db
       .insert(learnerAdaptiveProfiles)
@@ -242,7 +273,7 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
   });
 
   it("the newest pending revision is reported even when a newer superseded row is the newest non-approved one", async () => {
-    const { tenantId, learnerId } = newLearner();
+    const { tenantId, learnerId } = await newLearner();
     await db.insert(learnerAdaptiveProfiles).values([
       revision(tenantId, learnerId, 1, "approved", "baseline"),
       revision(tenantId, learnerId, 2, "pending_review"),
@@ -259,7 +290,7 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
   });
 
   it("selectNewestPendingRevision matches the context's newestPending in one query, without the COUNT", async () => {
-    const { tenantId, learnerId } = newLearner();
+    const { tenantId, learnerId } = await newLearner();
     const foreignTenant = randomUUID();
     await db.insert(learnerAdaptiveProfiles).values([
       revision(tenantId, learnerId, 1, "approved", "baseline"),
@@ -294,7 +325,7 @@ describe.runIf(!!url)("governing-revision selector (live Postgres)", () => {
   });
 
   it("selectRevisionForBaselineSession finds the session's own revision, tenant-scoped; null when unlinked", async () => {
-    const { tenantId, learnerId } = newLearner();
+    const { tenantId, learnerId } = await newLearner();
     const sessionId = randomUUID();
     const [own] = await db
       .insert(learnerAdaptiveProfiles)

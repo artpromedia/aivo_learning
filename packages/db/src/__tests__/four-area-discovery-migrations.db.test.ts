@@ -507,8 +507,16 @@ describe.runIf(!!url)("four-area Discovery migrations (live Postgres)", () => {
 
       const del = await pgError(tx, (sp) => sp`DELETE FROM measurement_scale_artifacts WHERE id = ${id}`);
       expect(del.message).toMatch(/immutable: DELETE refused/);
+      // 0434's discovery_reporting_releases.scale_id references this table,
+      // so Postgres itself refuses a plain TRUNCATE (FK protection) before
+      // the immutability trigger can speak; with CASCADE the triggers speak.
+      // Either way the artifact rows are un-truncatable.
       const truncate = await pgError(tx, (sp) => sp`TRUNCATE measurement_scale_artifacts`);
-      expect(truncate.message).toMatch(/immutable: TRUNCATE refused/);
+      expect(truncate.message).toMatch(
+        /immutable: TRUNCATE refused|cannot truncate a table referenced in a foreign key constraint/,
+      );
+      const truncateCascade = await pgError(tx, (sp) => sp`TRUNCATE measurement_scale_artifacts CASCADE`);
+      expect(truncateCascade.message).toMatch(/immutable: TRUNCATE refused|Immutable discovery release/);
     });
   });
 
