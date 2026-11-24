@@ -1128,7 +1128,7 @@ export interface HomeworkReleasePayload {
  * the client was built with. Otherwise the client shows its neutral
  * question (`fallback.text` is the server's reviewed one) — never an example.
  */
-export const HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION = "homework-example-cards/1" as const;
+export const HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION = "homework-example-cards/2" as const;
 
 export interface HomeworkExampleCardReleasePayload {
   version: typeof HOMEWORK_RELEASE_VERSION;
@@ -1562,7 +1562,7 @@ export const FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE: HomeworkHelpReplyPayload 
  */
 export const FIXTURE_HOMEWORK_EXAMPLE_CARDS: HomeworkExampleCardReleasePayload = {
   version: "homework-release/1",
-  registry: "homework-example-cards/1",
+  registry: "homework-example-cards/2",
   fallback: { kind: "neutral_question", text: "Let's read the problem again slowly. What is it asking you to find?" },
   items: {
     "1": {

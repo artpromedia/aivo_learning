@@ -207,7 +207,7 @@ endpoint:
 ```
 exampleCards: {
   version: "homework-release/1",
-  registry: "homework-example-cards/1",
+  registry: "homework-example-cards/2",
   fallback: { kind: "neutral_question", text },
   items: { "<itemNumber>": {
       itemId,
