@@ -1033,16 +1033,22 @@ function WorkspaceBody({
                   <Text style={s.studioStepItem}>{msg("studioSubjectClarification", "Choose a subject to personalize this workspace.")}</Text>
                   <View style={s.coachRow} accessibilityRole="radiogroup" accessibilityLabel={msg("studioSubjectOptions", "Subject options")}>
                     {HOMEWORK_DOMAIN_CATALOG.map((domain) => (
-                      <Pressable
+                      <ScanTarget
                         key={domain.domainKey}
-                        onPress={() => setStudioDomainOverrides((current) => ({ ...current, [index]: domain.domainKey }))}
-                        accessibilityRole="radio"
-                        accessibilityState={{ checked: studioDomainOverrides[index] === domain.domainKey }}
-                        testID={`homework-subject-${domain.domainKey}`}
-                        style={s.softBtn}
+                        asChild
+                        label={domain.label}
+                        onActivate={() => setStudioDomainOverrides((current) => ({ ...current, [index]: domain.domainKey }))}
                       >
-                        <Text style={s.softBtnText}>{domain.label}</Text>
-                      </Pressable>
+                        <Pressable
+                          onPress={() => setStudioDomainOverrides((current) => ({ ...current, [index]: domain.domainKey }))}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: studioDomainOverrides[index] === domain.domainKey }}
+                          testID={`homework-subject-${domain.domainKey}`}
+                          style={s.softBtn}
+                        >
+                          <Text style={s.softBtnText}>{domain.label}</Text>
+                        </Pressable>
+                      </ScanTarget>
                     ))}
                   </View>
                 </>
