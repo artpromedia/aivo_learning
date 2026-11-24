@@ -270,9 +270,15 @@ def _emit_brain_change(
         return
 
 def _discovery_release(db: Session, learner_id: str):
-    return db.execute(text(
+    release = db.execute(text(
         "SELECT gate.* FROM learners l CROSS JOIN LATERAL discovery_brain_gate(l.tenant_id,l.id) gate WHERE l.id=:child"
     ), {"child": learner_id}).mappings().first()
+    # Only a row that actually carries the gate's verdict gates anything: the
+    # SQL function always returns `managed`, so a row without it is another
+    # query's shape (a session double), never a release.
+    if not release or "managed" not in release:
+        return None
+    return release
 
 
 def _guard_discovery_mutation(db: Session, learner_id: str):
