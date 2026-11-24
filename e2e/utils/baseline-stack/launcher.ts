@@ -272,6 +272,11 @@ async function main() {
             functioningLevel: parsed.functioning_level,
             brainContext: parsed.brain_context ?? {},
             contentType: parsed.content_type,
+            // C9: learning-svc validates the returned script against the plan
+            // it sent; a double that drops the plan makes every seeded
+            // non-default cell fail schema and refuse generation.
+            ...(parsed.activity_plan ? { activityPlan: parsed.activity_plan } : {}),
+            ...(parsed.learner_context ? { learnerContext: parsed.learner_context } : {}),
           });
           res.setHeader("content-type", "application/json");
           res.end(
