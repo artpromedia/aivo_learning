@@ -6,13 +6,20 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 from ai_svc.routes import discovery_studio as route
-from ai_svc.services.discovery_studio_schema import CHAIN, MODEL_POLICY, PROMPT_VERSION, decode, grammar, validates
+from ai_svc.services.discovery_studio_schema import (
+    CHAIN,
+    MODEL_POLICY,
+    PROMPT_VERSION,
+    decode,
+    grammar,
+    validates,
+)
 
 
 def request(**changes):
-    base = dict(promptVersion=PROMPT_VERSION, tenantId="tenant-a", task="probe", section="math",
-                objective="math.partition", seedPrompt="Make two equal groups.",gradeBand="3",
-                theme="trains",avoidTopics=[],locale="en",availableKinds=["number","draw"],supports=["largeText"])
+    base = {"promptVersion": PROMPT_VERSION, "tenantId": "tenant-a", "task": "probe", "section": "math",
+            "objective": "math.partition", "seedPrompt": "Make two equal groups.", "gradeBand": "3",
+            "theme": "trains", "avoidTopics": [], "locale": "en", "availableKinds": ["number", "draw"], "supports": ["largeText"]}
     return route.StudioRequest(**{**base,**changes})
 
 

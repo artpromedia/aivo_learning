@@ -7,7 +7,16 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..services.budget_caps import BudgetExceeded, TenantBudgetRequired, require_tenant_budget
-from ..services.discovery_studio_schema import CHAIN, MODEL_POLICY, PROMPT_VERSION, THEMES, decode, grammar, prompts, validates
+from ..services.discovery_studio_schema import (
+    CHAIN,
+    MODEL_POLICY,
+    PROMPT_VERSION,
+    THEMES,
+    decode,
+    grammar,
+    prompts,
+    validates,
+)
 from ..services.llm_gateway import generate_completion_self_hosted
 from ..services.quality_gate import run_quality_gate
 from .generate import _require_internal
