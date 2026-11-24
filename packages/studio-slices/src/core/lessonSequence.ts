@@ -158,6 +158,7 @@ type Panel = {
   stepIndex: number;
   lesson?: ResolvedLesson;
   notice?: string;
+  retryable?: boolean;
 };
 const initial: Panel = { status: 'loading', stepIndex: 0 };
 export function useLessonSequence({
@@ -264,8 +265,8 @@ export function useLessonSequence({
           return;
         }
       }
-    } catch {
-      if (!signal.aborted) show({ status: 'error', stepIndex: 0 });
+    } catch (error) {
+      if (!signal.aborted) show({ status: 'error', stepIndex: 0, retryable: (error as { state?: { retryable?: boolean } })?.state?.retryable === true });
     }
   }
   useEffect(() => {
@@ -405,8 +406,8 @@ export function useLessonSequence({
     if (!ctx.source || panel.status !== 'complete' || !active.current) return;
     const signal = active.current.signal;
     void open(panel.stepIndex, checkedSequence(ctx.source), signal).catch(
-      () => {
-        if (!signal.aborted) show({ status: 'error', stepIndex: 0 });
+      (error) => {
+        if (!signal.aborted) show({ status: 'error', stepIndex: 0, retryable: (error as { state?: { retryable?: boolean } })?.state?.retryable === true });
       },
     );
   }

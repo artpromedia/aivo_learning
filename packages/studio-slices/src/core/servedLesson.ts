@@ -12,7 +12,8 @@ import type {
 export * from './projectServedLesson';
 
 export type ServedLessonView =
-  | { status: 'idle' | 'loading' | 'error'; lesson?: undefined }
+  | { status: 'idle' | 'loading'; lesson?: undefined }
+  | { status: 'error'; lesson?: undefined; retryable: boolean }
   | { status: 'ready'; lesson: ResolvedLesson };
 
 export function useServedLesson(
@@ -57,8 +58,8 @@ export function useServedLesson(
       (lesson) => {
         if (current) publish({ ticket, view: { status: 'ready', lesson } });
       },
-      () => {
-        if (current) publish({ ticket, view: { status: 'error' } });
+      (error) => {
+        if (current) publish({ ticket, view: { status: 'error', retryable: (error as { state?: { retryable?: boolean } })?.state?.retryable === true } });
       },
     );
     return () => {

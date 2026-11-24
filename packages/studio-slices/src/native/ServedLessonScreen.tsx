@@ -14,7 +14,7 @@ export function ServedLessonScreen({
   request,
   host,
   onBack,
-  backLabel = 'Back',
+  backLabel = 'Back to Today',
   ...ports
 }: ServedLessonScreenProps) {
   const view = useServedLesson(request, host);
@@ -41,19 +41,19 @@ export function ServedLessonScreen({
       <ScreenBrand />
       <Text accessibilityRole="header" style={ui.title}>
         {view.status === 'idle'
-          ? 'No lesson selected'
+          ? 'Pick an assignment on Today to start.'
           : failed
-            ? 'Lesson unavailable'
+            ? "Let's get this ready"
             : 'Opening your lesson'}
       </Text>
       <Text accessibilityLiveRegion="polite" style={ui.body}>
         {failed
-          ? 'Your lesson could not be opened with the requested materials and response tools.'
+          ? 'Your work is saved. Try again, or go back to Today.'
           : view.status === 'idle'
-            ? 'Choose an assignment to open its lesson.'
+            ? ''
             : 'Getting the materials for this assignment…'}
       </Text>
-      {failed && <Action onPress={view.retry}>Retry lesson</Action>}
+      {view.status === 'error' && view.retryable && <Action onPress={view.retry}>Try again</Action>}
       {onBack && <Action onPress={onBack}>{backLabel}</Action>}
     </View>
   );

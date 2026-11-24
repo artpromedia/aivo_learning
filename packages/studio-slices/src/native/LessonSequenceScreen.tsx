@@ -18,7 +18,7 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
     host,
     journey,
     onBack,
-    backLabel = 'Back',
+    backLabel = 'Back to Today',
     ...workspace
   } = props;
   const {
@@ -117,24 +117,24 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
           <>
             <Text accessibilityRole="header" style={ui.title}>
               {panel.status === 'idle'
-                ? 'No lesson selected'
+                ? ''
                 : panel.status === 'error'
-                  ? 'Lesson unavailable'
+                  ? "Let's get this ready"
                   : panel.status === 'advancing'
                     ? 'Saving your place'
                     : 'Opening your lesson'}
             </Text>
             <Notice>
               {panel.status === 'idle'
-                ? 'Choose an assignment to open its steps.'
+                ? 'Pick an assignment on Today to start.'
                 : panel.status === 'error'
-                  ? 'The lesson or its saved place could not be opened.'
+                  ? 'Your work is saved. Try again, or go back to Today.'
                   : panel.status === 'advancing'
                     ? 'Confirming your checked work…'
                     : 'Getting your materials…'}
             </Notice>
-            {panel.status === 'error' && (
-              <Action onPress={retry}>Retry lesson</Action>
+            {panel.status === 'error' && panel.retryable && (
+              <Action onPress={retry}>Try again</Action>
             )}
           </>
         )}

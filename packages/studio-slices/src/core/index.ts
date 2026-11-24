@@ -7,6 +7,7 @@ export * from './homework';
 export * from './useHomework';
 export * from './todayPlan';
 export * from './servedLesson';
+export * from './servedPorts';
 
 export type {
   LessonSequence,

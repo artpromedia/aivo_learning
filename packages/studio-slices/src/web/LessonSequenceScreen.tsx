@@ -18,7 +18,7 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
     host,
     journey,
     onBack,
-    backLabel = 'Back',
+    backLabel = 'Back to Today',
     ...workspace
   } = props;
   const {
@@ -118,25 +118,25 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
           <section className="aivo-served-status">
             <h1>
               {panel.status === 'idle'
-                ? 'No lesson selected'
+                ? ''
                 : panel.status === 'error'
-                  ? 'Lesson unavailable'
+                  ? "Let's get this ready"
                   : panel.status === 'advancing'
                     ? 'Saving your place'
                     : 'Opening your lesson'}
             </h1>
             <p role={panel.status === 'error' ? 'alert' : 'status'}>
               {panel.status === 'idle'
-                ? 'Choose an assignment to open its steps.'
+                ? 'Pick an assignment on Today to start.'
                 : panel.status === 'error'
-                  ? 'The lesson or its saved place could not be opened.'
+                  ? 'Your work is saved. Try again, or go back to Today.'
                   : panel.status === 'advancing'
                     ? 'Confirming your checked work…'
                     : 'Getting your materials…'}
             </p>
-            {panel.status === 'error' && (
+            {panel.status === 'error' && panel.retryable && (
               <button type="button" onClick={retry}>
-                Retry lesson
+                Try again
               </button>
             )}
             {onBack && (
