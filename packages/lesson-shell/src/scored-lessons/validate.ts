@@ -25,13 +25,19 @@
  *   AUDIO      a directions-only step's read-aloud script speaks neither the
  *              stimulus words nor a choice;
  *   REGISTER   learner copy claims no prior knowledge, names no grade, level
- *              or diagnosis, and replies to a wrong answer in neutral words.
+ *              or diagnosis, and replies to a wrong answer in neutral words;
+ *   OWN WORK   a form scored from the learner's own work (constructed
+ *              response) serves the projection of a registered definition,
+ *              holds no key, offers no hint or alternative explanation, is
+ *              a fresh form, and its cues neither state its key nor judge.
  *
  * It does not judge whether the content is right, kind or well pitched, or
  * whether two forms in one family are equally hard. Those are the reviewers'
  * decisions, recorded against the digest of the definition.
  */
 import { rootItemId } from "../adaptive-insertion.js";
+import { evidenceFormTag } from "../constructed-response.js";
+import { constructedResponseProblems, constructedResponseRegistry, projectEvidenceForm } from "../constructed-response-scoring.js";
 import { isScoredKind, lessonSchema, stepSchema, type Step } from "../types.js";
 import {
   FRESH_FORM_ROLES,
@@ -105,6 +111,13 @@ function stepCopy(step: Step, scope: "all" | "before_answer"): Array<[string, st
     push("scene.nudge", step.scene.nudge);
     push("scene.oops", step.scene.oops);
   }
+  // An evidence form's own words are shown before an answer.
+  (step.evidenceForm?.fields ?? []).forEach((field, i) => {
+    push(`evidenceForm.fields[${i}].label`, field.label);
+    (field.columns ?? []).forEach((c, j) => push(`evidenceForm.fields[${i}].columns[${j}]`, c));
+    (field.rowLabels ?? []).forEach((r, j) => push(`evidenceForm.fields[${i}].rowLabels[${j}]`, r));
+    (field.options ?? []).forEach((o, j) => push(`evidenceForm.fields[${i}].options[${j}]`, o.label));
+  });
   if (scope === "all") {
     push("anotherWay", step.anotherWay);
     push("feedbackRight", step.feedbackRight);
@@ -126,6 +139,26 @@ function hasAnotherWay(step: Step): boolean {
 }
 function hasFeedback(step: Step): boolean {
   return Boolean(step.feedbackRight) || Boolean(step.scene?.win);
+}
+
+/** The registered definition a step's evidence form names, or null. Never throws: a registry that cannot be built reads as "not registered". */
+function registeredDefinition(step: Step) {
+  if (!step.evidenceForm) return null;
+  try {
+    return constructedResponseRegistry().get(step.evidenceForm.formId, step.evidenceForm.version);
+  } catch {
+    return null;
+  }
+}
+
+/** Every cue a definition can return for a criterion that is not met or not finished. */
+function definitionCues(step: Step): Array<[string, string]> {
+  const definition = registeredDefinition(step);
+  if (!definition) return [];
+  return definition.criteria.flatMap((criterion) => [
+    [`criterion(${criterion.id}).cue`, criterion.cue] as [string, string],
+    ...Object.entries(criterion.cues ?? {}).map(([detail, cue]) => [`criterion(${criterion.id}).cues.${detail}`, cue] as [string, string]),
+  ]);
 }
 
 /** Validate one definition. Pure. */
@@ -219,6 +252,23 @@ export function validateScoredLesson(def: ScoredLessonDefinition): ScoredLessonV
     }
     if (form.scoring.rule === "choice_key" && (step.choices ?? []).filter((c) => c.correct).length !== 1) add("ambiguous_key", path, "a choice form has exactly one keyed choice");
     if (form.scoring.rule === "scene_count" && step.scene?.answer.kind !== "count") add("scoring_rule_mismatch", path, "a scene_count form is scored by the scene's count rule");
+    // OWN WORK: a constructed response is read by a registered definition and by nothing else.
+    if ((form.scoring.rule === "constructed_response") !== Boolean(step.evidenceForm)) {
+      add("scoring_rule_mismatch", path, "a constructed_response form serves an evidence form, and only such a form does");
+    } else if (step.evidenceForm) {
+      const definition = registeredDefinition(step);
+      if (!definition) {
+        add("constructed_response_unregistered", path, `no registered definition for ${evidenceFormTag(step.evidenceForm)}`);
+      } else {
+        for (const problem of constructedResponseProblems(definition)) add("constructed_response_definition", path, problem);
+        if (JSON.stringify(projectEvidenceForm(definition)) !== JSON.stringify(step.evidenceForm)) {
+          add("constructed_response_projection", path, "the step serves something other than the projection of its registered definition");
+        }
+      }
+      if ((step.choices ?? []).some((c) => c.correct) || step.answer?.length || step.scene) add("constructed_response_keyed", path, "a step scored from the learner's own work holds no key");
+      if (step.hints.length > 0 || step.anotherWay) add("constructed_response_assisted", path, "an evidence form offers no hint and no alternative explanation");
+      if (!FRESH_FORM_ROLES.includes(form.role) || form.role === "guided_reteach") add("constructed_response_not_fresh", path, "an evidence form is an independent, transfer, recheck or delayed form");
+    }
     const inReserve = (list: Step[]) => list.some((s) => s.id === form.formId);
     const inReteach = reteachSteps.some((s) => s.id === form.formId);
     const where = inReserve(def.reserve.recheck) ? "recheck" : inReserve(def.reserve.delayed) ? "delayed" : inReteach ? "guided_reteach" : "lesson";
@@ -240,11 +290,19 @@ export function validateScoredLesson(def: ScoredLessonDefinition): ScoredLessonV
     const step = stepById.get(form.formId);
     if (!step) continue;
     const path = `step(${step.id})`;
-    if (!hasHint(step)) add("missing_hint", path, "a scored form has at least one hint");
-    if (!hasAnotherWay(step)) add("missing_alternative", path, "a scored form has an alternative explanation");
+    const ownWork = form.scoring.rule === "constructed_response";
+    // An evidence form offers no assistance by contract: what a learner is
+    // told after a miss is the cue of the criterion that was not met.
+    if (!ownWork && !hasHint(step)) add("missing_hint", path, "a scored form has at least one hint");
+    if (!ownWork && !hasAnotherWay(step)) add("missing_alternative", path, "a scored form has an alternative explanation");
     if (!hasFeedback(step)) add("missing_feedback", path, "a scored form says what was right about a right answer");
     const replies: Array<{ id: string; feedback: string; at: string }> = [];
-    if (form.scoring.rule === "choice_key") {
+    if (ownWork) {
+      for (const [at, cue] of definitionCues(step)) {
+        if (NOT_NEUTRAL.test(cue)) add("feedback_not_neutral", `${path}.${at}`, "a cue says what to look at next, in neutral words");
+        if (disclosesForm(cue, form)) add("feedback_states_key", `${path}.${at}`, "a cue must not state the key");
+      }
+    } else if (form.scoring.rule === "choice_key") {
       (step.choices ?? []).forEach((choice, i) => {
         if (choice.correct) {
           if (choice.misconception) add("misconception_on_key", `${path}.choices[${i}]`, "the keyed choice names no misconception");
@@ -376,6 +434,7 @@ export function validateScoredLesson(def: ScoredLessonDefinition): ScoredLessonV
   ];
   const everything = [...lessonCopy, ...allSteps.flatMap((s) => stepCopy(s, "all").map(([f, text]) => [`step(${s.id}).${f}`, text] as [string, string]))];
   for (const step of allSteps) for (const choice of step.choices ?? []) everything.push([`step(${step.id}).choices`, choice.t]);
+  for (const step of allSteps) for (const [at, cue] of definitionCues(step)) everything.push([`step(${step.id}).${at}`, cue]);
   for (const [path, text] of everything) {
     if (UNEVIDENCED_CLAIM.test(text)) add("unevidenced_prior_knowledge", path, "copy asserts prior knowledge");
     if (NOT_FOR_LEARNERS.test(text)) add("not_for_learner_surfaces", path, "learner copy names a grade, a level or a diagnosis");

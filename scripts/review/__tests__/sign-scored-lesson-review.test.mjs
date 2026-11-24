@@ -52,9 +52,10 @@ describe("the packet is the source of the digest a reviewer signs", () => {
   test("both scored lessons are in the committed packet with their item number, version and fingerprint", () => {
     const items = packetItems(readFileSync(join(REPO_ROOT, "docs/learning-experience/content-review-packet.md"), "utf8"));
     for (const key of ["nova.equivalent-fractions", "sage.self-correct-with-context"]) assert.ok(items.has(key), key);
-    for (const item of items.values()) {
+    for (const [key, item] of items) {
       assert.ok(Number.isInteger(item.number) && item.number > 0);
-      assert.equal(item.version, 1);
+      // A later version of a lesson (C22) is its own item, keyed by its template id `<key>.v<version>`.
+      assert.equal(item.version, Number(/\.v(\d+)$/.exec(key)?.[1] ?? 1), key);
       assert.match(item.digest, /^[0-9a-f]{64}$/);
     }
   });

@@ -24,6 +24,7 @@ import {
   studioPracticeFrameCopy,
   studioPracticeLessonsCopy,
   studioPracticePinnedLessonsCopy,
+  scoredLessonRendererNeeds,
   scoredLessonReviewCopy,
   type AuthoredExplanationExtension,
   type ScoredLessonDefinition,
@@ -261,20 +262,36 @@ const SCORED_LESSON_ACCESS_CHECKLIST = [
   "For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.",
 ] as const;
 
-/** The review item of one scored lesson (what `scored_lesson_forms` covers). */
+/** What a reviewer of a lesson assessed with evidence forms (constructed-response/v1) also checks. */
+const SCORED_LESSON_EVIDENCE_FORM_CHECKLIST = [
+  "Each evidence form asks for the learner's own work on the objective, and each criterion (listed under constructedResponses, with what it accepts) credits that work and nothing else.",
+  "Work a criterion cannot read is kept for educator review and is never a miss; the review note says what a reviewer judges.",
+] as const;
+
+/**
+ * The review item of one scored lesson (what `scored_lesson_forms` covers).
+ * Version 1 of a lesson is keyed by the lesson key, as it always was. A later
+ * version is a separate item keyed by its template id (`<key>.v<version>`):
+ * the review records and their lookups are per (kind, key), and both
+ * versions stay served, so each keeps its own approvals.
+ */
 export function scoredLessonReviewItem(def: ScoredLessonDefinition): ReviewableItem {
+  const forms = scoredLessonRendererNeeds(def).includes("evidence_form");
   return item({
     kind: "scored_lesson_forms",
-    key: def.key,
+    key: def.version === 1 ? def.key : def.template.id,
     version: def.version,
     title: `Scored lesson for ${def.standardCode} (${def.targetSkillId}), grade ${def.gradeBand} ${def.subjectName}: ${def.template.lesson.title}`,
     intendedUse:
-      `Shown to learners whose objective is ${def.targetSkillId}. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.`,
+      `Shown to learners whose objective is ${def.targetSkillId}. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.` +
+      (forms
+        ? " The independent check, the transfer item and the reserve forms are evidence forms: the learner's own work is read by the registered constructed-response definitions listed in the content, and work they cannot read is kept for educator review. Served only to a client that declares it renders evidence forms; other clients are served version 1."
+        : ""),
     usedBy:
       "POST /api/learning/lesson-shell/prepare when the scored lesson is selected (AIVO_FEATURE_SCORED_LESSONS). GATED on this review: an unapproved digest is served with evidenceRole practice_only.",
     content: scoredLessonReviewCopy(def),
     requiredGroups: [SCORED_SUBJECT_REVIEWER(def.subjectName, def.subjectKey), ACCESS_SPECIALIST],
-    checklist: [...SCORED_LESSON_CHECKLIST, ...SCORED_LESSON_ACCESS_CHECKLIST],
+    checklist: [...SCORED_LESSON_CHECKLIST, ...SCORED_LESSON_ACCESS_CHECKLIST, ...(forms ? SCORED_LESSON_EVIDENCE_FORM_CHECKLIST : [])],
   });
 }
 

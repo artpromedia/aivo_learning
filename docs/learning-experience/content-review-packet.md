@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 49 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 50 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -64,17 +64,18 @@ Until every listed group has approved an item, the product keeps showing it as *
 36. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for RF.1.4c (ccss-ela.1.RF.4c), grade 1 reading: Does that word make sense here?** (`sage.self-correct-with-context` v1)
 37. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for 3.NF.A.3a (ccss-math.3.NF.A.3a), grade 3 mathematics: Equal fractions: same amount, same point** (`nova.equivalent-fractions` v1)
 38. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for CSTA 2-AP-17 (csta.2-AP-17), grade 8 Computer Science: Catching boundary bugs on purpose** (`pixel.debug-boundary-error` v1)
-39. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route** (`compass.replan-on-constraint` v1)
-40. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit` v1)
-41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups** (`nova.two-sample-inference` v1)
-42. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
-43. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
-44. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
-45. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
-46. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
-47. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
-48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
-49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
+39. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for CSTA 2-AP-17 (csta.2-AP-17), grade 8 Computer Science: Catching boundary bugs on purpose** (`pixel.debug-boundary-error.v2` v2)
+40. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route** (`compass.replan-on-constraint` v1)
+41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit` v1)
+42. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups** (`nova.two-sample-inference` v1)
+43. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
+44. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
+45. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
+46. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
+47. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
+48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
+49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
+50. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
 
 ---
 
@@ -4024,7 +4025,291 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 39. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route
+## 39. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for CSTA 2-AP-17 (csta.2-AP-17), grade 8 Computer Science: Catching boundary bugs on purpose
+
+`scored_lesson_forms` · key `pixel.debug-boundary-error.v2` · version 2 · fingerprint `347e9e2e939dbcd6cde83b430dfb86e085ad8e5d3919771548512cfb084b3d60`
+
+**Where it is used:** Shown to learners whose objective is csta.2-AP-17. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence. The independent check, the transfer item and the reserve forms are evidence forms: the learner's own work is read by the registered constructed-response definitions listed in the content, and work they cannot read is kept for educator review. Served only to a client that declares it renders evidence forms; other clients are served version 1.
+
+### Content
+
+**Skill:** `csta.2-AP-17` (CSTA 2-AP-17), written for grade 8 Computer Science, language en.
+
+**Learner's goal:** "I can test a program with edge cases and find bugs methodically."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Creates a test table with ordinary and boundary inputs, expected results, and actual results for a supplied program.
+1. Uses a failing test and an execution trace to identify the responsible instruction or assumption, keeping an unresolved case visible.
+
+**How the idea is shown.** Worked model: Trace table comparing expected vs actual outputs across ordinary and exact-boundary inputs on a library return rule, then a test table for a list program with an empty, a one-value and an ordinary list. Reteach: Number-line boundary border showing strict '<' excluding the cut-off vs inclusive '<=' including the cut-off.
+
+**Lesson card.** Title: "Catching boundary bugs on purpose" · Goal: "Design your own ordinary and boundary tests, compare expected with observed results, and repair the responsible line." · Why: "A program can pass every usual case and still slip right on the cut-off line." · By the end: "You will design a test table with your own ordinary and boundary inputs, record expected and observed results, and repair the line that causes the bug." · Next: "Test compound boolean conditions with multi-variable boundary tables."
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "When code works on your first try with one easy input, how sure are you it has no bugs?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Still need to test edge cases |
+| Pretty sure it works |
+| Not sure what else to test |
+
+**Step 2 (learn). Worked model.** Trace the exact cut-off.
+
+Directions: "Watch how a systematic test table finds a hidden boundary bug."
+
+Read aloud: "A library charges no fine for seven days or fewer, but the code checks days less than seven. Testing three days passes, hiding the bug. Testing the boundary pair seven and eight shows seven fails because seven is not less than seven. Changing less than to less than or equal to and re-running all three cases fixes the rule."
+
+- Picture described as: "Library trace: days = 3 passes, days = 7 exposes `days < 7`, repair to `days <= 7`."
+
+Words explained: "boundary input — a value sitting directly on a rule's cut-off" · "execution trace — checking what each instruction actually evaluates to for one input"
+
+What the tutor says, one idea at a time:
+
+1. Suppose a library charges no late fee for books kept 7 days or fewer, and writes: `if days < 7: fine = 0 else: fine = 1`.
+2. Predict an ordinary case first: days = 3 gives `3 < 7` (true) -> fine = 0, matching expected 0. One habitual case alone hides the bug!
+3. Now test the boundary pair: days = 7 and days = 8. At days = 7, expected is 0, but `7 < 7` is false -> actual fine = 1. At days = 8, expected and actual are both 1.
+4. The trace isolates `<` as the responsible instruction. Repairing to `days <= 7` and re-running 3, 7, and 8 confirms every row matches.
+
+**Step 3 (learn). Worked model.** Design a test table for a list program.
+
+Directions: "Watch how a test table for a list program picks its own inputs and keeps the rule and the program apart."
+
+Read aloud: "To test a list program, choose an empty list, a list with one value, and an ordinary list. For each one write what the rule expects and what the program actually does. The row where they disagree points to the line to repair. Then re-run every row."
+
+- Picture described as: "Test table: empty, one value and an ordinary list; the empty row shows the bug."
+
+Words explained: "expected result — what the RULE says the answer should be" · "observed result — what the PROGRAM actually does when you trace it"
+
+What the tutor says, one idea at a time:
+
+1. Rule: `first_price(prices)` gives the first price, and gives 0 for a list with no prices. Program: `return prices[0]`.
+2. Choose inputs at the edges and in the middle: an empty list `[]`, a list with one value `[7]`, and an ordinary list `[3, 8, 5]`.
+3. Write two columns for each input. Expected comes from the rule: 0, 7, 3. Observed comes from tracing the program: `[]` stops with an error because position 0 is not in the list; `[7]` gives 7; `[3, 8, 5]` gives 3.
+4. The empty-list row is the one that disagrees, so it points at the responsible line. Repair it (check for an empty list before reading position 0), then re-run every row.
+
+**Step 4 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together: a courier gives free standard shipping for boxes weighing 5 kg or less, using `if weight < 5: shipping = 0 else: shipping = 8`. You already tested weight = 3 (got $0, expected $0). What is the smallest contrasting pair of test inputs to check the boundary next?"
+
+- Picture described as: "Shipping rule: free up to 5 kg; code checks weight < 5."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| weight = 1 and weight = 9 | no | `only_tested_ordinary_case` | Both 1 and 9 sit far from 5, so both pass even though the boundary is off. Test the cut-off value itself. |
+| weight = 5 and weight = 6 | **yes** |  |  |
+| weight = 3 and weight = 4 | no | `missed_boundary_value` | Both 3 and 4 are inside the free range. Include weight = 5 and the first paid weight beside it. |
+
+Hints, in order: "One passing ordinary case (3 kg) does not check the cut-off." → "Put the exact free limit (5 kg) right next to the first weight that should pay (6 kg)."
+
+Another way to explain it: "At 5 kg the expected shipping is $0 but `5 < 5` returns $8; at 6 kg both expect $8. That pair pinpoints the boundary."
+
+After a right answer: "Exactly — pairing 5 kg and 6 kg immediately surfaces the off-by-one border condition."
+
+If the learner does not get this on the first try, the lesson reteaches (`only_tested_ordinary_case`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Put the cut-off on a number line.
+>
+> Directions: "Let's view the cut-off visually on a line instead of reading only code."
+>
+> Read aloud: "Put the cut-off value on a number line. Mark one number below it, the cut-off itself, and one number above it. Testing the exact cut-off alongside its nearest neighbor shows right away whether the boundary belongs inside or outside."
+>
+> - Picture: same-size bars: "below cut-off" (3 of 6 equal parts shaded); "at cut-off" (4 of 6 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. Draw a number line around the cut-off value. Mark one number just below the cut-off, the cut-off itself, and one number just above it.
+> 2. With '<', the cut-off sits OUTSIDE the passing zone. With '<=', the cut-off sits INSIDE the passing zone.
+> 3. Always test the exact cut-off value and the nearest neighbor on the other side: that two-input pair immediately separates '<' from '<='.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. A garage offers free parking for stays of 2 hours or less, using: `if hours < 2: fee = 0 else: fee = 5`. Which two-input pair isolates the boundary mismatch?"
+>
+> - Picture described as: "Parking timer: free up to 2 hours, code checks hours < 2."
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | hours = 1 and hours = 4 | no | `only_tested_ordinary_case` | Both 1 and 4 match the rule even with '<'. Include the exact cut-off value 2 so the boundary itself gets tested. |
+> | hours = 2 and hours = 3 | **yes** |  |  |
+> | hours = 0 and hours = 1 | no | `missed_boundary_value` | Both 0 and 1 sit safely below the cut-off. Put the exact cut-off (2) beside its neighbor (3) to expose the border. |
+>
+> Hints, in order: "Ask which single hour count gets charged $5 when the policy promises $0." → "Pair the exact boundary value 2 with the first value that should pay: 3."
+>
+> Another way to explain it: "At hours = 2 the rule expects $0 but `2 < 2` is false and charges $5; at hours = 3 both expect $5."
+>
+> After a right answer: "Yes — testing hours = 2 (mismatch) beside hours = 3 (expected charge) pins down the border."
+>
+
+**Step 5 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "A quiz awards a badge for scores of 80 or higher using `if score > 80: badge = true`. You build a test table with ordinary and boundary inputs. Which row reveals an unresolved discrepancy between expected and actual results?"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Input 92 \| Expected: true \| Actual: true | no | `only_tested_ordinary_case` | Input 92 is an ordinary passing case where expected and actual match. Check the row right at the cut-off. |
+| Input 74 \| Expected: false \| Actual: false | no | `missed_boundary_value` | Input 74 stays below 80 so expected and actual agree. Look for the input where expected and actual disagree. |
+| Input 80 \| Expected: true \| Actual: false | **yes** |  |  |
+
+Hints, in order: "Evaluate `80 > 80` carefully — is 80 strictly greater than 80?"
+
+Another way to explain it: "Because `80 > 80` evaluates to false, input 80 produces false when the rule requires true."
+
+After a right answer: "Yes — logging `80 | Expected: true | Actual: false` keeps the failing boundary case visible in the test table."
+
+**Step 6 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "Test this program on purpose. Design your own test table with ordinary and boundary inputs, then repair the line that causes the problem, or say which test you would run next."
+
+After a right answer: "Your table tests the edges and the middle, and your repair fixes the responsible line."
+
+**Step 7 (show). Transfer item (same skill, new setting).**
+
+Directions: "Test this program on purpose. Design your own test table with ordinary and boundary inputs, then repair the line that causes the problem, or say which test you would run next."
+
+After a right answer: "Your table tests the edges and the middle, and your repair fixes the responsible line."
+
+**Step 8 (reflect). Reflection (not scored).**
+
+Directions: "Which debugging move helped you most today?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Testing the exact cut-off value |
+| Writing expected vs actual in a table |
+| Re-running all cases after a repair |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "Test this program on purpose. Design your own test table with ordinary and boundary inputs, then repair the line that causes the problem, or say which test you would run next."
+
+After a right answer: "Your table tests the edges and the middle, and your repair fixes the responsible line."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "Test this program on purpose. Design your own test table with ordinary and boundary inputs, then repair the line that causes the problem, or say which test you would run next."
+
+After a right answer: "Your table tests the edges and the middle, and your repair fixes the responsible line."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `db-guided` | guided | 0 | `code.boundary-test-pair` | operator: <; threshold: 5; domain: shipping_weight | courier free-shipping weight tier | Keyed choice selects the exact boundary (5) paired with its immediate neighbor (6). Also accepted: Any test table including 5 and 6 (or 4 and 5) that isolates '<' vs '<='. |
+| `db-fresh-parking~reteach-followup` | guided_reteach | 0 | `code.boundary-test-pair` | operator: <; threshold: 2; domain: parking_hours | garage free-parking stay limit | Keyed choice selects hours = 2 and hours = 3 after number-line reteach. |
+| `db-test-table` | practice | 0 | `code.boundary-table-row` | operator: >; threshold: 80; domain: quiz_badge | quiz score badge threshold | Keyed choice identifies the boundary row where expected true disagrees with actual false. |
+| `db-table-heights` | independent | 0 | `code.boundary-test-table` | programFormId: pixel.debug-test-table; defect: reads_past_end; boundaryInputs: empty_and_single; observedBasis: learner_report | height list order check | Scored only from the learner's own test table and repair, by the registered definition pixel.debug-test-table@1. The observed column is the learner's report (a trace or a run made elsewhere), compared with what the printed program does; it is never a verified run. Also accepted: Any three or more different input lists that include a boundary list (no values or one value) and an ordinary list.; Any listed sound repair, in any spacing; a different sound repair or a justified next diagnostic step is kept for educator review. |
+| `db-table-loans` | transfer | 1 | `code.boundary-test-table-transfer` | programFormId: pixel.debug-test-table.transfer; defect: skips_first_element; boundaryInputs: empty_and_single; observedBasis: learner_report | library loans overdue check | Scored only from the learner's own test table and repair, by the registered definition pixel.debug-test-table.transfer@1. The observed column is the learner's report (a trace or a run made elsewhere), compared with what the printed program does; it is never a verified run. Also accepted: Any three or more different input lists that include a boundary list (no values or one value) and an ordinary list.; Any listed sound repair, in any spacing; a different sound repair or a justified next diagnostic step is kept for educator review. |
+| `db-table-levels` | recheck | 0 | `code.boundary-test-table` | programFormId: pixel.debug-test-table.recheck; defect: reads_past_end; boundaryInputs: empty_and_single; observedBasis: learner_report | river level first drop | Scored only from the learner's own test table and repair, by the registered definition pixel.debug-test-table.recheck@1. The observed column is the learner's report (a trace or a run made elsewhere), compared with what the printed program does; it is never a verified run. Also accepted: Any three or more different input lists that include a boundary list (no values or one value) and an ordinary list.; Any listed sound repair, in any spacing; a different sound repair or a justified next diagnostic step is kept for educator review. |
+| `db-table-codes` | delayed | 0 | `code.boundary-test-table` | programFormId: pixel.debug-test-table.delayed; defect: reads_past_end; boundaryInputs: empty_and_single; observedBasis: learner_report | door code repeat check | Scored only from the learner's own test table and repair, by the registered definition pixel.debug-test-table.delayed@1. The observed column is the learner's report (a trace or a run made elsewhere), compared with what the printed program does; it is never a verified run. Also accepted: Any three or more different input lists that include a boundary list (no values or one value) and an ordinary list.; Any listed sound repair, in any spacing; a different sound repair or a justified next diagnostic step is kept for educator review. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `only_tested_ordinary_case` | Relies on one or more non-boundary interior inputs where `<` and `<=` behave identically. | Re-model with a number-line cut-off visual showing why testing only interior values leaves boundary operators unchecked, then serve a fresh contrasting-pair item. |
+| `swapped_comparison_direction` | Reverses the relational operator (`<` to `>`) instead of preserving direction and adjusting inclusivity. | Trace an ordinary passing input through the reversed operator so the learner sees valid cases break, then isolate strict vs inclusive comparison. |
+| `fixed_output_not_condition` | Hard-codes a special-case output or constant instead of fixing the responsible conditional expression. | Contrast rule repair with output patching using a second test row that breaks under the patch. |
+| `missed_boundary_value` | Shifts the numeric threshold or tests inputs only on one side of the cut-off. | Anchor the specification threshold on a number line and pair the exact threshold with its immediate neighbor on the opposite side. |
+
+**Aids that leave the response the learner's own:**
+
+- Read-aloud of scenario and code directions. Construct is logical debugging and boundary analysis, not decoding speed; spoken directions preserve independence.
+- High-contrast monospace code view and unlimited untimed trace scratchpad. Removes visual and working-memory barriers without supplying which operator or test pair is correct.
+- Keyboard-only / switch selection of test rows and code edits. Measures the exact same debugging construct without pointer/drag dexterity.
+- Typed, dictated, AAC or switch entry of each table cell and the repair. Every route fills the same form and is read the same way; none supplies an input, a result or the repair.
+
+**Help that changes the evidence:**
+
+- An adult or a tool choosing the test inputs, or running the program for the learner. The table is no longer the learner's own test design; a fresh unseen program is needed for independent evidence.
+- Worked number-line reteach or highlighting the buggy operator. Identifies the responsible instruction for the learner; item becomes guided practice and requires the reserve recheck (`db-recheck-battery`) for independent credit.
+- Adult verbal hint naming `<=` or the exact boundary value. Recorded as assisted performance; independent evidence requires a fresh unseen algorithm.
+
+**Ways to answer every scored form:** Keyboard or touch selection on the guided and practice items; Typed, dictated or AAC entry of the test table cells and the repair line; Screen-reader accessible program lines and a structured table with labelled columns.
+
+**Not available, or would change what is measured:**
+
+- Timed live-coding race: Speed is outside CSTA 2-AP-17; methodical boundary testing and tracing are untimed.
+- Selecting a listed repair in place of designing the table: Identifying the faulty line alone does not show test design; the evidence form reads the learner's own table.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+- [ ] Each evidence form asks for the learner's own work on the objective, and each criterion (listed under constructedResponses, with what it accepts) credits that work and nothing else.
+- [ ] Work a criterion cannot read is kept for educator review and is never a miss; the review note says what a reviewer judges.
+
+### Sign-off
+
+**Certified Computer Science teacher or curriculum specialist, registered for coding, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-pixel.debug-boundary-error.v2-v2-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "pixel.debug-boundary-error.v2",
+  "contentVersion": 2,
+  "contentDigest": "347e9e2e939dbcd6cde83b430dfb86e085ad8e5d3919771548512cfb084b3d60",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 40. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route
 
 `scored_lesson_forms` · key `compass.replan-on-constraint` · version 1 · fingerprint `bd249a7b9feffcaedcdff08b919be321c215bd03e92a810e377cd7a6faedb03c`
 
@@ -4331,7 +4616,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 40. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input
+## 41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input
 
 `scored_lesson_forms` · key `nova.derivative-as-limit` · version 1 · fingerprint `814061a637202f357b8aa699f5278acb684e03443a9f55b0fa9b3a243c5c2d9a`
 
@@ -4639,7 +4924,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups
+## 42. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups
 
 `scored_lesson_forms` · key `nova.two-sample-inference` · version 1 · fingerprint `7d8096c37effe3fdedd24e1c2a23b10d143f72f1ec8fc605246e54387a0ab381`
 
@@ -4947,7 +5232,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 42. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
+## 43. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
 
 `concept_bundle` · key `bundle.science.cells.plant-animal` · version 1 · fingerprint `40167cf3de85385ae4de48efe0177310c77ff77624703425dc02f35572ccd5b6`
 
@@ -5034,7 +5319,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 43. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
+## 44. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
 
 `concept_bundle` · key `bundle.science.ecosystems.matter-energy` · version 1 · fingerprint `850feb9cba6003f8c477139ef0ca545c9be39d69eb8d46f513098434a72bbe10`
 
@@ -5119,7 +5404,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 44. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
+## 45. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.3.NF.A.3a` · version 1 · fingerprint `b033d7d0446ff8649e0502e769099b1abdbb438dcfdc6ccf59713a6b33946e7f`
 
@@ -5200,7 +5485,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 45. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
+## 46. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.1.RF.4c` · version 1 · fingerprint `322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506`
 
@@ -5281,7 +5566,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 46. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
+## 47. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.5.NF.A.1` · version 1 · fingerprint `20ffeeb029e7be0b4aca20e82d44b4df695731a685c826c3f81ef18164d29588`
 
@@ -5362,7 +5647,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 47. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
+## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.4.RL.1` · version 1 · fingerprint `d823c29708ac44efc2037c62ecd9fd29806e0d39e3de6166be54e7905a5273ab`
 
@@ -5443,7 +5728,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
+## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.5.RI.2` · version 1 · fingerprint `6bc610304a28ad7db1635b706c394fc226045ce158548b959b1469803329e4e9`
 
@@ -5524,7 +5809,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
+## 50. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-writing.4.W.1` · version 1 · fingerprint `d563b46ed4d512ea6d24c14a9ea1e2f0dc6a619bf8e8a75c1a7078ceac753b87`
 

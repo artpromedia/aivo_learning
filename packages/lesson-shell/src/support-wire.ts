@@ -31,11 +31,35 @@ import {
   type SupportVerification,
 } from "@aivo/pedagogy";
 
+/**
+ * Renderer contracts a client may declare beside its support capabilities.
+ * They are not support capabilities (`CLIENT_CAPABILITIES`): no support's
+ * route depends on one, and none is kept on the support ledger. They say
+ * which additive step contracts this build can mount, so content that has a
+ * version for older builds is selected by what the client can show.
+ *   - `evidence_form`: the client mounts a step's `evidenceForm`
+ *     (constructed-response/v1) and submits its response in `work`. Absent
+ *     or false: a scored lesson version whose checks are evidence forms is
+ *     never selected for this client; it is served the earlier version.
+ */
+export const CLIENT_RENDERER_CAPABILITIES = ["evidence_form"] as const;
+export type ClientRendererCapability = (typeof CLIENT_RENDERER_CAPABILITIES)[number];
+
 /** Capabilities a client may declare on prepare/reconcile (absent = undeclared). */
 export const clientCapabilitiesSchema = z
-  .object(Object.fromEntries(CLIENT_CAPABILITIES.map((c) => [c, z.boolean().optional()])) as Record<ClientCapability, z.ZodOptional<z.ZodBoolean>>)
+  .object(
+    Object.fromEntries([...CLIENT_CAPABILITIES, ...CLIENT_RENDERER_CAPABILITIES].map((c) => [c, z.boolean().optional()])) as Record<
+      ClientCapability | ClientRendererCapability,
+      z.ZodOptional<z.ZodBoolean>
+    >,
+  )
   .strict();
 export type ClientCapabilities = z.infer<typeof clientCapabilitiesSchema>;
+
+/** Did the client declare that it renders an evidence form? Undeclared is no. */
+export function clientRendersEvidenceForm(capabilities: unknown): boolean {
+  return !!capabilities && typeof capabilities === "object" && (capabilities as Record<string, unknown>).evidence_form === true;
+}
 
 /** One support as the learner client sees it. */
 export interface LessonSupportWire {

@@ -72,6 +72,8 @@ export * from "./work-evidence.js";
 // constructed-response/v1, server-held half: definitions, the scorer, the registry, two fixtures.
 export * from "./constructed-response-scoring.js";
 export * from "./constructed-response-fixtures.js";
+// constructed-response/v1 subject definitions (server-held): C22 debugging test table.
+export * from "./constructed-response-debug-test-table.js";
 // task-support@v1: word problems, sentence construction, tense/time and
 // cross-subject task-understanding support with per-dimension evidence.
 export * from "./task-support/index.js";

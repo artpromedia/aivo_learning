@@ -18,15 +18,23 @@ import { COMPASS_REPLAN_CONSTRAINT } from "./compass-replan-constraint.js";
 import { NOVA_DERIVATIVE_LIMIT } from "./nova-derivative-limit.js";
 import { NOVA_EQUIVALENT_FRACTIONS } from "./nova-equivalent-fractions.js";
 import { NOVA_TWO_SAMPLE_INFERENCE } from "./nova-two-sample-inference.js";
-import { PIXEL_DEBUG_BOUNDARY } from "./pixel-debug-boundary.js";
+import { PIXEL_DEBUG_BOUNDARY, PIXEL_DEBUG_BOUNDARY_V2 } from "./pixel-debug-boundary.js";
 import { SAGE_SELF_CORRECT } from "./sage-self-correct.js";
 import { validateScoredLesson, type ScoredLessonIssue } from "./validate.js";
 
-/** Every authored definition, in registration order. */
+/**
+ * Every authored definition, in registration order. A new version of a
+ * lesson is listed after the one it supersedes, and the earlier one stays
+ * listed: a stored session resolves its template by id, and a client that
+ * cannot render what the new version needs is selected the earlier one
+ * (`servableScoredLessonTemplates`).
+ */
 export const SCORED_LESSON_DEFINITIONS: readonly ScoredLessonDefinition[] = [
   SAGE_SELF_CORRECT,
   NOVA_EQUIVALENT_FRACTIONS,
   PIXEL_DEBUG_BOUNDARY,
+  // C22: the checks are the learner's own test table and repair (constructed-response/v1).
+  PIXEL_DEBUG_BOUNDARY_V2,
   COMPASS_REPLAN_CONSTRAINT,
   NOVA_DERIVATIVE_LIMIT,
   NOVA_TWO_SAMPLE_INFERENCE,
@@ -70,17 +78,52 @@ export function getRefusedScoredLessons(): ScoredLessonSet["refused"] {
   return registry().refused;
 }
 
-/** A tutor's scored lessons (never part of the authored rotation). */
+/** A tutor's scored lessons, every registered version (never part of the authored rotation). */
 export function getScoredLessonTemplates(tutorSlug: TutorKey): LessonTemplate[] {
   return registry().lessons.filter((def) => def.tutorSlug === tutorSlug).map((def) => def.template);
+}
+
+/** Every step a definition can serve: the script, the reteach branches and the reserve forms. */
+function everyStep(def: ScoredLessonDefinition): Step[] {
+  const script = def.template.lesson.steps;
+  return [...script, ...script.flatMap((s) => (s.misconceptionReteach?.steps ?? []) as Step[]), ...def.reserve.recheck, ...def.reserve.delayed];
+}
+
+/**
+ * Renderer contracts a definition needs from the client, beyond what every
+ * lesson-shell client mounts. `evidence_form`: a step serves an evidence
+ * form (constructed-response/v1).
+ */
+export function scoredLessonRendererNeeds(def: ScoredLessonDefinition): Array<"evidence_form"> {
+  return everyStep(def).some((step) => step.evidenceForm) ? ["evidence_form"] : [];
+}
+
+/**
+ * What selection may offer a client: per lesson key, the highest version
+ * whose renderer needs the client meets. A client that has not declared it
+ * renders evidence forms (`clientCapabilities.evidence_form`) is offered the
+ * earlier version of a lesson whose new version is assessed with them, so
+ * it never receives a step it cannot show. A key with no version the client
+ * can show is not offered.
+ */
+export function servableScoredLessonTemplates(tutorSlug: TutorKey, client: { evidenceForms: boolean }): LessonTemplate[] {
+  const best = new Map<string, ScoredLessonDefinition>();
+  for (const def of registry().lessons) {
+    if (def.tutorSlug !== tutorSlug) continue;
+    if (scoredLessonRendererNeeds(def).includes("evidence_form") && !client.evidenceForms) continue;
+    const held = best.get(def.key);
+    if (!held || def.version > held.version) best.set(def.key, def);
+  }
+  return [...best.values()].map((def) => def.template);
 }
 
 export function getScoredLessonByTemplateId(templateId: string): ScoredLessonDefinition | null {
   return registry().lessons.find((def) => def.template.id === templateId) ?? null;
 }
 
-export function getScoredLessonByKey(key: string): ScoredLessonDefinition | null {
-  return registry().lessons.find((def) => def.key === key) ?? null;
+/** A lesson by its review key: the given version, or the first registered one when none is given. */
+export function getScoredLessonByKey(key: string, version?: number): ScoredLessonDefinition | null {
+  return registry().lessons.find((def) => def.key === key && (version === undefined || def.version === version)) ?? null;
 }
 
 export function getScoredLessonTemplateById(templateId: string): LessonTemplate | null {

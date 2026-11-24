@@ -43,6 +43,7 @@ import {
   type EvidenceFormField,
   type EvidenceFormResponse,
 } from "./constructed-response.js";
+import { DEBUG_TEST_TABLE_DEFINITIONS } from "./constructed-response-debug-test-table.js";
 import { RubricPatternError, compilePattern, matchesAny } from "./task-support/rubric.js";
 
 export const CONSTRUCTED_RESPONSE_SCORER_VERSION = "constructed-response-scorer/1" as const;
@@ -530,11 +531,32 @@ export function createConstructedResponseRegistry(definitions: readonly Construc
  * whose `(formId, version)` is not listed is never scored: its work is kept
  * for review and is never a miss.
  *
- * Empty until the subject orders add theirs (C8 calculus, C22 debugging,
- * C23 planning, C24 statistics). The two fixtures are worked examples and
- * are deliberately not listed: no lesson serves them.
+ * The subject orders add theirs (C8 calculus, C22 debugging, C23
+ * planning, C24 statistics). The two fixtures are worked examples and are
+ * deliberately not listed: no lesson serves them.
  */
-export const CONSTRUCTED_RESPONSE_DEFINITIONS: readonly ConstructedResponseDefinition[] = [];
+export const CONSTRUCTED_RESPONSE_DEFINITIONS: readonly ConstructedResponseDefinition[] = [
+  // C22: Grade 8 debugging test table (`csta.2-AP-17`).
+  ...DEBUG_TEST_TABLE_DEFINITIONS,
+];
+
+/**
+ * Which registered definitions assess which objective: a graph skill id (or
+ * an objective id) to the `<formId>@<version>` of every definition a lesson
+ * for it may serve, every version included. Plain data, read by reviewers,
+ * the review packet and tests; selection does not read it, and nothing
+ * here wires the generated-lesson path. Every tag listed is registered
+ * above (a test holds the two together).
+ */
+export const CONSTRUCTED_RESPONSE_DEFINITIONS_BY_OBJECTIVE: Readonly<Record<string, readonly string[]>> = {
+  // C22
+  "csta.2-AP-17": DEBUG_TEST_TABLE_DEFINITIONS.map(evidenceFormTag),
+};
+
+/** The definition tags registered for an objective (empty when none is). */
+export function constructedResponseDefinitionsForObjective(objectiveId: string): readonly string[] {
+  return CONSTRUCTED_RESPONSE_DEFINITIONS_BY_OBJECTIVE[objectiveId] ?? [];
+}
 
 let defaultRegistry: ConstructedResponseRegistry | null = null;
 

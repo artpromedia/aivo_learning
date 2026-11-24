@@ -74,8 +74,15 @@ export interface ScoredForm {
   /** The identity of what is asked. Unique across the definition. */
   stimulusFingerprint: string;
   scoring: {
-    /** `choice_key`: the stored step's keyed choice. `scene_count`: the scene's count rule. */
-    rule: "choice_key" | "scene_count";
+    /**
+     * `choice_key`: the stored step's keyed choice. `scene_count`: the
+     * scene's count rule. `constructed_response`: the step serves an
+     * evidence form (constructed-response/v1) and is scored only from the
+     * learner's own work, read by the registered definition the form
+     * names. Such a step holds no key and offers no hint, and its form is
+     * a fresh form (independent, transfer, recheck or delayed).
+     */
+    rule: "choice_key" | "scene_count" | "constructed_response";
     /** The rule in words, for the reviewer and the backend. */
     description: string;
     /** Other responses that count as the same answer, in words. Empty when only the key counts. */
@@ -109,7 +116,11 @@ export interface ScoredLessonDefinition {
   schema: typeof SCORED_LESSON_SCHEMA;
   /** Content-review key (`scored_lesson_forms`). */
   key: string;
-  /** Content version. Any change to reviewed content is a new digest; bump the version when the lesson changes meaning. */
+  /**
+   * Content version. Any change to reviewed content is a new digest; bump the version when the lesson changes meaning.
+   * A new version is a new definition with its own template id (`<key>.v<version>`). The earlier one stays
+   * registered: a session prepared on it resolves it by template id and is served and scored as it was.
+   */
   version: number;
   tutorSlug: TutorKey;
   /** Subject key the reviewer must be registered for. */

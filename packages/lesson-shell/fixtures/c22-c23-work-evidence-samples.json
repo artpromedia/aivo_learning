@@ -1,0 +1,602 @@
+{
+  "contract": "work-evidence/v1",
+  "note": "Sample answer responses observed by learning-svc tests/c22-c23-constructed-response.integration.test.ts over Postgres (synthetic learners, synthetic reviewers, synthetic work). Session ids, attempt keys, digests and times are placeholders. Rewrite with UPDATE_WORK_EVIDENCE_SAMPLES=1.",
+  "samples": {
+    "c22-check-alternative-met": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your table tests the edges and the middle, and your repair fixes the responsible line.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "db-table-heights",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "pixel.debug-test-table",
+              "version": 1
+            },
+            "rubricId": "pixel.debug-test-table@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "db-table-heights:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "pixel.debug-test-table@1",
+          "criteria": [
+            {
+              "id": "test-inputs",
+              "outcome": "met"
+            },
+            {
+              "id": "expected-results",
+              "outcome": "met"
+            },
+            {
+              "id": "observed-as-reported",
+              "outcome": "met"
+            },
+            {
+              "id": "exposes-defect",
+              "outcome": "met"
+            },
+            {
+              "id": "repair",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c22-check-line-only-incomplete": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "One part is not finished yet. Finish it, then send it again.",
+        "validity": "unscored",
+        "reasonCode": "incomplete_response",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "db-table-heights",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "incomplete_response",
+          "recordedAt": "<time>",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "pixel.debug-test-table",
+              "version": 1
+            },
+            "rubricId": "pixel.debug-test-table@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "db-table-heights:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "pixel.debug-test-table@1",
+          "criteria": [
+            {
+              "id": "test-inputs",
+              "outcome": "blank"
+            },
+            {
+              "id": "expected-results",
+              "outcome": "blank"
+            },
+            {
+              "id": "observed-as-reported",
+              "outcome": "blank"
+            },
+            {
+              "id": "exposes-defect",
+              "outcome": "blank"
+            },
+            {
+              "id": "repair",
+              "outcome": "met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "test-inputs",
+            "target": {
+              "kind": "field",
+              "id": "tests"
+            },
+            "cue": "This part is still empty."
+          }
+        }
+      }
+    },
+    "c22-check-met-independent": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your table tests the edges and the middle, and your repair fixes the responsible line.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "db-table-heights",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "pixel.debug-test-table",
+              "version": 1
+            },
+            "rubricId": "pixel.debug-test-table@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "db-table-heights:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "pixel.debug-test-table@1",
+          "criteria": [
+            {
+              "id": "test-inputs",
+              "outcome": "met"
+            },
+            {
+              "id": "expected-results",
+              "outcome": "met"
+            },
+            {
+              "id": "observed-as-reported",
+              "outcome": "met"
+            },
+            {
+              "id": "exposes-defect",
+              "outcome": "met"
+            },
+            {
+              "id": "repair",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c22-check-not-yet-row-cue": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try \u2014 let's look again.",
+        "validity": "valid",
+        "reasonCode": "criterion_not_met",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "db-table-heights",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "criterion_not_met",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "pixel.debug-test-table",
+              "version": 1
+            },
+            "rubricId": "pixel.debug-test-table@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "db-table-heights:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "pixel.debug-test-table@1",
+          "criteria": [
+            {
+              "id": "test-inputs",
+              "outcome": "met"
+            },
+            {
+              "id": "expected-results",
+              "outcome": "met"
+            },
+            {
+              "id": "observed-as-reported",
+              "outcome": "not_met"
+            },
+            {
+              "id": "exposes-defect",
+              "outcome": "met"
+            },
+            {
+              "id": "repair",
+              "outcome": "met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "observed-as-reported",
+            "target": {
+              "kind": "field",
+              "id": "tests"
+            },
+            "cue": "Trace row 2 again, one line at a time, with that input. Write what the program does, even when that is not what the rule expects."
+          }
+        }
+      }
+    },
+    "c22-check-revised-supported": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 6,
+        "feedback": "Your table tests the edges and the middle, and your repair fixes the responsible line.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "supported",
+          "lessonSessionId": "<session>",
+          "stepId": "db-table-heights",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 1,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": true,
+          "reasonCode": "hint_used",
+          "recordedAt": "<time>",
+          "assistance": "cue",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "pixel.debug-test-table",
+              "version": 1
+            },
+            "rubricId": "pixel.debug-test-table@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "db-table-heights:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "supported_success",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "supported_success",
+          "rubricId": "pixel.debug-test-table@1",
+          "criteria": [
+            {
+              "id": "test-inputs",
+              "outcome": "met"
+            },
+            {
+              "id": "expected-results",
+              "outcome": "met"
+            },
+            {
+              "id": "observed-as-reported",
+              "outcome": "met"
+            },
+            {
+              "id": "exposes-defect",
+              "outcome": "met"
+            },
+            {
+              "id": "repair",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c22-transfer-met-independent-aac": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your table tests the edges and the middle, and your repair fixes the responsible line.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "db-table-loans",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "aac",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "pixel.debug-test-table.transfer",
+              "version": 1
+            },
+            "rubricId": "pixel.debug-test-table.transfer@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "db-table-loans:form",
+              "carrier": "form",
+              "mode": "aac",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "pixel.debug-test-table.transfer@1",
+          "criteria": [
+            {
+              "id": "test-inputs",
+              "outcome": "met"
+            },
+            {
+              "id": "expected-results",
+              "outcome": "met"
+            },
+            {
+              "id": "observed-as-reported",
+              "outcome": "met"
+            },
+            {
+              "id": "exposes-defect",
+              "outcome": "met"
+            },
+            {
+              "id": "repair",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c22-unreviewed-outside-rubric": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your response is saved. We can check the idea another way.",
+        "validity": "unscored",
+        "reasonCode": "outside_rubric_review",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "db-table-heights",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "outside_rubric_review",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "pixel.debug-test-table",
+              "version": 1
+            },
+            "rubricId": "pixel.debug-test-table@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "db-table-heights:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "outside_rubric_review",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "outside_rubric_review",
+          "rubricId": "pixel.debug-test-table@1",
+          "criteria": [
+            {
+              "id": "test-inputs",
+              "outcome": "met"
+            },
+            {
+              "id": "expected-results",
+              "outcome": "met"
+            },
+            {
+              "id": "observed-as-reported",
+              "outcome": "met"
+            },
+            {
+              "id": "exposes-defect",
+              "outcome": "met"
+            },
+            {
+              "id": "repair",
+              "outcome": "outside_rubric"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "replay-v1-pixel-check": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Clean repair \u2014 updating the condition to `age <= 12` and re-running 9, 12, and 13 confirms all three cases.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "db-check-ticket",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap"
+        }
+      }
+    }
+  }
+}

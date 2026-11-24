@@ -22,7 +22,7 @@ import {
 } from "@aivo/scoring";
 import { compileHomeworkProgramTemplate, type HomeworkProgramInput } from "./homework-program.js";
 import { getStudioPracticeTemplates } from "./studio-practice.js";
-import { getScoredLessonTemplates } from "./scored-lessons/registry.js";
+import { getScoredLessonByTemplateId, servableScoredLessonTemplates } from "./scored-lessons/registry.js";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
 import type {
   LessonTemplate,
@@ -92,6 +92,13 @@ export interface SelectInput {
    * selection is exactly the authored rotation and studio practice.
    */
   scoredLessons?: boolean;
+  /**
+   * The client declared it renders an evidence form
+   * (`clientCapabilities.evidence_form`, constructed-response/v1). False or
+   * absent: a scored lesson version assessed with evidence forms is never
+   * selected; the earlier version of that lesson is.
+   */
+  evidenceForms?: boolean;
   /**
    * Homework Teaching Studio (`homework-program/v1`): confirmed source-bound
    * homework task metadata. When present in `homework` mode, compiles a
@@ -216,7 +223,12 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   // before any template that merely binds it. Offered once in a row, like a
   // studio practice lesson: a learner who has just done it gets the
   // authored rotation, so one lesson is never the only thing a skill serves.
-  const scored = input.scoredLessons === true ? getScoredLessonTemplates(input.tutorSlug).filter((t) => !recent.has(t.id)) : [];
+  // Once in a row is per lesson, across its versions.
+  const recentScoredKeys = new Set([...recent].flatMap((id) => getScoredLessonByTemplateId(id)?.key ?? []));
+  const scored =
+    input.scoredLessons === true
+      ? servableScoredLessonTemplates(input.tutorSlug, { evidenceForms: input.evidenceForms === true }).filter((t) => !recent.has(t.id) && !recentScoredKeys.has(t.scoredLesson!.key))
+      : [];
   const scoredPick = (skill: ContractSkillRef, binding: ObjectiveBinding): SelectResult | null => {
     const chosen = scored.find((t) => graphSkillIdsMatchSkill(t.graphSkillIds, skill));
     if (!chosen) return null;

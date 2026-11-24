@@ -149,6 +149,7 @@ import {
   tickClock,
   HOMEWORK_SHELL,
   clientCapabilitiesSchema,
+  clientRendersEvidenceForm,
   type LearnerWorkReceipt,
   type Lesson,
   type LessonShellState,
@@ -3823,6 +3824,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         teachingPrograms: await teachingProgramsEnabledForTenant(db, tenantId),
         // scored-lesson/v1 rollout gate (per tenant, default OFF).
         scoredLessons: await scoredLessonsEnabledForTenant(db, tenantId),
+        // constructed-response/v1 (C22, C23): a scored lesson version assessed
+        // with evidence forms is selected only for a client that declared it
+        // renders them; any other client is selected the earlier version.
+        evidenceForms: clientRendersEvidenceForm(body.clientCapabilities),
         studioPractice: studioPracticeOn,
         tutorSlug,
         adaptation,

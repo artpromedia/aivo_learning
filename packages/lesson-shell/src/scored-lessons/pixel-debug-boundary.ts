@@ -13,6 +13,19 @@
  * Authored content (draft_pending_review). Not reviewed by a computer science
  * educator, an access specialist, or learners.
  */
+import { projectEvidenceForm, type ConstructedResponseDefinition } from "../constructed-response-scoring.js";
+import {
+  CODES_HAS_REPEAT,
+  DEBUG_TEST_TABLE_LANGUAGE_NOTE,
+  HEIGHTS_IN_ORDER,
+  LEVELS_FIRST_DROP,
+  LOANS_ANY_OVERDUE,
+  PIXEL_DEBUG_TEST_TABLE,
+  PIXEL_DEBUG_TEST_TABLE_DELAYED,
+  PIXEL_DEBUG_TEST_TABLE_RECHECK,
+  PIXEL_DEBUG_TEST_TABLE_TRANSFER,
+  type BoundaryProgram,
+} from "../constructed-response-debug-test-table.js";
 import type { Step } from "../types.js";
 import type { ScoredForm, ScoredLessonDefinition } from "./forms.js";
 
@@ -613,4 +626,162 @@ export const PIXEL_DEBUG_BOUNDARY: ScoredLessonDefinition = {
     ],
   },
   replacesStudioPractice: null,
+};
+
+/* ------------------------------------------------------------------------ */
+/* Version 2 (C22): the checks are the learner's own test table and repair.  */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Version 2 keeps the worked model, the guided item, its reteach and the
+ * practice row of version 1, adds a worked model of a test table for a list
+ * program, and replaces the four selections a learner could pass without
+ * designing a test (the independent check, the transfer item and the two
+ * reserve forms) with evidence forms (constructed-response/v1). Each form
+ * asks for the learner's own inputs, the expected result from the rule,
+ * what the printed program does, and a repair or a next diagnostic step.
+ * They are scored only by the registered definitions in
+ * `constructed-response-debug-test-table.ts`; the step holds no key.
+ *
+ * Version 1 stays registered beside it: a session prepared on
+ * `pixel.debug-boundary-error.v1` resolves it by template id and is served
+ * and scored as it was, and a client that has not declared it can render
+ * an evidence form is still selected version 1.
+ */
+const VERSION_2 = 2;
+
+const LIST_MODEL: Step = {
+  id: "db-model-lists",
+  stage: "learn",
+  kind: "teach",
+  purpose: "teaching",
+  objectiveRole: "target",
+  constructId: TARGET,
+  title: "Design a test table for a list program",
+  prompt: "Watch how a test table for a list program picks its own inputs and keeps the rule and the program apart.",
+  vocab: ["expected result — what the RULE says the answer should be", "observed result — what the PROGRAM actually does when you trace it"],
+  chunks: [
+    "Rule: `first_price(prices)` gives the first price, and gives 0 for a list with no prices. Program: `return prices[0]`.",
+    "Choose inputs at the edges and in the middle: an empty list `[]`, a list with one value `[7]`, and an ordinary list `[3, 8, 5]`.",
+    "Write two columns for each input. Expected comes from the rule: 0, 7, 3. Observed comes from tracing the program: `[]` stops with an error because position 0 is not in the list; `[7]` gives 7; `[3, 8, 5]` gives 3.",
+    "The empty-list row is the one that disagrees, so it points at the responsible line. Repair it (check for an empty list before reading position 0), then re-run every row.",
+  ],
+  visual: { type: "scene", emoji: "📋", caption: "Test table: empty, one value and an ordinary list; the empty row shows the bug." },
+  readAloud:
+    "To test a list program, choose an empty list, a list with one value, and an ordinary list. For each one write what the rule expects and what the program actually does. The row where they disagree points to the line to repair. Then re-run every row.",
+  hints: [],
+  brainWhy: "Inputs at the edges of a list find bugs that ordinary lists hide.",
+};
+
+/** A step that serves a debugging evidence form. It holds no key, no hint and no alternative explanation. */
+function testTableStep(id: string, purpose: "independent_check" | "transfer" | "retention", program: BoundaryProgram, definition: ConstructedResponseDefinition): Step {
+  return {
+    id,
+    stage: "show",
+    kind: "mcq",
+    purpose,
+    ...(purpose === "transfer" ? {} : { isCheck: true, noHintPenalty: true }),
+    prompt: "Test this program on purpose. Design your own test table with ordinary and boundary inputs, then repair the line that causes the problem, or say which test you would run next.",
+    simplePrompt: "Make your own tests for this program, then fix the line that causes the problem.",
+    visual: { type: "passage", sentences: [program.rule, ...program.program, DEBUG_TEST_TABLE_LANGUAGE_NOTE] },
+    hints: [],
+    feedbackRight: "Your table tests the edges and the middle, and your repair fixes the responsible line.",
+    masteryDelta: 12,
+    objectiveRole: "target",
+    constructId: TARGET,
+    evidenceForm: projectEvidenceForm(definition),
+  };
+}
+
+const TABLE_CHECK = testTableStep("db-table-heights", "independent_check", HEIGHTS_IN_ORDER, PIXEL_DEBUG_TEST_TABLE);
+const TABLE_TRANSFER = testTableStep("db-table-loans", "transfer", LOANS_ANY_OVERDUE, PIXEL_DEBUG_TEST_TABLE_TRANSFER);
+const TABLE_RECHECK = testTableStep("db-table-levels", "independent_check", LEVELS_FIRST_DROP, PIXEL_DEBUG_TEST_TABLE_RECHECK);
+const TABLE_DELAYED = testTableStep("db-table-codes", "retention", CODES_HAS_REPEAT, PIXEL_DEBUG_TEST_TABLE_DELAYED);
+
+/** What gives a reads-past-the-end form's repair away: the repaired condition, in any of its listed spellings. */
+const pastEndDisclosure = (name: string): string[][] => [[`i < len(${name}) - 1`], [`i + 1 < len(${name})`], [`i <= len(${name}) - 2`]];
+
+const tableForm = (formId: string, role: ScoredForm["role"], family: string, program: BoundaryProgram, context: string, fingerprint: string, disclosure: string[][]): ScoredForm => ({
+  formId,
+  role,
+  construct: TARGET,
+  evidenceStatement: role === "transfer" ? 1 : 0,
+  family,
+  parameters: { programFormId: program.formId, defect: program === LOANS_ANY_OVERDUE ? "skips_first_element" : "reads_past_end", boundaryInputs: "empty_and_single", observedBasis: "learner_report" },
+  context,
+  stimulusFingerprint: fingerprint,
+  scoring: {
+    rule: "constructed_response",
+    description: `Scored only from the learner's own test table and repair, by the registered definition ${program.formId}@1. The observed column is the learner's report (a trace or a run made elsewhere), compared with what the printed program does; it is never a verified run.`,
+    acceptableVariants: [
+      "Any three or more different input lists that include a boundary list (no values or one value) and an ordinary list.",
+      "Any listed sound repair, in any spacing; a different sound repair or a justified next diagnostic step is kept for educator review.",
+    ],
+  },
+  disclosure,
+});
+
+const FORMS_V2: ScoredForm[] = [
+  ...FORMS.filter((form) => form.role === "guided" || form.role === "guided_reteach" || form.role === "practice"),
+  tableForm("db-table-heights", "independent", "code.boundary-test-table", HEIGHTS_IN_ORDER, "height list order check", "csta.2-AP-17:heights:in-order-reads-past-end", pastEndDisclosure("heights")),
+  tableForm("db-table-loans", "transfer", "code.boundary-test-table-transfer", LOANS_ANY_OVERDUE, "library loans overdue check", "csta.2-AP-17:loans:any-overdue-skips-first", [["i = 0", "days"]]),
+  tableForm("db-table-levels", "recheck", "code.boundary-test-table", LEVELS_FIRST_DROP, "river level first drop", "csta.2-AP-17:levels:first-drop-reads-past-end", pastEndDisclosure("levels")),
+  tableForm("db-table-codes", "delayed", "code.boundary-test-table", CODES_HAS_REPEAT, "door code repeat check", "csta.2-AP-17:codes:has-repeat-reads-past-end", pastEndDisclosure("codes")),
+];
+
+const V1_STEPS = PIXEL_DEBUG_BOUNDARY.template.lesson.steps;
+const v1Step = (id: string): Step => V1_STEPS.find((step) => step.id === id)!;
+
+export const PIXEL_DEBUG_BOUNDARY_V2: ScoredLessonDefinition = {
+  ...PIXEL_DEBUG_BOUNDARY,
+  version: VERSION_2,
+  representations: {
+    model: "Trace table comparing expected vs actual outputs across ordinary and exact-boundary inputs on a library return rule, then a test table for a list program with an empty, a one-value and an ordinary list",
+    reteach: PIXEL_DEBUG_BOUNDARY.representations.reteach,
+  },
+  template: {
+    ...PIXEL_DEBUG_BOUNDARY.template,
+    id: `${KEY}.v${VERSION_2}`,
+    version: VERSION_2,
+    scoredLesson: { key: KEY, version: VERSION_2 },
+    lesson: {
+      ...PIXEL_DEBUG_BOUNDARY.template.lesson,
+      objective: "Design your own ordinary and boundary tests, compare expected with observed results, and repair the responsible line.",
+      byEnd: "You will design a test table with your own ordinary and boundary inputs, record expected and observed results, and repair the line that causes the bug.",
+      steps: [
+        v1Step("db-welcome"),
+        v1Step("db-checkin"),
+        v1Step("db-model"),
+        LIST_MODEL,
+        GUIDED,
+        TEST_TABLE_PRACTICE,
+        TABLE_CHECK,
+        TABLE_TRANSFER,
+        v1Step("db-reflect"),
+      ],
+    },
+  },
+  forms: FORMS_V2,
+  reserve: { recheck: [TABLE_RECHECK], delayed: [TABLE_DELAYED] },
+  aids: {
+    preserveIndependence: [
+      ...PIXEL_DEBUG_BOUNDARY.aids.preserveIndependence,
+      { aid: "Typed, dictated, AAC or switch entry of each table cell and the repair", effect: "Every route fills the same form and is read the same way; none supplies an input, a result or the repair." },
+    ],
+    changeEvidence: [
+      { aid: "An adult or a tool choosing the test inputs, or running the program for the learner", effect: "The table is no longer the learner's own test design; a fresh unseen program is needed for independent evidence." },
+      ...PIXEL_DEBUG_BOUNDARY.aids.changeEvidence,
+    ],
+  },
+  responseMethods: {
+    supported: [
+      "Keyboard or touch selection on the guided and practice items",
+      "Typed, dictated or AAC entry of the test table cells and the repair line",
+      "Screen-reader accessible program lines and a structured table with labelled columns",
+    ],
+    notSupported: [
+      ...PIXEL_DEBUG_BOUNDARY.responseMethods.notSupported,
+      { method: "Selecting a listed repair in place of designing the table", reason: "Identifying the faulty line alone does not show test design; the evidence form reads the learner's own table." },
+    ],
+  },
 };

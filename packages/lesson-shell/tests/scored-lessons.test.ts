@@ -58,8 +58,9 @@ describe("scored lessons: the authored definitions", () => {
       expect(result.issues, `${d.key}: ${JSON.stringify(result.issues.slice(0, 5))}`).toEqual([]);
     }
     expect(getRefusedScoredLessons()).toEqual([]);
-    expect(getScoredLessons().map((d) => d.key).sort()).toEqual(
-      [CALC_G11, CODING_G8, EF_G10, MATH, READING, STAT_G12].sort(),
+    // C22 adds a version 2 beside version 1 of the Grade 8 lesson; both versions stay registered.
+    expect(getScoredLessons().map((d) => `${d.key}@${d.version}`).sort()).toEqual(
+      [`${CALC_G11}@1`, `${CODING_G8}@1`, `${CODING_G8}@2`, `${EF_G10}@1`, `${MATH}@1`, `${READING}@1`, `${STAT_G12}@1`].sort(),
     );
   });
 

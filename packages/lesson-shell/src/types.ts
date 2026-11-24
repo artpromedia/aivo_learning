@@ -564,7 +564,9 @@ export const lessonSchema: z.ZodType<Lesson, z.ZodTypeDef, LessonInput> = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "lesson must include at least one scored activity step" });
     }
     for (const step of lesson.steps) {
-      if ((step.kind === "mcq" || step.kind === "guided") && !(step.choices ?? []).some((c) => c.correct)) {
+      // constructed-response/v1: a step that serves an evidence form is
+      // scored only from the submitted form, so it holds no keyed choice.
+      if ((step.kind === "mcq" || step.kind === "guided") && !step.evidenceForm && !(step.choices ?? []).some((c) => c.correct)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: `step ${step.id}: mcq/guided steps need a correct choice`,

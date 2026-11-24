@@ -152,20 +152,24 @@ export function sample(name: string, res: CallResult): void {
  * entries for this run when UPDATE_WORK_EVIDENCE_SAMPLES=1. Called once, at
  * the end of each suite.
  */
-export function settleSamples(): void {
+export function settleSamples(options: { path?: string; note?: string } = {}): void {
   const names = Object.keys(collected).sort();
   if (names.length === 0) return;
-  const file = existsSync(SAMPLES_PATH) ? JSON.parse(readFileSync(SAMPLES_PATH, "utf8")) : { contract: "work-evidence/v1", note: "", samples: {} };
+  // A subject order (C22, C23, …) keeps its samples in its own file beside the C17 one.
+  const path = options.path ?? SAMPLES_PATH;
+  const file = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : { contract: "work-evidence/v1", note: "", samples: {} };
   if (process.env.UPDATE_WORK_EVIDENCE_SAMPLES === "1") {
     const samples = { ...file.samples, ...Object.fromEntries(names.map((name) => [name, collected[name]])) };
     const sorted = Object.fromEntries(Object.keys(samples).sort().map((name) => [name, samples[name]]));
     const out = {
       contract: "work-evidence/v1",
-      note: "Sample answer responses observed by learning-svc tests/c17-*.integration.test.ts over Postgres (stub generation, synthetic work). Session ids, attempt keys, digests, receipt ids and times are placeholders. Rewrite with UPDATE_WORK_EVIDENCE_SAMPLES=1.",
+      note:
+        options.note ??
+        "Sample answer responses observed by learning-svc tests/c17-*.integration.test.ts over Postgres (stub generation, synthetic work). Session ids, attempt keys, digests, receipt ids and times are placeholders. Rewrite with UPDATE_WORK_EVIDENCE_SAMPLES=1.",
       samples: sorted,
     };
-    writeFileSync(SAMPLES_PATH, `${JSON.stringify(out, null, 2)}\n`);
+    writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);
     return;
   }
-  for (const name of names) assert.deepEqual(collected[name], file.samples[name], `sample receipt "${name}" differs from fixtures/work-evidence-samples.json`);
+  for (const name of names) assert.deepEqual(collected[name], file.samples[name], `sample receipt "${name}" differs from ${path.split("/").slice(-2).join("/")}`);
 }

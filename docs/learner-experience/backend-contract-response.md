@@ -29,7 +29,7 @@ production or a device.
 | R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
 | R10 Today resume target | Merged, opt-in per request | CR-C | `target.resume` and `target.rewards`; see R10 |
-| R11 secondary evidence forms | Contract and scorer merged; no lesson serves a form yet | C17, then C8, C22–C24 | `step.evidenceForm`; the response rides in `work`; see R11 |
+| R11 secondary evidence forms | Contract and scorer merged; Grade 8 debugging (C22) serves forms to clients that declare `evidence_form` | C17, then C8, C22–C24 | `step.evidenceForm`; the response rides in `work`; see R11 |
 | R12 unscored skip or defer | Merged | C6, CR-A | on `POST …/answer`, not a new route |
 | R13 generated studio task | Merged for four of the seven actions | C9 | `studioTask`, contract `aivo.studio-task.v1`; see R13 |
 | R14 studio response, review, resume | Merged | C16, C17 | a `studio` field on `PUT …/task-draft` and `POST …/answer`, not new routes; see R14 |
@@ -1289,10 +1289,11 @@ from `Work` to it (`studioResponseFromWork`).
   storage and the speech relay configured, which is not available in the
   backend environment. It belongs in the release matrix (C12).
 
-### R11. Secondary evidence forms (C17 merged; C8 and C22–C24 not started)
+### R11. Secondary evidence forms (C17 and C22 merged; C8, C23 and C24 not started)
 
-The contract and the scorer are merged. No lesson serves a form yet: the four
-subject definitions are separate orders.
+The contract and the scorer are merged. The Grade 8 debugging lesson serves
+forms (see "Lessons that serve a form" below); the planning, calculus and
+statistics definitions are separate orders.
 
 A step that asks for the learner's own work on a fresh independent check
 carries:
@@ -1338,6 +1339,35 @@ pattern is sent. A blank or unfinished response is not an attempt; after two
 of them the step closes unscored. A response an accessible route gives
 (`inputMode: "aac"`, `"switch"`, `"partner"`) earns what the same response
 earns typed.
+
+#### Lessons that serve a form (C22)
+
+One scored lesson now has a version 2 whose independent check, transfer
+item and reserve forms are evidence forms. Version 1 (selections) stays
+registered and is what every client gets unless it declares the renderer:
+
+```
+POST /api/learning/lesson-shell/prepare
+{ …, clientCapabilities: { …, evidence_form: true } }
+```
+
+`evidence_form` sits beside the support capabilities in `clientCapabilities`
+and is not a support capability (it is never recorded on the support
+ledger). Absent or false: the client is selected version 1. A session
+already prepared keeps its version on resume, whatever the client declares
+then; a client that cannot render a form and is resumed onto a version 2
+session gets `recorded` / `form_response_required` for a tap and is never
+marked wrong.
+
+| Lesson | Version 2 template | Forms (`formId@version`) |
+| --- | --- | --- |
+| Pixel, Grade 8, `csta.2-AP-17` | `pixel.debug-boundary-error.v2` | `pixel.debug-test-table@1` (check), `.transfer@1`, `.recheck@1`, `.delayed@1` |
+
+Debugging form fields: `tests` (table, 5 rows by 3 columns: input list,
+expected result, what the program does) and `repair` (text). The program
+and its rule are printed in the step's `visual.passage`.
+`workEvidence.feedback.cue` may name a row ("Trace row 2 again…"); its
+`target` is the field.
 
 ## Related merged behaviour the client will notice
 
