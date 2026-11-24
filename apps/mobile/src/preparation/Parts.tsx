@@ -11,18 +11,18 @@ import {
 } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { Text, TextInput } from "@mobile/components/ApprovedType";
-import { FONT } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import type { ScreenId } from "@aivo/prelearner";
 
 export const color = {
-  ink: "#1a1a2e",
-  muted: "#5a5969",
-  purple: "#6d28d9",
-  wash: "#f7f5fb",
-  edge: "#e3deeb",
-  teal: "#14675c",
-  danger: "#8f263c",
+  ink: C.ink,
+  muted: C.muted,
+  purple: C.primaryDeep,
+  wash: C.bg,
+  edge: C.borderSoft,
+  teal: C.teal,
+  danger: C.dangerInkRoseDeep,
 };
 
 export const s = StyleSheet.create({
@@ -57,7 +57,7 @@ export const s = StyleSheet.create({
     padding: 17,
     gap: 10,
   },
-  hero: { backgroundColor: "#f1eaff", borderColor: "#dfd1ef" },
+  hero: { backgroundColor: C.primaryWash, borderColor: C.primaryBorderSoft },
   label: { fontFamily: FONT.adultBold, color: color.teal, fontSize: 13 },
   h1: { fontFamily: FONT.heading, color: color.ink, fontSize: 30 },
   h2: { fontFamily: FONT.adultBold, color: color.ink, fontSize: 20 },
@@ -75,10 +75,10 @@ export const s = StyleSheet.create({
     backgroundColor: "white",
   },
   primary: { backgroundColor: color.purple, borderColor: color.purple },
-  danger: { borderColor: "#dfb5bf" },
+  danger: { borderColor: C.dangerBorderSoft },
   muted: { opacity: 0.5 },
   btnText: { fontFamily: FONT.adultBold, fontSize: 15, color: color.ink },
-  checked: { borderColor: color.purple, backgroundColor: "#f3edff" },
+  checked: { borderColor: color.purple, backgroundColor: C.primaryWash },
   input: {
     minHeight: 50,
     fontSize: 16,
@@ -133,7 +133,7 @@ export function CountRing({ done, total }: { done: number; total: number }) {
             cy="31"
             r={radius}
             fill="white"
-            stroke="#e7dff3"
+            stroke={C.primaryBorderMuted}
             strokeWidth="6"
           />
           {fraction > 0 ? (

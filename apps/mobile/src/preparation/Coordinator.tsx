@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 import { Text } from "@mobile/components/ApprovedType";
+import { C } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import {
   canStart,
@@ -40,8 +41,8 @@ function Row({ r, f }: { r: RequestRow; f: Flow }) {
             justifyContent: "center",
             backgroundColor:
               r.role === "teacher" || r.role === "support"
-                ? "#dcefeb"
-                : "#ece5fa",
+                ? C.tealWash
+                : C.primaryWash,
           }}
         >
           <Text style={s.btnText}>
