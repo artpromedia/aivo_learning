@@ -28,7 +28,7 @@ production or a device.
 | R7 homework confirmation | Merged | C18 | confirm is `POST …/homework/:assignmentId/confirmation`; see R7 |
 | R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
-| R10 Today resume target | In progress | CR-C | `resume` on the Today target |
+| R10 Today resume target | Merged, opt-in per request | CR-C | `target.resume` and `target.rewards`; see R10 |
 | R11 secondary evidence forms | Not started | C17, C8, C22–C24 | waits on C9 |
 | R12 unscored skip or defer | In progress | C6, CR-A | on `POST …/answer`, not a new route |
 | R13 generated studio task | In progress | C9 | `studioTask`, contract `aivo.studio-task.v1` as requested |
@@ -421,6 +421,81 @@ Telling the three kinds apart, with `kEvidenceKind(receipt)` or directly:
 No mastery is awarded for a drawing, a stroke count, recognition confidence, a
 deferral, an access failure or an observation.
 
+### R10. Today resume target (CR-C)
+
+Endpoint: `GET /api/learn/plan/today` with `?resume=1` or the header
+`x-aivo-today-resume: 1`. Without the opt-in the response is unchanged. The
+Today schemas are strict, so an always-on new key would break builds already in
+the field; that is why the client must ask.
+
+The fields appear on `data.todayTasksV2.primary.target` and
+`data.todayTasksV2.additional[].target` (and in `data.todayTasks` when
+`schemaVersion=2` is negotiated). `projectTodayTasksV2ToV1` keeps both fields.
+Target kinds that can carry them: `resume`, `lesson`, `assignment`, `holiday`,
+`targeted`.
+
+```ts
+// target.resume?: TodayResume      target.rewards?: RecognitionGrant
+type TodayResume = {
+  contractVersion: "today-resume/v1";
+  sessionId: string;
+  stepId: string;
+  workRevision: number;            // 0 = nothing saved on the step
+  artifactSummary: string | null;  // <= 240 chars, English, server-worded
+  artifactParts: Array<{
+    kind: "typed_step" | "edit" | "placement" | "selection"
+        | "ink" | "voice" | "photo" | "workspace";
+    count: number;
+    of?: number;                   // "placement" on an ordering step only
+  }>;
+  outstandingQuestion?: string;    // the stored step's own prompt
+  helpUsed: boolean;
+  savedAt: string;                 // ISO 8601
+  confirmed: boolean;              // the server always sends true
+  contentChanged: boolean;
+};
+```
+
+- `artifactSummary` describes the saved work by kinds and counts only. It
+  never contains learner text, ink, audio or photo content. `artifactParts`
+  lets the client word the summary in its own locale.
+- The summary is `null` and the parts are empty on a whole-learner step, on any
+  step of the Harmony, Vigor or Muse tutors, on reflect and check-in steps, and
+  when nothing is saved on the step.
+- `helpUsed` is true when a hint was revealed, the answer was modelled, or a
+  non-accommodation support was served on that step. Read-aloud and other
+  accommodations do not count.
+- `confirmed` is the server half of local-versus-confirmed. Overlay `false`
+  yourself while you hold a newer unsynced local draft.
+- `contentChanged` is true when the saved record is bound to another item
+  version, plan version or step wording than is served now. Show the work; do
+  not apply it silently.
+- `rewards` is the existing `RecognitionGrant`, present only on a completed
+  task whose confirmed completion projection holds a grant for that
+  `completionId`. It is absent while the grant is pending or ineligible and
+  after a retraction.
+
+`resume` is absent, and the client should fall back to its plain Start or
+Resume action, when: the request did not opt in; the day is a rest day,
+completed, awaiting Discovery or unavailable; the task is completed,
+unavailable or pending validation; no session matches the task or two do; the
+assignment was withdrawn, cancelled or re-versioned; or the deployment has no
+learning service.
+
+Cases not covered:
+
+- **Web-local sessions** (the service-less runtime, including local
+  development without learning-svc) have no saved-work store, so `resume` and
+  `rewards` are always absent there.
+- **A session not started from Today or an assignment** has no Today task to
+  attach to.
+- **Homework sessions** are not lesson targets.
+
+Client follow-up: send the opt-in from `fetchTodayPlan` in
+`apps/web/src/lib/api/adaptive-plan.ts` (shared with mobile). Nothing arrives
+until it does. The web BFF calling a running learning-svc over HTTP was not run
+end to end; each side is tested on Postgres separately.
+
 ## Contracts in progress
 
 ### R1. Listening stimulus (CR-A)
@@ -442,15 +517,6 @@ As merged, `PUT …/task-draft` with a plain `draft` returns 409
 `not_a_task_support_step` for a step that has no task-support schema; it saves
 when the body carries a `work` envelope (`learner-work/v1`). CR-A is extending
 plain `draft` save and restore to every banked domain schema.
-
-### R10. Today resume target (CR-C)
-
-Target: an optional `resume` object on the Today target with the session id,
-current step id, saved work revision, a structural accessible summary of the
-saved artifact, the outstanding question, whether help was used, the save
-time and whether the save is server-confirmed, and `rewards` only from the
-confirmed projection. The summary will not contain learner free text, ink,
-audio, photo content or private reflections.
 
 ### R12. Unscored skip or defer (C6 merged for five families, CR-A in progress)
 
