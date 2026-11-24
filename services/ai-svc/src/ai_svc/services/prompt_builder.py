@@ -13,6 +13,11 @@ from .lesson_shell_activities import (
     build_lesson_shell_contract,
     default_activity_plan,
 )
+from .lesson_studio import (
+    CONTENT_TYPE as LESSON_STUDIO_CONTENT_TYPE,
+    StudioRequest,
+    build_messages as build_studio_messages,
+)
 
 # BCP-47 base locale → human-readable language name. Used to interpolate a
 # clear "Respond in {language}" directive into every persona's system prompt
@@ -1050,7 +1055,22 @@ def build_content_generation_prompt(
     curriculum_context: dict | None = None,
     activity_plan: dict | None = None,
     learner_context: dict | None = None,
+    studio_request: StudioRequest | None = None,
 ) -> tuple[str, str]:
+    if content_type == LESSON_STUDIO_CONTENT_TYPE:
+        # aivo.lesson.v1 — a distinct format with its own canonical prompt.
+        # The system message is the authoring kit's, verbatim, with its schema
+        # appended; the user message is the validated public envelope as one
+        # JSON document. Nothing this function writes for the other content
+        # types is added: the grade, language, supports, source excerpts and
+        # tool grants reach the model only through that envelope, which the
+        # route has already reconciled with the governed scope. Every other
+        # content type, LESSON_SHELL included, keeps its branch below.
+        if studio_request is None:
+            raise ValueError("LESSON_STUDIO_V1 needs a validated studio request")
+        messages = build_studio_messages(studio_request)
+        return messages.system, messages.user
+
     adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(
         functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"]
     )

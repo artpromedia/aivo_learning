@@ -17,10 +17,13 @@ from ..log_redaction import content_digest
 from ..prompts.versions import prompt_version
 from ..routing import signals as routing_signals
 from ..routing.errors import (
+    AnthropicOutputRejected,
+    GeneratedOutputRejected,
     HighImpactReviewQueued,
     SelfHostedUnavailable,
     ThirdPartyTransferNotPermitted,
 )
+from ..services import lesson_studio as studio, lesson_studio_protocol as studio_protocol
 from ..services.answer_withholding import (
     CODE_EXPECTED_ANSWER,
     CODE_HANDOVER,
@@ -82,6 +85,7 @@ from ..services.plane_limits import (
 )
 from ..services.prompt_builder import (
     _effective_locale,
+    _resolve_locale_opt,
     build_content_generation_prompt,
     build_tutor_system_prompt,
     explicit_response_locale,
@@ -95,6 +99,7 @@ from ..services.routing_receipts import (
     attach_gate_outcome,
     attach_grounding_status,
     attach_instructional_context,
+    attach_lesson_studio,
     attach_teaching_contract,
 )
 from ..services.scaffold_enforcer import (
@@ -200,6 +205,25 @@ class ContentRequest(BaseModel):
     # no learner id, no goal text). Must be declared, or pydantic drops it
     # and the lesson is written for nobody in particular. Never logged.
     learner_context: dict | None = None
+    # aivo.lesson.v1 (content_type "LESSON_STUDIO_V1" only): the studio
+    # format's public request envelope, exactly the JSON the model's user
+    # message carries —
+    #   {"context": {subject, instructionalLevel, targetGrade, audienceBand?,
+    #                language, objective, rubricCriteria[], allowedTools[],
+    #                supports[], priorEvidence?, sourceMaterials?[{label,text}],
+    #                maxChoices?, stepCount,
+    #                allowedAssets{imageAsset[], audioAsset[], instrumentRef[]}},
+    #    "repair"?: {"issues": [issue codes]}}
+    # Strict: an undeclared field, a known-sensitive field (an identifier, a
+    # contact detail, raw profile or IEP content, a scoring key) or text the
+    # kit's builder refuses is a 422 naming the field path and the rule, never
+    # the value (services/lesson_studio.py). Never logged.
+    studio_request: dict | None = None
+    # Optional {"system_sha256", "user_sha256"}: the SHA-256 of the two
+    # message strings the caller's own builder produced for this envelope.
+    # When sent, they must equal the messages this service builds or nothing
+    # is sent to a model (422).
+    studio_message_digests: dict | None = None
 
 
 class ContentResponse(BaseModel):
@@ -222,6 +246,9 @@ class ContentResponse(BaseModel):
     #   governance            teaching_contract | instructional_context |
     #                         lesson_instruction_contract | legacy_loose_field
     #   teaching              the scope the prompt and the checks both used
+    #   studio                LESSON_STUDIO_V1 only: the typed outcome, attempt,
+    #                         model version, request id and the prompt, schema
+    #                         and content digests (_StudioTurn.view)
     # Additive and optional: an older client that ignores it is unaffected.
     serving: dict | None = None
 
@@ -333,6 +360,24 @@ async def generate_content(req: ContentRequest):
     )
     gate_level = scope.gate_level
     response_locale = scope.locale if scope.contract is not None else req.response_language
+    if req.content_type == studio.CONTENT_TYPE:
+        # aivo.lesson.v1 — a distinct format with its own canonical prompt,
+        # response contract and typed outcomes. Authentication and the scope
+        # resolution above are shared; everything below is LESSON_SHELL's and
+        # the other content types', unchanged.
+        return await _generate_lesson_studio(
+            req, gate_ctx=gate_ctx, scope=scope, governance=governance
+        )
+    if req.studio_request is not None or req.studio_message_digests is not None:
+        # The studio envelope has exactly one consumer. Rendering another
+        # content type and dropping it would be a silent substitution.
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "error": "studio_request needs content_type LESSON_STUDIO_V1",
+                "problems": [{"path": "content_type", "rule": "unsupported_value"}],
+            },
+        )
     if req.activity_plan is not None and req.content_type == "LESSON_SHELL":
         # Capability check, fail closed: a plan this build cannot write a
         # prompt for is a producer/consumer version mismatch, never a reason
@@ -591,6 +636,781 @@ async def generate_content(req: ContentRequest):
         quality_score=quality["score"],
         quality_gate_passed=quality["passed"],
         quality_gate_log=quality,
+        serving=serving,
+    )
+
+
+# ── LESSON_STUDIO_V1 — the aivo.lesson.v1 studio format ───────────────────
+#
+# One request is one model call. The caller (learning-svc's lesson generator)
+# owns the single repair: it reads the typed outcome below and, for a
+# repairable one, sends the request again with ``repair.issues``. This route
+# never regenerates on its own, and it never returns a reply it did not
+# accept.
+#
+#   200  accepted            ``content`` is the model's reply text, unchanged
+#   502  structural_mismatch not JSON, or JSON that fails the schema
+#   502  context_mismatch    schema-valid, but not what the request granted
+#   502  quality_mismatch    a readability or required-support check failed
+#   503  refused | safety_denied | privacy_denied | truncated   stop, no repair
+#   503  unavailable         nothing could serve the request
+#
+# Every non-200 answer carries ``detail.error.studio`` (``_StudioTurn.view``)
+# with ``outcome``, ``repair_eligible`` and, for a mismatch, the kit's repair
+# issue codes plus schema paths and rule names. It never carries the reply.
+
+_STUDIO_MESSAGES: dict[str, str] = {
+    studio.OUTCOME_STRUCTURAL: (
+        "The model's reply was not a valid aivo.lesson.v1 document. No lesson was generated."
+    ),
+    studio.OUTCOME_CONTEXT: (
+        "The model's reply did not match what the request granted. No lesson was generated."
+    ),
+    studio.OUTCOME_QUALITY: (
+        "The model's reply did not pass the reading-level or required-support checks. "
+        "No lesson was generated."
+    ),
+    studio.OUTCOME_REFUSED: "The model declined this request. No lesson was generated.",
+    studio.OUTCOME_SAFETY: "This lesson did not pass the safety check. No lesson was generated.",
+    studio.OUTCOME_PRIVACY: "This lesson did not pass the privacy check. No lesson was generated.",
+    studio.OUTCOME_TRUNCATED: "The model's reply was cut off. No lesson was generated.",
+}
+
+
+@dataclasses.dataclass
+class _StudioTurn:
+    """The fixed facts of one LESSON_STUDIO_V1 request, and the one block that
+    reports its outcome in the response, the error envelope and the receipt."""
+
+    request: studio.StudioRequest
+    system_sha256: str
+    user_sha256: str
+    reading: studio.ReadingLevel
+    structured_mode: str
+    reconciled: dict[str, str]
+
+    def view(
+        self,
+        outcome: str,
+        *,
+        model_calls: int,
+        issues: list[str] | None = None,
+        violations: list[dict[str, str]] | None = None,
+        result: dict | None = None,
+        receipt_id: str | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Content-free: closed values, counts, schema paths, rule names and
+        digests. Nothing from the context or the reply."""
+        block: dict[str, Any] = {
+            "content_type": studio.CONTENT_TYPE,
+            "schema_version": studio_protocol.SCHEMA_VERSION,
+            "outcome": outcome,
+            "repair_eligible": outcome in studio.REPAIRABLE_OUTCOMES,
+            "issues": list(issues or []),
+            "violations": [dict(v) for v in (violations or [])][:16],
+            # 1, or 2 when the caller sent a repair block. This service never
+            # adds an attempt of its own: ``model_calls`` is 0 or 1.
+            "attempt": self.request.attempt,
+            "repair_issues": list(self.request.repair_issues),
+            "model_calls": model_calls,
+            "prompt": {
+                "version": prompt_version(studio.PROMPT_FAMILY),
+                # SHA-256 of the system and user messages as sent.
+                "system_sha256": self.system_sha256,
+                "user_sha256": self.user_sha256,
+                "system_prompt_sha256": studio_protocol.SYSTEM_PROMPT_SHA256,
+            },
+            "schema": {
+                "version": studio_protocol.SCHEMA_VERSION,
+                "id": studio_protocol.SCHEMA_ID,
+                "sha256": studio_protocol.SCHEMA_SHA256,
+            },
+            "response_format": self.structured_mode,
+            "reading_level": self.reading.receipt(),
+            "reconciled": dict(self.reconciled),
+            "receipt_id": receipt_id or (result or {}).get("receipt_id"),
+        }
+        if result is not None:
+            served = result.get("model")
+            version = result.get("model_version")
+            provider_id = result.get("provider_request_id")
+            block.update(
+                {
+                    "model": served,
+                    # The version the serving plane or the provider reported.
+                    # When neither did, the served model id is repeated and
+                    # the source says it is only that.
+                    "model_version": version or served,
+                    "model_version_source": (
+                        "model_id_only"
+                        if not version
+                        else "owned_deployment"
+                        if result.get("self_hosted")
+                        else "provider_response"
+                    ),
+                    # The provider's own response id when it gave one; else
+                    # this service's routing receipt for the call.
+                    "provider_request_id": provider_id or result.get("receipt_id"),
+                    "provider_request_id_source": (
+                        "provider_response" if provider_id else "ai_svc_routing_receipt"
+                    ),
+                }
+            )
+        if extra:
+            block.update(extra)
+        return block
+
+    def error(
+        self,
+        status_code: int,
+        envelope: dict[str, Any],
+        *,
+        outcome: str,
+        model_calls: int,
+        issues: list[str] | None = None,
+        violations: list[dict[str, str]] | None = None,
+        result: dict | None = None,
+        receipt_id: str | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> HTTPException:
+        block = self.view(
+            outcome,
+            model_calls=model_calls,
+            issues=issues,
+            violations=violations,
+            result=result,
+            receipt_id=receipt_id,
+            extra=extra,
+        )
+        attach_lesson_studio(block["receipt_id"], block)
+        logger.info(
+            "generate: lesson studio outcome=%s attempt=%s model_calls=%s issues=%s",
+            outcome,
+            block["attempt"],
+            model_calls,
+            ",".join(block["issues"]),
+        )
+        return HTTPException(
+            status_code=status_code, detail={"error": {**envelope, "studio": block}}
+        )
+
+    def stopped(
+        self,
+        outcome: str,
+        *,
+        code: str,
+        model_calls: int = 1,
+        result: dict | None = None,
+        receipt_id: str | None = None,
+        violations: list[dict[str, str]] | None = None,
+        envelope_extra: dict[str, Any] | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> HTTPException:
+        """A refusal, a safety or privacy denial, or a cut-off reply: 503, no
+        repair. The caller treats it as unavailable."""
+        return self.error(
+            503,
+            {
+                "code": code,
+                "retryable": False,
+                "message": _STUDIO_MESSAGES[outcome],
+                **(envelope_extra or {}),
+            },
+            outcome=outcome,
+            model_calls=model_calls,
+            violations=violations,
+            result=result,
+            receipt_id=receipt_id,
+            extra=extra,
+        )
+
+    def mismatch(
+        self,
+        outcome: str,
+        *,
+        issues: list[str],
+        violations: list[dict[str, str]],
+        result: dict | None = None,
+        receipt_id: str | None = None,
+        extra: dict[str, Any] | None = None,
+    ) -> HTTPException:
+        """A reply the caller may repair: 502 with the kit's repair issue
+        codes, schema paths and rule names. The reply itself is withheld."""
+        return self.error(
+            502,
+            {
+                "code": f"lesson_studio_{outcome}",
+                "retryable": False,
+                "message": _STUDIO_MESSAGES[outcome],
+            },
+            outcome=outcome,
+            model_calls=1,
+            issues=issues,
+            violations=violations,
+            result=result,
+            receipt_id=receipt_id,
+            extra=extra,
+        )
+
+    def rejected_by_gateway(
+        self,
+        exc: GeneratedOutputRejected | AnthropicOutputRejected,
+        verdict: studio.ReplyVerdict | None,
+    ) -> HTTPException:
+        """The typed outcome for a reply the gateway validated and withheld
+        (the routed pools and the hosted fallback validate before they
+        return, so the route never sees that reply)."""
+        # What produced the withheld reply, so a repairable outcome still
+        # names the model version and the request it belongs to.
+        served = {
+            "model": exc.model,
+            "model_version": exc.model_version,
+            "provider_request_id": exc.provider_request_id,
+            "receipt_id": exc.receipt_id,
+            "self_hosted": isinstance(exc, GeneratedOutputRejected),
+        }
+        finish = exc.finish_reason
+        if finish in ("refusal", "content_filter"):
+            return self.stopped(
+                studio.OUTCOME_REFUSED,
+                code="provider_refused",
+                result=served,
+                envelope_extra={"state": finish},
+            )
+        if finish == "length" and (verdict is None or not verdict.structurally_valid):
+            return self.stopped(
+                studio.OUTCOME_TRUNCATED,
+                code="lesson_studio_truncated",
+                result=served,
+                extra={"truncation_evidence": "finish_reason"},
+            )
+        if verdict is not None and verdict.outcome == studio.OUTCOME_TRUNCATED:
+            return self.stopped(
+                studio.OUTCOME_TRUNCATED,
+                code="lesson_studio_truncated",
+                result=served,
+                extra={"truncation_evidence": verdict.truncation_evidence},
+            )
+        if verdict is not None and verdict.outcome in (
+            studio.OUTCOME_STRUCTURAL,
+            studio.OUTCOME_CONTEXT,
+        ):
+            return self.mismatch(
+                verdict.outcome,
+                issues=verdict.issues,
+                violations=verdict.violations,
+                result=served,
+            )
+        staged = studio.classify_failed_stages(exc.failed_stages)
+        if staged is None:
+            return self.mismatch(
+                studio.OUTCOME_STRUCTURAL,
+                issues=["invalid_json"],
+                violations=[{"path": "$", "rule": "json"}],
+                result=served,
+            )
+        outcome, stages = staged
+        violations = [{"path": "$", "rule": stage} for stage in stages]
+        if outcome == studio.OUTCOME_QUALITY:
+            return self.mismatch(
+                outcome, issues=["review_rejected"], violations=violations, result=served
+            )
+        return self.stopped(
+            outcome,
+            code="safety_denied" if outcome == studio.OUTCOME_SAFETY else "privacy_denied",
+            result=served,
+            violations=violations,
+        )
+
+
+def _studio_gate_log(quality: dict, reading: studio.ReadingLevel) -> dict[str, Any]:
+    """The quality-gate verdict without anything the gates matched: gate
+    names, verdicts, scores, the readability measurement, and counts or
+    category names for the rest."""
+    gates: list[dict[str, Any]] = []
+    for gate in quality.get("gates", []):
+        details = gate.get("details") or {}
+        entry: dict[str, Any] = {
+            "gate": gate.get("gate"),
+            "passed": bool(gate.get("passed")),
+            "score": gate.get("score"),
+        }
+        if gate.get("gate") == "readability":
+            entry["details"] = {
+                key: details[key]
+                for key in ("flesch_kincaid_grade", "max_allowed_grade", "target_grade", "note")
+                if key in details
+            }
+        elif gate.get("gate") == "safety":
+            entry["details"] = {
+                "categories": sorted(
+                    {str(v.get("category")) for v in details.get("violations", [])}
+                )
+            }
+        elif gate.get("gate") == "pii_leak":
+            entry["details"] = {
+                "types": sorted({str(leak.get("type")) for leak in details.get("leaks", [])})
+            }
+        elif gate.get("gate") == "compliance":
+            entry["details"] = {
+                "issues": len(details.get("issues", [])),
+                "unenforceable": sorted(
+                    {str(u.get("accommodation")) for u in details.get("unenforceable", [])}
+                ),
+            }
+        gates.append(entry)
+    return {
+        "passed": bool(quality.get("passed")),
+        "score": quality.get("score"),
+        "gates": gates,
+        # What the gates read: the learner-facing fields, one per line
+        # (services/lesson_studio.learner_facing_text).
+        "measured_text": "learner_facing_fields",
+        "reading_level": reading.receipt(),
+    }
+
+
+async def _generate_lesson_studio(
+    req: ContentRequest, *, gate_ctx: Any, scope: Any, governance: str
+) -> ContentResponse:
+    for name in ("activity_plan", "learner_context"):
+        if getattr(req, name) is not None:
+            # LESSON_SHELL inputs. The studio model sees the public context
+            # and nothing else, so accepting these would only pretend to use
+            # them.
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "invalid studio_request",
+                    "problems": [{"path": name, "rule": "not_part_of_studio_request"}],
+                },
+            )
+    if req.studio_request is None:
+        request, problems = None, [{"path": "studio_request", "rule": "required"}]
+    else:
+        request, problems = studio.validate_studio_request(req.studio_request)
+    if request is None:
+        # Field paths and rule names only: never a value the caller sent.
+        raise HTTPException(
+            status_code=422,
+            detail={"error": "invalid studio_request", "problems": problems[: studio.MAX_PROBLEMS]},
+        )
+    context = request.context
+
+    # The system message is the kit's, verbatim: the teaching block the other
+    # content types append cannot be appended here. What governs the request
+    # must already be in the context, so a context that contradicts it is
+    # refused before any model call.
+    plan_choices = (scope.access_plan or {}).get("choiceCount")
+    conflicts, reconciled = studio.reconcile_context(
+        context,
+        grade_target=req.grade_target,
+        contract=scope.contract,
+        choice_limit=(
+            plan_choices
+            if isinstance(plan_choices, int) and not isinstance(plan_choices, bool)
+            else None
+        ),
+        resolve_locale=_resolve_locale_opt,
+        response_language=req.response_language,
+    )
+    if conflicts:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "error": "studio_request conflicts with the governed request",
+                "problems": conflicts[: studio.MAX_PROBLEMS],
+            },
+        )
+
+    try:
+        system_prompt, user_prompt = build_content_generation_prompt(
+            subject=req.subject,
+            topic=req.topic,
+            grade_target=req.grade_target,
+            delivery_level=scope.gate_level,
+            functioning_level=req.functioning_level,
+            brain_context=req.brain_context,
+            content_type=req.content_type,
+            studio_request=request,
+        )
+    except studio_protocol.StudioContractDrift as e:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": {
+                    "code": "lesson_studio_contract_unavailable",
+                    "retryable": False,
+                    "message": (
+                        "This build's aivo.lesson.v1 prompt or schema does not match its "
+                        "pinned version. Nothing was sent to any model."
+                    ),
+                }
+            },
+        ) from e
+
+    turn = _StudioTurn(
+        request=request,
+        system_sha256=studio_protocol.sha256_hex(system_prompt),
+        user_sha256=studio_protocol.sha256_hex(user_prompt),
+        # The readability level: the more protective of the governed reading
+        # demand and the grade the context's instructionalLevel names.
+        reading=studio.resolve_reading_level(
+            context["instructionalLevel"],
+            reading_demand=scope.gate_level,
+            reading_demand_source=scope.gate_level_source,
+        ),
+        structured_mode=studio.structured_output_mode(),
+        reconciled=reconciled,
+    )
+    digest_problems = studio.expected_digest_problems(
+        req.studio_message_digests,
+        studio.StudioMessages(system_prompt, user_prompt, turn.system_sha256, turn.user_sha256),
+    )
+    if digest_problems:
+        # The caller's builder and this one would not send the same bytes.
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "error": "studio message digest mismatch",
+                "problems": digest_problems,
+                # What this service built, so the two sides can be compared.
+                "prompt": turn.view(studio.OUTCOME_UNAVAILABLE, model_calls=0)["prompt"],
+            },
+        )
+
+    response_locale = scope.locale if scope.contract is not None else req.response_language
+    # Same routing as every lesson generation (ADR 0024), with the studio
+    # reply contract in place of the lesson-delivery family's: the canonical
+    # prompt is sent as written, the reply is validated by the kit's
+    # validator, and one output is the whole budget.
+    holder: dict[str, Any] = {}
+    routing_ctx = routing_signals.for_content_generation(
+        subject=req.subject,
+        grade_target=req.grade_target,
+        delivery_level=turn.reading.level,
+        functioning_level=req.functioning_level,
+        content_type=req.content_type,
+        brain_context=req.brain_context,
+        curriculum_context=req.curriculum_context,
+        attempts_on_current_topic=req.attempts_on_current_topic,
+        mastery_trend=req.mastery_trend,
+        current_mastery=req.current_mastery,
+    )
+    routing_ctx = dataclasses.replace(
+        routing_ctx,
+        accommodations=scope.accommodations or routing_ctx.accommodations,
+        access_plan=None,
+        signals=routing_ctx.signals.model_copy(
+            update={
+                "locale": response_locale,
+                "accessibility_needs": routing_ctx.signals.accessibility_needs
+                or bool(scope.accommodations),
+            }
+        ),
+        use_family_contract=False,
+        response_schema=studio.plane_response_schema(turn.structured_mode),
+        response_validator=studio.make_response_validator(context, holder),
+        single_generation=True,
+    )
+    if (req.traffic_data_class or "").strip().lower() == "synthetic":
+        routing_ctx = dataclasses.replace(routing_ctx, is_synthetic=True)
+
+    try:
+        result = await generate_completion(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            max_tokens=req.max_tokens,
+            tenant_id=req.brain_context.get("tenant_id"),
+            prompt_version=prompt_version(studio.PROMPT_FAMILY),
+            routing=routing_ctx,
+            response_format=studio.plane_response_schema(turn.structured_mode),
+            hosted_response_format=studio.hosted_response_format(turn.structured_mode),
+        )
+    except BudgetExceeded as e:
+        raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
+    except (GeneratedOutputRejected, AnthropicOutputRejected) as e:
+        raise turn.rejected_by_gateway(e, holder.get("verdict")) from e
+    except (SelfHostedUnavailable, HighImpactReviewQueued) as e:
+        raise turn.error(
+            503, e.envelope(), outcome=studio.OUTCOME_UNAVAILABLE, model_calls=0
+        ) from e
+    except Exception as e:
+        raise turn.error(
+            503,
+            {
+                "code": "generation_failed",
+                "retryable": True,
+                "message": "Lesson generation failed. No lesson was generated.",
+                # The exception type only: its text may carry request data.
+                "details": {"errorType": type(e).__name__},
+            },
+            outcome=studio.OUTCOME_UNAVAILABLE,
+            model_calls=0,
+        ) from e
+
+    if result.get("refused"):
+        # The owned plane's terminal answer. It is never returned as content
+        # and the prompt is not re-sent.
+        reason_codes = [str(c) for c in result.get("refusal_reason_codes") or []]
+        outcome, codes = studio.classify_plane_refusal(reason_codes)
+        if outcome == studio.OUTCOME_STRUCTURAL:
+            # The plane validated the structured answer itself and found it
+            # malformed: a reply the caller may repair, not a declined request.
+            raise turn.mismatch(
+                outcome,
+                issues=codes,
+                violations=[{"path": "$", "rule": "plane_structured_output"}],
+                result=result,
+            )
+        if outcome == studio.OUTCOME_UNAVAILABLE:
+            raise turn.error(
+                503,
+                {
+                    "code": "lesson_studio_response_format_refused",
+                    "retryable": False,
+                    "message": (
+                        "The serving plane does not accept this response format. "
+                        "No lesson was generated."
+                    ),
+                    "reasonCodes": reason_codes,
+                },
+                outcome=outcome,
+                model_calls=0,
+                result=result,
+            )
+        raise turn.stopped(
+            outcome,
+            code="privacy_denied" if outcome == studio.OUTCOME_PRIVACY else "owned_model_refused",
+            result=result,
+            envelope_extra={
+                "state": str(result.get("refusal_state") or "refused"),
+                "reasonCodes": reason_codes,
+                "receiptId": result.get("receipt_id"),
+            },
+        )
+
+    if result.get("finish_reason") in ("refusal", "content_filter"):
+        # A provider that stopped itself. Whatever text came with it is not a
+        # lesson and is not examined.
+        raise turn.stopped(
+            studio.OUTCOME_REFUSED,
+            code="provider_refused",
+            result=result,
+            envelope_extra={"state": str(result.get("finish_reason"))},
+        )
+
+    # The full local validation, on every reply, whichever path served it.
+    routed_budget = (result.get("routing") or {}).get("tokenBudget")
+    output_bound = (
+        routed_budget
+        if result.get("served_pool") not in (None, "hosted-fallback")
+        and isinstance(routed_budget, int)
+        else req.max_tokens
+    )
+    completion_tokens = int(result.get("completion_tokens") or 0)
+    reply = result.get("content")
+    verdict = studio.evaluate_reply(
+        reply if isinstance(reply, str) else None,
+        context,
+        finish_reason=result.get("finish_reason"),
+        output_bound_reached=completion_tokens > 0 and completion_tokens >= output_bound,
+    )
+    if verdict.outcome == studio.OUTCOME_TRUNCATED:
+        raise turn.stopped(
+            verdict.outcome,
+            code="lesson_studio_truncated",
+            result=result,
+            violations=verdict.violations,
+            extra={"truncation_evidence": verdict.truncation_evidence},
+        )
+    if (
+        verdict.outcome != studio.OUTCOME_ACCEPTED
+        or verdict.lesson is None
+        or not isinstance(reply, str)
+    ):
+        raise turn.mismatch(
+            verdict.outcome, issues=verdict.issues, violations=verdict.violations, result=result
+        )
+    lesson = verdict.lesson
+    # The reply text exactly as the gateway returned it: validated, never
+    # re-serialized, reordered or trimmed.
+    content = reply
+
+    # Safety, privacy, readability and the supports, on what a learner reads:
+    # the title and every step's title, goal, materials, prompt, options,
+    # hint, feedback, transfer, access text and table cells. A failure is
+    # logged to moderation by the gate itself, exactly as for every lesson.
+    quality = run_quality_gate(
+        content=studio.learner_facing_text(lesson),
+        delivery_level=turn.reading.level,
+        functioning_level=req.functioning_level,
+        sensory_profile=req.brain_context.get("sensory_profile"),
+        accommodations=scope.accommodations or None,
+        # The choice limit is a grant of the request (maxChoices on mark
+        # steps), already checked above; the gate's own choice scan reads
+        # LESSON_SHELL JSON and has nothing to read here.
+        access_plan=None,
+        model_used=result.get("model"),
+        learner_id=req.brain_context.get("learner_id"),
+        tenant_id=req.brain_context.get("tenant_id"),
+        content_type="lesson_content",
+    )
+    attach_gate_outcome(result.get("receipt_id"), quality)
+    if gate_ctx.state != "absent":
+        attach_instructional_context(
+            result.get("receipt_id"),
+            state=gate_ctx.state,
+            view=receipt_view(gate_ctx.ctx) if gate_ctx.ctx else None,
+            ignored_top_level_delivery_level=gate_ctx.ignored_top_level_delivery_level,
+        )
+    teaching = teaching_receipt_view(scope)
+    teaching["governance"] = governance
+    supports_passed = True
+    if scope.contract is not None:
+        supports = check_supports(
+            scope.contract, studio.mark_choice_view(lesson), gate_verdict=quality
+        )
+        supports_passed = supports.passed
+        teaching["supports"] = supports.as_receipt()
+    attach_teaching_contract(result.get("receipt_id"), teaching)
+
+    gate_log = _studio_gate_log(quality, turn.reading)
+    failed = [g["gate"] for g in quality.get("gates", []) if not g.get("passed")]
+    if "safety" in failed:
+        raise turn.stopped(
+            studio.OUTCOME_SAFETY,
+            code="safety_denied",
+            result=result,
+            violations=[{"path": "$", "rule": "safety"}],
+            extra={"quality_gate": gate_log},
+        )
+    if "pii_leak" in failed:
+        raise turn.stopped(
+            studio.OUTCOME_PRIVACY,
+            code="privacy_denied",
+            result=result,
+            violations=[{"path": "$", "rule": "pii_leak"}],
+            extra={"quality_gate": gate_log},
+        )
+    if failed or not supports_passed:
+        # Readability or a text-checkable support. The caller may ask once
+        # more (``review_rejected``); nothing is regenerated here.
+        raise turn.mismatch(
+            studio.OUTCOME_QUALITY,
+            issues=["review_rejected"],
+            violations=[
+                *({"path": "$", "rule": gate} for gate in failed),
+                *([] if supports_passed else [{"path": "$", "rule": "required_support"}]),
+            ],
+            result=result,
+            extra={"quality_gate": gate_log},
+        )
+
+    rai_result = await evaluate_responsible_ai(
+        learner_id=str(req.brain_context.get("learner_id") or ""),
+        context_type="lesson",
+        input_summary=f"{req.subject} / {req.topic}",
+        output={"content": content, "subject": req.subject, "topic": req.topic},
+        learner_profile_summary={
+            "functioningLevel": req.functioning_level,
+            "accommodations": req.brain_context.get("active_accommodations") or [],
+        },
+        policy_mode="block",
+    )
+    if rai_result is None and responsible_ai_enabled():
+        # Enabled guardrails fail closed, as for every lesson.
+        raise turn.error(
+            503,
+            {
+                "code": "safety_unavailable",
+                "retryable": True,
+                "message": "This lesson could not be checked. Please try again later.",
+            },
+            outcome=studio.OUTCOME_UNAVAILABLE,
+            model_calls=1,
+            result=result,
+        )
+    if rai_result is not None and rai_result.get("allowed") is not True:
+        raise turn.stopped(
+            studio.OUTCOME_SAFETY,
+            code="safety_denied",
+            result=result,
+            violations=[{"path": "$", "rule": "responsible_ai"}],
+        )
+
+    block = turn.view(
+        studio.OUTCOME_ACCEPTED,
+        model_calls=1,
+        result=result,
+        extra={
+            # SHA-256 of the reply text as returned in ``content``, and of the
+            # kit's canonical serialization of the validated lesson (the
+            # runtime's ``contentSha256``).
+            "content_sha256": studio_protocol.sha256_hex(content),
+            "canonical_content_sha256": studio_protocol.sha256_hex(studio.canonical_json(lesson)),
+            "step_count": len(lesson["steps"]),
+            "tools": [step["tool"] for step in lesson["steps"]],
+        },
+    )
+    attach_lesson_studio(block["receipt_id"], block)
+    self_hosted = bool(result.get("self_hosted"))
+    cache_hit = bool(result.get("cache_hit"))
+    serving = {
+        "mode": "aivo_self_hosted" if self_hosted else "hosted_fallback",
+        "deployment_id": result.get("deployment_id") if self_hosted else None,
+        "artifact_digest": result.get("artifact_digest") if self_hosted else None,
+        "serving_stage": result.get("serving_stage") if self_hosted else None,
+        "cache_hit": cache_hit,
+        "fresh_owned_inference": self_hosted
+        and bool(result.get("artifact_digest"))
+        and not cache_hit,
+        "receipt_id": result.get("receipt_id"),
+        "prompt_version": prompt_version(studio.PROMPT_FAMILY),
+        # Always 0: this route makes one model call and rejects nothing in
+        # silence. A rejected reply is a typed 502, not an attempt count.
+        "rejected_attempts": 0,
+        "governance": governance,
+        "teaching": teaching,
+        "studio": block,
+    }
+
+    await emit_ai_audit(
+        event_type="AI_CONTENT_GENERATED",
+        tenant_id=req.brain_context.get("tenant_id"),
+        learner_id=req.brain_context.get("learner_id"),
+        details={
+            "model": result.get("model"),
+            "promptVersion": prompt_version(studio.PROMPT_FAMILY),
+            "contentType": studio.CONTENT_TYPE,
+            "subject": req.subject,
+            "promptTokens": result.get("prompt_tokens"),
+            "completionTokens": result.get("completion_tokens"),
+            "qualityScore": quality.get("score"),
+            "qualityGatePassed": quality.get("passed"),
+            "responsibleAiAllowed": (rai_result or {}).get("allowed", True),
+            "schemaVersion": studio_protocol.SCHEMA_VERSION,
+            "systemSha256": turn.system_sha256,
+            "contentSha256": block["content_sha256"],
+            "attempt": request.attempt,
+        },
+    )
+    logger.info(
+        "generate: lesson studio outcome=%s attempt=%s model_calls=1 steps=%s",
+        studio.OUTCOME_ACCEPTED,
+        request.attempt,
+        block["step_count"],
+    )
+
+    return ContentResponse(
+        content=content,
+        model=str(result.get("model") or ""),
+        prompt_tokens=int(result.get("prompt_tokens") or 0),
+        completion_tokens=completion_tokens,
+        quality_score=quality["score"],
+        quality_gate_passed=True,
+        quality_gate_log=gate_log,
         serving=serving,
     )
 

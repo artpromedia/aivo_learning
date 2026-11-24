@@ -779,6 +779,48 @@ def attach_teaching_contract(receipt_id: str | None, view: dict[str, Any]) -> bo
     return durable
 
 
+def attach_lesson_studio(receipt_id: str | None, view: dict[str, Any]) -> bool:
+    """Append the ``aivo.lesson.v1`` studio provenance to a receipt: the typed
+    outcome of the request, the attempt and repair issue codes, how many
+    model outputs were evaluated, the prompt version with the system and user
+    message digests, the schema version and digest, and — for an accepted
+    lesson — the content digests, step count and tools.
+
+    Content-free: closed values, counts, schema paths, rule names and SHA-256
+    digests only; never the context, a source excerpt or the reply. Merged
+    into the unconstrained ``gates`` jsonb under ``lessonStudio``, beside
+    ``teachingContract``, so no migration is needed. A request that produced
+    no receipt (nothing could serve it) is still logged, with a null id.
+    Never raises.
+    """
+    payload = {"lessonStudio": view}
+    event = "routing_receipt_lesson_studio"
+    engine = _engine() if receipt_id else None
+    if engine is None:
+        logger.info(json.dumps({"event": event, "receipt_id": receipt_id, "durable": False, **payload}))
+        return False
+    try:
+        from sqlalchemy import text as sql_text
+
+        with engine.begin() as conn:
+            updated = conn.execute(
+                sql_text(
+                    "UPDATE ai_routing_receipts "
+                    "SET gates = COALESCE(gates, '{}'::jsonb) || CAST(:payload AS jsonb) "
+                    "WHERE receipt_id = :rid RETURNING 1"
+                ),
+                {"payload": json.dumps(payload), "rid": receipt_id},
+            ).fetchone()
+        durable = updated is not None
+    except Exception as exc:
+        logger.error(
+            json.dumps({"event": f"{event}_persist_failed", "receipt_id": receipt_id, "error": str(exc)})
+        )
+        durable = False
+    logger.info(json.dumps({"event": event, "receipt_id": receipt_id, "durable": durable, **payload}))
+    return durable
+
+
 def _reset_engine_for_tests() -> None:
     _state["engine"] = None
     _state["engine_url"] = None

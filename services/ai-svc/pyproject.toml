@@ -4,6 +4,13 @@
 [tool.ruff]
 extend = "../../pyproject.toml"
 
+# The aivo.lesson.v1 response validator is a byte-for-byte copy of
+# packages/lesson-studio/kit/python/aivo_lesson_protocol.py
+# (tests/test_lesson_studio_protocol.py fails on any difference), so it keeps
+# the kit's own import order. Every other rule still applies to it.
+[tool.ruff.lint.extend-per-file-ignores]
+"src/ai_svc/resources/aivo_lesson_v1/python/aivo_lesson_protocol.py" = ["I001"]
+
 [tool.mypy]
 python_version = "3.11"
 files = ["src"]

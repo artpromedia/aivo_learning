@@ -77,6 +77,14 @@ class RoutingContext:
     #: contract block is then NOT injected and ``response_validator`` /
     #: ``response_schema`` above are authoritative.
     use_family_contract: bool = True
+    #: True when the CALLER owns the one repair of this request (the
+    #: ``aivo.lesson.v1`` studio format): at most one model output is produced
+    #: for it. An output that fails validation ends the routed turn — no
+    #: contract retry, no escalation to the next pool and nothing behind it —
+    #: and the gateway reports the rejection instead of trying again. A pool
+    #: that could not serve produced no output, so moving on from it is not a
+    #: second generation.
+    single_generation: bool = False
 
 
 #: Closed reasons an ``unavailable`` attempt may carry in ``stage``.
@@ -120,6 +128,15 @@ class RoutedOutcome:
     usage: dict[str, int] = field(default_factory=dict)
     quality_gate: dict[str, Any] | None = None
     serving_stage: str | None = None
+    #: The runtime's finish reason for the last output it returned, when it
+    #: reports one ("length" = cut off at the output bound).
+    finish_reason: str | None = None
+    #: A ``single_generation`` request whose one output failed validation.
+    generation_rejected: bool = False
+    #: The model that produced the rejected output (never a served model),
+    #: and the version its deployment reported.
+    rejected_model: str | None = None
+    rejected_model_version: str | None = None
 
     @property
     def retry_count(self) -> int:
@@ -369,7 +386,13 @@ async def _run_routed(
                 )
                 last_stage = "unavailable"
                 break
-            text, usage = extract_text(result.get("output"))
+            raw_output = result.get("output")
+            outcome.finish_reason = (
+                str(raw_output.get("finishReason"))
+                if isinstance(raw_output, dict) and raw_output.get("finishReason") is not None
+                else None
+            )
+            text, usage = extract_text(raw_output)
             report = validate_output(text, _validation_context(ctx, decision, family, model))
             for stage in report.stages:
                 metrics.record_validation(
@@ -438,6 +461,23 @@ async def _run_routed(
                 )
                 _log(outcome, tenant_present=tenant_id is not None)
                 return outcome
+            if ctx.single_generation:
+                # The caller owns the repair: this output is the request's one
+                # generation, and it was rejected. Stop here.
+                last_stage = report.first_failure or "schema"
+                outcome.attempts.append(
+                    Attempt(model, pool, "validation_failed", last_stage, latency_ms, thinking)
+                )
+                outcome.validation = report
+                outcome.generation_rejected = True
+                outcome.rejected_model = model
+                outcome.rejected_model_version = (
+                    str(result.get("modelVersion"))
+                    if result.get("modelVersion") is not None
+                    else None
+                )
+                outcome.escalation_codes.append("single_generation_rejected")
+                break
             if report.first_failure == "schema" and feedback is None:
                 outcome.attempts.append(
                     Attempt(model, pool, "malformed_output", "schema", latency_ms, thinking)
@@ -453,6 +493,8 @@ async def _run_routed(
             outcome.validation = report
             outcome.parsed = report.parsed
             outcome.content = text
+            break
+        if outcome.generation_rejected:
             break
         if index + 1 < len(chain):
             cause = last_stage or "malformed_output"
@@ -483,7 +525,7 @@ async def _run_routed(
         outcome.status = "review_queued" if durable else "unavailable"
         outcome.escalation_codes.append("review_queued" if durable else "review_unrecordable")
         metrics.record_review_queued(task_type=ctx.signals.task_type, durable=durable)
-    elif decision.fallback_eligible:
+    elif decision.fallback_eligible and not outcome.generation_rejected:
         outcome.status = "fallback"
         outcome.escalation_codes.append("fallback_hosted")
     outcome.receipt_id = emit_routing_receipt(
