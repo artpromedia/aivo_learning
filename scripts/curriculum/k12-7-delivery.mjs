@@ -162,7 +162,9 @@ export async function loadDeliveryInputs(repoRoot, knownSkillIds) {
     for (const form of def.forms) roles[form.role] = (roles[form.role] ?? 0) + 1;
     const list = ctx.scoredLessonsBySkill.get(key) ?? [];
     list.push({
-      id: def.template.id, key: def.key, version: def.version, tutor: def.tutorSlug, gradeBand: def.gradeBand, locale: def.locale,
+      // The content-review key: version 1 by the lesson key, a later version
+      // by its template id (`<key>.v<version>`), as the review packet lists it.
+      id: def.template.id, key: def.key, reviewKey: def.version === 1 ? def.key : def.template.id, version: def.version, tutor: def.tutorSlug, gradeBand: def.gradeBand, locale: def.locale,
       passedCompletenessGate: !refused.has(def.key), forms: roles,
       responseMethods: def.responseMethods.supported, responseMethodsNotSupported: def.responseMethods.notSupported.map((m) => m.method),
       replacesStudioPractice: def.replacesStudioPractice,
@@ -224,6 +226,9 @@ export async function loadDeliveryInputs(repoRoot, knownSkillIds) {
  * A scored lesson's review status, from the committed record and the current
  * digest. Never `reviewed` unless every condition holds; each refusal says why.
  */
+/** The content-review key of a scored lesson entry: version 1 by its key, a later version by its template id. */
+export const scoredLessonReviewKey = (lesson) => lesson.reviewKey ?? lesson.key;
+
 export function scoredLessonReviewFor(lesson, current, record) {
   const pending = (reason, recordedReviews = 0, source = null) => ({ status: "draft_pending_review", recordedReviews, reason, source });
   if (!record) return pending("no review record is committed for scored lessons");
@@ -231,7 +236,7 @@ export function scoredLessonReviewFor(lesson, current, record) {
   const source = { environment: record.source?.environment ?? null, class: record.source?.class ?? null, exportedAt: record.source?.exportedAt ?? null };
   if (source.class !== "deployed") return pending("the committed record comes from a synthetic run, which is not a review", 0, source);
   if (!source.environment || !source.exportedAt) return pending("the committed record does not say which environment it was exported from, or when", 0, source);
-  const item = (record.items ?? []).find((i) => i.kind === "scored_lesson_forms" && i.key === lesson.key) ?? null;
+  const item = (record.items ?? []).find((i) => i.kind === "scored_lesson_forms" && i.key === scoredLessonReviewKey(lesson)) ?? null;
   if (!item) return pending("the committed record holds no decision for this lesson", 0, source);
   const approvals = Array.isArray(item.approvals) ? item.approvals.length : 0;
   if (!current?.digest) return pending("the lesson's current digest cannot be read from the review packet", approvals, source);
@@ -339,9 +344,10 @@ export function deliveryFor(row, d, ctx) {
   const authored = authoredIds.map((id) => ctx.templatesById.get(id) ?? { id, tutor: row.tutor, version: null, gradeBand: null, evidenceRole: "graph", teachingProgram: null, scoredSteps: null, checks: null });
   const practice = skillIds.flatMap((id) => ctx.studioPracticeBySkill.get(id) ?? []);
   const scored = skillIds.flatMap((id) => ctx.scoredLessonsBySkill.get(id) ?? []);
-  const scoredReviews = new Map(scored.map((s) => [s.key, scoredLessonReviewFor(s, ctx.reviewDigests.get(`scored_lesson_forms:${s.key}`) ?? null, ctx.scoredReviewRecord)]));
+  const scoredDigest = (s) => ctx.reviewDigests.get(`scored_lesson_forms:${scoredLessonReviewKey(s)}`) ?? null;
+  const scoredReviews = new Map(scored.map((s) => [scoredLessonReviewKey(s), scoredLessonReviewFor(s, scoredDigest(s), ctx.scoredReviewRecord)]));
   // Reviewed AND through the completeness gate: the only scored lessons whose completion can be evidence.
-  const reviewedScored = scored.filter((s) => s.passedCompletenessGate && scoredReviews.get(s.key).status === "reviewed");
+  const reviewedScored = scored.filter((s) => s.passedCompletenessGate && scoredReviews.get(scoredLessonReviewKey(s)).status === "reviewed");
   let servesReviewedScoredLesson = false;
   if (authored.length || practice.length || scored.length) {
     const teachingProgramsOn = flagIs(ctx, "AIVO_FEATURE_TEACHING_PROGRAMS", "true");
@@ -356,12 +362,12 @@ export function deliveryFor(row, d, ctx) {
         scoredSteps: t.scoredSteps, checks: t.checks, reviewOfRecord: null,
       })),
       ...scored.map((s) => {
-        const digest = ctx.reviewDigests.get(`scored_lesson_forms:${s.key}`) ?? null;
-        const review = scoredReviews.get(s.key);
+        const digest = scoredDigest(s);
+        const review = scoredReviews.get(scoredLessonReviewKey(s));
         return {
           kind: "scored_lesson", id: s.id, version: s.version, gradeBand: s.gradeBand, locale: s.locale, passedCompletenessGate: s.passedCompletenessGate,
           gate: "AIVO_FEATURE_SCORED_LESSONS", gateOpenInCommittedConfig: scoredOn,
-          review: { kind: "scored_lesson_forms", key: s.key, contentVersion: digest?.version ?? s.version, contentDigest: digest?.digest ?? null, status: review.status, requiredGroups: ["subject_teacher (registered for the subject)", "access_specialist"], recordedReviews: review.recordedReviews, basis: review.reason, record: review.source },
+          review: { kind: "scored_lesson_forms", key: scoredLessonReviewKey(s), contentVersion: digest?.version ?? s.version, contentDigest: digest?.digest ?? null, status: review.status, requiredGroups: ["subject_teacher (registered for the subject)", "access_specialist"], recordedReviews: review.recordedReviews, basis: review.reason, record: review.source },
           forms: s.forms, responseMethods: s.responseMethods, responseMethodsNotSupported: s.responseMethodsNotSupported,
         };
       }),
@@ -472,7 +478,7 @@ export function deliveryFor(row, d, ctx) {
     statusReason = "the scored lesson's review is on record for its current digest; AIVO_FEATURE_SCORED_LESSONS is off in the committed configuration, so the lesson reaches only a tenant whose override opens it";
   } else if (scored.length) {
     status = "review_pending";
-    const basis = [...new Set(scored.map((s) => scoredReviews.get(s.key).reason))].join("; ");
+    const basis = [...new Set(scored.map((s) => scoredReviews.get(scoredLessonReviewKey(s)).reason))].join("; ");
     statusReason = ctx.scoredReviewRecord
       ? `a scored lesson is authored and passed the completeness gate; it has no review of record (${basis}), so it is disabled by default and practice only when its gate is opened`
       : "a scored lesson is authored and passed the completeness gate; its forms have no recorded human review, so it is disabled by default and practice only when its gate is opened";
@@ -510,7 +516,7 @@ export function deliveryFor(row, d, ctx) {
   }
   if (d.classification === "partial_loop" && status !== "missing_content") work.push({ type: "content", reason: missing[0] ?? "complete the planner loop for the covering skill" });
   if (status === "review_pending" && scored.length) {
-    for (const s of scored) work.push({ type: "review", reason: `record the subject reviewer's and the access specialist's decisions on ${s.key}@${s.version} (digest ${ctx.reviewDigests.get(`scored_lesson_forms:${s.key}`)?.digest?.slice(0, 12) ?? "see the review packet"}) through the review route, export the record, then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant${ctx.scoredReviewRecord ? ` (${scoredReviews.get(s.key).reason})` : ""}` });
+    for (const s of scored) work.push({ type: "review", reason: `record the subject reviewer's and the access specialist's decisions on ${s.key}@${s.version} (digest ${scoredDigest(s)?.digest?.slice(0, 12) ?? "see the review packet"}) through the review route, export the record, then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant${ctx.scoredReviewRecord ? ` (${scoredReviews.get(scoredLessonReviewKey(s)).reason})` : ""}` });
   }
   if (status === "review_pending" && !scored.length) work.push({ type: "review", reason: "a human review of the draft supplement, or reviewed replacement content" });
   if (status === "policy_held") work.push({ type: "runtime", reason: statusReason });

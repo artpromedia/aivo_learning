@@ -30,21 +30,32 @@
           "tutorSlug": "nova",
           "grade": "11",
           "skillId": "aivo.math.11.derivative-as-limit",
-          "expectedTemplateId": "nova.derivative-as-limit.v1",
+          "eligibility": { "enrolledCourses": ["Calculus"], "evidenceForms": true },
+          "expectedTemplateId": "nova.derivative-as-limit.v2",
           "expectedCourseStatus": "elective_when_assigned"
+        },
+        {
+          "label": "Grade 11 learner on the Calculus objective but not enrolled in Calculus is not offered it",
+          "tutorSlug": "nova",
+          "grade": "11",
+          "skillId": "aivo.math.11.derivative-as-limit",
+          "eligibility": { "enrolledCourses": ["Algebra II"], "evidenceForms": true },
+          "mustNotSelectTemplateId": "nova.derivative-as-limit.v2"
         },
         {
           "label": "Grade 11 non-Calculus peer preserves alternative",
           "tutorSlug": "nova",
           "grade": "11",
           "skillId": "ccss-math.HSF.IF.B.4",
-          "mustNotSelectTemplateId": "nova.derivative-as-limit.v1"
+          "eligibility": { "enrolledCourses": ["Algebra II"], "evidenceForms": true },
+          "mustNotSelectTemplateId": "nova.derivative-as-limit.v2"
         },
         {
           "label": "Grade 12 AP Statistics elective assigned",
           "tutorSlug": "nova",
           "grade": "12",
           "skillId": "aivo.math.12.two-sample-inference",
+          "eligibility": { "enrolledCourses": ["AP Statistics"], "evidenceForms": true },
           "expectedTemplateId": "nova.two-sample-inference.v1",
           "expectedCourseStatus": "elective_when_assigned"
         },
@@ -53,6 +64,7 @@
           "tutorSlug": "nova",
           "grade": "12",
           "skillId": "aivo.math.11.derivative-as-limit",
+          "eligibility": { "enrolledCourses": ["Calculus"], "evidenceForms": true },
           "mustNotSelectTemplateId": "nova.two-sample-inference.v1"
         }
       ]
@@ -147,7 +159,10 @@
         "pixel.debug-boundary-error.v1",
         "compass.replan-on-constraint.v1",
         "nova.derivative-as-limit.v1",
-        "nova.two-sample-inference.v1"
+        "nova.two-sample-inference.v1",
+        "pixel.debug-boundary-error.v2",
+        "compass.replan-on-constraint.v2",
+        "nova.derivative-as-limit.v2"
       ]
     },
     {
@@ -180,7 +195,7 @@
     {
       "id": "V13-pending-human-review-stays-draft",
       "category": "review_gate_honesty",
-      "expectedScoredLessonCount": 6,
+      "expectedScoredLessonCount": 9,
       "expectedReviewStatus": "draft_pending_review",
       "expectedQualifiedScoredCount": 0
     },

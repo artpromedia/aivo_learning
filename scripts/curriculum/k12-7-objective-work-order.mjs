@@ -45,7 +45,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { bandGradesFor, placementOf, BAND_FLAGS } from "./k12-7-band-sequence.mjs";
-import { ACCESS_STATUSES, DELIVERY_ROUTES, ROW_STATUSES, SCORED_REVIEW_RECORD_PATH, buildCells, deliveryFor, emptyDeliveryContext, loadDeliveryInputs, scoredLessonReviewFor } from "./k12-7-delivery.mjs";
+import { ACCESS_STATUSES, DELIVERY_ROUTES, ROW_STATUSES, SCORED_REVIEW_RECORD_PATH, buildCells, deliveryFor, emptyDeliveryContext, loadDeliveryInputs, scoredLessonReviewFor, scoredLessonReviewKey } from "./k12-7-delivery.mjs";
 
 /** The integration base the K12-7 candidate was measured against, and the audit commit this release starts from. */
 export const INTEGRATION_BASE = "d4c36e9e";
@@ -292,7 +292,7 @@ export function buildWorkOrder(inputs, baseline = null, auditBaseline = null) {
     withDelayedForm: rows.filter((r) => r.forms?.delayedFormAvailable).length,
     workByType: Object.fromEntries(["content", "review", "runtime", "device"].map((t) => [t, rows.filter((r) => (r.work ?? []).some((w) => w.type === t)).length])),
     studioPracticeWrappers: { ownerAttested: deliveryContext.studioPracticeReview.attestedCount ?? 0, attestation: deliveryContext.studioPracticeReview.attested ?? null, pendingReview: deliveryContext.studioPracticeReview.pendingCount ?? 0, pendingKeys: deliveryContext.studioPracticeReview.pendingKeys ?? [] },
-    scoredLessons: [...deliveryContext.scoredLessonsBySkill.entries()].flatMap(([skill, list]) => list.map((l) => ({ skill, id: l.id, key: l.key, version: l.version, contentDigest: deliveryContext.reviewDigests.get(`scored_lesson_forms:${l.key}`)?.digest ?? null, ...(({ status, recordedReviews, reason }) => ({ reviewStatus: status, recordedReviews, reviewBasis: reason }))(scoredLessonReviewFor(l, deliveryContext.reviewDigests.get(`scored_lesson_forms:${l.key}`) ?? null, deliveryContext.scoredReviewRecord)), gate: "AIVO_FEATURE_SCORED_LESSONS", passedCompletenessGate: l.passedCompletenessGate }))),
+    scoredLessons: [...deliveryContext.scoredLessonsBySkill.entries()].flatMap(([skill, list]) => list.map((l) => ({ skill, id: l.id, key: l.key, reviewKey: scoredLessonReviewKey(l), version: l.version, contentDigest: deliveryContext.reviewDigests.get(`scored_lesson_forms:${scoredLessonReviewKey(l)}`)?.digest ?? null, ...(({ status, recordedReviews, reason }) => ({ reviewStatus: status, recordedReviews, reviewBasis: reason }))(scoredLessonReviewFor(l, deliveryContext.reviewDigests.get(`scored_lesson_forms:${scoredLessonReviewKey(l)}`) ?? null, deliveryContext.scoredReviewRecord)), gate: "AIVO_FEATURE_SCORED_LESSONS", passedCompletenessGate: l.passedCompletenessGate }))),
     scoredLessonReviewRecord: deliveryContext.scoredReviewRecord
       ? { path: SCORED_REVIEW_RECORD_PATH, environment: deliveryContext.scoredReviewRecord.source?.environment ?? null, class: deliveryContext.scoredReviewRecord.source?.class ?? null, exportedAt: deliveryContext.scoredReviewRecord.source?.exportedAt ?? null }
       : null,

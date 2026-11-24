@@ -119,7 +119,9 @@ describe("@aivo/lesson-shell/client", () => {
     // constructed-response/v1: the definitions (accepted values), the scorer,
     // the registry and the two fixtures likewise, and the subject definitions
     // (C22 debugging test table, C23 revised plan). The form, its response and
-    // their mapping onto learner-work/v1 are on the client.
+    // their mapping onto learner-work/v1 are on the client. C8/C24: the
+    // serving gate (course enrollment, evidence-form rendering) is
+    // server-only too.
     expect(serverOnly).toEqual([
       "CLUB_YEARBOOK",
       "CODES_HAS_REPEAT",
@@ -259,7 +261,9 @@ describe("@aivo/lesson-shell/client", () => {
       "scoredLessonFreshChecks",
       "scoredLessonPracticeFor",
       "scoredLessonRendererNeeds",
+      "scoredLessonRequiresCourse",
       "scoredLessonReviewCopy",
+      "scoredLessonServingGate",
       "selectLesson",
       "selectStudioPracticeForEmptyGrade",
       "servableScoredLessonTemplates",

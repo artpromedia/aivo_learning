@@ -460,6 +460,7 @@ import {
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
 import { scoredLessonServeFor } from "../services/scored-lesson-serve.js";
+import { learnerEnrolledCourses } from "../services/course-enrollment.js";
 import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
 import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesson-explanations.js";
 import {
@@ -3733,6 +3734,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
       /** The authored selection's input, kept so it can be asked again without practice lessons. */
       let authoredSelectInput: Parameters<typeof selectLesson>[0] | null = null;
+      let scoredLessonsOn = false;
       // studio-practice/v1 (per tenant, default ON), and only where no
       // lesson can be generated: under an llm mode an unauthored skill gets
       // a generated, scored lesson, and an unscored practice lesson must not
@@ -3823,11 +3825,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // teaching-program/v1 rollout gate (per tenant, default OFF).
         teachingPrograms: await teachingProgramsEnabledForTenant(db, tenantId),
         // scored-lesson/v1 rollout gate (per tenant, default OFF).
-        scoredLessons: await scoredLessonsEnabledForTenant(db, tenantId),
-        // constructed-response/v1 (C22, C23): a scored lesson version assessed
-        // with evidence forms is selected only for a client that declared it
-        // renders them; any other client is selected the earlier version.
+        scoredLessons: (scoredLessonsOn = await scoredLessonsEnabledForTenant(db, tenantId)),
+        // constructed-response/v1 (C22, C23, C8, C24): a scored lesson version
+        // assessed with evidence forms is selected only for a client that
+        // declared it renders them; any other client is selected the earlier
+        // version.
         evidenceForms: clientRendersEvidenceForm(body.clientCapabilities),
+        // C8/C24: a course-scoped scored lesson (any version) is offered only
+        // to a learner enrolled in one of its courses. Read only when scored
+        // lessons can be selected.
+        enrolledCourses:
+          scoredLessonsOn && mode === "lesson" ? await learnerEnrolledCourses(db, { tenantId, learnerId, target: targetBundle.target }) : null,
         studioPractice: studioPracticeOn,
         tutorSlug,
         adaptation,
@@ -3882,6 +3890,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : (adaptivePlan?.targets.deliveryLevel ?? null),
         },
       }));
+      // C8/C24: a scored lesson written for this objective whose newest
+      // version the serving gate withheld (no enrollment in its course, or a
+      // client that does not render its evidence form). Selection went on
+      // with an earlier version the gate lets through, or without the
+      // lesson; the reason is logged by code.
+      if (selection?.scoredLessonWithheld?.length) {
+        learningRouteLog.logger.info(
+          { event: "lesson_shell.scored_lesson_withheld", learnerId, tutorSlug, servedTemplateId: selection.template.id, withheld: selection.scoredLessonWithheld },
+          "scored lesson not offered: course enrollment or evidence-form rendering not established",
+        );
+      }
       // C3 (homework-release/1): the typed homework stage is a deliverable
       // like any other. Its compiled worked example is judged against the
       // learner's own task before it is served; one that reuses the task's

@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 51 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 52 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -69,14 +69,15 @@ Until every listed group has approved an item, the product keeps showing it as *
 41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route** (`compass.replan-on-constraint.v2` v2)
 42. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit` v1)
 43. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups** (`nova.two-sample-inference` v1)
-44. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
-45. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
-46. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
-47. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
-48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
-49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
-50. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
-51. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
+44. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit.v2` v2)
+45. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
+46. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
+47. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
+48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
+49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
+50. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
+51. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
+52. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
 
 ---
 
@@ -5514,7 +5515,278 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 44. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
+## 44. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input
+
+`scored_lesson_forms` · key `nova.derivative-as-limit.v2` · version 2 · fingerprint `59f12d418a7cfa6b086de4723f04557d89ba5373cc2ad878a6a12f3a4e9fb10d`
+
+**Where it is used:** Shown to learners whose objective is aivo.math.11.derivative-as-limit. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence. The independent check, the transfer item and the reserve forms are evidence forms: the learner's own work is read by the registered constructed-response definitions listed in the content, and work they cannot read is kept for educator review. Served only to a client that declares it renders evidence forms; other clients are served version 1.
+
+### Content
+
+**Skill:** `aivo.math.11.derivative-as-limit` (AIVO-CALC.11.DERIV.1), written for grade 11 Mathematics (Calculus), language en.
+
+**Learner's goal:** "I can shrink the gap between two inputs and use the resulting slopes to estimate the slope at one point."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Computes secant slopes for two or more smaller nonzero steps toward a target input and estimates a shared instantaneous rate, with units when supplied.
+1. Simplifies a polynomial difference quotient for nonzero steps, finds its limit as the step tends to zero and interprets the resulting point rate.
+
+**How the idea is shown.** Worked model: Shrinking-interval secant slope table for d(t) = t^2 approaching t = 4 (h = 1, 0.1, 0.01 -> 9, 8.1, 8.01 -> 8 m/s). Reteach: Algebraic simplification of polynomial difference quotient ((a + h)^2 - a^2)/h = 2a + h cancelling nonzero h before taking the limit.
+
+**Lesson card.** Title: "Find a rate at one input" · Goal: "Use shrinking secant intervals and simplified difference quotients to find an instantaneous rate of change." · Why: "Average rate needs two moments, yet speedometers and growth rates ask how fast a quantity changes at one instant." · By the end: "You will build a shrinking-step slope table, simplify a difference quotient, and interpret a local rate with units." · Next: "Connect the limit definition to tangent-line equations and derivative rules."
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "If you know a runner's position at every second, how could you estimate their speed right at t = 3 seconds?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Measure average speed over a tiny window around t = 3 |
+| Just read their position at t = 3 |
+| Not sure yet |
+
+**Step 2 (learn). Worked model.** Shrink the interval, watch the slope settle.
+
+Directions: "Watch how secant slopes over smaller and smaller steps reveal a single local rate."
+
+Read aloud: "For distance d of t equals t squared near t equals four, shrink the step h from one to zero point one to zero point zero one. The average slopes go nine, eight point one, eight point zero one, settling on an instantaneous speed of eight meters per second."
+
+- Picture described as: "d(t) = t^2 near t = 4 s: h = 1 -> 9 m/s, h = 0.1 -> 8.1 m/s, h = 0.01 -> 8.01 m/s -> limit 8 m/s."
+
+Words explained: "secant slope — average rate of change between two inputs (f(a + h) - f(a)) / h" · "instantaneous rate — the single value secant slopes approach as h shrinks toward 0"
+
+What the tutor says, one idea at a time:
+
+1. Suppose a runner's distance in meters is d(t) = t^2, and we want the speed right at t = 4 seconds.
+2. We cannot plug h = 0 straight into (d(4 + h) - d(4)) / h because 0/0 has no value. Instead, shrink the step h toward 0.
+3. For h = 1 on [4, 5]: (25 - 16) / 1 = 9 m/s. For h = 0.1 on [4, 4.1]: (16.81 - 16) / 0.1 = 8.1 m/s. For h = 0.01 on [4, 4.01]: (16.0801 - 16) / 0.01 = 8.01 m/s.
+4. The secant slopes 9, 8.1, 8.01 settle on 8 m/s — the local instantaneous rate at t = 4 s (not the distance 16 meters).
+
+**Step 3 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together: for f(x) = x^2 near x = 2, the secant slope is 5 on [2, 3] (h = 1), 4.1 on [2, 2.1] (h = 0.1), and 4.01 on [2, 2.01] (h = 0.01). What local slope at x = 2 do these shrinking intervals approach?"
+
+- Picture described as: "f(x) = x^2 near x = 2: h = 1 -> 5, h = 0.1 -> 4.1, h = 0.01 -> 4.01."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| 5 | no | `used_widest_interval_slope` | 5 is the slope over the widest gap h = 1. Notice how the slope keeps dropping as h gets smaller: 5, 4.1, 4.01. |
+| 4 | **yes** |  |  |
+| 0.25 | no | `inverted_rise_over_run` | 0.25 is 1/4, which divides change in x by change in y. Slope is always change in y divided by change in x. |
+
+Hints, in order: "Follow the numbers as h shrinks from 1 to 0.1 to 0.01." → "The extra piece above 4 shrinks by a factor of 10 each step."
+
+Another way to explain it: "4.1 is 4 + 0.1 and 4.01 is 4 + 0.01; as h shrinks toward 0, the secant slope settles at 4."
+
+After a right answer: "Right — 5, 4.1, 4.01 closes in on a local slope of 4 at x = 2."
+
+If the learner does not get this on the first try, the lesson reteaches (`used_widest_interval_slope`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Cancel h before letting h approach 0.
+>
+> Directions: "Let's look at the algebra behind the shrinking-step table so you can see why the slopes settle on one number."
+>
+> Read aloud: "Write the difference quotient for x squared: a plus h squared minus a squared, all divided by h. Expand and cancel the nonzero factor h to get two a plus h. As h shrinks toward zero, the slope settles at two a."
+>
+> - Picture: same-size bars: "h = 0.5" (5 of 10 equal parts shaded); "h = 0.1" (1 of 10 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. For f(x) = x^2 at a point a, the secant slope over a nonzero step h is ((a + h)^2 - a^2) / h.
+> 2. Expand the top: (a^2 + 2ah + h^2 - a^2) / h = (2ah + h^2) / h.
+> 3. Because h is nonzero on every interval, divide out h to get 2a + h. Now let h shrink toward 0: 2a + h settles at 2a — NOT the height a^2, and NOT the slope from the widest gap.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. For f(x) = x^2 near x = 5, secant slopes over shrinking steps h = 1, 0.1, 0.01 are 11, 10.1, 10.01. What instantaneous rate do these slopes approach at x = 5?"
+>
+> - Picture described as: "f(x) = x^2 near x = 5: h = 1 -> 11, h = 0.1 -> 10.1, h = 0.01 -> 10.01."
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | 25 | no | `read_function_height_not_slope` | 25 is the function height f(5), not the rate of change. Follow the sequence 11, 10.1, 10.01 as h shrinks. |
+> | 10 | **yes** |  |  |
+> | 11 | no | `used_widest_interval_slope` | 11 is the average slope across the widest step h = 1. Watch which single number 11, 10.1, 10.01 closes in on. |
+>
+> Hints, in order: "Look at the decimals shrinking: .1, then .01. What stays fixed in front?"
+>
+> Another way to explain it: "Using 2a + h with a = 5 gives 10 + h; as h approaches 0, the slope approaches 10."
+>
+> After a right answer: "Yes — the secant slopes settle on 10, matching 2(5) as h shrinks to 0."
+>
+
+**Step 4 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "For g(x) = 3x^2 at x = 1 and nonzero step h, simplify the difference quotient (g(1 + h) - g(1)) / h and find its limit as h approaches 0."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Undefined because plugging h = 0 gives 0/0 | no | `plugged_h_equals_zero_before_cancelling` | Plugging h = 0 before dividing out the nonzero factor h leaves 0/0. Divide by h first while h != 0, then let h tend to 0. |
+| Simplifies to 6 + 3h for h != 0, so the limit as h -> 0 is 6 | **yes** |  |  |
+| Simplifies to 3 + 3h, so the limit as h -> 0 is 3 | no | `read_function_height_not_slope` | 3 is g(1), the function value. Check the middle term of 3(1 + 2h + h^2): 3 times 2h is 6h. |
+
+Hints, in order: "Factor h out of (6h + 3h^2) before letting h approach 0."
+
+Another way to explain it: "(6h + 3h^2)/h = h(6 + 3h)/h = 6 + 3h for h != 0; letting h -> 0 gives 6."
+
+After a right answer: "Clean algebra — cancelling nonzero h yields 6 + 3h, giving an exact point rate of 6."
+
+**Step 5 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "Your turn, on your own. For f(x) = x^2 at x = 3, work out secant slopes for nonzero steps that get closer to 0, simplify the difference quotient, and say what value the slopes approach and what it means."
+
+- Picture described as: "f(x) = x^2 near x = 3."
+
+After a right answer: "Your slope table, your simplified quotient and your limit all agree. That is the instantaneous rate at x = 3."
+
+**Step 6 (show). Transfer item (same skill, new setting).**
+
+Directions: "A new setting. A cart's position in meters is s(t) = t^2 + 5t, with t in seconds. Show your work to find how fast the cart is moving at t = 1 second: a slope table for shrinking steps, the simplified difference quotient, the limit with its unit, and what it means."
+
+- Picture described as: "Cart position s(t) = t^2 + 5t meters near t = 1 s."
+
+After a right answer: "Your table, your quotient and your unit fit together: that is the cart's velocity at t = 1 second."
+
+**Step 7 (reflect). Reflection (not scored).**
+
+Directions: "What made the instantaneous rate click today?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Seeing the table decimals shrink toward one number |
+| Cancelling h before taking the limit |
+| Distinguishing rate units from position units |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "A fresh one, on your own. For g(x) = 2x^2 at x = 1, work out secant slopes for nonzero steps that get closer to 0, simplify the difference quotient, and say what value the slopes approach and what it means."
+
+- Picture described as: "g(x) = 2x^2 near x = 1."
+
+After a right answer: "Your slope table, your simplified quotient and your limit all agree at x = 1."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "For k(x) = x^2 + x at x = 2, work out secant slopes for nonzero steps that get closer to 0, simplify the difference quotient, and say what value the slopes approach and what it means."
+
+- Picture described as: "k(x) = x^2 + x near x = 2."
+
+After a right answer: "Your slope table, your simplified quotient and your limit all agree at x = 2."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `dl-guided` | guided | 0 | `calc.secant-slope-limit` | fn: x^2; point: 2; targetRate: 4 | abstract parabola f(x) = x^2 at x = 2 | Keyed choice estimates limiting slope 4 from shrinking secant slopes 5, 4.1, 4.01. |
+| `dl-fresh-five~reteach-followup` | guided_reteach | 0 | `calc.secant-slope-limit` | fn: x^2; point: 5; targetRate: 10 | parabola f(x) = x^2 at x = 5 after algebraic reteach | Keyed choice identifies limiting slope 10 from 11, 10.1, 10.01. |
+| `dl-quotient` | practice | 1 | `calc.difference-quotient-poly` | fn: 3x^2; point: 1; simplified: 6 + 3h; targetRate: 6 | polynomial difference quotient for g(x) = 3x^2 at x = 1 | Keyed choice cancels nonzero h to 6 + 3h and finds limit 6. |
+| `dl-check-parabola-work` | independent | 0 | `calc.derivative-from-work` | fn: x^2; point: 3; simplified: 6 + h; targetRate: 6 | abstract parabola f(x) = x^2 at x = 3, learner's own slope table | The learner's own secant table, simplified quotient 6 + h, limit 6 and meaning, read by nova.derivative-limit.check@1. Also accepted: Any two or three nonzero steps of different sizes, from either side, at least one within 0.1 of 0; fractions or decimals; slopes rounded.; A symmetric difference (f(a + h) - f(a - h)) / (2h) for each step.; The quotient's terms in either order, with or without a trailing 'for h != 0'. |
+| `dl-transfer-cart-work` | transfer | 1 | `calc.derivative-from-work-in-context` | fn: t^2 + 5t; point: 1; simplified: 7 + h; targetRate: 7 m/s; domain: cart_position | cart position s(t) = t^2 + 5t meters at t = 1 second | The learner's own secant table, simplified quotient 7 + h, velocity 7 m/s with its unit and a rate interpretation, read by nova.derivative-limit.transfer@1. Also accepted: Any two or three nonzero steps of different sizes, from either side, at least one within 0.1 of 0; fractions or decimals; slopes rounded.; A symmetric difference (f(a + h) - f(a - h)) / (2h) for each step.; The quotient's terms in either order, with or without a trailing 'for h != 0'.; The unit as m/s, meters per second or metres per second. |
+| `dl-recheck-double-parabola-work` | recheck | 0 | `calc.derivative-from-work` | fn: 2x^2; point: 1; simplified: 4 + 2h; targetRate: 4 | parabola g(x) = 2x^2 at x = 1, learner's own slope table | The learner's own secant table, simplified quotient 4 + 2h, limit 4 and meaning, read by nova.derivative-limit.recheck@1. Also accepted: Any two or three nonzero steps of different sizes, from either side, at least one within 0.1 of 0; fractions or decimals; slopes rounded.; A symmetric difference (f(a + h) - f(a - h)) / (2h) for each step.; The quotient's terms in either order, with or without a trailing 'for h != 0'. |
+| `dl-delayed-shifted-parabola-work` | delayed | 0 | `calc.derivative-from-work` | fn: x^2 + x; point: 2; simplified: 5 + h; targetRate: 5 | parabola k(x) = x^2 + x at x = 2, learner's own slope table | The learner's own secant table, simplified quotient 5 + h, limit 5 and meaning, read by nova.derivative-limit.delayed@1. Also accepted: Any two or three nonzero steps of different sizes, from either side, at least one within 0.1 of 0; fractions or decimals; slopes rounded.; A symmetric difference (f(a + h) - f(a - h)) / (2h) for each step.; The quotient's terms in either order, with or without a trailing 'for h != 0'. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `used_widest_interval_slope` | Reports the average slope over the largest interval instead of the limit as h shrinks to 0. | Re-model with the algebraic form 2a + h so the learner sees the h term vanish as h shrinks, then serve a fresh shrinking-table item. |
+| `read_function_height_not_slope` | Confuses function value f(a) (height/position) with instantaneous rate of change f'(a) (slope). | Contrast units (meters vs meters per second) and compare position values against slope ratios side by side. |
+| `inverted_rise_over_run` | Computes run over rise (delta_x / delta_y) instead of rise over run (delta_y / delta_x). | Anchor slope units as output-unit per input-unit and recompute one secant ratio step by step. |
+| `plugged_h_equals_zero_before_cancelling` | Substitutes h = 0 into the unsimplified quotient and concludes no instantaneous rate exists. | Show factor cancellation while h != 0 before evaluating the limit as h -> 0. |
+
+**Aids that leave the response the learner's own:**
+
+- Four-function calculator and screen-reader navigable entry of the slope table. Arithmetic and entry access do not supply the limit concept, the simplification or the interpretation; independence is preserved.
+- Read-aloud of scenario text, enlarged equation rendering, and untimed work. Supports reading and visual access without altering the calculus construct.
+
+**Help that changes the evidence:**
+
+- Pre-simplifying the difference quotient or filling in the slope table. Supplies part of the target work; the form is then supported, never independent, and the reserve recheck (`dl-recheck-double-parabola-work`) is served.
+
+**Ways to answer every scored form:** Typed, dictated or AAC entry of each table cell, expression and sentence, with accessible math verbalization; Keyboard or switch navigation of the slope table and the form fields.
+
+**Not available, or would change what is measured:**
+
+- Timed mental-arithmetic speed drill: Construct is instantaneous rate as a limit of secant slopes, not rapid decimal division.
+- Selecting a prewritten rate or interpretation: The form reads the learner's own slopes, quotient and interpretation; a selected value cannot show them.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+- [ ] Each evidence form asks for the learner's own work on the objective, and each criterion (listed under constructedResponses, with what it accepts) credits that work and nothing else.
+- [ ] Work a criterion cannot read is kept for educator review and is never a miss; the review note says what a reviewer judges.
+
+### Sign-off
+
+**Certified Mathematics (Calculus) teacher or curriculum specialist, registered for math, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-nova.derivative-as-limit.v2-v2-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "nova.derivative-as-limit.v2",
+  "contentVersion": 2,
+  "contentDigest": "59f12d418a7cfa6b086de4723f04557d89ba5373cc2ad878a6a12f3a4e9fb10d",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 45. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
 
 `concept_bundle` · key `bundle.science.cells.plant-animal` · version 1 · fingerprint `40167cf3de85385ae4de48efe0177310c77ff77624703425dc02f35572ccd5b6`
 
@@ -5601,7 +5873,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 45. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
+## 46. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
 
 `concept_bundle` · key `bundle.science.ecosystems.matter-energy` · version 1 · fingerprint `850feb9cba6003f8c477139ef0ca545c9be39d69eb8d46f513098434a72bbe10`
 
@@ -5686,7 +5958,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 46. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
+## 47. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.3.NF.A.3a` · version 1 · fingerprint `b033d7d0446ff8649e0502e769099b1abdbb438dcfdc6ccf59713a6b33946e7f`
 
@@ -5767,7 +6039,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 47. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
+## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.1.RF.4c` · version 1 · fingerprint `322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506`
 
@@ -5848,7 +6120,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
+## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.5.NF.A.1` · version 1 · fingerprint `20ffeeb029e7be0b4aca20e82d44b4df695731a685c826c3f81ef18164d29588`
 
@@ -5929,7 +6201,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
+## 50. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.4.RL.1` · version 1 · fingerprint `d823c29708ac44efc2037c62ecd9fd29806e0d39e3de6166be54e7905a5273ab`
 
@@ -6010,7 +6282,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 50. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
+## 51. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.5.RI.2` · version 1 · fingerprint `6bc610304a28ad7db1635b706c394fc226045ce158548b959b1469803329e4e9`
 
@@ -6091,7 +6363,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 51. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
+## 52. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-writing.4.W.1` · version 1 · fingerprint `d563b46ed4d512ea6d24c14a9ea1e2f0dc6a619bf8e8a75c1a7078ceac753b87`
 

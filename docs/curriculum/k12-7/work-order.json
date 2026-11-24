@@ -105,6 +105,7 @@
     "skill": "ccss.ela.1.rf.4c",
     "id": "sage.self-correct-with-context.v1",
     "key": "sage.self-correct-with-context",
+    "reviewKey": "sage.self-correct-with-context",
     "version": 1,
     "contentDigest": "ed6f94f4740ea9585716ec27a1e04a0db57cc384d0e1248282e19e32ab6b86f6",
     "reviewStatus": "draft_pending_review",
@@ -117,6 +118,7 @@
     "skill": "ccss.math.3.nf.a.3a",
     "id": "nova.equivalent-fractions.v1",
     "key": "nova.equivalent-fractions",
+    "reviewKey": "nova.equivalent-fractions",
     "version": 1,
     "contentDigest": "be506f9d2d6f7aaae61419b3429a5f57ed1c42194a28cd1f1168e26cc4947846",
     "reviewStatus": "draft_pending_review",
@@ -129,8 +131,22 @@
     "skill": "csta.2-ap-17",
     "id": "pixel.debug-boundary-error.v1",
     "key": "pixel.debug-boundary-error",
+    "reviewKey": "pixel.debug-boundary-error",
     "version": 1,
     "contentDigest": "e4b88457544da37d0124c682996cb2f5ce20e38970ca73550ee574cb22ce41f9",
+    "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
+    "gate": "AIVO_FEATURE_SCORED_LESSONS",
+    "passedCompletenessGate": true
+   },
+   {
+    "skill": "csta.2-ap-17",
+    "id": "pixel.debug-boundary-error.v2",
+    "key": "pixel.debug-boundary-error",
+    "reviewKey": "pixel.debug-boundary-error.v2",
+    "version": 2,
+    "contentDigest": "347e9e2e939dbcd6cde83b430dfb86e085ad8e5d3919771548512cfb084b3d60",
     "reviewStatus": "draft_pending_review",
     "recordedReviews": 0,
     "reviewBasis": "no review record is committed for scored lessons",
@@ -141,8 +157,22 @@
     "skill": "aivo.executive-function.10.replan-on-constraint",
     "id": "compass.replan-on-constraint.v1",
     "key": "compass.replan-on-constraint",
+    "reviewKey": "compass.replan-on-constraint",
     "version": 1,
     "contentDigest": "bd249a7b9feffcaedcdff08b919be321c215bd03e92a810e377cd7a6faedb03c",
+    "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
+    "gate": "AIVO_FEATURE_SCORED_LESSONS",
+    "passedCompletenessGate": true
+   },
+   {
+    "skill": "aivo.executive-function.10.replan-on-constraint",
+    "id": "compass.replan-on-constraint.v2",
+    "key": "compass.replan-on-constraint",
+    "reviewKey": "compass.replan-on-constraint.v2",
+    "version": 2,
+    "contentDigest": "b72153ae23928140a60c333529d154bf5894f4ccbad91275e385bae94a7d80e9",
     "reviewStatus": "draft_pending_review",
     "recordedReviews": 0,
     "reviewBasis": "no review record is committed for scored lessons",
@@ -153,8 +183,22 @@
     "skill": "aivo.math.11.derivative-as-limit",
     "id": "nova.derivative-as-limit.v1",
     "key": "nova.derivative-as-limit",
+    "reviewKey": "nova.derivative-as-limit",
     "version": 1,
     "contentDigest": "814061a637202f357b8aa699f5278acb684e03443a9f55b0fa9b3a243c5c2d9a",
+    "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
+    "gate": "AIVO_FEATURE_SCORED_LESSONS",
+    "passedCompletenessGate": true
+   },
+   {
+    "skill": "aivo.math.11.derivative-as-limit",
+    "id": "nova.derivative-as-limit.v2",
+    "key": "nova.derivative-as-limit",
+    "reviewKey": "nova.derivative-as-limit.v2",
+    "version": 2,
+    "contentDigest": "59f12d418a7cfa6b086de4723f04557d89ba5373cc2ad878a6a12f3a4e9fb10d",
     "reviewStatus": "draft_pending_review",
     "recordedReviews": 0,
     "reviewBasis": "no review record is committed for scored lessons",
@@ -165,6 +209,7 @@
     "skill": "aivo.math.12.two-sample-inference",
     "id": "nova.two-sample-inference.v1",
     "key": "nova.two-sample-inference",
+    "reviewKey": "nova.two-sample-inference",
     "version": 1,
     "contentDigest": "7d8096c37effe3fdedd24e1c2a23b10d143f72f1ec8fc605246e54387a0ab381",
     "reviewStatus": "draft_pending_review",
@@ -44656,7 +44701,7 @@
    "file": "work-order/coding.json",
    "rows": 132,
    "remaining": 0,
-   "sha256": "bb9e65a2b239286d89f2a860734ab907444127d806deae754fd1a47fa0dd9ea9"
+   "sha256": "3955c63249d1285fe3c022422ca74385dac7a7aa04cfdb83d03f9eed988bfa09"
   },
   {
    "subject": "engineering",
@@ -44670,7 +44715,7 @@
    "file": "work-order/executive-function.json",
    "rows": 196,
    "remaining": 0,
-   "sha256": "30174557fc6ac2c56937123a3266c593a99ed942103a4fd97f85afbcb5d5dac6"
+   "sha256": "4ed1212fd8436a6917971499e8abeafba77d017676a9ec7f5b740a95abb72cf7"
   },
   {
    "subject": "geography",
@@ -44691,7 +44736,7 @@
    "file": "work-order/math.json",
    "rows": 549,
    "remaining": 0,
-   "sha256": "90e89b022354bc0aca19e4e4efcc204bfd75ff084d43e0333963865763f9da95"
+   "sha256": "6e056a6c9686eacbef89774070e2145d4e004d2c579b8c7a299c7da100ca1b1c"
   },
   {
    "subject": "music",

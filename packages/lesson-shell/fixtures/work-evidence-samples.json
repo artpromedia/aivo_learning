@@ -2,6 +2,700 @@
   "contract": "work-evidence/v1",
   "note": "Sample answer responses observed by learning-svc tests/c17-*.integration.test.ts over Postgres (stub generation, synthetic work). Session ids, attempt keys, digests, receipt ids and times are placeholders. Rewrite with UPDATE_WORK_EVIDENCE_SAMPLES=1.",
   "samples": {
+    "c8.check.6-with-work": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your slope table, your simplified quotient and your limit all agree. That is the instantaneous rate at x = 3.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-check-parabola-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 1,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.check",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "dl-check-parabola-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "nova.derivative-limit.check@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "met"
+            },
+            {
+              "id": "quotient",
+              "outcome": "met"
+            },
+            {
+              "id": "limit",
+              "outcome": "met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c8.check.alternative-h-plus-6-aac": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your slope table, your simplified quotient and your limit all agree. That is the instantaneous rate at x = 3.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-check-parabola-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "aac",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.check",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "dl-check-parabola-work:form",
+              "carrier": "form",
+              "mode": "aac",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "nova.derivative-limit.check@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "met"
+            },
+            {
+              "id": "quotient",
+              "outcome": "met"
+            },
+            {
+              "id": "limit",
+              "outcome": "met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c8.check.bare-6": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "One part is not finished yet. Finish it, then send it again.",
+        "validity": "unscored",
+        "reasonCode": "incomplete_response",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-check-parabola-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "incomplete_response",
+          "recordedAt": "<time>",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.check",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.check@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "dl-check-parabola-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "nova.derivative-limit.check@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "blank"
+            },
+            {
+              "id": "quotient",
+              "outcome": "blank"
+            },
+            {
+              "id": "limit",
+              "outcome": "met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "blank"
+            }
+          ],
+          "feedback": {
+            "criterionId": "secant-slopes",
+            "target": {
+              "kind": "field",
+              "id": "steps"
+            },
+            "cue": "This part is still empty."
+          }
+        }
+      }
+    },
+    "c8.check.correct-6-plus-h": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your slope table, your simplified quotient and your limit all agree. That is the instantaneous rate at x = 3.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-check-parabola-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.check",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "dl-check-parabola-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "nova.derivative-limit.check@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "met"
+            },
+            {
+              "id": "quotient",
+              "outcome": "met"
+            },
+            {
+              "id": "limit",
+              "outcome": "met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c8.check.hinted-revision": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 6,
+        "feedback": "Your slope table, your simplified quotient and your limit all agree. That is the instantaneous rate at x = 3.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "supported",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-check-parabola-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 1,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": true,
+          "reasonCode": "hint_used",
+          "recordedAt": "<time>",
+          "assistance": "cue",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.check",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "dl-check-parabola-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "supported_success",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "supported_success",
+          "rubricId": "nova.derivative-limit.check@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "met"
+            },
+            {
+              "id": "quotient",
+              "outcome": "met"
+            },
+            {
+              "id": "limit",
+              "outcome": "met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c8.check.outside-rubric": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your response is saved. We can check the idea another way.",
+        "validity": "unscored",
+        "reasonCode": "outside_rubric_review",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-check-parabola-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "outside_rubric_review",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.check",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.check@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "dl-check-parabola-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "outside_rubric_review",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "outside_rubric_review",
+          "rubricId": "nova.derivative-limit.check@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "met"
+            },
+            {
+              "id": "quotient",
+              "outcome": "outside_rubric"
+            },
+            {
+              "id": "limit",
+              "outcome": "met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "outside_rubric"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c8.check.wrong-but-plausible-height": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try — let's look again.",
+        "validity": "valid",
+        "reasonCode": "criterion_not_met",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-check-parabola-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "criterion_not_met",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.check",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.check@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "dl-check-parabola-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "nova.derivative-limit.check@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "met"
+            },
+            {
+              "id": "quotient",
+              "outcome": "met"
+            },
+            {
+              "id": "limit",
+              "outcome": "not_met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "limit",
+            "target": {
+              "kind": "field",
+              "id": "limit"
+            },
+            "cue": "Look at your slope column and your simplified expression. What do they get closer to as h shrinks?"
+          }
+        }
+      }
+    },
+    "c8.transfer.fresh-unaided": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your table, your quotient and your unit fit together: that is the cart's velocity at t = 1 second.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-transfer-cart-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.transfer",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.transfer@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "dl-transfer-cart-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "nova.derivative-limit.transfer@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "met"
+            },
+            {
+              "id": "quotient",
+              "outcome": "met"
+            },
+            {
+              "id": "limit",
+              "outcome": "met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c8.transfer.unit-missing": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try — let's look again.",
+        "validity": "valid",
+        "reasonCode": "criterion_not_met",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "dl-transfer-cart-work",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "criterion_not_met",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "nova.derivative-limit.transfer",
+              "version": 1
+            },
+            "rubricId": "nova.derivative-limit.transfer@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "dl-transfer-cart-work:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "nova.derivative-limit.transfer@1",
+          "criteria": [
+            {
+              "id": "secant-slopes",
+              "outcome": "met"
+            },
+            {
+              "id": "quotient",
+              "outcome": "met"
+            },
+            {
+              "id": "limit",
+              "outcome": "not_met"
+            },
+            {
+              "id": "meaning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "limit",
+            "target": {
+              "kind": "field",
+              "id": "limit"
+            },
+            "cue": "Your rate needs a unit: what is changing, and per what?"
+          }
+        }
+      }
+    },
     "form.choice-alone": {
       "status": 200,
       "body": {

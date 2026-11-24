@@ -14269,6 +14269,48 @@
         "responseMethodsNotSupported": [
          "Timed live-coding race"
         ]
+       },
+       {
+        "kind": "scored_lesson",
+        "id": "pixel.debug-boundary-error.v2",
+        "version": 2,
+        "gradeBand": "8",
+        "locale": "en",
+        "passedCompletenessGate": true,
+        "gate": "AIVO_FEATURE_SCORED_LESSONS",
+        "gateOpenInCommittedConfig": false,
+        "review": {
+         "kind": "scored_lesson_forms",
+         "key": "pixel.debug-boundary-error.v2",
+         "contentVersion": 2,
+         "contentDigest": "347e9e2e939dbcd6cde83b430dfb86e085ad8e5d3919771548512cfb084b3d60",
+         "status": "draft_pending_review",
+         "requiredGroups": [
+          "subject_teacher (registered for the subject)",
+          "access_specialist"
+         ],
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
+        },
+        "forms": {
+         "guided": 1,
+         "guided_reteach": 1,
+         "practice": 1,
+         "independent": 1,
+         "transfer": 1,
+         "recheck": 1,
+         "delayed": 1
+        },
+        "responseMethods": [
+         "Keyboard or touch selection on the guided and practice items",
+         "Typed, dictated or AAC entry of the test table cells and the repair line",
+         "Screen-reader accessible program lines and a structured table with labelled columns"
+        ],
+        "responseMethodsNotSupported": [
+         "Timed live-coding race",
+         "Selecting a listed repair in place of designing the table"
+        ]
        }
       ],
       "eligibleToServe": false,
@@ -14283,7 +14325,10 @@
       "responseMethods": [
        "Keyboard or touch selection of contrasting test pairs and repaired conditions",
        "Screen-reader accessible code blocks and structured trace tables",
-       "AAC or switch selection of equivalent debugging choices"
+       "AAC or switch selection of equivalent debugging choices",
+       "Keyboard or touch selection on the guided and practice items",
+       "Typed, dictated or AAC entry of the test table cells and the repair line",
+       "Screen-reader accessible program lines and a structured table with labelled columns"
       ]
      }
     ],
@@ -14303,10 +14348,10 @@
      "rubricActivities": 1
     },
     "scoredLesson": {
-     "independent": 1,
-     "transfer": 1,
-     "reserveRecheck": 1,
-     "reserveDelayed": 1
+     "independent": 2,
+     "transfer": 2,
+     "reserveRecheck": 2,
+     "reserveDelayed": 2
     },
     "delayedFormAvailable": true,
     "assessmentItemsAcceptedForImport": 0

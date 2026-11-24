@@ -116433,6 +116433,47 @@
         "responseMethodsNotSupported": [
          "Timed mental-arithmetic speed drill"
         ]
+       },
+       {
+        "kind": "scored_lesson",
+        "id": "nova.derivative-as-limit.v2",
+        "version": 2,
+        "gradeBand": "11",
+        "locale": "en",
+        "passedCompletenessGate": true,
+        "gate": "AIVO_FEATURE_SCORED_LESSONS",
+        "gateOpenInCommittedConfig": false,
+        "review": {
+         "kind": "scored_lesson_forms",
+         "key": "nova.derivative-as-limit.v2",
+         "contentVersion": 2,
+         "contentDigest": "59f12d418a7cfa6b086de4723f04557d89ba5373cc2ad878a6a12f3a4e9fb10d",
+         "status": "draft_pending_review",
+         "requiredGroups": [
+          "subject_teacher (registered for the subject)",
+          "access_specialist"
+         ],
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
+        },
+        "forms": {
+         "guided": 1,
+         "guided_reteach": 1,
+         "practice": 1,
+         "independent": 1,
+         "transfer": 1,
+         "recheck": 1,
+         "delayed": 1
+        },
+        "responseMethods": [
+         "Typed, dictated or AAC entry of each table cell, expression and sentence, with accessible math verbalization",
+         "Keyboard or switch navigation of the slope table and the form fields"
+        ],
+        "responseMethodsNotSupported": [
+         "Timed mental-arithmetic speed drill",
+         "Selecting a prewritten rate or interpretation"
+        ]
        }
       ],
       "eligibleToServe": false,
@@ -116446,7 +116487,9 @@
       "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
       "responseMethods": [
        "Touch, keyboard, or switch selection with accessible math verbalization",
-       "Screen-reader navigable secant-slope tables and algebraic expressions"
+       "Screen-reader navigable secant-slope tables and algebraic expressions",
+       "Typed, dictated or AAC entry of each table cell, expression and sentence, with accessible math verbalization",
+       "Keyboard or switch navigation of the slope table and the form fields"
       ]
      }
     ],
@@ -116466,10 +116509,10 @@
      "rubricActivities": 1
     },
     "scoredLesson": {
-     "independent": 1,
-     "transfer": 1,
-     "reserveRecheck": 1,
-     "reserveDelayed": 1
+     "independent": 2,
+     "transfer": 2,
+     "reserveRecheck": 2,
+     "reserveDelayed": 2
     },
     "delayedFormAvailable": true,
     "assessmentItemsAcceptedForImport": 0

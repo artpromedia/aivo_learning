@@ -34,7 +34,7 @@ const VECTORS_DOC = JSON.parse(
 );
 const vec = (id) => VECTORS_DOC.vectors.find((v) => v.id === id);
 
-function makeSelectInput({ tutorSlug, subject = "math", grade, skillId, scoredLessons = true, studioPractice = true }) {
+function makeSelectInput({ tutorSlug, subject = "math", grade, skillId, scoredLessons = true, studioPractice = true, eligibility = undefined }) {
   return {
     tutorSlug,
     adaptation: { subject, difficultyBand: "on_grade", masteryBySkill: {} },
@@ -43,6 +43,8 @@ function makeSelectInput({ tutorSlug, subject = "math", grade, skillId, scoredLe
     gradeContext: { targetGrade: grade, deliveryLevel: grade },
     scoredLessons,
     studioPractice,
+    // C8/C24: the learner's enrolled courses and whether the client renders evidence forms (the serving gate).
+    ...(eligibility ? { evidenceForms: eligibility.evidenceForms === true, enrolledCourses: eligibility.enrolledCourses ?? null } : {}),
   };
 }
 
@@ -70,6 +72,7 @@ describe("Backend handoff deterministic test vectors (14/14)", () => {
           skillId: c.skillId,
           scoredLessons: true,
           studioPractice: true,
+          eligibility: c.eligibility,
         }),
       );
       assert.ok(pick, c.label);
@@ -156,7 +159,7 @@ describe("Backend handoff deterministic test vectors (14/14)", () => {
   it("V08: Client wire projection strips keys, misconceptions, feedbackRight, and reserve IDs for all 6 scored lessons", () => {
     const v = vec("V08-wire-projection-strips-keys-and-reserves");
     const active = getScoredLessons();
-    // C22 and C23 register a version 2 of two of these lessons beside version 1: the keys are the same six.
+    // C22, C23 and C8 register a version 2 of three of these lessons beside version 1: the keys are the same six.
     assert.deepEqual([...new Set(active.map((d) => d.key))].sort(), [...v.scoredLessonKeys].sort());
     for (const d of active) {
       const wire = JSON.stringify(projectLessonForClient(d.template.lesson));

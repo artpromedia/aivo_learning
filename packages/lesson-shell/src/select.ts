@@ -22,7 +22,8 @@ import {
 } from "@aivo/scoring";
 import { compileHomeworkProgramTemplate, type HomeworkProgramInput } from "./homework-program.js";
 import { getStudioPracticeTemplates } from "./studio-practice.js";
-import { getScoredLessonByTemplateId, servableScoredLessonTemplates } from "./scored-lessons/registry.js";
+import { getScoredLessonByTemplateId, getScoredLessons, servableScoredLessonTemplates } from "./scored-lessons/registry.js";
+import { scoredLessonServingGate, type ScoredLessonWithheldReason } from "./scored-lessons/serving-gate.js";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
 import type {
   LessonTemplate,
@@ -100,6 +101,15 @@ export interface SelectInput {
    */
   evidenceForms?: boolean;
   /**
+   * scored-lesson/v1 (C8, C24): the courses the learner is enrolled in (the
+   * resolved course and active classroom enrollments). A course-scoped
+   * scored lesson is offered only to a learner enrolled in one of its
+   * courses (`scoredLessonServingGate`); absent, no enrollment is
+   * established and such a lesson is never offered. Lessons with no course
+   * condition are unaffected.
+   */
+  enrolledCourses?: readonly string[] | null;
+  /**
    * Homework Teaching Studio (`homework-program/v1`): confirmed source-bound
    * homework task metadata. When present in `homework` mode, compiles a
    * domain-specific studio program for `tutorSlug` instead of falling back to
@@ -111,6 +121,12 @@ export interface SelectInput {
 export interface SelectResult {
   context: SelectedLessonContext;
   template: LessonTemplate;
+  /**
+   * scored-lesson/v1: scored lessons written for the objective that the
+   * serving gate withheld from this learner or client, and why. Absent when
+   * none was. Identifiers and reason codes only.
+   */
+  scoredLessonWithheld?: { templateId: string; skillId: string; reason: ScoredLessonWithheldReason }[];
 }
 
 const BAND_ORDER = ["below_grade", "approaching_grade", "on_grade", "above_grade"] as const;
@@ -168,6 +184,40 @@ function preferDeclaredSkill(pool: LessonTemplate[], skills: readonly ContractSk
 }
 
 export function selectLesson(input: SelectInput): SelectResult | null {
+  const result = selectLessonUnrecorded(input);
+  if (!result) return result;
+  const withheld = withheldScoredLessons(input);
+  return withheld.length > 0 ? { ...result, scoredLessonWithheld: withheld } : result;
+}
+
+/**
+ * The objective's scored lessons whose newest version the serving gate
+ * withholds (C8, C24): per lesson key, the highest registered version, when
+ * the gate refuses it. An earlier version of the same lesson may still have
+ * been selected (a client without evidence forms is served version 1).
+ * Empty when scored lessons are off or none applies.
+ */
+function withheldScoredLessons(input: SelectInput): NonNullable<SelectResult["scoredLessonWithheld"]> {
+  if (input.mode === "homework" || input.scoredLessons !== true || !input.objective) return [];
+  const objective = input.objective;
+  const skills = [...(objective.targetStatus === "validated" && objective.targetSkill ? [objective.targetSkill] : []), ...objective.bridgeSkills];
+  const recentKeys = new Set((input.recentTemplateIds ?? []).flatMap((id) => getScoredLessonByTemplateId(id)?.key ?? []));
+  const newest = new Map<string, ReturnType<typeof getScoredLessons>[number]>();
+  for (const def of getScoredLessons()) {
+    if (def.tutorSlug !== input.tutorSlug || recentKeys.has(def.key)) continue;
+    if (def.version > (newest.get(def.key)?.version ?? 0)) newest.set(def.key, def);
+  }
+  const eligibility = { evidenceForms: input.evidenceForms === true, enrolledCourses: input.enrolledCourses ?? null };
+  const out: NonNullable<SelectResult["scoredLessonWithheld"]> = [];
+  for (const def of newest.values()) {
+    const skill = skills.find((s) => graphSkillIdsMatchSkill(def.template.graphSkillIds, s));
+    const reason = skill ? scoredLessonServingGate(def, eligibility) : null;
+    if (skill && reason) out.push({ templateId: def.template.id, skillId: skill.id, reason });
+  }
+  return out;
+}
+
+function selectLessonUnrecorded(input: SelectInput): SelectResult | null {
   if (input.mode === "homework") {
     if (input.homeworkTask && input.homeworkTask.taskText.trim().length > 0) {
       const compiled = compileHomeworkProgramTemplate({
@@ -227,7 +277,7 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   const recentScoredKeys = new Set([...recent].flatMap((id) => getScoredLessonByTemplateId(id)?.key ?? []));
   const scored =
     input.scoredLessons === true
-      ? servableScoredLessonTemplates(input.tutorSlug, { evidenceForms: input.evidenceForms === true }).filter((t) => !recent.has(t.id) && !recentScoredKeys.has(t.scoredLesson!.key))
+      ? servableScoredLessonTemplates(input.tutorSlug, { evidenceForms: input.evidenceForms === true, enrolledCourses: input.enrolledCourses ?? null }).filter((t) => !recent.has(t.id) && !recentScoredKeys.has(t.scoredLesson!.key))
       : [];
   const scoredPick = (skill: ContractSkillRef, binding: ObjectiveBinding): SelectResult | null => {
     const chosen = scored.find((t) => graphSkillIdsMatchSkill(t.graphSkillIds, skill));

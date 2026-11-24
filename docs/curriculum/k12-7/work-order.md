@@ -4191,8 +4191,11 @@ No record is committed, so no review is counted: each lesson is disabled by its 
 | `ccss.ela.1.rf.4c` | `sage.self-correct-with-context.v1` | `sage.self-correct-with-context` v1 | `ed6f94f4740ea958` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 | `ccss.math.3.nf.a.3a` | `nova.equivalent-fractions.v1` | `nova.equivalent-fractions` v1 | `be506f9d2d6f7aaa` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 | `csta.2-ap-17` | `pixel.debug-boundary-error.v1` | `pixel.debug-boundary-error` v1 | `e4b88457544da37d` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `csta.2-ap-17` | `pixel.debug-boundary-error.v2` | `pixel.debug-boundary-error` v2 | `347e9e2e939dbcd6` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 | `aivo.executive-function.10.replan-on-constraint` | `compass.replan-on-constraint.v1` | `compass.replan-on-constraint` v1 | `bd249a7b9feffcae` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `aivo.executive-function.10.replan-on-constraint` | `compass.replan-on-constraint.v2` | `compass.replan-on-constraint` v2 | `b72153ae23928140` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 | `aivo.math.11.derivative-as-limit` | `nova.derivative-as-limit.v1` | `nova.derivative-as-limit` v1 | `814061a637202f35` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `aivo.math.11.derivative-as-limit` | `nova.derivative-as-limit.v2` | `nova.derivative-as-limit` v2 | `59f12d418a7cfa6b` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 | `aivo.math.12.two-sample-inference` | `nova.two-sample-inference.v1` | `nova.two-sample-inference` v1 | `7d8096c37effe3fd` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 
 ## Work owed, by kind

@@ -15,18 +15,20 @@ import { rootItemId } from "../adaptive-insertion.js";
 import type { LessonTemplate, PracticeGuidedReason, Step } from "../types.js";
 import type { ScoredForm, ScoredLessonDefinition } from "./forms.js";
 import { COMPASS_REPLAN_CONSTRAINT, COMPASS_REPLAN_CONSTRAINT_V2 } from "./compass-replan-constraint.js";
-import { NOVA_DERIVATIVE_LIMIT } from "./nova-derivative-limit.js";
+import { NOVA_DERIVATIVE_LIMIT, NOVA_DERIVATIVE_LIMIT_V2 } from "./nova-derivative-limit.js";
 import { NOVA_EQUIVALENT_FRACTIONS } from "./nova-equivalent-fractions.js";
 import { NOVA_TWO_SAMPLE_INFERENCE } from "./nova-two-sample-inference.js";
 import { PIXEL_DEBUG_BOUNDARY, PIXEL_DEBUG_BOUNDARY_V2 } from "./pixel-debug-boundary.js";
 import { SAGE_SELF_CORRECT } from "./sage-self-correct.js";
+import { scoredLessonServingGate, type ScoredLessonEligibility } from "./serving-gate.js";
 import { validateScoredLesson, type ScoredLessonIssue } from "./validate.js";
 
 /**
  * Every authored definition, in registration order. A new version of a
  * lesson is listed after the one it supersedes, and the earlier one stays
- * listed: a stored session resolves its template by id, and a client that
- * cannot render what the new version needs is selected the earlier one
+ * listed: a stored session resolves its template by id, and a learner or
+ * client the serving gate withholds the new version from is selected the
+ * earlier one when the gate lets that one through
  * (`servableScoredLessonTemplates`).
  */
 export const SCORED_LESSON_DEFINITIONS: readonly ScoredLessonDefinition[] = [
@@ -40,6 +42,8 @@ export const SCORED_LESSON_DEFINITIONS: readonly ScoredLessonDefinition[] = [
   COMPASS_REPLAN_CONSTRAINT_V2,
   NOVA_DERIVATIVE_LIMIT,
   NOVA_TWO_SAMPLE_INFERENCE,
+  // C8: the checks are the learner's own secant table, quotient, limit and meaning (constructed-response/v1).
+  NOVA_DERIVATIVE_LIMIT_V2,
 ];
 
 export interface ScoredLessonSet {
@@ -85,34 +89,21 @@ export function getScoredLessonTemplates(tutorSlug: TutorKey): LessonTemplate[] 
   return registry().lessons.filter((def) => def.tutorSlug === tutorSlug).map((def) => def.template);
 }
 
-/** Every step a definition can serve: the script, the reteach branches and the reserve forms. */
-function everyStep(def: ScoredLessonDefinition): Step[] {
-  const script = def.template.lesson.steps;
-  return [...script, ...script.flatMap((s) => (s.misconceptionReteach?.steps ?? []) as Step[]), ...def.reserve.recheck, ...def.reserve.delayed];
-}
-
 /**
- * Renderer contracts a definition needs from the client, beyond what every
- * lesson-shell client mounts. `evidence_form`: a step serves an evidence
- * form (constructed-response/v1).
+ * What selection may offer a learner on a client: per lesson key, the
+ * highest version the serving gate (`scoredLessonServingGate`) lets
+ * through. A client that has not declared it renders evidence forms
+ * (`clientCapabilities.evidence_form`) is offered the earlier version of a
+ * lesson whose new version is assessed with them, so it never receives a
+ * step it cannot show; a course-scoped lesson is offered, at any version,
+ * only to a learner enrolled in one of its courses. A key with no version
+ * the gate lets through is not offered.
  */
-export function scoredLessonRendererNeeds(def: ScoredLessonDefinition): Array<"evidence_form"> {
-  return everyStep(def).some((step) => step.evidenceForm) ? ["evidence_form"] : [];
-}
-
-/**
- * What selection may offer a client: per lesson key, the highest version
- * whose renderer needs the client meets. A client that has not declared it
- * renders evidence forms (`clientCapabilities.evidence_form`) is offered the
- * earlier version of a lesson whose new version is assessed with them, so
- * it never receives a step it cannot show. A key with no version the client
- * can show is not offered.
- */
-export function servableScoredLessonTemplates(tutorSlug: TutorKey, client: { evidenceForms: boolean }): LessonTemplate[] {
+export function servableScoredLessonTemplates(tutorSlug: TutorKey, client: ScoredLessonEligibility): LessonTemplate[] {
   const best = new Map<string, ScoredLessonDefinition>();
   for (const def of registry().lessons) {
     if (def.tutorSlug !== tutorSlug) continue;
-    if (scoredLessonRendererNeeds(def).includes("evidence_form") && !client.evidenceForms) continue;
+    if (scoredLessonServingGate(def, client) !== null) continue;
     const held = best.get(def.key);
     if (!held || def.version > held.version) best.set(def.key, def);
   }

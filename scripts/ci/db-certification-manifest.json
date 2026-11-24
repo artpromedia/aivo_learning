@@ -1675,6 +1675,10 @@
           "minCases": 4
         },
         {
+          "file": "tests/c8-derivative-forms.integration.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
           "minCases": 1
         },

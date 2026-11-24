@@ -91,13 +91,15 @@ test("only a human platform admin records a review, and only against the current
   // (items 40–45) + the 4 scored lessons added with the 224-cell matrix
   // (Pixel debug-boundary-error, Compass replan-on-constraint, Nova
   // derivative-as-limit, Nova two-sample-inference; items 46–49) + version 2
-  // of the Pixel and Compass scored lessons (C22, C23: evidence forms; their
-  // own items, keyed by template id, beside version 1), each digest-bound
-  // and draft until reviewed.
-  assert.equal(items.length, 51);
-  assert.equal(items.filter((i) => i.kind === "scored_lesson_forms").length, 8);
+  // of the Pixel, Compass and Nova derivative scored lessons (C22, C23, C8:
+  // evidence forms; their own items, keyed by template id, beside version 1),
+  // each digest-bound and draft until reviewed.
+  assert.equal(items.length, 52);
+  assert.equal(items.filter((i) => i.kind === "scored_lesson_forms").length, 9);
   assert.ok(find(items, "scored_lesson_forms", "pixel.debug-boundary-error.v2"));
   assert.ok(find(items, "scored_lesson_forms", "compass.replan-on-constraint.v2"));
+  assert.equal(find(items, "scored_lesson_forms", "nova.derivative-as-limit.v2").version, 2);
+  assert.equal(find(items, "scored_lesson_forms", "nova.derivative-as-limit").version, 1);
   assert.equal(items.filter((i) => i.kind === "concept_bundle").length, 2);
   assert.equal(items.filter((i) => i.kind === "objective_teaching_pack").length, 6);
   assert.deepEqual(find(items, "scored_lesson_forms", "sage.self-correct-with-context").requiredGroups.map((g: any) => [g.id, g.subjectKey ?? null]), [["subject_teacher", "reading"], ["access_specialist", null]]);
