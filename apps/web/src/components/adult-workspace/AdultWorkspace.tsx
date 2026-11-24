@@ -7,6 +7,7 @@ import { useClerk } from '@clerk/nextjs';
 import { clearAvailabilityCache } from '@/lib/api/effective-availability';
 import { clearSessionPendingLearnerCreate } from '@/lib/api/pending-learner-create';
 import { purgeLessonShellClientStores } from '@/lib/lesson-shell/clientStoreScope';
+import { purgeBrowserPreparationDrafts } from '@/lib/prelearner/draftStorage';
 import { createJourneyPort, useAdultJourney, type AdultRole, type Route } from '@aivo/adult-journeys';
 import { getEffectivePermissions, listAccessibleLearners, listMyInvitations, resolveInvitationByToken } from '@/lib/api/wire/access';
 import { workspaceRequest, getGuardianRequestStatus } from './requests';
@@ -76,8 +77,11 @@ function ConnectedWorkspace({ initial, session, homeHref, credential, resolvedId
         await clearAdultSessionForAccountSwitch();
         clearAvailabilityCache();
         clearSessionPendingLearnerCreate();
-        await purgeLessonShellClientStores();
-        if (leaveProvider) await leaveProvider();
+        await Promise.all([
+          purgeLessonShellClientStores(),
+          purgeBrowserPreparationDrafts(),
+          leaveProvider?.(),
+        ]);
         // Only the original first-party invite gate receives the credential after authentication.
         // No child/role/scope values are carried across account switching.
         const query = new URLSearchParams({ returnTo: authReturn });

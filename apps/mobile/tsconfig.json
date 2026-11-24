@@ -7,6 +7,8 @@
     "moduleResolution": "bundler",
     "paths": {
       "@aivo/adult-journeys": ["../../packages/adult-journeys/src/index"],
+      "@aivo/prelearner": ["../../packages/prelearner/src/index"],
+      "@aivo/prelearner/*": ["../../packages/prelearner/src/*"],
       "@aivo/tutor-surface-protocol": ["../../packages/tutor-surface-protocol/src/index"],
       "@aivo/stage-runtime/learner/today": ["../../packages/stage-runtime/src/learner/today"],
       "@aivo/stage-runtime/learner": ["../../packages/stage-runtime/src/learner/index"],

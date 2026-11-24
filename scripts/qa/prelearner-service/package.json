@@ -1,0 +1,14 @@
+{
+  "name": "aivo-prelearner-service-fixture",
+  "private": true,
+  "description": "Isolated Fastify and embedded PostgreSQL verification of the preparation service",
+  "scripts": {
+    "test": "node build.cjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.15",
+    "drizzle-orm": "0.44.7",
+    "esbuild": "0.28.2",
+    "fastify": "5.12.8"
+  }
+}

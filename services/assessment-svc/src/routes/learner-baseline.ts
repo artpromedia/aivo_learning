@@ -781,6 +781,20 @@ async function authorizeDiscoveryWrite(
 }
 
 export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
+  // These legacy payloads have no named collection manifest. A migration
+  // flag must not re-enable a first-item or completion bypass. Old status
+  // reads and persisted historical records remain available.
+  const unscopedWrites = new Set([
+    "/api/assessments/learner/discovery/:learnerId/chapter",
+    "/api/assessments/learner/discovery/:learnerId/complete",
+    "/api/assessments/learner/baseline/:learnerId",
+    "/api/ai/generate-baseline",
+  ]);
+  app.addHook("preHandler",async(req,reply)=>{
+    if(unscopedWrites.has(req.routeOptions.url||""))
+      return reply.code(410).send({code:"preparation_scope_required",error:"preparation_scope_required",replacement:"/api/baseline/:learnerId/start"});
+  });
+
   app.get(
     "/api/assessments/learner/discovery/:learnerId/status",
     {

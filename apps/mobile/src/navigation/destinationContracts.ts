@@ -514,6 +514,18 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     ],
   },
   {
+    component: "NativePreparation",
+    consumes: ["learnerId"],
+    optionalQuery: ["source"],
+    fragments: [],
+    subviews: [],
+    evidence: [
+      "useRouteIntent(\"discovery-preparation\")",
+      "intent?.params.learnerId",
+      "intent?.query.source",
+    ],
+  },
+  {
     component: "ResetPassword",
     consumes: [],
     optionalQuery: ["token"],

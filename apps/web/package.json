@@ -45,6 +45,7 @@
     "@aivo/nav-registry": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/overlay-kit": "workspace:*",
+    "@aivo/prelearner": "workspace:*",
     "@aivo/public-claims-contract": "workspace:*",
     "@aivo/public-claims-registry": "workspace:*",
     "@aivo/role-tasks": "workspace:*",

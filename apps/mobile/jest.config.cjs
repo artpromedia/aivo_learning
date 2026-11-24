@@ -41,6 +41,8 @@ module.exports = {
   // broke every suite importing a workspace package).
   moduleNameMapper: {
     ...(expoPreset.moduleNameMapper ?? {}),
+    "^@aivo/prelearner$": "<rootDir>/../../packages/prelearner/src/index",
+    "^@aivo/prelearner/(.*)$": "<rootDir>/../../packages/prelearner/src/$1",
     // Shared web sources (@/ → ../../apps/web/src) are transformed by THIS
     // app's babel config, so their injected @babel/runtime helpers — and react
     // itself — must resolve from THIS app's node_modules. The pnpm-managed

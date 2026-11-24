@@ -151,7 +151,10 @@ export type AssessmentAuditEventType =
   // A4: Operator acceptance (or refusal when missing an approval reference)
   // of a narrower assessment bank default via AIVO_BASELINE_BANK_ACCEPT_NARROWER.
   | "BASELINE_NARROWER_BANK_ACCEPTED"
-  | "BASELINE_NARROWER_BANK_REFUSED";
+  | "BASELINE_NARROWER_BANK_REFUSED"
+  // Pre-learner assessment preparation commands and draft saves.
+  | "PRELEARNER_COMMAND_EXECUTED"
+  | "PRELEARNER_DRAFT_SAVED";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

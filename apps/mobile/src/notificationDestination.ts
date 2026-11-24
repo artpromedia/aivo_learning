@@ -14,6 +14,7 @@
  * somewhere plausible. Landing on the destination is not authorization — the
  * destination screen's own read decides what the viewer may see.
  */
+import { requestToken } from "./preparation/requestLink.ts";
 import { parseDeepLink } from "./linking.ts";
 import {
   resolveDeepRoute,
@@ -27,6 +28,7 @@ export type NotificationRouting =
   | { status: "informational"; reason: NonNullable<NotificationDestination["reason"]> | "none" }
   /** The destination metadata itself is unusable — treat as informational, but distinctly. */
   | { status: "malformed" }
+  | { status: "assessment_request"; path: string }
   | DeepRouteResolution;
 
 /**
@@ -47,6 +49,11 @@ export function resolveNotificationRouting(
   if (!destination.path.startsWith("/") || destination.path.startsWith("//")) {
     return { status: "malformed" };
   }
+  if (destination.kind === "assessment_request") {
+    return requestToken(destination.path) ? {status:"assessment_request", path:destination.path} : {status:"malformed"};
+  }
+  // Only a request-typed delivery may carry this private link.
+  if (destination.path.startsWith("/assessment-request/")) return {status:"malformed"};
   const link = parseDeepLink(destination.path);
   if (!link || link.kind !== "path") return { status: "malformed" };
   const resolved = resolveDeepRoute(role, link.segments, {

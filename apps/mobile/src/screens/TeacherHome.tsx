@@ -1,4 +1,5 @@
 import * as React from "react";
+import { RequestInbox } from "@mobile/preparation/RequestInbox";
 import { ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { View, Pressable, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
@@ -364,6 +365,7 @@ export function TeacherHome() {
         <LxCapabilityLinks variant="teacher" />
         {primary}
         <HomeMobileSection>
+          <RequestInbox />
           <PriorityInbox
             tasks={tasks}
             workspace

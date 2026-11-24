@@ -33,6 +33,10 @@
  *     state version. /start returns the learner's exact unfinished run and
  *     never opens a second one.
  */
+import { PrelearnerError, sameScope, type Scope } from "@aivo/prelearner/domain";
+import { mayUseScopedRun, preparationStart, type PreparedStart } from "../services/prelearner-store.js";
+import type { Actor } from "../services/prelearner-authority.js";
+import { scopePreparationPolicy } from "../services/prelearner-policy.js";
 import { FastifyInstance } from "fastify";
 import {
   learners,
@@ -40,7 +44,6 @@ import {
   adaptiveBaselineSessions,
   accessBarrierEvents,
   enqueueAdaptiveEvent,
-  teacherAssessments,
 } from "@aivo/db";
 import { ACCESS_BARRIER_KINDS, TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { normalizeResponseTimeMs } from "@aivo/adaptive-baseline";
@@ -61,13 +64,12 @@ import {
 } from "../services/baseline-readiness.js";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import {
   resolveBaselineRunAuthority,
   sendRunAuthorityDenied,
-  type BaselineRunActor,
 } from "../lib/baseline-run-authority.js";
 import {
   BASELINE_AWAITING_FINALIZATION,
@@ -97,7 +99,6 @@ import {
   makeSnapshot,
   resolveItem,
   subjectBankVersionsOf,
-  uncalibratedItemCount,
   type BankSnapshot,
   type RenderSafeItem,
   type ScoredBankItem,
@@ -128,15 +129,14 @@ import {
   baselineReadinessBlockedTotal,
   assessmentGenerationFailureTotal,
   baselinePersonalizationFallbackTotal,
-  baselineUncalibratedExcludedTotal,
 } from "../lib/metrics.js";
 import {
-  personalizeBaselineSnapshot,
   type PersonalizationProvenance,
 } from "../services/baseline-personalizer.js";
 import {
   EMPTY_ACCESS_CONTEXT,
-  resolveStartAccessContext,
+  scopedStartAccess,
+  presentationOnly,
   type BaselineAccessContext,
 } from "../services/baseline-access-context.js";
 import { parseGrade, PREK_GRADE } from "../services/baseline-bank-readiness.js";
@@ -319,6 +319,7 @@ export interface AccessPreferences {
 }
 
 interface PersistedState extends SerializedServerSession {
+  preparation?: Scope;
   bankParams: BankParams;
   /**
    * Four-area Discovery bundle state (present iff this is a discovery-v1
@@ -611,6 +612,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         body: {
           type: "object",
           properties: {
+            preparation: { type:"object", required:["source","cycleId"], additionalProperties:false, properties:{source:{type:"string",enum:["family","district"]},cycleId:{type:"string",format:"uuid"}} },
             readingDifficulty: { type: "boolean" },
             gradeBand: { type: "string" },
             // The access check the learner/parent just completed. PRESENTATION
@@ -646,6 +648,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
       const body = (req.body ?? {}) as {
+        preparation?: Pick<Scope,"source"|"cycleId">;
         readingDifficulty?: boolean;
         gradeBand?: string;
         accessPreferences?: AccessPreferences;
@@ -679,7 +682,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           awaitingFinalization: true,
           itemsAnswered: persisted.itemsAnswered ?? 0,
           phase: "done",
-          accessContext: persisted.accessContext ?? EMPTY_ACCESS_CONTEXT,
+          accessContext: presentationOnly(persisted.accessContext ?? EMPTY_ACCESS_CONTEXT),
           authority: { capability: authority.capability, performance: authority.performance },
           finalization: await readFinalizationStatus(db, learner, unfinished),
           ...(isDiscoveryBundle(persisted) && unfinished.coverage
@@ -709,6 +712,18 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       ): Promise<{ status: number; body: Record<string, unknown> } | null> => {
         const inProgress = await findUnfinishedSession(db, learner.id);
         if (!inProgress) return null;
+        const pin=(inProgress.state as PersistedState|undefined)?.preparation;
+        if(body.preparation&&(!pin||pin.cycleId!==body.preparation.cycleId||pin.source!==body.preparation.source))
+          return {status:409,body:{error:BASELINE_PREREQ_ERROR,code:BASELINE_PREREQ_ERROR,retryable:false}};
+        if(pin) {
+          if(!await mayUseScopedRun(db,user,learner,pin))return {status:403,body:{error:"Access denied"}};
+          // An old entry without source may resume only when the selected
+          // collection is unambiguous. Never open another sponsor's run.
+          try {const current=await db.transaction((tx:any)=>preparationStart(tx,learner,body.preparation));
+            if(!sameScope(current.scope,pin))throw new PrelearnerError("conflict","Select the correct discovery round.");
+          }catch(e){if(e instanceof PrelearnerError)return {status:409,body:{error:BASELINE_PREREQ_ERROR,code:BASELINE_PREREQ_ERROR}};throw e;}
+        }
+
         try {
           await db.transaction(async (tx: any) => {
             await assertConsentForCollection(tx, learner);
@@ -816,7 +831,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
                 resumed: true,
                 itemsAnswered: resumed.itemsAnswered,
                 phase: resumed.phase,
-                accessContext: persisted.accessContext ?? EMPTY_ACCESS_CONTEXT,
+                accessContext: presentationOnly(persisted.accessContext ?? EMPTY_ACCESS_CONTEXT),
                 authority: { capability: authority.capability, performance: authority.performance },
                 // K-T4: the language each subject is measured in (the pin).
                 placementLanguage: placementLanguageResult(
@@ -896,7 +911,17 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // readiness projection, a persisted snapshot of the refusal, and NO
       // session row. advisory startGate lists blockers but never blocks.
       // ─────────────────────────────────────────────────────────────────
-      const readinessCtx = await loadBaselineReadiness(db, { learnerId: learner.id });
+      let prepared:PreparedStart;
+      try{prepared=await db.transaction(async(tx:any)=>{
+        await assertConsentForCollection(tx,learner);
+        return preparationStart(tx,learner,body.preparation);
+      });}catch(e){
+        if(e instanceof GuardianConsentNotEffectiveError)return reply.status(409).send(consentRequiredBody(null));
+        if(e instanceof PrelearnerError)return reply.status(409).send({error:BASELINE_PREREQ_ERROR,code:BASELINE_PREREQ_ERROR});
+        throw e;
+      }
+      if(!await mayUseScopedRun(db,user,learner,prepared.scope))return reply.code(403).send({error:"Access denied"});
+      const readinessCtx = scopePreparationPolicy(await loadBaselineReadiness(db,{learnerId:learner.id}),prepared.receipts,prepared.scope.source,prepared.frozen);
 
       // GUARDIAN CONSENT (BD-1 item 2 — defence in depth beside the web BFF's
       // pre-collection gate). The readiness loader evaluated the canonical
@@ -925,7 +950,6 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           code: "guardian_consent_required",
           action: "record_consent",
           retryable: false,
-          readiness: readinessCtx.readiness,
         });
       }
 
@@ -956,7 +980,6 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         return reply.status(409).send({
           error: BASELINE_PREREQ_ERROR,
           code: BASELINE_PREREQ_ERROR,
-          readiness: readinessCtx.readiness,
         });
       }
 
@@ -1015,12 +1038,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // honest PreK interim (delivery at K, every subject not_measured), and
       // lessons can start straight away.
       if (parseGrade(bankParams.gradeBand) === PREK_GRADE) {
-        const prekAccess = await resolveStartAccessContext(db, learner, { log: assessmentRouteLog.logger });
+        const prekAccess = await scopedStartAccess(db, learner, prepared.receipts);
         if (!prekAccess.ok) return sendAccessContextUnavailable(db, req, reply, learner, prekAccess.reason);
         const prekAccessContext: BaselineAccessContext = prekAccess.context;
         const prek = await completePrekObservationalBaseline(db, {
           learner,
           readinessCtx,
+          preparation:prepared,
           accessPreferences: body.accessPreferences,
           accessContext: prekAccessContext,
           request: req,
@@ -1106,7 +1130,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // material only. The certified path for AI personalization of SCORED
       // items is the blueprint-preserving presenter under
       // AIVO_BASELINE_ITEM_MODE (scorecard-gated at boot).
-      let personalization: PersonalizationProvenance | undefined;
+
       let personalizationFallbackReason: string | undefined;
       const poolDecision = evaluateScoredPoolPersonalization(
         resolveEnterpriseFlags(process.env).baselineLlmPersonalization,
@@ -1115,33 +1139,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // The LLM-personalized pool is a LEGACY-selection artifact (it buckets by
       // raw subject and cannot be rebuilt deterministically from bankParams); a
       // sectioned discovery-v1 bundle never uses it.
-      if (!isDiscovery && poolDecision.permitted) {
-        try {
-          const personalized = await personalizeBaselineSnapshot(db, {
-            learner: {
-              id: learner.id,
-              tenantId: learner.tenantId,
-              gradeLevel: bankParams.gradeBand,
-              functioningLevel: learner.functioningLevel,
-            },
-            bankSnapshot: snapshot,
-            log: assessmentRouteLog.logger,
-          });
-          if (personalized) {
-            snapshot = personalized.snapshot;
-            personalization = personalized.provenance;
-          } else {
-            personalizationFallbackReason = "personalizer_preconditions_unmet";
-          }
-        } catch (err: any) {
-          personalizationFallbackReason = "personalizer_error";
-          assessmentRouteLog.logger.warn({ err_message: err?.message }, "baseline_personalization_failed");
-        }
-      } else if (poolDecision.reason !== "flag_off") {
+      // The old dev pool reads child-wide reports. Source-bound preparations
+      // use the calibrated bank and its permitted presenter.
+      if (poolDecision.reason !== "flag_off") {
         // The flag asked for personalization but governance refused — record
         // the honest reason (disclosed on the start response + audit) and
         // count it so the fallback rate is observable.
-        personalizationFallbackReason = poolDecision.reason;
+        personalizationFallbackReason = poolDecision.permitted ? "source_scoped_bank" : poolDecision.reason;
         baselinePersonalizationFallbackTotal.increment(1, { reason: poolDecision.reason });
         assessmentRouteLog.logger.info(
           { reason: poolDecision.reason },
@@ -1209,23 +1213,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         if (grade !== null) {
           seedSource = "enrolled_grade";
         } else {
-          const [teacherRow] = await db
-            .select({ gradeLevel: teacherAssessments.gradeLevel })
-            .from(teacherAssessments)
-            .where(
-              and(
-                eq(teacherAssessments.learnerId, learner.id),
-                isNotNull(teacherAssessments.completedAt),
-                isNotNull(teacherAssessments.gradeLevel),
-              ),
-            )
-            .orderBy(desc(teacherAssessments.completedAt))
-            .limit(1);
-          const teacherGrade = parseGrade(teacherRow?.gradeLevel ?? null);
-          if (teacherGrade !== null) {
-            grade = teacherGrade;
-            seedSource = "teacher_reported_grade";
-          }
+          // No source-bound enrolled grade. Retain the neutral starting estimate.
         }
         if (grade !== null) {
           priorTheta = Math.max(-2.5, Math.min(3.5, (grade - 4) * 0.55));
@@ -1261,7 +1249,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // documented requirement. The learner's own last recorded context
       // stands in until it expires; with none, the run is deferred with a
       // retryable state and nothing is created.
-      const startAccess = await resolveStartAccessContext(db, learner, { log: assessmentRouteLog.logger });
+      const startAccess = await scopedStartAccess(db, learner, prepared.receipts);
       if (!startAccess.ok) return sendAccessContextUnavailable(db, req, reply, learner, startAccess.reason);
       const accessContext: BaselineAccessContext = startAccess.context;
 
@@ -1405,31 +1393,16 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         firstInstanceId = randomUUID();
       }
 
-      if (personalization) {
-        // Uncalibrated pool items are pinned in the snapshot (held for
-        // offline calibration) but structurally excluded from serving and
-        // theta by bankBaselineItems — count the exclusion for observability.
-        baselineUncalibratedExcludedTotal.increment(uncalibratedItemCount(snapshot), { surface: "baseline_start" });
-      }
       const state: PersistedState = {
         ...startPersist,
+        preparation:prepared.scope,
         bankParams,
         ...(accessPreferences ? { accessPreferences } : {}),
         accessContext,
         ...(admittedModeState ? { admittedModeState } : {}),
         readAloudRequested,
         ...(personalizationFallbackReason ? { personalizationFallbackReason } : {}),
-        ...(personalization
-          ? {
-              personalization,
-              generatedBank: {
-                bankId: snapshot.bankId,
-                bankVersion: snapshot.bankVersion,
-                contentLanguage: snapshot.contentLanguage,
-                items: snapshot.items,
-              },
-            }
-          : {}),
+
         servedCount: firstServing ? 1 : 0,
         servedInstance:
           firstServing && firstInstanceId && item
@@ -1453,6 +1426,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // HERE, under the consent gate lock, so a withdrawal that committed in
         // between refuses the start instead of racing it.
         await assertConsentForCollection(tx, learner);
+        await preparationStart(tx,learner,prepared.scope,true,prepared);
         const [session] = await tx
           .insert(adaptiveBaselineSessions)
           .values({
@@ -1547,12 +1521,14 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // run first (the one-unfinished-run index refused this one; the
         // whole transaction — instance, snapshot, outbox event — rolled
         // back): resume the winner below instead of opening a second bundle.
+        if (err instanceof PrelearnerError) return "preparation_changed" as const;
         if (isOneInProgressViolation(err)) return null;
         // Consent was withdrawn between the readiness load and the insert:
         // nothing was written, no run exists.
         if (err instanceof GuardianConsentNotEffectiveError) return "consent_required" as const;
         throw err;
       });
+      if(row==="preparation_changed")return reply.status(409).send({error:BASELINE_PREREQ_ERROR,code:BASELINE_PREREQ_ERROR});
       if (row === "consent_required") {
         baselineReadinessBlockedTotal.increment(1, { reason: READINESS_BLOCKER_CODES.guardianConsent });
         return reply.status(409).send(consentRequiredBody(null));
@@ -1578,7 +1554,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           bankId: snapshot.bankId,
           bankVersion: snapshot.bankVersion,
           itemPoolSnapshotHash: snapshot.itemPoolSnapshotHash,
-          snapshotSource: personalization ? "llm_personalized" : "bank",
+          snapshotSource: "bank",
           itemMode,
           ...(personalizationFallbackReason
             ? { personalizationFallbackReason }
@@ -1591,24 +1567,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
                   : {}),
               }
             : {}),
-          ...(personalization
-            ? {
-                model: personalization.model,
-                aiItemCount: personalization.aiItemCount,
-                bankTopUpCount: personalization.bankTopUpCount,
-                blockedBySafetyGate: personalization.blockedBySafetyGate,
-                safetyEvaluated: personalization.safetyEvaluated,
-                scoredEligible: personalization.scoredEligible,
-                uncalibratedExcludedFromTheta: uncalibratedItemCount(snapshot),
-              }
-            : {}),
         },
       });
 
       return reply.send({
         sessionId: row.id,
         bank: { bankId: snapshot.bankId, bankVersion: snapshot.bankVersion },
-        accessContext,
+        accessContext:presentationOnly(accessContext),
         // The capability this session acts under and how answers it sends
         // are recorded: only a learner session is verified learner
         // performance; an adult session is adult-mediated.
@@ -1623,11 +1588,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // unless this block supports it; a reviewed-bank serve is an
         // adaptive baseline, not an AI-generated one.
         personalization: {
-          poolSource: personalization ? "llm_personalized_uncalibrated_held" : "reviewed_bank",
+          poolSource: "reviewed_bank",
           scoredSource: "reviewed_bank",
-          aiItemCount: personalization?.aiItemCount ?? 0,
-          bankTopUpCount: personalization?.bankTopUpCount ?? 0,
-          uncalibratedExcludedFromTheta: personalization ? uncalibratedItemCount(snapshot) : 0,
+          aiItemCount: 0,
+          bankTopUpCount: 0,
+          uncalibratedExcludedFromTheta: 0,
           ...(personalizationFallbackReason
             ? { fallbackReason: personalizationFallbackReason }
             : {}),
@@ -1782,6 +1747,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (row.learnerId !== learner.id) {
         return reply.status(403).send({ error: "Session does not belong to learner" });
       }
+      if((row.state as PersistedState)?.preparation && !await mayUseScopedRun(db,user,learner,(row.state as PersistedState).preparation!))return reply.code(403).send({error:"Access denied"});
 
       // LOST-RESPONSE REPLAY. The answer this request carries may already be
       // committed: the server answered and the response never arrived. When
@@ -2054,6 +2020,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const nextState: PersistedState = {
         ...norm.persist,
+        ...(persisted.preparation?{preparation:persisted.preparation}:{}),
         bankParams: persisted.bankParams,
         ...(persisted.accessPreferences ? { accessPreferences: persisted.accessPreferences } : {}),
         ...(persisted.accessContext ? { accessContext: persisted.accessContext } : {}),
@@ -2379,6 +2346,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (row.learnerId !== learner.id) {
         return reply.status(403).send({ error: "Session does not belong to learner" });
       }
+      if((row.state as PersistedState)?.preparation && !await mayUseScopedRun(db,user,learner,(row.state as PersistedState).preparation!))return reply.code(403).send({error:"Access denied"});
 
       // The finalization itself lives in ONE idempotent service
       // (services/baseline-finalizer.ts) shared with the reconciliation
@@ -2421,7 +2389,6 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             code: BASELINE_PREREQ_ERROR,
             state: "pending_resolution",
             sessionId: row.id,
-            readiness: outcome.readiness,
           });
         case "consent_required":
           // Guardian consent is not effective: nothing was derived, the run
@@ -2520,6 +2487,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (row.learnerId !== learner.id) {
         return reply.status(403).send({ error: "Session does not belong to learner" });
       }
+      if((row.state as PersistedState)?.preparation && !await mayUseScopedRun(db,user,learner,(row.state as PersistedState).preparation!))return reply.code(403).send({error:"Access denied"});
       if (row.status !== "in_progress") return sessionNotInProgress(reply, row.status, row.id);
       const persisted = row.state as PersistedState;
       /** The state version this pause was computed from (optimistic guard). */
@@ -2733,11 +2701,36 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // A session id that is not this learner's answers like one that does
       // not exist.
       if (!row) return reply.status(404).send({ error: "no_baseline_session", code: "no_baseline_session" });
+      if((row.state as PersistedState)?.preparation && !await mayUseScopedRun(db,user,learner,(row.state as PersistedState).preparation!))return reply.code(403).send({error:"Access denied"});
       return reply.send({ finalization: await readFinalizationStatus(db, learner, row) });
     },
   );
 
   // ===================================================================
+  // Legacy clients read these projections before opening the scored run. Suppress
+  // a start CTA if a source is ambiguous, consent expired or a report is pending.
+  const projectPreparedEntry = async (
+    db: any,
+    learner: NonNullable<Awaited<ReturnType<typeof loadLearner>>>,
+    actor: Actor,
+  ) => {
+    const projection = await loadOnboardingProjection(db, { learner });
+    if (projection.baselineRun.state !== "startable") return projection;
+    try {
+      await db.transaction(async (tx: any) => {
+        await assertConsentForCollection(tx, learner);
+        const prepared = await preparationStart(tx, learner);
+        if (!(await mayUseScopedRun(tx, actor, learner, prepared.scope))) {
+          throw new PrelearnerError("conflict", "Discovery is getting ready.");
+        }
+      });
+      return projection;
+    } catch (error) {
+      if (!(error instanceof PrelearnerError || error instanceof GuardianConsentNotEffectiveError)) throw error;
+      return { ...projection, baselineRun: { ...projection.baselineRun, state: "blocked" as const } };
+    }
+  };
+
   // GET /api/baseline/:learnerId/waiting
   // ===================================================================
   // The learner's NEUTRAL view of their warm-up: one state (ready to start,
@@ -2770,7 +2763,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const authority = await resolveBaselineRunAuthority(db, user, learner);
       if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
       reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
-      return reply.send(evaluateLearnerWaiting(await loadOnboardingProjection(db, { learner })));
+      return reply.send(evaluateLearnerWaiting(await projectPreparedEntry(db, learner, user)));
     },
   );
 
@@ -2815,7 +2808,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
       reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
 
-      const projection = await loadOnboardingProjection(db, { learner });
+      const projection = await projectPreparedEntry(db, learner, user);
       let otherSession = null;
       if (sessionId && sessionId !== projection.baselineRun.run?.sessionId) {
         const row = await selectStatusSession(db, learner.id, sessionId);

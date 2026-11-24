@@ -414,6 +414,13 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
     therapist: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
   },
   // Care-team assessment invitation surface (web /assessment/[learnerId]?name=…).
+  "discovery-preparation/[learnerId]": {
+    parent: { mobileScreen: "discovery-preparation", component: "NativePreparation", queryKeys: ["source"] },
+    teacher: { mobileScreen: "discovery-preparation", component: "NativePreparation", queryKeys: ["source"] },
+    learner: { mobileScreen: "discovery-preparation", component: "NativePreparation", queryKeys: ["source"] },
+  },
+  // Request tokens are intercepted by Shell before generic history persistence,
+  // so staff with a request-scoped school role need no global teacher privileges.
   "assessment/[learnerId]": {
     parent: { mobileScreen: "assessment", component: "Assessment" },
     caregiver: { mobileScreen: "assessment", component: "Assessment" },

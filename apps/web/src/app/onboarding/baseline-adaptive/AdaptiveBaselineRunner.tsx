@@ -571,7 +571,12 @@ export default function AdaptiveBaselineRunner({
       responseMode === "switch"
         ? "keyboard"
         : (responseMode as "touch" | "keyboard" | "speech" | "partner" | "aac" | null);
+    const preparationSource = params.get("preparationSource");
+    const preparationCycle = params.get("preparationCycle");
     const r = await startAdaptiveBaseline(learnerId, {
+      ...((preparationSource === "family" || preparationSource === "district") && preparationCycle
+        ? { preparation: { source: preparationSource, cycleId: preparationCycle } }
+        : {}),
       accessPreferences: {
         ...(wireResponseMode ? { responseMode: wireResponseMode } : {}),
         readAloud,

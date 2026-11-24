@@ -1,61 +1,17 @@
-/**
- * Internal delivery endpoint for assessment-svc's baseline-readiness outbox
- * (ADR 0014; design doc 11 — notification spec).
- *
- *   POST /api/comms/internal/baseline-readiness-event
- *
- * Consumes the durable outbox envelope
- *   { eventType, tenantId, learnerId, idempotencyKey, payload }
- * for the readiness family and notifies the PARENT (learners.parent_id):
- *
- *   baseline.readiness_changed  canStart=true  → "can start today"
- *   baseline.readiness_changed  decision codes → "needs your decision"
- *   assessment.canonical_completed (requirement-grade) → "confirmed — counted"
- *
- * Rules from the spec, enforced here:
- *   * every notification maps to a persisted event id (the outbox
- *     idempotencyKey is the in-app existence guard AND the email dedupeKey,
- *     so at-least-once delivery never stacks duplicates);
- *   * deep links land on the exact row (the learner's readiness center);
- *   * no notification claims a state the projection doesn't show — copy is
- *     derived only from fields the readiness payload actually carries;
- *   * the learner receives none of these.
- *
- * Auth is the shared internal key, matching the other internal routes.
- * Email is best-effort (skipped cleanly when the provider is unconfigured);
- * the in-app notification is always written when the parent is resolvable.
- * Permanently-bad events return 2xx so the upstream outbox never retries
- * them forever.
- */
+/** Delivery for the transactional readiness outbox. Select recipients using current assessment
+ * authorization. A past submission, address or role is never an authorization source. */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { eq, isNotNull, and } from "drizzle-orm";
-import { createLogger } from "@aivo/observability";
-import {
-  users,
-  learners,
-  parentAssessments,
-  teacherAssessments,
-  therapistAssessments,
-} from "@aivo/db";
+import { eq } from "drizzle-orm";
+import { users } from "@aivo/db";
 import { BASELINE_READINESS_DECISION_CODES } from "@aivo/events";
+import { matchesInternalServiceToken } from "@aivo/security";
 import { sendEmail } from "../lib/postmark.js";
-import { isEmailConfigured as isConfigured } from "../lib/email-dispatch.js";
+import { isEmailConfigured } from "../lib/email-dispatch.js";
 import { emitCommsAudit } from "../lib/audit.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
-import { pushToUser } from "../lib/device-tokens.js";
-import { matchesInternalServiceToken } from "@aivo/security";
-
-const logger = createLogger("comms-svc:baseline-readiness-notifications");
-
-/**
- * The "needs your decision" blocker codes, imported from the PRODUCER's
- * contract (@aivo/events — the exact values assessment-svc's readiness
- * resolver emits), matched by EQUALITY. The previous list here was a
- * hand-maintained copy that never matched the producer's `required_*` codes,
- * so the "needs your decision" notification never sent (BD-1 item 3).
- */
-const DECISION_CODES: ReadonlySet<string> = new Set(BASELINE_READINESS_DECISION_CODES);
-
+const DECISION_CODES: ReadonlySet<string> = new Set(
+  BASELINE_READINESS_DECISION_CODES,
+);
 export function readinessEventKind(
   eventType: string,
   payload: Record<string, unknown>,
@@ -68,104 +24,165 @@ export function readinessEventKind(
   if (eventType !== "baseline.readiness_changed") return "skip";
   if (payload.canStart === true) return "ready";
   const codes = Array.isArray(payload.blockerCodes) ? payload.blockerCodes : [];
-  const needsDecision = codes.some((c) => typeof c === "string" && DECISION_CODES.has(c));
+  const needsDecision = codes.some(
+    (c) => typeof c === "string" && DECISION_CODES.has(c),
+  );
   return needsDecision ? "needs_decision" : "skip";
 }
 
-/** First name only — notifications never carry the full legal name. */
-function firstNameOf(fullName: string | null | undefined): string {
-  const first = (fullName ?? "").trim().split(/\s+/)[0];
-  return first || "Your learner";
-}
-
 export function readinessPath(learnerId: string): string {
-  return `/parent/learners/${encodeURIComponent(learnerId)}/readiness`;
+  return "/parent/learners/" + encodeURIComponent(learnerId) + "/readiness";
 }
 
-const ROLE_LABELS: Record<string, string> = {
-  parent: "parent",
-  caregiver: "caregiver",
-  teacher: "teacher",
-  therapist: "therapist",
-};
-
-/**
- * Every adult who submitted a COMPLETED canonical assessment for the learner
- * (parent/caregiver instrument rows, teacher rows, therapist rows) —
- * distinct user ids, PII-free.
- */
-export async function contributingAdultIds(db: any, learnerId: string): Promise<string[]> {
-  const ids = new Set<string>();
-  const parentRows = await db
-    .select({ submittedBy: parentAssessments.submittedBy })
-    .from(parentAssessments)
-    .where(and(eq(parentAssessments.learnerId, learnerId), isNotNull(parentAssessments.completedAt)));
-  const teacherRows = await db
-    .select({ submittedBy: teacherAssessments.submittedBy })
-    .from(teacherAssessments)
-    .where(and(eq(teacherAssessments.learnerId, learnerId), isNotNull(teacherAssessments.completedAt)));
-  const therapistRows = await db
-    .select({ submittedBy: therapistAssessments.submittedBy })
-    .from(therapistAssessments)
-    .where(
-      and(eq(therapistAssessments.learnerId, learnerId), isNotNull(therapistAssessments.completedAt)),
+interface Address {
+  userId: string;
+  kind: "coordinator" | "respondent" | "learner";
+  link: string;
+  guardianEmail: boolean;
+}
+interface Target {
+  tenantId: string;
+  learnerId: string;
+  kind: "ready" | "needs_decision" | "evidence_confirmed";
+  eventKey: string;
+  scope?: unknown;
+}
+type Resolver = (event: Target) => Promise<Address[]>;
+const id = (v: unknown): v is string =>
+  typeof v === "string" &&
+  /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(v);
+const obj = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === "object" && !Array.isArray(v);
+function safeAddress(a: unknown, e: Target): a is Address {
+  if (
+    !obj(a) ||
+    !id(a.userId) ||
+    typeof a.link !== "string" ||
+    typeof a.guardianEmail !== "boolean"
+  )
+    return false;
+  const s = e.scope;
+  if (s === undefined)
+    return (
+      (a.kind === "coordinator" &&
+        a.guardianEmail &&
+        a.link === readinessPath(e.learnerId)) ||
+      (a.kind === "learner" &&
+        !a.guardianEmail &&
+        a.link === "/learner/baseline")
     );
-  for (const row of [...parentRows, ...teacherRows, ...therapistRows]) {
-    if (typeof row.submittedBy === "string" && row.submittedBy) ids.add(row.submittedBy);
-  }
-  return [...ids];
-}
-
-/**
- * BD-1 item 6, the "ready" fan-out: each contributing adult (beyond the
- * parent, who already got the primary notification) gets an in-app + push
- * "ready" note scoped to what their role may see — no child data beyond the
- * learner's first name, which every care-team member already knows. The
- * LEARNER gets an in-app-only "Discovery is ready" card when they have an
- * account, never a push or email.
- */
-async function notifyReadyContributorsAndLearner(
-  db: any,
-  args: {
-    learnerId: string;
-    learnerUserId: string | null;
-    parentId: string;
-    firstName: string;
-    link: string;
-    eventKey: string;
-  },
-): Promise<void> {
-  const contributors = (await contributingAdultIds(db, args.learnerId)).filter(
-    (id) => id !== args.parentId && id !== args.learnerUserId,
+  if (!obj(s) || !["district", "family"].includes(String(s.source)))
+    return false;
+  const path = "/discovery-preparation/";
+  if (a.kind === "respondent")
+    return (
+      !a.guardianEmail &&
+      /^\/assessment-request\/[A-Za-z0-9_-]{43}$/.test(a.link)
+    );
+  if (a.kind === "coordinator")
+    return (
+      a.guardianEmail === (s.source === "family") &&
+      a.link === path + e.learnerId + "?source=" + s.source
+    );
+  return (
+    a.kind === "learner" &&
+    !a.guardianEmail &&
+    a.link === path + a.userId + "?source=" + s.source
   );
-  for (const userId of contributors) {
-    await insertParentInAppNotificationOnce(db, {
-      parentId: userId,
-      learnerId: args.learnerId,
-      category: "reminders",
-      template: "baseline_ready_contributor",
-      title: `${args.firstName} is ready to start discovery`,
-      body: `Your assessment counted. Everything required is in, and the family can start discovery whenever it suits them.`,
-      link: args.link,
-      eventKey: `${args.eventKey}:contributor`,
-    });
-  }
-  if (args.learnerUserId) {
-    await insertParentInAppNotificationOnce(db, {
-      parentId: args.learnerUserId,
-      learnerId: args.learnerId,
-      category: "reminders",
+}
+async function authorizedAudience(e: Target, key: string): Promise<Address[]> {
+  const url =
+    process.env.ASSESSMENT_SVC_URL ||
+    (process.env.KUBERNETES_SERVICE_HOST ? "http://assessment-svc:3000" : "");
+  if (!url) throw new Error("Assessment audience service not configured");
+  const response = await fetch(
+    url.replace(/\/+$/, "") +
+      "/api/assessments/internal/preparation-ready-audience",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-key": key },
+      body: JSON.stringify(e),
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+    },
+  );
+  if (!response.ok) throw new Error("Audience lookup unavailable");
+  const body: unknown = await response.json();
+  if (
+    !obj(body) ||
+    !Array.isArray(body.recipients) ||
+    !body.recipients.every((a) => safeAddress(a, e))
+  )
+    throw new Error("Invalid audience response");
+  return body.recipients;
+}
+function copy(kind: Target["kind"], role: Address["kind"]) {
+  if (role === "learner")
+    return {
       template: "discovery_ready_learner",
       title: "Discovery is ready",
-      body: "When you and your grown-up are ready, you can start discovering what you already know. No rush.",
-      link: "/learner/baseline",
-      eventKey: `${args.eventKey}:learner`,
-      // In-app only — a child never gets a push for this.
-      push: false,
-    });
-  }
+      body: "Open your learning space when you are ready. You can take your time.",
+    };
+  if (role === "respondent")
+    return {
+      template: "baseline_ready_contributor",
+      title: "A preparation update is available",
+      body: "Sign in to open your assessment receipt.",
+    };
+  if (kind === "needs_decision")
+    return {
+      template: "baseline_needs_decision",
+      title: "A preparation decision is waiting",
+      body: "Sign in to review the current requests.",
+    };
+  if (kind === "evidence_confirmed")
+    return {
+      template: "baseline_evidence_confirmed",
+      title: "A preparation update is available",
+      body: "Sign in to check the current status.",
+    };
+  return {
+    template: "baseline_ready",
+    title: "Discovery is ready",
+    body: "Sign in to open your preparation board.",
+  };
 }
-
+export async function deliverPreparationNotices(
+  event: Target,
+  resolve: Resolver,
+  write: (a: Address, notice: ReturnType<typeof copy>) => Promise<void>,
+  email?: (a: Address, notice: ReturnType<typeof copy>) => Promise<void>,
+): Promise<number> {
+  const candidates = await resolve(event),
+    seen = new Set<string>();
+  let count = 0;
+  for (const candidate of candidates) {
+    if (!safeAddress(candidate, event) || seen.has(candidate.userId)) continue;
+    seen.add(candidate.userId);
+    // The original lookup may have preceded another recipient's network delivery. Reauthorize
+    // each intended destination immediately before its own insertion and each external email.
+    const verify = async () =>
+      (await resolve(event)).some(
+        (a) =>
+          safeAddress(a, event) &&
+          a.userId === candidate.userId &&
+          a.kind === candidate.kind &&
+          a.link === candidate.link,
+      );
+    if (!(await verify())) continue;
+    const notice = copy(event.kind, candidate.kind);
+    await write(candidate, notice);
+    count++;
+    if (
+      candidate.kind === "coordinator" &&
+      candidate.guardianEmail &&
+      email &&
+      (await verify())
+    )
+      await email(candidate, notice);
+  }
+  return count;
+}
 export function registerBaselineReadinessNotificationRoutes(
   app: FastifyInstance,
   db: any,
@@ -173,176 +190,129 @@ export function registerBaselineReadinessNotificationRoutes(
   app.post(
     "/api/comms/internal/baseline-readiness-event",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      // Shared internal-service credential (x-internal-key): accepts both the
-      // TOKEN and KEY env names via the platform matcher, so a deployment
-      // that sets only INTERNAL_SERVICE_TOKEN doesn't silently 401 the
-      // assessment-svc outbox into infinite retries.
-      if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
-        return reply.status(401).send({ error: "Unauthorized" });
-      }
-      const body = (request.body as Record<string, unknown>) ?? {};
-      const eventType = typeof body.eventType === "string" ? body.eventType : "";
-      if (!eventType) return reply.code(400).send({ error: "eventType required" });
-      const payload = (body.payload ?? {}) as Record<string, unknown>;
-      const learnerId =
-        (typeof body.learnerId === "string" && body.learnerId) ||
-        (typeof payload.learnerId === "string" ? payload.learnerId : "");
-      const idempotencyKey =
-        (typeof body.idempotencyKey === "string" && body.idempotencyKey) ||
-        `${eventType}:${learnerId}`;
-
-      const kind = readinessEventKind(eventType, payload);
-      if (kind === "skip" || !learnerId) {
-        // Not a parent-notifiable transition (or unaddressable). Record the
-        // skip durably BEFORE acking — the ack retires the upstream outbox
-        // row, so without a persisted trace a mis-classified event would
-        // vanish without any evidence it ever arrived.
-        await emitCommsAudit({
+      const key = request.headers["x-internal-key"];
+      if (typeof key !== "string" || !matchesInternalServiceToken(key))
+        return reply.code(401).send({ error: "Unauthorized" });
+      const body = obj(request.body) ? request.body : {},
+        payload = obj(body.payload) ? body.payload : {};
+      if (typeof body.eventType !== "string" || !body.eventType)
+        return reply.code(400).send({ error: "eventType required" });
+      const kind = readinessEventKind(body.eventType, payload),
+        learnerId = body.learnerId ?? payload.learnerId,
+        tenantId = body.tenantId;
+      const scope = payload.preparationScope;
+      const badScope =
+        scope !== undefined &&
+        (!obj(scope) ||
+          !id(scope.cycleId) ||
+          scope.tenantId !== tenantId ||
+          scope.learnerId !== learnerId ||
+          !["district", "family"].includes(String(scope.source)) ||
+          kind !== "ready");
+      const eventKey = body.idempotencyKey;
+      const audit = async (sent: number) =>
+        emitCommsAudit({
           db,
           request,
-          eventType: "BASELINE_READINESS_NOTIFICATION_SKIPPED",
-          tenantId: typeof body.tenantId === "string" ? body.tenantId : null,
+          eventType: sent
+            ? "BASELINE_READINESS_NOTIFICATION_DELIVERED"
+            : "BASELINE_READINESS_NOTIFICATION_SKIPPED",
+          tenantId: id(tenantId) ? tenantId : null,
           userId: null,
-          details: { readinessEventType: eventType, learnerId: learnerId || null, idempotencyKey },
+          details: {
+            readinessEventType: body.eventType,
+            kind,
+            recipients: sent,
+          },
         });
+      if (
+        kind === "skip" ||
+        !id(learnerId) ||
+        !id(tenantId) ||
+        badScope ||
+        typeof eventKey !== "string" ||
+        !eventKey ||
+        eventKey.length > 512 ||
+        eventKey.startsWith("preparation-ready:") !== (scope !== undefined)
+      ) {
+        await audit(0);
         return { ok: true, skipped: true };
       }
-
+      const event: Target = {
+        tenantId,
+        learnerId,
+        kind,
+        eventKey,
+        ...(scope === undefined ? {} : { scope }),
+      };
       try {
-        const [learner] = await db
-          .select({
-            id: learners.id,
-            name: learners.name,
-            parentId: learners.parentId,
-            userId: learners.userId,
-          })
-          .from(learners)
-          .where(eq(learners.id, learnerId))
-          .limit(1);
-        if (!learner?.parentId) {
-          logger.warn({ learnerId, eventType }, "readiness notification skipped — no parent");
-          return { ok: true, skipped: true };
-        }
-        const firstName = firstNameOf(learner.name);
-        const link = readinessPath(learnerId);
-        const emailLink = `${(process.env.APP_BASE_URL ?? "").replace(/\/$/, "")}${link}`;
-
-        let template: string;
-        let title: string;
-        let inAppBody: string;
-        if (kind === "ready") {
-          template = "baseline_ready";
-          title = `${firstName} can start their baseline today`;
-          inAppBody = `Everything required is in — ${firstName} can start whenever you're ready. Hand over the device when it suits you.`;
-        } else if (kind === "needs_decision") {
-          template = "baseline_needs_decision";
-          title = `${firstName}'s baseline needs your decision`;
-          inAppBody = `A required contributor can no longer take part. Choose a replacement, send a new invite, or adjust what's required in the Readiness Center.`;
-        } else {
-          const role =
-            ROLE_LABELS[typeof payload.respondentRole === "string" ? payload.respondentRole : ""] ??
-            "care-team";
-          template = "baseline_evidence_confirmed";
-          title = `A ${role} assessment for ${firstName} was confirmed`;
-          inAppBody = `It's been received and counted. Check the Readiness Center for what's still outstanding.`;
-        }
-
-        // In-app first (independent of email-provider availability),
-        // existence-guarded on the event key so outbox redeliveries collapse.
-        await insertParentInAppNotificationOnce(db, {
-          parentId: learner.parentId,
-          learnerId,
-          category: "reminders",
-          template,
-          title: title.slice(0, 255),
-          body: inAppBody.slice(0, 4000),
-          link,
-          eventKey: idempotencyKey,
-        });
-        void pushToUser(db, learner.parentId, {
-          title: title.slice(0, 255),
-          body: inAppBody.slice(0, 4000),
-          data: { category: "reminders", template, link },
-        });
-
-        // BD-1 item 6 — when the learner CAN START, everyone who contributed
-        // hears the outcome of their input, and the learner gets a calm
-        // IN-APP-ONLY "Discovery is ready" card (no push, no email — the
-        // parent decides when to hand over the device). Idempotent per
-        // (recipient, event key); best-effort — a fan-out failure never fails
-        // the parent's own notification.
-        if (kind === "ready") {
-          try {
-            await notifyReadyContributorsAndLearner(db, {
-              learnerId,
-              learnerUserId: learner.userId ?? null,
-              parentId: learner.parentId,
-              firstName,
-              link,
-              eventKey: idempotencyKey,
+        const appBase = process.env.APP_BASE_URL?.replace(/\/+$/, "");
+        const mayEmail =
+          isEmailConfigured() && appBase && /^https?:\/\//.test(appBase);
+        const sent = await deliverPreparationNotices(
+          event,
+          (e) => authorizedAudience(e, key),
+          async (a, notice) => {
+            await insertParentInAppNotificationOnce(db, {
+              parentId: a.userId,
+              // The request token or signed-in workspace restores its own authorized scope. Keep
+              // child metadata out of lock-screen payloads. Legacy guardian links retain their row id.
+              learnerId:
+                scope === undefined && a.kind === "coordinator"
+                  ? learnerId
+                  : null,
+              category: "reminders",
+              ...notice,
+              link: a.link,
+              eventKey:
+                a.kind === "coordinator" ? eventKey : eventKey + ":" + a.kind,
+              push: a.kind !== "learner",
+              pushWithoutEventMarker: scope !== undefined,
             });
-          } catch (err: any) {
-            logger.warn(
-              { err: err?.message ?? String(err), learnerId },
-              "readiness ready fan-out failed (parent notification already written)",
-            );
-          }
-        }
-
-        // Email, best-effort with the same dedupe key.
-        if (isConfigured()) {
-          const [parent] = await db
-            .select({ email: users.email, name: users.name })
-            .from(users)
-            .where(eq(users.id, learner.parentId))
-            .limit(1);
-          if (parent?.email) {
-            const html = `
-              <p>Hi ${esc(parent.name ?? "there")},</p>
-              <p>${esc(inAppBody)}</p>
-              <p><a href="${esc(emailLink)}">Open ${esc(firstName)}'s Readiness Center</a></p>`;
-            await sendEmail({
-              to: parent.email,
-              subject: title,
-              htmlBody: html,
-              textBody: `${inAppBody}\n\n${emailLink}`,
-              tag: template,
-              dedupeKey: idempotencyKey,
-            });
-          } else {
-            logger.warn(
-              { learnerId, eventType },
-              "readiness email skipped — parent has no email on file",
-            );
-          }
-        } else {
-          logger.warn({ learnerId, eventType }, "readiness email skipped — provider unconfigured");
-        }
-
-        await emitCommsAudit({
-          db,
-          request,
-          eventType: "BASELINE_READINESS_NOTIFICATION_DELIVERED",
-          tenantId: typeof body.tenantId === "string" ? body.tenantId : null,
-          userId: learner.parentId,
-          details: { readinessEventType: eventType, kind, learnerId },
-        });
-        return { ok: true, kind };
-      } catch (err: any) {
-        logger.error(
-          { err: err?.message ?? String(err), eventType, learnerId },
-          "baseline readiness notification failed",
+          },
+          mayEmail
+            ? async (a, notice) => {
+                const [u] = await db
+                  .select({ email: users.email })
+                  .from(users)
+                  .where(eq(users.id, a.userId))
+                  .limit(1);
+                if (!u?.email) return;
+                const link = appBase + a.link;
+                await sendEmail({
+                  to: u.email,
+                  subject: notice.title,
+                  htmlBody:
+                    "<p>" +
+                    notice.body +
+                    '</p><p><a href="' +
+                    esc(link) +
+                    '">Open AIVO Learning</a></p>',
+                  textBody: notice.body + "\n\n" + link,
+                  tag: notice.template,
+                  dedupeKey: eventKey,
+                });
+              }
+            : undefined,
         );
-        return reply.code(500).send({ error: "Failed to process readiness notification" });
+        await audit(sent);
+        return { ok: true, kind, skipped: sent === 0 };
+      } catch {
+        request.log.warn(
+          { eventType: body.eventType, kind },
+          "Readiness delivery deferred",
+        );
+        return reply
+          .code(503)
+          .send({ error: "Readiness delivery unavailable" });
       }
     },
   );
 }
-
-function esc(s: string): string {
-  return String(s)
+function esc(s: string) {
+  return s
     .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/>/g, "&gt;");
 }

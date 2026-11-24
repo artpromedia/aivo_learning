@@ -1,4 +1,8 @@
 import * as React from "react";
+import { NativePreparation } from "@mobile/screens/NativePreparation";
+import { RequestEntrySafe, usePreparationLink } from "@mobile/preparation/RequestEntry";
+import { PreparationLinkDispatch, RequestInbox } from "@mobile/preparation/RequestInbox";
+import { requestToken } from "@mobile/preparation/requestLink";
 import { View, Pressable, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
 import { Text } from "./src/components/ApprovedType";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -249,6 +253,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   const showNav = presentation.nav !== "none";
   let body: React.ReactNode;
   switch (screen) {
+    case "discovery-preparation": body = <NativePreparation />; break;
     case "tutors": case "stages": body = <Tutors tablet={tablet} />; break;
     case "tutor-preview": body = <TutorPreview tablet={tablet} />; break;
     case "rewards": body = <Rewards tablet={tablet} />; break;
@@ -390,6 +395,7 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
   // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll
   // wrapper). Each is wrapped in the screen-scoped boundary so a throw inside
   // the flow recovers by remounting the flow, not by replacing the whole app.
+  if (screen === "discovery-preparation") return <ScreenBody screen={screen}><NativePreparation /></ScreenBody>;
   if (screen === "assessment") {
     return (
       <ScreenBody screen={screen}>
@@ -584,6 +590,7 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
       <NavGuardDialog />
       {header}
       <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
+        {screen==="home" && !["parent","caregiver","learner","teacher","therapist"].includes(role) ? <RequestInbox /> : null}
         <ScreenBody screen={screen}>{screen==="home" && <AdultJourneyEntry/>}{body}</ScreenBody>
       </KeyboardAwareScrollView>
       <BottomTabs role={role} onMore={() => setMenu(true)} />
@@ -593,6 +600,8 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
 }
 
 function Shell() {
+  const { token: preparationLink, remember: setPreparationLink } = usePreparationLink();
+  const closePreparationLink = React.useCallback(()=>setPreparationLink(null),[setPreparationLink]);
   const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav, signingOut } = useApp();
   const tLogin = useTranslations("mobile.pages.login");
   const { width } = useWindowDimensions();
@@ -669,9 +678,21 @@ function Shell() {
   authRoleRef.current = authRole;
   const handleLink = React.useCallback(
     (url: string | null, sourceHint?: RouteIntentSource) => {
+      const assessmentToken = requestToken(url);
+      if (assessmentToken) {
+        if (interceptNav({ kind: "deep_link", targetScreen: "discovery-preparation" })) {
+          latestInvite.current++;
+          setInvitation(null);
+          setGuestAuth(null);
+          setPendingInviteToken(null);
+          setPendingDeepLink(null);
+          setPreparationLink(assessmentToken);
+        }
+        return;
+      }
       const invitation=incomingInvitation(url);
       if(invitation) {
-        latestInvite.current++;setGuestAuth(null);
+        latestInvite.current++;setGuestAuth(null);setPreparationLink(null);
         setInvitation(invitation.kind==="token"?invitation:null);
         if(invitation.kind==="token") {setPendingDeepLink(null);setPendingInviteToken(invitation.value,new Date().toISOString(),invitation.revision);return;}
         // A recipient-scoped row ID or email-only nudge is never a bearer token.
@@ -686,6 +707,8 @@ function Shell() {
         return;
       }
       const link = parseDeepLink(url);
+      // Malformed request URLs must not enter the generic link history.
+      if (link?.kind === "path" && link.segments[0] === "assessment-request") return;
       if (!link) return;
       if(link.kind==="path" && link.segments.length===1 && link.segments[0]==="adult-workspace"){
         // Discard unrecognized query fields and fragment before writing an entry to the native stack.
@@ -740,7 +763,7 @@ function Shell() {
         }
       }
     },
-    [routePath, setPendingInviteToken, setPendingResetToken, setPendingDeepLink, interceptNav],
+    [routePath, setPendingInviteToken, setPendingResetToken, setPendingDeepLink, interceptNav, setPreparationLink],
   );
 
   const routeIncoming=React.useRef(handleLink);
@@ -897,6 +920,7 @@ function Shell() {
     );
   }
 
+  if (preparationLink) return <RequestEntrySafe token={preparationLink} close={closePreparationLink}/>;
   if (!authRole) {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -936,7 +960,7 @@ function Shell() {
     // of 8: Add learner", while the flow was still waiting on chrome that was
     // never going to render. A success assertion must not encode which
     // destination a fixture's onboarding state happens to select.
-    <SafeAreaView edges={["top"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
+    <PreparationLinkDispatch.Provider value={path=>handleLink(path,"internal_link")}><SafeAreaView edges={["top"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
       {/* Account-locale reconciliation runs the moment ANY authenticated shell mounts -
           not on the first Settings visit. Sign-in immediately applies a stored account
           preference (server wins) or promotes a pre-sign-in anonymous choice once as
@@ -958,7 +982,7 @@ function Shell() {
           </NavBadgeProvider>
         )
         : <NavBadgeProvider><AdultApp tablet={tablet} invitation={invitation} /></NavBadgeProvider>}
-    </SafeAreaView>
+    </SafeAreaView></PreparationLinkDispatch.Provider>
   );
 }
 

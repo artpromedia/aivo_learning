@@ -46,6 +46,8 @@ export interface InsertParentInAppOnceInput {
    * a child never gets a push for it — so that caller passes false.
    */
   push?: boolean;
+  /** Use the original authenticated path for parsers that reject the internal event marker. */
+  pushWithoutEventMarker?: boolean;
 }
 
 /** URL- and LIKE-safe marker form of the event key
@@ -104,7 +106,7 @@ export async function insertParentInAppNotificationOnce(
       data: {
         category: input.category,
         template: input.template,
-        ...(link ? { link } : {}),
+        ...(link ? { link: input.pushWithoutEventMarker ? input.link ?? link : link } : {}),
         ...(learnerId ? { learnerId } : {}),
         // The tap handler dedupes by notificationId for the process lifetime
         // and compares recipientUserId with the signed-in subject after a

@@ -36,7 +36,7 @@ const nextConfig = {
   // PGlite ships WASM and must not be bundled — it runs in the Node server runtime
   // (route handlers). Swapping to managed Postgres is a DATABASE_URL change only.
   serverExternalPackages: ["@electric-sql/pglite"],
-  transpilePackages: ["@aivo/case-study-kit"],
+  transpilePackages: ["@aivo/case-study-kit", "@aivo/prelearner"],
   // Compile the server, edge and browser bundles in separate worker processes,
   // one after another, so each releases its memory before the next starts.
   // Next does this by default, but only for apps with no custom webpack hook,
@@ -95,6 +95,9 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      // Browser and native requests share the authenticated assessment-service proxy.
+      { source: "/api/prelearner/command", destination: "/api/bff/assessment/api/prelearner/command" },
+      { source: "/api/prelearner/requests/:requestId/draft", destination: "/api/bff/assessment/api/prelearner/requests/:requestId/draft" },
       // The staging fixture routes' PUBLIC contract is /api/__test__/* (shared
       // with the four services' Fastify routes), but the App Router treats
       // _-prefixed folders as private and never routes them — so the handlers

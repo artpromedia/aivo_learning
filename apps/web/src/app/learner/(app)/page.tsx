@@ -1,3 +1,4 @@
+import { PreparationInvites } from "@/components/prelearner/PreparationInvites";
 import { redirect } from "next/navigation";
 import { getCurrentUser, getSession } from "@/lib/auth/session";
 import { resolveWebTenantFlags } from "@/server/services/tenant-flags";
@@ -21,6 +22,7 @@ export default async function LearnerHomePage() {
   const account = session?.impersonator as { userId?: string } | undefined;
   return (
     <ReceiptToastProvider>
+      {user.role === "learner" ? <PreparationInvites learnerId={user.id} /> : null}
       <TodayGate
         scope={user.role === "learner" && user.tenantId ? { accountId: account?.userId ?? user.id, tenantId: user.tenantId, learnerId: user.id } : undefined}
         userId={user.id}

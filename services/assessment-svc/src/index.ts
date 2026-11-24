@@ -42,6 +42,7 @@ import { registerLearnerAdaptiveProfileRoutes } from "./routes/learner-adaptive-
 import { registerFamilyLearningProfileRoutes } from "./routes/family-learning-profile.js";
 import { registerCareTeamLearningProfileRoutes } from "./routes/care-team-learning-profile.js";
 import { AUTHORIZATION_UNAVAILABLE_BODY, AuthorizationUnavailableError } from "./lib/profile-read-authorization.js";
+import { registerPrelearnerRoutes } from "./routes/prelearner.js";
 import { registerBaselineRunRoutes, configuredServingEstimator } from "./routes/baseline-run.js";
 import { loadPinnedScaleArtifacts, scaleArtifactBootSummary } from "./services/scale-artifacts.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
@@ -167,6 +168,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerLearnerAdaptiveProfileRoutes(app);
   await registerFamilyLearningProfileRoutes(app);
   await registerCareTeamLearningProfileRoutes(app);
+  registerPrelearnerRoutes(app);
   await registerBaselineRunRoutes(app);
   await registerBaselineRequirementRoutes(app);
   // Onboarding decision 5: learning-svc asks whether the bank can measure a

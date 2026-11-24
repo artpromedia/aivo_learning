@@ -48,6 +48,8 @@ export const APP_LINK_PATH_PREFIXES = [
   "/reset-password",
   "/quiz",
   "/assessment",
+  "/assessment-request",
+  "/discovery-preparation",
   "/profile-review",
   "/learner",
   "/parent",

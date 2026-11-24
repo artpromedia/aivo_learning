@@ -331,6 +331,9 @@ importers:
       '@aivo/overlay-kit':
         specifier: workspace:*
         version: link:../../packages/overlay-kit
+      '@aivo/prelearner':
+        specifier: workspace:*
+        version: link:../../packages/prelearner
       '@aivo/public-claims-contract':
         specifier: workspace:*
         version: link:../../packages/public-claims-contract
@@ -1325,6 +1328,18 @@ importers:
         specifier: ^4.1.8
         version: 4.1.9(@types/node@22.19.21)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@22.19.21)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
 
+  packages/prelearner:
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.17
+        version: 19.2.17
+      react:
+        specifier: ^19.0.0
+        version: 19.2.7
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+
   packages/public-claims-contract:
     devDependencies:
       typescript:
@@ -1892,6 +1907,9 @@ importers:
       '@aivo/ops-alerts':
         specifier: workspace:*
         version: link:../../packages/ops-alerts
+      '@aivo/prelearner':
+        specifier: workspace:*
+        version: link:../../packages/prelearner
       '@aivo/scheduling':
         specifier: workspace:*
         version: link:../../packages/scheduling

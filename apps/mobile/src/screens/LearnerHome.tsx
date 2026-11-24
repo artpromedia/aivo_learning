@@ -1,3 +1,4 @@
+import { RequestInbox } from "@mobile/preparation/RequestInbox";
 import * as React from "react";
 import { View, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
@@ -14,7 +15,7 @@ import { useTranslations, useLocale, type TFn } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { HolidayTodayCard } from "@mobile/components/HolidayTodayCard";
-import { DiscoveryReadyCard } from "@mobile/components/DiscoveryReadyCard";
+import { Button as PreparationButton } from "@mobile/preparation/Parts";
 import { speak } from "@mobile/speak";
 import { TutorTileBox } from "@mobile/components/TutorTile";
 import { AssignedToYou } from "@mobile/components/assignedToYou";
@@ -55,9 +56,9 @@ import { TodayTasksEntry } from "@mobile/components/today/TodayTasksEntry";
  * guessed "offline" would fabricate state.
  */
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
-  const { currentUser } = useApp();
+  const { currentUser, navigate } = useApp();
   const enabled = useLearnerStageFlag(false, `${currentUser?.userId}:${currentUser?.tenantId}:${currentUser?.role}`);
-  if (enabled && currentUser?.tenantId && currentUser.role === "learner") return <TodayTasksEntry scope={{ accountId: currentUser.userId, tenantId: currentUser.tenantId, learnerId: currentUser.userId }} />;
+  if (enabled && currentUser?.tenantId && currentUser.role === "learner") return <><PreparationButton label="My discovery" act={()=>navigate("discovery-preparation")}/><TodayTasksEntry scope={{ accountId: currentUser.userId, tenantId: currentUser.tenantId, learnerId: currentUser.userId }} /></>;
   return <MobileThemeProvider tone="learner"><LearnerHomeBody tablet={tablet} /></MobileThemeProvider>;
 }
 
@@ -226,7 +227,8 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
       {learnerId ? <HolidayTodayCard learnerId={learnerId} /> : null}
 
       {/* FD-1: a calm "Discovery is ready" card when the server says it can start. */}
-      {learnerId ? <DiscoveryReadyCard learnerId={learnerId} onStart={() => navigate("baseline")} /> : null}
+      {learnerId ? <RequestInbox learnerId={learnerId} /> : null}
+      {learnerId ? <PreparationButton label="My discovery" act={()=>navigate("discovery-preparation")}/> : null}
 
       {isLoading ? (
         <Skeleton lines={4} />

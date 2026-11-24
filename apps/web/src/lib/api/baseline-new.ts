@@ -491,7 +491,7 @@ export function classifyRunWriteFailure(error: { code?: string } | undefined): B
 
 export const startAdaptiveBaseline = async (
   learnerId: ID,
-  input?: { gradeBand?: string; readingDifficulty?: boolean; accessPreferences?: AccessPreferences },
+  input?: { gradeBand?: string; readingDifficulty?: boolean; accessPreferences?: AccessPreferences; preparation?: { source: "family" | "district"; cycleId: string } },
 ): Promise<Result<StartBaselineResult>> => {
   const res = await viaServiceWrite<StartBaselineResult, StartBaselineResult>(
     "assessment",

@@ -1,18 +1,29 @@
-import { redirect } from "next/navigation";
+import { privateRequestReturn } from "@/lib/prelearner/request-link";
+import { LegacyPreparationSignout } from "@/components/prelearner/LegacyPreparationSignout";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { SignOutScreen } from "@/components/auth/clerk/SignOutScreen";
 
 /**
  * Sign-out finisher. signOutAction lands here AFTER clearing the AIVO
- * cookies so the Clerk browser session ends too; legacy deployments have no
- * Clerk session to end and go straight back to /signin.
+ * cookies. Both identity modes purge this browser’s private assessment drafts.
+ * The Clerk finisher also ends the identity provider session.
  */
-export default function SignOutPage() {
-  if (!clerkWebEnabled()) redirect("/signin");
+export default async function SignOutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnTo?: string }>;
+}) {
+  const { returnTo } = await searchParams;
+  const target = privateRequestReturn(returnTo);
+  const signInHref = target
+    ? "/signin?returnTo=" + encodeURIComponent(target)
+    : "/signin";
+  if (!clerkWebEnabled())
+    return <LegacyPreparationSignout signInHref={signInHref} />;
   return (
     <AuthScreenShell>
-      <SignOutScreen />
+      <SignOutScreen signInHref={signInHref} />
     </AuthScreenShell>
   );
 }

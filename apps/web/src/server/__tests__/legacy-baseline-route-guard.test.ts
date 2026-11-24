@@ -13,19 +13,17 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-// notFound() throws a sentinel in Next's App Router; model that so we can assert
-// the guard fired without pulling in the framework runtime.
-const NOT_FOUND = new Error("NEXT_NOT_FOUND");
+// redirect() throws a sentinel in Next's App Router; model that so we can assert
+// the retired legacy quiz route always redirects away without rendering.
+class RedirectSentinel extends Error {
+  constructor(public readonly destination: string) {
+    super(`NEXT_REDIRECT:${destination}`);
+  }
+}
 vi.mock("next/navigation", () => ({
-  notFound: () => {
-    throw NOT_FOUND;
+  redirect: (destination: string) => {
+    throw new RedirectSentinel(destination);
   },
-}));
-
-// The client component is irrelevant to the guard and drags in next-intl +
-// lucide; stub it so a render proves only "the guard let us through".
-vi.mock("@/app/onboarding/baseline/LegacyBaselineClient", () => ({
-  default: () => null,
 }));
 
 afterEach(() => {
@@ -37,30 +35,34 @@ function setEnv(value: string) {
   vi.stubEnv("NODE_ENV", value);
 }
 
-async function renderPage() {
+async function renderPage(searchParams: { learnerId?: string | string[] } = {}) {
   const mod = await import("@/app/onboarding/baseline/page");
-  return mod.default();
+  return mod.default({ searchParams: Promise.resolve(searchParams) });
 }
 
 describe("/onboarding/baseline server guard", () => {
-  it("404s in production — the client-scored quiz is not reachable by URL", async () => {
+  it("redirects in production without rendering a client-scored quiz", async () => {
     setEnv("production");
-    await expect(async () => renderPage()).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(renderPage()).rejects.toThrow("NEXT_REDIRECT:/onboarding/baseline-adaptive");
   });
 
-  it("404s in staging — staging is a real deployment, not a demo topology", async () => {
+  it("redirects in staging without rendering a client-scored quiz", async () => {
     setEnv("staging");
-    await expect(async () => renderPage()).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(renderPage()).rejects.toThrow("NEXT_REDIRECT:/onboarding/baseline-adaptive");
   });
 
-  it("still renders in development (self-contained topology tool)", async () => {
+  it("redirects learner-scoped bookmarks to /discovery-preparation/:learnerId", async () => {
+    setEnv("production");
+    await expect(renderPage({ learnerId: "learner-123" })).rejects.toThrow(
+      "NEXT_REDIRECT:/discovery-preparation/learner-123",
+    );
+  });
+
+  it("also redirects in development and test — the client-scored quiz is retired", async () => {
     setEnv("development");
-    await expect(renderPage()).resolves.toBeDefined();
-  });
-
-  it("still renders under test", async () => {
+    await expect(renderPage()).rejects.toThrow("NEXT_REDIRECT:/onboarding/baseline-adaptive");
     setEnv("test");
-    await expect(renderPage()).resolves.toBeDefined();
+    await expect(renderPage()).rejects.toThrow("NEXT_REDIRECT:/onboarding/baseline-adaptive");
   });
 });
 

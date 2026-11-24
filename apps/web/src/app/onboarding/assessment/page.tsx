@@ -23,12 +23,10 @@ import { learnerNameParam } from "@/lib/onboarding/learner-name";
 /**
  * Parent onboarding assessment.
  *
- * Instrument-version pinning (W-01): an EMPTY draft (or one already on the
- * role instrument) runs the role-aware RoleAssessmentRunner for role="parent"
- * — sections → review → attest → gated submit, the same flow invited adults
- * get. An in-flight LEGACY draft (plain answers under the shared instrument)
- * keeps the legacy AssessmentRunner so no saved progress is lost, and gains
- * an explicit BLOCKING submit gate here instead.
+ * Fresh family rounds start on the scoped preparation board. Existing drafts and
+ * explicit post-baseline editing flows stay on their pinned instrument. A legacy
+ * draft with answers under the original instrument keeps its AssessmentRunner
+ * and blocking submit gate.
  *
  * The submit gate (both paths): only a successful POST /submit advances to
  * the baseline chain. 422 INCOMPLETE routes back into the runner at the first
@@ -59,7 +57,7 @@ export default function AssessmentPage() {
     () => (qpLearnerId ? Promise.resolve({ status: "success" as const, data: [] }) : api.listLearnersForParent("")),
     [qpLearnerId],
   );
-  const firstOwned = owned.data?.[0];
+  const firstOwned = owned.data?.length === 1 ? owned.data[0] : undefined;
 
   const learnerId = qpLearnerId || firstOwned?.id || "";
   const tOnboarding = useTranslations("onboarding");
@@ -141,6 +139,29 @@ export default function AssessmentPage() {
     setGate({ phase: "idle" });
     syncStep(step);
   };
+
+  // A fresh family round begins with the coordinator’s named request list.
+  // Historical and explicit post-baseline editing flows retain their original instrument.
+  const currentDraft = draft.status === "success" && draft.data?.learnerId === learnerId ? draft.data : null;
+  const freshRound = Boolean(learnerId && currentDraft && !returnTo
+    && !currentDraft.submitted && Object.keys(currentDraft.answers ?? {}).length === 0);
+  React.useEffect(() => {
+    if (freshRound) router.replace(`/discovery-preparation/${encodeURIComponent(learnerId)}?source=family`);
+  }, [freshRound, learnerId, router]);
+  if (!qpLearnerId && owned.status === "error") return <ErrorState onRetry={owned.reload} />;
+  if (!qpLearnerId && (owned.data?.length ?? 0) > 1) {
+    return <section><h1>Choose a learner</h1><ul>{owned.data?.map(child => {
+      const search = new URLSearchParams(params.toString());
+      search.set("learnerId", child.id);
+      if (child.firstName) search.set("name", child.firstName);
+      return <li key={child.id}><Link className="inline-flex min-h-11 items-center font-bold text-action underline"
+        href={"/onboarding/assessment?" + search.toString()}>{child.firstName}</Link></li>;
+    })}</ul></section>;
+  }
+  if (freshRound) return <Loading />;
+  if (learnerId && draft.status === "success" && draft.data && !currentDraft) {
+    return <ErrorState onRetry={draft.reload} />;
+  }
 
   // Wait for learner + draft resolution before rendering (avoids a flash of
   // the "add a learner first" empty state / the wrong instrument).

@@ -136,7 +136,8 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         })
         .from(parentAssessments)
         .where(
-          and(eq(parentAssessments.learnerId, learnerId), isNotNull(parentAssessments.completedAt)),
+          and(eq(parentAssessments.learnerId, learnerId), isNotNull(parentAssessments.completedAt),
+            submitter === "primary_parent" ? undefined : eq(parentAssessments.submittedBy,userId)),
         )
         .orderBy(desc(parentAssessments.completedAt));
 
