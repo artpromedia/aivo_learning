@@ -12,7 +12,7 @@ import { domainItems } from "./schema/index.js";
 
 const SEED_AUTHOR = "seed:domain-item-bank";
 
-const SEED_ITEMS = [
+export const SEED_ITEMS = [
   {
     itemKey: "seed.chr-seq.timeline-001",
     version: 1,
@@ -142,7 +142,11 @@ async function seed() {
   process.exit(0);
 }
 
-seed().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Seed only when run as the script; importing SEED_ITEMS (scoring tests read
+// the starter items and keys from here) must not open a connection.
+if (/[\\/]seed-domain-items\.[cm]?[jt]s$/.test(process.argv[1] ?? "")) {
+  seed().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

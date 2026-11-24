@@ -18,6 +18,13 @@
  *   3b. a P8 whole-learner `not_yet` (BH-02) is persisted as its own result:
  *      never incorrect, never mastery, never a calibration attempt — the
  *      answer route keeps the step current and offers the next hint.
+ *   3c. C6: a CAD-NOTE / CAD-BEAT / SAGE-COMP / ECHO-COMM / HAR-ID value is
+ *      first read against the item (services/banked-domain-response.ts).
+ *      Only a readable answer reaches the scorer; an incomplete or
+ *      unreadable one is recorded for repair, and an uncalibrated rhythm,
+ *      expressive turn, optional disclosure, private check-in or unscored
+ *      alternative is recorded unscored — none of them is ever incorrect,
+ *      feeds mastery or counts as a calibration attempt.
  *   4. auto scores update `domain_item_stats` (p-value calibration flagging
  *      at >=30 attempts, p<0.10 or p>0.95 — flag only, never auto-retire).
  */
@@ -33,7 +40,14 @@ import {
 } from "@aivo/db";
 import { domainScorerFor, PIXEL_CODE_SCHEMA, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
-import type { WholeLearnerEvidenceClassification } from "@aivo/lesson-shell";
+import { BANKED_RESPONSE_MAX_REPAIRS, type WholeLearnerEvidenceClassification } from "@aivo/lesson-shell";
+import {
+  bankedResponseEvidence,
+  interpretBankedDomainResponse,
+  isBankedResponseEvidence,
+  type BankedResponseEvidence,
+  type BankedResponseInterpretation,
+} from "./banked-domain-response.js";
 import {
   codeRunBindingEquals,
   codeRunSourceDigest,
@@ -153,6 +167,24 @@ export interface DomainScoreOutcome {
    */
   evidence?: unknown;
   evidenceClassification?: WholeLearnerEvidenceClassification | null;
+  /**
+   * C6: how the response was read before scoring (CAD-NOTE / CAD-BEAT /
+   * SAGE-COMP / ECHO-COMM / HAR-ID only). `disposition: "repair"` means
+   * nothing was scored and the step must stay current. Read back from the
+   * persisted row on replay; absent for rows written before C6.
+   */
+  interpretation?: BankedResponseEvidence | null;
+}
+
+/**
+ * The C6 interpretation a persisted `evidence` payload carries: the payload
+ * itself, or — for a Whole-Learner family (HAR-ID) whose evidence is the
+ * classified Whole-Learner record — its `bankedResponse` member.
+ */
+export function bankedResponseEvidenceOf(evidence: unknown): BankedResponseEvidence | null {
+  if (isBankedResponseEvidence(evidence)) return evidence;
+  if (isRecord(evidence) && isBankedResponseEvidence(evidence.bankedResponse)) return evidence.bankedResponse;
+  return null;
 }
 
 /** B10: the `evidence` column payload an assessed-code attempt persists. */
@@ -320,6 +352,7 @@ export async function scoreBankedDomainResponse(
     const feedsMastery =
       priorClassification !== "learner_self_report" &&
       (result === "correct" || result === "incorrect");
+    const priorInterpretation = bankedResponseEvidenceOf(prior.evidence);
     return {
       itemId: prior.itemId ?? null,
       itemVersion: prior.itemVersion ?? input.itemVersion,
@@ -330,6 +363,7 @@ export async function scoreBankedDomainResponse(
       replayed: true,
       responseId: prior.id,
       ...(prior.evidence != null ? { evidence: prior.evidence } : {}),
+      ...(priorInterpretation ? { interpretation: priorInterpretation } : {}),
       ...(priorClassification ? { evidenceClassification: priorClassification } : {}),
     };
   }
@@ -535,7 +569,7 @@ export async function scoreBankedDomainResponse(
   // server-side, from the item's server-only declared tests. The client's
   // own execution output (or any receipt it sends) is never what is scored.
   let scoredValue: unknown = input.response;
-  let evidence: AssessedCodeEvidence | WholeLearnerPersistedEvidence | undefined;
+  let evidence: AssessedCodeEvidence | WholeLearnerPersistedEvidence | BankedResponseEvidence | undefined;
   if (item.schema === PIXEL_CODE_SCHEMA) {
     const prepared = await prepareAssessedCodeResponse(
       input.response,
@@ -554,11 +588,71 @@ export async function scoreBankedDomainResponse(
     evidence = prepared.evidence;
   }
 
+  // C6: read the value against THIS item before any scorer sees it. A
+  // response that is not a readable answer to the item's scored construct
+  // is recorded with what it was instead — never scored, never a
+  // calibration attempt. A readable one reaches the scorer in the shape the
+  // scorer has always read. Other families return null: untouched.
+  const interpretation = interpretBankedDomainResponse(item, input.response);
+  // The interpretation rides inside the Whole-Learner evidence for a
+  // Whole-Learner family (HAR-ID), and is the evidence itself otherwise.
+  const interpretedEvidence = (banked: BankedResponseEvidence, countsTowardMastery: boolean) => {
+    const wl = buildWlEvidence({
+      countsTowardMastery,
+      approvalDigest: approvalCheck.binding?.contentDigest ?? null,
+      rubricDigest: approvalCheck.binding?.rubricDigest ?? null,
+    });
+    return wl ? { ...wl, bankedResponse: banked } : banked;
+  };
+  if (interpretation && interpretation.disposition !== "scored") {
+    let settled: BankedResponseInterpretation = interpretation;
+    let attemptsRemaining = 0;
+    if (interpretation.disposition === "repair") {
+      // A client that cannot produce a readable response must never be
+      // held on the step: after BANKED_RESPONSE_MAX_REPAIRS requests the
+      // attempt closes unscored, saying so.
+      const priorRepairs = await countBankedRepairs(db, { tenantId: input.tenantId, sessionId: input.sessionId, stepId: input.stepId });
+      if (priorRepairs >= BANKED_RESPONSE_MAX_REPAIRS) {
+        const { repair: _repair, ...rest } = interpretation;
+        settled = { ...rest, disposition: "unscored", reasonCode: "repair_attempts_exhausted" };
+      } else {
+        attemptsRemaining = BANKED_RESPONSE_MAX_REPAIRS - priorRepairs - 1;
+      }
+    }
+    const banked = bankedResponseEvidence(item, settled, {
+      attemptsRemaining,
+      unrepairedReason: settled === interpretation ? null : interpretation.reasonCode,
+    });
+    const unscoredEvidence = interpretedEvidence(banked, false);
+    const unscoredResult: DomainScoreResult = settled.status === "malformed" ? "malformed" : "inconclusive";
+    const responseId = await record(unscoredResult, SCORER_VERSION, new Date(), unscoredEvidence);
+    return {
+      itemId: item.id,
+      itemVersion: item.version,
+      scorerVersion: SCORER_VERSION,
+      result: unscoredResult,
+      feedsMastery: false,
+      correct: null,
+      replayed: false,
+      responseId,
+      evidence: unscoredEvidence,
+      interpretation: banked,
+      ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
+    };
+  }
+  if (interpretation) scoredValue = interpretation.scorerValue;
+
   const result = scorer(scoredValue, item.answerKey as Record<string, unknown>, input.numeralLocale);
   const feedsMastery =
     !isWholeLearnerSelfReportSchema(item.schema) &&
     (result === "correct" || result === "incorrect");
-  if (evidence === undefined) {
+  // A readable answer the scorer still could not judge stays unscored.
+  const banked = interpretation
+    ? bankedResponseEvidence(item, feedsMastery ? interpretation : { ...interpretation, disposition: "unscored" })
+    : null;
+  if (banked) {
+    evidence = interpretedEvidence(banked, feedsMastery);
+  } else if (evidence === undefined) {
     evidence = buildWlEvidence({
       countsTowardMastery: feedsMastery,
       approvalDigest: approvalCheck.binding?.contentDigest ?? null,
@@ -577,8 +671,29 @@ export async function scoreBankedDomainResponse(
     replayed: false,
     responseId,
     ...(evidence !== undefined ? { evidence } : {}),
+    ...(banked ? { interpretation: banked } : {}),
     ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
   };
+}
+
+/**
+ * C6: how many repair requests this (tenant, session, step) already holds.
+ * Read from the persisted interpretations, so a replay or another device
+ * counts the same.
+ */
+async function countBankedRepairs(
+  db: any,
+  input: { tenantId: string; sessionId: string; stepId: string },
+): Promise<number> {
+  const rows = await db
+    .select({ evidence: domainItemResponses.evidence })
+    .from(domainItemResponses)
+    .where(and(
+      eq(domainItemResponses.tenantId, input.tenantId),
+      eq(domainItemResponses.sessionId, input.sessionId),
+      eq(domainItemResponses.stepId, input.stepId),
+    ));
+  return rows.filter((row: { evidence: unknown }) => bankedResponseEvidenceOf(row.evidence)?.disposition === "repair").length;
 }
 
 /**

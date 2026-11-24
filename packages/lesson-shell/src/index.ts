@@ -18,6 +18,7 @@ export * from "./math-topic-map.js";
 export * from "./nova-topic-crosswalk.js";
 export * from "./nova-topic-readiness.js";
 export * from "./domain-tasks.js";
+export * from "./banked-domain-response.js";
 export * from "./whole-learner/schemas.js";
 export * from "./whole-learner/rules.js";
 export * from "./tutor-tiles.js";

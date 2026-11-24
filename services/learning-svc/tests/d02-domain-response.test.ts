@@ -97,6 +97,26 @@ test("domainResponse with no scorer → unscored / scorer_pending / not counted"
   assert.ok(!["correct", "incorrect", "support"].includes(ans2.body.result));
   assert.equal(ans2.body.masteryDelta, 0);
 
+  // C6: the banked-response boundary reads BANKED items only. A SAGE-COMP
+  // shaped response on a step with no banked itemRef has no item to be read
+  // against: it stays recorded / scorer_pending and advances, with no
+  // reading attached and no repair request — exactly as before.
+  assert.equal(ans.body.bankedResponse, undefined);
+  const [srow3] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  const shell3 = (srow3.sessionData as any).lessonShell;
+  const step3 = (shell3.lesson.steps as any[])[shell3.state.stepIndex];
+  assert.ok(step3 && step3.id !== step.id, "the session moved on to a step not yet answered");
+  const ans3 = await call("POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+    stepId: step3.id, response: { text: "intento" }, hintsUsed: 0,
+    clientEventId: `d02-${randomUUID()}`,
+    domainResponse: { schema: "SAGE-COMP@v1", value: { construct: "reading-comprehension", answers: {} } },
+  }, token);
+  assert.equal(ans3.status, 200, JSON.stringify(ans3.body));
+  assert.equal(ans3.body.result, "recorded");
+  assert.equal(ans3.body.reasonCode, "scorer_pending");
+  assert.equal(ans3.body.advance, true);
+  assert.equal(ans3.body.bankedResponse, undefined);
+
   // The durable receipt rows name response_recorded, never answer_correct/incorrect.
   const { lessonShellEvents } = await import("@aivo/db");
   const verdictRows = (await db.select().from(lessonShellEvents).where(eq(lessonShellEvents.lessonSessionId, sessionId)))

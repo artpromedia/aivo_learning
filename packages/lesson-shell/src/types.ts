@@ -20,6 +20,7 @@ import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
 import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
 import type { LessonSupportsWire } from "./support-wire.js";
+import type { BankedResponseReceipt } from "./banked-domain-response.js";
 import type { TeachingCursor, TeachingShellLedger, TeachingStepAssistance, TeachingVariantSelection } from "./teaching-runtime.js";
 import { answerPinsSchema } from "./support-wire.js";
 import {
@@ -1515,6 +1516,15 @@ export interface AnswerResponse {
   countsTowardMastery?: boolean;
   /** Stable machine-readable reason when not counted (never free text UI). */
   reasonCode?: string | null;
+  /**
+   * C6: how the server read a banked CAD-NOTE / CAD-BEAT / SAGE-COMP /
+   * ECHO-COMM / HAR-ID response before scoring — the contract it used, what
+   * it was evidence of, and, for `disposition: "repair"`, what to change
+   * (the step stays current, `advance` is false and nothing was scored).
+   * Snapshotted on the verdict receipt, so a replay carries it verbatim.
+   * Absent on every other step and on verdicts persisted before the field.
+   */
+  bankedResponse?: BankedResponseReceipt | null;
   /**
    * Profile Visibility & Recap pack: the attempt was given while these
    * REQUIRED supports were reported unavailable. It is recorded as an access

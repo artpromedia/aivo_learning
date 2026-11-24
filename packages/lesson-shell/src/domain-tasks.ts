@@ -66,7 +66,9 @@ const payloads: Record<DomainTaskSchema, z.ZodTypeAny> = {
   }),
   "SAGE-DEC@v1": z.object({ words: z.array(z.string()).min(1), target: z.string().optional() }),
   "SAGE-FLU@v1": z.object({ passage: z.string().min(1), wordCount: z.number().optional() }),
-  "SAGE-COMP@v1": z.object({ passage: z.string().min(1), questions: z.array(z.object({ q: z.string(), choices: z.array(z.string()).optional() })).min(1) }),
+  // C6: a question may carry its own stable `id`; without one its id is its
+  // index ("0", "1", …) — see bankedQuestionIds in banked-domain-response.ts.
+  "SAGE-COMP@v1": z.object({ passage: z.string().min(1), questions: z.array(z.object({ id: z.string().min(1).optional(), q: z.string(), choices: z.array(z.string()).optional() })).min(1) }),
   "SAGE-WRI@v1": z.object({ prompt: z.string().min(1), minWords: z.number().optional() }),
   "ECHO-COMM@v1": z.object({ prompt: z.string().optional(), choices: z.array(z.string()).optional(), aacBoard: z.array(z.string()).optional() }),
   "PIXEL-CODE@v1": z.object({

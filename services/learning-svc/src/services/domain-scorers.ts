@@ -11,8 +11,15 @@
  * the answer route converts them into a scored outcome); every other result
  * advances the attempt like an unscored step with zero mastery/stars.
  *
+ * C6: for CAD-NOTE / CAD-BEAT / SAGE-COMP / ECHO-COMM / HAR-ID the bank reads
+ * the submitted value against the item first (banked-domain-response.ts)
+ * and hands these scorers only a readable answer, in the shape they read
+ * here; what was not an answer is recorded with its own reason there and
+ * never reaches a scorer. The scorers themselves are unchanged.
+ *
  * SCORER_VERSION is stamped on every persisted response row so a scorer
- * change is auditable against historical results.
+ * change is auditable against historical results. (The C6 reading is
+ * versioned separately, on the row's evidence: BANKED_RESPONSE_INTERPRETATION_VERSION.)
  */
 import {
   WHOLE_LEARNER_PAYLOAD_SCHEMAS,

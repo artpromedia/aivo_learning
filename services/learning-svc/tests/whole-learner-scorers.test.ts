@@ -6,8 +6,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { WHOLE_LEARNER_EXEMPLARS } from "../../../packages/content-pack/src/whole-learner-exemplars.js";
-import { WHOLE_LEARNER_SCHEMAS, WHOLE_LEARNER_UNSCORED } from "@aivo/lesson-shell";
+import { BANKED_DOMAIN_RESPONSE_VERSION, BANKED_RESPONSE_SCHEMAS, WHOLE_LEARNER_SCHEMAS, WHOLE_LEARNER_UNSCORED } from "@aivo/lesson-shell";
 import { DOMAIN_SCORERS, domainScorerFor, SCORER_VERSION } from "../src/services/domain-scorers.js";
+import { interpretBankedDomainResponse } from "../src/services/banked-domain-response.js";
 
 const UNSCORED: ReadonlySet<string> = new Set(WHOLE_LEARNER_UNSCORED);
 
@@ -38,6 +39,19 @@ test("P8: bad shapes are malformed, a missing/invalid server payload is invalid"
     const ex = WHOLE_LEARNER_EXEMPLARS.find((e) => e.domainTask.schema === schema)!;
     assert.equal(DOMAIN_SCORERS[schema]!({ unexpected: true }, { payload: ex.domainTask.payload }), "malformed", schema);
     assert.equal(DOMAIN_SCORERS[schema]!(ex.response.value, {}), "invalid", schema);
+  }
+});
+
+test("C6: the banked-response boundary leaves every whole-learner schema and every other scored family to its own scorer", () => {
+  assert.deepEqual([...BANKED_RESPONSE_SCHEMAS], ["CAD-NOTE@v1", "CAD-BEAT@v1", "SAGE-COMP@v1", "ECHO-COMM@v1", "HAR-ID@v1"]);
+  const canonicalLooking = { responseVersion: BANKED_DOMAIN_RESPONSE_VERSION, kind: "unscored_alternate", reason: "learner_choice" };
+  for (const ex of WHOLE_LEARNER_EXEMPLARS) {
+    const item = { schema: ex.domainTask.schema, version: 1, construct: ex.domainTask.construct, scoringMode: "auto", payload: ex.domainTask.payload, answerKey: { payload: ex.domainTask.payload } };
+    assert.equal(interpretBankedDomainResponse(item, ex.response.value), null, ex.id);
+    assert.equal(interpretBankedDomainResponse(item, canonicalLooking), null, ex.id);
+  }
+  for (const schema of ["CHR-SEQ@v1", "ATL-MAP@v1", "NOVA-RATIO@v1", "PIXEL-CODE@v1"]) {
+    assert.equal(interpretBankedDomainResponse({ schema, version: 1, construct: "c", scoringMode: "auto", payload: {}, answerKey: {} }, canonicalLooking), null, schema);
   }
 });
 

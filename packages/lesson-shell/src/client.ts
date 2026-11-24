@@ -26,6 +26,7 @@ export * from "./teaching-segment.js";
 export * from "./teaching-scene-geometry.js";
 export * from "./teaching-generators.js";
 export * from "./domain-tasks.js";
+export * from "./banked-domain-response.js";
 export * from "./whole-learner/schemas.js";
 export * from "./whole-learner/rules.js";
 export * from "./tutor-tiles.js";

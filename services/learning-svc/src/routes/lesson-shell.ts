@@ -198,6 +198,7 @@ import {
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { matchesInternalServiceToken } from "@aivo/security";
 import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
+import { BANKED_REPAIR_FEEDBACK, bankedResponseReceiptFor, type BankedResponseReceipt } from "../services/banked-domain-response.js";
 import { defaultCodeRunnerClient } from "../services/code-run-client.js";
 import { defaultSpeechEvalClient, scoreSpeechAttempt, typedFallbackOutcome, verifySpeechReceipt, type SpeechOutcome } from "../services/speech-response.js";
 import {
@@ -6041,6 +6042,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             priorNotYet: Math.max(0, notYetCount - 1),
           });
         }
+        // C6: how the bank read a CAD-NOTE / CAD-BEAT / SAGE-COMP /
+        // ECHO-COMM / HAR-ID response before scoring. A response it could
+        // not read as an answer to this item (incomplete, unknown,
+        // conflicting, ambiguous) never advances silently: like `not_yet`,
+        // the step and the shell state stay exactly as they are, nothing is
+        // scored, and the verdict says what to repair. Every other
+        // non-credit reading (no rhythm calibration, an expressive turn, an
+        // optional disclosure, a private check-in, the unscored alternative)
+        // advances as `recorded` below and carries its own reason.
+        const bankedReceipt = bankedScore?.interpretation ? bankedResponseReceiptFor(bankedScore.interpretation, body.inputMode) : null;
+        if (bankedReceipt?.disposition === "repair") {
+          return recordBankedRepairAttempt(tx, scope, current, step, attemptKey, inputDigest, {
+            inputMode: body.inputMode,
+            hintsUsed: body.hintsUsed,
+            clientMs: body.clientMs ?? null,
+            pins: body.pins ?? null,
+            domainResponse: submittedDomainResponse,
+            safetyRoute: safetyRouted ? { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } : null,
+            receipt: bankedReceipt,
+          });
+        }
         const outcome = withheld
           // BH-09: neutral — no verdict, no deltas, no hint; applied so the
           // withheld task is never re-served.
@@ -6234,7 +6256,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               ? { validity: "valid" as const, reasonCode: null, countsTowardMastery: true }
               : bankedScore.result === "recorded" || bankedScore.result === "pending_review"
                 ? { validity: "unscored" as const, reasonCode: bankedScore.result === "pending_review" ? "adult_review_pending" : "scorer_pending", countsTowardMastery: false }
-                : { validity: "unscored" as const, reasonCode: bankedScore.result, countsTowardMastery: false }
+                // C6: the specific reason the bank read (calibration_missing,
+                // expressive_communication, …) rather than the result class.
+                : { validity: "unscored" as const, reasonCode: bankedReceipt?.reasonCode ?? bankedScore.result, countsTowardMastery: false }
             : domainUnscored
               ? { validity: "unscored" as const, reasonCode: "scorer_pending", countsTowardMastery: false }
               // B10: the speak step's own validity (computed with the verdict).
@@ -6290,6 +6314,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // from `result`/`masteryDelta`; the snapshot makes a replay verbatim.
           practice: practice?.mode ?? null,
           ...(domainValidity ?? {}),
+          // C6: what the banked response was read as, snapshotted so a
+          // replay names the same construct, contract and input mode.
+          ...(bankedReceipt ? { bankedResponse: bankedReceipt } : {}),
           ...(wlEvidenceClassification && wlWholeLearnerEvidence
             ? {
                 evidenceClassification: wlEvidenceClassification,
@@ -9139,6 +9166,7 @@ type VerdictSnapshot = Pick<
   | "speechEvidence"
   | "evidenceClassification"
   | "wholeLearnerEvidence"
+  | "bankedResponse"
 >;
 
 interface AnswerCommit {
@@ -9370,6 +9398,16 @@ async function replayCommittedAttempt(
             validity: snap.validity ?? "unscored",
             reasonCode: "not_yet",
             countsTowardMastery: false,
+          }
+        : {}),
+      // C6: how a banked response was read, exactly as committed. A repair
+      // request never advanced — its replay keeps the step current too.
+      ...(snap?.bankedResponse
+        ? {
+            bankedResponse: snap.bankedResponse,
+            ...(snap.bankedResponse.disposition === "repair"
+              ? { advance: false, nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex) }
+              : {}),
           }
         : {}),
     },
@@ -9846,6 +9884,97 @@ async function recordNotYetAttempt(
     stepId: step.id,
     clientEventId: verdictClientEventId(attemptKey),
     payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot, wholeLearner: { notYet: true } },
+  });
+  await answerFaultPoint("after_verdict_event");
+  await answerFaultPoint("before_commit");
+  return {
+    // Learner time was spent (metering), but the shell state is untouched.
+    fresh: true,
+    state: null,
+    response: {
+      ...snapshot,
+      reveal: null,
+      replacementSteps: null,
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: false,
+    },
+  } satisfies AnswerCommit;
+}
+
+/**
+ * C6 (banked-domain repair): record an attempt whose response the bank could
+ * not read as an answer to the served item — incomplete, unknown,
+ * conflicting or ambiguous — WITHOUT changing the shell state. Like a
+ * `not_yet`, the served task stays current, no attempt is counted, no hint
+ * rung is charged and no mastery/stars/streak moves; unlike it, nothing was
+ * judged at all, so no hint is offered: the verdict carries the repair the
+ * learner can make (`bankedResponse.repair`) and a neutral line. Attempt +
+ * verdict rows are written under the attempt key so a replay is verbatim
+ * and never re-read; the response row already holds the submitted envelope
+ * and the interpretation (`domain_item_responses.evidence`).
+ */
+async function recordBankedRepairAttempt(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string,
+  args: {
+    inputMode: string;
+    hintsUsed: number;
+    clientMs: number | null;
+    pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
+    domainResponse: unknown;
+    safetyRoute: { flaggedPaths: string[]; policyVersion: string } | null;
+    receipt: BankedResponseReceipt;
+  },
+): Promise<AnswerCommit> {
+  const state = current.state;
+  const bankedRepair = { status: args.receipt.status, reasonCode: args.receipt.reasonCode };
+  await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_submitted",
+    stepId: step.id,
+    clientEventId: attemptKey,
+    payload: {
+      result: "recorded",
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      clientMs: args.clientMs,
+      inputDigest,
+      domainResponse: args.domainResponse,
+      bankedRepair,
+      ...(args.safetyRoute ? { safetyRoute: args.safetyRoute } : {}),
+      ...attemptPinsPayload(current, args.pins),
+    },
+  });
+  await answerFaultPoint("after_attempt_event");
+  const snapshot: VerdictSnapshot = {
+    result: "recorded",
+    feedback: BANKED_REPAIR_FEEDBACK[args.receipt.repair?.action ?? "resend_response"],
+    revealHint: null,
+    revealAnotherWay: null,
+    masteryDelta: 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: false,
+    nextStepIndex: state.stepIndex,
+    completed: Boolean(state.completedAt),
+    practice: null,
+    validity: "unscored",
+    reasonCode: args.receipt.reasonCode,
+    countsTowardMastery: false,
+    bankedResponse: args.receipt,
+  };
+  const verdictRow = await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_recorded",
+    stepId: step.id,
+    clientEventId: verdictClientEventId(attemptKey),
+    payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot, bankedRepair },
   });
   await answerFaultPoint("after_verdict_event");
   await answerFaultPoint("before_commit");
