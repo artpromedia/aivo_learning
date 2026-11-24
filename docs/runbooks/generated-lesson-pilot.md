@@ -207,6 +207,52 @@ Preconditions: the scorecard for the exact digest is sealed, verified and
 signed off; the Secret is published in the target namespace; the candidate
 passed its journey evidence; the stop conditions in section 8 are clear.
 
+### Decide the scope first
+
+Run the promotion decision (work order C20) on the candidate's receipts and
+the sealed scorecard. It verifies the receipts itself with the
+journey-evidence verifier, runs `scripts/ci/verify-lesson-scorecard.mjs` on
+the scorecard, and reads the owned-model qualification from
+`docs/release/teaching-scope-registry.generated.json`:
+
+```bash
+export AIVO_JOURNEY_EVIDENCE_HMAC_KEY=...
+node scripts/release/generated-lesson-promotion.mjs \
+  --candidate <evidence dir>/candidate.json \
+  --receipts-dir <receipts dir> --server-evidence <signed export.json> \
+  --scorecard ./lesson-scorecard/lesson-scorecard.json --image-digest sha256:<digest> \
+  --out-json docs/release/<date>-generated-lesson-promotion-record.json \
+  --out-md docs/release/<date>-generated-lesson-promotion-record.md
+```
+
+It lists the eligible journeys with the receipt and completion each rests
+on, lists the held journeys with the unmet condition for each, and says
+whether each shared pin may move. A journey is eligible only with a passing
+live receipt on that exact candidate, an owned-model text row in the
+`served` state for its grade and subject, and a verified scorecard. A held
+journey never makes another journey ineligible.
+
+- **Every journey eligible:** the staging pin may move. Add `--apply staging`
+  to write the edit below, or make it by hand. Production stays where it is
+  until the committed staging values already pin `llm_required`; then rerun
+  the decision for production (`--apply production`).
+- **Part of the ledger eligible:** no shared pin moves. The mode is read per
+  process, so a shared pin would also move every held journey. Serve the
+  eligible cohort from a separate candidate environment (section 4), with
+  only that cohort's tenants signed into it. Do not add cohort routing to a
+  shared environment.
+- **Nothing eligible:** nothing moves. The record names what is missing.
+
+`--evidence-report <journey-evidence.json>` shows the scope from a report an
+earlier run wrote, without the signing key. It never moves a pin.
+
+The record for the evidence committed today is
+`docs/release/2026-11-24-generated-lesson-promotion-record.md`: no candidate,
+no receipt and no scorecard exist, so nothing is eligible and neither pin
+moves.
+
+### The edit
+
 One pull request edits `infra/helm/aivo-service/values-<env>-learning-svc.yaml`.
 The pin and the wiring change together:
 

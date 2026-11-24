@@ -280,10 +280,14 @@ jobs:
       # overlay renders llm_required with the sealed-scorecard mount, refuses
       # to boot without a sealed scorecard, and pauses (never serves
       # authored) under the kill switch. Helm is required here, not skipped.
+      # C20: the same render with the promotion tool's edit applied to a
+      # temporary copy. The committed evidence moves neither pin; a promoted
+      # render boots only with a scorecard sealed for the deployed image; the
+      # kill switch pauses it; staging and production are promoted separately.
       - name: learning-svc lesson-mode rendered-deployment and boot contract
         env:
           AIVO_REQUIRE_HELM_RENDER: "1"
-        run: pnpm --filter @aivo/learning-svc exec tsx --test tests/lesson-mode-rendered-helm.test.ts
+        run: pnpm --filter @aivo/learning-svc exec tsx --test tests/lesson-mode-rendered-helm.test.ts tests/lesson-promotion-rendered-helm.test.ts
 
       # Deployed pods run with a read-only root filesystem. A storage helper
       # that falls back to a directory under the application path therefore

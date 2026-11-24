@@ -1162,6 +1162,11 @@
           "file": "tests/lesson-mode-rendered-helm.test.ts",
           "gate": "helm CLI on PATH (AIVO_REQUIRE_HELM_RENDER=1 makes a missing helm a failure)",
           "reason": "Renders the learning-svc Deployment with helm template and runs the lesson-mode and certification boot resolvers on the rendered environment; no Postgres. CI runs it in verify-static with AIVO_REQUIRE_HELM_RENDER=1, where it cannot skip."
+        },
+        {
+          "file": "tests/lesson-promotion-rendered-helm.test.ts",
+          "gate": "helm CLI on PATH (AIVO_REQUIRE_HELM_RENDER=1 makes a missing helm a failure)",
+          "reason": "Renders the learning-svc Deployment with and without the generated-lesson promotion edit and runs the lesson-mode and certification boot resolvers on the rendered environment; no Postgres. CI runs it in verify-static with AIVO_REQUIRE_HELM_RENDER=1, where it cannot skip."
         }
       ],
       "suites": [
@@ -1724,6 +1729,10 @@
         {
           "file": "tests/lesson-serving-mode.test.ts",
           "minCases": 12
+        },
+        {
+          "file": "tests/lesson-promotion-serving.test.ts",
+          "minCases": 3
         }
       ]
     },
