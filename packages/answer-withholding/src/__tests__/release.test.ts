@@ -140,7 +140,10 @@ describe("the neutral cue is what is served when a candidate is withheld", () =>
     expect(out).toMatchObject({ served: "candidate", text: "What do you already know about 6 groups of 7?" });
   });
 
-  it("every reviewed ladder line, in every locale and at every rung, is itself released for every fixture item", () => {
+  // This sweep (30 fixture items × 10 locales × 4 rungs × 2 histories, up to
+  // three full decisions per call) is linear but heavy: well under a second
+  // here, yet 20×+ on a loaded CI runner, past the 5s default.
+  it("every reviewed ladder line, in every locale and at every rung, is itself released for every fixture item", { timeout: 60_000 }, () => {
     // The neutral cue is only a floor if the decision does not reject it:
     // a reviewed line offered as a candidate (ai-svc serves them too) must
     // pass, alone and after it was already displayed.
@@ -271,7 +274,11 @@ describe("the card sets: the live registry and the answer-bearing test set", () 
     expect(TEST_CARDS.find((c) => c.cardId === "pe_health")!.example.parallelPrompt).toMatch(/\bheart\b/);
   });
 
-  it("the functions read the live registry by default: passing it changes nothing", () => {
+  // The live-registry sweeps below judge every card's full text per fixture
+  // item (since homework-example-cards/3 a neutral-line panel is judged in
+  // full where /2's empty line exited early). Linear, but 20×+ slower on a
+  // loaded CI runner than here, so they get their own budget.
+  it("the functions read the live registry by default: passing it changes nothing", { timeout: 30_000 }, () => {
     for (const [name, item] of Object.entries(fixture.items)) {
       expect(clearedExampleCards(item, null, HOMEWORK_EXAMPLE_CARDS), name).toEqual(clearedExampleCards(item));
       for (const presentation of ["example", "guided", "suggestedReplies"] as const) {
@@ -290,7 +297,7 @@ describe("the card sets: the live registry and the answer-bearing test set", () 
     expect(clearedExampleCards(item, null, withoutMath).example).not.toContain("math");
   });
 
-  it("with the live registry each card's panel is still judged per item, and is offered only where the item's skill matches", () => {
+  it("with the live registry each card's panel is still judged per item, and is offered only where the item's skill matches", { timeout: 30_000 }, () => {
     const released = Object.fromEntries(Object.entries(fixture.items).map(([name, item]) => [name, clearedExampleCards(item).example]));
     // The math panel is offered on the fraction items, which the answer-bearing math card could not be offered on.
     expect(released.addFractions).toContain("math");
@@ -309,7 +316,7 @@ describe("the card sets: the live registry and the answer-bearing test set", () 
     }
   });
 
-  it("with the live registry, guided prompts and suggested replies are judged as before: their text is the test set's, and so are the decisions", () => {
+  it("with the live registry, guided prompts and suggested replies are judged as before: their text is the test set's, and so are the decisions", { timeout: 30_000 }, () => {
     // B1 changed only the worked-example line. Should a later change touch
     // these strings too, this pins nothing about the new text: drop the
     // equality and keep the per-item checks of the CR-D section on the live set.

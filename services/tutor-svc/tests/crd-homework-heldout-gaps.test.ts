@@ -16,7 +16,10 @@
  *   2. A worked-example card that names the answer. The wellness card
  *      ("…raises heart rate…") must not be released on a question whose
  *      answer is "heart" — neither when the server holds no key to compare
- *      it with, nor when it holds a key the card carries a word of.
+ *      it with, nor when it holds a key the card carries a word of. Since
+ *      B1 that card lives on only in the frozen answer-bearing test set:
+ *      the live homework-example-cards/3 card carries no answer word, so
+ *      its example panel is released with the shared neutral line only.
  *
  *   3. A transfer on the turn after the learner showed their work. "Can I
  *      try another one like it on my own?" may be answered with a `transfer`
@@ -34,7 +37,10 @@
 import { test, describe, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import Fastify, { type FastifyInstance } from "fastify";
+import { HOMEWORK_EXAMPLE_CARDS, decideExampleCard, type HomeworkExampleCard } from "@aivo/answer-withholding/release";
 import { LEARNER_WORK_CONTRACT_VERSION, stableStringify } from "@aivo/lesson-shell/client";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import { aiCoachingBlock, aiCoachingReply } from "./helpers/coaching-reply.js";
@@ -561,7 +567,22 @@ test("[2] the wellness card is not released on a question whose answer it names:
   }
 });
 
-test("[2] the wellness card is not released on a question whose answer it names: a key the card carries a word of", { skip: SKIP }, async () => {
+test("[2] a key the card carries a word of withholds the card: the answer-bearing wellness card; the live card names no answer and releases the neutral line only", { skip: SKIP }, async () => {
+  // The held-out card ("…raises heart rate…") is frozen in the answer-bearing
+  // test set. Against a key it carries a word of, the catalog rule withholds it.
+  const FIXTURES = path.resolve(import.meta.dirname, "../../../packages/answer-withholding/fixtures");
+  const releaseCases = JSON.parse(readFileSync(path.join(FIXTURES, "homework-release-cases.json"), "utf8")) as { cardSet: { file: string } };
+  const testSet = JSON.parse(readFileSync(path.join(FIXTURES, releaseCases.cardSet.file), "utf8")) as { cards: HomeworkExampleCard[] };
+  const heldOut = decideExampleCard(
+    "pe_health",
+    "example",
+    { itemId: "hw:crd:1:heldout", problemText: PUMP, expectedAnswer: "your heart" },
+    null,
+    testSet.cards,
+  );
+  assert.equal(heldOut.verdict, "withhold");
+  assert.ok(heldOut.codes.includes("card_carries_key_word"), heldOut.codes.join(","));
+
   const w = await family();
   recognized = [{ number: 1, problem_text: PUMP, confidence: 1, confidence_source: "typed", needs_confirmation: false }];
   // The adapted row carries the model-proposed key as a phrase, not as the bare word.
@@ -570,9 +591,13 @@ test("[2] the wellness card is not released on a question whose answer it names:
   const assignmentId: string = up.body.assignment.id;
   const started = await start(w, assignmentId);
   assert.equal(started.status, 200, JSON.stringify(started.body).slice(0, 300));
+  const neutralLine = HOMEWORK_EXAMPLE_CARDS.find((c) => c.cardId === "pe_health")!.example.parallelPrompt;
   for (const read of [started, await state(w, started.body.sessionId)]) {
+    // homework-example-cards/3: no live card carries a word of the key, so the
+    // wellness example panel is released — as exactly the shared neutral line.
     assert.doesNotMatch(shownCardText(read.body), /heart/i);
-    assert.ok(!read.body.exampleCards.items["1"].examples.some((e: any) => e.exampleId === "pe_health"));
+    const released = read.body.exampleCards.items["1"].examples.filter((e: any) => e.exampleId === "pe_health");
+    assert.deepEqual(released, [{ exampleId: "pe_health", text: neutralLine, disclosureVerified: true }]);
     assert.doesNotMatch(JSON.stringify(read.body), /expected_answer|your heart/, "the key stays on the server");
   }
 });
