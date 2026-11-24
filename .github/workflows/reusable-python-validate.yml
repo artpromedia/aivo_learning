@@ -29,6 +29,14 @@ on:
         type: string
         required: false
         default: ""
+      timeout-minutes:
+        description: >-
+          Job timeout. The default suits the services; a larger component
+          (the ml package) passes its own so a full suite is not cancelled
+          mid-run by the ceiling instead of passing or failing on its tests.
+        type: number
+        required: false
+        default: 25
 
 permissions:
   contents: read
@@ -36,7 +44,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
       - uses: actions/checkout@v4
         with:

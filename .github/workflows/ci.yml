@@ -2078,11 +2078,15 @@ jobs:
   # (the completeness guard below scans services/* only). requirements.txt
   # pins the torch CPU wheel index (house DKT precedent), so this installs
   # CPU torch and the FULL suite runs — including the training-loop tests.
+  # The suite alone takes 16-24 minutes on a hosted runner, so the services'
+  # 25-minute ceiling cancelled green runs during post-job cache save
+  # (run 45290321523: 3781 passed, then cancelled at 25.1m).
   ml-validate:
     uses: ./.github/workflows/reusable-python-validate.yml
     with:
       service: ml
       source-path: ml
+      timeout-minutes: 45
 
   # K-12 curriculum gates (phase K12-0, owner instruction 2026-11-05).
   # Everything "complete" claims about curriculum content is measured here:

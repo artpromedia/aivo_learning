@@ -206,24 +206,26 @@ before(async () => {
   if (SKIP) return;
   process.env.NODE_ENV = "test";
   aiServer = createServer((req, res) => {
+    if (aiBehavior === "hang") {
+      // Deliberately never write headers/end until the client aborts via
+      // AbortSignal.timeout. The RESPONSE's close is the signal: since Node
+      // 16 a request's own "close" fires as soon as its body has been read,
+      // so listening on `req` destroyed the socket at once and the client
+      // saw a socket error after a few milliseconds, never a timeout. The
+      // listener is attached on arrival, not after the body is read, so an
+      // abort that lands while the body is still being read is observed too.
+      const arrivedAt = Date.now();
+      res.on("close", () => {
+        hungCallHeldOpenMs.push(Date.now() - arrivedAt);
+      });
+    }
     let raw = "";
     req.on("data", (chunk) => {
       raw += String(chunk);
     });
     req.on("end", () => {
       aiCalls += 1;
-      if (aiBehavior === "hang") {
-        // Deliberately never write headers/end until the client aborts via
-        // AbortSignal.timeout. The RESPONSE's close is the signal: since Node
-        // 16 a request's own "close" fires as soon as its body has been read,
-        // so listening on `req` destroyed the socket at once and the client
-        // saw a socket error after a few milliseconds, never a timeout.
-        const arrivedAt = Date.now();
-        res.on("close", () => {
-          hungCallHeldOpenMs.push(Date.now() - arrivedAt);
-        });
-        return;
-      }
+      if (aiBehavior === "hang") return;
       res.setHeader("content-type", "application/json");
       res.end(
         JSON.stringify({
@@ -278,25 +280,48 @@ test("hung model call aborts via AbortSignal.timeout and falls back cleanly to c
 
   const learner = await seedLearner();
   const heldBefore = hungCallHeldOpenMs.length;
+  // How each model call to the stub ended, seen by the client. A call the
+  // stub dropped at once rejects with a socket error ("TypeError: fetch
+  // failed"); only the client's timeout rejects with signal.reason, a
+  // DOMException named "TimeoutError".
+  const modelCallRejections: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!url.startsWith(process.env.AI_SVC_URL!)) return realFetch(input, init);
+    try {
+      return await realFetch(input, init);
+    } catch (err) {
+      modelCallRejections.push((err as Error)?.name ?? String(err));
+      throw err;
+    }
+  }) as typeof fetch;
   const startedAt = Date.now();
-  const res = await app.inject({
-    method: "POST",
-    url: "/api/learning/lesson-shell/prepare",
-    headers: { authorization: `Bearer ${learner.learnerToken}` },
-    payload: { learnerId: learner.learnerId, tutorSlug: "nova" },
-  });
+  let res: Awaited<ReturnType<typeof app.inject>>;
+  try {
+    res = await app.inject({
+      method: "POST",
+      url: "/api/learning/lesson-shell/prepare",
+      headers: { authorization: `Bearer ${learner.learnerToken}` },
+      payload: { learnerId: learner.learnerId, tutorSlug: "nova" },
+    });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
   const elapsedMs = Date.now() - startedAt;
 
   assert.equal(res.statusCode, 200);
   const body = res.json();
   assert.equal(body.status, "ready");
 
-  // The abort itself, measured where it happens: the stub never answers, so
-  // the only thing that can close the call is the client's 80 ms timeout. The
-  // lower bound rules out a call that was dropped at once (which is what this
-  // stub used to do). The upper bound is about half the 15 s default
-  // (DEFAULT_AI_GENERATE_TIMEOUT_MS): the timer fires only when the event loop
-  // is free, and prepare does synchronous work meanwhile, so the call stays
+  // The abort itself: the stub never answers, so the only thing that can
+  // close the call is the client's 80 ms timeout. This is asserted by how the
+  // call ended, not by a wall-clock floor. A floor (it was `>= 50 ms` from the
+  // stub's view) fails on a loaded runner even when the timeout works: the
+  // stub shares the event loop with prepare, and a Node timer counts from the
+  // loop's cached clock, which runs behind during synchronous work. CI saw the
+  // stub hold a correctly timed-out call for 6 ms. The upper bound is about
+  // half the 15 s default (DEFAULT_AI_GENERATE_TIMEOUT_MS): the call stays
   // open 330-450 ms on an idle 4-CPU host and several times that on a loaded
   // CI runner.
   for (let i = 0; i < 50 && hungCallHeldOpenMs.length === heldBefore; i += 1) {
@@ -305,8 +330,14 @@ test("hung model call aborts via AbortSignal.timeout and falls back cleanly to c
   const held = hungCallHeldOpenMs.slice(heldBefore);
   assert.ok(held.length >= 1, "the hung model call was closed by the client");
   for (const ms of held) {
-    assert.ok(ms >= 50 && ms < 8_000, `expected the 80 ms timeout to close the hung call, it stayed open ${ms}ms`);
+    assert.ok(ms < 8_000, `expected the 80 ms timeout to close the hung call, it stayed open ${ms}ms`);
   }
+  assert.ok(modelCallRejections.length >= 1, "the hung model call rejected on the client");
+  assert.deepEqual(
+    modelCallRejections.filter((name) => name !== "TimeoutError"),
+    [],
+    `every hung model call must end by AbortSignal.timeout, saw: ${modelCallRejections.join(", ")}`,
+  );
   // The whole prepare did not wait out the default timeout. This bound used to
   // be 5 s, which also timed the lesson composition that follows the abort and
   // failed on a loaded CI runner (5099 ms, 6007 ms) although the abort was
