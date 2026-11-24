@@ -6,8 +6,13 @@ import {
 } from "./homeworkStudioModel";
 
 describe("homework studio model disclosure", () => {
-  it("ships no solved parallel prompt in the homework catalog", () => {
-    expect(HOMEWORK_DOMAIN_CATALOG.every((domain) => domain.parallelModel.parallelPrompt === "")).toBe(true);
+  it("keeps catalog model prompts hidden until disclosure is verified", () => {
+    for (const domain of HOMEWORK_DOMAIN_CATALOG) {
+      expect(selectHomeworkModelCard({ domain, problemText: domain.studioTitle })).toEqual({
+        kind: "neutral",
+        cue: "Which part can you start?",
+      });
+    }
   });
 
   it("fails closed for solved fraction, heat-transfer, and inference prompts", () => {
