@@ -119,6 +119,34 @@ it.each([
   view.unmount();
 });
 
+it("lets single-switch users add Atlas stops through the available-stop scan controls", async () => {
+  const onRespond = vi.fn();
+  const view = await renderWithIntl(
+    <DomainTaskPanel
+      step={clientStep("ATL-MAP@v1", {
+        routeNodes: [
+          { id: "c", label: "Cedar" },
+          { id: "a", label: "Amber" },
+          { id: "b", label: "Birch" },
+        ],
+      })}
+      register="g35"
+      presentationMode="non_verbal"
+      onRespond={onRespond}
+    />,
+  );
+
+  await click(byTestId(view.container, "atlas-add-scan-next"));
+  await click(byTestId(view.container, "atlas-add-scan-select"));
+  await click(byTestId(view.container, "atlas-add-scan-next"));
+  await click(byTestId(view.container, "atlas-add-scan-select"));
+
+  expect(buttonsNamed(view.container, "Check")[0].disabled).toBe(false);
+  await click(buttonsNamed(view.container, "Check")[0]);
+  expect(onRespond).toHaveBeenCalledWith({ route: ["b", "a"] });
+  view.unmount();
+});
+
 it("keeps distinct authored ATL-MAP directions and the text-only fallback", async () => {
   const view = await renderWithIntl(<DomainTaskPanel step={clientStep("ATL-MAP@v1", { routeNodes: [{ id: "a", label: "A" }], textSteps: ["Turn left"] })} onRespond={vi.fn()} />);
   expect(view.container.textContent).toContain("Turn left");

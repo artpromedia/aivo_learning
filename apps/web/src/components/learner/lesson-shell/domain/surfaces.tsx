@@ -548,6 +548,7 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
   const [itinerary, dispatch] = React.useReducer(reduceAtlasItinerary, { ...EMPTY_ATLAS_ITINERARY, route: restoredRoute });
   const [scanAnchor, setScanAnchor] = React.useState<number | null>(null);
   const route = itinerary.route;
+  const availableStops = items.filter((item) => !route.includes(item.id));
   return (
     <DomainFrame variant={variant} title={t("atlas.textAlt")} prompt={ctx.step.prompt} testId="atlas-map">
       <div style={panelStyle}>
@@ -555,7 +556,7 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
           <>
             <h3 id="atlas-available-stops">{t("atlas.availableStops")}</h3>
             <ul aria-labelledby="atlas-available-stops">
-              {items.filter((item) => !route.includes(item.id)).map((item) => (
+              {availableStops.map((item) => (
                 <li key={item.id}>
                   <span>{item.label}</span>
                   <button
@@ -567,6 +568,17 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
                 </li>
               ))}
             </ul>
+            {variant.singleSwitch && availableStops.length ? (
+              <ScanControls
+                register={variant.register}
+                testId="atlas-add-scan"
+                labels={availableStops.map((item) => item.label)}
+                onSelect={(index) => {
+                  const stop = availableStops[index];
+                  if (stop) dispatch({ type: "add", id: stop.id });
+                }}
+              />
+            ) : null}
             <h3 id="atlas-itinerary">{t("atlas.itinerary")}</h3>
             {route.length === 0 ? <p>{t("atlas.emptyItinerary")}</p> : (
               <ol aria-label={t("atlas.itinerary")}>

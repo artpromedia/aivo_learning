@@ -358,17 +358,29 @@ export function AtlasMapSurface({ step, onRespond, submissionPending, t, variant
   const [scanAnchor, setScanAnchor] = React.useState<number | null>(null);
   const order = itinerary.route;
   const sortedNodes = sortAtlasStops(nodes);
+  const availableStops = sortedNodes.filter((node) => !order.includes(node.id));
   return (
     <View testID="atlas-map" style={s.card}>
       {nodes.length > 0 ? (
         <>
           <Text style={s.label}>{t("domain.atlas.availableStops")}</Text>
-          {sortedNodes.filter((node) => !order.includes(node.id)).map((node) => (
+          {availableStops.map((node) => (
             <View key={node.id} style={s.rowWrap}>
               <Text style={s.seqTxt}>{node.label}</Text>
               <Pressable testID={`atlas-add-${node.id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.addStop", { label: node.label })} onPress={() => dispatch({ type: "add", id: node.id })}><Text>{t("domain.atlas.add")}</Text></Pressable>
             </View>
           ))}
+          {variant?.singleSwitch && availableStops.length ? (
+            <ScanControls
+              register={variant.register}
+              testID="atlas-add-scan"
+              labels={availableStops.map((node) => node.label)}
+              onSelect={(index) => {
+                const stop = availableStops[index];
+                if (stop) dispatch({ type: "add", id: stop.id });
+              }}
+            />
+          ) : null}
           <Text style={s.label}>{t("domain.atlas.itinerary")}</Text>
           {order.length === 0 ? <Text style={s.note}>{t("domain.atlas.emptyItinerary")}</Text> : order.map((id, index) => {
             const stop = nodes.find((node) => node.id === id);

@@ -193,6 +193,28 @@ it("keeps text-only Atlas steps submittable with an empty route", async () => {
   expect(screen.onRespond).toHaveBeenCalledWith({ route: [] });
 });
 
+it("lets single-switch users add stops through the available-stop scan controls", async () => {
+  const screen = panel("ATL-MAP@v1", {
+    routeNodes: [
+      { id: "c", label: "Cedar" },
+      { id: "a", label: "Amber" },
+      { id: "b", label: "Birch" },
+    ],
+  }, "g35", "NON_VERBAL");
+  fireEvent.press(screen.getByTestId("atlas-add-scan-next"));
+  fireEvent.press(screen.getByTestId("atlas-add-scan-select"));
+  fireEvent.press(screen.getByTestId("atlas-add-scan-next"));
+  fireEvent.press(screen.getByTestId("atlas-add-scan-select"));
+
+  const check = screen.getAllByRole("button").find((button) =>
+    button.findAllByType(require("react-native").Text).some((text) => text.props.children === "domain.check"),
+  )!;
+  expect(check.props.accessibilityState?.disabled ?? check.props.disabled).toBe(false);
+  fireEvent.press(check);
+  await act(async () => {});
+  expect(screen.onRespond).toHaveBeenCalledWith({ route: ["b", "a"] });
+});
+
 it("keeps distinct Atlas directions and text-only fallback on native", () => {
   const screen = panel("ATL-MAP@v1", { routeNodes: [{ id: "start", label: "Start" }], textSteps: ["Turn left"] });
   expect(screen.getByText("1. Turn left")).toBeTruthy();
