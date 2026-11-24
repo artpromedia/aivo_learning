@@ -65,6 +65,9 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
         <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityRole="image" accessibilityLabel={tBrand("brand")} />
         <View style={s.secure}><Icon name="lock" size={16} color={C.muted} /><Text style={s.secureText}>{t("secure")}</Text></View>
         <Text style={s.title} accessibilityRole="header">{t("createPassword")}</Text>
+        {invite?.email ? (
+          <View style={s.emailBox}><Text style={s.emailText}>{t("signingInAs")} <Text style={s.emailStrong}>{invite.email}</Text></Text></View>
+        ) : null}
 
         <MobileField label={t("createPassword")} value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("minChars", { min: minLen })} accessibilityLabel={t("createPassword")} />
         <MobileField label={t("confirmPassword")} value={confirm} onChangeText={setConfirm} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("reenter")} accessibilityLabel={t("confirmPassword")} />
