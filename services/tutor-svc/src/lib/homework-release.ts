@@ -399,8 +399,8 @@ export interface ClientExampleCardRelease {
    * empty: a card with no example line is not offered as an example); and
    * the card ids whose guided prompts and suggested replies are cleared. A
    * card that is not listed is not shown, spoken or labelled for that item.
-   * With homework-example-cards/2 (B1) no card has an example line, so
-   * `examples` is empty for every item.
+   * In homework-example-cards/3 no card carries a solved example: a cleared
+   * card's `text` is the neutral practice line every card shares.
    */
   items: Record<string, { itemId: string; examples: VerifiedExample[]; guided: string[]; suggestedReplies: string[] }>;
 }

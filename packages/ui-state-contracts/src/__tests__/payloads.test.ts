@@ -449,9 +449,9 @@ test("replies (10–11): answerWithholding is {outcome, version} only; rung on h
     }
   }
   assert.deepEqual(cards.items["2"]!.examples, [], "a card that did not clear is simply not listed");
-  // homework-example-cards/2 (B1): no card has a worked-example line, so none is ever listed.
-  assert.equal(cards.registry, "homework-example-cards/2");
-  for (const item of Object.values(cards.items)) assert.deepEqual(item.examples, []);
+  // homework-example-cards/3: no card carries a solved example; a cleared card's line is the neutral practice prompt.
+  assert.equal(cards.registry, "homework-example-cards/3");
+  assert.deepEqual(cards.items["1"]!.examples.map((e) => [e.exampleId, e.text]), [["math", "Practice this skill with a different example and details from the assigned problem."]]);
   // C2: the coaching block is versions + what was served + the checked action
   // (null for a reviewed line) — no codes, no key.
   const coaching = FIXTURE_HOMEWORK_HELP_REPLY.coaching;

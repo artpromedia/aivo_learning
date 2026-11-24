@@ -22,7 +22,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HOMEWORK_DOMAIN_CATALOG } from "../../../apps/web/src/components/learner/homework/homeworkStudioModel";
 
-const VERSION = "homework-example-cards/2";
+const VERSION = "homework-example-cards/3";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixturePath = resolve(root, "fixtures/homework-example-cards.json");
 const sourcePath = resolve(root, "src/example-cards.ts");

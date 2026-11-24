@@ -207,7 +207,7 @@ endpoint:
 ```
 exampleCards: {
   version: "homework-release/1",
-  registry: "homework-example-cards/2",
+  registry: "homework-example-cards/3",
   fallback: { kind: "neutral_question", text },
   items: { "<itemNumber>": {
       itemId,
@@ -221,13 +221,14 @@ exampleCards: {
   coach prompts are cleared for that item.
 - `registry` names the card set the server judged. If the client catalog
   differs, show the neutral question.
-- **Since B1 the live cards carry no worked example.** B1 emptied every
-  card's `parallelModel.parallelPrompt` and both clients show a neutral cue
-  in the model panel (`selectHomeworkModelCard`). The server copy was
-  regenerated from the catalog as `homework-example-cards/2`, so `examples`
-  is empty for every card and item: tutor-svc never lists a card with an
-  empty example line. `guided` and `suggestedReplies` are judged against
-  each item exactly as before (B1 did not change those strings).
+- **Since B1 the live cards carry no solved example.** In
+  `homework-example-cards/3` every card's `parallelModel.parallelPrompt` is
+  the same neutral line ("Practice this skill with a different example and details from the assigned problem.") and its steps describe the method only. The
+  server judges each card per item as before and lists it under `examples`
+  only where it clears, with `text` set to that neutral line (for example
+  the math card on "Add 3/4 and 1/8.", not on "What is 6 × 7?"). tutor-svc
+  never lists a card whose example line is empty. `guided` and
+  `suggestedReplies` are judged against each item exactly as before.
 - The card rules stay for any future card text. They are tested on a frozen
   set of answer-bearing cards that no client renders
   (`packages/answer-withholding/fixtures/homework-example-cards.answer-bearing-test-set.json`),

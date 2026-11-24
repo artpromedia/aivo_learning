@@ -116,7 +116,7 @@ table is a live-model or device result.
 | Hints: an adapted row's `scaffolding` line (both clients' hint ladders show it) | tutor-svc `withholdAnswerInGuides` at storage and `stripAnswerKeys` on every read | The field, or no field | Unit: `c3-homework-release.test.ts`; `bx07-answer-withholding.test.ts` | Covered. New in C3: tutor-svc did not judge this field before |
 | Adult guide fields (`parent_guide`, `accommodation_notes`) | Same functions, kind `guide`, read together with the row's other fields | The field, or no field | Same | Covered |
 | Paired example in chat | tutor-svc: the approved example of a `parallel_example` action is judged as an example before the turn is served | `coaching.example = { exampleId, text, disclosureVerified: true }`, present only when cleared | Stub and DB tests above; unit test | Covered |
-| Static cards: the Homework Studio worked-example panel (web `HomeworkWorkspace`, mobile `HomeworkSession`) | tutor-svc, per item, on session start, resume and state | `exampleCards.items[itemNumber].examples[]` in the same verified shape. Since B1 (`homework-example-cards/2`) no live card has an example line and `examples` is empty for every item | Fixture: cards section of the shared fixture, on the answer-bearing test set. Unit: `c3-homework-release.test.ts` (both sets). Stub: state and resume route tests (live set). Pin: `apps/web/.../homeworkExampleCardsRegistry.test.ts` and `cards:check` in CI | Server decision covered. The client change is B1's (section 4.2); **neither client was rendered here** |
+| Static cards: the Homework Studio worked-example panel (web `HomeworkWorkspace`, mobile `HomeworkSession`) | tutor-svc, per item, on session start, resume and state | `exampleCards.items[itemNumber].examples[]` in the same verified shape. Since B1 no live card has a solved example; in `homework-example-cards/3` a cleared card's `text` is the shared neutral practice line | Fixture: cards section of the shared fixture, on the answer-bearing test set. Unit: `c3-homework-release.test.ts` (both sets). Stub: state and resume route tests (live set). Pin: `apps/web/.../homeworkExampleCardsRegistry.test.ts` and `cards:check` in CI | Server decision covered. The client change is B1's (section 4.2); **neither client was rendered here** |
 | Suggested replies (the catalog's coach prompts) and guided prompts | tutor-svc, per item, same block | `exampleCards.items[n].suggestedReplies`, `.guided` (card ids) | Fixture and stub | Server decision covered. Client rendering not changed here |
 | Dynamic cards and captions | The decision judges caption and card parts with the text they belong to | Not applicable today: tutor-svc sends no server-built card or caption for homework chat | Fixture: `result_only_in_a_card_caption` | Rule covered by fixture. No production producer exists to wire |
 | Audio / TTS | Both clients speak text on the device. `release.channels` and `release.textDigest` say the cleared string is the only one cleared for speech | `release` on every helper turn | Fixture: three parity cases. Stub: digest equals the served text | Rule and wire contract covered. **Device audio not run** |
@@ -201,12 +201,12 @@ endpoint.
 ```jsonc
 "exampleCards": {
   "version": "homework-release/1",
-  "registry": "homework-example-cards/2",
+  "registry": "homework-example-cards/3",
   "fallback": { "kind": "neutral_question", "text": "Let's read the problem again slowly. What is it asking you to find?" },
   "items": {
     "4": {
       "itemId": "hw:<assignmentId>:4:<digest>",
-      "examples": [],
+      "examples": [{ "exampleId": "math", "text": "Practice this skill with a different example and details from the assigned problem.", "disclosureVerified": true }],
       "guided": ["math", "reading", "…"],
       "suggestedReplies": ["math", "reading", "…"]
     },
@@ -219,22 +219,25 @@ With a card set whose cards carry a worked example (the answer-bearing test
 set below), a cleared card is listed as
 `{ "exampleId": "math", "text": "<the card's example line>", "disclosureVerified": true }`.
 
-**After B1 (`homework-example-cards/2`).** B1 removed the solved worked example
-from every Homework Studio card: each card's `parallelModel.parallelPrompt` is
-the empty string, and both clients (web `HomeworkWorkspace`, mobile
-`HomeworkSession`) now show a neutral cue in the model panel unless a card is
-marked `disclosureVerified` with matching skill tags (`selectHomeworkModelCard`;
-no card is).
-The server copy was regenerated from the catalog and bumped to
-`homework-example-cards/2`. So, today:
+**After B1 (`homework-example-cards/3`).** B1 removed the solved worked
+example from every Homework Studio card (`homework-example-cards/2` had an
+empty `parallelModel.parallelPrompt` on every card). A follow-up front-end
+commit ("preserve neutral homework model prompts") gave every card the same
+neutral line instead: "Practice this skill with a different example and details from the assigned problem.". The steps describe the method and name no value
+from any problem. The server copy was regenerated from the catalog and bumped
+to `homework-example-cards/3`. So, today:
 
-- `examples` is empty for every item. tutor-svc never lists a card whose
-  example line is empty (`homeworkExampleCardRelease`), and the decision
-  itself withholds such a panel (an empty part is a malformed candidate).
+- A card's example panel is judged per item and listed under `examples` only
+  where it clears, with that neutral line as `text`. In the route tests the
+  math card clears on the two fraction items and on neither the times-table
+  nor the mammal item. tutor-svc still never lists a card whose example line
+  is empty (`homeworkExampleCardRelease`), and the decision withholds such a
+  panel (an empty part is a malformed candidate); a unit test keeps that
+  guard covered with a blanked card set.
 - `guided` and `suggestedReplies` are judged against each item exactly as
   before: B1 did not change those strings, and the decisions on them are the
   same as on the pre-B1 cards (CR-D's per-card withholds included).
-- `registry` is `homework-example-cards/2`.
+- `registry` is `homework-example-cards/3`.
 
 **The rules stay, for any future card text.** `decideExampleCard` and
 `clearedExampleCards` take the card set as an optional last argument (default:
@@ -397,7 +400,7 @@ Nothing stored is rewritten. A turn stored since gets the same verdict again.
 ### 7.2 A card that carries the answer
 
 *After B1 (section 4.2):* the live wellness card no longer has that line, and
-no live card has a worked example. The rules below are unchanged and are
+no live card has a solved example (only the shared neutral practice line). The rules below are unchanged and are
 tested on the answer-bearing test set, which keeps the card as it was; on the
 live cards they still judge the guided prompts and suggested replies, and
 would judge any example line a card is given again.
