@@ -21,7 +21,7 @@ production or a device.
 | --- | --- | --- | --- |
 | R1 listening stimulus | In progress | CR-A | `payload.stimulus` as requested |
 | R2 rhythm calibration | Merged | C6 | `bankedResponse.status = "uncalibrated"` |
-| R3 practice runner | Not built | none yet | see R3 |
+| R3 practice runner | In progress | CR-B | route as requested, plus a source digest |
 | R4 domain draft restore | In progress | C5, CR-A | resume field is `taskSupport.drafts[stepId]`, not `taskDrafts` |
 | R5 work receipt | Merged, two fields in progress | C5, CR-A | `workReceipt.status`, not `receipt.disposition` |
 | R6 kindergarten artifacts | Merged; no photo upload path | C13 | `artifactRef` is a `learner-work/v1` reference; see R6 |
@@ -31,6 +31,8 @@ production or a device.
 | R10 Today resume target | In progress | CR-C | `resume` on the Today target |
 | R11 secondary evidence forms | Not started | C17, C8, C22–C24 | waits on C9 |
 | R12 unscored skip or defer | In progress | C6, CR-A | on `POST …/answer`, not a new route |
+| R13 generated studio task | In progress | C9 | `studioTask`, contract `aivo.studio-task.v1` as requested |
+| R14 studio response, review, resume | Not started | C16, C17 | stored through the existing draft and answer routes; see R14 |
 
 ## Merged contracts
 
@@ -468,15 +470,71 @@ is `access_need` here. CR-A is extending this to every banked domain schema,
 including ATL-MAP, and confirming that it records a `skipped` work receipt and
 no attempt.
 
+### R3. Scoped practice runner (CR-B)
+
+Target: `POST /api/learning/lesson-shell/:sessionId/practice-run
+{ stepId, binding, code, runToken }` returning the `runToken`, a digest of the
+source that ran, a status and truncated `stdout` and `stderr`. It runs the
+visible example only, never private tests, and writes no attempt, statistics or
+mastery. If the existing runner cannot do that safely, the route will return an
+honest unavailable state. Until it merges, keep the unscored "predict the
+output" field.
+
+### R13. Generated studio task (C9)
+
+The served step will carry `studioTask` with contract `aivo.studio-task.v1`,
+in the shape the frontend's `parseStudioTaskV1` expects. No key, answer, rubric
+or threshold is sent in any field, and the served option order will not be the
+keyed order for `order` and `board`.
+
+- `evidence` is a ceiling, not a verdict: `"practice"` never counts,
+  `"observed"` is supported at most, `"review"` is kept for review or scoring.
+- `transfer` names a fresh task with a different id and stimulus.
+- `taskId` and `version` are stable for the served content version, so a saved
+  draft can be restored and a changed version is detectable.
+- A generated activity with no faithful mapping to the seven actions is served
+  without `studioTask`, and the client keeps its existing renderer.
+
+The mapping from generated template kind to action, and one validated example
+per action, will be added here when C9 merges. Generation is driven by the
+learner's learning profile and, where present, IEP goals.
+
+Whether learners receive generated tasks at all depends on the serving mode.
+Staging and production are pinned to authored lessons until a generated-lesson
+evaluation is run and its scorecard sealed (see C10). The field will be absent
+on authored lessons.
+
+### R14. Studio response, review and resume (C16, C17)
+
+Not started; these orders wait on C9. The backend position is:
+
+- The `StudioResponse` union is accepted as requested, as a validated value
+  with version `aivo.studio-response.v1`.
+- There is one durable work store and one receipt. A studio draft is saved
+  through `PUT /api/learning/lesson-shell/:sessionId/task-draft` and a studio
+  submission through `POST …/answer`, and both return the `learner-work/v1`
+  receipt described under R5. `studio-draft` and `studio-review` may be added
+  as thin wrappers over those transactions; the as-built routes will be stated
+  here.
+- The four requested dispositions map onto receipt statuses:
+
+| Requested | `workReceipt.status` | Reason |
+| --- | --- | --- |
+| `practice` | `unassessed` | practice only |
+| `observed` | `supported` | adult or partner observation |
+| `pending_review` | `submitted` | review pending |
+| `independent` | `independent` | fresh eligible evidence |
+
+- The server owns correctness and eligibility. An unchanged seed, an
+  accommodation alone or an observation never yields `independent`.
+  `strokeCount` is never evidence. A `declined` observation is never a wrong
+  answer.
+- Today resume (R10) reads the same saved draft.
+
+Until this merges, keep saving to the device and label the work Practice or
+Saved for review.
+
 ## Not built
-
-### R3. Scoped practice runner (PIX-CODE)
-
-No backend order covered a practice-run endpoint. learning-svc already has a
-code-run client used by the assessed submission, so the endpoint is feasible.
-It will be built after the current batch as
-`POST /api/learning/lesson-shell/:sessionId/practice-run`. Until then, keep the
-unscored "predict the output" field.
 
 ### R11. Secondary evidence forms (C17, then C8 and C22–C24)
 
