@@ -762,6 +762,15 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/lesson-shell/prepare" },
     { method: "GET", pattern: "/api/learning/lesson-shell/summaries/:param" },
     { method: "GET", pattern: "/api/learning/lesson-shell/tutors" },
+    // LS-3: the aivo.lesson.v1 studio documents (@aivo/lesson-studio). The
+    // internal assignment route is service-only and is not listed.
+    { method: "POST", pattern: "/api/learning/lesson-studio/check" },
+    { method: "POST", pattern: "/api/learning/lesson-studio/delivery" },
+    { method: "POST", pattern: "/api/learning/lesson-studio/journey" },
+    { method: "POST", pattern: "/api/learning/lesson-studio/journey/advance" },
+    { method: "POST", pattern: "/api/learning/lesson-studio/prepare" },
+    { method: "POST", pattern: "/api/learning/lesson-studio/work" },
+    { method: "PUT", pattern: "/api/learning/lesson-studio/work" },
     { method: "PUT", pattern: "/api/learning/media/:param/content" }, // MANUAL_REVIEW
     { method: "PATCH", pattern: "/api/learning/milestones/:param" },
     { method: "GET", pattern: "/api/learning/offline/catalog" },

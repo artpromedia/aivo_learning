@@ -1,0 +1,401 @@
+/**
+ * aivo.lesson.v1 studio work: the step ledger, the save transition, the
+ * check's scorer and verdict, and the journey cursor (order LS-3). Pure:
+ * the routes read and write the rows and call these under the session lock.
+ *
+ * Container. A studio generation's work lives in the lesson session the
+ * publication transaction created for it (`lesson_sessions`, with
+ * `session_data.format = "LESSON_STUDIO_V1"`). That row is what Today binds
+ * to (`task_occurrence_id`, `assignment_id`), what usage metering and the
+ * completion projection read, and what learning-svc exports and erases; the
+ * check attempts are `lesson_shell_events` rows of that session (event type
+ * `studio_check`, the attempt key as `client_event_id`), under the same
+ * export and erasure. The ledger of each step (revisions, digests, the
+ * checked attempt and the receipts, all `learner-work/v1`) is in
+ * `session_data.studio.steps`, keyed by the step's own occurrence.
+ *
+ * Strokes. The screens' `Session` is kept whole, strokes included, in
+ * `lesson_studio_step_work` (one row per session and step occurrence, at
+ * most 512 KiB, tenant-isolated, under the erasure fence, exported and
+ * erased with the learner's learning data). The scratch-pad artifact store
+ * is not used: its artifacts are page strokes with pressure in a scratch-pad
+ * session, an artifact part is work only with a learner-confirmed
+ * interpretation, and C5 refuses a check over an unconfirmed one, so a
+ * sketch stored there could never be checked. A sketch is never scored
+ * here anyway (no scorer reads strokes; `strokeCount` is never evidence).
+ */
+import { createHash } from "node:crypto";
+import {
+  LEARNER_WORK_CONTRACT_VERSION,
+  classifyLearnerWork,
+  learnerWorkAssistance,
+  learnerWorkEvidenceOutcome,
+  scoreConstructedResponse,
+  studioResponseToLearnerWork,
+  canonicalLearnerWorkResponse,
+  type ConstructedResponseDefinition,
+  type LearnerWork,
+  type LearnerWorkReceipt,
+  type LearnerWorkResponseMode,
+  type LearnerWorkVerdictFacts,
+} from "@aivo/lesson-shell";
+import {
+  learnerWorkInputModeFor,
+  studioCheckStatusFor,
+  studioResponseFromWork,
+  studioTransferOffered,
+  studioWorkShowsWork,
+  type StudioCheck,
+  type StudioEvidenceCeiling,
+  type StudioResponseMode,
+  type StudioSession,
+  type StudioSubmittedWork,
+  type StudioWork,
+} from "@aivo/lesson-studio";
+import type { ServedLessonDelivery } from "./generated-studio-v1/src/core/projectServedLesson.js";
+import type { StudioHostKey } from "./lesson-studio-plan.js";
+
+export const STUDIO_HOST_KEY_SCORER = "aivo.studio-host-key/1" as const;
+export const STUDIO_CHECK_EVENT = "studio_check" as const;
+export const STUDIO_ADVANCE_EVENT = "studio_advance" as const;
+export const STUDIO_COMPLETION_EVENT = "studio_completion" as const;
+
+const sha = (value: string) => `sha256:${createHash("sha256").update(value).digest("hex")}`;
+
+export function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .filter((key) => record[key] !== undefined)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonical(record[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/* --------------------------------- Ledger --------------------------------- */
+
+export interface StudioCheckedAttempt {
+  attemptKey: string;
+  revision: number;
+  workDigest: string | null;
+  receipt: LearnerWorkReceipt;
+  check: StudioCheck;
+  hintUsed: boolean;
+  at: string;
+}
+
+export interface StudioStepLedger {
+  /** The saved revision of the step's Session (0 = nothing saved). */
+  revision: number;
+  savedAt: string | null;
+  /** Digest of the learner-owned part of the saved Session: a retried save is recognised by it. */
+  sessionDigest: string | null;
+  /** The learner-work/v1 digest of the saved `work` (what a check reads). */
+  workDigest: string | null;
+  inputMode?: LearnerWorkResponseMode;
+  hintUsed: boolean;
+  /** The latest checked attempt. */
+  checked: StudioCheckedAttempt | null;
+  /** The first checked attempt (the screens' `first`). */
+  first: { attemptKey: string } | null;
+  attempts: number;
+}
+
+export function emptyLedger(): StudioStepLedger {
+  return { revision: 0, savedAt: null, sessionDigest: null, workDigest: null, hintUsed: false, checked: null, first: null, attempts: 0 };
+}
+
+export function ledgerOf(steps: Record<string, unknown> | undefined, occurrenceId: string): StudioStepLedger {
+  const raw = steps?.[occurrenceId] as StudioStepLedger | undefined;
+  return raw && typeof raw === "object" ? { ...emptyLedger(), ...raw } : emptyLedger();
+}
+
+/** The learner-owned part of a Session (the server owns `check`, `first`, `last`). */
+export function learnerOwned(session: StudioSession): Omit<StudioSession, "check" | "first" | "last"> {
+  const { check: _c, first: _f, last: _l, ...rest } = session;
+  void _c;
+  void _f;
+  void _l;
+  return rest;
+}
+
+export const sessionDigestOf = (session: StudioSession): string => sha(canonical(learnerOwned(session)));
+
+/** The submitted form of a Work: no private source marks. */
+export function submittedWork(work: StudioWork): StudioSubmittedWork {
+  const { sourceMarks: _s, ...rest } = work;
+  void _s;
+  return rest;
+}
+
+/* ----------------------------- learner-work/v1 ---------------------------- */
+
+export interface StudioStepFacts {
+  delivery: ServedLessonDelivery;
+  stepIndex: number;
+  evidence: StudioEvidenceCeiling;
+  lessonSessionId: string;
+  planVersion: number;
+}
+
+/**
+ * The learner-work/v1 envelope of a step's work, through the C17 adapter
+ * (`studioResponseFromWork`, then `studioResponseToLearnerWork`). Null when
+ * the work has no faithful value in the response union (it stays in the
+ * stored Session).
+ */
+export function learnerWorkOf(step: StudioStepFacts, work: StudioSubmittedWork, ctx: { inputMode?: StudioResponseMode; observerRole?: "adult" | "partner" }): LearnerWork | null {
+  const studio = step.delivery.studio;
+  const response = studioResponseFromWork(studio.tool, work, { optionIds: studio.options.map((o) => o.id), ...(ctx.inputMode ? { inputMode: ctx.inputMode } : {}), ...(ctx.observerRole ? { observerRole: ctx.observerRole } : {}) });
+  if (!response) return null;
+  try {
+    return studioResponseToLearnerWork(
+      { action: studio.tool, options: studio.options.map((o) => ({ id: o.id, label: o.label })) } as never,
+      response,
+      { surfaceId: step.delivery.occurrenceId, ...(ctx.inputMode ? { responseMode: learnerWorkInputModeFor(ctx.inputMode) as LearnerWorkResponseMode } : {}) },
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** `sha256:<hex>` of the work: the learner-work/v1 response digest when it maps, else of the canonical Work. */
+export function workDigestOf(step: StudioStepFacts, work: StudioSubmittedWork, ctx: { inputMode?: StudioResponseMode; observerRole?: "adult" | "partner" }): string {
+  const envelope = learnerWorkOf(step, work, ctx);
+  return envelope ? sha(canonicalLearnerWorkResponse(envelope)) : sha(canonical({ contract: "aivo.lesson-work.v1/work", work }));
+}
+
+const receiptMode = (mode: StudioResponseMode | undefined): { inputMode?: LearnerWorkResponseMode } => (mode ? { inputMode: learnerWorkInputModeFor(mode) as LearnerWorkResponseMode } : {});
+
+export function draftReceipt(step: StudioStepFacts, ledger: StudioStepLedger, status: "draft" | "conflict", reasonCode: string | null, now: string): LearnerWorkReceipt {
+  return {
+    contractVersion: LEARNER_WORK_CONTRACT_VERSION,
+    status,
+    lessonSessionId: step.lessonSessionId,
+    stepId: step.delivery.occurrenceId,
+    binding: { itemKey: null, itemVersion: null, planVersion: step.planVersion },
+    revision: ledger.revision,
+    workDigest: ledger.workDigest,
+    stimulus: null,
+    attemptKey: null,
+    revisedFrom: ledger.checked ? { attemptKey: ledger.checked.attemptKey, revision: ledger.checked.revision, workDigest: ledger.checked.workDigest } : null,
+    countsTowardMastery: false,
+    reasonCode,
+    recordedAt: ledger.savedAt ?? now,
+    ...(ledger.inputMode ? { inputMode: ledger.inputMode } : {}),
+  };
+}
+
+/** The receipt of the saved work as it stands: its check's when checked and unchanged since, else the draft's. */
+export function currentReceipt(step: StudioStepFacts, ledger: StudioStepLedger, now: string): LearnerWorkReceipt | null {
+  if (ledger.revision === 0) return null;
+  if (ledger.checked && ledger.checked.workDigest === ledger.workDigest) return ledger.checked.receipt;
+  return draftReceipt(step, ledger, "draft", null, now);
+}
+
+/* --------------------------------- Scoring -------------------------------- */
+
+const lower = (text: string) => text.toLowerCase().normalize("NFKC");
+
+/** Which option each identifying entry names: exactly one option per entry, or null. */
+function mapEntries(options: ReadonlyArray<{ id: string; label: string }>, entries: readonly string[]): string[] | null {
+  const ids: string[] = [];
+  for (const entry of entries) {
+    const hits = options.filter((option) => lower(option.label).includes(lower(entry)));
+    if (hits.length !== 1) return null;
+    ids.push(hits[0]!.id);
+  }
+  return new Set(ids).size === ids.length ? ids : null;
+}
+
+/** The host quantity each option names (every option must name exactly one), or null. */
+function mapQuantities(options: ReadonlyArray<{ id: string; label: string }>, key: StudioHostKey): Map<string, number> | null {
+  if (!key.quantities?.length || options.length === 0) return null;
+  const out = new Map<string, number>();
+  for (const option of options) {
+    const hits = key.quantities.filter((q) => q.referent.some((word) => lower(option.label).includes(lower(word))));
+    if (hits.length !== 1) return null;
+    out.set(option.id, hits[0]!.value);
+  }
+  return out;
+}
+
+export type StudioScore =
+  | { scorer: null }
+  | { scorer: string; outcome: "met" | "not_met" | "outside_rubric" };
+
+/**
+ * The real scorer for a step, when one exists: the host key (`model`,
+ * `board`, `mark`, `order`) or the registered constructed-response
+ * definition (`compose`, field by field in served order). A step with
+ * neither has no scorer, and its work is never scored here.
+ */
+export function scoreStudioStep(studio: ServedLessonDelivery["studio"], work: StudioSubmittedWork, key: StudioHostKey | null, definition: ConstructedResponseDefinition | null): StudioScore {
+  const options = studio.options;
+  switch (studio.tool) {
+    case "model": {
+      const values = key ? mapQuantities(options, key) : null;
+      if (!values) return { scorer: null };
+      const met = work.recordedCounts && [...values].every(([id, value]) => (work.quantities[id] ?? 0) === value);
+      return { scorer: STUDIO_HOST_KEY_SCORER, outcome: met ? "met" : "not_met" };
+    }
+    case "board": {
+      const values = key ? mapQuantities(options, key) : null;
+      if (!values) return { scorer: null };
+      const counts = new Map<string, number>();
+      for (const piece of Object.values(work.cells)) counts.set(piece, (counts.get(piece) ?? 0) + 1);
+      const met = [...values].every(([id, value]) => (counts.get(id) ?? 0) === value);
+      return { scorer: STUDIO_HOST_KEY_SCORER, outcome: met ? "met" : "not_met" };
+    }
+    case "mark": {
+      const correct = key?.choices?.correct ? mapEntries(options, key.choices.correct) : null;
+      if (!correct) return { scorer: null };
+      const chosen = new Set(work.selected);
+      const met = chosen.size === correct.length && correct.every((id) => chosen.has(id));
+      return { scorer: STUDIO_HOST_KEY_SCORER, outcome: met ? "met" : "not_met" };
+    }
+    case "order": {
+      const sequence = key?.sequence ? mapEntries(options, key.sequence) : null;
+      if (!sequence || sequence.length !== options.length) return { scorer: null };
+      const met = work.ordered.length === sequence.length && sequence.every((id, index) => work.ordered[index] === id);
+      return { scorer: STUDIO_HOST_KEY_SCORER, outcome: met ? "met" : "not_met" };
+    }
+    case "compose": {
+      if (!definition) return { scorer: null };
+      const fields = definition.fields;
+      if (fields.length !== options.length || fields.some((f) => f.kind !== "text" && f.kind !== "number")) return { scorer: null };
+      const values = Object.fromEntries(fields.map((field, index) => [field.id, { kind: field.kind, value: work.fields[options[index]!.id] ?? "" }]));
+      const score = scoreConstructedResponse(definition, { values } as never);
+      return { scorer: "constructed-response-scorer/1", outcome: score.outcome === "met" ? "met" : score.outcome === "outside_rubric" ? "outside_rubric" : "not_met" };
+    }
+    default:
+      return { scorer: null };
+  }
+}
+
+/* --------------------------------- Verdict -------------------------------- */
+
+export interface StudioVerdictInput {
+  step: StudioStepFacts;
+  work: StudioSubmittedWork;
+  ledger: StudioStepLedger;
+  attemptKey: string;
+  hintUsed: boolean;
+  inputMode?: StudioResponseMode;
+  /** Who is checking: the learner, or an adult (who alone may record an observation). */
+  callerIsLearner: boolean;
+  key: StudioHostKey | null;
+  definition: ConstructedResponseDefinition | null;
+  rubricId: string;
+  now: string;
+}
+
+export interface StudioVerdict {
+  /** False: nothing to check, no attempt recorded. */
+  attempt: boolean;
+  receipt: LearnerWorkReceipt;
+  check: StudioCheck;
+  workDigest: string | null;
+  scorer: string | null;
+  /** The learner-work/v1 envelope that was checked, when the work maps. */
+  envelope: LearnerWork | null;
+}
+
+/**
+ * The verdict on the STORED work of one step. Never reads a request body:
+ * the route has already required the request's work to be the stored
+ * revision. Rules kept from C5, C17 and CR-A: a step is scored only with a
+ * real scorer; without one the work is practice or pending review by the
+ * step's evidence ceiling; an observation is supported at most and only from
+ * an adult; the learner's own report on an observe step waits for review;
+ * blank work (an untouched surface, unrecorded counters, an unchanged
+ * starter) records no attempt; a hint or an earlier checked attempt makes a
+ * met response supported, never independent.
+ */
+export function studioVerdict(input: StudioVerdictInput): StudioVerdict {
+  const { step, work, ledger } = input;
+  const studio = step.delivery.studio;
+  const observer = studio.tool === "observe" && !input.callerIsLearner && work.support !== "" ? ("adult" as const) : undefined;
+  const envelope = learnerWorkOf(step, work, { ...(input.inputMode ? { inputMode: input.inputMode } : {}), ...(observer ? { observerRole: observer } : {}) });
+  const workDigest = ledger.workDigest;
+  if (!studioWorkShowsWork(studio.tool, work)) {
+    return { attempt: false, receipt: { ...draftReceipt(step, ledger, "draft", null, input.now) }, check: { status: "empty", message: "" }, workDigest, scorer: null, envelope };
+  }
+  const priorAttempts = ledger.attempts;
+  const hintsUsed = input.hintUsed ? 1 : 0;
+  const assistance = learnerWorkAssistance({ hintsUsed, priorAttempts, answerExposed: false, adultObservation: Boolean(observer), inputMode: input.inputMode ? learnerWorkInputModeFor(input.inputMode) : null });
+  const base: Omit<LearnerWorkVerdictFacts, "result" | "masteryDelta"> = { hintsUsed, priorAttempts, answerExposed: false, practiceOnly: false, disposition: "response", ...(assistance ? { assistance } : {}) };
+  let facts: LearnerWorkVerdictFacts;
+  let scorer: string | null = null;
+  if (step.evidence === "practice") {
+    facts = { ...base, result: "recorded", masteryDelta: 0, validity: "unscored", reasonCode: "practice_only", countsTowardMastery: false };
+  } else if (studio.tool === "observe") {
+    // An adult's record is an observation; the learner's own report waits for an adult to review it.
+    facts = observer
+      ? { ...base, result: "recorded", masteryDelta: 0, reasonCode: "assisted_observation", countsTowardMastery: false }
+      : { ...base, result: "accepted", masteryDelta: 0, reasonCode: "adult_review_pending", countsTowardMastery: false };
+  } else {
+    const score = scoreStudioStep(studio, work, input.key, input.definition);
+    if (score.scorer === null) {
+      facts = { ...base, result: "accepted", masteryDelta: 0, reasonCode: "adult_review_pending", countsTowardMastery: false };
+    } else if (score.outcome === "outside_rubric") {
+      scorer = score.scorer;
+      facts = { ...base, result: "accepted", masteryDelta: 0, reasonCode: "outside_rubric_review", countsTowardMastery: false };
+    } else {
+      scorer = score.scorer;
+      const met = score.outcome === "met";
+      facts = { ...base, result: met ? "correct" : "incorrect", masteryDelta: met ? 1 : 0, reasonCode: met ? null : "criteria_not_met", countsTowardMastery: met };
+    }
+  }
+  const classified = classifyLearnerWork(facts);
+  const receiptCore: LearnerWorkReceipt = {
+    contractVersion: LEARNER_WORK_CONTRACT_VERSION,
+    status: classified.status,
+    lessonSessionId: step.lessonSessionId,
+    stepId: step.delivery.occurrenceId,
+    binding: { itemKey: null, itemVersion: null, planVersion: step.planVersion },
+    revision: ledger.revision,
+    workDigest,
+    stimulus: null,
+    attemptKey: input.attemptKey,
+    revisedFrom: ledger.checked ? { attemptKey: ledger.checked.attemptKey, revision: ledger.checked.revision, workDigest: ledger.checked.workDigest } : null,
+    countsTowardMastery: classified.countsTowardMastery,
+    reasonCode: classified.reasonCode,
+    recordedAt: input.now,
+    ...(assistance ? { assistance } : {}),
+    ...receiptMode(input.inputMode),
+  };
+  const receipt: LearnerWorkReceipt = {
+    ...receiptCore,
+    evidence: {
+      outcome: learnerWorkEvidenceOutcome(receiptCore),
+      content: { kind: "studio_task", id: `${step.delivery.generationId}/${studio.id}`.slice(0, 200), version: 1 },
+      servedDigest: sha(canonical(step.delivery)),
+      rubricId: input.rubricId,
+      scorer,
+      method: {
+        surfaceId: step.delivery.occurrenceId.slice(0, 200),
+        carrier: studio.tool,
+        mode: input.inputMode ? (learnerWorkInputModeFor(input.inputMode) as LearnerWorkResponseMode) : null,
+        route: input.inputMode && step.delivery.presentation.inputModes.includes(input.inputMode) ? "primary" : "other",
+      },
+    },
+  };
+  const status = studioCheckStatusFor(receipt);
+  // One cue: the step's own reviewed feedback, a question about the learner's work. It states no result.
+  return { attempt: true, receipt, check: { status, message: status === "empty" ? "" : studio.feedback }, workDigest, scorer, envelope };
+}
+
+export { studioTransferOffered };
+
+/* --------------------------------- Journey -------------------------------- */
+
+/** Whether the saved work of a step has a checked attempt the cursor may advance on. */
+export function stepAdvanceable(ledger: StudioStepLedger): boolean {
+  if (!ledger.checked || ledger.checked.workDigest !== ledger.workDigest) return false;
+  const status = ledger.checked.check.status;
+  return status === "matched" || status === "review";
+}

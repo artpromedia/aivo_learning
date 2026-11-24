@@ -1759,6 +1759,10 @@
           "minCases": 11
         },
         {
+          "file": "tests/ls3-studio-work.integration.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "tests/ls3-studio-generation.integration.test.ts",
           "minCases": 13
         }
