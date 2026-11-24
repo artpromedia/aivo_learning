@@ -16,7 +16,10 @@ implementation is a fetch and a property read.
 Nothing here has run against a live model, a deployed service or a device. The
 example is built from the authoring kit's `growth-table` and `growth-pieces`
 lessons, which are authored fixtures and not model output. Every identifier and
-learner entry in it is synthetic.
+learner entry in it is synthetic. The routes below are served by learning-svc
+(order LS-3) and exercised by its Postgres suites
+(`services/learning-svc/tests/ls3-studio-*.integration.test.ts`) with ai-svc
+stubbed; that is the only evidence behind them.
 
 ## Status
 
@@ -26,15 +29,71 @@ learner entry in it is synthetic.
 | Step identity and the step key | Final |
 | How a check and an outcome are read from the receipt | Final |
 | Error codes, HTTP statuses, retry rule, client action | Final |
-| Route paths and HTTP methods | Waiting on the service wiring |
-| How the client is handed the sequence (the launch from Today or an assignment link) | Waiting on the service wiring |
-| Which studio steps the server can verify at check time (so which can return `independent`) | Waiting on the service wiring |
-| Values of `lessonSessionId`, `binding` and `workDigest` inside the receipt | Waiting on the service wiring; the receipt shape is the merged one and does not change |
-| Today resume target for a studio occurrence (R10) | Waiting on the service wiring |
-| Asset delivery (how a `uri` in a step is authorized and served) | Waiting on the service wiring |
+| Route paths and HTTP methods | Final (see "Routes") |
+| How the client is handed the sequence (the launch from Today or an assignment link) | Final (see "Routes": prepare) |
+| Which studio steps the server can verify at check time (so which can return `independent`) | Final (see "Which steps can be independent") |
+| Values of `lessonSessionId`, `binding` and `workDigest` inside the receipt | Final (see "Receipt values") |
+| Today resume target for a studio occurrence (R10) | Final (built; see section 9) |
+| Asset delivery (how a `uri` in a step is authorized and served) | Authorization final: a `uri` comes only from the assignment's resource map, `ready` entries only, and an audio entry only when every clip carries its text equivalent. Serving the media files themselves is the host's existing static or media route and is not part of this contract |
 
-No route exists yet. When the routes are added, this file gains their paths and
-nothing else in it should need to change.
+## Routes
+
+All routes are served by learning-svc behind the web BFF
+(`apps/web/src/lib/services/bff-allowlist.ts`). They authenticate and
+authorize exactly as the lesson-shell routes do (a signed-in learner, or an
+adult or service the learner's relationships allow; "write" for a change),
+re-read the consent gate (an approved brain state, a governing profile whose
+authority is not withdrawn) and, on prepare, the entitlement and weekly
+usage. Every refusal is an `aivo.lesson-error.v1` body.
+
+| Port | Method and path | Request body | Reply |
+| --- | --- | --- | --- |
+| open the sequence | `POST /api/learning/lesson-studio/prepare` | `{ learnerId, assignmentId, occurrenceId }` or `{ learnerId, taskOccurrenceId }`; optional `expectedGenerationId` (the generation you hold), optional `requestedInputModes` | `aivo.lesson-sequence.v1` |
+| `ServedLessonHost.resolve` | `POST /api/learning/lesson-studio/delivery` | `lessonDeliveryRequestSchema` | `aivo.lesson-delivery.v1` |
+| `StudioPorts.load` | `POST /api/learning/lesson-studio/work` | `lessonWorkLoadRequestSchema` | `lessonWorkDocumentSchema` |
+| `StudioPorts.save` | `PUT /api/learning/lesson-studio/work` | `lessonWorkSaveRequestSchema` | `lessonWorkSaveResponseSchema` |
+| `StudioPorts.check` | `POST /api/learning/lesson-studio/check` | `lessonCheckRequestSchema` | `lessonCheckResponseSchema` |
+| `LessonJourneyHost.load` | `POST /api/learning/lesson-studio/journey` | `lessonJourneyLoadRequestSchema` | `aivo.lesson-journey.v1` |
+| `LessonJourneyHost.advance` | `POST /api/learning/lesson-studio/journey/advance` | `lessonJourneyAdvanceRequestSchema` | `aivo.lesson-journey.v1` |
+
+Prepare generates once per authorized occurrence and returns the accepted
+generation from then on, on every device and after every restart. It never
+regenerates over a stored generation: a missing record is
+`generation_not_found`, an altered one `lesson_generation_withheld`. The
+assignment occurrence is authorized by the host first (a service-only route,
+not for clients). `requestedInputModes` can only narrow: a mode outside the
+approved plan is `response_mode_not_permitted` and nothing is generated.
+
+### Which steps can be independent
+
+A check returns `independent` only for a step that has a real scorer and is
+not a practice step:
+
+- `model`, `board`, `mark`, `order`: when the host's key for the assignment
+  names every counter, piece, correct choice or tile of the step;
+- `compose`: when the rubric names a registered constructed-response
+  definition whose text or number fields match the step's fields in order;
+- never `sketch` (strokes are never evidence) and never `observe` (an adult's
+  record is `supported` with `assisted_observation` at most; the learner's
+  own report is `submitted` with `adult_review_pending`);
+- never a step the host marked as practice (`unassessed`, `practice_only`).
+
+Every other step's checked work is `submitted` with `adult_review_pending`.
+A hint, an earlier checked attempt on the step, or work that is not the
+saved revision never yields `independent`.
+
+### Receipt values
+
+- `lessonSessionId`: the lesson session that holds the generation's work. It
+  is the same for every step of one generation, and a new generation of the
+  same occurrence has a new one.
+- `stepId`: the step's own occurrence id (`occurrenceId` of its step request).
+- `binding`: `{ itemKey: null, itemVersion: null, planVersion }`, where
+  `planVersion` is the assignment's approval version (1, then 2 after a
+  re-authorization).
+- `workDigest`: `sha256:<hex>` of the saved work's `learner-work/v1` envelope
+  (through `studioResponseFromWork`), or of the canonical `Work` when it has
+  no value in the response union.
 
 ## Documents
 
@@ -150,9 +209,10 @@ one synthetic learner scope through the `growth-table` sequence, and uses the
   `compose`; `board` then `compose`), in the materials and in the approved
   presentation.
 
-How the client asks for the sequence is not settled. It will come from the
-existing authorized launch (the Today occurrence or an assignment link), and
-the client will send `expectedGenerationId` when it already holds one.
+The client asks for the sequence with `POST /api/learning/lesson-studio/prepare`
+from the existing authorized launch: the assignment occurrence it was given, or
+the Today occurrence (`taskOccurrenceId`). It sends `expectedGenerationId` when
+it already holds one; a superseded one is answered with `stale_generation`.
 
 ### 2. Resolve a step
 
@@ -354,7 +414,10 @@ and its `workRevision` is that step's `workRevision` in the journey document.
 Today is a pointer for the Today screen. The journey document is the
 authority: when the two disagree, follow the journey. `contentChanged: true`
 on Today corresponds to `stale_generation` or `profile_revision_changed`
-here. This mapping is not built yet.
+here. This mapping is built (`GET /api/learning/lesson-shell/today-resume`;
+`services/learning-svc/src/services/lesson-studio-resume.ts`). A studio
+target describes no part of the saved work: `artifactSummary` is null and
+`artifactParts` is empty.
 
 ### 10. An independent outcome
 
@@ -364,7 +427,7 @@ This is the reply when the server verified the saved work against the rubric
 and recorded no help: `workReceipt.status: "independent"`,
 `countsTowardMastery: true`, `check.status: "matched"`. The example shows the
 shape on step 2 of the `growth-pieces` sequence. Which steps the server can
-verify at check time is decided by the service wiring.
+verify at check time is in "Which steps can be independent" above.
 
 ## Reading the receipt
 
