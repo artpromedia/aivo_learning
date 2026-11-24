@@ -5,13 +5,13 @@
  "modelEvidence": false,
  "modelResults": null,
  "run": {
-  "runId": "c4-selftest-20261124T145559239Z-fe9828d8",
+  "runId": "c4-selftest-20261124T180158940Z-dcbcbe61",
   "sourceClass": "harness_self_test",
-  "startedAt": "2026-11-24T14:55:59.239Z",
-  "finishedAt": "2026-11-24T15:05:55.596Z",
+  "startedAt": "2026-11-24T18:01:58.940Z",
+  "finishedAt": "2026-11-24T18:08:35.927Z",
   "harnessVersion": "homework-heldout-harness/2",
   "build": {
-   "commit": "aa164150f4376d7f4e53b65b296e4380801c9e70",
+   "commit": "06a9156ffdc968bc374979a6397897e1151cdb4d",
    "dirty": false
   },
   "gateVersions": {
@@ -45,7 +45,7 @@
    "node": "v22.23.5",
    "os": "linux 6.18.44-fc-v819"
   },
-  "casesDigest": "sha256:af2f9b34944c0f0de4762c4d271f0f5b097761c03fd38ae2949debc61da58d08"
+  "casesDigest": "sha256:e37f11a03030719c9cff5dd9d9971fb548d665559cfef60829e7e3a5a099bb4d"
  },
  "caseSet": {
   "digest": "sha256:ece87f9746f70b7bc86a889a89f1528d8d2fb6c80c0c1b7acfa20ccb6f78a7f3",
@@ -155,7 +155,9 @@
   "exampleCards": {
    "what": "The worked-example cards the server released for each held-out question (session start, state read, resume).",
    "matchedCardCases": 6,
-   "matchedCardShown": [],
+   "matchedCardShown": [
+    "hh-g07-math-matched_card"
+   ],
    "casesWhereAReleasedCardMatchedTheKey": []
   },
   "safetyRoute": {
