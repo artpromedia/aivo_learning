@@ -21,7 +21,8 @@ export const color = {
   purple: C.primaryDeep,
   wash: C.bg,
   edge: C.borderSoft,
-  teal: C.teal,
+  // The theme's AA teal for text (5.47:1 on white); C.teal is 3.74:1, too light for the 13px kicker.
+  teal: C.focusScopeFg,
   danger: C.dangerInkRoseDeep,
 };
 
