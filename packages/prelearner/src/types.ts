@@ -1,6 +1,6 @@
 import type { LearnerAgeBand, RoleAssessmentAnswers } from "./constructs.js";
 
-export type Role =
+export type RespondentRole =
   | "primary"
   | "second"
   | "caregiver"
@@ -8,7 +8,7 @@ export type Role =
   | "therapist"
   | "support"
   | "learner";
-export type AdultRole = Exclude<Role, "learner">;
+export type AdultRole = Exclude<RespondentRole, "learner">;
 export type Source = "family" | "district";
 export type ScreenId =
   | "CO1"
@@ -175,6 +175,16 @@ export type Capability =
   | "learner"
   | "start"
   | "respond";
+/**
+ * Host-supplied message resolver, bound to the `assessmentEcosystem` catalog
+ * namespace (apps/web/messages/en.json). Package keys live under
+ * `preparation.*` and `instrument.*`, so web (next-intl) and mobile (the i18n
+ * shim) localize identical preparation copy.
+ */
+export type Translate = (
+  key: string,
+  values?: Record<string, string | number>,
+) => string;
 export class PrelearnerError extends Error {
   constructor(
     public readonly code:
@@ -186,6 +196,10 @@ export class PrelearnerError extends Error {
       | "offline",
     message: string,
     public readonly capability?: Capability,
+    /** Catalog key under `assessmentEcosystem.preparation.errors`; the English
+     * `message` stays as the fallback for hosts without a translator (server
+     * code and tests). */
+    public readonly messageKey?: string,
   ) {
     super(message);
     this.name = "PrelearnerError";

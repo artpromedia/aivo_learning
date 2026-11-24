@@ -40,10 +40,14 @@ runtime dependencies.
 `next-intl` is web-only, so `src/i18n.tsx` is a tiny ICU-lite shim with the same
 surface the components rely on — `useTranslations(ns)` → `t(key, vals)` +
 `t.raw(key)` — reading the shared web catalogs plus `src/messages/*.json` mobile
-overlays. Missing locale keys fall back to English. The mobile-only
-`mobileAccessAndIep`, `mobileAdultJourney` and `mobilePreparation` messages
-currently fall back to English until their translations have been reviewed;
-the web catalog audit does not count overlay fallbacks.
+overlays. Missing locale keys fall back to English per key. The mobile-only
+overlays (`mobileAccessAndIep`, `mobileAdultJourney`, `mobilePreparation`) ship
+in all ten locale files; the web catalog audit does not scan overlays, so keep
+their locale files in step with `en.json` when adding keys. Copy that comes from
+the shared `@aivo/adult-journeys` and `@aivo/prelearner` packages resolves
+through the web catalog's `adultJourneys` and `assessmentEcosystem` namespaces
+via a `Translate` function each host injects (see those packages' `ui.ts` /
+`types.ts`), so the same screens localize on web and mobile.
 
 ## States & accessibility
 

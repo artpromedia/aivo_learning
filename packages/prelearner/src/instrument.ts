@@ -15,9 +15,15 @@ import {
   type LearnerAgeBand,
   type RoleAssessmentAnswers,
 } from "./constructs.js";
-import type { AdultRole, RequestStatus, Role, ScreenId } from "./types.js";
+import type { AdultRole, RequestStatus, RespondentRole, ScreenId, Translate } from "./types.js";
+import { optSlug } from "./constructs.js";
 
-export const roleLabels: Record<Role, string> = {
+/** English source tables for the preparation display vocabulary. The catalog
+ * (`assessmentEcosystem.preparation.*`) holds the reviewed translations; the
+ * localized UIs resolve the *Key helpers below instead of reading these
+ * directly. The tables remain for the catalog's source of truth and for the
+ * web preparation workspace, which is not yet localized. */
+export const roleLabels: Record<RespondentRole, string> = {
   primary: "Primary parent",
   second: "Second parent",
   caregiver: "Caregiver",
@@ -58,6 +64,76 @@ const roleMap: Record<AdultRole, AssessorRole> = {
   therapist: "therapist",
   support: "teacher",
 };
+
+/* ── Localized display (catalog keys under `assessmentEcosystem`) ──────────────
+ * The stored answer values never translate — evidence comparability does not
+ * vary by locale — so these helpers only resolve DISPLAY text, mirroring the
+ * assessment runner's `instrument.*` key scheme exactly (sections/q/opts by
+ * optSlug, conditional questions falling back to their English wording, which
+ * the catalog deliberately does not carry). */
+
+/** Catalog key (relative to `assessmentEcosystem`) for a respondent role's display name. */
+export const roleLabelKey = (role: RespondentRole) => "preparation.roles." + role;
+/** Catalog key for a request status display name. */
+export const statusLabelKey = (status: RequestStatus) => "preparation.status." + status;
+/** Catalog key for a preparation screen's title. */
+export const screenTitleKey = (id: ScreenId) => "preparation.screens." + id;
+/** The AssessorRole whose instrument wording (and catalog keys) a respondent role uses. */
+export const assessorRoleFor = (role: AdultRole): AssessorRole => roleMap[role];
+
+const conditional = (q: Pick<ConstructQuestion, "when" | "ageBands">) =>
+  Boolean(q.when || (q.ageBands && q.ageBands.length > 0));
+
+/** Localized label and stem for a question from `sectionsFor(role, …)`. */
+export function questionCopy(
+  t: Translate,
+  role: AdultRole,
+  sectionKey: string,
+  q: ConstructQuestion,
+  learnerName: string,
+): { label: string; stem: string } {
+  if (conditional(q)) return { label: q.label, stem: q.stem };
+  const base = "instrument.q." + roleMap[role] + "." + sectionKey + "." + q.id;
+  return {
+    label: t(base + ".label", { name: learnerName }),
+    stem:
+      role === "support" && supportStems[q.id] !== undefined
+        ? t("preparation.supportStems." + q.id, { name: learnerName })
+        : t(base + ".stem", { name: learnerName }),
+  };
+}
+/** Localized display text for one option value of a question. */
+export function optionCopy(t: Translate, q: ConstructQuestion, opt: string): string {
+  if (conditional(q)) return q.optLabels?.[opt] ?? opt;
+  return t("instrument.opts." + optSlug(opt));
+}
+/** Localized `formatAnswer`: same composition, display strings from the catalog. */
+export function formatAnswerLocalized(
+  t: Translate,
+  q: ConstructQuestion,
+  cell?: ConstructAnswer,
+): string {
+  if (!cell) return "";
+  if (cell.k)
+    return KNOWLEDGE_STATES.some((choice) => choice.id === cell.k)
+      ? t("instrument.knowledge." + cell.k)
+      : "";
+  if (q.id === "EDU-SCHOOL") return formatAnswer(q, cell);
+  if (q.id === "EDU-SUBJECTS") {
+    if (!formatAnswer(q, cell)) return "";
+    const data = JSON.parse(String(cell.v)) as { subject: string; source: "home" | "school" }[];
+    return data
+      .map(
+        (item) =>
+          t("instrument.opts." + optSlug(String(item.subject))) +
+          " · " +
+          t("preparation.subjectSources." + item.source),
+      )
+      .join(", ");
+  }
+  const values = Array.isArray(cell.v) ? cell.v : cell.v ? [cell.v] : [];
+  return values.map((v) => optionCopy(t, q, v)).join(", ");
+}
 export const settingsFor = (role: AdultRole) => SETTINGS_BY_ROLE[roleMap[role]];
 export const instrumentVersionFor = (role: AdultRole) =>
   role === "support"

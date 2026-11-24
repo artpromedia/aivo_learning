@@ -29,6 +29,7 @@ import type {
   Route,
   Snapshot,
   Source,
+  Translate,
   Values,
 } from './ui';
 import type { ProgressEntry, RosterEntry } from './workspaces';
@@ -55,6 +56,10 @@ export type HostAction =
   | 'invitations.verifyEmail';
 type CommandResult = { route?: Route; message?: string };
 export interface JourneyBindings {
+  /** Message resolver for the host's `adultJourneys` catalog namespace. Every
+   * user-visible message this port produces goes through it, so the same port
+   * serves localized web and mobile hosts. */
+  t: Translate;
   getSession?: () => Promise<AdultSession | null>;
   listAccessibleLearners?: (signal?: AbortSignal) => Promise<unknown>;
   getEffectivePermissions?: (learnerId: string, signal?: AbortSignal) => Promise<unknown>;
@@ -103,34 +108,32 @@ export const journeyDependencies = {
 function ok<T>(value: T): Outcome<T> {
   return { ok: true, value };
 }
-function missing<T>(
-  dependency: string,
-  message = 'This service cannot supply the required information yet.',
-): Outcome<T> {
-  return { ok: false, reason: 'unavailable', dependency, message };
+function missing<T>(t: Translate, dependency: string, message?: string): Outcome<T> {
+  return { ok: false, reason: 'unavailable', dependency, message: message ?? t('transport.cannotSupply') };
 }
-function deny<T>(): Outcome<T> {
-  return { ok: false, reason: 'denied', message: 'This account cannot open the requested information.' };
+function deny<T>(t: Translate): Outcome<T> {
+  return { ok: false, reason: 'denied', message: t('transport.cannotOpen') };
 }
-function conflict<T>(): Outcome<T> {
+function conflict<T>(t: Translate): Outcome<T> {
   return {
     ok: false,
     reason: 'conflict',
-    message: 'Your account or this record changed. Reload to check current access.',
+    message: t('transport.recordChanged'),
   };
 }
-function signedOut<T>(): Outcome<T> {
-  return { ok: false, reason: 'signedOut', message: 'Sign in to check your current access.' };
+function signedOut<T>(t: Translate): Outcome<T> {
+  return { ok: false, reason: 'signedOut', message: t('transport.signInToCheck') };
 }
-function mappedError<T>(cause: unknown): Outcome<T> {
+function mappedError<T>(t: Translate, cause: unknown): Outcome<T> {
   const status = object(cause)?.status;
-  if (status === 401) return signedOut();
-  if (status === 403 || status === 404) return deny();
-  if (status === 409) return conflict();
-  if (status === 410) return { ok: false, reason: 'expired', message: 'This access link expired.' };
+  if (status === 401) return signedOut(t);
+  if (status === 403 || status === 404) return deny(t);
+  if (status === 409) return conflict(t);
+  if (status === 410) return { ok: false, reason: 'expired', message: t('transport.linkExpired') };
   return missing(
+    t,
     'authenticated-service-read',
-    'The service could not confirm the current information. Try again.',
+    t('transport.couldNotConfirm'),
   );
 }
 type Json = Record<string, unknown>;
@@ -213,6 +216,7 @@ async function currentScopes(
   route: Route,
   signal?: AbortSignal,
 ): Promise<Outcome<{ scopes: Scope[]; roster?: RosterEntry[]; ambiguous: boolean }>> {
+  const t = b.t;
   const scopes: Scope[] = [],
     roster: RosterEntry[] = [];
   let available = false,
@@ -225,7 +229,7 @@ async function currentScopes(
           learnerId,
           source,
           learnerName,
-          sourceName: source === 'district' ? 'District workspace' : 'Family workspace',
+          sourceName: source === 'district' ? t('transport.districtWorkspace') : t('transport.familyWorkspace'),
           relationship,
           active: true,
         },
@@ -237,7 +241,7 @@ async function currentScopes(
     return scope;
   }
   if (b.workspaceRequest && !session.schoolRoleOnly && session.emailVerified) {
-    const authContexts = await fetchAuthorityContexts(b.workspaceRequest, session.principalId, signal);
+    const authContexts = await fetchAuthorityContexts(b.workspaceRequest, t, session.principalId, signal);
     if (authContexts) {
       available = true;
       for (const row of authContexts.contexts) {
@@ -257,9 +261,9 @@ async function currentScopes(
     // established family/classroom reads. A school-only session has no fallback.
     let mine: Outcome<SchoolSeat[]>;
     try {
-      mine = await mySchoolSeats(b.workspaceRequest, session, signal);
+      mine = await mySchoolSeats(b.workspaceRequest, t, session, signal);
     } catch (cause) {
-      mine = mappedError(cause);
+      mine = mappedError(t, cause);
     }
     if (mine.ok) {
       available = true;
@@ -275,11 +279,11 @@ async function currentScopes(
     } else if (session.schoolRoleOnly) return mine;
   }
   if (session.schoolRoleOnly)
-    return available ? ok({ scopes, ambiguous: false }) : missing('school-support-service');
+    return available ? ok({ scopes, ambiguous: false }) : missing(t, 'school-support-service');
   if (session.role === 'parent' && session.emailVerified && b.getParentActivityFeed) {
     const feed = object(await b.getParentActivityFeed(session.principalId, signal)),
       children = list(feed?.learners);
-    if (!children) return missing(journeyDependencies.context);
+    if (!children) return missing(t, journeyDependencies.context);
     available = true;
     const owners = children.filter(
       (c) =>
@@ -295,7 +299,7 @@ async function currentScopes(
       const summary = object(await b.getHouseholdSummary(signal)),
         subscriptions = list(summary?.subscriptions);
       if (!valueText(summary?.householdId) || !subscriptions)
-        return missing(journeyDependencies.ownership);
+        return missing(t, journeyDependencies.ownership);
       for (const owner of owners) {
         const rows = subscriptions.filter(
           (r) =>
@@ -313,13 +317,13 @@ async function currentScopes(
         );
         if (family === district) continue;
         const source = family ? 'family' : 'district',
-          s = obtain(String(owner.id), source, String(owner.name), 'Parent of record');
+          s = obtain(String(owner.id), source, String(owner.name), t('transport.relationships.parentOfRecord'));
         s.permissions = ['Progress'];
         s.household = family
           ? {
               kind: 'owner',
-              label: 'Family subscription',
-              description: 'This learner has a current subscription in your household.',
+              label: t('transport.household.familySubscription'),
+              description: t('transport.household.familySubscriptionDescription'),
               canManage:
                 summary?.status === 'active' &&
                 rows.some(
@@ -329,8 +333,8 @@ async function currentScopes(
             }
           : {
               kind: 'sponsored',
-              label: 'School sponsorship',
-              description: 'Your learner has a current school-sponsored subscription.',
+              label: t('transport.household.schoolSponsorship'),
+              description: t('transport.household.schoolSponsorshipDescription'),
               canManage: false,
               canRequestOwnershipChange: false,
             };
@@ -353,21 +357,21 @@ async function currentScopes(
   }
   if (session.role === 'teacher' && b.listTeacherRoster) {
     const rows = list(await b.listTeacherRoster(signal));
-    if (!rows) return missing(journeyDependencies.context);
+    if (!rows) return missing(t, journeyDependencies.context);
     available = true;
     for (const r of rows) {
       const id = valueText(r.learnerId),
         name = valueText(r.learnerName);
       if (!id || !name || !['classroom', 'parent_invite', 'both'].includes(String(r.source)))
-        return missing(journeyDependencies.context);
+        return missing(t, journeyDependencies.context);
       if (r.source === 'classroom' || r.source === 'both') {
-        const s = obtain(id, 'district', name, 'Classroom teacher');
+        const s = obtain(id, 'district', name, t('transport.relationships.classroomTeacher'));
         if (!s.permissions.includes('Roster')) s.permissions.push('Roster');
         roster.push({
           learnerId: id,
           learnerName: name,
           source: 'district',
-          sourceName: 'District workspace',
+          sourceName: t('transport.districtWorkspace'),
           ...(valueText(r.classroomId) ? { classId: String(r.classroomId) } : {}),
           ...(valueText(r.classroomName) ? { className: String(r.classroomName) } : {}),
         });
@@ -381,7 +385,7 @@ async function currentScopes(
     ['teacher', 'therapist', 'caregiver', 'second'].includes(session.role)
   ) {
     const rows = list(object(await b.listAccessibleLearners(signal))?.learners);
-    if (!rows) return missing(journeyDependencies.context);
+    if (!rows) return missing(t, journeyDependencies.context);
     available = true;
     const ids = [
       ...new Set(
@@ -398,7 +402,7 @@ async function currentScopes(
     const results = await Promise.all(ids.map((id) => b.getEffectivePermissions!(id, signal)));
     for (let i = 0; i < ids.length; i++) {
       const grants = list(object(results[i])?.grants);
-      if (!grants) return missing(journeyDependencies.context);
+      if (!grants) return missing(t, journeyDependencies.context);
       for (const r of grants.filter((r) => currentGrant(r, session, ids[i]))) {
         if (!explicitDistrictGrant(r, session.role)) {
           ambiguous = true;
@@ -410,8 +414,8 @@ async function currentScopes(
           obtain(
             ids[i],
             'district',
-            'Learner ' + ids[i],
-            session.role === 'therapist' ? 'District therapist' : 'District teacher',
+            t('transport.learnerFallback', { id: ids[i] }),
+            session.role === 'therapist' ? t('transport.relationships.districtTherapist') : t('transport.relationships.districtTeacher'),
           );
         s.grants.push(String(r.id));
         for (const p of Array.isArray(r.permissions) ? r.permissions : []) {
@@ -422,7 +426,7 @@ async function currentScopes(
       }
     }
   }
-  if (!available) return missing(journeyDependencies.context);
+  if (!available) return missing(t, journeyDependencies.context);
   // The generic grant listing does not enumerate a direct parent, classroom-only
   // teacher, or independent clinical caseload comprehensively.
   if (!scopes.length && (!b.listTeacherRoster || session.role !== 'teacher')) ambiguous = true;
@@ -462,6 +466,7 @@ function mismatchedRecord(handle: string, actual: string): boolean {
   );
 }
 function guardianReceipt(
+  t: Translate,
   raw: unknown,
   route: Route,
   s: AdultSession,
@@ -478,8 +483,8 @@ function guardianReceipt(
     route.learnerId ||
     route.source
   )
-    return deny();
-  if (route.revision && route.revision !== 'entry' && row.revision !== route.revision) return conflict();
+    return deny(t);
+  if (route.revision && route.revision !== 'entry' && row.revision !== route.revision) return conflict(t);
   const statuses: Record<string, LinkResult> = {
     pending: 'active',
     withdrawn: 'withdrawn',
@@ -488,7 +493,7 @@ function guardianReceipt(
     consumed: 'consumed',
   };
   const link = statuses[String(row.requestStatus)];
-  if (!link) return deny();
+  if (!link) return deny(t);
   const ref = { recordId: handle, revision: String(row.revision) },
     context = accountContext(s);
   if (route.screen === 'INV3') return ok({ context, invitations: { kind: 'notice', ...ref, link } });
@@ -530,12 +535,13 @@ async function loadReceipt(
   s: AdultSession | null,
   signal?: AbortSignal,
 ): Promise<Outcome<Snapshot>> {
+  const t = b.t;
   const context = s ? accountContext(s) : null;
   const handle = valueText(route.recordId);
   if (!handle)
-    return missing(journeyDependencies.recipient, 'Open the original invitation to check its status.');
+    return missing(t, journeyDependencies.recipient, t('transport.openOriginalInvitation'));
   const remembered = b.getInvitationToken?.(route);
-  if (remembered && remembered === handle) return deny();
+  if (remembered && remembered === handle) return deny(t);
   const neutral = { recordId: handle, revision: route.revision || 'entry' };
   if (!s || !s.emailVerified) {
     if (route.screen === 'INV3')
@@ -551,11 +557,12 @@ async function loadReceipt(
           allowSignup: false,
         },
       });
-    return signedOut();
+    return signedOut(t);
   }
   if (b.workspaceRequest && context) {
     const authority = await resolveAuthorityReceipt(
       b.workspaceRequest,
+      t,
       route,
       context,
       handle,
@@ -577,21 +584,21 @@ async function loadReceipt(
     invitation = object(found?.invitation);
     linked = object(found?.grant);
     if (!invitation && b.getGuardianRequestStatus)
-      return guardianReceipt(await b.getGuardianRequestStatus(remembered, signal), route, s, handle);
-    if (invitation && !['token', 'consumed_token'].includes(String(invitation.matchedBy))) return deny();
+      return guardianReceipt(t, await b.getGuardianRequestStatus(remembered, signal), route, s, handle);
+    if (invitation && !['token', 'consumed_token'].includes(String(invitation.matchedBy))) return deny(t);
   } else if (!remembered && b.listMyInvitations) {
     const rows = list(object(await b.listMyInvitations({ status: 'all' }))?.invitations);
-    if (!rows) return missing(journeyDependencies.recipient);
+    if (!rows) return missing(t, journeyDependencies.recipient);
     invitation = rows.find((r) => r.id === handle);
-  } else return missing(journeyDependencies.recipient);
-  if (!invitation) return deny();
+  } else return missing(t, journeyDependencies.recipient);
+  if (!invitation) return deny(t);
   const version = valueText(invitation.publicRef),
     actualId = valueText(invitation.id),
     lid = valueText(invitation.learnerId);
-  if (!version || !actualId || !lid) return missing(journeyDependencies.recipient);
-  if (mismatchedRecord(handle, actualId)) return deny();
-  if (route.learnerId && route.learnerId !== lid) return deny();
-  if (route.revision && route.revision !== 'entry' && route.revision !== version) return conflict();
+  if (!version || !actualId || !lid) return missing(t, journeyDependencies.recipient);
+  if (mismatchedRecord(handle, actualId)) return deny(t);
+  if (route.learnerId && route.learnerId !== lid) return deny(t);
+  if (route.revision && route.revision !== 'entry' && route.revision !== version) return conflict(t);
   const ref = { recordId: handle, revision: version },
     link = linkResult(invitation);
   if (route.screen === 'INV3') return ok({ context, invitations: { kind: 'notice', ...ref, link } });
@@ -629,9 +636,9 @@ async function loadReceipt(
       ) {
         const subject = {
           learnerId: lid,
-          learnerName: 'Learner ' + lid,
+          learnerName: t('transport.learnerFallback', { id: lid }),
           source: 'district' as const,
-          sourceLabel: 'District workspace',
+          sourceLabel: t('transport.districtWorkspace'),
         };
         return ok({
           context,
@@ -663,7 +670,7 @@ async function loadReceipt(
               : invitation.relationship === 'guardian'
                 ? 'parent-second'
                 : undefined;
-      if (!flow) return deny();
+      if (!flow) return deny(t);
       return ok({
         context,
         invitations: {
@@ -685,8 +692,9 @@ async function loadReceipt(
   // The wire identifies the recipient but has neither an authoritative workspace
   // sponsorship label nor fresh verification of the issuing parent's authority.
   return missing(
+    t,
     journeyDependencies.source,
-    'The invitation was found. Its source and current parent authorization need verification before review.',
+    t('transport.sourceVerificationNeeded'),
   );
 }
 function dependencyFor(name: string): string {
@@ -755,7 +763,8 @@ function matchProjection(p: Snapshot, s: AdultSession | null, r: Route): boolean
     (!c.verifiedParent || ((s.role === 'parent' || s.role === 'second') && s.emailVerified))
   );
 }
-export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
+export function createJourneyPort(b: JourneyBindings): JourneyPort {
+  const t = b.t;
   const pendingNotes = new Map<string, { body: string; operationId: string }>();
   async function readSession(): Promise<AdultSession | null> {
     const s = await b.getSession?.();
@@ -778,7 +787,7 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
       const host = await b.loadAuthorizedSnapshot(route, signal);
       if (host) {
         if (!host.ok) return host;
-        return matchProjection(host.value, s, route) ? host : deny();
+        return matchProjection(host.value, s, route) ? host : deny(t);
       }
     }
     const schoolItem =
@@ -786,7 +795,7 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
       ['school-support', 'remove-school-support'].includes(route.subview || '');
     if (emailEntry.has(route.screen) && !schoolItem) return loadReceipt(b, route, s, signal);
     if (route.screen === 'A1') return ok({ context: s ? accountContext(s) : null });
-    if (!s) return signedOut();
+    if (!s) return signedOut(t);
     const context = accountContext(s);
     if (route.screen === 'S1' && !route.learnerId && !route.source) {
       if (b.workspaceRequest && !s.schoolRoleOnly) {
@@ -801,8 +810,8 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
             ? {
                 household: {
                   kind: 'owner',
-                  label: 'Family household',
-                  description: 'Review household ownership transfer or closure options.',
+                  label: t('transport.household.familyHousehold'),
+                  description: t('transport.household.reviewOwnershipOptions'),
                   canManage: false,
                   canRequestOwnershipChange: true,
                   successors: ownership.successors,
@@ -820,7 +829,7 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
         const onboarding = await fetchOnboarding(b.workspaceRequest, signal);
         if (onboarding) return ok({ context, account: { onboarding } });
       }
-      return missing('verified-family-onboarding');
+      return missing(t, 'verified-family-onboarding');
     }
     if (
       ['TM1', 'AC2', 'INV1', 'INV2'].includes(route.screen) &&
@@ -832,15 +841,15 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
         (route.screen === 'TM1' || schoolItem)
       )
     )
-      return missing(journeyDependencies.membership);
+      return missing(t, journeyDependencies.membership);
     if (route.screen === 'AC3') {
       if (b.workspaceRequest && !s.schoolRoleOnly && s.emailVerified) {
-        const ctxs = await fetchAuthorityContexts(b.workspaceRequest, s.principalId, signal);
+        const ctxs = await fetchAuthorityContexts(b.workspaceRequest, t, s.principalId, signal);
         if (ctxs) {
           return ok({ context, account: { ended: { retainedMessageHistory: ctxs.retainedMessageHistory } } });
         }
       }
-      return missing('account-scoped-ended-relationship');
+      return missing(t, 'account-scoped-ended-relationship');
     }
     if (route.screen === 'SYS1') return ok({ context });
     const access = await currentScopes(b, s, route, signal);
@@ -849,17 +858,18 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
     const account: AccountData = { contexts: scopes.map((x) => x.item) };
     if (route.screen === 'AC1' && !scopes.length && ambiguous)
       return missing(
+        t,
         journeyDependencies.context,
-        'The current service cannot verify the available learner and account sources.',
+        t('transport.cannotVerifySources'),
       );
     if (route.screen === 'AC1') return ok({ context, account });
-    if (Boolean(route.learnerId) !== Boolean(route.source)) return deny();
+    if (Boolean(route.learnerId) !== Boolean(route.source)) return deny(t);
     const current = route.learnerId
       ? scopes.find((x) => x.item.learnerId === route.learnerId && x.item.source === route.source)
       : scopes.length === 1
         ? scopes[0]
         : undefined;
-    if (!current) return ambiguous ? missing(journeyDependencies.context) : deny();
+    if (!current) return ambiguous ? missing(t, journeyDependencies.context) : deny(t);
     Object.assign(context, {
       learnerId: current.item.learnerId,
       learnerName: current.item.learnerName,
@@ -890,8 +900,8 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
               }
             : {
                 kind: 'owner',
-                label: 'Family household',
-                description: 'This learner belongs to your family household.',
+                label: t('transport.household.familyHousehold'),
+                description: t('transport.household.learnerBelongs'),
                 canManage: false,
                 canRequestOwnershipChange: true,
                 successors: ownership.successors,
@@ -906,7 +916,7 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
       }
     }
     if (route.screen === 'B1')
-      return account.household ? ok({ context, account }) : missing(journeyDependencies.ownership);
+      return account.household ? ok({ context, account }) : missing(t, journeyDependencies.ownership);
     if (route.screen === 'S1') return ok({ context, account });
     const bound = { ...route, learnerId: current.item.learnerId, source: current.item.source };
     if (
@@ -919,16 +929,16 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
     ) {
       const isTeam = route.screen === 'TM1' || schoolItem;
       try {
-        const team = await fetchSchoolTeam(b.workspaceRequest, context, signal);
+        const team = await fetchSchoolTeam(b.workspaceRequest, t, context, signal);
         if (team.ok) {
           context.permissions = [...context.permissions, 'School support team'];
           if (isTeam) {
-            const d = projectSchoolTeam(bound, context, team.value);
+            const d = projectSchoolTeam(t, bound, context, team.value);
             return d.ok ? ok({ context, account, invitations: d.value }) : d;
           }
         } else if (isTeam) return team;
       } catch (cause) {
-        if (isTeam) return mappedError(cause);
+        if (isTeam) return mappedError(t, cause);
       }
     }
     if (
@@ -961,11 +971,11 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
           },
         });
       }
-      const teamView = await loadFamilyTeamScreen(b.workspaceRequest, bound, context, signal);
+      const teamView = await loadFamilyTeamScreen(b.workspaceRequest, t, bound, context, signal);
       if (teamView) return teamView.ok ? ok({ context, account, invitations: teamView.value }) : teamView;
-      return missing(journeyDependencies.membership);
+      return missing(t, journeyDependencies.membership);
     }
-    if (schoolItem || route.screen === 'TM1') return missing('school-support-service');
+    if (schoolItem || route.screen === 'TM1') return missing(t, 'school-support-service');
     if (workScreens.has(route.screen)) {
       const seats = current.schoolSeats || [];
       const selectedSeat =
@@ -980,35 +990,35 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
         ...(selectedSeat ? { schoolSupport: schoolWorkSummary(selectedSeat) } : {}),
       };
       if (route.subview === 'school-support-work') {
-        if (!selectedSeat || !b.workspaceRequest) return deny();
-        const rows = await readSchoolWork(b.workspaceRequest, bound, context, selectedSeat, signal);
+        if (!selectedSeat || !b.workspaceRequest) return deny(t);
+        const rows = await readSchoolWork(b.workspaceRequest, t, bound, context, selectedSeat, signal);
         return rows.ok ? ok({ context, account, work: { ...work, ...rows.value } }) : rows;
       }
       const assignmentOnly =
         seats.length > 0 &&
         context.permissions.every((p) => p === 'School support work' || p === 'School support notes');
       if (s.schoolRoleOnly || assignmentOnly) {
-        if (route.screen !== projectedHome(s.role, 'district') || route.subview) return deny();
+        if (route.screen !== projectedHome(s.role, 'district') || route.subview) return deny(t);
         return ok({ context, account, work });
       }
       if (b.workspaceRequest) {
-        const rows = await readWorkspaceRecords(b.workspaceRequest, bound, context, signal);
+        const rows = await readWorkspaceRecords(b.workspaceRequest, t, bound, context, signal);
         if (!rows.ok) return rows;
         return ok({ context, account, work: { ...work, ...rows.value } });
       }
       return ok({ context, account, work });
     }
-    return missing(journeyDependencies.dueWork);
+    return missing(t, journeyDependencies.dueWork);
   }
   async function load(route: Route, signal?: AbortSignal): Promise<Outcome<Snapshot>> {
     try {
-      if (signal?.aborted) return conflict();
+      if (signal?.aborted) return conflict(t);
       const s = await readSession(),
         result = await read(route, s, signal);
-      if (signal?.aborted || !sameSession(s, await readSession())) return conflict();
+      if (signal?.aborted || !sameSession(s, await readSession())) return conflict(t);
       return result;
     } catch (e) {
-      return mappedError(e);
+      return mappedError(t, e);
     }
   }
   async function execute(
@@ -1018,7 +1028,7 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
     signal?: AbortSignal,
   ): Promise<Outcome<CommandResult>> {
     try {
-      if (signal?.aborted) return conflict();
+      if (signal?.aborted) return conflict(t);
       if (action.name === 'context.select') {
         const { learnerId, source, relationship } = action.params || {};
         const fresh = await load({ screen: 'AC1' }, signal);
@@ -1031,7 +1041,7 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
             x.relationship === relationship,
         );
         const c = fresh.value.context;
-        if (!x || !c) return deny();
+        if (!x || !c) return deny(t);
         return ok({
           route: { screen: projectedHome(c.role, x.source), learnerId: x.learnerId, source: x.source },
         });
@@ -1042,7 +1052,7 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
           !route.recordId ||
           action.params?.recordId !== route.recordId
         )
-          return deny();
+          return deny(t);
         const dest: Route = { ...route, screen: 'INV6' },
           state = await load(dest, signal);
         return state.ok ? ok({ route: dest }) : state;
@@ -1055,10 +1065,11 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
       if (teamWrite || noteWrite || domainWrite) {
         if (!b.workspaceRequest)
           return missing(
+            t,
             teamWrite || noteWrite ? 'school-support-service' : journeyDependencies.dueWork,
           );
         const s = await readSession();
-        if (!s) return signedOut();
+        if (!s) return signedOut(t);
         const latest = await load(route, signal);
         if (!latest.ok) return latest;
         const c = latest.value.context;
@@ -1071,14 +1082,14 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
           c.source !== route.source ||
           signal?.aborted
         )
-          return deny();
-        if (!sameSession(s, await readSession())) return conflict();
+          return deny(t);
+        if (!sameSession(s, await readSession())) return conflict(t);
         if (teamWrite)
           return s.schoolRoleOnly
-            ? deny()
-            : changeSchoolTeam(b.workspaceRequest, route, c, action, signal);
+            ? deny(t)
+            : changeSchoolTeam(b.workspaceRequest, t, route, c, action, signal);
         if (noteWrite) {
-          const mine = await mySchoolSeats(b.workspaceRequest, s, signal);
+          const mine = await mySchoolSeats(b.workspaceRequest, t, s, signal);
           if (!mine.ok) return mine;
           const seat = mine.value.find(
             (x) =>
@@ -1086,18 +1097,19 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
               (!s.schoolMembershipId || s.schoolMembershipId === x.id) &&
               x.learnerId === c.learnerId,
           );
-          if (!seat) return deny();
+          if (!seat) return deny(t);
           const key = JSON.stringify([c.principalId, seat.id, seat.revision]),
             body = values.body || '';
           let op = pendingNotes.get(key);
           if (!op || op.body !== body) {
             const uuid = b.createOperationId?.() || globalThis.crypto?.randomUUID?.();
-            if (!uuid) return missing('secure-operation-reference');
+            if (!uuid) return missing(t, 'secure-operation-reference');
             op = { body, operationId: uuid };
             pendingNotes.set(key, op);
           }
           const result = await saveSchoolWork(
             b.workspaceRequest,
+            t,
             route,
             c,
             action,
@@ -1111,25 +1123,26 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
         }
         return s.schoolRoleOnly ||
           c.permissions.every((p) => p === 'School support work' || p === 'School support notes')
-          ? deny()
-          : executeWorkspaceCommand(b.workspaceRequest, route, c, action, values, signal);
+          ? deny(t)
+          : executeWorkspaceCommand(b.workspaceRequest, t, route, c, action, values, signal);
       }
       if (!hostCommands.has(action.name as HostAction) && b.workspaceRequest) {
         const s = await readSession();
-        if (!s) return signedOut();
-        if (s.schoolRoleOnly) return deny();
+        if (!s) return signedOut(t);
+        if (s.schoolRoleOnly) return deny(t);
         const res = await executeAuthorityCommand(
           b.workspaceRequest,
+          t,
           route,
           action,
           values,
           b.getInvitationToken?.(route),
           signal,
         );
-        if (!sameSession(s, await readSession())) return conflict();
+        if (!sameSession(s, await readSession())) return conflict(t);
         if (res) return res;
       }
-      if (!hostCommands.has(action.name as HostAction)) return missing(dependencyFor(action.name));
+      if (!hostCommands.has(action.name as HostAction)) return missing(t, dependencyFor(action.name));
       const name = action.name as HostAction;
       let handoffContext: JourneyContext | undefined;
       if (name === 'billing.open' || name === 'privacy.open' || name === 'workspace.openOriginal') {
@@ -1143,7 +1156,7 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
           !c.source ||
           c.source !== route.source
         )
-          return deny();
+          return deny(t);
         if (
           name === 'billing.open' &&
           (route.screen !== 'B1' ||
@@ -1152,29 +1165,29 @@ export function createJourneyPort(b: JourneyBindings = {}): JourneyPort {
             account?.household?.kind !== 'owner' ||
             account.household.canManage !== true)
         )
-          return deny();
+          return deny(t);
         if (
           name === 'privacy.open' &&
           (route.screen !== 'S1' || account?.profile?.mayReviewPrivacy !== true)
         )
-          return deny();
+          return deny(t);
         if (
           name === 'workspace.openOriginal' &&
           (!workScreens.has(route.screen) ||
             c.permissions.every((p) => p === 'School support work' || p === 'School support notes'))
         )
-          return deny();
+          return deny(t);
         handoffContext = c;
       } else if (
         name.startsWith('invitations.') &&
         (!emailEntry.has(route.screen) || !route.recordId || action.params?.recordId !== route.recordId)
       )
-        return deny();
+        return deny(t);
       return b.hostAction
         ? await b.hostAction(name, route, signal, handoffContext)
-        : missing(journeyDependencies.host);
+        : missing(t, journeyDependencies.host);
     } catch (e) {
-      return mappedError(e);
+      return mappedError(t, e);
     }
   }
   return { load, execute };
@@ -1212,11 +1225,20 @@ export function checkDistrictGuardianContact(
   proof: VerifiedDistrictContact | undefined,
   now = Date.now(),
 ): Outcome<'match'> {
+  // Server adoption contract: callers run without a UI catalog, so these
+  // outcomes stay in English rather than going through Translate.
+  const serverDeny = (): Outcome<'match'> => ({
+    ok: false,
+    reason: 'denied',
+    message: 'This account cannot open the requested information.',
+  });
   if (!proof)
-    return missing(
-      journeyDependencies.roster,
-      'A current verified district guardian contact is required.',
-    );
+    return {
+      ok: false,
+      reason: 'unavailable',
+      dependency: journeyDependencies.roster,
+      message: 'A current verified district guardian contact is required.',
+    };
   const tuple = [
     subject.tenantId,
     subject.learnerId,
@@ -1235,12 +1257,12 @@ export function checkDistrictGuardianContact(
     proof.requestRevision !== subject.requestRevision ||
     proof.rosterRevision !== subject.currentRosterRevision
   )
-    return deny();
+    return serverDeny();
   const from = Date.parse(proof.issuedAt),
     until = Date.parse(proof.validUntil);
-  if (!Number.isFinite(from) || !Number.isFinite(until) || from > now || until <= now) return deny();
-  if (proof.principalId) return proof.principalId === subject.principalId ? ok('match') : deny();
+  if (!Number.isFinite(from) || !Number.isFinite(until) || from > now || until <= now) return serverDeny();
+  if (proof.principalId) return proof.principalId === subject.principalId ? ok('match') : serverDeny();
   const verified = valueText(subject.verifiedEmail)?.trim().toLowerCase(),
     listed = valueText(proof.verifiedEmail)?.trim().toLowerCase();
-  return verified && listed && listed === verified ? ok('match') : deny();
+  return verified && listed && listed === verified ? ok('match') : serverDeny();
 }

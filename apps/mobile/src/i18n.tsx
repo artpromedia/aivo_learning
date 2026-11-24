@@ -259,8 +259,13 @@ export type TFn = ((key: string, vals?: Vals) => string) & {
 
 export function useTranslations(ns?: string): TFn {
   const { locale } = useLocale();
-  const base = ns ? ns + "." : "";
-  const t = ((key: string, vals?: Vals) => resolve(CATALOGS, locale, base + key, vals)) as TFn;
-  t.raw = <T,>(key: string) => lookup(locale, base + key) as T;
-  return t;
+  // A stable identity per (locale, namespace): consumers hold `t` in hook
+  // dependency lists (the adult-journey port memo, effects in useAdultJourney),
+  // and a translator that changed on every render would re-run them each time.
+  return useMemo(() => {
+    const base = ns ? ns + "." : "";
+    const t = ((key: string, vals?: Vals) => resolve(CATALOGS, locale, base + key, vals)) as TFn;
+    t.raw = <T,>(key: string) => lookup(locale, base + key) as T;
+    return t;
+  }, [locale, ns]);
 }

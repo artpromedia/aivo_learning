@@ -5,11 +5,13 @@ import { C } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import {
   canStart,
-  formatAnswer,
+  formatAnswerLocalized,
+  optSlug,
+  questionCopy,
+  roleLabelKey,
+  statusLabelKey,
   visibleQuestions,
   countCompleted,
-  roleLabels,
-  statusLabels,
   type RequestRow,
 } from "@aivo/prelearner";
 import {
@@ -27,6 +29,7 @@ import { DisplayAnswers, type Flow } from "./Respondent";
 
 function Row({ r, f }: { r: RequestRow; f: Flow }) {
   const t = useTranslations("mobilePreparation.coordinator");
+  const tEco = useTranslations("assessmentEcosystem");
   return (
     <View style={s.divider}>
       <View style={s.row}>
@@ -60,8 +63,8 @@ function Row({ r, f }: { r: RequestRow; f: Flow }) {
             {r.self ? ` · ${t("you")}` : ""}
           </Text>
           <Body small>
-            {roleLabels[r.role]} · {statusLabels[r.status]}
-            {r.accessLost ? " · access ended" : ""}
+            {tEco(roleLabelKey(r.role))} · {tEco(statusLabelKey(r.status))}
+            {r.accessLost ? " · " + t("accessEnded") : ""}
           </Body>
         </View>
       </View>
@@ -69,11 +72,11 @@ function Row({ r, f }: { r: RequestRow; f: Flow }) {
         label={
           r.self
             ? r.status === "submitted"
-              ? "View receipt"
+              ? t("viewReceipt")
               : r.status === "draft"
-                ? "Resume"
-                : "Start"
-            : "Details"
+                ? t("resume")
+                : t("start")
+            : t("details")
         }
         act={() =>
           void (r.self ? f.actions.own() : f.actions.details(r.requestId))
@@ -86,6 +89,7 @@ export function Coordinator({ f }: { f: Flow }) {
   const { board: b, screen, actions: a } = f;
   const tp = useTranslations("mobilePreparation");
   const t = useTranslations("mobilePreparation.coordinator");
+  const tEco = useTranslations("assessmentEcosystem");
   const [ids, setIds] = React.useState<string[]>([]),
     [confirmation, setConfirmation] = React.useState(false);
   if (!b) return null;
@@ -97,44 +101,39 @@ export function Coordinator({ f }: { f: Flow }) {
     return (
       <>
         <Heading
-          kicker={b.sourceName + " / Discovery"}
+          kicker={t("kickerDiscovery", { source: b.sourceName })}
           title={tp("prepareDiscovery")}
-          description={
-            "Collect observations for " +
-            b.learnerName +
-            " before their first discovery session."
-          }
+          description={t("collectDescription", { name: b.learnerName })}
         />
         <Card hero>
           <View style={s.row}>
             <View style={{ flex: 1, minWidth: 145 }}>
-              <Body small>Discovery preparation</Body>
+              <Body small>{tp("discoveryPreparation")}</Body>
               <H2>
                 {b.started
-                  ? "Discovery has started"
+                  ? t("startedTitle")
                   : !b.collectionAuthorized
-                    ? "Collection decision pending"
+                    ? t("decisionPendingShort")
                     : ready
-                      ? "Ready for discovery"
-                      : "Collecting observations"}
+                      ? t("readyTitle")
+                      : t("collectingTitle")}
               </H2>
             </View>
             <CountRing done={done} total={all.length} />
           </View>
           <Body>
             {!b.collectionAuthorized
-              ? "An authorized guardian or school privacy process must record the collection decision."
+              ? t("authorizeBody")
               : b.started
-                ? "The discovery plan uses the submitted reports recorded at the start."
+                ? t("startedBody")
                 : ready
-                  ? "Every requested assessment is in. The learner can begin when they are ready."
+                  ? t("readyBody")
                   : all.length === 1
-                    ? "Begin with your own assessment. Choose the other adults whose observations you need."
-                    : all.length -
-                      done +
-                      " of " +
-                      all.length +
-                      " requested assessments still need a submission."}
+                    ? t("beginOwnBody")
+                    : t("outstandingBody", {
+                        remaining: all.length - done,
+                        total: all.length,
+                      })}
           </Body>
           {!b.collectionAuthorized ? (
             <Button label={t("checkDecision")} act={() => void a.reload()} />
@@ -150,7 +149,7 @@ export function Coordinator({ f }: { f: Flow }) {
               {!b.started ? (
                 <Button
                   primary={!ready}
-                  label={ready ? "Add respondents" : "Choose respondents"}
+                  label={ready ? t("addRespondents") : t("chooseRespondents")}
                   act={() => void a.choose()}
                 />
               ) : null}
@@ -158,15 +157,15 @@ export function Coordinator({ f }: { f: Flow }) {
           )}
         </Card>
         <Card>
-          <H2>Assessments</H2>
-          <Body small>Every active request counts toward readiness.</Body>
+          <H2>{t("assessments")}</H2>
+          <Body small>{t("everyActive")}</Body>
           {all.map((r) => (
             <Row r={r} key={r.requestId} f={f} />
           ))}
         </Card>
         {b.requests.some((r) => r.status === "revoked") ? (
           <Card>
-            <H2>Withdrawn requests</H2>
+            <H2>{t("withdrawnRequests")}</H2>
             {b.requests
               .filter((r) => r.status === "revoked")
               .map((r) => (
@@ -175,11 +174,8 @@ export function Coordinator({ f }: { f: Flow }) {
           </Card>
         ) : null}
         <Card>
-          <H2>What shapes discovery?</H2>
-          <Body>
-            See which observations are ready and which supports they suggest for
-            this learner.
-          </Body>
+          <H2>{t("shapesTitle")}</H2>
+          <Body>{t("shapesBody")}</Body>
           <Button
             label={t("seeDiscoveryPlan")}
             disabled={!b.collectionAuthorized}
@@ -187,14 +183,14 @@ export function Coordinator({ f }: { f: Flow }) {
           />
         </Card>
         <Card>
-          <H2>Selected record</H2>
+          <H2>{t("selectedRecord")}</H2>
           <Body>{selection}</Body>
           <Body small>
             {[
               b.gradeLabel,
               b.source === "family"
-                ? "Family preparation"
-                : "School preparation",
+                ? t("familyPreparation")
+                : t("schoolPreparation"),
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -205,32 +201,26 @@ export function Coordinator({ f }: { f: Flow }) {
   if (!b.collectionAuthorized)
     return (
       <Heading
-        kicker="Account access"
+        kicker={t("accountAccess")}
         title={t("decisionPending")}
-        description="Return here after the authorized data collection decision is recorded."
+        description={t("returnAfterDecision")}
       />
     );
   if (screen === "CO2")
     return (
       <>
         <Heading
-          kicker="Prepare discovery"
+          kicker={t("prepareKicker")}
           title={t("chooseRespondents")}
-          description={
-            "Request an assessment about " +
-            b.learnerName +
-            " from an adult with current access in this " +
-            (b.source === "family" ? "family." : "school.")
-          }
+          description={t("requestFrom", {
+            name: b.learnerName,
+            source: b.source,
+          })}
         />
         <Card>
-          <H2>
-            {b.source === "family" ? "Family team" : "In-school support team"}
-          </H2>
+          <H2>{b.source === "family" ? t("familyTeam") : t("schoolSupportTeam")}</H2>
           <Body small>{selection}</Body>
-          {b.eligible.length === 0 ? (
-            <Body>No eligible respondents are available for this learner.</Body>
-          ) : null}
+          {b.eligible.length === 0 ? <Body>{t("noEligible")}</Body> : null}
           {b.eligible.map((p) => {
             const used = b.requests.some(
               (r) =>
@@ -244,9 +234,9 @@ export function Coordinator({ f }: { f: Flow }) {
                 disabled={used || b.started}
                 label={[
                   p.name,
-                  roleLabels[p.role],
+                  tEco(roleLabelKey(p.role)),
                   p.email,
-                  used ? "Already requested or access ended" : null,
+                  used ? t("alreadyRequested") : null,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -269,9 +259,7 @@ export function Coordinator({ f }: { f: Flow }) {
           <Button label={t("backToBoard")} act={() => void a.home()} />
         </Card>
         <Body small>
-          {b.source === "district"
-            ? "The assigned teacher provisions staff in the learner’s in-school support team. An assessment request reaches an existing member for this learner and school."
-            : "Each request belongs to one person, one learner and this preparation cycle."}
+          {b.source === "district" ? t("districtNote") : t("familyNote")}
         </Body>
       </>
     );
@@ -284,35 +272,35 @@ export function Coordinator({ f }: { f: Flow }) {
       !r.accessLost &&
       !b.started &&
       !["submitted", "revoked"].includes(r.status);
+    const resendable = r.status !== "declined";
     return (
       <>
         <Heading
-          kicker="Prepare discovery"
+          kicker={t("prepareKicker")}
           title={t("requestActivity")}
           description={selection}
         />
         <Card>
           <H2>{r.person.name}</H2>
           <Body>
-            {roleLabels[r.role]} · {statusLabels[r.status]}
+            {tEco(roleLabelKey(r.role))} · {tEco(statusLabelKey(r.status))}
           </Body>
           <Body>
             {r.status === "submitted"
-              ? "The submission is filed with this learner and cycle."
+              ? t("submittedBody")
               : r.status === "expired"
-                ? "The link has expired. Resend it or withdraw the outstanding request."
+                ? t("expiredBody")
                 : r.status === "declined"
-                  ? "This request still blocks discovery. Review the decline and decide whether to withdraw it."
+                  ? t("declinedBody")
                   : r.status === "revoked"
-                    ? "This request is closed. Its link cannot submit answers."
-                    : "This assessment is required before discovery starts."}
+                    ? t("revokedBody")
+                    : t("requiredBody")}
           </Body>
           {open && confirmation ? (
             <>
-              <H2>Withdraw this request?</H2>
+              <H2>{t("withdrawPrompt")}</H2>
               <Body>
-                This closes {r.person.name}’s request for {selection}. Their
-                unfinished answers will no longer count toward readiness.
+                {t("withdrawDetail", { name: r.person.name, selection })}
               </Body>
               <Button
                 danger
@@ -326,11 +314,9 @@ export function Coordinator({ f }: { f: Flow }) {
             </>
           ) : open ? (
             <>
-              {r.status !== "declined" ? (
+              {resendable ? (
                 <Button
-                  label={
-                    r.status === "expired" ? "Send new link" : "Resend request"
-                  }
+                  label={r.status === "expired" ? t("sendNewLink") : t("resendRequest")}
                   act={() => void a.manage("resend")}
                 />
               ) : null}
@@ -360,22 +346,28 @@ export function Coordinator({ f }: { f: Flow }) {
           ?.filter((h) => h.requestId === r.requestId)
           .map((h) => (
             <Card key={h.requestId}>
-              <H2>Corrections</H2>
+              <H2>{t("corrections")}</H2>
               {h.priorSubmissions.map((v) => (
                 <Body key={v.revision}>
-                  Earlier version {v.revision} · {v.respondentName} ·{" "}
-                  {new Date(v.submittedAt).toLocaleString()}
+                  {t("earlierVersion", {
+                    revision: v.revision,
+                    name: v.respondentName,
+                    when: new Date(v.submittedAt).toLocaleString(),
+                  })}
                 </Body>
               ))}
               {h.followUps.map((v, i) => (
                 <Body key={i}>
-                  Next collection · {v.body} · {new Date(v.at).toLocaleString()}
+                  {t("nextCollection", {
+                    body: v.body,
+                    when: new Date(v.at).toLocaleString(),
+                  })}
                 </Body>
               ))}
             </Card>
           ))}
         <Card>
-          <H2>Delivery and status</H2>
+          <H2>{t("deliveryAndStatus")}</H2>
           {r.events.map((e, i) => (
             <Body key={i}>
               {e.text} · {new Date(e.at).toLocaleString()}
@@ -398,16 +390,16 @@ export function Coordinator({ f }: { f: Flow }) {
         description={
           b.learnerName +
           " · " +
-          (p.frozenAt ? "Plan saved when discovery started" : "Plan preview")
+          (p.frozenAt ? t("planSaved") : t("planPreview"))
         }
       />
       <Card hero>
         <H2>
           {!p.reports.length
-            ? "Waiting for the first report"
+            ? t("waitingFirstReport")
             : p.disagreements.length
-              ? "Keep both perspectives"
-              : "Plan the opening activity"}
+              ? t("keepBoth")
+              : t("planOpening")}
         </H2>
         <Body>{p.summary}</Body>
       </Card>
@@ -433,14 +425,26 @@ export function Coordinator({ f }: { f: Flow }) {
                   return (
                     <View key={report.submissionId} style={{ gap: 3 }}>
                       <Text style={s.btnText}>
-                        {report.respondentName} · {roleLabels[o.role]}
+                        {report.respondentName} · {tEco(roleLabelKey(o.role))}
                       </Text>
                       <Body>
-                        {row.question.stem}:{" "}
-                        {formatAnswer(row.question, o.answer)}
+                        {
+                          questionCopy(
+                            tEco,
+                            report.role,
+                            row.section.key,
+                            row.question,
+                            b.learnerName,
+                          ).stem
+                        }
+                        : {formatAnswerLocalized(tEco, row.question, o.answer)}
                       </Body>
                       {o.answer.settings?.length ? (
-                        <Body small>{o.answer.settings.join(" · ")}</Body>
+                        <Body small>
+                          {o.answer.settings
+                            .map((v) => tEco("instrument.settings." + optSlug(v)))
+                            .join(" · ")}
+                        </Body>
                       ) : null}
                     </View>
                   );
@@ -452,9 +456,9 @@ export function Coordinator({ f }: { f: Flow }) {
       ) : null}
       {selected ? (
         <Card>
-          <H2>{selected.respondentName}’s submitted input</H2>
+          <H2>{t("submittedInputTitle", { name: selected.respondentName })}</H2>
           <Body>
-            {selection} · {roleLabels[selected.role]} ·{" "}
+            {selection} · {tEco(roleLabelKey(selected.role))} ·{" "}
             {new Date(selected.submittedAt).toLocaleString()}
           </Body>
           <DisplayAnswers
@@ -465,23 +469,25 @@ export function Coordinator({ f }: { f: Flow }) {
             ?.find((h) => h.requestId === selected.requestId)
             ?.followUps.map((u, i) => (
               <Body key={i}>
-                Correction for next collection · {u.body} ·{" "}
-                {new Date(u.at).toLocaleString()}
+                {t("correctionForNext", {
+                  body: u.body,
+                  when: new Date(u.at).toLocaleString(),
+                })}
               </Body>
             ))}
           <Button label={t("closeResponse")} act={() => void a.closeReport()} />
         </Card>
       ) : null}
       <Card>
-        <H2>Submitted observations</H2>
+        <H2>{t("submittedObservations")}</H2>
         {!p.reports.length ? (
-          <Body>An adult’s draft stays private until they submit.</Body>
+          <Body>{t("draftPrivate")}</Body>
         ) : (
           p.reports.map((r) => (
             <View key={r.submissionId} style={s.divider}>
               <Text style={s.btnText}>{r.respondentName}</Text>
               <Body>
-                {roleLabels[r.role]} ·{" "}
+                {tEco(roleLabelKey(r.role))} ·{" "}
                 {new Date(r.submittedAt).toLocaleString()}
               </Body>
               <Button
@@ -493,17 +499,14 @@ export function Coordinator({ f }: { f: Flow }) {
         )}
       </Card>
       <Card>
-        <H2>What the learner will experience</H2>
+        <H2>{t("learnerExperience")}</H2>
         <Body>
           {p.reports.length
-            ? "Opening activity: " + p.activityTitle
-            : "The opening activity will appear after reports are submitted."}
+            ? t("openingActivity", { title: p.activityTitle })
+            : t("openingAfterReports")}
         </Body>
         <Body>{p.supports.join(" · ")}</Body>
-        <Body>
-          Discovery checks the learner’s response directly. Adult observations
-          guide how to present it.
-        </Body>
+        <Body>{t("discoveryChecks")}</Body>
       </Card>
       <Button label={t("backToBoard")} act={() => void a.home()} />
     </>

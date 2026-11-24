@@ -4,14 +4,18 @@ import { AccessibilityInfo, View } from "react-native";
 import {
   SUPPORT_OPTIONS,
   WHEN_OPTIONS,
-  formatAnswer,
-  roleLabels,
+  assessorRoleFor,
+  formatAnswerLocalized,
+  optSlug,
+  questionCopy,
+  roleLabelKey,
   sectionsFor,
   validateAnswers,
   visibleQuestions,
   type ConstructAnswer,
   type RoleAssessmentAnswers,
   type Task,
+  type Translate,
 } from "@aivo/prelearner";
 import type { usePreparation } from "@aivo/prelearner/controller";
 import { useTranslations } from "@mobile/i18n";
@@ -28,11 +32,15 @@ import {
   s,
 } from "./Parts";
 
-function evidenceText(a?: ConstructAnswer) {
+function evidenceText(tEco: Translate, a?: ConstructAnswer) {
   return [
-    ...(a?.settings ?? []),
-    WHEN_OPTIONS.find((o) => o.id === a?.when)?.label,
-    SUPPORT_OPTIONS.find((o) => o.id === a?.support)?.label,
+    ...(a?.settings ?? []).map((v) => tEco("instrument.settings." + optSlug(v))),
+    a?.when && WHEN_OPTIONS.some((o) => o.id === a.when)
+      ? tEco("instrument.when." + a.when)
+      : undefined,
+    a?.support && SUPPORT_OPTIONS.some((o) => o.id === a.support)
+      ? tEco("instrument.support." + a.support)
+      : undefined,
     a?.example,
   ]
     .filter(Boolean)
@@ -49,6 +57,8 @@ export function DisplayAnswers({
   edit?: (key: string) => void;
 }) {
   const t = useTranslations("mobilePreparation.respondent");
+  const tEco = useTranslations("assessmentEcosystem");
+  const assessor = assessorRoleFor(task.role);
   const entries = visibleQuestions(
     task.role,
     task.learnerName,
@@ -62,61 +72,65 @@ export function DisplayAnswers({
         return (
           <Fold
             key={k}
-            label={group[0].section.eyebrow}
+            label={tEco("instrument.sections." + assessor + "." + k + ".eyebrow", {
+              name: task.learnerName,
+            })}
             initial={
               !!edit &&
               group.some(
                 (x) =>
                   !x.question.optional &&
-                  !formatAnswer(x.question, answers[x.key]),
+                  !formatAnswerLocalized(tEco, x.question, answers[x.key]),
               )
             }
           >
-            {group.map((x) => (
-              <View key={x.key} style={s.divider}>
-                <Text style={s.btnText}>{x.question.label}</Text>
-                <Body>
-                  {formatAnswer(x.question, answers[x.key]) ||
-                    (x.question.optional
-                      ? "Skipped (optional)"
-                      : "Needs an answer")}
-                </Body>
-                <Body small>{evidenceText(answers[x.key])}</Body>
-                {edit ? (
-                  <Button
-                    label={t("editQuestion", { question: x.question.label })}
-                    act={() => edit(x.key)}
-                  />
-                ) : null}
-              </View>
-            ))}
+            {group.map((x) => {
+              const copy = questionCopy(tEco, task.role, k, x.question, task.learnerName);
+              return (
+                <View key={x.key} style={s.divider}>
+                  <Text style={s.btnText}>{copy.label}</Text>
+                  <Body>
+                    {formatAnswerLocalized(tEco, x.question, answers[x.key]) ||
+                      (x.question.optional ? t("skippedOptional") : t("needsAnswer"))}
+                  </Body>
+                  <Body small>{evidenceText(tEco, answers[x.key])}</Body>
+                  {edit ? (
+                    <Button
+                      label={t("editQuestion", { question: copy.label })}
+                      act={() => edit(x.key)}
+                    />
+                  ) : null}
+                </View>
+              );
+            })}
           </Fold>
         );
       })}
     </>
   );
 }
-const saveCopy: Record<string, string> = {
-  loading: "Opening your draft…",
-  ready: "Ready to begin",
-  "saving-device": "Saving on this device…",
-  "saved-device": "Saved on this device. Waiting to sync.",
-  syncing: "Syncing your changes…",
-  synced: "Saved and synced",
-  "device-error": "Device save failed. Keep this screen open and retry.",
-  "sync-error": "Saved on this device. Sync failed.",
-  "auth-required": "Sign in again to sync this draft.",
-  conflict: "Review overlapping edits",
-  revoked: "Access to this request has ended.",
+const saveKeys: Record<string, string> = {
+  loading: "save.loading",
+  ready: "save.ready",
+  "saving-device": "save.savingDevice",
+  "saved-device": "save.savedDevice",
+  syncing: "save.syncing",
+  synced: "save.synced",
+  "device-error": "save.deviceError",
+  "sync-error": "save.syncError",
+  "auth-required": "save.authRequired",
+  conflict: "save.conflict",
+  revoked: "save.revoked",
 };
 function DraftState({ f }: { f: Flow }) {
   const t = useTranslations("mobilePreparation.respondent");
+  const tEco = useTranslations("assessmentEcosystem");
   const d = f.draft;
   if (!d) return null;
   return (
     <Card>
       <Text accessibilityLiveRegion="polite" style={s.label}>
-        {saveCopy[d.status] || t("checkingSave")}
+        {saveKeys[d.status] ? t(saveKeys[d.status]) : t("checkingSave")}
       </Text>
       {["sync-error", "device-error", "auth-required", "saved-device"].includes(
         d.status,
@@ -125,37 +139,41 @@ function DraftState({ f }: { f: Flow }) {
       ) : null}
       {d.status === "conflict" ? (
         <>
-          <H2>Review overlapping edits</H2>
-          <Body>
-            These questions changed on both devices. Other edits will be
-            combined.
-          </Body>
+          <H2>{t("conflictTitle")}</H2>
+          <Body>{t("conflictBody")}</Body>
           {d.conflictKeys?.map((k) => {
             // Either device may have changed the answer that controls a
             // follow-up's visibility. Resolve its label from the whole instrument.
-            const question =
+            const found =
               f.task &&
               sectionsFor(
                 f.task.role,
                 f.task.learnerName,
                 f.task.ageBand,
               ).flatMap((section) =>
-                section.questions.filter((q) => section.key + "." + q.id === k),
+                section.questions
+                  .filter((q) => section.key + "." + q.id === k)
+                  .map((q) => ({ section, q })),
               )[0];
             const display = (cell?: ConstructAnswer) =>
-              question
-                ? formatAnswer(question, cell) || "Cleared"
-                : "Response unavailable";
+              found
+                ? formatAnswerLocalized(tEco, found.q, cell) || t("cleared")
+                : t("responseUnavailable");
+            const label =
+              found && f.task
+                ? questionCopy(tEco, f.task.role, found.section.key, found.q, f.task.learnerName)
+                    .label
+                : k;
             return (
               <View key={k} style={s.divider}>
-                <H2>{question?.label ?? k}</H2>
+                <H2>{label}</H2>
                 <Body>
-                  This device · {display(d.answers[k])}{" "}
-                  {evidenceText(d.answers[k])}
+                  {t("thisDevice", { value: display(d.answers[k]) })}{" "}
+                  {evidenceText(tEco, d.answers[k])}
                 </Body>
                 <Body>
-                  Synced version · {display(d.conflictRemote?.[k])}{" "}
-                  {evidenceText(d.conflictRemote?.[k])}
+                  {t("syncedVersion", { value: display(d.conflictRemote?.[k]) })}{" "}
+                  {evidenceText(tEco, d.conflictRemote?.[k])}
                 </Body>
               </View>
             );
@@ -186,6 +204,7 @@ export function Respondent({
   const tp = useTranslations("mobilePreparation");
   const t = useTranslations("mobilePreparation.respondent");
   const tActions = useTranslations("common.actions");
+  const tEco = useTranslations("assessmentEcosystem");
   const [checked, check] = React.useState(false),
     [confirm, setConfirm] = React.useState(false),
     [note, setNote] = React.useState("");
@@ -200,24 +219,27 @@ export function Respondent({
   );
   const x = list[index];
   React.useEffect(() => {
-    if (screen === "R3" && x)
-      AccessibilityInfo.announceForAccessibility(x.question.stem);
+    if (screen === "R3" && x && task)
+      AccessibilityInfo.announceForAccessibility(
+        questionCopy(tEco, task.role, x.section.key, x.question, task.learnerName).stem,
+      );
+    // Announce once per question, not on every poll: `task` is a fresh object
+    // after each 30s revalidation and `x` after each keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, x?.key]);
-  const source = task?.source === "district" ? "School" : "Family";
+  const source = task?.source ?? "family";
+  const roleName = task ? tEco(roleLabelKey(task.role)) : "";
   if (screen === "R0")
     return (
       <>
         <Heading
-          kicker="Private invitation"
+          kicker={t("privateInvitation")}
           title={t("requestTitle")}
-          description="An adult coordinator has requested your observations. Open the request to check your account."
+          description={t("requestDescription")}
         />
         <Card>
           <H2>AIVO Learning</H2>
-          <Body>
-            We are collecting observations before a learner begins discovery.
-            Sign in to see your request. Keep this link private.
-          </Body>
+          <Body>{t("introBody")}</Body>
           <Button
             label={t("openPrivateRequest")}
             primary
@@ -237,39 +259,41 @@ export function Respondent({
       );
     const label =
       st === "wrong_account"
-        ? "Use the invited account"
+        ? t("link.wrongAccount")
         : inactive
-          ? (
-              {
-                expired: "This request link has expired",
-                revoked: "Access to this request has ended",
-                replaced: "Use your latest invitation",
-                declined: "You declined this request",
-                unavailable: "Request unavailable",
-              } as Record<string, string>
-            )[st]
+          ? t(
+              (
+                {
+                  expired: "link.expired",
+                  revoked: "link.revoked",
+                  replaced: "link.replaced",
+                  declined: "link.declined",
+                  unavailable: "link.unavailable",
+                } as Record<string, string>
+              )[st],
+            )
           : ok
-            ? "Your account is verified"
-            : "Verify your account";
+            ? t("link.verified")
+            : t("link.verify");
     return (
       <>
-        <Heading kicker="Private invitation" title={label} />
+        <Heading kicker={t("privateInvitation")} title={label} />
         <Card>
           <Body>
             {inactive
-              ? "Open the latest message or contact your coordinator."
+              ? t("link.inactiveBody")
               : ok
-                ? "Continue to your request."
-                : "Sign in with the account that received this message, or create an account and verify the invited address."}
+                ? t("link.continueBody")
+                : t("link.signInBody")}
           </Body>
           {!inactive ? (
             <Button
               label={
                 ok
-                  ? "Continue with my account"
+                  ? t("link.continueWithAccount")
                   : st === "wrong_account"
-                    ? "Switch account"
-                    : "Sign in"
+                    ? t("link.switchAccount")
+                    : t("link.signIn")
               }
               primary
               act={ok ? () => void a.openLink() : () => authenticate(false)}
@@ -290,45 +314,39 @@ export function Respondent({
   if (!task.collectionAuthorized)
     return (
       <Heading
-        kicker="Account access"
+        kicker={t("accountAccess")}
         title={t("collectionPaused")}
-        description="This assessment can open after the authorized collection decision is in place."
+        description={t("collectionPausedBody")}
       />
     );
   if (screen === "R2")
     return (
       <>
         <Heading
-          kicker={source + " input"}
-          title={consented ? "Return to your assessment" : "Before you begin"}
-          description={task.learnerName + " · " + roleLabels[task.role]}
+          kicker={t("kickerInput", { source })}
+          title={consented ? t("returnToAssessment") : t("beforeYouBegin")}
+          description={task.learnerName + " · " + roleName}
         />
         <Card>
           {consented ? (
             <>
-              <H2>{x?.question.label ?? "Resume your assessment"}</H2>
+              <H2>
+                {x
+                  ? questionCopy(tEco, task.role, x.section.key, x.question, task.learnerName)
+                      .label
+                  : t("resumeTitle")}
+              </H2>
               <Body>
                 {x
-                  ? "Resume at question " +
-                    (index + 1) +
-                    " of " +
-                    list.length +
-                    "."
-                  : "Read your saved draft to return to the exact question."}
+                  ? t("resumeAt", { number: index + 1, total: list.length })
+                  : t("readDraft")}
               </Body>
               <DraftState f={f} />
             </>
           ) : (
             <>
-              <H2>How your observations will be used</H2>
-              <Body>
-                You are answering about {task.learnerName} for this{" "}
-                {source.toLowerCase()} discovery round. Your submission includes
-                your name, role and time of submission. The coordinator can
-                review it and AIVO can use it to plan discovery. Other
-                respondents and the learner do not see your individual responses
-                here.
-              </Body>
+              <H2>{t("howUsedTitle")}</H2>
+              <Body>{t("consentBody", { name: task.learnerName, source })}</Body>
               <Option
                 label={t("consent")}
                 checked={checked}
@@ -337,7 +355,7 @@ export function Respondent({
             </>
           )}
           <Button
-            label={consented ? "Resume at this question" : "Begin assessment"}
+            label={consented ? t("resumeAtThisQuestion") : t("beginAssessment")}
             primary
             disabled={(!consented && !checked) || f.loading}
             act={() => void (consented ? a.enter() : a.begin())}
@@ -347,10 +365,7 @@ export function Respondent({
           ) : null}
           {confirm ? (
             <>
-              <Body>
-                Declining leaves this request on the coordinator’s board. They
-                can remove or replace it.
-              </Body>
+              <Body>{t("declineNote")}</Body>
               <Button
                 label={t("confirmDecline")}
                 danger
@@ -367,9 +382,16 @@ export function Respondent({
     return (
       <>
         <Heading
-          kicker={"Assessment for " + task.learnerName}
-          title={x.section.title}
-          description={roleLabels[task.role] + " · " + source + " observations"}
+          kicker={t("assessmentFor", { name: task.learnerName })}
+          title={tEco(
+            "instrument.sections." +
+              assessorRoleFor(task.role) +
+              "." +
+              x.section.key +
+              ".title",
+            { name: task.learnerName },
+          )}
+          description={t("observationsDescription", { role: roleName, source })}
         />
         <DraftState f={f} />
         <Fold label={t("jumpToSection")}>
@@ -380,7 +402,14 @@ export function Respondent({
             .map((item) => (
               <Button
                 key={item.key}
-                label={item.section.eyebrow}
+                label={tEco(
+                  "instrument.sections." +
+                    assessorRoleFor(task.role) +
+                    "." +
+                    item.section.key +
+                    ".eyebrow",
+                  { name: task.learnerName },
+                )}
                 act={() => void a.jump(item.key)}
               />
             ))}
@@ -388,11 +417,20 @@ export function Respondent({
         <Button label={t("reviewAnswers")} act={() => void a.review()} />
         <Card>
           <Body small>
-            {x.section.eyebrow} · {index + 1} / {list.length}
+            {tEco(
+              "instrument.sections." +
+                assessorRoleFor(task.role) +
+                "." +
+                x.section.key +
+                ".eyebrow",
+              { name: task.learnerName },
+            )}{" "}
+            · {index + 1} / {list.length}
           </Body>
           <AssessmentFields
             key={x.key}
             task={task}
+            sectionKey={x.section.key}
             mode={String(answers["educationContext.EDU-MODE"]?.v ?? "")}
             q={x.question}
             cell={answers[x.key] ?? {}}
@@ -407,7 +445,7 @@ export function Respondent({
               />
             ) : null}
             <Button
-              label={index === list.length - 1 ? "Review answers" : "Next"}
+              label={index === list.length - 1 ? t("reviewAnswers") : t("next")}
               primary
               act={() => void a.next()}
             />
@@ -426,16 +464,16 @@ export function Respondent({
     return (
       <>
         <Heading
-          kicker={"Assessment for " + task.learnerName}
+          kicker={t("assessmentFor", { name: task.learnerName })}
           title={t("reviewTitle")}
-          description={roleLabels[task.role] + " · " + source + " assessment"}
+          description={t("assessmentDescription", { role: roleName, source })}
         />
         <DraftState f={f} />
         <Card>
           <Body>
             {result.valid
-              ? "Every required question has a response."
-              : result.missing.length + " required answers need attention."}
+              ? t("allAnswered")
+              : t("missingCount", { count: result.missing.length })}
           </Body>
           <DisplayAnswers
             task={task}
@@ -444,12 +482,8 @@ export function Respondent({
           />
         </Card>
         <Card>
-          <H2>Submit this assessment</H2>
-          <Body>
-            Your signed response will be attached to {task.learnerName}’s{" "}
-            {source.toLowerCase()} record. You can reopen it for a correction
-            until discovery starts.
-          </Body>
+          <H2>{t("submitTitle")}</H2>
+          <Body>{t("submitBody", { name: task.learnerName, source })}</Body>
           <Option
             label={t("attest")}
             checked={checked}
@@ -471,20 +505,25 @@ export function Respondent({
     return (
       <>
         <Heading
-          kicker="Submission receipt"
+          kicker={t("receiptKicker")}
           title={t("savedTitle")}
-          description={task.learnerName + " · " + source + " discovery round"}
+          description={t("receiptDescription", { name: task.learnerName, source })}
         />
         <Card>
-          <H2>Assessment received</H2>
+          <H2>{t("received")}</H2>
           <Body>
-            {receipt.respondentName} · {roleLabels[receipt.role]}
+            {receipt.respondentName} · {tEco(roleLabelKey(receipt.role))}
           </Body>
           <Body>
-            Submitted {new Date(receipt.submittedAt).toLocaleString()}
+            {t("submittedAt", {
+              when: new Date(receipt.submittedAt).toLocaleString(),
+            })}
           </Body>
           <Body>
-            Version {receipt.revision} · Request {receipt.requestId}
+            {t("versionRequest", {
+              version: receipt.revision,
+              requestId: receipt.requestId,
+            })}
           </Body>
           <Fold label={t("readSubmitted")}>
             <DisplayAnswers task={task} answers={receipt.answers} />
@@ -493,12 +532,8 @@ export function Respondent({
         <Card>
           {task.started ? (
             <>
-              <H2>Correction for the next collection</H2>
-              <Body>
-                Discovery has already started with this version. Record a
-                correction for the coordinator to consider in the next
-                collection.
-              </Body>
+              <H2>{t("correctionNextTitle")}</H2>
+              <Body>{t("correctionNextBody")}</Body>
               {task.history?.followUps.map((v, i) => (
                 <Body key={i}>
                   {v.body} · {new Date(v.at).toLocaleString()}
@@ -520,17 +555,11 @@ export function Respondent({
             </>
           ) : (
             <>
-              <H2>Correct my assessment</H2>
-              <Body>
-                Reopening makes this assessment required again until you review
-                and resubmit.
-              </Body>
+              <H2>{t("correctTitle")}</H2>
+              <Body>{t("correctBody")}</Body>
               {confirm ? (
                 <>
-                  <Body>
-                    Reopen this version for editing? Your earlier submission
-                    will stay on file.
-                  </Body>
+                  <Body>{t("reopenPrompt")}</Body>
                   <Button
                     label={t("reopen")}
                     primary

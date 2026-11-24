@@ -1,5 +1,5 @@
 import { command, navigate, unavailableView } from './ui';
-import type { Control, Item, Panel, PresenterInput, Route, ScreenModel, Source } from './ui';
+import type { Control, Item, Panel, PresenterInput, Route, ScreenModel, Source, Translate } from './ui';
 
 /** Membership, legal decision authority and household payment authority are independent server decisions. */
 export interface AccountData {
@@ -54,6 +54,8 @@ const call = (
   params?: Record<string, string>,
   tone: Control['tone'] = 'primary',
 ) => control(label, command(name, params), tone);
+/** Localized display name for an adult relationship value. */
+const roleName = (t: Translate, role: string) => t('roles.' + role);
 function canManage(input: PresenterInput) {
   const c = input.snapshot.context;
   return (
@@ -80,61 +82,62 @@ export function homeRoute(input: PresenterInput): Route {
   };
 }
 function welcome(i: PresenterInput): ScreenModel {
-  const c = i.snapshot.context;
+  const c = i.snapshot.context,
+    t = i.t;
   return {
     id: 'A1',
-    title: 'Welcome to AIVO',
-    description: 'Use the account connected to your family or school.',
+    title: t('account.welcome.title'),
+    description: t('account.welcome.description'),
     panels: [
       panel(
-        'Your account',
+        t('account.welcome.yourAccount'),
         ...(c
           ? [
-              row('Signed in as', c.displayName),
+              row(t('account.welcome.signedInAs'), c.displayName),
               actions(
-                control('Open my workspace', { kind: 'navigate', route: homeRoute(i) }, 'primary'),
-                call('Sign out', 'auth.signOut', undefined, 'link'),
+                control(t('common.openMyWorkspace'), { kind: 'navigate', route: homeRoute(i) }, 'primary'),
+                call(t('common.signOut'), 'auth.signOut', undefined, 'link'),
               ),
             ]
           : [
               actions(
-                call('Sign in', 'auth.signIn'),
-                call('Create a family account', 'auth.signUpFamily', undefined, 'secondary'),
+                call(t('account.welcome.signIn'), 'auth.signIn'),
+                call(t('account.welcome.createFamilyAccount'), 'auth.signUpFamily', undefined, 'secondary'),
               ),
             ]),
-        paragraph('To review an invitation, open the private link from the message sent to your address.'),
+        paragraph(t('account.welcome.invitationHint')),
       ),
     ],
   };
 }
 function linkLearner(i: PresenterInput): ScreenModel {
   const a = i.snapshot.account?.onboarding,
-    c = i.snapshot.context;
+    c = i.snapshot.context,
+    t = i.t;
   if (!c)
     return {
       id: 'A2',
-      title: 'Connect your learner',
+      title: t('account.linkLearner.title'),
       panels: [
-        panel('Sign in to continue', actions(control('Go to account access', navigate('A1'), 'primary'))),
+        panel(
+          t('account.linkLearner.signInPanel'),
+          actions(control(t('shell.goToAccountAccess'), navigate('A1'), 'primary')),
+        ),
       ],
     };
   if (!a)
-    return unavailableView(
-      'A2',
-      'Connect your learner',
-      'Family setup is unavailable. An existing learner can only be linked after the relationship has been verified.',
-    );
+    return unavailableView(t, 'A2', t('account.linkLearner.title'), t('account.linkLearner.unavailable'));
   if (a.state === 'ready')
     return {
       id: 'A2',
-      title: 'Family profile verified',
+      title: t('account.linkLearner.verifiedTitle'),
       panels: [
         panel(
-          'Your learner',
-          paragraph(a.learnerName || 'Your family learner'),
+          t('account.linkLearner.yourLearner'),
+          paragraph(a.learnerName || t('account.linkLearner.familyLearnerFallback')),
           actions(
             control(
-              'Open verified family profile',
+              t('account.linkLearner.openVerifiedProfile'),
               a.learnerId ? navigate('P1', { learnerId: a.learnerId, source: 'family' }) : navigate('AC1'),
               'primary',
             ),
@@ -145,34 +148,37 @@ function linkLearner(i: PresenterInput): ScreenModel {
   if (a.state === 'verification-pending')
     return {
       id: 'A2',
-      title: 'Family verification pending',
+      title: t('account.linkLearner.pendingTitle'),
       panels: [
         panel(
-          'Your requested profile',
-          paragraph(a.message || 'We will show the result here when verification is complete.'),
-          actions(control('Check status', { kind: 'retry' }, 'primary')),
+          t('account.linkLearner.requestedProfile'),
+          paragraph(a.message || t('account.linkLearner.pendingMessage')),
+          actions(control(t('account.linkLearner.checkStatus'), { kind: 'retry' }, 'primary')),
         ),
       ],
     };
   return {
     id: 'A2',
-    title: a.state === 'correction-needed' ? 'Family setup needs a correction' : 'Add a new family learner',
-    description: a.message || 'Create a new family profile for a learner you are authorized to support.',
+    title:
+      a.state === 'correction-needed'
+        ? t('account.linkLearner.correctionTitle')
+        : t('account.linkLearner.addTitle'),
+    description: a.message || t('account.linkLearner.addDescription'),
     panels: [
       panel(
-        'New learner',
+        t('account.linkLearner.newLearner'),
         {
           kind: 'input',
           key: 'learnerName',
-          label: 'Learner display name',
+          label: t('account.linkLearner.learnerDisplayName'),
           value: a.learnerName,
           required: true,
         },
-        { kind: 'check', key: 'declared', label: 'I am authorized to request this family profile.' },
-        paragraph('Creating a family profile is separate from claiming an existing school record.'),
+        { kind: 'check', key: 'declared', label: t('account.linkLearner.authorizedDeclaration') },
+        paragraph(t('account.linkLearner.separateNote')),
         actions(
           control(
-            'Continue with family setup',
+            t('account.linkLearner.continueSetup'),
             command('family.requestVerification'),
             'primary',
             !(i.values.learnerName ?? a.learnerName ?? '').trim() || i.values.declared !== 'true',
@@ -185,18 +191,28 @@ function linkLearner(i: PresenterInput): ScreenModel {
 function ownershipPanels(i: PresenterInput): Panel[] {
   const a = i.snapshot.account,
     h = a?.household,
-    c = i.snapshot.context;
+    c = i.snapshot.context,
+    t = i.t;
   if (!c?.householdOwner || h?.kind !== 'owner' || !h.canRequestOwnershipChange) return [];
   const pending = a?.ownershipRequests?.filter((r) => r.status === 'pending') || [];
   if (pending.length)
     return [
       panel(
-        'Ownership requests',
+        t('account.ownership.requestsPanel'),
         ...pending.flatMap((r) => [
-          row(r.kind === 'closure' ? 'Closure request' : 'Transfer request', r.id + ' · pending review'),
-          paragraph('Learner access, billing and membership continue during review.'),
+          row(
+            r.kind === 'closure'
+              ? t('account.ownership.closureRequest')
+              : t('account.ownership.transferRequest'),
+            t('account.ownership.pendingReview', { id: r.id }),
+          ),
+          paragraph(t('account.ownership.continueDuringReview')),
           ...(r.canCancel
-            ? [actions(call('Cancel pending request', 'ownership.cancel', { requestId: r.id }, 'danger'))]
+            ? [
+                actions(
+                  call(t('account.ownership.cancelPending'), 'ownership.cancel', { requestId: r.id }, 'danger'),
+                ),
+              ]
             : []),
         ]),
       ),
@@ -205,99 +221,101 @@ function ownershipPanels(i: PresenterInput): Panel[] {
     const transfer = i.route.subview === 'transfer';
     return [
       panel(
-        transfer ? 'Request an ownership transfer' : 'Request account closure',
+        transfer ? t('account.ownership.transferTitle') : t('account.ownership.closureTitle'),
         ...(transfer
           ? [
               {
                 kind: 'select',
                 key: 'successorId',
-                label: 'Proposed successor',
+                label: t('account.ownership.proposedSuccessor'),
                 required: true,
                 options: [
-                  { value: '', label: 'Select a successor' },
+                  { value: '', label: t('account.ownership.selectSuccessor') },
                   ...(h.successors || []).map((s) => ({
                     value: s.id,
-                    label:
-                      s.label +
-                      (s.verifiedForAllLearners
-                        ? ' · verified for all family learners'
-                        : ' · verification required'),
+                    label: s.verifiedForAllLearners
+                      ? t('account.ownership.successorVerified', { name: s.label })
+                      : t('account.ownership.successorVerificationRequired', { name: s.label }),
                   })),
                 ],
               } as Item,
             ]
           : []),
-        paragraph(
-          'A reviewer must resolve this request. Submitting it keeps the current owner, payment agreement and learner access in place.',
-        ),
-        { kind: 'check', key: 'confirmed', label: 'I have reviewed this request.' },
+        paragraph(t('account.ownership.reviewerNote')),
+        { kind: 'check', key: 'confirmed', label: t('account.ownership.reviewedDeclaration') },
         actions(
           control(
-            'Submit for review',
+            t('common.submitForReview'),
             command('ownership.request', { kind: transfer ? 'transfer' : 'closure' }),
             'primary',
             i.values.confirmed !== 'true' ||
               (transfer && !h.successors?.some((s) => s.id === i.values.successorId)),
           ),
-          jump('Keep current ownership', i.route),
+          jump(t('account.ownership.keepCurrent'), i.route),
         ),
       ),
     ];
   }
   return [
     panel(
-      'Leaving or changing the account',
-      paragraph('A transfer or closure goes through review before ownership or access changes.'),
+      t('account.ownership.changePanel'),
+      paragraph(t('account.ownership.changeNote')),
       actions(
-        jump('Start a transfer request', i.route, 'transfer'),
-        jump('Start a closure request', i.route, 'closure'),
+        jump(t('account.ownership.startTransfer'), i.route, 'transfer'),
+        jump(t('account.ownership.startClosure'), i.route, 'closure'),
       ),
     ),
   ];
 }
 function settings(i: PresenterInput): ScreenModel {
   const c = i.snapshot.context,
-    a = i.snapshot.account;
-  if (!c) return unavailableView('S1', 'Settings and access', 'Sign in to open personal settings.');
+    a = i.snapshot.account,
+    t = i.t;
+  if (!c) return unavailableView(t, 'S1', t('account.settings.title'), t('account.settings.signInPrompt'));
   const prefs = a?.personalSettings;
   const p = [
     panel(
-      'Your account',
-      row('Account holder', c.displayName),
-      actions(call('Sign out', 'auth.signOut', undefined, 'link')),
+      t('account.settings.yourAccount'),
+      row(t('account.settings.accountHolder'), c.displayName),
+      actions(call(t('common.signOut'), 'auth.signOut', undefined, 'link')),
     ),
   ];
   if (prefs)
     p.push(
       panel(
-        'Personal notifications',
-        { kind: 'check', key: 'email', label: 'Email alerts', checked: prefs.email },
-        { kind: 'check', key: 'push', label: 'Push alerts on this device', checked: prefs.push },
+        t('account.settings.notificationsPanel'),
+        { kind: 'check', key: 'email', label: t('account.settings.emailAlerts'), checked: prefs.email },
+        { kind: 'check', key: 'push', label: t('account.settings.pushAlerts'), checked: prefs.push },
         actions(
-          control('Save preferences', command('settings.savePreferences'), 'primary', !prefs.canUpdate),
+          control(t('account.settings.savePreferences'), command('settings.savePreferences'), 'primary', !prefs.canUpdate),
         ),
       ),
     );
   if (c.learnerId && c.source) {
     p.push(
       panel(
-        'Learner access',
-        row('Learner', c.learnerName || c.learnerId),
-        row('Source', c.sourceName || c.source),
-        row('Relationship', c.role),
+        t('account.settings.learnerAccess'),
+        row(t('common.learner'), c.learnerName || c.learnerId),
+        row(t('common.source'), c.sourceName || c.source),
+        row(t('common.relationship'), roleName(t, c.role)),
         actions(
-          control('Switch learner or account', navigate('AC1')),
+          control(t('account.settings.switchLearner'), navigate('AC1')),
           ...(canManage(i)
             ? [
                 control(
-                  'Manage learner team',
+                  t('account.settings.manageLearnerTeam'),
                   navigate('TM1', { learnerId: c.learnerId, source: c.source }),
                   'primary',
                 ),
               ]
             : []),
           ...(['parent', 'second'].includes(c.role)
-            ? [control('View plan information', navigate('B1', { learnerId: c.learnerId, source: c.source }))]
+            ? [
+                control(
+                  t('account.settings.viewPlanInformation'),
+                  navigate('B1', { learnerId: c.learnerId, source: c.source }),
+                ),
+              ]
             : []),
         ),
       ),
@@ -305,60 +323,55 @@ function settings(i: PresenterInput): ScreenModel {
     if (a?.profile?.mayStopOwnAccess && !canManage(i))
       p.push(
         panel(
-          'Stop my access',
-          paragraph(
-            'You can stop using this learner’s workspace and ask a verified parent to remove your profile membership.',
-          ),
+          t('account.settings.stopAccessPanel'),
+          paragraph(t('account.settings.stopAccessNote')),
           i.route.subview === 'stop'
             ? actions(
-                call('Confirm and request removal', 'profile.stopOwnAccess', undefined, 'danger'),
-                jump('Keep access', i.route),
+                call(t('account.settings.confirmRemoval'), 'profile.stopOwnAccess', undefined, 'danger'),
+                jump(t('common.keepAccess'), i.route),
               )
-            : actions(jump('Review this action', i.route, 'stop')),
+            : actions(jump(t('account.settings.reviewThisAction'), i.route, 'stop')),
         ),
       );
     if (a?.profile?.mayReviewPrivacy)
       p.push(
         panel(
-          'Learner privacy decisions',
-          paragraph(a.profile.privacySummary || 'Review the current decisions for this learner.'),
-          actions(call('Review privacy decisions', 'privacy.open', undefined, 'secondary')),
+          t('account.settings.privacyPanel'),
+          paragraph(a.profile.privacySummary || t('account.settings.privacyFallback')),
+          actions(call(t('account.settings.reviewPrivacy'), 'privacy.open', undefined, 'secondary')),
         ),
       );
   }
   return {
     id: 'S1',
-    title: 'Settings and access',
-    description: 'Manage your personal account and this learner relationship.',
+    title: t('account.settings.title'),
+    description: t('account.settings.description'),
     panels: [...p, ...ownershipPanels(i)],
   };
 }
 function billing(i: PresenterInput): ScreenModel {
   const c = i.snapshot.context,
-    h = i.snapshot.account?.household;
+    h = i.snapshot.account?.household,
+    t = i.t;
   if (!c || !['parent', 'second'].includes(c.role) || !h)
-    return unavailableView(
-      'B1',
-      'Plan information',
-      'A current billing or sponsorship summary is required for this account.',
-    );
+    return unavailableView(t, 'B1', t('account.billing.title'), t('account.billing.summaryRequired'));
   if (h.kind === 'owner' && (!c.householdOwner || c.source === 'district'))
-    return unavailableView('B1', 'Plan information', 'Household billing is unavailable in this context.');
+    return unavailableView(t, 'B1', t('account.billing.title'), t('account.billing.householdUnavailable'));
   return {
     id: 'B1',
     title:
       h.kind === 'owner'
-        ? 'Household billing'
+        ? t('account.billing.householdBilling')
         : h.kind === 'sponsored'
-          ? 'School sponsorship'
-          : 'Learner plan',
+          ? t('account.billing.schoolSponsorship')
+          : t('account.billing.learnerPlan'),
     description: c.learnerName,
     panels: [
       panel(
         h.label,
         paragraph(h.description),
         ...(h.kind === 'owner' && h.canManage
-          ? [actions(call('Manage household billing', 'billing.open', undefined, 'primary'))]
+          ? [actions(call(t('account.billing.manageHousehold'), 'billing.open', undefined, 'primary'))]
           : []),
       ),
       ...ownershipPanels(i),
@@ -366,39 +379,37 @@ function billing(i: PresenterInput): ScreenModel {
   };
 }
 function contexts(i: PresenterInput): ScreenModel {
-  const list = i.snapshot.account?.contexts;
+  const list = i.snapshot.account?.contexts,
+    t = i.t;
   if (!list)
-    return unavailableView(
-      'AC1',
-      'Choose a learner and account',
-      'The service could not verify your current learner relationships.',
-    );
+    return unavailableView(t, 'AC1', t('account.contexts.title'), t('account.contexts.verifyFailed'));
   return {
     id: 'AC1',
-    title: 'Choose a learner and account',
-    description: 'Each row opens one authorized source of records and permissions.',
+    title: t('account.contexts.title'),
+    description: t('account.contexts.description'),
     panels: [
       panel(
-        'Available workspaces',
+        t('account.contexts.availableWorkspaces'),
         ...list
           .filter((r) => r.active)
           .map((r) => ({
             kind: 'row' as const,
             label: r.learnerName,
             value: r.sourceName + ' · ' + r.relationship,
-            control: call('Open ' + r.sourceName, 'context.select', {
+            control: call(t('account.contexts.open', { source: r.sourceName }), 'context.select', {
               learnerId: r.learnerId,
               source: r.source,
               relationship: r.relationship,
             }),
           })),
-        ...(!list.some((r) => r.active) ? [paragraph('No active learner relationships.')] : []),
-        actions(control('Personal settings', navigate('S1'))),
+        ...(!list.some((r) => r.active) ? [paragraph(t('account.contexts.noActive'))] : []),
+        actions(control(t('shell.personalSettings'), navigate('S1'))),
       ),
     ],
   };
 }
 export function accountScreen(i: PresenterInput): ScreenModel {
+  const t = i.t;
   switch (i.route.screen) {
     case 'A1':
       return welcome(i);
@@ -413,25 +424,20 @@ export function accountScreen(i: PresenterInput): ScreenModel {
     case 'AC3':
       return {
         id: 'AC3',
-        title: 'Access has ended',
-        description:
-          'This workspace is closed. Your personal account and other authorized relationships remain available.',
+        title: t('shell.accessEnded'),
+        description: t('account.ended.description'),
         panels: [
           panel(
-            'Where would you like to go?',
+            t('account.ended.whereTo'),
             actions(
-              control('Choose another workspace', navigate('AC1'), 'primary'),
-              control('Personal settings', navigate('S1')),
+              control(t('shell.chooseAnotherWorkspace'), navigate('AC1'), 'primary'),
+              control(t('shell.personalSettings'), navigate('S1')),
             ),
           ),
         ],
       };
     case 'SYS1':
-      return unavailableView(
-        'SYS1',
-        'Workspace unavailable',
-        'Check your connection and try again, or return to your previous workspace.',
-      );
+      return unavailableView(t, 'SYS1', t('shell.workspaceUnavailable'), t('account.sys.message'));
     default:
       throw new Error('Unsupported account screen');
   }

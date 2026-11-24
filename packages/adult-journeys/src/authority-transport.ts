@@ -1,6 +1,6 @@
 import type { AccountData } from './accounts';
 import type { InvitationData, InvitationFlow, LinkResult } from './invitations';
-import type { Action, AdultRole, JourneyContext, Outcome, Route, Snapshot, Source, Values } from './ui';
+import type { Action, AdultRole, JourneyContext, Outcome, Route, Snapshot, Source, Translate, Values } from './ui';
 import type { WorkspaceRequest } from './workspace-bindings';
 
 const base = '/api/bff/family/api/family/adult-journeys';
@@ -17,27 +17,27 @@ const str = (v: unknown): string | undefined =>
 const list = (v: unknown): Json[] | undefined =>
   Array.isArray(v) && v.every((item) => obj(item)) ? (v as Json[]) : undefined;
 
-function mapError(cause: unknown, dependency: string): Outcome<never> {
+function mapError(t: Translate, cause: unknown, dependency: string): Outcome<never> {
   const status = obj(cause)?.status ?? obj(cause)?.statusCode;
-  if (status === 401) return { ok: false, reason: 'signedOut', message: 'Sign in to continue.' };
+  if (status === 401) return { ok: false, reason: 'signedOut', message: t('authority.signInToContinue') };
   if (status === 403 || status === 404) {
-    return { ok: false, reason: 'denied', message: 'This account cannot perform that action.' };
+    return { ok: false, reason: 'denied', message: t('authority.cannotPerform') };
   }
   if (status === 409) {
     return {
       ok: false,
       reason: 'conflict',
-      message: 'This record changed or requires review. Reload to check current access.',
+      message: t('authority.recordChanged'),
     };
   }
   if (status === 400) {
-    return { ok: false, reason: 'invalid', message: 'Review the required fields and try again.' };
+    return { ok: false, reason: 'invalid', message: t('authority.reviewFields') };
   }
   return {
     ok: false,
     reason: 'unavailable',
     dependency,
-    message: 'The service could not complete that request. Try again.',
+    message: t('authority.couldNotComplete'),
   };
 }
 
@@ -63,6 +63,7 @@ export interface AuthorityContextsResult {
 
 export async function fetchAuthorityContexts(
   req: WorkspaceRequest,
+  t: Translate,
   principalId: string,
   signal?: AbortSignal,
 ): Promise<AuthorityContextsResult | null> {
@@ -88,7 +89,7 @@ export async function fetchAuthorityContexts(
         learnerId,
         learnerName,
         source,
-        sourceName: str(r.sourceName) || (source === 'district' ? 'District workspace' : 'Family workspace'),
+        sourceName: str(r.sourceName) || (source === 'district' ? t('transport.districtWorkspace') : t('transport.familyWorkspace')),
         role,
         relationship,
         verifiedParent: r.verifiedParent === true,
@@ -184,6 +185,7 @@ export async function fetchOwnershipState(
 
 export async function loadFamilyTeamScreen(
   req: WorkspaceRequest,
+  t: Translate,
   route: Route,
   context: JourneyContext,
   signal?: AbortSignal,
@@ -197,7 +199,7 @@ export async function loadFamilyTeamScreen(
     } catch (cause) {
       const status = obj(cause)?.status ?? obj(cause)?.statusCode;
       if (status === 404) return null;
-      return mapError(cause, 'parent-authorized-invitation-lifecycle');
+      return mapError(t, cause, 'parent-authorized-invitation-lifecycle');
     }
   }
   try {
@@ -222,7 +224,7 @@ export async function loadFamilyTeamScreen(
     if (route.screen === 'AC2' && route.recordId) {
       const target = membersRaw.find((m) => m.recordId === route.recordId);
       if (!target) {
-        return { ok: false, reason: 'denied', message: 'The selected membership is unavailable.' };
+        return { ok: false, reason: 'denied', message: t('authority.membershipUnavailable') };
       }
       return ok({
         ...binding,
@@ -292,12 +294,13 @@ export async function loadFamilyTeamScreen(
   } catch (cause) {
     const status = obj(cause)?.status ?? obj(cause)?.statusCode;
     if (status === 404) return null;
-    return mapError(cause, 'verified-parent-profile-membership');
+    return mapError(t, cause, 'verified-parent-profile-membership');
   }
 }
 
 export async function resolveAuthorityReceipt(
   req: WorkspaceRequest,
+  t: Translate,
   route: Route,
   context: JourneyContext,
   handle: string,
@@ -323,7 +326,7 @@ export async function resolveAuthorityReceipt(
       return {
         ok: false,
         reason: 'conflict',
-        message: 'This invitation changed. Reload to check its current status.',
+        message: t('authority.invitationChanged'),
       };
     }
     const ref = { recordId: String(raw.recordId), revision: actualRevision };
@@ -436,6 +439,7 @@ export async function resolveAuthorityReceipt(
 
 export async function executeAuthorityCommand(
   req: WorkspaceRequest,
+  t: Translate,
   route: Route,
   action: Command,
   values: Values,
@@ -453,11 +457,11 @@ export async function executeAuthorityCommand(
         }),
       );
       if (!res || !str(res.learnerId)) {
-        return { ok: false, reason: 'unavailable', dependency: 'verified-family-onboarding', message: 'Could not verify family profile.' };
+        return { ok: false, reason: 'unavailable', dependency: 'verified-family-onboarding', message: t('authority.couldNotVerifyProfile') };
       }
       return ok({
         route: { screen: 'P1', learnerId: String(res.learnerId), source: 'family' },
-        message: 'Family learner profile created and verified.',
+        message: t('authority.profileCreated'),
       });
     }
 
@@ -467,7 +471,7 @@ export async function executeAuthorityCommand(
         body: { email: values.email === 'true', push: values.push === 'true' },
         signal,
       });
-      return ok({ route, message: 'Personal notification preferences saved.' });
+      return ok({ route, message: t('authority.preferencesSaved') });
     }
 
     if (action.name === 'profile.stopOwnAccess') {
@@ -477,7 +481,7 @@ export async function executeAuthorityCommand(
         body: { source: route.source },
         signal,
       });
-      return ok({ route: { screen: 'AC3' }, message: 'Removal request recorded.' });
+      return ok({ route: { screen: 'AC3' }, message: t('authority.removalRecorded') });
     }
 
     if (action.name === 'ownership.request') {
@@ -493,10 +497,10 @@ export async function executeAuthorityCommand(
           signal,
         }),
       );
-      if (!res || !str(res.id)) return mapError(undefined, 'reviewed-household-ownership');
+      if (!res || !str(res.id)) return mapError(t, undefined, 'reviewed-household-ownership');
       return ok({
         route: { ...route, subview: undefined },
-        message: 'Ownership review request submitted. Current access and billing continue during review.',
+        message: t('authority.ownershipSubmitted'),
       });
     }
 
@@ -504,7 +508,7 @@ export async function executeAuthorityCommand(
       const caseId = params.requestId;
       if (!caseId) return null;
       await req(`${base}/ownership/cases/${enc(caseId)}/cancel`, { method: 'POST', body: {}, signal });
-      return ok({ route: { ...route, subview: undefined }, message: 'Pending ownership request canceled.' });
+      return ok({ route: { ...route, subview: undefined }, message: t('authority.ownershipCanceled') });
     }
 
     if (action.name === 'invitations.issue') {
@@ -527,7 +531,7 @@ export async function executeAuthorityCommand(
         }),
       );
       if (!res || !str(res.recordId) || !str(res.revision)) {
-        return mapError(undefined, 'parent-authorized-invitation-lifecycle');
+        return mapError(t, undefined, 'parent-authorized-invitation-lifecycle');
       }
       return ok({
         route: {
@@ -537,7 +541,7 @@ export async function executeAuthorityCommand(
           recordId: String(res.recordId),
           revision: String(res.revision),
         },
-        message: 'Invitation issued.',
+        message: t('authority.invitationIssued'),
       });
     }
 
@@ -554,7 +558,7 @@ export async function executeAuthorityCommand(
         }),
       );
       if (!res || !str(res.recordId) || !str(res.revision)) {
-        return mapError(undefined, 'teacher-nongranting-contact-request');
+        return mapError(t, undefined, 'teacher-nongranting-contact-request');
       }
       return ok({
         route: {
@@ -564,7 +568,7 @@ export async function executeAuthorityCommand(
           recordId: String(res.recordId),
           revision: String(res.revision),
         },
-        message: 'Guardian contact request sent.',
+        message: t('authority.guardianRequestSent'),
       });
     }
 
@@ -582,7 +586,7 @@ export async function executeAuthorityCommand(
       );
       return ok({
         route: { ...route, revision: str(res?.revision) || revision },
-        message: verb === 'resend' ? 'Invitation resent.' : 'Invitation withdrawn.',
+        message: verb === 'resend' ? t('authority.invitationResent') : t('authority.invitationWithdrawn'),
       });
     }
 
@@ -600,7 +604,7 @@ export async function executeAuthorityCommand(
       );
       return ok({
         route: { ...route, revision: str(res?.revision) || revision },
-        message: verb === 'resend' ? 'Guardian contact request resent.' : 'Guardian contact request withdrawn.',
+        message: verb === 'resend' ? t('authority.guardianRequestResent') : t('authority.guardianRequestWithdrawn'),
       });
     }
 
@@ -618,7 +622,7 @@ export async function executeAuthorityCommand(
       );
       return ok({
         route: { ...route, revision: str(res?.revision) || revision },
-        message: decision === 'approve' ? 'Guardian nominee approved.' : 'Guardian nominee declined.',
+        message: decision === 'approve' ? t('authority.nomineeApproved') : t('authority.nomineeDeclined'),
       });
     }
 
@@ -643,7 +647,7 @@ export async function executeAuthorityCommand(
       );
       return ok({
         route: { ...route, revision: str(res?.revision) || revision },
-        message: 'Membership permissions updated.',
+        message: t('authority.membershipUpdated'),
       });
     }
 
@@ -658,7 +662,7 @@ export async function executeAuthorityCommand(
       });
       return ok({
         route: { screen: 'TM1', learnerId: route.learnerId, source: route.source },
-        message: 'Membership removed.',
+        message: t('authority.membershipRemoved'),
       });
     }
 
@@ -679,7 +683,7 @@ export async function executeAuthorityCommand(
       );
       return ok({
         route: { ...route, recordId: str(res?.recordId) || recordId, revision: str(res?.revision) || revision },
-        message: step === 'request' ? 'Parent authority check requested.' : 'Verified parent authority confirmed.',
+        message: step === 'request' ? t('authority.parentProofRequested') : t('authority.parentAuthorityConfirmed'),
       });
     }
 
@@ -696,7 +700,7 @@ export async function executeAuthorityCommand(
       );
       return ok({
         route: { screen: 'INV6', recordId, revision: str(res?.revision) || revision },
-        message: 'Invitation accepted.',
+        message: t('authority.invitationAccepted'),
       });
     }
 
@@ -713,7 +717,7 @@ export async function executeAuthorityCommand(
       );
       return ok({
         route: { screen: 'INV6', recordId, revision: str(res?.revision) || revision },
-        message: 'Invitation declined.',
+        message: t('authority.invitationDeclined'),
       });
     }
 
@@ -730,7 +734,7 @@ export async function executeAuthorityCommand(
       );
       return ok({
         route: { screen: 'INV6', recordId, revision: str(res?.revision) || revision },
-        message: 'District guardian membership confirmed.',
+        message: t('authority.guardianMembershipConfirmed'),
       });
     }
 
@@ -743,11 +747,11 @@ export async function executeAuthorityCommand(
         body: { revision },
         signal,
       });
-      return ok({ route, message: 'Replacement link requested.' });
+      return ok({ route, message: t('authority.replacementRequested') });
     }
 
     return null;
   } catch (cause) {
-    return mapError(cause, 'parent-authorized-invitation-lifecycle');
+    return mapError(t, cause, 'parent-authorized-invitation-lifecycle');
   }
 }

@@ -9,10 +9,13 @@ import type {
   Route,
   ScreenModel,
   Snapshot,
+  Translate,
   Values,
 } from './ui';
 
 interface Options {
+  /** Message resolver for the host's `adultJourneys` catalog namespace. */
+  translate: Translate;
   onNavigate?: (route: Route) => void;
   onBack?: () => void;
 }
@@ -22,12 +25,12 @@ type Page = {
   snapshot?: Snapshot;
   failure?: Extract<Outcome<never>, { ok: false }>;
 };
-function shell(route: Route, failure?: Page['failure']): ScreenModel {
+function shell(t: Translate, route: Route, failure?: Page['failure']): ScreenModel {
   if (!failure)
     return {
       id: route.screen,
-      title: 'Loading your workspace',
-      description: 'Checking current access.',
+      title: t('shell.loading.title'),
+      description: t('shell.loading.description'),
       panels: [],
     };
   const ended = failure.reason === 'denied',
@@ -35,29 +38,29 @@ function shell(route: Route, failure?: Page['failure']): ScreenModel {
   return {
     id: ended ? 'AC3' : route.screen,
     title: ended
-      ? 'Access has ended'
+      ? t('shell.accessEnded')
       : signedOut
-        ? 'Sign in to continue'
+        ? t('shell.signInToContinue')
         : failure.reason === 'expired'
-          ? 'This invitation has expired'
-          : 'Workspace unavailable',
+          ? t('shell.invitationExpired')
+          : t('shell.workspaceUnavailable'),
     description: failure.message,
     panels: [
       {
-        title: 'Available actions',
+        title: t('shell.availableActions'),
         items: [
           {
             kind: 'controls',
             controls: [
               ...(ended
                 ? [
-                    { label: 'Choose another workspace', action: navigate('AC1') },
-                    { label: 'Personal settings', action: navigate('S1') },
+                    { label: t('shell.chooseAnotherWorkspace'), action: navigate('AC1') },
+                    { label: t('shell.personalSettings'), action: navigate('S1') },
                   ]
                 : signedOut && route.screen !== 'A1'
-                  ? [{ label: 'Go to account access', action: navigate('A1') }]
+                  ? [{ label: t('shell.goToAccountAccess'), action: navigate('A1') }]
                   : []),
-              { label: 'Retry', action: { kind: 'retry' }, tone: 'primary' },
+              { label: t('common.retry'), action: { kind: 'retry' }, tone: 'primary' as const },
             ],
           },
         ],
@@ -77,12 +80,13 @@ function authorityKey(context: JourneyContext | null) {
     [...context.permissions].sort(),
   ]);
 }
-const unexpected = {
+const unexpected = (t: Translate) => ({
   ok: false as const,
   reason: 'error' as const,
-  message: 'The service could not complete this request. Try again.',
-};
-export function useAdultJourney(port: JourneyPort, initial: Route, options: Options = {}) {
+  message: t('shell.unexpectedError'),
+});
+export function useAdultJourney(port: JourneyPort, initial: Route, options: Options) {
+  const t = options.translate;
   const [route, setRoute] = React.useState(initial);
   const [page, setPage] = React.useState<Page | null>(null);
   const [values, setValues] = React.useState<Values>({});
@@ -108,9 +112,9 @@ export function useAdultJourney(port: JourneyPort, initial: Route, options: Opti
   const model = React.useMemo(
     () =>
       snapshot
-        ? presentScreen({ route: displayRoute, snapshot, values })
-        : shell(displayRoute, valid?.failure),
-    [snapshot, displayRoute, values, valid?.failure],
+        ? presentScreen({ route: displayRoute, snapshot, values, t })
+        : shell(t, displayRoute, valid?.failure),
+    [snapshot, displayRoute, values, valid?.failure, t],
   );
   const shown = notice && snapshot ? { ...model, notice } : model;
   const clear = React.useCallback(() => {
@@ -167,11 +171,11 @@ export function useAdultJourney(port: JourneyPort, initial: Route, options: Opti
       const result = await port.load(route, controller.signal);
       if (!controller.signal.aborted && id === token.current) applyRead(result);
     } catch {
-      if (!controller.signal.aborted && id === token.current) applyRead(unexpected);
+      if (!controller.signal.aborted && id === token.current) applyRead(unexpected(t));
     } finally {
       if (polling.current === controller) polling.current = null;
     }
-  }, [route, port, applyRead]);
+  }, [route, port, applyRead, t]);
   React.useEffect(() => {
     const controller = new AbortController();
     request.current?.abort();
@@ -182,7 +186,7 @@ export function useAdultJourney(port: JourneyPort, initial: Route, options: Opti
     setPage(null);
     void Promise.resolve()
       .then(() => port.load(route, controller.signal))
-      .catch(() => unexpected)
+      .catch(() => unexpected(t))
       .then((result) => {
         if (controller.signal.aborted || id !== token.current) return;
         applyRead(result);
@@ -194,7 +198,7 @@ export function useAdultJourney(port: JourneyPort, initial: Route, options: Opti
       polling.current?.abort();
       polling.current = null;
     };
-  }, [port, route, key, version, applyRead]);
+  }, [port, route, key, version, applyRead, t]);
   const go = (next: Route, remember = true) => {
     const changed = routeKey(next) !== key;
     if (changed && remember) history.current.push(route);
@@ -247,7 +251,7 @@ export function useAdultJourney(port: JourneyPort, initial: Route, options: Opti
     try {
       result = await port.execute(route, action, formValues(model, values), controller.signal);
     } catch {
-      result = unexpected;
+      result = unexpected(t);
     }
     if (controller.signal.aborted || id !== token.current) return;
     submitting.current = false;

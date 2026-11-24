@@ -6,7 +6,7 @@ import {
   createDraftSession,
   createDraftTransport,
   createPrelearnerApi,
-  screenInfo,
+  screenTitleKey,
   PrelearnerError,
   type Source,
   type Task,
@@ -60,27 +60,27 @@ function Learner({ f, scored }: { f: Flow; scored: () => void }) {
     return (
       <Card hero>
         <Heading
-          kicker="My discovery"
+          kicker={t("myDiscovery")}
           title={
             state === "ready"
-              ? "Ready when you are."
+              ? t("learner.readyTitle")
               : state === "started"
-                ? "Your discovery is ready to continue."
-                : "Your discovery is getting ready."
+                ? t("learner.startedTitle")
+                : t("learner.gettingReadyTitle")
           }
           description={
             state === "ready"
-              ? "Let’s find out how you like to learn. You can take your time."
+              ? t("learner.readyBody")
               : state === "started"
-                ? "You can go back to your starting activity."
-                : "You can come back later. There is nothing you need to do right now."
+                ? t("learner.startedBody")
+                : t("learner.comeBackLater")
           }
         />
         {state === "ready" || state === "started" ? (
           <Button
             primary
             label={
-              state === "started" ? "Continue discovery" : "Start my discovery"
+              state === "started" ? t("learner.continueDiscovery") : t("learner.startMyDiscovery")
             }
             disabled={f.loading}
             act={() => void f.actions.start()}
@@ -96,12 +96,12 @@ function Learner({ f, scored }: { f: Flow; scored: () => void }) {
   return (
     <>
       <Heading
-        kicker="My discovery"
+        kicker={t("myDiscovery")}
         title={act.title}
-        description="Let’s try one together."
+        description={t("learner.tryTogether")}
       />
       <Card>
-        <Body small>Opening activity</Body>
+        <Body small>{t("learner.openingActivity")}</Body>
         <H2>{act.display}</H2>
         <Body>{act.prompt}</Body>
         <View style={s.row}>
@@ -160,8 +160,10 @@ function Journey({
   exit: () => void;
   authenticate: (create: boolean) => void;
 }) {
+  const tEco = useTranslations("assessmentEcosystem");
   const f = usePreparation({
     api,
+    translate: tEco,
     identityKey,
     entry,
     openDraft,
@@ -180,10 +182,10 @@ function Journey({
     () =>
       registerNavGuard("preparation-draft", () =>
         draft?.status === "device-error" || draft?.status === "saving-device"
-          ? "Your latest edit has not been saved on this device."
+          ? t("unsavedEdit")
           : null,
       ),
-    [draft?.status, registerNavGuard],
+    [draft?.status, registerNavGuard, t],
   );
   React.useEffect(() => {
     let active = true,
@@ -312,7 +314,7 @@ function Journey({
   return (
     <Frame
       id={f.screen}
-      title={screenInfo[f.screen][0]}
+      title={tEco(screenTitleKey(f.screen))}
       home={leave}
       alert={f.error}
       notice={f.notice}
@@ -332,7 +334,7 @@ function Journey({
         <Learner key={f.screen} f={f} scored={() => setScored(true)} />
       ) : (
         <Card>
-          <Heading kicker="Account access" title={t("access.title")} />
+          <Heading kicker={t("access.accountAccess")} title={t("access.title")} />
           <Button label={t("access.returnToMyWorkspace")} primary act={exit} />
           <Button label={t("checkAgain")} act={() => void f.actions.reload()} />
         </Card>
@@ -415,7 +417,10 @@ function FindRound({
         }
         choices.push({
           entry: { kind: viewer, scope: sc },
-          label: sources[i] === "family" ? "Family account" : "School account",
+          label:
+            sources[i] === "family"
+              ? t("round.familyAccount")
+              : t("round.schoolAccount"),
         });
       });
       setRounds(choices);
@@ -429,7 +434,7 @@ function FindRound({
     return () => {
       live = false;
     };
-  }, [id, sponsor, viewer, tenantId, subjectId, tryNo]);
+  }, [id, sponsor, viewer, tenantId, subjectId, tryNo, t]);
   if (entry)
     return (
       <Journey
@@ -451,10 +456,10 @@ function FindRound({
         <Card>
           <H2>
             {rounds.length
-              ? "Choose your discovery round"
+              ? t("round.chooseRound")
               : waiting
-                ? "Your discovery is getting ready."
-                : "Discovery preparation is unavailable"}
+                ? t("learner.gettingReadyTitle")
+                : t("round.unavailable")}
           </H2>
           {rounds.length ? (
             rounds.map((r) => (
@@ -467,9 +472,7 @@ function FindRound({
           ) : (
             <>
               <Body>
-                {waiting
-                  ? "You can come back later. There is nothing you need to do right now."
-                  : "Return to your workspace or try again."}
+                {waiting ? t("learner.comeBackLater") : t("round.returnOrRetry")}
               </Body>
               <Button
                 label={tActions("tryAgain")}
@@ -479,10 +482,7 @@ function FindRound({
           )}
           {unsettled && rounds.length > 0 ? (
             <>
-              <Body>
-                Another discovery round could not be checked. You can retry or
-                choose the available round.
-              </Body>
+              <Body>{t("round.otherNotChecked")}</Body>
               <Button
                 label={t("access.checkOtherAccount")}
                 act={() => retry((n) => n + 1)}
@@ -536,7 +536,7 @@ export function NativePreparation({
   )
     return (
       <Frame id="EX1" title={t("access.title")} home={exit}>
-        <Heading kicker="Account access" title={t("access.chooseLearner")} />
+        <Heading kicker={t("access.accountAccess")} title={t("access.chooseLearner")} />
         <Button label={t("returnToWorkspace")} act={exit} />
       </Frame>
     );

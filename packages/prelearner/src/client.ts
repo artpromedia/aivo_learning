@@ -13,6 +13,7 @@ function unavailable(op: Capability): PrelearnerError {
     "unavailable",
     "This assessment service is unavailable. Return to your workspace and try again.",
     op,
+    "serviceUnavailable",
   );
 }
 type Fetcher = (input: string, init: RequestInit) => Promise<Response>;
@@ -55,7 +56,7 @@ function wireArgs(op: Capability, args: unknown[]): unknown[] {
   if (op === "findScope" || op === "inspectLink") return args;
   const value = args[0];
   if (!isScope(value))
-    throw new PrelearnerError("invalid", "Choose a discovery collection.", op);
+    throw new PrelearnerError("invalid", "Choose a discovery collection.", op, "chooseCollection");
   const scope: Scope = {
     tenantId: value.tenantId,
     source: value.source,
@@ -78,6 +79,7 @@ function wireArgs(op: Capability, args: unknown[]): unknown[] {
         "invalid",
         "Choose an assigned assessment.",
         op,
+        "chooseAssessment",
       );
     const request: RequestScope = {
       ...scope,
@@ -248,6 +250,7 @@ export function createPrelearnerApi(
         "offline",
         "Could not reach the assessment service. Reconnect and try again.",
         op,
+        "offline",
       );
     }
     if (!response.ok) {

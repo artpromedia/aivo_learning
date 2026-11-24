@@ -200,10 +200,12 @@ function BoundWorkspace({
   const { navigate, goBack, canGoBack, setScreen, logout, setPendingDeepLink } = useApp();
   const t = useTranslations('mobileAdultJourney');
   const tActions = useTranslations('common.actions');
+  const tJourneys = useTranslations('adultJourneys');
   const open = useOpenAdultJourney();
   const port = React.useMemo(
     () =>
       createJourneyPort({
+        t: tJourneys,
         async getSession() {
           const freshness = await ensureFreshToken();
           if (freshness !== 'fresh' && freshness !== 'refreshed') return null;
@@ -215,7 +217,7 @@ function BoundWorkspace({
           return {
             principalId,
             role,
-            displayName: profile.name?.trim() || 'Your account',
+            displayName: profile.name?.trim() || tJourneys('account.welcome.yourAccount'),
             emailVerified: profile.emailVerified === true,
             tenantId: profile.tenantId,
             ...(schoolSeat ? { schoolRoleOnly: true, schoolMembershipId: schoolSeat.id } : {}),
@@ -354,14 +356,14 @@ function BoundWorkspace({
           };
         },
       } satisfies JourneyBindings),
-    [logout, navigate, onSwitchAccount, principalId, role, secret, schoolSeat, setPendingDeepLink],
+    [logout, navigate, onSwitchAccount, principalId, role, secret, schoolSeat, setPendingDeepLink, tJourneys],
   );
   const close = () => {
     if (onExit) onExit();
     else if (canGoBack) goBack();
     else setScreen('home');
   };
-  const journey = useAdultJourney(port, initial, { onNavigate: secret ? undefined : open, onBack: close });
+  const journey = useAdultJourney(port, initial, { translate: tJourneys, onNavigate: secret ? undefined : open, onBack: close });
   const revalidate = journey.revalidate;
   React.useEffect(() => {
     const timer = setInterval(revalidate, 30000);

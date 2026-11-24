@@ -93,6 +93,8 @@
     "i18n:ui-terms:test": "node --test scripts/i18n/__tests__/ui-term-consistency.test.mjs",
     "i18n:call-sites": "node scripts/check-i18n-call-sites.mjs",
     "i18n:call-sites:selftest": "node scripts/check-i18n-call-sites.mjs --self-test",
+    "i18n:package-keys": "node scripts/check-package-copy-keys.mjs",
+    "i18n:package-keys:selftest": "node scripts/check-package-copy-keys.mjs --self-test",
     "ui:backend-values": "node scripts/check-backend-values-in-ui.mjs",
     "ui:backend-values:selftest": "node scripts/check-backend-values-in-ui.mjs --self-test",
     "mobile:i18n-consumption": "node scripts/check-mobile-i18n-consumption.mjs",

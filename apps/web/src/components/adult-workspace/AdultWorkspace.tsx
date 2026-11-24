@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { authHeaders } from '@/lib/api/wire/base';
 import { useClerk } from '@clerk/nextjs';
 import { clearAvailabilityCache } from '@/lib/api/effective-availability';
@@ -41,7 +42,18 @@ function ClerkWorkspace(props: WorkspaceProps) {
 }
 function ConnectedWorkspace({ initial, session, homeHref, credential, resolvedId, leaveProvider }: WorkspaceProps & {leaveProvider?: () => Promise<void>}) {
   const router = useRouter();
+  const tJourneys = useTranslations('adultJourneys');
+  // Stable identity: the port memo and the journey hook hold this in their
+  // dependency lists, and next-intl does not guarantee a stable `t` between
+  // renders. The ref keeps the current resolver without churning those deps.
+  const tRef = React.useRef(tJourneys);
+  tRef.current = tJourneys;
+  const translate = React.useCallback(
+    (key: string, values?: Record<string, string | number>) => tRef.current(key, values),
+    [],
+  );
   const port = React.useMemo(() => createJourneyPort({
+    t: translate,
     getSession: async () => {
       if (!session) return null;
       const response = await fetch('/api/bff/identity/api/users/me/profile', {
@@ -102,9 +114,9 @@ function ConnectedWorkspace({ initial, session, homeHref, credential, resolvedId
         router.push(name === 'billing.open' ? '/parent/billing' : '/parent/privacy');
         return { ok: true, value: {} };
       }
-      return { ok: false, reason: 'unavailable', message: 'This account action has no connected destination.' };
+      return { ok: false, reason: 'unavailable', message: translate('transport.noHostDestination') };
     },
-  }), [router, session, credential, resolvedId, leaveProvider, initial.revision]);
+  }), [router, session, credential, resolvedId, leaveProvider, initial.revision, translate]);
   const navigate = React.useCallback((route: Route) => {
     // Keep a cold-link credential in this mount until its exact pending record has finished.
     // It is never carried into the workspace URL, history state, storage or telemetry.
@@ -115,7 +127,7 @@ function ConnectedWorkspace({ initial, session, homeHref, credential, resolvedId
     if (window.history.length > 1 && document.referrer && new URL(document.referrer).origin === window.location.origin) router.back();
     else router.replace(homeHref);
   }, [router, homeHref]);
-  const journey = useAdultJourney(port, initial, { onNavigate: navigate, onBack: back });
+  const journey = useAdultJourney(port, initial, { translate, onNavigate: navigate, onBack: back });
   const [suspended, setSuspended] = React.useState(false);
   const callbacks = React.useRef(journey);
   callbacks.current = journey;

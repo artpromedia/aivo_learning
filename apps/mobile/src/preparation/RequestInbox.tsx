@@ -15,6 +15,8 @@ export function RequestInbox({ learnerId }: { learnerId?: string } = {}) {
   const { currentUser } = useApp();
   const open = React.useContext(PreparationLinkDispatch);
   const tActions = useTranslations("common.actions");
+  const tPrep = useTranslations("mobilePreparation");
+  const tEco = useTranslations("assessmentEcosystem");
   const notifications = useData<Notification[]>(
     () => api.listNotifications(),
     [currentUser?.userId, currentUser?.tenantId],
@@ -25,8 +27,8 @@ export function RequestInbox({ learnerId }: { learnerId?: string } = {}) {
   if (notifications.status === "error")
     return (
       <Card>
-        <H2>{learnerId ? "My discovery" : "Assessment updates"}</H2>
-        <Body>Updates could not be loaded.</Body>
+        <H2>{learnerId ? tPrep("myDiscovery") : tPrep("inbox.updatesTitle")}</H2>
+        <Body>{tPrep("inbox.loadFailed")}</Body>
         <Button label={tActions("tryAgain")} act={notifications.reload} />
       </Card>
     );
@@ -37,11 +39,11 @@ export function RequestInbox({ learnerId }: { learnerId?: string } = {}) {
   if (!rows.length) return null;
   return (
     <Card>
-      <H2>{learnerId ? "My discovery" : "Assessment updates"}</H2>
+      <H2>{learnerId ? tPrep("myDiscovery") : tPrep("inbox.updatesTitle")}</H2>
       {rows.map((n) => (
         <Button
           key={n.id}
-          label={n.label + " · " + new Date(n.at).toLocaleString()}
+          label={tEco(n.labelKey) + " · " + new Date(n.at).toLocaleString()}
           act={() => {
             open(n.path);
           }}

@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   createDraftSession,
   createDraftTransport,
@@ -97,8 +98,10 @@ function Connected({
       throw e;
     }
   }
+  const translate = useTranslations("assessmentEcosystem");
   const f = usePreparation({
     api,
+    translate,
     identityKey: JSON.stringify([
       principal.tenantId,
       principal.userId,

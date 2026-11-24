@@ -5,7 +5,7 @@ import type {
   SchoolSupportMember,
   SchoolSupportTeam,
 } from './invitations';
-import type { Action, JourneyContext, Outcome, Route, Values } from './ui';
+import type { Action, JourneyContext, Outcome, Route, Translate, Values } from './ui';
 import type { WorkspaceData } from './workspaces';
 type Request = NonNullable<JourneyBindings['workspaceRequest']>;
 type Write = Extract<Action, { kind: 'command' }>;
@@ -16,11 +16,13 @@ function permissionList(raw: unknown): string[] | undefined {
   const ps = strings(raw);
   return ps && ps.every((p) => schoolPermissions.has(p)) ? ps : undefined;
 }
-const labels: Readonly<Record<string, string>> = {
-  therapist: 'School therapist',
-  aide: 'School aide',
-  intervention: 'School intervention specialist',
+const roleIds = new Set(['therapist', 'aide', 'intervention']);
+const roleLabelOf = (t: Translate, role: string) => t('school.roles.' + role);
+const scopeSlugs: Readonly<Record<string, string>> = {
+  'School support work': 'supportWork',
+  'School support notes': 'supportNotes',
 };
+const scopeLabelOf = (t: Translate, id: string) => t('school.permissions.' + (scopeSlugs[id] ?? id));
 const displayRoles: Readonly<Record<string, AdultSession['role']>> = {
   therapist: 'therapist',
   aide: 'caregiver',
@@ -38,25 +40,25 @@ function seg(v: string) {
 function strings(v: unknown): string[] | undefined {
   return Array.isArray(v) && v.every((x) => typeof x === 'string' && x.trim()) ? v : undefined;
 }
-const denied = (): Outcome<never> => ({
+const denied = (t: Translate): Outcome<never> => ({
   ok: false,
   reason: 'denied',
-  message: 'This school assignment is unavailable to the current account.',
+  message: t('school.errors.assignmentUnavailable'),
 });
-const stale = (): Outcome<never> => ({
+const stale = (t: Translate): Outcome<never> => ({
   ok: false,
   reason: 'conflict',
-  message: 'The school team changed. Reload this assignment before continuing.',
+  message: t('school.errors.teamChanged'),
 });
-const invalid = (): Outcome<never> => ({
+const invalid = (t: Translate): Outcome<never> => ({
   ok: false,
   reason: 'invalid',
-  message: 'Select an eligible staff member and an available school role.',
+  message: t('school.errors.selectEligible'),
 });
-const missing = (): Outcome<never> => ({
+const missing = (t: Translate): Outcome<never> => ({
   ok: false,
   reason: 'unavailable',
-  message: 'Current school support information could not be verified.',
+  message: t('school.errors.notVerified'),
   dependency: 'school-support-service',
 });
 const ok = <T>(value: T): Outcome<T> => ({ ok: true, value });
@@ -73,12 +75,13 @@ export interface SchoolSeat {
 }
 export async function mySchoolSeats(
   request: Request,
+  t: Translate,
   session: AdultSession,
   signal?: AbortSignal,
 ): Promise<Outcome<SchoolSeat[]>> {
   const data = obj(await request(base + '/mine', { method: 'GET', signal })),
     entries = rows(data?.memberships);
-  if (!data || data.principalId !== session.principalId || !entries) return denied();
+  if (!data || data.principalId !== session.principalId || !entries) return denied(t);
   const seats: SchoolSeat[] = [];
   for (const m of entries) {
     const id = text(m.id),
@@ -88,8 +91,8 @@ export async function mySchoolSeats(
       role = text(m.role),
       revision = text(m.revision),
       perms = permissionList(m.permissions);
-    if (!id || !learnerId || !learnerName || !schoolId || !role || !labels[role] || !revision || !perms)
-      return missing();
+    if (!id || !learnerId || !learnerName || !schoolId || !role || !roleIds.has(role) || !revision || !perms)
+      return missing(t);
     if (
       m.status !== 'active' ||
       displayRoles[role] !== session.role ||
@@ -101,9 +104,9 @@ export async function mySchoolSeats(
       learnerId,
       learnerName,
       schoolId,
-      schoolLabel: text(m.schoolName) || 'School workspace',
+      schoolLabel: text(m.schoolName) || t('school.workspaceFallback'),
       role,
-      roleLabel: labels[role],
+      roleLabel: roleLabelOf(t, role),
       revision,
       permissions: perms,
     });
@@ -137,6 +140,7 @@ function noteRow(x: Json, principalId: string) {
 }
 export async function readSchoolWork(
   request: Request,
+  t: Translate,
   route: Route,
   c: JourneyContext,
   seat: SchoolSeat,
@@ -149,7 +153,7 @@ export async function readSchoolWork(
     seat.id !== route.recordId ||
     (route.revision && route.revision !== seat.revision)
   )
-    return stale();
+    return stale(t);
   const data = obj(
       await request(base + '/memberships/' + seg(seat.id) + '/work', { method: 'GET', signal }),
     ),
@@ -163,11 +167,11 @@ export async function readSchoolWork(
     data.revision !== seat.revision ||
     !notes
   )
-    return denied();
+    return denied(t);
   const instruction = assignmentInstruction(data.instruction);
-  if (!instruction) return missing();
+  if (!instruction) return missing(t);
   const projected = notes.map((n) => noteRow(n, c.principalId));
-  if (projected.some((x) => !x)) return denied();
+  if (projected.some((x) => !x)) return denied(t);
   return ok({
     schoolSupport: {
       ...schoolWorkSummary(seat),
@@ -178,6 +182,7 @@ export async function readSchoolWork(
 }
 export async function saveSchoolWork(
   request: Request,
+  t: Translate,
   route: Route,
   c: JourneyContext,
   action: Write,
@@ -197,15 +202,15 @@ export async function saveSchoolWork(
     p.revision !== seat.revision ||
     route.recordId !== seat.id
   )
-    return denied();
+    return denied(t);
   const body = values.body?.trim();
   if (!body || body.length > 2000)
     return {
       ok: false,
       reason: 'invalid',
-      message: 'Enter a school support note of 1–2000 characters.',
+      message: t('school.errors.noteLength'),
     };
-  const current = await readSchoolWork(request, route, c, seat, signal);
+  const current = await readSchoolWork(request, t, route, c, seat, signal);
   if (!current.ok) return current;
   const res = obj(
     await request(base + '/memberships/' + seg(seat.id) + '/work', {
@@ -225,33 +230,33 @@ export async function saveSchoolWork(
     !noteRow(note, c.principalId) ||
     note.body !== body
   )
-    return missing();
-  return ok({ message: 'Your school support note was recorded.' });
+    return missing(t);
+  return ok({ message: t('school.noteRecorded') });
 }
 interface Team {
   subject: InvitationSubject;
   schoolId: string;
   data: SchoolSupportTeam;
 }
-function teamView(raw: unknown, context: JourneyContext): Outcome<Team> {
-  const t = obj(raw),
-    members = rows(t?.members),
-    eligible = rows(t?.eligibleStaff);
+function teamView(raw: unknown, t: Translate, context: JourneyContext): Outcome<Team> {
+  const wire = obj(raw),
+    members = rows(wire?.members),
+    eligible = rows(wire?.eligibleStaff);
   if (
-    !t ||
+    !wire ||
     context.role !== 'teacher' ||
     context.source !== 'district' ||
     !context.permissions.includes('Roster') ||
-    t.teacherId !== context.principalId ||
-    t.learnerId !== context.learnerId ||
-    !text(t.schoolId) ||
-    !text(t.learnerName) ||
-    t.canManage !== true ||
-    !text(t.revision) ||
+    wire.teacherId !== context.principalId ||
+    wire.learnerId !== context.learnerId ||
+    !text(wire.schoolId) ||
+    !text(wire.learnerName) ||
+    wire.canManage !== true ||
+    !text(wire.revision) ||
     !members ||
     !eligible
   )
-    return denied();
+    return denied(t);
   const mapped: SchoolSupportMember[] = [];
   for (const m of members) {
     const id = text(m.id),
@@ -260,10 +265,10 @@ function teamView(raw: unknown, context: JourneyContext): Outcome<Team> {
       role = text(m.role),
       rev = text(m.revision),
       perms = permissionList(m.permissions);
-    if (!id || !user || !label || !role || !labels[role] || !rev || !perms) return missing();
+    if (!id || !user || !label || !role || !roleIds.has(role) || !rev || !perms) return missing(t);
     if (m.status !== 'active') continue;
     const instruction = assignmentInstruction(m.instruction);
-    if (!instruction) return missing();
+    if (!instruction) return missing(t);
     mapped.push({
       ...instruction,
       recordId: id,
@@ -271,31 +276,31 @@ function teamView(raw: unknown, context: JourneyContext): Outcome<Team> {
       staffUserId: user,
       label,
       roleId: role,
-      roleLabel: labels[role],
-      scopes: perms.map((id) => ({ id, label: id })),
+      roleLabel: roleLabelOf(t, role),
+      scopes: perms.map((id) => ({ id, label: scopeLabelOf(t, id) })),
     });
   }
   const choices: SchoolSupportTeam['eligibleStaff'][number][] = [];
   for (const e of eligible) {
     const user = text(e.staffUserId),
       label = text(e.displayName),
-      roleIds = strings(e.roles);
-    if (!user || !label || !roleIds || roleIds.some((id) => !labels[id])) return missing();
-    choices.push({ staffUserId: user, label, roleIds });
+      staffRoles = strings(e.roles);
+    if (!user || !label || !staffRoles || staffRoles.some((id) => !roleIds.has(id))) return missing(t);
+    choices.push({ staffUserId: user, label, roleIds: staffRoles });
   }
-  const roleIds = new Set(choices.flatMap((c) => c.roleIds));
+  const offeredRoleIds = new Set(choices.flatMap((c) => c.roleIds));
   return ok({
     subject: {
       learnerId: context.learnerId!,
-      learnerName: String(t.learnerName),
+      learnerName: String(wire.learnerName),
       source: 'district',
-      sourceLabel: text(t.schoolName) || 'District workspace',
+      sourceLabel: text(wire.schoolName) || t('transport.districtWorkspace'),
     },
-    schoolId: String(t.schoolId),
+    schoolId: String(wire.schoolId),
     data: {
       canManage: true,
-      operationId: String(t.revision),
-      roles: [...roleIds].map((id) => ({ id, label: labels[id] })),
+      operationId: String(wire.revision),
+      roles: [...offeredRoleIds].map((id) => ({ id, label: roleLabelOf(t, id) })),
       eligibleStaff: choices,
       members: mapped,
     },
@@ -303,6 +308,7 @@ function teamView(raw: unknown, context: JourneyContext): Outcome<Team> {
 }
 export async function fetchSchoolTeam(
   request: Request,
+  t: Translate,
   c: JourneyContext,
   signal?: AbortSignal,
 ): Promise<Outcome<Team>> {
@@ -312,13 +318,14 @@ export async function fetchSchoolTeam(
     c.source !== 'district' ||
     !c.permissions.includes('Roster')
   )
-    return denied();
+    return denied(t);
   return teamView(
     await request(base + '/learners/' + seg(c.learnerId) + '/team', { method: 'GET', signal }),
+    t,
     c,
   );
 }
-export function projectSchoolTeam(route: Route, c: JourneyContext, team: Team): Outcome<InvitationData> {
+export function projectSchoolTeam(t: Translate, route: Route, c: JourneyContext, team: Team): Outcome<InvitationData> {
   const shared = {
     principalId: c.principalId,
     subject: team.subject,
@@ -351,13 +358,14 @@ export function projectSchoolTeam(route: Route, c: JourneyContext, team: Team): 
     (route.screen === 'ST1' && ['member', 'receipt', 'remove'].includes(route.subview || ''))
   ) {
     const member = team.data.members.find((m) => m.recordId === route.recordId);
-    if (!member || (route.revision && member.revision !== route.revision)) return stale();
+    if (!member || (route.revision && member.revision !== route.revision)) return stale(t);
     return ok({ kind: 'school-support', ...shared, canManage: true, member });
   }
-  return missing();
+  return missing(t);
 }
 export async function changeSchoolTeam(
   request: Request,
+  t: Translate,
   r: Route,
   c: JourneyContext,
   a: Write,
@@ -369,8 +377,8 @@ export async function changeSchoolTeam(
     a.params?.source !== 'district' ||
     a.params.learnerId !== c.learnerId
   )
-    return denied();
-  const read = await fetchSchoolTeam(request, c, signal);
+    return denied(t);
+  const read = await fetchSchoolTeam(request, t, c, signal);
   if (!read.ok) return read;
   const { data, schoolId } = read.value,
     params = a.params,
@@ -384,17 +392,17 @@ export async function changeSchoolTeam(
       ) ||
       params.operationId !== data.operationId
     )
-      return stale();
+      return stale(t);
     const person = data.eligibleStaff.find(
       (s) => s.staffUserId === params.staffUserId && s.roleIds.includes(params.roleId),
     );
-    if (!person || data.members.some((m) => m.staffUserId === params.staffUserId)) return invalid();
+    if (!person || data.members.some((m) => m.staffUserId === params.staffUserId)) return invalid(t);
     const instruction = assignmentInstruction(params.instruction);
     if (!instruction)
       return {
         ok: false,
         reason: 'invalid',
-        message: 'Keep the school assignment instruction to 500 characters.',
+        message: t('school.errors.instructionLength'),
       };
     const next = teamView(
       await request(path, {
@@ -407,6 +415,7 @@ export async function changeSchoolTeam(
         },
         signal,
       }),
+      t,
       c,
     );
     if (
@@ -419,8 +428,8 @@ export async function changeSchoolTeam(
           (!instruction.instruction || m.instruction === instruction.instruction),
       )
     )
-      return missing();
-    return ok({ route: landing, message: 'The staff member now has this school assignment.' });
+      return missing(t);
+    return ok({ route: landing, message: t('school.staffAssigned') });
   }
   if (a.name === 'invitations.removeSchoolSupport') {
     if (
@@ -431,15 +440,16 @@ export async function changeSchoolTeam(
       !r.recordId ||
       r.recordId !== params.recordId
     )
-      return denied();
+      return denied(t);
     const member = data.members.find((m) => m.recordId === params.recordId);
-    if (!member || member.revision !== params.revision || r.revision !== params.revision) return stale();
+    if (!member || member.revision !== params.revision || r.revision !== params.revision) return stale(t);
     const next = teamView(
       await request(path + '/' + seg(member.recordId), {
         method: 'DELETE',
         body: { revision: member.revision },
         signal,
       }),
+      t,
       c,
     );
     if (
@@ -447,11 +457,11 @@ export async function changeSchoolTeam(
       next.value.schoolId !== schoolId ||
       next.value.data.members.some((m) => m.recordId === member.recordId)
     )
-      return missing();
+      return missing(t);
     return ok({
       route: landing,
-      message: 'The school assignment ended. Other source memberships remain separate.',
+      message: t('school.assignmentEnded'),
     });
   }
-  return denied();
+  return denied(t);
 }

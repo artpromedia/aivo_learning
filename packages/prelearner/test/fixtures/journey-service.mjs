@@ -1,5 +1,22 @@
 import { activityFor, buildPlan, evaluateOption } from "../../dist/plan.js";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+/** Resolve controller copy exactly as the apps do: from the shared English
+ * catalog's `assessmentEcosystem` namespace, with simple `{arg}` fill-in. A
+ * missing key is a hard failure — the shim throws for one in the real apps. */
+const catalog = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL("../../../../apps/web/messages/en.json", import.meta.url)),
+    "utf8",
+  ),
+).assessmentEcosystem;
+const translate = (key, values = {}) => {
+  const message = key.split(".").reduce((node, part) => node?.[part], catalog);
+  assert.equal(typeof message, "string", "catalog key missing: " + key);
+  return message.replace(/\{(\w+)\}/g, (hole, name) => String(values[name] ?? hole));
+};
 import { PreparationController } from "../../dist/controller.js";
 import { canStart, sameRequest, sameScope } from "../../dist/discovery.js";
 import { createDraftSession, draftScopeKey } from "../../dist/draft-session.js";
@@ -340,6 +357,7 @@ class TestService {
     return new PreparationController({
       api,
       entry,
+      translate,
       identityKey: actor,
       mutationId: () => "action-" + ++this.counter,
       openDraft: async (task) => {

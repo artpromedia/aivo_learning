@@ -5,6 +5,7 @@ import { sameScope, sameRequest, receiptMatches } from "./discovery.js";
 import { validateAnswers, visibleQuestions } from "./instrument.js";
 import {
   PrelearnerError,
+  type Translate,
   type Activity,
   type Board,
   type DiscoveryPlan,
@@ -25,6 +26,8 @@ export type PreparationEntry =
 
 export interface PreparationOptions {
   api: PrelearnerApi;
+  /** Message resolver bound to the `assessmentEcosystem` catalog namespace. */
+  translate: Translate;
   /** Stable authenticated session identity. Change on sign-out, role or tenant change. */
   identityKey: string;
   entry: PreparationEntry;
@@ -74,8 +77,11 @@ const entryScreen = (entry: PreparationEntry): ScreenId => {
   if (entry.kind === "learner") return "LW1";
   return entry.kind === "link" ? "R0" : "R2";
 };
-function denied(message = "This account cannot open that assessment.") {
-  return new PrelearnerError("forbidden", message);
+function denied(
+  message = "This account cannot open that assessment.",
+  key = "cannotOpen",
+) {
+  return new PrelearnerError("forbidden", message, undefined, key);
 }
 function mutationId() {
   // Hermes versions without randomUUID should inject the app's UUID generator.
@@ -89,6 +95,8 @@ function mutationId() {
   throw new PrelearnerError(
     "unavailable",
     "The device could not prepare this request. Reopen the app and try again.",
+    undefined,
+    "deviceCouldNotPrepare",
   );
 }
 
@@ -104,8 +112,17 @@ export class PreparationController {
   private activeRequest: RequestScope | null = null;
   private retryKeys = new Map<string, string>();
 
+  private translate: Translate;
   constructor(private readonly options: PreparationOptions) {
     this.state = empty(entryScreen(options.entry));
+    this.translate = options.translate;
+  }
+  /** The controller outlives locale switches; the hook hands it the current resolver. */
+  setTranslate(translate: Translate) {
+    this.translate = translate;
+  }
+  private t(key: string, values?: Record<string, string | number>) {
+    return this.translate(key, values);
   }
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -147,10 +164,13 @@ export class PreparationController {
       await job(current);
     } catch (error) {
       if (!current()) return;
-      const code = error instanceof PrelearnerError ? error.code : undefined;
-      const message = code
-        ? (error as Error).message
-        : "This action could not be completed. Please try again.";
+      const known = error instanceof PrelearnerError ? error : undefined;
+      const code = known?.code;
+      const message = known
+        ? known.messageKey
+          ? this.t("preparation.errors." + known.messageKey)
+          : known.message
+        : this.t("preparation.errors.generic");
       if (code === "forbidden" || code === "unauthenticated") {
         const session = this.draftSession;
         if (code === "forbidden" && session)
@@ -207,9 +227,9 @@ export class PreparationController {
     if (!sameRequest(task, expected) || !task.collectionAuthorized)
       throw denied();
     if (["declined", "expired", "revoked"].includes(task.status))
-      throw denied("This request is closed. Ask your coordinator for help.");
+      throw denied("This request is closed. Ask your coordinator for help.", "requestClosed");
     if (task.status === "submitted" && !receiptMatches(task, task.receipt))
-      throw denied("Your submission receipt could not be verified.");
+      throw denied("Your submission receipt could not be verified.", "receiptNotVerified");
     this.resetDraft();
     this.activeRequest = task;
     this.update({
@@ -219,7 +239,7 @@ export class PreparationController {
       plan: null,
     });
     if (!task.consentedAt || task.status === "submitted") return;
-    if (task.started) throw denied("This assessment round is closed.");
+    if (task.started) throw denied("This assessment round is closed.", "roundClosed");
     const session = await this.options.openDraft(task);
     if (!current()) {
       session.dispose();
@@ -236,8 +256,8 @@ export class PreparationController {
           ...empty("EX1"),
           error:
             d.status === "revoked"
-              ? "Access to this assessment has ended."
-              : "Sign in again to return to your assessment.",
+              ? this.t("preparation.errors.accessEnded")
+              : this.t("preparation.errors.signInAgain"),
         });
         return;
       }
@@ -343,20 +363,23 @@ export class PreparationController {
         this.update({
           ...empty("EX1"),
           link,
-          error: {
-            expired: "This request link has expired.",
-            revoked: "Access to this request has ended.",
-            replaced: "Use your latest invitation.",
-            declined: "You declined this request.",
-            unavailable: "This request is unavailable.",
-          }[
-            link.status as
-              | "expired"
-              | "revoked"
-              | "replaced"
-              | "declined"
-              | "unavailable"
-          ],
+          error: this.t(
+            "preparation.errors.link" +
+              {
+                expired: "Expired",
+                revoked: "Revoked",
+                replaced: "Replaced",
+                declined: "Declined",
+                unavailable: "Unavailable",
+              }[
+                link.status as
+                  | "expired"
+                  | "revoked"
+                  | "replaced"
+                  | "declined"
+                  | "unavailable"
+              ],
+          ),
         });
         return;
       }
@@ -381,11 +404,13 @@ export class PreparationController {
   private changeable() {
     const b = this.coordinator();
     if (!b.collectionAuthorized)
-      throw denied("The collection decision is pending.");
+      throw denied("The collection decision is pending.", "collectionPending");
     if (b.started)
       throw new PrelearnerError(
         "conflict",
         "Discovery has started. The respondent list is closed.",
+        undefined,
+        "respondentListClosed",
       );
     return b;
   }
@@ -410,6 +435,8 @@ export class PreparationController {
         throw new PrelearnerError(
           "invalid",
           "Choose eligible people who have not already been requested.",
+          undefined,
+          "chooseEligible",
         );
       const updated = await this.mutation(
         JSON.stringify(["request", b.version, ids]),
@@ -417,7 +444,7 @@ export class PreparationController {
       );
       if (current()) {
         this.useBoard(updated, "CO1");
-        this.update({ notice: "Requests sent." });
+        this.update({ notice: this.t("preparation.notices.requestsSent") });
       }
     });
   details = (id: string) =>
@@ -458,6 +485,8 @@ export class PreparationController {
         throw new PrelearnerError(
           "invalid",
           "This request cannot be changed in its current state.",
+          undefined,
+          "requestUnchangeable",
         );
       const updated = await this.mutation(
         JSON.stringify([operation, r.requestId, b.version]),
@@ -468,10 +497,10 @@ export class PreparationController {
         this.update({
           notice:
             operation === "withdraw"
-              ? "Request withdrawn."
+              ? this.t("preparation.notices.requestWithdrawn")
               : operation === "remind"
-                ? "Reminder sent."
-                : "Replacement link sent.",
+                ? this.t("preparation.notices.reminderSent")
+                : this.t("preparation.notices.replacementSent"),
         });
       }
     });
@@ -549,7 +578,7 @@ export class PreparationController {
           this.activeRequest = null;
           this.update({
             ...empty("EX1"),
-            notice: "You declined this request.",
+            notice: this.t("preparation.notices.youDeclined"),
           });
         }
       }
@@ -602,7 +631,7 @@ export class PreparationController {
     );
     if (result.missing.includes(here.key)) {
       this.update({
-        error: "Choose a response or tell us you have not observed this yet.",
+        error: this.t("preparation.errors.answerRequired"),
       });
       return;
     }
@@ -628,9 +657,11 @@ export class PreparationController {
         throw new PrelearnerError(
           "offline",
           "The device could not save this draft. Keep the form open and retry.",
+          undefined,
+          "draftSaveFailed",
         );
       if (current())
-        this.update({ screen: "R2", notice: "Draft saved on this device." });
+        this.update({ screen: "R2", notice: this.t("preparation.notices.draftSaved") });
     });
   retrySave = () =>
     this.perform(async () => {
@@ -657,7 +688,7 @@ export class PreparationController {
         if (first) session.setCursor(first);
         this.update({
           screen: "R3",
-          error: "Answer this required question before submitting.",
+          error: this.t("preparation.errors.answerBeforeSubmit"),
         });
         return;
       }
@@ -665,11 +696,15 @@ export class PreparationController {
         throw new PrelearnerError(
           "invalid",
           "Confirm your answers before submitting.",
+          undefined,
+          "confirmBeforeSubmit",
         );
       if (!(await session.flush()))
         throw new PrelearnerError(
           "offline",
           "Your draft must sync before you submit. Your answers are still on this device.",
+          undefined,
+          "draftMustSync",
         );
       if (!current()) return;
       const version = session.getSnapshot().version;
@@ -679,20 +714,20 @@ export class PreparationController {
       );
       if (!current()) return;
       if (!receiptMatches(t, receipt))
-        throw denied("Your submission receipt could not be verified.");
+        throw denied("Your submission receipt could not be verified.", "receiptNotVerified");
       this.resetDraft();
       this.update({
         screen: "R5",
         task: { ...t, status: "submitted", receipt },
         draft: null,
-        notice: "Assessment received.",
+        notice: this.t("preparation.notices.assessmentReceived"),
       });
     });
   correct = () =>
     this.perform(async (current) => {
       const t = this.task();
       if (t.status !== "submitted" || t.started)
-        throw denied("This discovery round is closed to changes.");
+        throw denied("This discovery round is closed to changes.", "discoveryClosed");
       const next = await this.mutation(
         JSON.stringify(["reopen", t.requestId, t.revision]),
         (id) => this.options.api.reopen(t, id),
@@ -707,7 +742,7 @@ export class PreparationController {
       if (current() && this.state.draft)
         this.update({
           screen: "R3",
-          notice: "Discovery will wait for your revised submission.",
+          notice: this.t("preparation.notices.discoveryWillWait"),
         });
     });
   followUp = (note: string) =>
@@ -718,6 +753,8 @@ export class PreparationController {
         throw new PrelearnerError(
           "invalid",
           "Write a correction for the next review.",
+          undefined,
+          "writeCorrection",
         );
       await this.mutation(
         JSON.stringify(["followUp", t.requestId, t.revision, note.trim()]),
@@ -725,7 +762,7 @@ export class PreparationController {
       );
       if (current())
         this.update({
-          notice: "Your correction was recorded for the next review.",
+          notice: this.t("preparation.notices.correctionRecorded"),
         });
     });
   start = () =>
@@ -735,7 +772,7 @@ export class PreparationController {
       if (!this.state.learner || this.state.learner.status === "waiting") {
         this.update({
           screen: "LW1",
-          notice: "Your discovery is getting ready.",
+          notice: this.t("preparation.notices.discoveryGettingReady"),
         });
         return;
       }
@@ -761,7 +798,7 @@ export class PreparationController {
             activity: null,
             feedback: null,
             learner: { status: "waiting" },
-            notice: "Your discovery is getting ready.",
+            notice: this.t("preparation.notices.discoveryGettingReady"),
           });
           return;
         }
@@ -818,6 +855,7 @@ export function usePreparation(options: PreparationOptions) {
     () => new PreparationController(options),
     [options.identityKey, key],
   );
+  actions.setTranslate(options.translate);
   const state = useSyncExternalStore(
     actions.subscribe,
     actions.getSnapshot,

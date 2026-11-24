@@ -61,6 +61,15 @@ export interface Snapshot {
   work?: WorkspaceData;
 }
 export type Values = Readonly<Record<string, string>>;
+/**
+ * Host-supplied message resolver. Keys are relative to the host's
+ * `adultJourneys` catalog namespace (apps/web/messages/en.json), so the same
+ * presenter output is localized by next-intl on the web and by the mobile
+ * i18n shim natively. Every screen title, panel, label, notice and outcome
+ * message in this package goes through it — hardcoded English here used to be
+ * invisible to both apps' copy audits, which only scan their own sources.
+ */
+export type Translate = (key: string, values?: Record<string, string | number>) => string;
 export type Action =
   | { kind: 'navigate'; route: Route }
   | { kind: 'command'; name: string; params?: Readonly<Record<string, string>> }
@@ -116,6 +125,7 @@ export interface PresenterInput {
   route: Route;
   snapshot: Snapshot;
   values: Values;
+  t: Translate;
 }
 export type Outcome<T> =
   | { ok: true; value: T }
@@ -140,16 +150,16 @@ export function navigate(screen: ScreenId, context: Partial<Omit<Route, 'screen'
 export function command(name: string, params?: Readonly<Record<string, string>>): Action {
   return { kind: 'command', name, params };
 }
-export function unavailableView(id: ScreenId, title: string, message: string): ScreenModel {
+export function unavailableView(t: Translate, id: ScreenId, title: string, message: string): ScreenModel {
   return {
     id,
     title,
     panels: [
       {
-        title: 'Unavailable',
+        title: t('common.unavailable'),
         items: [
           { kind: 'text', text: message },
-          { kind: 'controls', controls: [{ label: 'Retry', action: { kind: 'retry' } }] },
+          { kind: 'controls', controls: [{ label: t('common.retry'), action: { kind: 'retry' } }] },
         ],
       },
     ],

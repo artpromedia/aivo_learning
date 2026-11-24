@@ -6,6 +6,9 @@ import {
   SUPPORT_OPTIONS,
   WHEN_OPTIONS,
   academicYearOptions,
+  optSlug,
+  optionCopy,
+  questionCopy,
   settingsFor,
   type ConstructAnswer,
   type ConstructQuestion,
@@ -63,13 +66,16 @@ function toggle(a: string[], v: string) {
 }
 type Props = {
   q: ConstructQuestion;
+  /** The section the question belongs to — addresses its catalog copy. */
+  sectionKey: string;
   task: Task;
   mode: string;
   cell: ConstructAnswer;
   update: (a: ConstructAnswer) => void;
 };
-export function AssessmentFields({ q, task, mode, cell, update }: Props) {
+export function AssessmentFields({ q, sectionKey, task, mode, cell, update }: Props) {
   const t = useTranslations("mobilePreparation.fields");
+  const tEco = useTranslations("assessmentEcosystem");
   const scalar = typeof cell.v === "string" ? cell.v : "";
   const choose = (v: string | string[]) => update({ ...cell, v, k: null });
   const selected = Array.isArray(cell.v) ? cell.v : [];
@@ -82,16 +88,16 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
     const map = parseSubjectMap(scalar);
     input = EDUCATION_SUBJECTS.map((subject) => (
       <View key={subject} style={s.divider}>
-        <Body>{subject.replace(/_/g, " ")}</Body>
+        <Body>{tEco("instrument.opts." + optSlug(subject))}</Body>
         {(["school", "home", ""] as const).map((source) => (
           <Option
             key={source}
             label={
               source === "school"
-                ? "School"
+                ? t("subjectSchool")
                 : source === "home"
-                  ? "Home"
-                  : "Not specified"
+                  ? t("subjectHome")
+                  : t("subjectNotSpecified")
             }
             radio
             checked={
@@ -130,7 +136,7 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
     input = q.opts?.map((v) => (
       <Option
         key={v}
-        label={q.optLabels?.[v] ?? v}
+        label={optionCopy(tEco, q, v)}
         checked={q.type === "multi" ? selected.includes(v) : scalar === v}
         radio={q.type !== "multi"}
         act={() => choose(q.type === "multi" ? toggle(selected, v) : v)}
@@ -139,17 +145,17 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
   }
   return (
     <>
-      <H2>{q.stem}</H2>
+      <H2>{questionCopy(tEco, task.role, sectionKey, q, task.learnerName).stem}</H2>
       <Body small>
-        {q.optional ? "Optional" : "Required"}
-        {q.type === "multi" ? " · Select all that apply" : ""}
+        {q.optional ? t("optional") : t("required")}
+        {q.type === "multi" ? " · " + t("selectAll") : ""}
       </Body>
       {input}
       <Fold label={t("cantAnswer")} initial={!!cell.k}>
         {KNOWLEDGE_STATES.map((o) => (
           <Option
             key={o.id}
-            label={o.label}
+            label={tEco("instrument.knowledge." + o.id)}
             checked={o.id === cell.k}
             radio
             act={() => update({ ...cell, v: null, k: o.id })}
@@ -162,22 +168,22 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
           !!(cell.when || cell.example || cell.settings?.length || cell.support)
         }
       >
-        <Body>Where did you observe this?</Body>
+        <Body>{t("whereObserved")}</Body>
         {settingsFor(task.role).map((v) => (
           <Option
             key={v}
-            label={v}
+            label={tEco("instrument.settings." + optSlug(v))}
             checked={!!cell.settings?.includes(v)}
             act={() =>
               update({ ...cell, settings: toggle(cell.settings ?? [], v) })
             }
           />
         ))}
-        <Body>When</Body>
+        <Body>{t("whenObserved")}</Body>
         {WHEN_OPTIONS.map((o) => (
           <Option
             key={o.id}
-            label={o.label}
+            label={tEco("instrument.when." + o.id)}
             radio
             checked={cell.when === o.id}
             act={() =>
@@ -185,11 +191,11 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
             }
           />
         ))}
-        <Body>Help given</Body>
+        <Body>{t("helpGiven")}</Body>
         {SUPPORT_OPTIONS.map((o) => (
           <Option
             key={o.id}
-            label={o.label}
+            label={tEco("instrument.support." + o.id)}
             radio
             checked={cell.support === o.id}
             act={() =>

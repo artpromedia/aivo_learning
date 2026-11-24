@@ -15,7 +15,7 @@ export function routeKey(r: Route): string {
   ]);
 }
 export function presentScreen(input: PresenterInput): ScreenModel {
-  const { route, snapshot } = input;
+  const { route, snapshot, t } = input;
   // The protected UI can only consume this session's selected learner.
   // Guest receipt/claim views validate their own transaction; they may precede a learner context.
   const subjectScreen = [
@@ -43,14 +43,14 @@ export function presentScreen(input: PresenterInput): ScreenModel {
   )
     return {
       id: route.screen,
-      title: 'Access has changed',
+      title: t('presenter.accessChanged.title'),
       panels: [
         {
-          title: 'Choose an available workspace',
+          title: t('presenter.accessChanged.panel'),
           items: [
             {
               kind: 'controls',
-              controls: [{ label: 'Review my access', action: navigate('AC1'), tone: 'primary' }],
+              controls: [{ label: t('common.reviewMyAccess'), action: navigate('AC1'), tone: 'primary' }],
             },
           ],
         },

@@ -1,5 +1,7 @@
 /** Open only a server-classified, relative destination. A learner sees only their own
- * neutral discovery route; an adult opens their own request or authorized collection. */
+ * neutral discovery route; an adult opens their own request or authorized collection.
+ * `labelKey` is a catalog key under the `assessmentEcosystem` namespace, so each
+ * host renders the row's label in the viewer's locale. */
 export function preparationInboxTarget(
   destination:
     | { v: number; kind: string; path: string | null; learnerId: string | null }
@@ -14,10 +16,10 @@ export function preparationInboxTarget(
     kind === "assessment_request" &&
     /^\/assessment-request\/[A-Za-z0-9_-]{43}$/.test(path)
   )
-    return { path, label: "Open my assessment" };
+    return { path, labelKey: "preparation.inbox.openAssessment" };
   if (kind !== "learner") return null;
   if (learnerAccount && path === "/learner/baseline")
-    return { path, label: "Open my discovery" };
+    return { path, labelKey: "preparation.inbox.openDiscovery" };
   const match =
     /^\/discovery-preparation\/([A-Za-z0-9-]+)\?source=(family|district)$/.exec(
       path,
@@ -30,6 +32,8 @@ export function preparationInboxTarget(
     return null;
   return {
     path,
-    label: learnerAccount ? "Open my discovery" : "Open preparation board",
+    labelKey: learnerAccount
+      ? "preparation.inbox.openDiscovery"
+      : "preparation.inbox.openBoard",
   };
 }

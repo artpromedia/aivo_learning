@@ -344,6 +344,7 @@ export function Coordinator({
       !r.accessLost &&
       r.status !== "revoked" &&
       r.status !== "submitted";
+    const resendable = r.status !== "declined";
     return (
       <>
         <Heading
@@ -397,7 +398,7 @@ export function Coordinator({
                 </div>
               ) : (
                 <Actions>
-                  {r.status !== "declined" && (
+                  {resendable && (
                     <Button
                       disabled={loading}
                       onClick={() => void a.manage("resend")}

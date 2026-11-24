@@ -9,6 +9,7 @@ import type {
   Route,
   ScreenId,
   ScreenModel,
+  Translate,
 } from './ui';
 
 /** Server-issued invitation identifiers and display data are scoped to the current request.
@@ -53,13 +54,10 @@ export type ParentConfirmation =
   | 'offered-by-current-parent'
   | 'declined-by-current-parent';
 
-export const invitationFlowLabels: Record<InvitationFlow, string> = {
-  'parent-teacher': 'Teacher',
-  'teacher-guardian': 'District guardian contact request',
-  'parent-second': 'Second parent',
-  'parent-caregiver': 'Caregiver',
-  'parent-therapist': 'Therapist',
-};
+/** Localized display name for an invitation flow. */
+export const flowName = (t: Translate, flow: InvitationFlow): string => t('flows.' + flow);
+/** Localized display name for an invitation status. */
+const statusName = (t: Translate, status: InvitationStatus): string => t('status.' + status);
 
 /** Input to the recipient decision only. The adapter must derive all flags from
  * verified, fresh service responses; do not construct them from an email, a URL or local storage. */
@@ -349,11 +347,12 @@ function managingParent(c: JourneyContext | null): boolean {
 function rosterTeacher(c: JourneyContext | null, allowed: boolean): boolean {
   return !!c && c.role === 'teacher' && c.source === 'district' && allowed === true;
 }
-function unavailable(id: ScreenId): ScreenModel {
+function unavailable(t: Translate, id: ScreenId): ScreenModel {
   return unavailableView(
+    t,
     id,
-    'This information is unavailable',
-    'Return to your current workspace or retry to check your access.',
+    t('invitation.unavailable.title'),
+    t('invitation.unavailable.body'),
   );
 }
 function decisionRoute(route: Route, subview: string): Omit<Route, 'screen'> {
@@ -361,30 +360,26 @@ function decisionRoute(route: Route, subview: string): Omit<Route, 'screen'> {
   return { ...rest, subview };
 }
 const approvedSchoolRoles = new Set(['therapist', 'aide', 'intervention']);
-function schoolTeamPanel(data: SchoolSupportTeam, subject: InvitationSubject, canonical = false): Panel {
-  return panel('In-school support team', [
-    text(
-      'School support applies to this learner in ' +
-        subject.sourceLabel +
-        '. Household, parent and guardian permissions are separate.',
-    ),
+function schoolTeamPanel(t: Translate, data: SchoolSupportTeam, subject: InvitationSubject, canonical = false): Panel {
+  return panel(t('invitation.schoolTeam.panel'), [
+    text(t('invitation.schoolTeam.appliesTo', { school: subject.sourceLabel })),
     ...(data.members.length
       ? data.members.map((m) =>
           row(
             m.label,
             m.roleLabel,
-            link('Review school access', canonical ? 'ST1' : 'AC2', {
+            link(t('invitation.schoolTeam.reviewAccess'), canonical ? 'ST1' : 'AC2', {
               ...resource(m, subject),
               subview: canonical ? 'member' : 'school-support',
             }),
           ),
         )
-      : [text('There are no active school support members for this learner.')]),
+      : [text(t('invitation.schoolTeam.noMembers'))]),
     ...(data.canManage
       ? [
           actions(
             link(
-              'Add school support staff',
+              t('invitation.schoolTeam.addStaff'),
               canonical ? 'ST1' : 'INV1',
               { ...subjectRoute(subject), subview: canonical ? 'add' : 'school-support' },
               'primary',
@@ -395,6 +390,7 @@ function schoolTeamPanel(data: SchoolSupportTeam, subject: InvitationSubject, ca
   ]);
 }
 function addSchoolSupport(input: PresenterInput, d: ComposeData, team: SchoolSupportTeam): ScreenModel {
+  const t = input.t;
   const id = input.route.screen === 'ST1' ? 'ST1' : 'INV1';
   if (
     !currentScope(input.route, input.snapshot.context, d) ||
@@ -403,7 +399,7 @@ function addSchoolSupport(input: PresenterInput, d: ComposeData, team: SchoolSup
     team.canManage !== true ||
     !team.operationId
   )
-    return unavailable(id);
+    return unavailable(t, id);
   const selected = team.eligibleStaff.find((p) => p.staffUserId === input.values.staffUserId);
   const roles = selected
     ? team.roles.filter((r) => approvedSchoolRoles.has(r.id) && selected.roleIds.includes(r.id))
@@ -414,22 +410,20 @@ function addSchoolSupport(input: PresenterInput, d: ComposeData, team: SchoolSup
   const instructionTooLong = draftInstruction.length > 500;
   const already = selected && team.members.find((m) => m.staffUserId === selected.staffUserId);
   const fields: Item[] = [
-    row('School learner', d.subject.learnerName),
-    row('School', d.subject.sourceLabel),
-    text(
-      'Choose a verified staff member eligible for this learner’s school. Adding them activates their assigned school access immediately. It does not create a household relationship.',
-    ),
+    row(t('invitation.addSupport.schoolLearner'), d.subject.learnerName),
+    row(t('invitation.addSupport.school'), d.subject.sourceLabel),
+    text(t('invitation.addSupport.chooseStaffNote')),
   ];
   if (!team.eligibleStaff.length)
-    fields.push(text('The school directory has no eligible staff for this learner.'));
+    fields.push(text(t('invitation.addSupport.noEligibleStaff')));
   else {
     fields.push({
       kind: 'select',
       key: 'staffUserId',
-      label: 'Verified school staff member',
+      label: t('invitation.addSupport.verifiedStaffMember'),
       value: selected?.staffUserId || '',
       options: [
-        { value: '', label: 'Choose staff' },
+        { value: '', label: t('invitation.addSupport.chooseStaff') },
         ...team.eligibleStaff.map((p) => ({ value: p.staffUserId, label: p.label })),
       ],
       required: true,
@@ -438,46 +432,40 @@ function addSchoolSupport(input: PresenterInput, d: ComposeData, team: SchoolSup
       fields.push({
         kind: 'select',
         key: 'roleId',
-        label: 'School support role',
+        label: t('invitation.addSupport.supportRole'),
         value: role?.id || '',
         options: [
-          { value: '', label: 'Choose a school role' },
+          { value: '', label: t('invitation.addSupport.chooseSchoolRole') },
           ...roles.map((r) => ({ value: r.id, label: r.label })),
         ],
         required: true,
       });
     if (already)
-      fields.push(
-        text(
-          'This person already holds an active school assignment for this learner: ' +
-            already.roleLabel +
-            '.',
-        ),
-      );
+      fields.push(text(t('invitation.addSupport.alreadyAssigned', { role: already.roleLabel })));
     if (selected && role && !already) {
       fields.push(
         {
           kind: 'input',
           key: 'instruction',
-          label: 'Instructions for this school assignment (optional)',
+          label: t('invitation.addSupport.instructionsLabel'),
           inputType: 'multiline',
           value: draftInstruction,
           maxLength: 500,
-          hint: 'Describe the school task this staff member should help with. Up to 500 characters.',
+          hint: t('invitation.addSupport.instructionsHint'),
         },
         ...(instructionTooLong
-          ? [text('Shorten the instructions to 500 characters before adding this staff member.')]
+          ? [text(t('invitation.addSupport.instructionsTooLong'))]
           : []),
         ...(instruction && !instructionTooLong
-          ? [row('Instructions this staff member will receive', instruction)]
+          ? [row(t('invitation.addSupport.instructionsPreview'), instruction)]
           : []),
 
         row(
-          'Confirm school assignment',
+          t('invitation.addSupport.confirmAssignment'),
           selected.label + ' · ' + role.label + ' · ' + d.subject.learnerName,
         ),
         actions({
-          label: 'Add to school support team',
+          label: t('invitation.addSupport.addToTeam'),
           tone: 'primary',
           disabled: instructionTooLong,
           action: command(invitationCommands.addSchoolSupport, {
@@ -492,10 +480,13 @@ function addSchoolSupport(input: PresenterInput, d: ComposeData, team: SchoolSup
       );
     }
   }
-  fields.push(actions(link('Back to school team', id === 'ST1' ? 'ST1' : 'TM1', subjectRoute(d.subject))));
-  return { id, title: 'Add school support staff', panels: [panel('School assignment', fields)] };
+  fields.push(
+    actions(link(t('invitation.addSupport.backToTeam'), id === 'ST1' ? 'ST1' : 'TM1', subjectRoute(d.subject))),
+  );
+  return { id, title: t('invitation.schoolTeam.addStaff'), panels: [panel(t('invitation.addSupport.panel'), fields)] };
 }
 function schoolMember(input: PresenterInput, d: SchoolMemberData): ScreenModel {
+  const t = input.t;
   const id = input.route.screen,
     c = input.snapshot.context,
     m = d.member;
@@ -509,23 +500,21 @@ function schoolMember(input: PresenterInput, d: SchoolMemberData): ScreenModel {
     !currentRecord(input.route, m) ||
     (!teacher && !self)
   )
-    return unavailable(id);
+    return unavailable(t, id);
   const fields: Item[] = [
-    row('Staff', m.label),
-    row('School role', m.roleLabel),
-    row('Learner', d.subject.learnerName),
-    row('School', d.subject.sourceLabel),
-    row('Assignment status', 'Active'),
+    row(t('invitation.schoolMember.staff'), m.label),
+    row(t('invitation.schoolMember.schoolRole'), m.roleLabel),
+    row(t('common.learner'), d.subject.learnerName),
+    row(t('invitation.addSupport.school'), d.subject.sourceLabel),
+    row(t('invitation.schoolMember.assignmentStatus'), t('invitation.schoolMember.active')),
     ...(typeof m.instruction === 'string' && m.instruction.trim() && m.instruction.length <= 500
-      ? [row('Assignment instructions', m.instruction)]
+      ? [row(t('invitation.schoolMember.assignmentInstructions'), m.instruction)]
       : []),
     row(
-      'School permissions',
-      m.scopes.map((s) => s.label).join(' · ') || 'No additional school permissions',
+      t('invitation.schoolMember.schoolPermissions'),
+      m.scopes.map((s) => s.label).join(' · ') || t('invitation.schoolMember.noAdditionalPermissions'),
     ),
-    text(
-      'This active school assignment does not include family records, guardian verification, payer access or clinical notes outside its assigned permissions.',
-    ),
+    text(t('invitation.schoolMember.scopeNote')),
   ];
   if (teacher) {
     if (
@@ -534,22 +523,19 @@ function schoolMember(input: PresenterInput, d: SchoolMemberData): ScreenModel {
     )
       fields.push(
         text(
-          'Remove ' +
-            m.label +
-            ' as ' +
-            m.roleLabel +
-            ' for ' +
-            d.subject.learnerName +
-            ' at ' +
-            d.subject.sourceLabel +
-            '? Other independently authorized sources and roles stay separate.',
+          t('invitation.schoolMember.removePrompt', {
+            name: m.label,
+            role: m.roleLabel,
+            learner: d.subject.learnerName,
+            school: d.subject.sourceLabel,
+          }),
         ),
         actions(
-          boundCommand('removeSchoolSupport', 'Confirm removal of school assignment', m, 'danger', {
+          boundCommand('removeSchoolSupport', t('invitation.schoolMember.confirmRemoval'), m, 'danger', {
             source: 'district',
             learnerId: d.subject.learnerId,
           }),
-          link('Keep school assignment', id === 'ST1' ? 'ST1' : 'AC2', {
+          link(t('invitation.schoolMember.keepAssignment'), id === 'ST1' ? 'ST1' : 'AC2', {
             ...resource(m, d.subject),
             subview: id === 'ST1' ? 'member' : 'school-support',
           }),
@@ -559,7 +545,7 @@ function schoolMember(input: PresenterInput, d: SchoolMemberData): ScreenModel {
       fields.push(
         actions(
           link(
-            'Remove this school assignment',
+            t('invitation.schoolMember.removeAssignment'),
             id === 'ST1' ? 'ST1' : 'AC2',
             { ...resource(m, d.subject), subview: id === 'ST1' ? 'remove' : 'remove-school-support' },
             'danger',
@@ -567,48 +553,49 @@ function schoolMember(input: PresenterInput, d: SchoolMemberData): ScreenModel {
         ),
       );
     fields.push(
-      actions(link('Back to school team', id === 'ST1' ? 'ST1' : 'TM1', subjectRoute(d.subject))),
+      actions(link(t('invitation.addSupport.backToTeam'), id === 'ST1' ? 'ST1' : 'TM1', subjectRoute(d.subject))),
     );
   }
   return {
     id,
     title:
       id === 'INV6' || (id === 'ST1' && input.route.subview === 'receipt')
-        ? 'School support is active'
-        : 'School support assignment',
-    panels: [panel('School-only access', fields)],
+        ? t('invitation.schoolMember.activeTitle')
+        : t('invitation.schoolMember.title'),
+    panels: [panel(t('invitation.schoolMember.panel'), fields)],
   };
 }
 function team(input: PresenterInput, d: TeamData): ScreenModel {
+  const t = input.t;
   const c = input.snapshot.context,
     manager = managingParent(c),
     teacher = rosterTeacher(c, d.teacherRosterRequestAllowed);
-  if (!currentScope(input.route, c, d) || (!manager && !teacher)) return unavailable('TM1');
+  if (!currentScope(input.route, c, d) || (!manager && !teacher)) return unavailable(t, 'TM1');
   const subject = d.subject,
     items: Panel[] = [];
   if (teacher && subject.source === 'district' && d.schoolSupport?.canManage === true)
-    items.push(schoolTeamPanel(d.schoolSupport, subject));
+    items.push(schoolTeamPanel(t, d.schoolSupport, subject));
   if (manager) {
     const members = d.members.filter((m) => m.kind === 'profile');
     items.push(
       panel(
-        'People on this profile',
+        t('invitation.team.peoplePanel'),
         members.length
           ? members.map((m) =>
               row(
                 m.label,
                 m.relationshipLabel + ' · ' + m.originLabel,
-                link('View access', 'AC2', resource(m, subject)),
+                link(t('invitation.team.viewAccess'), 'AC2', resource(m, subject)),
               ),
             )
-          : [text('This profile has no additional people.')],
+          : [text(t('invitation.team.noAdditionalPeople'))],
       ),
     );
     const school = d.members.filter((m) => m.kind === 'school-assignment');
     if (school.length)
       items.push(
         panel(
-          'School assignments',
+          t('invitation.team.schoolAssignments'),
           school.map((m) => row(m.label, m.originLabel)),
         ),
       );
@@ -621,31 +608,29 @@ function team(input: PresenterInput, d: TeamData): ScreenModel {
       );
       items.push(
         panel(
-          'Requests to end access',
+          t('invitation.team.removalRequests'),
           d.removalRequests.map((r) =>
             row(
               r.personLabel,
-              'Asked to end profile access',
-              link('Review request', 'TM1', { ...resource(r, subject), subview: 'confirm-stop' }),
+              t('invitation.team.askedToEnd'),
+              link(t('invitation.team.reviewRequest'), 'TM1', { ...resource(r, subject), subview: 'confirm-stop' }),
             ),
           ),
         ),
       );
       if (selected)
         items.push(
-          panel('Confirm requested removal', [
+          panel(t('invitation.team.confirmRemovalPanel'), [
             text(
-              'End ' +
-                selected.personLabel +
-                '’s profile access to ' +
-                subject.learnerName +
-                ' in ' +
-                subject.sourceLabel +
-                '? Independent school assignments stay with the school.',
+              t('invitation.team.endAccessPrompt', {
+                name: selected.personLabel,
+                learner: subject.learnerName,
+                school: subject.sourceLabel,
+              }),
             ),
             actions(
-              boundCommand('confirmStop', 'Confirm requested removal', selected, 'danger'),
-              link('Keep pending', 'TM1', subjectRoute(subject)),
+              boundCommand('confirmStop', t('invitation.team.confirmRequestedRemoval'), selected, 'danger'),
+              link(t('invitation.team.keepPending'), 'TM1', subjectRoute(subject)),
             ),
           ]),
         );
@@ -655,30 +640,30 @@ function team(input: PresenterInput, d: TeamData): ScreenModel {
     (i) => manager || (i.flow === 'teacher-guardian' && i.issuerId === c?.principalId),
   );
   items.push(
-    panel(teacher ? 'My guardian contact requests' : 'Invitations and contact requests', [
+    panel(teacher ? t('invitation.team.myGuardianRequests') : t('invitation.team.invitationsPanel'), [
       ...(invitations.length
         ? invitations.map((i) =>
             row(
               i.recipientLabel,
-              invitationFlowLabels[i.flow] + ' · ' + i.status,
-              link('View activity', 'INV2', resource(i, subject)),
+              flowName(t, i.flow) + ' · ' + statusName(t, i.status),
+              link(t('invitation.team.viewActivity'), 'INV2', resource(i, subject)),
             ),
           )
         : [
             text(
               teacher
-                ? 'You have no contact requests for this roster learner.'
-                : 'There are no invitations for this learner.',
+                ? t('invitation.team.noContactRequests')
+                : t('invitation.team.noInvitations'),
             ),
           ]),
       actions(
         link(
-          teacher ? 'Request guardian confirmation' : 'Invite someone',
+          teacher ? t('invitation.team.requestGuardianConfirmation') : t('workspace.home.inviteSomeone'),
           'INV1',
           subjectRoute(subject),
           'primary',
         ),
-        link('Change learner or source', 'AC1'),
+        link(t('invitation.team.changeLearnerOrSource'), 'AC1'),
       ),
     ]),
   );
@@ -686,28 +671,29 @@ function team(input: PresenterInput, d: TeamData): ScreenModel {
     id: 'TM1',
     title: teacher
       ? d.schoolSupport
-        ? 'School learner team'
-        : 'Guardian contact requests'
-      : 'Learner team',
+        ? t('invitation.team.schoolLearnerTeam')
+        : t('invitation.team.guardianContactRequests')
+      : t('invitation.team.learnerTeam'),
     description: subject.learnerName + ' · ' + subject.sourceLabel,
     panels: items,
   };
 }
 function compose(input: PresenterInput, d: ComposeData): ScreenModel {
+  const t = input.t;
   const c = input.snapshot.context,
     manager = managingParent(c),
     teacher = rosterTeacher(c, d.teacherRosterRequestAllowed),
     s = d.subject,
     values = input.values;
   if (input.route.subview === 'school-support')
-    return d.schoolSupport ? addSchoolSupport(input, d, d.schoolSupport) : unavailable('INV1');
+    return d.schoolSupport ? addSchoolSupport(input, d, d.schoolSupport) : unavailable(t, 'INV1');
   if (!currentScope(input.route, c, d) || (!manager && !teacher) || !d.operationId)
-    return unavailable('INV1');
+    return unavailable(t, 'INV1');
   const offers = d.offers.filter((o) =>
     teacher ? o.flow === 'teacher-guardian' : o.flow !== 'teacher-guardian',
   );
   const selected = offers.find((x) => x.flow === values.flow) || (!values.flow ? offers[0] : undefined);
-  if (!selected) return unavailable('INV1');
+  if (!selected) return unavailable(t, 'INV1');
   const checked = selected.scopes.filter((x) =>
     values['scope.' + x.id] === undefined ? x.selected : values['scope.' + x.id] === 'true',
   );
@@ -716,7 +702,7 @@ function compose(input: PresenterInput, d: ComposeData): ScreenModel {
   const validDuration = !selected.durations.length || selected.durations.some((x) => x.id === duration);
   const validEmail = email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const submit: Control = {
-    label: teacher ? 'Send contact request' : 'Send invitation',
+    label: teacher ? t('invitation.compose.sendContactRequest') : t('invitation.compose.sendInvitation'),
     tone: 'primary',
     disabled: !validEmail || (!teacher && (!checked.length || !validDuration)),
     action: command(teacher ? invitationCommands.requestGuardian : invitationCommands.issue, {
@@ -729,22 +715,22 @@ function compose(input: PresenterInput, d: ComposeData): ScreenModel {
     }),
   };
   const fields: Item[] = [
-    row('Learner', s.learnerName, link('Choose another learner', 'AC1')),
-    row('Source', s.sourceLabel),
+    row(t('common.learner'), s.learnerName, link(t('invitation.compose.chooseAnotherLearner'), 'AC1')),
+    row(t('common.source'), s.sourceLabel),
   ];
   if (!teacher)
     fields.push({
       kind: 'select',
       key: 'flow',
-      label: 'Relationship',
+      label: t('common.relationship'),
       value: selected.flow,
-      options: offers.map((x) => ({ value: x.flow, label: invitationFlowLabels[x.flow] })),
+      options: offers.map((x) => ({ value: x.flow, label: flowName(t, x.flow) })),
       required: true,
     });
   fields.push({
     kind: 'input',
     key: 'recipientEmail',
-    label: teacher ? 'Parent or guardian email' : 'Recipient email',
+    label: teacher ? t('invitation.compose.guardianEmail') : t('invitation.compose.recipientEmail'),
     inputType: 'email',
     required: true,
     value: email,
@@ -761,7 +747,7 @@ function compose(input: PresenterInput, d: ComposeData): ScreenModel {
       fields.push({
         kind: 'select',
         key: 'duration',
-        label: 'Access duration',
+        label: t('invitation.compose.accessDuration'),
         options: selected.durations.map((x) => ({ value: x.id, label: x.label })),
         value: duration,
         required: true,
@@ -770,43 +756,44 @@ function compose(input: PresenterInput, d: ComposeData): ScreenModel {
   fields.push(
     text(
       teacher
-        ? 'This sends a notice for the selected learner. A matching verified district roster record and the parent’s own confirmation are required.'
-        : 'The recipient must verify the invited account and accept the offer.',
+        ? t('invitation.compose.teacherNote')
+        : t('invitation.compose.recipientNote'),
     ),
-    actions(submit, link('Cancel', 'TM1', subjectRoute(s))),
+    actions(submit, link(t('common.cancel'), 'TM1', subjectRoute(s))),
   );
   return {
     id: 'INV1',
-    title: teacher ? 'Request guardian confirmation' : 'Invite someone to the learner team',
-    panels: [panel('Details', fields)],
+    title: teacher ? t('invitation.team.requestGuardianConfirmation') : t('invitation.compose.title'),
+    panels: [panel(t('invitation.compose.detailsPanel'), fields)],
   };
 }
 
 function activity(input: PresenterInput, d: ActivityData): ScreenModel {
+  const t = input.t;
   const c = input.snapshot.context,
     manager = managingParent(c),
     request = d.flow === 'teacher-guardian';
   const ownRequest =
     request && rosterTeacher(c, d.teacherRosterRequestAllowed) && c?.principalId === d.issuerId;
   if (!currentScope(input.route, c, d) || !currentRecord(input.route, d) || (!manager && !ownRequest))
-    return unavailable('INV2');
+    return unavailable(t, 'INV2');
   const subject = d.subject,
     pending = d.status === 'pending',
     canReissue = pending || d.status === 'expired';
   const summary: Item[] = [
-    row('Recipient', d.recipientLabel),
-    row('Status', d.status),
-    row('Relationship', invitationFlowLabels[d.flow]),
+    row(t('invitation.activity.recipient'), d.recipientLabel),
+    row(t('invitation.activity.status'), statusName(t, d.status)),
+    row(t('common.relationship'), flowName(t, d.flow)),
   ];
   if (!request && d.scopes.length)
-    summary.push(row('Offered permissions', d.scopes.map((x) => x.label).join(' · ')));
-  if (d.replacementRequested) summary.push(text('The recipient requested a fresh message.'));
+    summary.push(row(t('invitation.activity.offeredPermissions'), d.scopes.map((x) => x.label).join(' · ')));
+  if (d.replacementRequested) summary.push(text(t('invitation.activity.freshMessageRequested')));
   const controls: Control[] = [];
   if (canReissue && ((!request && manager) || ownRequest))
     controls.push(
       boundCommand(
         request ? 'resendRequest' : 'resend',
-        request ? 'Send fresh contact request' : 'Send replacement link',
+        request ? t('invitation.activity.sendFreshRequest') : t('invitation.activity.sendReplacementLink'),
         d,
       ),
     );
@@ -816,18 +803,21 @@ function activity(input: PresenterInput, d: ActivityData): ScreenModel {
       summary.push(
         text(
           request
-            ? 'Withdraw this unprocessed contact request? No membership is affected.'
-            : 'Withdraw this pending offer for ' + subject.learnerName + ' in ' + subject.sourceLabel + '?',
+            ? t('invitation.activity.withdrawRequestPrompt')
+            : t('invitation.activity.withdrawOfferPrompt', {
+                learner: subject.learnerName,
+                school: subject.sourceLabel,
+              }),
         ),
       );
       controls.push(
-        boundCommand(request ? 'withdrawRequest' : 'withdraw', 'Confirm withdrawal', d, 'danger'),
-        link('Keep pending', 'INV2', resource(d, subject)),
+        boundCommand(request ? 'withdrawRequest' : 'withdraw', t('invitation.activity.confirmWithdrawal'), d, 'danger'),
+        link(t('invitation.team.keepPending'), 'INV2', resource(d, subject)),
       );
     } else
       controls.push(
         link(
-          request ? 'Withdraw unprocessed request' : 'Withdraw invitation',
+          request ? t('invitation.activity.withdrawRequest') : t('invitation.activity.withdrawInvitation'),
           'INV2',
           decisionRoute(input.route, 'confirm-withdraw'),
           'danger',
@@ -842,47 +832,47 @@ function activity(input: PresenterInput, d: ActivityData): ScreenModel {
     d.needsParentDecision &&
     d.verifiedRosterGuardianMatches
   ) {
-    summary.push(
-      text(
-        'The district verified the nominee against the guardian roster. Either verified parent can offer the nominee parental access for this learner. The nominee must personally confirm.',
-      ),
-    );
+    summary.push(text(t('invitation.activity.nomineeVerified')));
     controls.push(
-      boundCommand('approveNominee', 'Offer verified parent access', d),
-      boundCommand('declineNominee', 'Decline nominee', d, 'danger'),
+      boundCommand('approveNominee', t('invitation.activity.offerParentAccess'), d),
+      boundCommand('declineNominee', t('invitation.activity.declineNominee'), d, 'danger'),
     );
   }
-  if (ownRequest)
-    summary.push(
-      text(
-        'A teacher can contact the guardian on their roster. School actions cannot add anyone to this learner’s profile.',
-      ),
-    );
+  if (ownRequest) summary.push(text(t('invitation.activity.teacherContactNote')));
   if (manager && d.status === 'accepted' && d.membership)
-    controls.push(link('Review profile membership', 'AC2', resource(d.membership, subject)));
-  controls.push(link(ownRequest ? 'My guardian requests' : 'Learner team', 'TM1', subjectRoute(subject)));
+    controls.push(link(t('invitation.activity.reviewMembership'), 'AC2', resource(d.membership, subject)));
+  controls.push(
+    link(
+      ownRequest ? t('invitation.activity.myGuardianRequests') : t('invitation.team.learnerTeam'),
+      'TM1',
+      subjectRoute(subject),
+    ),
+  );
   summary.push(actions(...controls));
   return {
     id: 'INV2',
-    title: request ? 'Guardian request activity' : 'Invitation activity',
+    title: request ? t('invitation.activity.requestTitle') : t('invitation.activity.title'),
     description: subject.learnerName + ' · ' + subject.sourceLabel,
     ...(d.receipt === 'existing-pending'
-      ? {
-          notice:
-            'An invitation already exists for this learner, source, address and relationship. Its original offer is shown.',
-        }
+      ? { notice: t('invitation.activity.existingPendingNotice') }
       : {}),
     panels: [
-      panel('Details', summary),
+      panel(t('invitation.compose.detailsPanel'), summary),
       panel(
-        'Delivery history',
+        t('invitation.activity.deliveryHistory'),
         d.deliveries.length
           ? d.deliveries.map((v) =>
-              row(v.versionLabel, v.status + (v.current ? ' · current' : ' · retired')),
+              row(
+                v.versionLabel,
+                t('deliveryStatus.' + v.status) +
+                  (v.current ? t('invitation.activity.currentSuffix') : t('invitation.activity.retiredSuffix')),
+              ),
             )
-          : [text('There is no delivery receipt yet.')],
+          : [text(t('invitation.activity.noDeliveryReceipt'))],
       ),
-      ...(d.activity.length && !ownRequest ? [panel('Activity', d.activity.map(text))] : []),
+      ...(d.activity.length && !ownRequest
+        ? [panel(t('invitation.activity.activityPanel'), d.activity.map(text))]
+        : []),
     ],
   };
 }
@@ -891,104 +881,103 @@ function safeMask(value: string | undefined): string | undefined {
   return value && value.length < 256 && /^[^\s@]{0,2}[•*…]+@[^\s@]+$/.test(value) ? value : undefined;
 }
 function terminal(
+  t: Translate,
   linkResult: Exclude<LinkResult, 'active'>,
   ref: InvitationRef,
   replacementRequested = false,
 ): ScreenModel {
-  const lines: Record<Exclude<LinkResult, 'active'>, [string, string]> = {
-    missing: ['Invitation unavailable', 'Open the private message from the original sender.'],
-    replaced: ['This link was replaced', 'Open the most recent message sent to the invited address.'],
-    expired: ['This link expired', 'You can request a replacement from the sender.'],
-    withdrawn: ['This invitation is closed', 'The sender withdrew this request.'],
-    declined: ['Invitation declined', 'This invitation cannot add a relationship.'],
-    consumed: [
-      'This link has already been used',
-      'Verify your account to check a previously accepted relationship.',
-    ],
-  };
-  const [title, body] = lines[linkResult];
+  const title = t('invitation.terminal.' + linkResult + '.title');
+  const body = t('invitation.terminal.' + linkResult + '.body');
   const controls: Control[] = [];
   if (linkResult === 'expired' && !replacementRequested)
-    controls.push(boundCommand('requestReplacement', 'Request a new link', ref));
+    controls.push(boundCommand('requestReplacement', t('invitation.terminal.requestNewLink'), ref));
   if (linkResult === 'consumed')
-    controls.push(boundCommand('lookupExisting', 'Check my existing access', ref));
+    controls.push(boundCommand('lookupExisting', t('invitation.terminal.checkExistingAccess'), ref));
   return {
     id: 'INV6',
     title,
     panels: [
-      panel('Invitation status', [
+      panel(t('invitation.terminal.panel'), [
         text(body),
-        ...(replacementRequested && linkResult === 'expired' ? [text('Replacement requested.')] : []),
+        ...(replacementRequested && linkResult === 'expired'
+          ? [text(t('invitation.terminal.replacementRequested'))]
+          : []),
         ...(controls.length ? [actions(...controls)] : []),
       ]),
     ],
   };
 }
 function notice(input: PresenterInput, d: NoticeData): ScreenModel {
-  if (!currentRecord(input.route, d)) return unavailable('INV3');
-  if (d.link !== 'active') return { ...terminal(d.link, d), id: 'INV3' };
+  const t = input.t;
+  if (!currentRecord(input.route, d)) return unavailable(t, 'INV3');
+  if (d.link !== 'active') return { ...terminal(t, d.link, d), id: 'INV3' };
   const mask = safeMask(d.maskedAddress);
   return {
     id: 'INV3',
-    title: 'You have an AIVO invitation',
+    title: t('invitation.notice.title'),
     panels: [
-      panel('Private invitation', [
-        ...(mask ? [row('Sent to', mask)] : []),
-        text(
-          'Continue with the account that received this message to review the offer. You can accept or decline after verifying your identity.',
-        ),
-        actions(link('Continue securely', 'INV4', resource(d), 'primary')),
+      panel(t('invitation.notice.panel'), [
+        ...(mask ? [row(t('invitation.notice.sentTo'), mask)] : []),
+        text(t('invitation.notice.continueNote')),
+        actions(link(t('invitation.notice.continueSecurely'), 'INV4', resource(d), 'primary')),
       ]),
     ],
   };
 }
 function identity(input: PresenterInput, d: IdentityData): ScreenModel {
-  if (!currentRecord(input.route, d)) return unavailable('INV4');
-  if (d.link && d.link !== 'active') return { ...terminal(d.link, d), id: 'INV4' };
+  const t = input.t;
+  if (!currentRecord(input.route, d)) return unavailable(t, 'INV4');
+  if (d.link && d.link !== 'active') return { ...terminal(t, d.link, d), id: 'INV4' };
   const mask = safeMask(d.maskedAddress),
-    items: Item[] = mask ? [row('Invited address', mask)] : [];
+    items: Item[] = mask ? [row(t('invitation.identity.invitedAddress'), mask)] : [];
   if (d.session === 'wrong-account') {
     items.push(
-      text(
-        'This signed-in account does not match the invitation. Switch to the account that received the message.',
-      ),
-      actions(boundCommand('switchAccount', 'Switch account', d)),
+      text(t('invitation.identity.wrongAccount')),
+      actions(boundCommand('switchAccount', t('invitation.identity.switchAccount'), d)),
     );
   } else if (d.session === 'email-unverified') {
     items.push(
-      text('Verify the address on this account, then return to the same invitation.'),
-      actions(boundCommand('verifyEmail', 'Verify my email', d), again('I have verified my email')),
+      text(t('invitation.identity.verifyAddressNote')),
+      actions(
+        boundCommand('verifyEmail', t('invitation.identity.verifyMyEmail'), d),
+        again(t('invitation.identity.haveVerified')),
+      ),
     );
   } else if (d.session === 'verified-for-invitation' && input.snapshot.context?.principalId) {
     items.push(
       text(
         d.roleConflict
-          ? 'Review an additional, learner-specific relationship. Your current role and other relationships stay separate.'
-          : 'Continue to the review for this verified account.',
+          ? t('invitation.identity.roleConflictNote')
+          : t('invitation.identity.continueToReview'),
       ),
       actions(
-        link('Review this invitation', 'INV5', resource(d), 'primary'),
-        ...(d.roleConflict ? [link('Keep my current role', 'AC1')] : []),
-        boundCommand('switchAccount', 'Switch account', d, 'secondary'),
+        link(t('invitation.identity.reviewThisInvitation'), 'INV5', resource(d), 'primary'),
+        ...(d.roleConflict ? [link(t('invitation.identity.keepCurrentRole'), 'AC1')] : []),
+        boundCommand('switchAccount', t('invitation.identity.switchAccount'), d, 'secondary'),
       ),
     );
   } else {
     items.push(
-      text(
-        'Sign in with the invited address. If you need an account, use the same address when registering.',
-      ),
+      text(t('invitation.identity.signInNote')),
       actions(
-        boundCommand('startSignIn', 'Sign in', d),
-        ...(d.allowSignup ? [boundCommand('startSignup', 'Create an account', d, 'secondary')] : []),
+        boundCommand('startSignIn', t('account.welcome.signIn'), d),
+        ...(d.allowSignup
+          ? [boundCommand('startSignup', t('invitation.identity.createAccount'), d, 'secondary')]
+          : []),
       ),
     );
   }
-  return { id: 'INV4', title: 'Verify your account', panels: [panel('Account access', items)] };
+  return {
+    id: 'INV4',
+    title: t('invitation.identity.title'),
+    panels: [panel(t('invitation.identity.panel'), items)],
+  };
 }
 function review(input: PresenterInput, d: RecipientData): ScreenModel {
-  if (!currentRecord(input.route, d)) return unavailable('INV5');
+  const t = input.t;
+  if (!currentRecord(input.route, d)) return unavailable(t, 'INV5');
   const step = recipientStep(d);
-  if (step === 'terminal' && d.link !== 'active') return { ...terminal(d.link, d), id: 'INV5' };
+  if (step === 'terminal' && d.link !== 'active') return { ...terminal(t, d.link, d), id: 'INV5' };
   if (
     step === 'authenticate' ||
     !d.verifiedRecipientId ||
@@ -996,11 +985,11 @@ function review(input: PresenterInput, d: RecipientData): ScreenModel {
   ) {
     return {
       id: 'INV5',
-      title: 'Verify the invited account',
+      title: t('invitation.review.verifyTitle'),
       panels: [
-        panel('Account access', [
-          text('Your invitation details are private.'),
-          actions(link('Verify my account', 'INV4', resource(d), 'primary')),
+        panel(t('invitation.identity.panel'), [
+          text(t('invitation.review.detailsPrivate')),
+          actions(link(t('invitation.review.verifyMyAccount'), 'INV4', resource(d), 'primary')),
         ]),
       ],
     };
@@ -1008,26 +997,20 @@ function review(input: PresenterInput, d: RecipientData): ScreenModel {
   if (step === 'roster-wait' || step === 'parent-wait' || step === 'parent-declined') {
     const wording =
       step === 'roster-wait'
-        ? [
-            'Waiting for a verified guardian record',
-            'Contact the school registrar to correct the guardian contact on the official district roster. Return to this same invitation and check again. A school confirmation or matching email alone cannot grant access.',
-          ]
+        ? [t('invitation.review.rosterWait.title'), t('invitation.review.rosterWait.body')]
         : step === 'parent-wait'
-          ? [
-              'Waiting for a verified parent',
-              'A parent who already manages this learner’s profile must decide whether to offer you access. You will then confirm personally.',
-            ]
-          : ['A verified parent declined this request', 'There is no active offer for this account.'];
+          ? [t('invitation.review.parentWait.title'), t('invitation.review.parentWait.body')]
+          : [t('invitation.review.parentDeclined.title'), t('invitation.review.parentDeclined.body')];
     return {
       id: 'INV5',
       title: wording[0],
       panels: [
-        panel('Guardian request', [
+        panel(t('invitation.review.guardianRequestPanel'), [
           text(wording[1]),
           actions(
-            again('Check current status'),
+            again(t('invitation.review.checkCurrentStatus')),
             ...(step !== 'parent-declined'
-              ? [boundCommand('decline', 'Decline this request', d, 'secondary')]
+              ? [boundCommand('decline', t('invitation.review.declineThisRequest'), d, 'secondary')]
               : []),
           ),
         ]),
@@ -1042,54 +1025,55 @@ function review(input: PresenterInput, d: RecipientData): ScreenModel {
     (input.route.learnerId && input.route.learnerId !== s.learnerId) ||
     (input.route.source && input.route.source !== s.source)
   )
-    return unavailable('INV5');
+    return unavailable(t, 'INV5');
   const guardian = step === 'guardian-confirm',
     second = d.flow === 'parent-second',
     verifiedSecond = d.coParentProof === 'independently-verified';
-  if (guardian && s.source !== 'district') return unavailable('INV5');
+  if (guardian && s.source !== 'district') return unavailable(t, 'INV5');
   const fields: Item[] = [
-    row(guardian ? 'Request from' : 'Offered by', d.issuerLabel),
-    row('Learner', s.learnerName),
-    row('Source', s.sourceLabel),
-    row('Relationship', invitationFlowLabels[d.flow]),
-    row('Access offered', d.scopes.map((x) => x.label).join(' · ')),
+    row(guardian ? t('invitation.review.requestFrom') : t('invitation.review.offeredBy'), d.issuerLabel),
+    row(t('common.learner'), s.learnerName),
+    row(t('common.source'), s.sourceLabel),
+    row(t('common.relationship'), flowName(t, d.flow)),
+    row(t('invitation.review.accessOffered'), d.scopes.map((x) => x.label).join(' · ')),
   ];
-  if (d.durationLabel) fields.push(row('Duration', d.durationLabel));
+  if (d.durationLabel) fields.push(row(t('invitation.review.duration'), d.durationLabel));
   if (guardian)
     fields.push(
       text(
         d.parentDecision === 'returning-parent'
-          ? 'Your account already holds this verified parent relationship. Continuing opens the existing relationship.'
-          : 'The district’s verified guardian record matches you. Confirm personally to activate parental access for this learner. Either verified parent may manage profile membership.',
+          ? t('invitation.review.returningParentNote')
+          : t('invitation.review.guardianMatchNote'),
       ),
     );
   if (second)
     fields.push(
       text(
         verifiedSecond
-          ? 'Your parental relationship was independently verified. Accept to manage this learner’s profile alongside the other verified parent.'
-          : 'The selected permissions can be accepted now. Adding or removing people requires independently verified parental authority.',
+          ? t('invitation.review.verifiedSecondNote')
+          : t('invitation.review.ordinarySecondNote'),
       ),
     );
-  if (second && d.coParentProof === 'proof-requested') fields.push(text('Parent verification is pending.'));
+  if (second && d.coParentProof === 'proof-requested')
+    fields.push(text(t('invitation.review.parentVerificationPending')));
   const acceptLabel = guardian
-    ? 'Confirm my guardian connection'
+    ? t('invitation.review.confirmGuardianConnection')
     : second && verifiedSecond
-      ? 'Accept verified parent role'
-      : 'Accept offered access';
+      ? t('invitation.review.acceptVerifiedParentRole')
+      : t('invitation.review.acceptOfferedAccess');
   fields.push(
     actions(
       boundCommand(guardian ? 'confirmGuardian' : 'accept', acceptLabel, d),
       ...(second && d.coParentProof === 'ordinary-offer'
-        ? [boundCommand('requestParentProof', 'Request parent verification', d, 'secondary')]
+        ? [boundCommand('requestParentProof', t('invitation.review.requestParentVerification'), d, 'secondary')]
         : []),
-      boundCommand('decline', 'Decline', d, 'secondary'),
+      boundCommand('decline', t('invitation.review.decline'), d, 'secondary'),
     ),
   );
   return {
     id: 'INV5',
-    title: guardian ? 'Confirm your guardian connection' : 'Review your invitation',
-    panels: [panel('Your decision', fields)],
+    title: guardian ? t('invitation.review.confirmGuardianTitle') : t('invitation.review.title'),
+    panels: [panel(t('invitation.review.decisionPanel'), fields)],
   };
 }
 const roleHomes: Record<AdultRole, ScreenId> = {
@@ -1100,24 +1084,27 @@ const roleHomes: Record<AdultRole, ScreenId> = {
   caregiver: 'C1',
 };
 function result(input: PresenterInput, d: ResultData): ScreenModel {
-  if (!currentRecord(input.route, d)) return unavailable('INV6');
+  const t = input.t;
+  if (!currentRecord(input.route, d)) return unavailable(t, 'INV6');
   if (d.result === 'no-active-membership')
     return {
       id: 'INV6',
-      title: 'No active access for this account',
+      title: t('invitation.result.noActiveTitle'),
       panels: [
-        panel('Current access', [
-          text('Ask the sender if you expected a current relationship. This link cannot recreate one.'),
-        ]),
+        panel(t('invitation.result.currentAccessPanel'), [text(t('invitation.result.noActiveBody'))]),
       ],
     };
   if (d.result === 'current-offer')
     return {
       id: 'INV6',
-      title: 'Your invitation is ready for review',
-      panels: [panel('Continue', [actions(link('Review the invitation', 'INV4', resource(d), 'primary'))])],
+      title: t('invitation.result.readyTitle'),
+      panels: [
+        panel(t('invitation.result.continuePanel'), [
+          actions(link(t('invitation.result.reviewTheInvitation'), 'INV4', resource(d), 'primary')),
+        ]),
+      ],
     };
-  if (d.result !== 'active-membership') return terminal(d.result, d, d.replacementRequested);
+  if (d.result !== 'active-membership') return terminal(t, d.result, d, d.replacementRequested);
   const a = d.active,
     c = input.snapshot.context;
   if (
@@ -1128,42 +1115,49 @@ function result(input: PresenterInput, d: ResultData): ScreenModel {
     (input.route.learnerId && input.route.learnerId !== a.subject.learnerId) ||
     (input.route.source && input.route.source !== a.subject.source)
   )
-    return unavailable('INV6');
+    return unavailable(t, 'INV6');
   const home = a.role === 'parent' && a.subject.source === 'district' ? 'P2' : roleHomes[a.role];
   const items: Item[] = [
-    row('Learner', a.subject.learnerName),
-    row('Source', a.subject.sourceLabel),
-    actions(link('Open my workspace', home, subjectRoute(a.subject), 'primary')),
+    row(t('common.learner'), a.subject.learnerName),
+    row(t('common.source'), a.subject.sourceLabel),
+    actions(link(t('common.openMyWorkspace'), home, subjectRoute(a.subject), 'primary')),
   ];
   if (a.role === 'second' && !a.verifiedParent) {
     if (d.coParentProof === 'independently-verified')
-      items.push(actions(boundCommand('confirmParentAuthority', 'Confirm my verified parent role', d)));
+      items.push(
+        actions(boundCommand('confirmParentAuthority', t('invitation.result.confirmVerifiedParentRole'), d)),
+      );
     else if (d.coParentProof === 'ordinary-offer')
       items.push(
-        actions(boundCommand('requestParentProof', 'Request parent verification', d, 'secondary')),
+        actions(boundCommand('requestParentProof', t('invitation.review.requestParentVerification'), d, 'secondary')),
       );
     else if (d.coParentProof === 'proof-requested')
       items.push(
-        text('Parent relationship verification is pending.'),
-        actions(again('Check current status')),
+        text(t('invitation.result.parentVerificationPending')),
+        actions(again(t('invitation.review.checkCurrentStatus'))),
       );
   }
-  return { id: 'INV6', title: 'Your access is ready', panels: [panel('Active relationship', items)] };
+  return {
+    id: 'INV6',
+    title: t('invitation.result.accessReadyTitle'),
+    panels: [panel(t('invitation.result.activeRelationshipPanel'), items)],
+  };
 }
 function membership(input: PresenterInput, d: MemberData): ScreenModel {
+  const t = input.t;
   const c = input.snapshot.context,
     s = d.subject,
     route = input.route;
   if (!currentScope(route, c, d) || !managingParent(c) || !currentRecord(route, d))
-    return unavailable('AC2');
+    return unavailable(t, 'AC2');
   const fields: Item[] = [
-    row('Person', d.memberLabel),
-    row('Role', d.roleLabel),
-    row('Learner', s.learnerName),
-    row('Source', s.sourceLabel),
-    row('Origin', d.originLabel),
+    row(t('invitation.membership.person'), d.memberLabel),
+    row(t('invitation.membership.role'), d.roleLabel),
+    row(t('common.learner'), s.learnerName),
+    row(t('common.source'), s.sourceLabel),
+    row(t('invitation.membership.origin'), d.originLabel),
   ];
-  const close = link('Learner team', 'TM1', subjectRoute(s)),
+  const close = link(t('invitation.team.learnerTeam'), 'TM1', subjectRoute(s)),
     remove =
       d.kindOfRecord === 'profile' &&
       d.canRemove &&
@@ -1174,33 +1168,25 @@ function membership(input: PresenterInput, d: MemberData): ScreenModel {
     d.memberPrincipalId === c?.principalId &&
     c.householdOwner;
   if (d.kindOfRecord === 'school-assignment') {
-    fields.push(
-      text(
-        'Classroom enrollment and clinical caseload records are managed separately from child-profile membership.',
-      ),
-      actions(close),
-    );
+    fields.push(text(t('invitation.membership.schoolRecordNote')), actions(close));
   } else {
     if (d.otherProfileSources.length)
-      fields.push(row('Other authorized profile sources', d.otherProfileSources.join(' · ')));
+      fields.push(row(t('invitation.membership.otherSources'), d.otherProfileSources.join(' · ')));
     if (route.subview === 'remove' && remove) {
       fields.push(
         text(
-          'Remove ' +
-            d.memberLabel +
-            ' from ' +
-            s.learnerName +
-            '’s profile in ' +
-            s.sourceLabel +
-            '? Their access through this specific membership will end. Other grants, school assignments, guardian records and payer responsibilities are separate.',
+          t('invitation.membership.removePrompt', {
+            name: d.memberLabel,
+            learner: s.learnerName,
+            school: s.sourceLabel,
+          }),
         ),
       );
-      if (d.isVerifiedParent)
-        fields.push(text('Another verified parent remains responsible for this learner’s profile.'));
+      if (d.isVerifiedParent) fields.push(text(t('invitation.membership.anotherParentRemains')));
       fields.push(
         actions(
-          boundCommand('removeMembership', 'Confirm removal from this profile', d, 'danger'),
-          link('Keep access', 'AC2', resource(d, s)),
+          boundCommand('removeMembership', t('invitation.membership.confirmRemoval'), d, 'danger'),
+          link(t('common.keepAccess'), 'AC2', resource(d, s)),
         ),
       );
     } else if (route.subview === 'owner-review' && reviewOwner) {
@@ -1209,17 +1195,17 @@ function membership(input: PresenterInput, d: MemberData): ScreenModel {
         {
           kind: 'select',
           key: 'ownerRequest',
-          label: 'Request type',
+          label: t('invitation.membership.requestType'),
           value: kind,
           options: [
-            { value: 'transfer', label: 'Transfer account ownership' },
-            { value: 'closure', label: 'Review account closure' },
+            { value: 'transfer', label: t('invitation.membership.transferOwnership') },
+            { value: 'closure', label: t('invitation.membership.reviewClosure') },
           ],
         },
-        text('Access and billing stay active while the ownership request is reviewed.'),
+        text(t('invitation.membership.reviewContinuesNote')),
         actions(
-          boundCommand('requestOwnerReview', 'Submit for review', d, 'primary', { requestType: kind }),
-          link('Cancel', 'AC2', resource(d, s)),
+          boundCommand('requestOwnerReview', t('common.submitForReview'), d, 'primary', { requestType: kind }),
+          link(t('common.cancel'), 'AC2', resource(d, s)),
         ),
       );
     } else {
@@ -1242,11 +1228,11 @@ function membership(input: PresenterInput, d: MemberData): ScreenModel {
           fields.push({
             kind: 'select',
             key: 'duration',
-            label: 'Access duration',
+            label: t('invitation.compose.accessDuration'),
             value: duration,
             options: d.durations.map((x) => ({ value: x.id, label: x.label })),
           });
-        const save = boundCommand('saveMembership', 'Save permissions', d, 'primary', {
+        const save = boundCommand('saveMembership', t('invitation.membership.savePermissions'), d, 'primary', {
           scopeIds: JSON.stringify(enabled.map((x) => x.id)),
           duration,
         });
@@ -1260,7 +1246,7 @@ function membership(input: PresenterInput, d: MemberData): ScreenModel {
       } else if (d.scopes.length)
         fields.push(
           row(
-            'Active permissions',
+            t('invitation.membership.activePermissions'),
             d.scopes
               .filter((x) => x.selected)
               .map((x) => x.label)
@@ -1268,15 +1254,13 @@ function membership(input: PresenterInput, d: MemberData): ScreenModel {
           ),
         );
       if (d.isVerifiedParent && !d.anotherVerifiedParentRemains)
-        fields.push(
-          text('This is the last verified parent for this profile. A transfer or closure requires review.'),
-        );
+        fields.push(text(t('invitation.membership.lastVerifiedParent')));
       fields.push(
         actions(
           ...(remove
             ? [
                 link(
-                  'Remove this profile membership',
+                  t('invitation.membership.removeThisMembership'),
                   'AC2',
                   { ...resource(d, s), subview: 'remove' },
                   'danger',
@@ -1285,7 +1269,7 @@ function membership(input: PresenterInput, d: MemberData): ScreenModel {
             : []),
           ...(reviewOwner
             ? [
-                link('Request transfer or closure review', 'AC2', {
+                link(t('invitation.membership.requestReview'), 'AC2', {
                   ...resource(d, s),
                   subview: 'owner-review',
                 }),
@@ -1296,14 +1280,19 @@ function membership(input: PresenterInput, d: MemberData): ScreenModel {
       );
     }
   }
-  return { id: 'AC2', title: 'Manage profile membership', panels: [panel(d.memberLabel, fields)] };
+  return {
+    id: 'AC2',
+    title: t('invitation.membership.title'),
+    panels: [panel(d.memberLabel, fields)],
+  };
 }
 
 export function invitationScreen(input: PresenterInput): ScreenModel {
+  const t = input.t;
   const d = input.snapshot.invitations;
-  if (!d) return unavailable(input.route.screen);
+  if (!d) return unavailable(t, input.route.screen);
   if (input.route.screen === 'ST1') {
-    if (input.route.source !== 'district' || !input.route.learnerId) return unavailable('ST1');
+    if (input.route.source !== 'district' || !input.route.learnerId) return unavailable(t, 'ST1');
     if (
       !input.route.subview &&
       d.kind === 'team' &&
@@ -1313,35 +1302,35 @@ export function invitationScreen(input: PresenterInput): ScreenModel {
     )
       return {
         id: 'ST1',
-        title: 'School support team',
+        title: t('invitation.schoolTeam.title'),
         description: d.subject.learnerName + ' · ' + d.subject.sourceLabel,
-        panels: [schoolTeamPanel(d.schoolSupport, d.subject, true)],
+        panels: [schoolTeamPanel(t, d.schoolSupport, d.subject, true)],
       };
     if (input.route.subview === 'add' && d.kind === 'compose' && d.schoolSupport)
       return addSchoolSupport(input, d, d.schoolSupport);
     if (['member', 'receipt', 'remove'].includes(input.route.subview || '') && d.kind === 'school-support')
       return schoolMember(input, d);
-    return unavailable('ST1');
+    return unavailable(t, 'ST1');
   }
   if (d.kind === 'school-support') return schoolMember(input, d);
   switch (input.route.screen) {
     case 'TM1':
-      return d.kind === 'team' ? team(input, d) : unavailable('TM1');
+      return d.kind === 'team' ? team(input, d) : unavailable(t, 'TM1');
     case 'INV1':
-      return d.kind === 'compose' ? compose(input, d) : unavailable('INV1');
+      return d.kind === 'compose' ? compose(input, d) : unavailable(t, 'INV1');
     case 'INV2':
-      return d.kind === 'activity' ? activity(input, d) : unavailable('INV2');
+      return d.kind === 'activity' ? activity(input, d) : unavailable(t, 'INV2');
     case 'INV3':
-      return d.kind === 'notice' ? notice(input, d) : unavailable('INV3');
+      return d.kind === 'notice' ? notice(input, d) : unavailable(t, 'INV3');
     case 'INV4':
-      return d.kind === 'identity' ? identity(input, d) : unavailable('INV4');
+      return d.kind === 'identity' ? identity(input, d) : unavailable(t, 'INV4');
     case 'INV5':
-      return d.kind === 'review' ? review(input, d) : unavailable('INV5');
+      return d.kind === 'review' ? review(input, d) : unavailable(t, 'INV5');
     case 'INV6':
-      return d.kind === 'result' ? result(input, d) : unavailable('INV6');
+      return d.kind === 'result' ? result(input, d) : unavailable(t, 'INV6');
     case 'AC2':
-      return d.kind === 'membership' ? membership(input, d) : unavailable('AC2');
+      return d.kind === 'membership' ? membership(input, d) : unavailable(t, 'AC2');
     default:
-      return unavailable(input.route.screen);
+      return unavailable(t, input.route.screen);
   }
 }

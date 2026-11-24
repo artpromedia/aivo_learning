@@ -96,6 +96,10 @@ export const GATES = [
   // or an unsupplied argument is how a dotted identifier or a raw `{name}`
   // reaches a label. No baseline — this gate starts at zero and stays there.
   { key: "i18n:call-sites",        findings: ".sweep/findings-check-i18n-call-sites.json" },
+  // The adult-journeys and prelearner packages render copy only through a
+  // host-injected Translate; this proves every key they use exists as a string
+  // in the shared catalog, since the call-site auditor scans app surfaces only.
+  { key: "i18n:package-keys",      findings: ".sweep/findings-check-package-copy-keys.json" },
   // NOT YET LISTED — `ui:backend-values` (UI-STR-03/04: a service's
   // error.message, a persisted enum, or a de-underscored code rendered as
   // product copy).

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { preparationInboxTarget } from "@aivo/prelearner";
 import { useResult } from "@/lib/api/useResult";
 import { listNotifications } from "@/lib/api";
 
 /** Existing recipient inbox; the private request itself resolves subject, role and current access. */
 export function PreparationInvites({ learnerId }: { learnerId?: string } = {}) {
+  const tEco = useTranslations("assessmentEcosystem");
   const inbox = useResult(listNotifications, []);
   if (learnerId && inbox.status === "error") return null;
   if (inbox.status === "error") {
@@ -38,7 +40,7 @@ export function PreparationInvites({ learnerId }: { learnerId?: string } = {}) {
               prefetch={false}
               className="font-semibold underline"
             >
-              {row.label}
+              {tEco(row.labelKey)}
             </Link>{" "}
             <time dateTime={row.at}>
               {new Date(row.at).toLocaleDateString()}
