@@ -1312,6 +1312,10 @@
           "minCases": 12
         },
         {
+          "file": "tests/cra-frontend-contract-routes.test.ts",
+          "minCases": 14
+        },
+        {
           "file": "tests/lesson-shell-answer-receipts.test.ts",
           "minCases": 8
         },

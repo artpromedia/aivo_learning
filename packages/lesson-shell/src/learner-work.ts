@@ -310,6 +310,31 @@ export type LearnerWorkStatus = (typeof LEARNER_WORK_STATUSES)[number];
 /** Statuses a committed verdict can have. */
 export type LearnerWorkVerdictStatus = Exclude<LearnerWorkStatus, "draft" | "conflict">;
 
+/**
+ * CR-A: the help the RUNTIME recorded for the step this receipt is about.
+ * One value, the strongest that applies, in this order:
+ *   - `worked_example`: the item's answer was modelled to the learner (a
+ *     worked example or try-with-me on the item, a complete model or answer
+ *     reveal, the explainer's narration of this item, solve-together);
+ *   - `cue`: a hint or cue was shown (a hint rung, a strategy prompt, a
+ *     linguistic cue, a partial model), or the learner answered again after
+ *     the runtime's feedback on a miss;
+ *   - `observation`: the response is an adult's observation record (an
+ *     adult-reviewed observational item), not the learner's scored answer;
+ *   - `partner`: an adult was co-learning on this item, or the response was
+ *     entered by a partner (`inputMode: "partner"`). Partner-assisted entry
+ *     is an access route: on its own it never lowers `status`;
+ *   - `none`: the runtime's ledgers for this step hold none of the above.
+ * The field is ABSENT when the runtime cannot say (a receipt written before
+ * the field existed, or guided practice whose reason is not one of these
+ * categories). Absent means unknown, never `none`.
+ */
+export const LEARNER_WORK_ASSISTANCE = ["none", "cue", "worked_example", "partner", "observation"] as const;
+export type LearnerWorkAssistance = (typeof LEARNER_WORK_ASSISTANCE)[number];
+
+/** Assistance that is instructional help: work it touched is never `independent`. */
+export const LEARNER_WORK_INSTRUCTIONAL_ASSISTANCE: readonly LearnerWorkAssistance[] = ["cue", "worked_example"];
+
 /** A link to earlier submitted work on the same step. Identifiers only. */
 export const learnerWorkLinkSchema = z
   .object({ attemptKey: z.string().min(1).max(128), revision: z.number().int().min(0), workDigest: z.string().nullable() })
@@ -338,6 +363,17 @@ export const learnerWorkReceiptSchema = z
     /** A stable code. Never free text. */
     reasonCode: z.string().max(80).nullable(),
     recordedAt: z.string(),
+    /**
+     * CR-A: the help the runtime recorded for this step (see
+     * `LEARNER_WORK_ASSISTANCE`). Absent = not known; never read it as `none`.
+     */
+    assistance: z.enum(LEARNER_WORK_ASSISTANCE).optional(),
+    /**
+     * CR-A: how the work was given, as the runtime recorded it: the answer
+     * request's `inputMode` for a submission, the saved envelope's
+     * `responseMode` for a draft. Absent when none was recorded.
+     */
+    inputMode: z.enum(LEARNER_WORK_RESPONSE_MODES).optional(),
   })
   .strict();
 export type LearnerWorkReceipt = z.infer<typeof learnerWorkReceiptSchema>;
@@ -359,6 +395,61 @@ export interface LearnerWorkVerdictFacts {
   /** The lesson is practice only: it records no skill evidence. */
   practiceOnly: boolean;
   disposition: LearnerWorkDisposition;
+  /**
+   * CR-A: why the step was passed, when the pass was the explicit unscored
+   * alternative (`stimulus_unavailable`, `access_need`, `learner_choice`, …).
+   * Used as the reason of a `skipped` receipt; absent = `learner_skipped`.
+   */
+  skipReason?: string | null;
+  /** CR-A: the help the runtime recorded for this step (`learnerWorkAssistance`). */
+  assistance?: LearnerWorkAssistance;
+}
+
+/** The runtime's own records of help on one step. Nothing here is a client claim, except `inputMode`, which is the request's. */
+export interface LearnerWorkAssistanceFacts {
+  /** Hint rungs the ladder holds for this step (the larger of the runtime's and the request's). */
+  hintsUsed: number;
+  /** Attempts on this step that the runtime answered with feedback before this one. */
+  priorAttempts: number;
+  /** The exposure ledger says this item's answer was modelled to the learner. */
+  answerExposed: boolean;
+  /** The committed verdict is a solve-together reveal. */
+  solveTogether?: boolean;
+  /** The runtime's guided-practice reason for this attempt, when it classified one. */
+  practiceReason?: string | null;
+  /** Kinds of every support the task-support ledger holds for this step. */
+  supportKinds?: readonly string[];
+  /** The response is an adult-observation record. */
+  adultObservation?: boolean;
+  /** The request's input mode. */
+  inputMode?: string | null;
+}
+
+const WORKED_EXAMPLE_REASONS: ReadonlySet<string> = new Set(["worked_example_narrated", "worked_example_served", "answer_exposed_by_support"]);
+const WORKED_EXAMPLE_SUPPORT_KINDS: ReadonlySet<string> = new Set(["complete_model", "answer_reveal"]);
+const CUE_SUPPORT_KINDS: ReadonlySet<string> = new Set(["strategy_prompt", "linguistic_cue", "partial_model"]);
+/** Guided-practice reasons that are none of the five categories: reported as unknown, never guessed. */
+const UNCATEGORIZED_GUIDED_REASONS: ReadonlySet<string> = new Set(["teaching_guided_phase", "scored_lesson_practice", "target_read_aloud"]);
+
+/**
+ * The single `assistance` value for a step, from the runtime's records, or
+ * undefined when they do not say. Pure and shared, so every runtime labels
+ * the same way. An accommodation (read-aloud, repeat, symbol labels) is
+ * access, never assistance, and is not counted here.
+ */
+export function learnerWorkAssistance(facts: LearnerWorkAssistanceFacts): LearnerWorkAssistance | undefined {
+  const kinds = facts.supportKinds ?? [];
+  const reason = facts.practiceReason ?? null;
+  if (facts.answerExposed || facts.solveTogether || (reason !== null && WORKED_EXAMPLE_REASONS.has(reason)) || kinds.some((kind) => WORKED_EXAMPLE_SUPPORT_KINDS.has(kind))) {
+    return "worked_example";
+  }
+  if (facts.hintsUsed > 0 || facts.priorAttempts > 0 || kinds.some((kind) => CUE_SUPPORT_KINDS.has(kind))) return "cue";
+  if (facts.adultObservation) return "observation";
+  if (reason === "adult_co_learning" || facts.inputMode === "partner") return "partner";
+  if (reason !== null && UNCATEGORIZED_GUIDED_REASONS.has(reason)) return undefined;
+  // task-support guided practice with no instructional record left in the ledger: not known.
+  if (reason === "task_support_assistance") return undefined;
+  return "none";
 }
 
 /**
@@ -367,7 +458,8 @@ export interface LearnerWorkVerdictFacts {
  * `independent` when it is correct, counted, unassisted and first-try; any
  * help makes it `supported`; anything the runtime did not assess is
  * `unassessed`. A skip, a denied capture, a draft and a conflict never count
- * toward mastery.
+ * toward mastery. CR-A: `independent` is never returned when `assistance`
+ * is instructional (`cue`, `worked_example`).
  */
 export function classifyLearnerWork(facts: LearnerWorkVerdictFacts): {
   status: LearnerWorkVerdictStatus;
@@ -377,7 +469,7 @@ export function classifyLearnerWork(facts: LearnerWorkVerdictFacts): {
   const none = (status: LearnerWorkVerdictStatus, reasonCode: string | null) => ({ status, countsTowardMastery: false, reasonCode });
   const reason = facts.reasonCode ?? null;
   if (facts.disposition === "capture_denied") return none("unassessed", "capture_denied");
-  if (facts.disposition === "skipped") return none("skipped", "learner_skipped");
+  if (facts.disposition === "skipped") return none("skipped", facts.skipReason ?? "learner_skipped");
   if (reason === "task_not_attempted") return none("skipped", reason);
   if (facts.validity === "access_barrier") return none("unassessed", reason ?? "required_support_unavailable");
   if (facts.validity === "inconclusive") return none("unassessed", reason ?? "inconclusive");
@@ -393,6 +485,9 @@ export function classifyLearnerWork(facts: LearnerWorkVerdictFacts): {
   if (facts.answerExposed) return supported("answer_exposed_by_support");
   if (facts.hintsUsed > 0) return supported("hint_used");
   if (facts.priorAttempts > 0) return supported("revised_after_feedback");
+  // CR-A: any instructional help the runtime recorded for the step. The
+  // branches above already cover it; this keeps the rule true by itself.
+  if (facts.assistance !== undefined && LEARNER_WORK_INSTRUCTIONAL_ASSISTANCE.includes(facts.assistance)) return supported("assistance_recorded");
   if (!counts) return none("unassessed", reason ?? "no_mastery_credit");
   return { status: "independent", countsTowardMastery: true, reasonCode: null };
 }

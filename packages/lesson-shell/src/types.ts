@@ -820,6 +820,14 @@ export interface StepOutcome {
   bankedItem?: { itemId: string; itemVersion: number; scorerVersion: string };
   /** task-support@v1: per-dimension evidence for this step (absent on other steps). */
   taskEvidence?: StepTaskEvidence;
+  /**
+   * CR-A: the learner passed this step without answering it (the explicit
+   * unscored alternative, or a skipped work submission). `reason` is the
+   * stable code the pass was given with. The step is recorded so the lesson
+   * can continue, and it is never an attempt, a miss or a completed task:
+   * summaries count it under `skipped`. Absent on every answered step.
+   */
+  skipped?: { reason: string };
 }
 
 export interface LessonShellState {
@@ -1856,6 +1864,13 @@ export const sessionSummarySchema = z.object({
   /** P9 (D03): steps with a recorded outcome this session — real state,
    *  never the plan length. Absent on legacy summaries ("not reported"). */
   attempted: z.number().int().min(0).optional(),
+  /**
+   * CR-A: steps the learner passed without answering (the unscored
+   * alternative: no playable sound, an access need, their own choice). They
+   * are not in `attempted`, and never count as completed work. Absent when
+   * the session had none and on summaries built before the field existed.
+   */
+  skipped: z.number().int().min(0).optional(),
   /**
    * P9 (D03): a REAL scheduler's next-review slot. No scheduler exists yet,
    * so nothing populates this — a date must never be inferred from elapsed

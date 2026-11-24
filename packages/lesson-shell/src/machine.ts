@@ -91,6 +91,13 @@ export interface ApplyAnswerInput {
     /** task-support@v1 per-dimension evidence summary for this attempt. */
     taskEvidence?: import("./types.js").StepTaskEvidence;
   };
+  /**
+   * CR-A: the step is being passed, not answered (the explicit unscored
+   * alternative). The outcome is recorded as skipped and no attempt is
+   * counted. The caller passes an advancing `recorded` outcome with zero
+   * deltas; anything else is ignored here.
+   */
+  skipped?: { reason: string } | null;
   response: unknown;
   hintsUsedThisStep: number;
   skillCode: string;
@@ -114,6 +121,7 @@ export interface ApplyAnswerResult {
 
 export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
   const { state, lesson, step, clientEventId, now, outcome, response, hintsUsedThisStep, skillCode, practice } = input;
+  const skipped = input.skipped && outcome.advance && outcome.result === "recorded" && outcome.masteryDelta === 0 && outcome.starsDelta === 0 ? input.skipped : null;
 
   if (state.applied[step.id] === clientEventId) {
     return {
@@ -140,7 +148,8 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
   if (!outcome.advance && outcome.responseInterpretation && outcome.responseInterpretation.status !== "valid") {
     return { state: { ...next, phase: "idle" }, duplicate: false, completedLesson: false, nextStepIndex: next.stepIndex };
   }
-  const attempts = next.attempts + 1;
+  // A pass is not an attempt: the step keeps the count it had.
+  const attempts = skipped ? next.attempts : next.attempts + 1;
 
   if (!outcome.advance) {
     // Wrong #1: stay on the step, record the attempt + auto-revealed hint.
@@ -176,6 +185,7 @@ export function applyAnswer(input: ApplyAnswerInput): ApplyAnswerResult {
     ...(practice ? { practice: practice.mode, practiceReason: practice.reason } : {}),
     ...(outcome.banked ? { bankedItem: outcome.banked } : {}),
     ...(outcome.taskEvidence ? { taskEvidence: outcome.taskEvidence } : {}),
+    ...(skipped ? { skipped: { reason: skipped.reason } } : {}),
   };
 
   const atLast = next.stepIndex >= lesson.steps.length - 1;

@@ -48,6 +48,59 @@ export const DOMAIN_TASK_SCHEMAS = [
 export const ALL_DOMAIN_TASK_SCHEMAS = [...DOMAIN_TASK_SCHEMAS, ...WHOLE_LEARNER_SCHEMAS] as const;
 export type DomainTaskSchema = (typeof ALL_DOMAIN_TASK_SCHEMAS)[number];
 
+/**
+ * CR-A (listening stimulus): a real, authored, playable stimulus on a
+ * listening identification item — the note a CAD-NOTE item asks the learner
+ * to name. It is AUTHORED on the bank item and passed through as written:
+ * nothing in any runtime builds one, and none is ever derived from the
+ * item's answer key. The bank refuses, at authoring and again at serve time,
+ * a stimulus whose URL or transcript names the keyed answer (learning-svc
+ * services/banked-domain-response.ts `bankedStimulusIssues`).
+ *
+ * Absent = the item has nothing to play. A surface then shows that the
+ * sound is not available and sends the unscored alternative
+ * (`bankedUnscoredAlternate("stimulus_unavailable")`); the server does not
+ * credit an answer to a listening item that has no stimulus.
+ */
+export const DOMAIN_TASK_STIMULUS_MAX_URL_LENGTH = 2048;
+export const domainTaskStimulusSchema = z
+  .object({
+    kind: z.literal("audio"),
+    /** An absolute https URL of the audio. */
+    url: z.string().min(1).max(DOMAIN_TASK_STIMULUS_MAX_URL_LENGTH),
+    /** A text alternative that does not name the answer. */
+    transcriptText: z.string().min(1).max(2000).optional(),
+  })
+  .strict();
+export type DomainTaskStimulus = z.infer<typeof domainTaskStimulusSchema>;
+
+/** Listening schemas whose items may carry an authored stimulus. */
+export const DOMAIN_TASK_STIMULUS_SCHEMAS = ["CAD-NOTE@v1", "LING-L@v1"] as const;
+
+export function acceptsDomainTaskStimulus(schema: unknown): boolean {
+  return typeof schema === "string" && (DOMAIN_TASK_STIMULUS_SCHEMAS as readonly string[]).includes(schema);
+}
+
+/**
+ * Schemas whose scored answer IDENTIFIES A SOUND: the stimulus is the whole
+ * task, so an item with none is never scored. CAD-NOTE is the one such
+ * auto-scored family today. (LING-L may carry a stimulus too, but it has no
+ * auto scorer and its `audioScript` is its own listening source.)
+ */
+export const LISTENING_IDENTIFICATION_SCHEMAS = ["CAD-NOTE@v1"] as const;
+export type ListeningIdentificationSchema = (typeof LISTENING_IDENTIFICATION_SCHEMAS)[number];
+
+export function isListeningIdentificationSchema(schema: unknown): schema is ListeningIdentificationSchema {
+  return typeof schema === "string" && (LISTENING_IDENTIFICATION_SCHEMAS as readonly string[]).includes(schema);
+}
+
+/** The served payload's stimulus when it is a well-formed one, else null. */
+export function domainTaskStimulusOf(payload: unknown): DomainTaskStimulus | null {
+  const raw = payload && typeof payload === "object" && !Array.isArray(payload) ? (payload as { stimulus?: unknown }).stimulus : undefined;
+  const parsed = domainTaskStimulusSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
 const base = z.object({
   /** The measured construct this task claims to observe. */
   construct: z.string().min(1),
@@ -97,9 +150,9 @@ const payloads: Record<DomainTaskSchema, z.ZodTypeAny> = {
     textSteps: z.array(z.string()).optional(),
   }),
   "CAD-BEAT@v1": z.object({ beats: z.number().int().min(2), bpm: z.number().optional() }),
-  "CAD-NOTE@v1": z.object({ notes: z.array(z.string()).min(1) }),
+  "CAD-NOTE@v1": z.object({ notes: z.array(z.string()).min(1), stimulus: domainTaskStimulusSchema.optional() }),
   "VIG-HLTH@v1": z.object({ topic: z.string().optional(), choices: z.array(z.string()).optional(), unscoredParticipation: z.boolean().optional() }),
-  "LING-L@v1": z.object({ audioScript: z.string().optional(), prompt: z.string().optional() }),
+  "LING-L@v1": z.object({ audioScript: z.string().optional(), prompt: z.string().optional(), stimulus: domainTaskStimulusSchema.optional() }),
   "LING-R@v1": z.object({ passage: z.string().min(1), /** read-aloud is OFF for the read variant (§17). */ readAloudOff: z.literal(true).optional() }),
   "LING-S@v1": z.object({ prompt: z.string().min(1), targetUtterance: z.string().optional(), rubricNote: z.string().optional() }),
   "LING-W@v1": z.object({ prompt: z.string().min(1) }),

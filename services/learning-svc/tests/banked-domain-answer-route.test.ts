@@ -294,6 +294,21 @@ async function starterItem(seedKey: string, over: Record<string, unknown> = {}, 
   return row;
 }
 
+/**
+ * CR-A: the note starter has no playable stimulus, and an answer to a note
+ * item that has nothing to hear is no longer scored. The C6 cases below are
+ * about how a note RESPONSE is read, so they run on a copy of the starter
+ * that carries an authored stimulus (a reserved-domain test URL; no audio
+ * asset exists or is added). The stimulus-less starter itself is covered in
+ * cra-frontend-contract-routes.test.ts.
+ */
+async function playableNoteStarter(): Promise<StarterItem> {
+  const seed = SEED_ITEMS.find((s) => s.itemKey === "seed.cad-note.id-001")!;
+  return starterItem("seed.cad-note.id-001", {
+    payload: { ...(seed.payload as Record<string, unknown>), stimulus: { kind: "audio", url: "https://media.example.test/stimuli/7f3a9c21.mp3" } },
+  });
+}
+
 function starterStep(item: StarterItem): Step {
   return stepSchema.parse({
     id: `c6-${item.schema.split("@")[0]!.toLowerCase()}-${randomUUID().slice(0, 8)}`,
@@ -490,7 +505,7 @@ test("C6 via /answer: a receipt committed before the boundary replays its stored
 test("C6 via /answer: incomplete and ambiguous work is never marked wrong and never advances silently — the step stays for a repair, then scores", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const reading = await starterItem("seed.sage-comp.choice-001");
-  const note = await starterItem("seed.cad-note.id-001");
+  const note = await playableNoteStarter();
   const readingStep = starterStep(reading);
   const noteStep = starterStep(note);
   const sessionId = await sessionWithStarterSteps(fam, [readingStep, noteStep]);
@@ -801,7 +816,7 @@ test("C6 controls via /answer: an unrelated scored family and adult review are u
   const writing = await starterItem("seed.sage-wri.review-001");
   const reading = await starterItem("seed.sage-comp.choice-001");
   const beat = await starterItem("seed.cad-beat.tap-001");
-  const note = await starterItem("seed.cad-note.id-001");
+  const note = await playableNoteStarter();
   const [sSeq, sWri, sRead, sBeat, sNote] = [sequence, writing, reading, beat, note].map(starterStep) as [Step, Step, Step, Step, Step];
   const sessionId = await sessionWithStarterSteps(fam, [sSeq, sWri, sRead, sBeat, sNote]);
   const before = await shellState(sessionId);

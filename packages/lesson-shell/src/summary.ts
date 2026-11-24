@@ -34,7 +34,10 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
 
   const flags: string[] = [];
   const supportSteps = state.outcomes.filter((o) => o.result === "support").length;
-  const checkOutcomes = state.outcomes.filter((o) => o.isCheck);
+  // CR-A: a step the learner passed (the unscored alternative) is neither
+  // attempted nor completed work, and a passed check is not a missed check.
+  const skippedSteps = state.outcomes.filter((o) => o.skipped).length;
+  const checkOutcomes = state.outcomes.filter((o) => o.isCheck && !o.skipped);
   const checksRight = checkOutcomes.filter((o) => o.result === "correct").length;
   if (checkOutcomes.length > 0) {
     flags.push(`Got ${checksRight} of ${checkOutcomes.length} show-what-you-know checks right`);
@@ -62,6 +65,7 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
   // task-support@v1: what each attempt evidenced (selection vs model
   // reconstruction vs own production), from the persisted receipts.
   flags.push(...taskEvidenceFlags(state.outcomes));
+  if (skippedSteps > 0) flags.push(`Skipped ${skippedSteps} step${skippedSteps === 1 ? "" : "s"} without answering (not scored)`);
   if (flags.length === 0) flags.push("Worked straight through without extra help");
 
   // ---- Spec 4 panel (b): per-session scaffold counts from REAL state only.
@@ -127,7 +131,8 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
     // P9 (D03): steps with a RECORDED outcome — real state, never the plan
     // length. `nextReview` stays absent until a real scheduler exists: a
     // review date is never inferred from elapsed time.
-    attempted: state.outcomes.length,
+    attempted: state.outcomes.length - skippedSteps,
+    ...(skippedSteps > 0 ? { skipped: skippedSteps } : {}),
     ...(scaffoldsUsed.length > 0 ? { scaffoldsUsed } : {}),
     // RT D1 S3: `scored` is the explicit discriminator between an ungradable
     // session (false — the UI shows the honest "not scored" card) and a
@@ -194,7 +199,7 @@ const TEACHER_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks", "stars", "masteryFrom", "masteryTo",
   "confidence", "flagsUsed", "supportsActive", "nextUp", "homeworkTie",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "skipped", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 
@@ -208,7 +213,7 @@ const THERAPIST_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks",
   "confidence", "supportsActive",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "skipped", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 
@@ -223,7 +228,7 @@ const DISTRICT_KEYS: readonly string[] = [
   "completed", "date", "mins", "hintsUsed", "breaks", "stars", "masteryFrom", "masteryTo",
   "supportsActive", "nextUp", "homeworkTie",
   "explainerOffered", "explainerOutcome", "explainerSupports",
-  "agentActionCount", "scaffoldsUsed", "scored", "independent", "servedTier", "templateId", "profileVersion",
+  "agentActionCount", "scaffoldsUsed", "scored", "independent", "skipped", "servedTier", "templateId", "profileVersion",
   "contentSource", "generationMode", "fallbackReason",
 ];
 

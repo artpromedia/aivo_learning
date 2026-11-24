@@ -44,14 +44,30 @@ test("P8: bad shapes are malformed, a missing/invalid server payload is invalid"
 
 test("C6: the banked-response boundary leaves every whole-learner schema and every other scored family to its own scorer", () => {
   assert.deepEqual([...BANKED_RESPONSE_SCHEMAS], ["CAD-NOTE@v1", "CAD-BEAT@v1", "SAGE-COMP@v1", "ECHO-COMM@v1", "HAR-ID@v1"]);
-  const canonicalLooking = { responseVersion: BANKED_DOMAIN_RESPONSE_VERSION, kind: "unscored_alternate", reason: "learner_choice" };
+  // A canonical-looking answer of another family means nothing here.
+  const canonicalLooking = { responseVersion: BANKED_DOMAIN_RESPONSE_VERSION, kind: "note_identification", noteId: "mi" };
+  // CR-A: the explicitly unscored alternative is the one canonical value read
+  // for EVERY banked schema (it was left to the scorer before): the learner's
+  // pass, never an answer, so no scorer of any family ever sees it.
+  const pass = { responseVersion: BANKED_DOMAIN_RESPONSE_VERSION, kind: "unscored_alternate", reason: "learner_choice" };
+  const assertPass = (item: Parameters<typeof interpretBankedDomainResponse>[0], label: string) => {
+    const read = interpretBankedDomainResponse(item, pass);
+    assert.ok(read, label);
+    assert.equal(read.schema, item.schema, label);
+    assert.equal(read.status, "unscored_alternate", label);
+    assert.equal(read.disposition, "unscored", label);
+    assert.equal(read.scorerValue, undefined, label);
+  };
   for (const ex of WHOLE_LEARNER_EXEMPLARS) {
     const item = { schema: ex.domainTask.schema, version: 1, construct: ex.domainTask.construct, scoringMode: "auto", payload: ex.domainTask.payload, answerKey: { payload: ex.domainTask.payload } };
     assert.equal(interpretBankedDomainResponse(item, ex.response.value), null, ex.id);
     assert.equal(interpretBankedDomainResponse(item, canonicalLooking), null, ex.id);
+    assertPass(item, ex.id);
   }
   for (const schema of ["CHR-SEQ@v1", "ATL-MAP@v1", "NOVA-RATIO@v1", "PIXEL-CODE@v1"]) {
-    assert.equal(interpretBankedDomainResponse({ schema, version: 1, construct: "c", scoringMode: "auto", payload: {}, answerKey: {} }, canonicalLooking), null, schema);
+    const item = { schema, version: 1, construct: "c", scoringMode: "auto", payload: {}, answerKey: {} };
+    assert.equal(interpretBankedDomainResponse(item, canonicalLooking), null, schema);
+    assertPass(item, schema);
   }
 });
 

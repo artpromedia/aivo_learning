@@ -149,6 +149,7 @@ import {
   tickClock,
   HOMEWORK_SHELL,
   clientCapabilitiesSchema,
+  type LearnerWorkReceipt,
   type Lesson,
   type LessonShellState,
   type PrepareLessonResponse,
@@ -204,7 +205,7 @@ import { resolveSelfLearner } from "../lib/learning-experience.js";
 import { readTodayResumeSource } from "../services/today-resume.js";
 import { matchesInternalServiceToken } from "@aivo/security";
 import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
-import { BANKED_REPAIR_FEEDBACK, bankedResponseReceiptFor, type BankedResponseReceipt } from "../services/banked-domain-response.js";
+import { BANKED_REPAIR_FEEDBACK, bankedPassReason, bankedResponseReceiptFor, bankedStepDeferral, type BankedResponseReceipt } from "../services/banked-domain-response.js";
 import { RELEASE_VERSION, isCompiledHomeworkProgram, releaseHomeworkProgram } from "../services/homework-program-release.js";
 import { defaultCodeRunnerClient } from "../services/code-run-client.js";
 import { handlePracticeRun } from "../services/practice-run.js";
@@ -222,16 +223,20 @@ import {
   withDraft,
 } from "../services/task-support/runtime.js";
 import {
+  checkBankedDomainDraft,
   checkLearnerWorkBinding,
   isLearnerWorkRefusal,
+  learnerDraftSurfaceOf,
   learnerWorkAttemptRef,
   learnerWorkContext,
   learnerWorkHistory,
   learnerWorkLogFields,
   learnerWorkResumeReceipts,
   learnerWorkStepGate,
+  recordedStepAssistance,
   resolveWorkSubmission,
   saveLearnerWorkDraft,
+  stepAssistance,
   submittedWorkReceipt,
   type WorkCommit,
 } from "../services/learner-work.js";
@@ -5902,13 +5907,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // aborts the attempt with the stored draft untouched. What comes
         // back is committed with the verdict below, or not at all.
         const workCtx = learnerWorkContext({ ...scope, step, state: prior });
+        // CR-A: the explicit unscored alternative on a banked domain step
+        // (any schema): the learner passes a task whose renderer cannot be
+        // used. It is read here, before anything is scored, and it replaces
+        // the response for this attempt: no scorer, review queue or task
+        // evaluation runs, and the bank records it as `unscored_alternate`.
+        const deferral = bankedStepDeferral(step, body.domainResponse ?? null, body.work?.value.disposition ?? null);
+        const domainResponseIn = deferral?.domainResponse ?? body.domainResponse ?? null;
         const workResolved = await resolveWorkSubmission(tx, workCtx, {
           stored: taskLedgerOf(prior).drafts[step.id],
           submission: body.work,
           attemptKey,
           skipAvailable:
             !isGradedStep(step, getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!) ||
-            (taskSchemaOf(step) !== null && body.domainResponse == null),
+            (taskSchemaOf(step) !== null && domainResponseIn == null) ||
+            deferral !== null,
           confirmedBy: access.relationship === "self" ? "learner" : "adult",
           speechClient: defaultSpeechEvalClient(),
           now: new Date(),
@@ -5953,7 +5966,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // assistance history (never the client's) deciding independence.
         const taskSchema = taskSchemaOf(step);
         const taskAttempt =
-          taskSchema && body.domainResponse != null
+          taskSchema && domainResponseIn != null && !deferral
             ? await evaluateTaskAttempt(tx, {
                 scope,
                 step,
@@ -5970,12 +5983,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : null;
         // A plain acknowledgement of a task-support step (a client without
         // the task workspace) is "not attempted": recorded, never evidence.
-        const taskSkipped = taskSchema !== null && body.domainResponse == null;
+        const taskSkipped = taskSchema !== null && domainResponseIn == null;
         // D02/D03: a domain response the runtime has no scorer for is
         // RECORDED, never graded — no correct/incorrect/support verdict, no
         // mastery/stars delta, no hint reveal. It advances like a non-graded
         // (accepted) step.
-        const domainUnscored = body.domainResponse != null && !taskAttempt;
+        const domainUnscored = domainResponseIn != null && !taskAttempt;
         // B10 (Lingua speaking capture): a speak step's response mode. A
         // speech receipt is verified against speech-eval-svc's RECORDED
         // attempt (learner / session / step / digest) BEFORE any write and
@@ -6114,8 +6127,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // enqueues a second row). Mandatory safeguarding never depends on the
         // learner's optional shareWithAdult; only paths and the policy
         // version are logged, never the text.
-        const wholeLearnerScreen = screenWholeLearnerAttempt(step, body.domainResponse ?? null);
-        const submittedDomainResponse = wholeLearnerScreen?.domainResponse ?? body.domainResponse ?? null;
+        const wholeLearnerScreen = screenWholeLearnerAttempt(step, domainResponseIn);
+        const submittedDomainResponse = wholeLearnerScreen?.domainResponse ?? domainResponseIn;
         const safetyRouted = wholeLearnerScreen?.screen.route === "safety_route" ? wholeLearnerScreen : null;
         if (safetyRouted) {
           await enqueueAdaptiveEvent(tx, {
@@ -6207,6 +6220,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             domainResponse: submittedDomainResponse,
             safetyRoute: safetyRouted ? { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } : null,
             priorNotYet: Math.max(0, notYetCount - 1),
+            work: workCommit ? { commit: workCommit, locked } : null,
           });
         }
         // C6: how the bank read a CAD-NOTE / CAD-BEAT / SAGE-COMP /
@@ -6228,8 +6242,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             domainResponse: submittedDomainResponse,
             safetyRoute: safetyRouted ? { flaggedPaths: safetyRouted.screen.flaggedPaths, policyVersion: safetyRouted.screen.version } : null,
             receipt: bankedReceipt,
+            work: workCommit ? { commit: workCommit, locked } : null,
           });
         }
+        // CR-A: the bank read this attempt as the unscored alternative: the
+        // step is passed, not answered. It advances as `recorded` below with
+        // zero mastery and zero stars; the outcome is marked skipped (no
+        // attempt counted, summaries count it under `skipped`) and the
+        // receipt says `skipped` with the reason the pass was given.
+        const passReason = bankedPassReason(bankedReceipt);
         const outcome = withheld
           // BH-09: neutral — no verdict, no deltas, no hint; applied so the
           // withheld task is never re-served.
@@ -6350,6 +6371,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // recorded against THAT skill, never the lesson's target skill.
           skillCode: step.objectiveRole === "bridge" && step.constructId ? step.constructId : lesson.skillCode,
           practice,
+          skipped: passReason ? { reason: passReason } : null,
         });
         if (appliedRaw.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
         // task-support@v1: the verdict's own targeted feedback (miss #1) and a
@@ -6553,25 +6575,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // learner-work/v1: what this submission is, from the verdict the
         // server just reached and its own ledgers (hints, earlier attempts,
         // exposure). Snapshotted with the verdict so a replay is verbatim.
+        // CR-A: every verdict carries one, with or without saved work, and
+        // it names the help the server recorded for this step (never
+        // `independent` beside instructional help) and the input mode.
+        verdictSnapshot.workReceipt = submittedWorkReceipt(
+          workCtx,
+          workCommit,
+          attemptKey,
+          {
+            result: outcome.result,
+            masteryDelta: outcome.masteryDelta,
+            practice: practice?.mode ?? null,
+            validity: verdictSnapshot.validity ?? null,
+            reasonCode: verdictSnapshot.reasonCode ?? null,
+            countsTowardMastery: verdictSnapshot.countsTowardMastery,
+            hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
+            priorAttempts: prior.attempts,
+            answerExposed: isItemExposed(prior, step.id),
+            practiceOnly: current.evidenceRole === "practice_only",
+            skipReason: passReason,
+            assistance: stepAssistance(prior, step, {
+              hintsUsed: body.hintsUsed,
+              practiceReason: practice?.reason ?? null,
+              solveTogether: outcome.result === "support",
+              adultObservation: wlEvidenceClassification === "adult_observation",
+              inputMode: body.inputMode,
+            }),
+            inputMode: body.inputMode,
+          },
+          new Date(),
+        );
         if (workCommit) {
-          verdictSnapshot.workReceipt = submittedWorkReceipt(
-            workCtx,
-            workCommit,
-            attemptKey,
-            {
-              result: outcome.result,
-              masteryDelta: outcome.masteryDelta,
-              practice: practice?.mode ?? null,
-              validity: verdictSnapshot.validity ?? null,
-              reasonCode: verdictSnapshot.reasonCode ?? null,
-              countsTowardMastery: verdictSnapshot.countsTowardMastery,
-              hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
-              priorAttempts: prior.attempts,
-              answerExposed: isItemExposed(prior, step.id),
-              practiceOnly: current.evidenceRole === "practice_only",
-            },
-            new Date(),
-          );
           learningRouteLog.logger.info(
             { event: "learner_work.submitted", ...learnerWorkLogFields(workCtx, workCommit.record, verdictSnapshot.workReceipt.status) },
             "learner work submitted (ids, revision and shape only, no learner text)",
@@ -7380,18 +7414,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (state.completedAt || !step) return { status: 409, body: { error: "lesson_completed" } };
       if (step.id !== body.stepId) return { status: 409, body: { error: "stale_cursor", retryable: false, cursorStepId: step.id } };
       const schema = taskSchemaOf(step);
-      // A step without a task-support workspace holds a draft only as `work`.
-      if (!schema && !body.work) return { status: 409, body: { error: "not_a_task_support_step", stepId: step.id } };
-      if (body.work) {
-        const gate = learnerWorkStepGate(step);
-        if (gate) return { status: 409, body: gate.body };
-      }
+      // CR-A: what this step's draft may hold. A task-support step keeps its
+      // workspace state; any other banked domain step (ATL-MAP, SAGE-COMP,
+      // SAGE-WRI, PIXEL-CODE, …) holds the learner's partial response as a
+      // plain `draft`; a step with no banked item holds a draft only as
+      // `work`; a whole-learner step holds none.
+      const surface = learnerDraftSurfaceOf(step);
+      const gate = learnerWorkStepGate(step);
+      if (gate && (surface === "none" || body.work)) return { status: 409, body: gate.body };
+      if (surface === "work_only" && !body.work) return { status: 409, body: { error: "not_a_task_support_step", stepId: step.id } };
       const workCtx = learnerWorkContext({ sessionId, tenantId: access.tenantId, learnerId: row.learnerId, step, state });
       const staleBinding = checkLearnerWorkBinding(workCtx, body.binding);
       if (staleBinding) return { status: 409, body: staleBinding.body };
       if (schema) {
         const shape = (TASK_SUPPORT_RESPONSE_SCHEMAS[schema] as unknown as { partial: () => { safeParse: (v: unknown) => { success: boolean; error?: { issues: unknown[] } } } }).partial().safeParse(body.draft);
         if (!shape.success) return { status: 400, body: { error: "invalid_task_response", issues: shape.error?.issues ?? [] } };
+      } else if (surface === "banked_domain") {
+        // The learner's own partial response, never the task's served starter.
+        const refused = await checkBankedDomainDraft(tx, step, body.draft, body.work);
+        if (refused) return { status: 409, body: refused.body };
       } else if (Object.keys(body.draft).length > 0) {
         return { status: 400, body: { error: "invalid_task_draft", issues: [{ path: ["draft"], message: "draft holds task-support workspace state; this step takes work" }] } };
       }
@@ -10106,27 +10147,13 @@ async function recordAccessBarrierAttempt(
     nextStepIndex: state.stepIndex,
     completed: Boolean(state.completedAt),
     practice: null,
-    ...(args.work
-      ? {
-          workReceipt: submittedWorkReceipt(
-            { sessionId: scope.sessionId, step },
-            args.work.commit,
-            attemptKey,
-            {
-              result: "recorded",
-              masteryDelta: 0,
-              validity: "access_barrier",
-              reasonCode: "required_support_unavailable",
-              countsTowardMastery: false,
-              hintsUsed: state.hintLevel,
-              priorAttempts: state.attempts,
-              answerExposed: isItemExposed(state, step.id),
-              practiceOnly: current.evidenceRole === "practice_only",
-            },
-            new Date(),
-          ),
-        }
-      : {}),
+    // CR-A: every verdict carries a receipt, with or without submitted work.
+    workReceipt: heldAttemptWorkReceipt(scope, current, step, attemptKey, args.work?.commit ?? null, {
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      validity: "access_barrier",
+      reasonCode: "required_support_unavailable",
+    }),
   };
   const verdictRow = await recordShellEventStrict(tx, {
     ...scope,
@@ -10164,6 +10191,46 @@ async function recordAccessBarrierAttempt(
       replayed: false,
     },
   } satisfies AnswerCommit;
+}
+
+/**
+ * CR-A: the work receipt of an attempt that left the shell state as it was
+ * (an access barrier, a denied capture, a whole-learner `not_yet`, a banked
+ * repair request). Nothing was assessed, so it is never `independent` and
+ * never counts; `disposition` is set when the verdict, not the submitted
+ * work, says what the attempt was. Assistance is what the state's ledgers
+ * show (these paths do not run the practice classification, so it is
+ * absent rather than `none` when they show nothing).
+ */
+function heldAttemptWorkReceipt(
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  commit: WorkCommit | null,
+  args: { inputMode: string; hintsUsed: number; validity: "unscored" | "access_barrier"; reasonCode: string | null; disposition?: "response" },
+): LearnerWorkReceipt {
+  const state = current.state;
+  return submittedWorkReceipt(
+    { sessionId: scope.sessionId, step, planVersion: adaptiveLedgerOf(state).planVersion },
+    commit,
+    attemptKey,
+    {
+      result: "recorded",
+      masteryDelta: 0,
+      validity: args.validity,
+      reasonCode: args.reasonCode,
+      countsTowardMastery: false,
+      hintsUsed: state.hintLevel,
+      priorAttempts: state.attempts,
+      answerExposed: isItemExposed(state, step.id),
+      practiceOnly: current.evidenceRole === "practice_only",
+      assistance: recordedStepAssistance(state, step, { hintsUsed: args.hintsUsed, inputMode: args.inputMode }),
+      inputMode: args.inputMode,
+      ...(args.disposition ? { disposition: args.disposition } : {}),
+    },
+    new Date(),
+  );
 }
 
 /** BH-02: the neutral line a `not_yet` attempt is answered with (never a verdict). */
@@ -10217,23 +10284,12 @@ async function recordCaptureDeniedAttempt(
     },
   });
   await answerFaultPoint("after_attempt_event");
-  const workReceipt = submittedWorkReceipt(
-    { sessionId: scope.sessionId, step },
-    args.work,
-    attemptKey,
-    {
-      result: "recorded",
-      masteryDelta: 0,
-      validity: "unscored",
-      reasonCode: CAPTURE_DENIED_REASON,
-      countsTowardMastery: false,
-      hintsUsed: state.hintLevel,
-      priorAttempts: state.attempts,
-      answerExposed: isItemExposed(state, step.id),
-      practiceOnly: current.evidenceRole === "practice_only",
-    },
-    new Date(),
-  );
+  const workReceipt = heldAttemptWorkReceipt(scope, current, step, attemptKey, args.work, {
+    inputMode: args.inputMode,
+    hintsUsed: args.hintsUsed,
+    validity: "unscored",
+    reasonCode: CAPTURE_DENIED_REASON,
+  });
   const snapshot: VerdictSnapshot = {
     result: "recorded",
     feedback: CAPTURE_DENIED_FEEDBACK,
@@ -10307,11 +10363,16 @@ async function recordNotYetAttempt(
     safetyRoute: { flaggedPaths: string[]; policyVersion: string } | null;
     /** How many `not_yet` rows this step already held BEFORE this attempt. */
     priorNotYet: number;
+    /** learner-work/v1: the step's saved work, linked to this attempt. The task and the draft's content stay as they are. */
+    work?: { commit: WorkCommit; locked: LockedSessionRow } | null;
   },
 ): Promise<AnswerCommit> {
   const state = current.state;
   const ladder = step.hints ?? [];
   const revealHint = ladder.length > 0 ? ladder[Math.min(args.priorNotYet, ladder.length - 1)] ?? null : null;
+  if (args.work) {
+    await saveShell(tx, scope.sessionId, args.work.locked, { ...current, state: withDraft(state, step.id, args.work.commit.record) });
+  }
   await recordShellEventStrict(tx, {
     ...scope,
     eventType: "response_submitted",
@@ -10326,6 +10387,7 @@ async function recordNotYetAttempt(
       domainResponse: args.domainResponse,
       wholeLearner: { notYet: true },
       ...(args.safetyRoute ? { safetyRoute: args.safetyRoute } : {}),
+      ...(args.work ? { work: args.work.commit.attemptWork } : {}),
       ...attemptPinsPayload(current, args.pins),
     },
   });
@@ -10346,6 +10408,14 @@ async function recordNotYetAttempt(
     validity: "unscored",
     reasonCode: "not_yet",
     countsTowardMastery: false,
+    // CR-A: a `not_yet` verdict carries a receipt too (`unassessed`).
+    workReceipt: heldAttemptWorkReceipt(scope, current, step, attemptKey, args.work?.commit ?? null, {
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      validity: "unscored",
+      reasonCode: "not_yet",
+      disposition: "response",
+    }),
   };
   const verdictRow = await recordShellEventStrict(tx, {
     ...scope,
@@ -10398,10 +10468,15 @@ async function recordBankedRepairAttempt(
     domainResponse: unknown;
     safetyRoute: { flaggedPaths: string[]; policyVersion: string } | null;
     receipt: BankedResponseReceipt;
+    /** learner-work/v1: the step's saved work, linked to this attempt. The task and the draft's content stay as they are. */
+    work?: { commit: WorkCommit; locked: LockedSessionRow } | null;
   },
 ): Promise<AnswerCommit> {
   const state = current.state;
   const bankedRepair = { status: args.receipt.status, reasonCode: args.receipt.reasonCode };
+  if (args.work) {
+    await saveShell(tx, scope.sessionId, args.work.locked, { ...current, state: withDraft(state, step.id, args.work.commit.record) });
+  }
   await recordShellEventStrict(tx, {
     ...scope,
     eventType: "response_submitted",
@@ -10416,6 +10491,7 @@ async function recordBankedRepairAttempt(
       domainResponse: args.domainResponse,
       bankedRepair,
       ...(args.safetyRoute ? { safetyRoute: args.safetyRoute } : {}),
+      ...(args.work ? { work: args.work.commit.attemptWork } : {}),
       ...attemptPinsPayload(current, args.pins),
     },
   });
@@ -10437,6 +10513,14 @@ async function recordBankedRepairAttempt(
     reasonCode: args.receipt.reasonCode,
     countsTowardMastery: false,
     bankedResponse: args.receipt,
+    // CR-A: a repair request carries a receipt too (`unassessed`, never a pass).
+    workReceipt: heldAttemptWorkReceipt(scope, current, step, attemptKey, args.work?.commit ?? null, {
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      validity: "unscored",
+      reasonCode: args.receipt.reasonCode,
+      disposition: "response",
+    }),
   };
   const verdictRow = await recordShellEventStrict(tx, {
     ...scope,

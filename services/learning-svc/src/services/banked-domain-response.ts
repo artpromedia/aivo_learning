@@ -36,13 +36,37 @@
  * family (CHR-SEQ, ATL-MAP, NOVA-RATIO, PIXEL-CODE, the whole-learner
  * schemas): their values still reach their scorer as submitted.
  *
+ * CR-A adds three things at the same boundary:
+ *
+ *   - the unscored alternative (`unscored_alternate`) is read for EVERY
+ *     banked domain schema, before any scorer, review queue or family rule
+ *     (`interpretBankedUnscoredAlternate`), so a learner can pass any banked
+ *     task whose renderer cannot be used;
+ *   - a listening identification item (CAD-NOTE) may carry an authored
+ *     `payload.stimulus`. `bankedStimulusIssues` is the check run at
+ *     authoring and again at serve time: the stimulus must be well formed,
+ *     an https URL, and neither its URL nor its transcript may name the
+ *     keyed answer. A stimulus is never built here and never derived from
+ *     the key;
+ *   - an answer to a listening identification item that has NO usable
+ *     stimulus is never scored (`stimulus_missing`): there was nothing to
+ *     hear, so it is neither right nor wrong.
+ *
  * Nothing here logs. The interpretation carries codes and served ids only.
  */
 import {
   BANKED_DOMAIN_RESPONSE_VERSION,
   BANKED_RESPONSE_VALUE_SCHEMAS,
   bankedQuestionIds,
+  acceptsDomainTaskStimulus,
+  bankedUnscoredAlternate,
+  bankedUnscoredAlternateSchema,
+  claimsBankedUnscoredAlternate,
+  domainTaskStimulusSchema,
   isBankedResponseSchema,
+  isListeningIdentificationSchema,
+  isTaskSupportSchema,
+  type DomainTaskStimulus,
   type BankedResponseContract,
   type BankedResponseDisposition,
   type BankedResponseKind,
@@ -69,7 +93,8 @@ export interface BankedItemView {
 }
 
 export interface BankedResponseInterpretation {
-  schema: BankedResponseSchema;
+  /** One of the five families for a reading of an answer; any banked schema for the unscored alternative. */
+  schema: string;
   contract: BankedResponseContract;
   kind: BankedResponseKind | null;
   status: BankedResponseStatus;
@@ -87,7 +112,7 @@ export interface BankedResponseInterpretation {
 export interface BankedResponseEvidence {
   kind: "banked_response_interpretation";
   interpretationVersion: typeof BANKED_RESPONSE_INTERPRETATION_VERSION;
-  schema: BankedResponseSchema;
+  schema: string;
   itemVersion: number;
   construct: string;
   scoringMode: string;
@@ -152,7 +177,7 @@ function servedIds(list: unknown): string[] | null {
   return hasDuplicates(ids) ? null : ids;
 }
 
-type Ctx = { schema: BankedResponseSchema; construct: string; contract: BankedResponseContract; adaptations: string[] };
+type Ctx = { schema: string; construct: string; contract: BankedResponseContract; adaptations: string[] };
 
 function scored(ctx: Ctx, kind: BankedResponseKind, scorerValue: Record<string, unknown>): BankedResponseInterpretation {
   return {
@@ -216,7 +241,7 @@ function unscored(
 function parseCanonical(ctx: Ctx, value: Record<string, unknown>):
   | { ok: true; data: { kind: BankedResponseKind } & Record<string, unknown> }
   | { ok: false; interpretation: BankedResponseInterpretation } {
-  const parsed = BANKED_RESPONSE_VALUE_SCHEMAS[ctx.schema].safeParse(value);
+  const parsed = BANKED_RESPONSE_VALUE_SCHEMAS[ctx.schema as BankedResponseSchema].safeParse(value);
   if (parsed.success) return { ok: true, data: parsed.data as { kind: BankedResponseKind } & Record<string, unknown> };
   const issues = parsed.error.issues;
   if (ctx.schema === "CAD-BEAT@v1" && value.kind === "rhythm_taps" && issues.every((issue) => issue.path[0] === "calibration")) {
@@ -237,6 +262,13 @@ function interpretNote(ctx: Ctx, item: BankedItemView, value: Record<string, unk
   const key = isRecord(item.answerKey) ? item.answerKey : null;
   const notes = servedIds(isRecord(item.payload) ? item.payload.notes : null);
   if (!key || typeof key.noteId !== "string" || !notes || !notes.includes(key.noteId)) return null;
+  // CR-A: identifying a note is identifying a SOUND. An item with no usable
+  // stimulus gave the learner nothing to hear, so whatever was picked is
+  // neither right nor wrong: it is never scored and no repair is asked for.
+  // The explicit unscored alternative keeps its own reading.
+  if (lacksRequiredStimulus(item)) {
+    return interpretBankedUnscoredAlternate(item, value) ?? unscored(ctx, "note_identification", "stimulus_missing", "stimulus_missing", NO_CONSTRUCT);
+  }
 
   let noteId: string;
   if (canonical) {
@@ -464,12 +496,218 @@ function unscoredAlternate(ctx: Ctx, data: Record<string, unknown>): BankedRespo
 }
 
 /**
+ * CR-A: read the explicitly unscored alternative on ANY banked domain
+ * schema. Returns null when `value` does not claim to be one (the caller
+ * goes on to its own reading). A value that claims it and is well formed is
+ * `unscored_alternate`; one that claims it and is not (an unknown reason, an
+ * extra field, another contract version) is a repair request, never a
+ * scored answer and never a pass.
+ *
+ * It needs nothing of the item but its schema and construct, so a pass is
+ * available whatever state the bank row is in.
+ */
+export function interpretBankedUnscoredAlternate(
+  item: Pick<BankedItemView, "schema" | "construct">,
+  value: unknown,
+): BankedResponseInterpretation | null {
+  if (!claimsBankedUnscoredAlternate(value)) return null;
+  const ctx: Ctx = { schema: item.schema, construct: item.construct, contract: BANKED_DOMAIN_RESPONSE_VERSION, adaptations: [] };
+  if ((value as { responseVersion?: unknown }).responseVersion !== BANKED_DOMAIN_RESPONSE_VERSION) {
+    return repair(ctx, null, "malformed", "unsupported_response_version", "resend_response");
+  }
+  const parsed = bankedUnscoredAlternateSchema.safeParse(value);
+  if (parsed.success) return unscoredAlternate(ctx, parsed.data);
+  const onlyUnknownKeys = parsed.error.issues.every((issue) => issue.code === "unrecognized_keys");
+  return repair(ctx, null, "malformed", onlyUnknownKeys ? "unknown_field" : "unreadable_shape", "resend_response");
+}
+
+/**
+ * CR-A: is this answer attempt the learner PASSING a banked domain step?
+ *
+ *   - the attempt's `domainResponse.value` claims the unscored alternative
+ *     (`{ responseVersion, kind: "unscored_alternate", reason }`): that
+ *     envelope is the pass, on every banked domain schema;
+ *   - the attempt carries no `domainResponse` and its submitted work says
+ *     `disposition: "skipped"`: the same pass, recorded as the alternative
+ *     with reason `learner_choice`. A task-support step keeps its own
+ *     "not attempted" record for this case, so it is left alone here.
+ *
+ * Returns the envelope the attempt is recorded and read with, or null when
+ * the attempt is an answer (or the step has no banked item). A pass is
+ * never read from an answer that also carries a response to score.
+ */
+export function bankedStepDeferral(
+  step: { domainTask?: { schema: string; itemRef?: { itemKey: string; version: number } } | null },
+  domainResponse: { schema: string; value?: unknown } | null,
+  workDisposition: string | null,
+): { domainResponse: { schema: string; value: unknown } } | null {
+  const task = step.domainTask;
+  if (!task?.itemRef) return null;
+  if (domainResponse) {
+    return claimsBankedUnscoredAlternate(domainResponse.value) ? { domainResponse: { schema: domainResponse.schema, value: domainResponse.value } } : null;
+  }
+  if (workDisposition === "skipped" && !isTaskSupportSchema(task.schema)) {
+    return { domainResponse: { schema: task.schema, value: bankedUnscoredAlternate("learner_choice") } };
+  }
+  return null;
+}
+
+/** The reason a recorded reading passed the step, or null when it is not a pass. */
+export function bankedPassReason(receipt: Pick<BankedResponseReceipt, "status" | "disposition" | "reasonCode"> | null | undefined): string | null {
+  return receipt?.status === "unscored_alternate" && receipt.disposition === "unscored" ? receipt.reasonCode ?? "learner_choice" : null;
+}
+
+/* ------------------------- CR-A: listening stimulus ----------------------- */
+
+export interface BankedStimulusIssue {
+  path: string;
+  code:
+    | "stimulus_malformed"
+    | "stimulus_url_not_https"
+    | "stimulus_url_has_credentials"
+    | "stimulus_names_keyed_answer";
+  message: string;
+}
+
+/**
+ * Lower-case words of a text. camelCase splits a word, and so does a single
+ * letter/digit boundary ("mi4" is also "mi" and "4", the way a note file is
+ * named with its octave). A longer mix of letters and digits is an opaque id
+ * and is left whole.
+ */
+function wordsOf(text: string): string[] {
+  const words: string[] = [];
+  for (const run of text.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
+    if (!run) continue;
+    words.push(run);
+    const parts = run.split(/(?<=\p{L})(?=\p{N})|(?<=\p{N})(?=\p{L})/u);
+    if (parts.length === 2) words.push(...parts);
+  }
+  return words;
+}
+
+/** Every string or number an answer key holds, at any depth. */
+function keyedValues(key: unknown, out: string[] = []): string[] {
+  if (typeof key === "string") out.push(key);
+  else if (typeof key === "number" && Number.isFinite(key)) out.push(String(key));
+  else if (Array.isArray(key)) for (const entry of key) keyedValues(entry, out);
+  else if (isRecord(key)) for (const entry of Object.values(key)) keyedValues(entry, out);
+  return out;
+}
+
+function containsRun(haystack: readonly string[], needle: readonly string[]): boolean {
+  if (needle.length === 0 || needle.length > haystack.length) return false;
+  for (let i = 0; i + needle.length <= haystack.length; i++) {
+    if (needle.every((word, j) => haystack[i + j] === word)) return true;
+  }
+  return false;
+}
+
+function percentDecoded(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+/**
+ * What the bank can check about an authored `payload.stimulus`, against the
+ * item's own server-held key. Empty = usable (or no stimulus at all).
+ *
+ * It applies to the listening schemas that take this stimulus
+ * (`DOMAIN_TASK_STIMULUS_SCHEMAS`: CAD-NOTE, LING-L). A `stimulus` field on
+ * any other schema is that schema's own (the task-support families define
+ * one of their own, with their own validator) and is not read here.
+ *
+ *   - the shape is closed: `{ kind: "audio", url, transcriptText? }`, so a
+ *     field naming the answer cannot ride along;
+ *   - the URL is absolute https with no user info (a `data:` or `blob:` URL
+ *     cannot be inspected, and a credential must not be served);
+ *   - no keyed value appears as a word, or a run of words, of the URL (its
+ *     host, path, query and fragment, percent-decoded) or of the
+ *     transcript. For a key of "mi": "note-mi.mp3", "?note=mi", "Mi4.ogg",
+ *     "noteMi.mp3" and "This is mi" are refused; "mix-17.mp3" and an opaque
+ *     id such as "7f3a9c21.mp3" are not.
+ *
+ * What it CANNOT check: the audio itself (that it is the keyed note, or
+ * that its embedded metadata does not name it); a name the key is known by
+ * elsewhere (a letter name for a solfège key, "third", a pitch number); the
+ * key buried inside a longer id ("a3mi9"); an opaque id a learner has seen
+ * paired with an answer on another item; what the URL's host does with the
+ * request. Those stay with the author and the reviewer.
+ */
+export function bankedStimulusIssues(item: Pick<BankedItemView, "schema" | "payload" | "answerKey">): BankedStimulusIssue[] {
+  const raw = isRecord(item.payload) ? item.payload.stimulus : undefined;
+  if (raw === undefined || !acceptsDomainTaskStimulus(item.schema)) return [];
+  const at = "payload.stimulus";
+  const parsed = domainTaskStimulusSchema.safeParse(raw);
+  if (!parsed.success) {
+    return [{ path: at, code: "stimulus_malformed", message: 'a stimulus is exactly { kind: "audio", url, transcriptText? }' }];
+  }
+  const issues: BankedStimulusIssue[] = [];
+  let url: URL | null = null;
+  try {
+    url = new URL(parsed.data.url);
+  } catch {
+    url = null;
+  }
+  if (!url || url.protocol !== "https:" || !url.hostname) {
+    issues.push({ path: `${at}.url`, code: "stimulus_url_not_https", message: "the stimulus URL must be an absolute https URL" });
+  } else if (url.username || url.password) {
+    issues.push({ path: `${at}.url`, code: "stimulus_url_has_credentials", message: "the stimulus URL must not carry user info" });
+  }
+  const keyed = [...new Set(keyedValues(item.answerKey).map((value) => wordsOf(value).join(" ")))].filter((value) => value.length > 0);
+  const names = (text: string): boolean => {
+    const words = wordsOf(text);
+    return keyed.some((value) => containsRun(words, value.split(" ")));
+  };
+  if (names(percentDecoded(parsed.data.url))) {
+    issues.push({ path: `${at}.url`, code: "stimulus_names_keyed_answer", message: "the stimulus URL names the keyed answer" });
+  }
+  if (parsed.data.transcriptText !== undefined && names(parsed.data.transcriptText)) {
+    issues.push({ path: `${at}.transcriptText`, code: "stimulus_names_keyed_answer", message: "the stimulus transcript names the keyed answer" });
+  }
+  return issues;
+}
+
+/** The item's stimulus when it has one that passes every check, else null. */
+export function usableBankedStimulus(item: Pick<BankedItemView, "schema" | "payload" | "answerKey">): DomainTaskStimulus | null {
+  const raw = isRecord(item.payload) ? item.payload.stimulus : undefined;
+  if (raw === undefined || !acceptsDomainTaskStimulus(item.schema) || bankedStimulusIssues(item).length > 0) return null;
+  const parsed = domainTaskStimulusSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Is this an item whose answer identifies a sound, with nothing usable to
+ * play? Its answers are never scored: there was nothing to hear.
+ */
+export function lacksRequiredStimulus(item: Pick<BankedItemView, "schema" | "payload" | "answerKey">): boolean {
+  return isListeningIdentificationSchema(item.schema) && usableBankedStimulus(item) === null;
+}
+
+/**
+ * The payload a client is served for a bank row: the stored payload, minus
+ * a stimulus that does not pass `bankedStimulusIssues` (a row approved
+ * before the check existed, or edited in place). A withheld stimulus is the
+ * absent case: the surface says the sound is not available and the answer
+ * is not scored. Every other schema's payload is served exactly as stored.
+ */
+export function servedBankedPayload(item: Pick<BankedItemView, "schema" | "payload" | "answerKey">): Record<string, unknown> {
+  const payload = (isRecord(item.payload) ? item.payload : {}) as Record<string, unknown>;
+  if (payload.stimulus === undefined || !acceptsDomainTaskStimulus(item.schema) || usableBankedStimulus(item)) return payload;
+  const { stimulus: _withheld, ...rest } = payload;
+  return rest;
+}
+
+/**
  * Read `value` against `item`. Returns null when this boundary does not
  * apply — another family, or an item whose key or payload cannot support
  * the checks (the scorer then reports the item defect as it always has).
  */
 export function interpretBankedDomainResponse(item: BankedItemView, value: unknown): BankedResponseInterpretation | null {
-  if (!isBankedResponseSchema(item.schema)) return null;
+  if (!isBankedResponseSchema(item.schema)) return interpretBankedUnscoredAlternate(item, value);
   const version = isRecord(value) ? value.responseVersion : undefined;
   const canonical = version !== undefined;
   const ctx: Ctx = {
@@ -486,14 +724,16 @@ export function interpretBankedDomainResponse(item: BankedItemView, value: unkno
   if (!isRecord(value)) return repair(ctx, null, "malformed", "unreadable_shape", "resend_response");
   if (!supportedVersion) return repair(ctx, null, "malformed", "unsupported_response_version", "resend_response");
   switch (item.schema) {
+    // A family that cannot read this item (a key or payload its checks
+    // cannot use) still honours the explicit unscored alternative.
     case "CAD-NOTE@v1":
-      return interpretNote(ctx, item, value, canonical);
+      return interpretNote(ctx, item, value, canonical) ?? interpretBankedUnscoredAlternate(item, value);
     case "CAD-BEAT@v1":
       return interpretBeat(ctx, item, value, canonical);
     case "SAGE-COMP@v1":
-      return interpretComprehension(ctx, item, value, canonical);
+      return interpretComprehension(ctx, item, value, canonical) ?? interpretBankedUnscoredAlternate(item, value);
     case "HAR-ID@v1":
-      return interpretIdentification(ctx, item, value, canonical);
+      return interpretIdentification(ctx, item, value, canonical) ?? interpretBankedUnscoredAlternate(item, value);
     default:
       return null;
   }
@@ -528,7 +768,7 @@ export const BANKED_REPAIR_FEEDBACK: Record<BankedResponseRepairAction, string> 
 
 /** The persisted evidence for one interpretation (codes and served ids only). */
 export function bankedResponseEvidence(
-  item: BankedItemView,
+  item: Pick<BankedItemView, "version" | "construct" | "scoringMode">,
   interpretation: BankedResponseInterpretation,
   opts: { attemptsRemaining?: number; unrepairedReason?: BankedResponseReason | null } = {},
 ): BankedResponseEvidence {

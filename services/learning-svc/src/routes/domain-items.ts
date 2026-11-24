@@ -47,7 +47,8 @@ import {
   wholeLearnerTopicForStep,
 } from "@aivo/db";
 import { extractAuth } from "../lib/tenant.js";
-import { decideDomainReview, domainItemForClient, loadDomainItem, resolveReviewSkillBinding, wholeLearnerItemIssues, type DomainItemRow } from "../services/domain-item-bank.js";
+import { decideDomainReview, domainItemForClient, loadDomainItem, resolveReviewSkillBinding, servedDomainItemForClient, wholeLearnerItemIssues, type DomainItemRow } from "../services/domain-item-bank.js";
+import { bankedStimulusIssues } from "../services/banked-domain-response.js";
 import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
 import {
   K_SUMMATIVE_SCHEMA,
@@ -97,11 +98,17 @@ import { isTaskSupportSchema, validateTaskSupportItem } from "@aivo/lesson-shell
  *     (`invalid_task_support_item`);
  *   - BH-09: a sensitive health-literacy item (VIG-LIT@v1) must name the
  *     district-policy topic the resolver gates it on
- *     (`invalid_whole_learner_item`).
+ *     (`invalid_whole_learner_item`);
+ *   - CR-A: the `payload.stimulus` of a listening item (CAD-NOTE, LING-L)
+ *     must be exactly `{ kind: "audio", url, transcriptText? }` with an
+ *     https URL, and must not name the item's keyed answer in its URL or
+ *     transcript (`invalid_item_stimulus`).
  */
 function itemIssues(row: { itemKey: string; version: number; schema: string; construct: string; payload: unknown; answerKey: unknown; scoringMode: string; status: string; reviewedBy?: string | null }) {
   const wholeLearner = wholeLearnerItemIssues(row);
   if (wholeLearner.length > 0) return { error: "invalid_whole_learner_item" as const, issues: wholeLearner };
+  const stimulus = bankedStimulusIssues(row);
+  if (stimulus.length > 0) return { error: "invalid_item_stimulus" as const, issues: stimulus };
   if (!isTaskSupportSchema(row.schema)) return null;
   const taskSupport = validateTaskSupportItem({ ...row, reviewedBy: row.reviewedBy ?? null });
   return taskSupport.length > 0 ? { error: "invalid_task_support_item" as const, issues: taskSupport } : null;
@@ -532,7 +539,8 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     });
     if (!approvalCheck.ok) return reply.code(404).send({ error: "item_not_found" });
 
-    return domainItemForClient(item);
+    // CR-A: a stimulus that does not pass the bank's check is left off.
+    return servedDomainItemForClient(item);
   });
 
   // ---- K3 intake (tutor-svc outbox → pending adult review) ---------------

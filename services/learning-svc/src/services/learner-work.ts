@@ -22,6 +22,17 @@
  *
  * Saving a draft never scores and never moves mastery: the functions here
  * return records and receipts, and no caller passes them to a scorer.
+ *
+ * CR-A:
+ *   - a banked domain step that is not a task-support step (ATL-MAP,
+ *     SAGE-COMP, SAGE-WRI, PIXEL-CODE, CHR-SEQ, …) holds a plain `draft` —
+ *     the learner's partial `domainResponse.value` — under the same
+ *     authorization, cursor, binding, revision and size rules, and restores
+ *     it from the same resume field (`taskSupport.drafts[stepId]`);
+ *   - every answer verdict carries a receipt, with or without saved work
+ *     (`submittedWorkReceipt` takes a null commit);
+ *   - a receipt names the help the runtime recorded for the step
+ *     (`assistance`) and how the work was given (`inputMode`).
  */
 import { createHash } from "node:crypto";
 import { and, eq, inArray } from "drizzle-orm";
@@ -37,23 +48,28 @@ import {
 } from "@aivo/db";
 import {
   LEARNER_WORK_CONTRACT_VERSION,
+  LEARNER_WORK_RESPONSE_MODES,
   adaptiveLedgerOf,
   canonicalLearnerWorkResponse,
   canonicalLearnerWorkStimulus,
   classifyLearnerWork,
   learnerWorkArtifactRefs,
+  learnerWorkAssistance,
   learnerWorkReceiptSchema,
   learnerWorkShape,
+  rootItemId,
   stableStringify,
   unconfirmedLearnerWork,
   verdictClientEventId,
   type LearnerWork,
   type LearnerWorkArtifactRef,
+  type LearnerWorkAssistance,
   type LearnerWorkBinding,
   type LearnerWorkConfirmation,
   type LearnerWorkDisposition,
   type LearnerWorkLink,
   type LearnerWorkReceipt,
+  type LearnerWorkResponseMode,
   type LearnerWorkStatus,
   type LearnerWorkSubmission,
   type LearnerWorkVerdictFacts,
@@ -62,9 +78,10 @@ import {
   type TaskDraftRecord,
 } from "@aivo/lesson-shell";
 import { ATTEMPT_EVENT_TYPE } from "../lib/lesson-shell-answer-persistence.js";
+import { loadDomainItem } from "./domain-item-bank.js";
 import type { SpeechEvalClient, SpeechLookup } from "./speech-response.js";
-import { taskLedgerOf } from "./task-support/runtime.js";
-import { isWholeLearnerAnySchema } from "./whole-learner-approval.js";
+import { taskLedgerOf, taskSchemaOf } from "./task-support/runtime.js";
+import { isWholeLearnerAnySchema, verifyWholeLearnerItemApproval } from "./whole-learner-approval.js";
 
 const sha = (text: string): string => `sha256:${createHash("sha256").update(text).digest("hex")}`;
 
@@ -75,6 +92,15 @@ export interface LearnerWorkContext {
   learnerId: string;
   step: Step;
   planVersion: number;
+  /**
+   * CR-A: the help the session state's own ledgers hold for this step when
+   * it is the current step (hint rungs, attempts answered with feedback,
+   * the exposure ledger, served task supports). Stamped on a `draft` or
+   * `conflict` receipt. Absent when those ledgers hold nothing: a draft
+   * save does not consult the explainer or co-learning records, so it never
+   * claims `none`.
+   */
+  savedAssistance?: LearnerWorkAssistance;
 }
 
 /** A typed refusal: nothing was saved. */
@@ -84,8 +110,66 @@ export interface LearnerWorkRefusal {
 }
 
 export function learnerWorkContext(input: { sessionId: string; tenantId: string; learnerId: string; step: Step; state: LessonShellState }): LearnerWorkContext {
-  return { sessionId: input.sessionId, tenantId: input.tenantId, learnerId: input.learnerId, step: input.step, planVersion: adaptiveLedgerOf(input.state).planVersion };
+  const recorded = recordedStepAssistance(input.state, input.step, {});
+  return {
+    sessionId: input.sessionId,
+    tenantId: input.tenantId,
+    learnerId: input.learnerId,
+    step: input.step,
+    planVersion: adaptiveLedgerOf(input.state).planVersion,
+    ...(recorded !== undefined ? { savedAssistance: recorded } : {}),
+  };
 }
+
+/**
+ * CR-A: the help recorded for `step` while it is the CURRENT step of
+ * `state`, as one receipt value. It reads the runtime's own ledgers (the
+ * step's hint rung and attempt count, the exposure ledger, the task-support
+ * assistance records) plus what the caller established for this attempt
+ * (the practice classification, a solve-together verdict, an adult
+ * observation record, the request's input mode). Undefined = not known.
+ */
+export function stepAssistance(
+  state: LessonShellState,
+  step: Step,
+  attempt: { hintsUsed?: number; practiceReason?: string | null; solveTogether?: boolean; adultObservation?: boolean; inputMode?: string | null },
+): LearnerWorkAssistance | undefined {
+  // Read tolerantly: this decorates receipts on read paths too, and a
+  // stored state with a partial ledger must still be served.
+  const onCursor = state.applied?.[step.id] === undefined;
+  const exposedIds = adaptiveLedgerOf(state).exposedItemIds;
+  const exposed = Array.isArray(exposedIds) ? exposedIds : [];
+  const supports = taskLedgerOf(state).assistance?.[step.id];
+  return learnerWorkAssistance({
+    hintsUsed: Math.max(onCursor ? Number(state.hintLevel) || 0 : 0, attempt.hintsUsed ?? 0),
+    priorAttempts: onCursor ? Number(state.attempts) || 0 : 0,
+    answerExposed: exposed.includes(step.id) || exposed.includes(rootItemId(step.id)),
+    solveTogether: attempt.solveTogether,
+    practiceReason: attempt.practiceReason ?? null,
+    supportKinds: (Array.isArray(supports) ? supports : []).map((record) => record.kind),
+    adultObservation: attempt.adultObservation,
+    inputMode: attempt.inputMode ?? null,
+  });
+}
+
+/**
+ * CR-A: `stepAssistance` for a caller that has NOT run the practice
+ * classification (a draft save, a resume read, an attempt that left the
+ * shell state as it was). It reports the help the state's ledgers show and
+ * is undefined when they show none: without the explainer and co-learning
+ * records, "no help" would be a guess.
+ */
+export function recordedStepAssistance(
+  state: LessonShellState,
+  step: Step,
+  attempt: { hintsUsed?: number; inputMode?: string | null },
+): LearnerWorkAssistance | undefined {
+  const recorded = stepAssistance(state, step, attempt);
+  return recorded === "none" ? undefined : recorded;
+}
+
+const receiptInputMode = (mode: string | null | undefined): { inputMode?: LearnerWorkResponseMode } =>
+  typeof mode === "string" && (LEARNER_WORK_RESPONSE_MODES as readonly string[]).includes(mode) ? { inputMode: mode as LearnerWorkResponseMode } : {};
 
 /** `sha256:<hex>` of the response, and of the stimulus apart from it. */
 export function learnerWorkDigests(work: LearnerWork): { workDigest: string; stimulusDigest: string | null } {
@@ -113,7 +197,7 @@ export function servedStepDigest(step: Step): string {
 
 const itemRefOf = (step: Step): { itemKey: string; version: number } | null => step.domainTask?.itemRef ?? null;
 
-function currentBinding(ctx: LearnerWorkContext): { itemKey: string | null; itemVersion: number | null; planVersion: number } {
+function currentBinding(ctx: Pick<LearnerWorkContext, "step" | "planVersion">): { itemKey: string | null; itemVersion: number | null; planVersion: number } {
   const ref = itemRefOf(ctx.step);
   return { itemKey: ref?.itemKey ?? null, itemVersion: ref?.version ?? null, planVersion: ctx.planVersion };
 }
@@ -306,7 +390,7 @@ function stimulusOf(record: Pick<TaskDraftRecord, "work" | "stimulusDigest"> | n
 
 /** The receipt of a saved record that is not (or not yet) a submission. */
 export function savedWorkReceipt(
-  ctx: Pick<LearnerWorkContext, "sessionId" | "step">,
+  ctx: Pick<LearnerWorkContext, "sessionId" | "step" | "savedAssistance">,
   record: TaskDraftRecord,
   status: Extract<LearnerWorkStatus, "draft" | "conflict">,
   reasonCode: string | null,
@@ -325,6 +409,8 @@ export function savedWorkReceipt(
     countsTowardMastery: false,
     reasonCode,
     recordedAt: record.savedAt,
+    ...(ctx.savedAssistance ? { assistance: ctx.savedAssistance } : {}),
+    ...receiptInputMode(record.work?.responseMode),
   };
 }
 
@@ -344,6 +430,7 @@ function emptyConflictReceipt(ctx: LearnerWorkContext, reasonCode: string, now: 
     countsTowardMastery: false,
     reasonCode,
     recordedAt: now.toISOString(),
+    ...(ctx.savedAssistance ? { assistance: ctx.savedAssistance } : {}),
   };
 }
 
@@ -351,6 +438,91 @@ const conflictReceipt = (ctx: LearnerWorkContext, stored: TaskDraftRecord | unde
   stored ? savedWorkReceipt(ctx, stored, "conflict", reasonCode) : emptyConflictReceipt(ctx, reasonCode, now);
 
 /* --------------------------------- Drafts -------------------------------- */
+
+/**
+ * What the draft of a step may hold:
+ *   - `task_support`: a NOVA-WP / LANG-SENT / LANG-TENSE workspace (`draft`
+ *     is its partial response, checked against the workspace shape);
+ *   - `banked_domain` (CR-A): any other banked domain step. `draft` is the
+ *     learner's partial `domainResponse.value` for the step's schema (an
+ *     ATL-MAP itinerary, SAGE-COMP answers, SAGE-WRI text, a PIXEL-CODE
+ *     program, …), kept as sent; `work` may ride beside it;
+ *   - `work_only`: a step with no banked item. It holds `work` and an empty
+ *     `draft`;
+ *   - `none`: a whole-learner step. Its free text is screened by the safety
+ *     route at submission and is never stored beside that path.
+ */
+export type LearnerDraftSurface = "task_support" | "banked_domain" | "work_only" | "none";
+
+export function learnerDraftSurfaceOf(step: Step): LearnerDraftSurface {
+  if (isWholeLearnerAnySchema(step.domainTask?.schema)) return "none";
+  if (taskSchemaOf(step)) return "task_support";
+  return step.domainTask?.itemRef ? "banked_domain" : "work_only";
+}
+
+const MAP_SCHEMA = "ATL-MAP@v1";
+
+function routeNodeIds(payload: unknown): string[] | null {
+  const nodes = payload && typeof payload === "object" && !Array.isArray(payload) ? (payload as { routeNodes?: unknown }).routeNodes : null;
+  if (!Array.isArray(nodes) || nodes.length === 0) return null;
+  const ids = nodes.map((node) => (node && typeof node === "object" ? (node as { id?: unknown }).id : null));
+  return ids.every((id): id is string => typeof id === "string") ? ids : null;
+}
+
+const sameOrder = (a: readonly unknown[], b: readonly string[]): boolean => a.length === b.length && a.every((value, i) => value === b[i]);
+
+/** Every non-empty array a draft holds, at any depth. */
+function arraysIn(value: unknown, out: unknown[][] = []): unknown[][] {
+  if (Array.isArray(value)) {
+    if (value.length > 0) out.push(value);
+    for (const entry of value) arraysIn(entry, out);
+  } else if (value && typeof value === "object") {
+    for (const entry of Object.values(value)) arraysIn(entry, out);
+  }
+  return out;
+}
+
+/**
+ * CR-A: checks on a banked domain step's plain draft, before it is stored.
+ *
+ * The server adds nothing to a draft and returns it exactly as saved, so a
+ * draft holds only what a client sent. One thing a client can send that is
+ * NOT the learner's work is the task's own starting state. For ATL-MAP that
+ * matters: the served `routeNodes` list is the starter itinerary, and for
+ * the starter bank item it is in the keyed order. A draft whose itinerary is
+ * that full served list, in that order, cannot be told apart from an
+ * untouched starter, so it is refused (409 `draft_is_served_starter`) and
+ * the stored draft is left as it was — unless the same save carries the
+ * learner's own placements or selections in `work`, which is the learner
+ * assembling the route. The comparison is with the SERVED list only, never
+ * with the key, so a refusal says nothing the payload did not already say.
+ */
+export async function checkBankedDomainDraft(
+  tx: any,
+  step: Step,
+  draft: Record<string, unknown>,
+  work: LearnerWork | undefined,
+): Promise<LearnerWorkRefusal | null> {
+  if (step.domainTask?.schema !== MAP_SCHEMA) return null;
+  if (work?.parts.some((part) => part.kind === "placement" || part.kind === "selection")) return null;
+  // Whatever the field is called and however it is nested: an itinerary is
+  // a list of ids, or of nodes that carry one.
+  const itineraries = arraysIn(draft).map((list) => list.map((entry) => (entry && typeof entry === "object" ? (entry as { id?: unknown }).id : entry)));
+  if (itineraries.length === 0) return null;
+  // The starter a client was served: the approved bank row's payload, or the
+  // payload stored on the step when the row is not served.
+  const served: string[][] = [];
+  const stored = routeNodeIds(step.domainTask.payload);
+  if (stored) served.push(stored);
+  const ref = itemRefOf(step);
+  if (ref) {
+    const item = await loadDomainItem(tx, ref.itemKey, ref.version);
+    const banked = item?.status === "approved" && verifyWholeLearnerItemApproval(item).ok ? routeNodeIds(item.payload) : null;
+    if (banked) served.push(banked);
+  }
+  if (!itineraries.some((itinerary) => served.some((starter) => sameOrder(itinerary, starter)))) return null;
+  return { status: 409, body: { error: "draft_is_served_starter", retryable: false, stepId: step.id } };
+}
 
 /**
  * Is this request exactly what is stored? A client that sends no `work`
@@ -587,33 +759,52 @@ export async function resolveWorkSubmission(
 export const isLearnerWorkRefusal = (value: WorkCommit | LearnerWorkRefusal | null): value is LearnerWorkRefusal =>
   value !== null && "status" in value && "body" in value;
 
+/** The verdict facts a receipt is built from, plus how the response was given. */
+export type WorkReceiptFacts = Omit<LearnerWorkVerdictFacts, "disposition"> & {
+  inputMode?: string | null;
+  /** Set when the verdict, not the submitted work, decides what the attempt was (a repair request is never a pass). */
+  disposition?: LearnerWorkDisposition;
+};
+
 /**
  * The receipt snapshotted on the verdict row of a committed attempt. The
  * status comes from the server's own verdict facts through the shared
  * classifier; nothing a client sent can raise it.
+ *
+ * CR-A: `commit` is null for an attempt that had no saved or submitted
+ * work. It still gets a receipt (revision 0, no digest), so every answer
+ * verdict says what it is. A `skipReason` in the facts makes the receipt
+ * `skipped` whatever the work's own disposition says: the explicit unscored
+ * alternative passed the step.
  */
 export function submittedWorkReceipt(
-  ctx: Pick<LearnerWorkContext, "sessionId" | "step">,
-  commit: WorkCommit,
+  ctx: Pick<LearnerWorkContext, "sessionId" | "step" | "planVersion">,
+  commit: WorkCommit | null,
   attemptKey: string,
-  facts: Omit<LearnerWorkVerdictFacts, "disposition">,
+  facts: WorkReceiptFacts,
   now: Date,
 ): LearnerWorkReceipt {
-  const verdict = classifyLearnerWork({ ...facts, disposition: commit.attemptWork.disposition });
+  const { inputMode, disposition, ...verdictFacts } = facts;
+  const verdict = classifyLearnerWork({
+    ...verdictFacts,
+    disposition: disposition ?? (facts.skipReason ? "skipped" : commit?.attemptWork.disposition ?? "response"),
+  });
   return {
     contractVersion: LEARNER_WORK_CONTRACT_VERSION,
     status: verdict.status,
     lessonSessionId: ctx.sessionId,
     stepId: ctx.step.id,
-    binding: commit.attemptWork.binding,
-    revision: commit.attemptWork.revision,
-    workDigest: commit.attemptWork.workDigest,
-    stimulus: stimulusOf(commit.record),
+    binding: commit?.attemptWork.binding ?? currentBinding(ctx),
+    revision: commit?.attemptWork.revision ?? 0,
+    workDigest: commit?.attemptWork.workDigest ?? null,
+    stimulus: stimulusOf(commit?.record),
     attemptKey,
-    revisedFrom: commit.attemptWork.revisedFrom,
+    revisedFrom: commit?.attemptWork.revisedFrom ?? null,
     countsTowardMastery: verdict.countsTowardMastery,
     reasonCode: verdict.reasonCode,
     recordedAt: now.toISOString(),
+    ...(facts.assistance !== undefined ? { assistance: facts.assistance } : {}),
+    ...receiptInputMode(inputMode),
   };
 }
 

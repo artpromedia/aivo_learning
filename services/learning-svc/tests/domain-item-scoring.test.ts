@@ -128,12 +128,22 @@ const starter = (itemKey: string): BankedItemView => {
   return { schema: seed.schema, version: seed.version, construct: seed.construct, scoringMode: seed.scoringMode, payload: seed.payload, answerKey: seed.answerKey };
 };
 
+/**
+ * CR-A: the note starter carries no playable stimulus, and an answer to a
+ * note item with nothing to hear is not scored. The note fixtures say how a
+ * note RESPONSE is read, so they are read against the starter with an
+ * authored stimulus added (a reserved-domain test URL; no asset exists).
+ */
+const TEST_NOTE_STIMULUS = { kind: "audio", url: "https://media.example.test/stimuli/7f3a9c21.mp3" } as const;
+const playable = (item: BankedItemView): BankedItemView =>
+  item.schema === "CAD-NOTE@v1" ? { ...item, payload: { ...(item.payload as Record<string, unknown>), stimulus: TEST_NOTE_STIMULUS } } : item;
+
 test("C6 boundary: every historical web, native and canonical fixture reads as its fixture says, against the starter items and keys", () => {
   for (const schema of BANKED_RESPONSE_SCHEMAS) {
     assert.ok(BANKED_RESPONSE_FIXTURES.some((f) => f.schema === schema), `no fixtures for ${schema}`);
   }
   for (const fixture of BANKED_RESPONSE_FIXTURES) {
-    const item = starter(fixture.itemKey);
+    const item = playable(starter(fixture.itemKey));
     assert.equal(item.schema, fixture.schema, fixture.id);
     const read = interpretBankedDomainResponse(item, fixture.value);
     assert.ok(read, `${fixture.id}: not interpreted`);
@@ -701,7 +711,8 @@ test("C6 bank: unreadable, uncalibrated, expressive and unscored-alternative rea
   ];
   for (const c of cases) {
     const fixture = bankedResponseFixture(c.fixture);
-    const item = await starterCopy(fixture.itemKey);
+    // CR-A: a note response is read as an answer only on an item with a stimulus.
+    const item = await starterCopy(fixture.itemKey, c.fixture === "note.historical.two-notes" ? { payload: playable(starter(fixture.itemKey)).payload } : {});
     const outcome = await scoreBankedDomainResponse(db, { ...bankScope(item), response: fixture.value, responseSchema: fixture.schema, idempotencyKey: `c6-${randomUUID()}` });
     assert.equal(outcome.result, c.result, c.fixture);
     assert.equal(outcome.feedsMastery, false, c.fixture);
@@ -753,10 +764,21 @@ test("C6 bank control: an unrelated scored family (CHR-SEQ) and adult review are
   assert.equal(right.interpretation, undefined);
   const [chrRow] = await db.select().from(domainItemResponses).where(eq(domainItemResponses.id, right.responseId));
   assert.equal(chrRow.evidence, null);
-  // A canonical-looking wrapper means nothing to a family outside the boundary.
+  // CR-A: the unscored alternative is now read for EVERY banked schema (it
+  // was `malformed` with no reading for a family outside the five): it is
+  // recorded as the learner's pass, never scored, never an item attempt.
   const wrapped = await scoreBankedDomainResponse(db, { ...bankScope(chr), response: { responseVersion: BANKED_DOMAIN_RESPONSE_VERSION, kind: "unscored_alternate", reason: "learner_choice" }, idempotencyKey: `c6-${randomUUID()}` });
-  assert.equal(wrapped.result, "malformed");
-  assert.equal(wrapped.interpretation, undefined);
+  assert.equal(wrapped.result, "inconclusive");
+  assert.equal(wrapped.feedsMastery, false);
+  assert.equal(wrapped.interpretation?.schema, "CHR-SEQ@v1");
+  assert.equal(wrapped.interpretation?.status, "unscored_alternate");
+  assert.equal(wrapped.interpretation?.reasonCode, "learner_choice");
+  // Any other canonical-looking wrapper still means nothing to that family.
+  const foreign = await scoreBankedDomainResponse(db, { ...bankScope(chr), response: { responseVersion: BANKED_DOMAIN_RESPONSE_VERSION, kind: "note_identification", noteId: "mi" }, idempotencyKey: `c6-${randomUUID()}` });
+  assert.equal(foreign.result, "malformed");
+  assert.equal(foreign.interpretation, undefined);
+  const chrStats = await statsFor(chr.id);
+  assert.deepEqual(chrStats.map((row: { attempts: number; correct: number }) => [row.attempts, row.correct]), [[1, 1]], "neither wrapper was an item attempt");
 
   const writing = await starterCopy("seed.sage-wri.review-001", { rubric: { version: "seed-rubric@v1", dimensions: ["completes_prompt", "two_sentences"] } });
   const queued = await scoreBankedDomainResponse(db, { ...bankScope(writing), response: { text: "My cat naps. She purrs." }, idempotencyKey: `c6-${randomUUID()}` });

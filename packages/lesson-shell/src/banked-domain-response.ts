@@ -18,6 +18,13 @@
  *                 private_check_in      { ids? }                   (never scored)
  *   any of them   unscored_alternate    { reason }                 (never scored)
  *
+ * CR-A: `unscored_alternate` is accepted on EVERY banked domain step, not
+ * only the five families above (ATL-MAP, CHR-SEQ, SAGE-WRI, PIXEL-CODE, the
+ * task-support families, …): `bankedUnscoredAlternateSchema` is the one
+ * shape. It is the learner's explicit pass on a task whose renderer cannot
+ * be used. The step advances, nothing is scored, no item statistic moves,
+ * and the receipt says it was skipped.
+ *
  * Every id is one the SERVED item carries: a note of `payload.notes`, a
  * choice of `payload.choices`, an id of `payload.items`, a question id from
  * `bankedQuestionIds(payload)`. The server refuses anything else instead of
@@ -65,6 +72,25 @@ const head = {
 const unscoredAlternateValue = z
   .object({ ...head, kind: z.literal("unscored_alternate"), reason: z.enum(BANKED_UNSCORED_ALTERNATE_REASONS) })
   .strict();
+
+/**
+ * CR-A: the explicitly unscored alternative, for ANY banked domain schema.
+ * The same value the five families take, exported on its own so a surface
+ * of another family (ATL-MAP, CHR-SEQ, PIXEL-CODE, …) can send it.
+ */
+export const bankedUnscoredAlternateSchema = unscoredAlternateValue;
+export type BankedUnscoredAlternate = z.infer<typeof bankedUnscoredAlternateSchema>;
+
+/** Does this value CLAIM to be the unscored alternative (whether or not it parses)? */
+export function claimsBankedUnscoredAlternate(value: unknown): boolean {
+  return typeof value === "object" && value !== null && !Array.isArray(value) && (value as { kind?: unknown }).kind === "unscored_alternate"
+    && (value as { responseVersion?: unknown }).responseVersion !== undefined;
+}
+
+/** The unscored alternative a surface sends when its task cannot be used. */
+export function bankedUnscoredAlternate(reason: BankedUnscoredAlternateReason, surface?: "web" | "native"): BankedUnscoredAlternate {
+  return { responseVersion: BANKED_DOMAIN_RESPONSE_VERSION, kind: "unscored_alternate", reason, ...(surface ? { surface } : {}) };
+}
 
 const noteIdentificationValue = z.object({ ...head, kind: z.literal("note_identification"), noteId: z.string().min(1) }).strict();
 
@@ -155,6 +181,8 @@ export type BankedResponseContract = (typeof BANKED_RESPONSE_CONTRACTS)[number];
  *   incomplete                readable, but a required part is missing
  *   malformed                 unreadable, unknown, conflicting or ambiguous
  *   uncalibrated              rhythm taps with no valid timing calibration
+ *   stimulus_missing          an answer to a listening item that has no
+ *                             playable stimulus — there was nothing to hear
  *   expressive_communication  an expressive turn — never right or wrong
  *   optional_disclosure       the learner's optional share — never scored
  *   private_check_in          the learner's own feelings — never scored
@@ -165,6 +193,7 @@ export const BANKED_RESPONSE_STATUSES = [
   "incomplete",
   "malformed",
   "uncalibrated",
+  "stimulus_missing",
   "expressive_communication",
   "optional_disclosure",
   "private_check_in",
@@ -204,6 +233,8 @@ export const BANKED_RESPONSE_REASONS = [
   // uncalibrated
   "calibration_missing",
   "calibration_invalid",
+  // stimulus_missing: the served listening item has no playable stimulus
+  "stimulus_missing",
   // never scored
   "expressive_communication",
   "optional_disclosure",
@@ -238,7 +269,11 @@ export const BANKED_RESPONSE_MAX_REPAIRS = 2;
  * It carries codes and served ids only — never the key, never learner text.
  */
 export interface BankedResponseReceipt {
-  schema: BankedResponseSchema;
+  /**
+   * The served task's schema. One of `BANKED_RESPONSE_SCHEMAS` for a reading
+   * of an answer; any banked domain schema for `unscored_alternate` (CR-A).
+   */
+  schema: string;
   contract: BankedResponseContract;
   /** The canonical `kind` the response was read as; null when unreadable. */
   kind: BankedResponseKind | null;

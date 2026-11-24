@@ -44,7 +44,9 @@ import { BANKED_RESPONSE_MAX_REPAIRS, type WholeLearnerEvidenceClassification } 
 import {
   bankedResponseEvidence,
   interpretBankedDomainResponse,
+  interpretBankedUnscoredAlternate,
   isBankedResponseEvidence,
+  servedBankedPayload,
   type BankedResponseEvidence,
   type BankedResponseInterpretation,
 } from "./banked-domain-response.js";
@@ -136,7 +138,11 @@ export interface DomainItemRow {
   reviewedBy: string | null;
 }
 
-/** The only shape a client may receive — answerKey stripped by construction. */
+/**
+ * The only shape a client may receive — answerKey stripped by construction.
+ * The payload is the row's as stored: a learner-facing caller serves
+ * `servedDomainItemForClient` so an unusable stimulus is left off.
+ */
 export function domainItemForClient(item: DomainItemRow) {
   return {
     itemId: item.id,
@@ -147,6 +153,11 @@ export function domainItemForClient(item: DomainItemRow) {
     payload: item.payload,
     scoringMode: item.scoringMode,
   };
+}
+
+/** CR-A: the learner-facing projection — `domainItemForClient` with the stimulus check applied. */
+export function servedDomainItemForClient(item: DomainItemRow) {
+  return { ...domainItemForClient(item), payload: servedBankedPayload(item) };
 }
 
 export interface DomainScoreOutcome {
@@ -415,6 +426,87 @@ export async function scoreBankedDomainResponse(
     return row.id as string;
   };
 
+  // The persisted evidence of a response the boundary read but did not
+  // score: the interpretation itself, or — for a Whole-Learner family — the
+  // classified Whole-Learner record with the interpretation inside it.
+  const interpretedEvidence = (
+    banked: BankedResponseEvidence,
+    countsTowardMastery: boolean,
+    binding: { contentDigest?: string | null; rubricDigest?: string | null } | null | undefined,
+  ) => {
+    const wl = buildWlEvidence({
+      countsTowardMastery,
+      approvalDigest: binding?.contentDigest ?? null,
+      rubricDigest: binding?.rubricDigest ?? null,
+    });
+    return wl ? { ...wl, bankedResponse: banked } : banked;
+  };
+  // Record a reading that is not a scored answer. A repair request is
+  // bounded: a client that cannot produce a readable response must never be
+  // held on the step, so after BANKED_RESPONSE_MAX_REPAIRS requests the
+  // attempt closes unscored, saying so. Never a calibration attempt.
+  const recordUnscoredReading = async (
+    view: { version: number; construct: string; scoringMode: string },
+    interpretation: BankedResponseInterpretation,
+    binding: { contentDigest?: string | null; rubricDigest?: string | null } | null | undefined,
+  ): Promise<DomainScoreOutcome> => {
+    let settled: BankedResponseInterpretation = interpretation;
+    let attemptsRemaining = 0;
+    if (interpretation.disposition === "repair") {
+      const priorRepairs = await countBankedRepairs(db, { tenantId: input.tenantId, sessionId: input.sessionId, stepId: input.stepId });
+      if (priorRepairs >= BANKED_RESPONSE_MAX_REPAIRS) {
+        const { repair: _repair, ...rest } = interpretation;
+        settled = { ...rest, disposition: "unscored", reasonCode: "repair_attempts_exhausted" };
+      } else {
+        attemptsRemaining = BANKED_RESPONSE_MAX_REPAIRS - priorRepairs - 1;
+      }
+    }
+    const banked = bankedResponseEvidence(view, settled, {
+      attemptsRemaining,
+      unrepairedReason: settled === interpretation ? null : interpretation.reasonCode,
+    });
+    const unscoredEvidence = interpretedEvidence(banked, false, binding);
+    const unscoredResult: DomainScoreResult = settled.status === "malformed" ? "malformed" : "inconclusive";
+    const responseId = await record(unscoredResult, SCORER_VERSION, new Date(), unscoredEvidence);
+    return {
+      itemId: item?.id ?? null,
+      itemVersion: item?.version ?? input.itemVersion,
+      scorerVersion: SCORER_VERSION,
+      result: unscoredResult,
+      feedsMastery: false,
+      correct: null,
+      replayed: false,
+      responseId,
+      evidence: unscoredEvidence,
+      interpretation: banked,
+      ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
+    };
+  };
+
+  // CR-A: the explicitly unscored alternative is read FIRST, for every
+  // banked domain schema and whatever state the bank row is in (missing,
+  // unapproved, unscored, adult review, no scorer). It is the learner's pass
+  // on a task whose renderer cannot be used: never scored, never queued for
+  // an adult to grade, never a calibration attempt. It must still be
+  // declared under the step's own schema; anything else falls through to
+  // the mismatch rule below.
+  const alternateSchema = item?.schema ?? input.stepSchema ?? input.responseSchema ?? null;
+  const alternateDeclared =
+    alternateSchema !== null &&
+    (input.responseSchema === undefined || input.responseSchema === alternateSchema) &&
+    (input.stepSchema === undefined || input.stepSchema === alternateSchema);
+  const alternate = alternateDeclared
+    ? interpretBankedUnscoredAlternate({ schema: alternateSchema, construct: item?.construct ?? "" }, input.response)
+    : null;
+  if (alternate) {
+    const approval = item && item.status === "approved" ? verifyWholeLearnerItemApproval(item) : null;
+    return recordUnscoredReading(
+      { version: item?.version ?? input.itemVersion, construct: item?.construct ?? "", scoringMode: item?.scoringMode ?? "unscored" },
+      alternate,
+      approval?.ok ? approval.binding : null,
+    );
+  }
+
   // Unapproved/missing item or unscored mode → recorded, zero credit.
   if (!item || item.status !== "approved" || item.scoringMode === "unscored") {
     const unscoredApproval =
@@ -596,49 +688,8 @@ export async function scoreBankedDomainResponse(
   const interpretation = interpretBankedDomainResponse(item, input.response);
   // The interpretation rides inside the Whole-Learner evidence for a
   // Whole-Learner family (HAR-ID), and is the evidence itself otherwise.
-  const interpretedEvidence = (banked: BankedResponseEvidence, countsTowardMastery: boolean) => {
-    const wl = buildWlEvidence({
-      countsTowardMastery,
-      approvalDigest: approvalCheck.binding?.contentDigest ?? null,
-      rubricDigest: approvalCheck.binding?.rubricDigest ?? null,
-    });
-    return wl ? { ...wl, bankedResponse: banked } : banked;
-  };
   if (interpretation && interpretation.disposition !== "scored") {
-    let settled: BankedResponseInterpretation = interpretation;
-    let attemptsRemaining = 0;
-    if (interpretation.disposition === "repair") {
-      // A client that cannot produce a readable response must never be
-      // held on the step: after BANKED_RESPONSE_MAX_REPAIRS requests the
-      // attempt closes unscored, saying so.
-      const priorRepairs = await countBankedRepairs(db, { tenantId: input.tenantId, sessionId: input.sessionId, stepId: input.stepId });
-      if (priorRepairs >= BANKED_RESPONSE_MAX_REPAIRS) {
-        const { repair: _repair, ...rest } = interpretation;
-        settled = { ...rest, disposition: "unscored", reasonCode: "repair_attempts_exhausted" };
-      } else {
-        attemptsRemaining = BANKED_RESPONSE_MAX_REPAIRS - priorRepairs - 1;
-      }
-    }
-    const banked = bankedResponseEvidence(item, settled, {
-      attemptsRemaining,
-      unrepairedReason: settled === interpretation ? null : interpretation.reasonCode,
-    });
-    const unscoredEvidence = interpretedEvidence(banked, false);
-    const unscoredResult: DomainScoreResult = settled.status === "malformed" ? "malformed" : "inconclusive";
-    const responseId = await record(unscoredResult, SCORER_VERSION, new Date(), unscoredEvidence);
-    return {
-      itemId: item.id,
-      itemVersion: item.version,
-      scorerVersion: SCORER_VERSION,
-      result: unscoredResult,
-      feedsMastery: false,
-      correct: null,
-      replayed: false,
-      responseId,
-      evidence: unscoredEvidence,
-      interpretation: banked,
-      ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
-    };
+    return recordUnscoredReading(item, interpretation, approvalCheck.binding);
   }
   if (interpretation) scoredValue = interpretation.scorerValue;
 
@@ -651,7 +702,7 @@ export async function scoreBankedDomainResponse(
     ? bankedResponseEvidence(item, feedsMastery ? interpretation : { ...interpretation, disposition: "unscored" })
     : null;
   if (banked) {
-    evidence = interpretedEvidence(banked, feedsMastery);
+    evidence = interpretedEvidence(banked, feedsMastery, approvalCheck.binding);
   } else if (evidence === undefined) {
     evidence = buildWlEvidence({
       countsTowardMastery: feedsMastery,
@@ -1083,6 +1134,10 @@ export async function decideDomainReview(
  * learner-visible payload (answer_key never leaves the bank row) ONLY when
  * its approval digest binding still holds. Missing, unapproved, retired, or
  * digest-drifted items leave the stored payload unchanged.
+ *
+ * CR-A: an authored `payload.stimulus` is served only when it passes the
+ * bank's stimulus check against the row's own key (`servedBankedPayload`);
+ * a stimulus that names the keyed answer is left off, never served.
  */
 export async function hydrateDomainItemPayloads(db: any, lesson: { steps: Array<{ domainTask?: { itemRef?: { itemKey: string; version: number }; payload?: Record<string, unknown> } }> }): Promise<void> {
   for (const step of lesson.steps) {
@@ -1090,7 +1145,7 @@ export async function hydrateDomainItemPayloads(db: any, lesson: { steps: Array<
     if (!ref) continue;
     const item = await loadDomainItem(db, ref.itemKey, ref.version);
     if (item?.status === "approved" && verifyWholeLearnerItemApproval(item).ok) {
-      step.domainTask!.payload = (item.payload ?? {}) as Record<string, unknown>;
+      step.domainTask!.payload = servedBankedPayload(item);
     }
   }
 }
