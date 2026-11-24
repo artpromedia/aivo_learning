@@ -1,5 +1,6 @@
 "use client";
 
+import { AdultWorkspaceEntry } from "@/components/adult-workspace/Entry";
 import * as React from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -136,7 +137,7 @@ function AccountTab({ user, name, goTab }: { user: User; name: string; goTab: (t
       {/* content */}
       <div className="flex flex-col gap-[18px]">
         {sub === "profile" && <ProfilePanel user={user} goTab={goTab} />}
-        {sub === "family" && <FamilyPanel user={user} />}
+        {sub === "family" && <FamilyPanel />}
         {sub === "export" && <ExportPanel />}
         {sub === "delete" && <DeletePanel goTab={goTab} />}
       </div>
@@ -296,110 +297,12 @@ function FamilyOverviewCard() {
   );
 }
 
-type Guardian = { initials: string; name: string; meta: string; badge: string; badgeClass: string; bg: string };
 
-function FamilyPanel({ user }: { user: User }) {
-  const t = useTranslations("parent.settings.account.family");
-  const tc = useTranslations("common");
-  const { toast } = useToast();
-  // Seeded with the signed-in guardian only; rows are appended after a real,
-  // confirmed inviteGuardian success (family-svc has no guardians-list read yet).
-  const [guardians, setGuardians] = React.useState<Guardian[]>([
-    { initials: initialsFrom(user.name), name: user.name, meta: `${t("primaryParent")} · ${user.email}`, badge: t("you"), badgeClass: "bg-action/10 text-action", bg: "bg-emerald-700" },
-  ]);
-  const [open, setOpen] = React.useState(false);
-  const [email, setEmail] = React.useState("");
-  const [role, setRole] = React.useState("parent");
-  const [sending, setSending] = React.useState(false);
-
-  const invite = async () => {
-    const value = email.trim();
-    if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      toast(tc("validation.email"), { tone: "error" });
-      return;
-    }
-    setSending(true);
-    const r = await api.inviteGuardian(value, role);
-    setSending(false);
-    if (r.status === "success") {
-      const roleLabel = role === "caregiver" ? t("caregiverRole") : t("parent");
-      setGuardians((g) => [
-        ...g,
-        {
-          initials: "",
-          name: value,
-          meta: `${roleLabel} · ${value}`,
-          badge: t("invited"),
-          badgeClass: "bg-surface text-amber-700",
-          bg: "bg-action/50",
-        },
-      ]);
-      setOpen(false);
-      setEmail("");
-      setRole("parent");
-      toast(tc("states.savedToast"), { tone: "success" });
-    } else {
-      toast(tc("states.errorToast"), { tone: "error" });
-    }
-  };
-
-  return (
-    <Panel>
-      <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
-      <p className="mb-4 mt-0.5 text-sm text-muted">{t("desc")}</p>
-      <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-muted">{t("guardians")}</div>
-      <div className="flex flex-col gap-2.5">
-        {guardians.map((g) => (
-          <div key={g.name} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
-            <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white", g.bg)}>
-              {g.initials || <UserIcon className="size-5" aria-hidden />}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-extrabold text-ink">{g.name}</div>
-              <div className="text-xs text-muted">{g.meta}</div>
-            </div>
-            <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", g.badgeClass)}>{g.badge}</span>
-          </div>
-        ))}
-      </div>
-      <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-card border border-dashed border-default bg-surface py-3 text-sm font-extrabold text-action hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
-        {t("addGuardian")}
-      </button>
-
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title={t("addGuardian")}
-        description={t("desc")}
-        size="md"
-        footer={
-          <>
-            <button type="button" onClick={invite} disabled={sending} className="rounded-card bg-action px-5 py-2.5 text-sm font-extrabold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{tc("actions.send")}</button>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-card border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{tc("actions.cancel")}</button>
-          </>
-        }
-      >
-        <div className="flex flex-col gap-3.5">
-          <div>
-            <Label htmlFor="guardian-email">Email</Label>
-            <Input id="guardian-email" type="email" placeholder="name@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          <div>
-            <Label htmlFor="guardian-role">Role</Label>
-            <select
-              id="guardian-role"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="h-[48px] w-full rounded-input border border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-action focus:ring-4 focus:ring-action/15"
-            >
-              <option value="parent">{t("parent")}</option>
-              <option value="caregiver">{t("caregiverRole")}</option>
-            </select>
-          </div>
-        </div>
-      </Modal>
-    </Panel>
-  );
+function FamilyPanel() {
+  return <Panel><h3 className="font-heading text-lg font-bold text-ink">Family access</h3>
+    <p className="mt-2 text-sm text-muted">Choose the learner and account whose team you want to manage.</p>
+    <AdultWorkspaceEntry route={{ screen: "AC1", subview: "team" }}>Choose a learner workspace</AdultWorkspaceEntry>
+  </Panel>;
 }
 
 // Per-learner FERPA export — same real flow as /parent/privacy/export

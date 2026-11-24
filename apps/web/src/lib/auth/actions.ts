@@ -764,7 +764,7 @@ async function safeAuditPinFailure(
   }
 }
 
-export async function signOutAction() {
+async function clearSignedInWebSession(logoutPath: "/api/auth/logout" = "/api/auth/logout") {
   // Best-effort revocation on identity-svc — even if it fails (unconfigured, unreachable) we still
   // delete the local session so the user is signed out client-side. We pass the session's
   // access token through as a bearer so the service can identify the refresh cookie family to burn.
@@ -772,7 +772,7 @@ export async function signOutAction() {
   const session = await getSession();
   if (baseUrl && session?.accessToken) {
     try {
-      await fetch(`${baseUrl.replace(/\/+$/, "")}/api/auth/logout`, {
+      await fetch(`${baseUrl.replace(/\/+$/, "")}${logoutPath}`, {
         method: "POST",
         headers: { authorization: `Bearer ${session.accessToken}` },
       });
@@ -783,6 +783,16 @@ export async function signOutAction() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
   store.delete(IMPERSONATOR_COOKIE);
+  return session;
+}
+
+/** Ends the current AIVO identity while the calling tab keeps its original invitation in memory. */
+export async function clearAdultSessionForAccountSwitch() {
+  await clearSignedInWebSession("/api/auth/logout");
+}
+
+export async function signOutAction() {
+  const session = await clearSignedInWebSession("/api/auth/logout");
   // Clerk-backed sessions (ADR 0022 Phase 6): the AIVO cookies are cleared
   // above, but the Clerk browser session would silently re-mint one on the
   // next exchange. Hand off to /signout, whose client screen ends the Clerk

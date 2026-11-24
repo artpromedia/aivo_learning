@@ -105,6 +105,7 @@ function resolve(role: Role) {
   );
 
   const contextual = new Set<string>();
+  if(role!=="learner")contextual.add("adult-workspace");
   const parity = WEB_TO_MOBILE_ROUTE_PARITY[navRole as keyof typeof WEB_TO_MOBILE_ROUTE_PARITY];
   if (parity) {
     for (const row of Object.values(parity)) {

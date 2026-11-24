@@ -256,7 +256,7 @@ export const collaborationAcceptInviteSchema = {
   // Optional single-use token from the emailed accept link; absent ⇒ claim all
   // still-valid pending invites for the caller's verified address. Body is not
   // required (the discovery flow POSTs none), so it is intentionally loose.
-  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 409: errorResponse },
 } as const;
 
 export const getCollaborationPendingInvitesSchema = {

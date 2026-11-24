@@ -33,7 +33,7 @@ export function isValidPendingLink(v: unknown): v is PendingDeepLink {
 /** TTL check shared by the single-use reads: null when expired/invalid age. */
 export function withinHoldTtl(receivedAt: string, now: number = Date.now()): boolean {
   const age = now - Date.parse(receivedAt);
-  return Number.isFinite(age) && age <= HOLD_TTL_MS;
+  return Number.isFinite(age) && age >= 0 && age <= HOLD_TTL_MS;
 }
 
 /**
@@ -44,15 +44,21 @@ export function withinHoldTtl(receivedAt: string, now: number = Date.now()): boo
  * expired. Pure so the node runner can pin the lifecycle without
  * expo-secure-store.
  */
-export function parsePendingInviteRecord(
+export interface PendingInviteHold {token:string;receivedAt:string;revision?:string}
+export function parseInviteHold(
   raw: string | null | undefined,
   now: number = Date.now(),
-): string | null {
+): PendingInviteHold | null {
   if (!raw) return null;
   let parsed: unknown;
   try { parsed = JSON.parse(raw); } catch { return null; }
   const p = parsed as Record<string, unknown> | null;
   if (!p || typeof p.token !== "string" || typeof p.receivedAt !== "string") return null;
   if (!withinHoldTtl(p.receivedAt, now)) return null;
-  return p.token;
+  if (!p.token || (p.revision!==undefined && (typeof p.revision!=="string" || p.revision.length>256))) return null;
+  return {token:p.token,receivedAt:p.receivedAt,...(typeof p.revision==="string"?{revision:p.revision}:{})};
+}
+
+export function parsePendingInviteRecord(raw:string|null|undefined,now:number=Date.now()):string|null {
+  return parseInviteHold(raw,now)?.token??null;
 }

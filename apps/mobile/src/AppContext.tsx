@@ -33,7 +33,7 @@ import {
   type SessionOrigin,
 } from "@mobile/navigation/sessionLifecycle";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
-import type { RouteIntent } from "@mobile/routeParity";
+import { navIntent, type RouteIntent } from "@mobile/routeParity";
 import { commandLedger } from "@mobile/routeCommand";
 import {
   savePendingLink,
@@ -197,12 +197,12 @@ interface AppState {
   setPendingDeepLink: (l: PendingDeepLink | null) => void;
   /** Token from an `accept-invite` deep link, pending acceptance. Cleared after the invite surface handles it. */
   pendingInviteToken: string | null;
-  setPendingInviteToken: (t: string | null) => void;
+  setPendingInviteToken: (t: string | null, receivedAt?:string, revision?:string) => void;
   /** Token from a `reset-password` deep link, pending redemption. Cleared after the reset surface handles it. */
   pendingResetToken: string | null;
   setPendingResetToken: (t: string | null) => void;
   /** Accept a password-based identity invite (new staff/guardian): create/activate
-   *  the account + sign in, then route a guardian into onboarding for their child. */
+   *  the account and sign in, then send guardians to their verified workspaces. */
   acceptPasswordInvite: (token: string, password: string) => Promise<AcceptInviteResult>;
   /** Tutor key for the next TutorStage open (set when a learner taps a tutor). */
   stageTutor: string;
@@ -252,10 +252,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (l) void savePendingLink(l);
     else void clearPendingLink();
   }, []);
-  const setPendingInviteToken = React.useCallback((t: string | null) => {
+  const inviteHold=React.useRef<{token:string;receivedAt:string;revision?:string}|null>(null);
+  const setPendingInviteToken = React.useCallback((t: string | null, receivedAt?:string, revision?:string) => {
     setPendingInviteTokenState(t);
-    if (t) void savePendingInviteToken(t);
-    else void clearPendingInviteToken();
+    if(t) {
+      const previous=inviteHold.current?.token===t?inviteHold.current:null;
+      const hold={token:t,receivedAt:receivedAt??previous?.receivedAt??new Date().toISOString(),revision:revision??previous?.revision};
+      inviteHold.current=hold;void savePendingInviteToken(t,hold.receivedAt,hold.revision);
+    } else {inviteHold.current=null;void clearPendingInviteToken();}
+
   }, []);
   React.useEffect(() => {
     if (!authRole) return;
@@ -846,13 +851,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setPendingInviteToken(null);
       setCurrentUser(r.user);
       setAuthRole(r.user.role);
-      // Guardian onboarding hand-off → assessment + baseline for their child;
-      // everyone else lands on their role home.
+      // Setting an identity password does not establish or extend a family relationship.
+      // Only an already verified grant may open a child workspace from account access.
       resetNav();
-      if (r.onboarding?.learnerId) {
-        navigate("onboarding", {
-          detail: { kind: "learner", id: r.onboarding.learnerId, title: r.onboarding.learnerName ?? "" },
-        });
+      if (r.onboarding?.learnerId && r.user.role==="parent") {
+        navigate("adult-workspace", {intent:navIntent({role:"parent",screen:"adult-workspace",
+          canonicalPath:"/adult-workspace?screen=AC1",query:{screen:"AC1"}})});
       }
     }
     return r;

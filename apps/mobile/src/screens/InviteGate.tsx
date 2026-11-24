@@ -54,11 +54,13 @@ export function InviteGate({
     // only — request-new still needs it — and dismissal drops that too.
     // Transient outcomes (offline/server error/rate limit) keep the hold so a
     // relaunch can retry. Never a global wipe: exactly one record.
-    if (inviteHoldDisposition(r.reason) === "clear_hold") void clearPendingInviteToken();
-    if (r.reason === "collaboration") {
+    // Identity also returns 400 for some nonidentity credentials. On that
+    // ambiguous response, sign in and resolve the exact recipient-scoped invitation.
+    if (r.reason === "collaboration" || (r.reason==="invalid" && r.status===400)) {
       setState({ k: "signin", maskedEmail: null });
       return;
     }
+    if (inviteHoldDisposition(r.reason) === "clear_hold") void clearPendingInviteToken();
     setState({ k: "unavailable", reason: r.reason, retryAfterSec: r.retryAfterSec });
   }, [token, onIdentityInvite]);
 

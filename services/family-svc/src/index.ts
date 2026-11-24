@@ -1,3 +1,5 @@
+import { registerSchoolSupportRoutes } from "./routes/school-support.js";
+import { registerAdultJourneyRoutes } from "./routes/adult-journeys.js";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
@@ -175,6 +177,8 @@ export async function buildApp() {
   await registerFamilyCalendarTutorsRoutes(app);
   await registerAivoContextRoutes(app);
   await registerAccessGrantRoutes(app);
+  await registerSchoolSupportRoutes(app);
+  await registerAdultJourneyRoutes(app);
   // F2 — learner continuity (transitions, scoped record links, duplicate
   // review, account-manager recovery). Contract: feature-contracts.md § F2.
   await registerContinuityRoutes(app);

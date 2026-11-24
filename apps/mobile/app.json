@@ -53,6 +53,11 @@
             {
               "scheme": "https",
               "host": "app.aivolearning.com",
+              "pathPrefix": "/adult-workspace"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
               "pathPrefix": "/welcome"
             },
             {

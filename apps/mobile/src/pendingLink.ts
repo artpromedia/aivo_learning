@@ -8,7 +8,8 @@
 import * as SecureStore from "expo-secure-store";
 import {
   isValidPendingLink,
-  parsePendingInviteRecord,
+  parseInviteHold,
+  type PendingInviteHold,
   withinHoldTtl,
   type PendingDeepLink,
 } from "@mobile/pendingLinkContract";
@@ -18,12 +19,21 @@ export { HOLD_TTL_MS, type PendingDeepLink } from "@mobile/pendingLinkContract";
 const KEY = "aivo.pendingDeepLink.v1";
 const INVITE_KEY = "aivo.pendingInviteToken.v1";
 
-export async function savePendingLink(link: PendingDeepLink): Promise<void> {
-  await SecureStore.setItemAsync(KEY, JSON.stringify(link));
+// Serialize reads/deletes with writes. A cold restore must not delete a newer warm link.
+const pendingQueue = new Map<string,Promise<unknown>>();
+function serial<T>(key:string,operation:()=>Promise<T>):Promise<T> {
+  const next=(pendingQueue.get(key)??Promise.resolve()).then(operation,operation);
+  pendingQueue.set(key,next.catch(()=>{}));
+  return next;
+}
+export function savePendingLink(link: PendingDeepLink): Promise<void> {
+  return serial(KEY,async()=>{
+  await SecureStore.setItemAsync(KEY, JSON.stringify(link));});
 }
 
 /** Single-use read: the record is deleted before it is returned. */
-export async function takePendingLink(): Promise<PendingDeepLink | null> {
+export function takePendingLink(): Promise<PendingDeepLink | null> {
+  return serial(KEY,async()=>{
   const raw = await SecureStore.getItemAsync(KEY);
   if (!raw) return null;
   await SecureStore.deleteItemAsync(KEY);
@@ -31,11 +41,11 @@ export async function takePendingLink(): Promise<PendingDeepLink | null> {
   try { parsed = JSON.parse(raw); } catch { return null; }
   if (!isValidPendingLink(parsed)) return null;
   if (!withinHoldTtl(parsed.receivedAt)) return null;
-  return parsed;
+  return parsed;});
 }
 
 export async function clearPendingLink(): Promise<void> {
-  await SecureStore.deleteItemAsync(KEY);
+  await serial(KEY,()=>SecureStore.deleteItemAsync(KEY));
 }
 
 /**
@@ -44,24 +54,20 @@ export async function clearPendingLink(): Promise<void> {
  * single-use, security-bearing — and the route intent is dropped
  * (`route_intent_dropped{reason:"invite_precedence"}`).
  */
-interface PendingInvite {
-  token: string;
-  receivedAt: string;
+export function savePendingInviteToken(token:string,receivedAt=new Date().toISOString(),revision?:string):Promise<void> {
+  return serial(INVITE_KEY,()=>SecureStore.setItemAsync(INVITE_KEY,JSON.stringify({token,receivedAt,revision})));
 }
-
-export async function savePendingInviteToken(token: string): Promise<void> {
-  const rec: PendingInvite = { token, receivedAt: new Date().toISOString() };
-  await SecureStore.setItemAsync(INVITE_KEY, JSON.stringify(rec));
+export function takePendingInviteHold():Promise<PendingInviteHold|null> {
+  return serial(INVITE_KEY,async()=>{
+    const raw=await SecureStore.getItemAsync(INVITE_KEY);
+    if(!raw)return null;
+    await SecureStore.deleteItemAsync(INVITE_KEY);
+    return parseInviteHold(raw);
+  });
 }
-
-/** Single-use read: the record is deleted before it is returned. */
-export async function takePendingInviteToken(): Promise<string | null> {
-  const raw = await SecureStore.getItemAsync(INVITE_KEY);
-  if (!raw) return null;
-  await SecureStore.deleteItemAsync(INVITE_KEY);
-  return parsePendingInviteRecord(raw);
+export async function takePendingInviteToken():Promise<string|null> {
+  return (await takePendingInviteHold())?.token??null;
 }
-
-export async function clearPendingInviteToken(): Promise<void> {
-  await SecureStore.deleteItemAsync(INVITE_KEY);
+export function clearPendingInviteToken():Promise<void> {
+  return serial(INVITE_KEY,()=>SecureStore.deleteItemAsync(INVITE_KEY));
 }

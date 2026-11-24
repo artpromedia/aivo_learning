@@ -17,8 +17,8 @@ const LOGO = require("@assets/aivo-logo-purple.png");
  * Password-based invite acceptance for NEW accounts (district/school/sponsor staff
  * and school/NGO-provisioned guardians) — the mobile equivalent of the web
  * WelcomeAcceptForm. Creates/activates the account from the token + a chosen
- * password (no prior sign-in); a guardian is then routed into onboarding for
- * their child, staff to their role home (handled in AppContext.acceptPasswordInvite).
+ * password. Guardians then review their existing access, and staff open their
+ * role home (handled in AppContext.acceptPasswordInvite).
  */
 export function WelcomeAccept({ token, invite, onBack }: { token: string; invite: InvitePreview | null; onBack: () => void }) {
   const t = useTranslations("mobile.pages.welcomeAccept");
@@ -29,17 +29,6 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
   const [confirm, setConfirm] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-
-  const ROLE_LABEL: Record<string, string> = {
-    PARENT: t("roleParent"), DISTRICT_ADMIN: t("roleDistrictAdmin"),
-    SCHOOL_ADMIN: t("roleSchoolAdmin"), SPED_LEAD: t("roleSpedLead"), TEACHER: t("roleTeacher"),
-    THERAPIST: t("roleTherapist"), CAREGIVER: t("roleCaregiver"),
-    NONPROFIT_ADMIN: t("roleNonprofitAdmin"), FOUNDATION_ADMIN: t("roleFoundationAdmin"),
-  };
-
-  const isGuardian = (invite?.role ?? "").toUpperCase() === "PARENT";
-  const where = invite?.schoolName || invite?.districtName;
-  const roleLabel = ROLE_LABEL[(invite?.role ?? "").toUpperCase()] ?? (invite?.role ?? "").toLowerCase();
 
   // Staff invites can carry internal roles with the longer 14-char minimum;
   // minLengthFor resolves the right threshold from the invite's role.
@@ -75,22 +64,14 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
       <View style={s.card} testID="auth-invite-gate">
         <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityRole="image" accessibilityLabel={tBrand("brand")} />
         <View style={s.secure}><Icon name="lock" size={16} color={C.muted} /><Text style={s.secureText}>{t("secure")}</Text></View>
-        <Text style={s.title} accessibilityRole="header">{isGuardian ? t("titleGuardian") : t("titleStaff")}</Text>
-        <Text style={s.sub}>
-          {isGuardian
-            ? (where ? t("guardianSubWhere", { where }) : t("guardianSub"))
-            : (where ? t("staffSubWhere", { where, role: roleLabel }) : t("staffSub", { role: roleLabel }))}
-        </Text>
-        {invite?.email ? (
-          <View style={s.emailBox}><Text style={s.emailText}>{t("signingInAs")} <Text style={s.emailStrong}>{invite.email}</Text></Text></View>
-        ) : null}
+        <Text style={s.title} accessibilityRole="header">{t("createPassword")}</Text>
 
         <MobileField label={t("createPassword")} value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("minChars", { min: minLen })} accessibilityLabel={t("createPassword")} />
         <MobileField label={t("confirmPassword")} value={confirm} onChangeText={setConfirm} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("reenter")} accessibilityLabel={t("confirmPassword")} />
 
         {error ? <UnitNotice tone="danger">{error}</UnitNotice> : null}
 
-        <MobileButton onPress={() => void submit()} disabled={busy} loading={busy} label={busy ? t("settingUp") : isGuardian ? t("createAndStart") : t("createAccount")} />
+        <MobileButton onPress={() => void submit()} disabled={busy} loading={busy} label={busy ? t("settingUp") : t("createAccount")} />
         <MobileButton variant="outline" onPress={onBack} testID="auth-invite-back-to-sign-in" label={t("backToSignIn")} />
       </View>
     </View>
