@@ -19,18 +19,18 @@ production or a device.
 
 | Request | Status | Backend order | Final name or difference |
 | --- | --- | --- | --- |
-| R1 listening stimulus | In progress | CR-A | `payload.stimulus` as requested |
+| R1 listening stimulus | Merged | CR-A | `payload.stimulus` as requested |
 | R2 rhythm calibration | Merged | C6 | `bankedResponse.status = "uncalibrated"` |
 | R3 practice runner | Merged; returns 503 until the runner is configured | CR-B | route as requested, plus `sourceDigest`; see R3 |
-| R4 domain draft restore | In progress | C5, CR-A | resume field is `taskSupport.drafts[stepId]`, not `taskDrafts` |
-| R5 work receipt | Merged, two fields in progress | C5, CR-A | `workReceipt.status`, not `receipt.disposition` |
+| R4 domain draft restore | Merged | C5, CR-A | resume field is `taskSupport.drafts[stepId]`, not `taskDrafts` |
+| R5 work receipt | Merged | C5, CR-A | `workReceipt.status`, not `receipt.disposition` |
 | R6 kindergarten artifacts | Merged; no photo upload path | C13 | `artifactRef` is a `learner-work/v1` reference; see R6 |
 | R7 homework confirmation | Merged | C18 | confirm is `POST …/homework/:assignmentId/confirmation`; see R7 |
 | R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
 | R10 Today resume target | Merged, opt-in per request | CR-C | `target.resume` and `target.rewards`; see R10 |
 | R11 secondary evidence forms | Not started | C17, C8, C22–C24 | waits on C9 |
-| R12 unscored skip or defer | In progress | C6, CR-A | on `POST …/answer`, not a new route |
+| R12 unscored skip or defer | Merged | C6, CR-A | on `POST …/answer`, not a new route |
 | R13 generated studio task | In progress | C9 | `studioTask`, contract `aivo.studio-task.v1` as requested |
 | R14 studio response, review, resume | Not started | C16, C17 | stored through the existing draft and answer routes; see R14 |
 | R15 kindergarten follow-ups | Open | none yet | see R15 |
@@ -94,23 +94,50 @@ of type `LearnerWorkReceipt` from `@aivo/lesson-shell/client`:
   countsTowardMastery, reasonCode, recordedAt }
 ```
 
+plus two optional fields:
+
+```
+assistance?: "none" | "cue" | "worked_example" | "partner" | "observation"
+inputMode?: "tap" | "type" | "pen" | "voice" | "aac" | "switch" | "partner"
+          | "look" | "draw" | "ink"
+```
+
 Differences from the request:
 
 - The field is `status`, not `disposition`. Show "independent" wording only
   when `status === "independent"`.
-- `workRef` is not a single string. Use `attemptKey` to name a submission and
-  `workDigest` plus `revision` to name the saved work.
-- `assistance` (`"none" | "cue" | "worked_example" | "partner" |
-  "observation"`) and `inputMode` are being added as optional fields under
-  CR-A. Until they merge, treat a missing `assistance` as unknown, not as
-  `"none"`.
+- There is no `workRef`. Use `attemptKey` to name a submission, and `revision`
+  plus `workDigest` to name saved work.
 - `"self_reported"` is not added to this enum. See R9.
 
-A receipt is absent on a verdict stored before this contract existed. Today it
-is also absent on a whole-learner `not_yet` verdict, and it has not been
-confirmed on a banked repair request; CR-A is closing both. The
-web-local runtime under `apps/web/src/app/api/lesson-shell` parses `work` and
-drops it, so a missing `workReceipt` means "not saved by this runtime".
+`assistance` is one value, the strongest the server recorded for the step:
+
+| Value | Set when the server recorded |
+| --- | --- |
+| `worked_example` | a complete model or answer reveal, an explainer narration of this item, or a solve-together verdict |
+| `cue` | a hint rung, an answer after feedback on a miss, a strategy prompt or partial model |
+| `observation` | an adult-observation record |
+| `partner` | adult co-learning on this item, or `inputMode: "partner"` on the answer |
+| `none` | none of the above |
+
+- **A missing `assistance` means unknown, never none.** It is absent on old
+  receipts, on draft receipts, and on held attempts where the session's own
+  records show no help.
+- `independent` is never returned when assistance is `cue` or
+  `worked_example`.
+- **`partner` alone does not lower the status.** Partner-entered input is
+  treated as an access route and scores like a tap, so a partner-entered
+  correct answer can be `independent` with `assistance: "partner"`. If the
+  screen should not say "independent" in that case, check both fields.
+- `inputMode` is the answer body's value. Both clients send `"tap"` for every
+  domain response today; send the real mode.
+
+A receipt is now present on every answer response, including a banked repair
+request, a whole-learner `not_yet`, an access barrier, a movement step and the
+unscored alternate. It is still absent on the replay of a verdict stored before
+the field existed. The web-local runtime under
+`apps/web/src/app/api/lesson-shell` parses `work` and drops it, so a missing
+`workReceipt` there means "not saved by this runtime".
 
 ### R8. Homework coach response shape
 
@@ -422,6 +449,98 @@ Telling the three kinds apart, with `kEvidenceKind(receipt)` or directly:
 No mastery is awarded for a drawing, a stroke count, recognition confidence, a
 deferral, an access failure or an observation.
 
+### R1. Listening stimulus (CR-A)
+
+A CAD-NOTE item (and LING-L) may carry
+
+```
+payload.stimulus?: { kind: "audio"; url: string; transcriptText?: string }
+```
+
+Read it from `lesson.steps[i].domainTask.payload.stimulus` on prepare, on
+`GET /:sessionId`, on resume and on the domain-item serve route, or with
+`domainTaskStimulusOf(payload)` from `@aivo/lesson-shell/client`.
+
+- `url` must be an absolute https URL. Relative paths are refused.
+- The server never builds a stimulus and never derives one from the key. It
+  refuses a URL or transcript that names the keyed note as a word, and leaves
+  such a stimulus off the served payload. It cannot check the audio itself or
+  another name for the same note.
+- When the stimulus is absent, show the "isn't available" state and send the
+  unscored alternate from R12 with reason `stimulus_unavailable`.
+- A scored note answer sent to an item with no stimulus now comes back
+  `result: "recorded"`, `reasonCode: "stimulus_missing"`, never correct or
+  incorrect. **Today's web and mobile clients will see this on the seeded note
+  starter**, which has no stimulus.
+
+### R4. Domain-task draft restore (C5, CR-A)
+
+`PUT /api/learning/lesson-shell/:sessionId/task-draft` with a plain `draft` now
+saves on every banked domain step (a step with `domainTask.itemRef`):
+
+```
+{ stepId, binding: { itemKey, itemVersion, planVersion }, baseRevision,
+  stage: null, draft: { … }, work? }
+```
+
+- `draft` is the partial `domainResponse.value` for the step's schema, such as
+  `{ route: [...] }`, `{ answers: {...} }`, `{ text }` or `{ program }`. It is
+  stored and returned exactly as sent.
+- `stage` must be null or omitted on these steps. Send the full `binding`
+  including `itemKey` and `itemVersion`.
+- 200: `{ saved, replayed, revision, savedAt, receipt }` with
+  `receipt.status: "draft"`.
+
+Restore from `taskSupport.drafts[stepId] = { revision, stage, draft, savedAt,
+itemKey, itemVersion, planVersion, work?, submission? }` on
+`GET /:sessionId` and on prepare with `resumeSessionId`; `taskSupport.work[stepId]`
+is the receipt. There is no `taskDrafts` field. Restore when the step is current
+and the receipt status is `draft`. On `conflict`, show the saved work but do not
+apply it.
+
+Two exceptions:
+
+- **Whole-learner steps hold no draft** (HAR-\*, VIG-\* and the whole-learner
+  pack schemas): 409 `work_not_available_for_step`.
+- **A map draft equal to the served starter is refused**: 409
+  `draft_is_served_starter`. The server cannot tell an untouched starter from a
+  deliberately assembled identical route. To save a route the learner really
+  built in that order, send `work` with at least one `placement` or `selection`
+  part in the same request. Empty, partial and reordered itineraries save
+  normally.
+
+Other errors: 400 `invalid_task_draft`; 409 `stale_cursor`,
+`stale_task_binding`, `draft_conflict`, `not_a_task_support_step` (a step with
+no banked item and no `work`), `lesson_completed`; 413 `draft_too_large`.
+
+### R12. Unscored skip or defer (C6, CR-A)
+
+Delivered on `POST /api/learning/lesson-shell/:sessionId/answer`. There is no
+`/defer` route.
+
+```
+{ stepId, response: {}, hintsUsed, clientEventId, inputMode,
+  domainResponse: { schema: <the step's domainTask.schema>, value: {
+    responseVersion: "banked-domain-response@v1", kind: "unscored_alternate",
+    reason: "stimulus_unavailable" | "calibration_unavailable"
+          | "access_need" | "learner_choice" } } }
+```
+
+Helper: `bankedUnscoredAlternate(reason, surface?)`. The request's `"access"`
+reason is `access_need` here.
+
+It is accepted on every step with `domainTask.itemRef`, whatever the schema or
+the state of the bank row. The response is `result: "recorded"`,
+`advance: true`, zero mastery and stars, `bankedResponse.status:
+"unscored_alternate"` and `workReceipt.status: "skipped"`. No attempt is
+counted, no item statistic or mastery evidence is written, and no adult review
+is queued. Replay under the same `clientEventId` returns the same verdict.
+
+- A malformed pass (unknown reason, extra field) comes back with
+  `advance: false` and `bankedResponse.disposition: "repair"`.
+- The session summary gains a `skipped` count. `attempted` no longer includes
+  skipped steps, and a skipped check is not counted as a missed check.
+
 ### R10. Today resume target (CR-C)
 
 Endpoint: `GET /api/learn/plan/today` with `?resume=1` or the header
@@ -498,44 +617,6 @@ until it does. The web BFF calling a running learning-svc over HTTP was not run
 end to end; each side is tested on Postgres separately.
 
 ## Contracts in progress
-
-### R1. Listening stimulus (CR-A)
-
-Target: `payload.stimulus?: { kind: "audio"; url: string; transcriptText?:
-string }` on CAD-NOTE and listening items, never derived from the key. When it
-is absent, submit the unscored alternate described under R12 with reason
-`stimulus_unavailable`. The seeded note starter has no stimulus and none is
-being invented for it.
-
-### R4. Domain-task draft restore (C5 merged, CR-A in progress)
-
-The resume field is `taskSupport.drafts[stepId]` on
-`GET /api/learning/lesson-shell/:sessionId` and on prepare with
-`resumeSessionId`, holding `{ revision, stage, draft, savedAt, … }`.
-`taskSupport.work[stepId]` holds the receipt. There is no `taskDrafts` field.
-
-As merged, `PUT …/task-draft` with a plain `draft` returns 409
-`not_a_task_support_step` for a step that has no task-support schema; it saves
-when the body carries a `work` envelope (`learner-work/v1`). CR-A is extending
-plain `draft` save and restore to every banked domain schema.
-
-### R12. Unscored skip or defer (C6 merged for five families, CR-A in progress)
-
-Delivered on `POST …/answer`, not on a new route. For CAD-NOTE, CAD-BEAT,
-SAGE-COMP, ECHO-COMM and HAR-ID this is merged:
-
-```
-domainResponse: { schema, value: {
-  responseVersion: "banked-domain-response@v1", kind: "unscored_alternate",
-  reason: "stimulus_unavailable" | "calibration_unavailable"
-        | "access_need" | "learner_choice" } }
-```
-
-It advances as `result: "recorded"` with zero mastery, zero stars and
-`bankedResponse.status: "unscored_alternate"`. The request's `"access"` reason
-is `access_need` here. CR-A is extending this to every banked domain schema,
-including ATL-MAP, and confirming that it records a `skipped` work receipt and
-no attempt.
 
 ### R3. Scoped practice runner (CR-B)
 
