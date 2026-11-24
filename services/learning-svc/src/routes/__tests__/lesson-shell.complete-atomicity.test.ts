@@ -163,6 +163,12 @@ function makeDb(opts: {
 
   function makeHandle(sink: RecordedWrite[], isTx: boolean) {
     return {
+      // The completion route reads the discovery release gate
+      // (discovery_brain_gate via readDiscoveryRelease) before touching the
+      // shell; this learner is not registry-managed, so the gate is open.
+      execute: async () => [
+        { managed: false, active_revision_id: null, active_profile_version: null, brain_id: null },
+      ],
       select() {
         return {
           from: (table: unknown) => {
