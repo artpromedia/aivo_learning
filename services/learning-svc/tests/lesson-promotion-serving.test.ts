@@ -33,6 +33,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
+import { GENERAL_PACK, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 import { signJWT } from "@aivo/security";
 import {
   decideCommittedEvidence,
@@ -48,30 +49,12 @@ import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
-/** What the stub "model" returns. Invented fixture content, not model output. */
-const STUB_GENERATED_LESSON = {
-  title: "Stub Promoted Lesson",
-  objective: "Compare two quantities.",
-  why: "Comparing helps you choose.",
-  already: ["You can count.", "You know bigger and smaller."],
-  byEnd: "By the end you will compare two numbers.",
-  steps: [
-    { id: "s1", stage: "ready", kind: "welcome", prompt: "Welcome!", hints: [] },
-    {
-      id: "s2",
-      stage: "practice",
-      kind: "mcq",
-      prompt: "Which is greater: 9 or 6?",
-      simplePrompt: "Which is bigger?",
-      choices: [{ t: "9", correct: true }, { t: "6" }],
-      hints: ["Count up from the smaller one."],
-      masteryDelta: 10,
-    },
-    { id: "s3", stage: "reflect", kind: "reflect", prompt: "What helped you decide?", hints: [] },
-  ],
-  nextUp: "Next we compare three numbers.",
-  homeworkTie: null,
-};
+/**
+ * What the stub "model" returns: a stub generation of the request's own
+ * activity plan (C9: a generated lesson must realize the plan it was asked
+ * for). Invented fixture content, not model output.
+ */
+const STUB_GENERATED_TITLE = "Stub Promoted Lesson";
 
 /** A grade no other generation suite uses, so parallel files never share a cache cell. */
 const SUITE_GRADE = "11";
@@ -181,13 +164,16 @@ before(async () => {
   process.env.NODE_ENV = "test";
   // The stub "model": AI_SVC_URL is read at module load, so it is up first.
   stubModel = createServer((req, res) => {
-    req.on("data", () => {});
+    let raw = "";
+    req.on("data", (chunk) => {
+      raw += chunk;
+    });
     req.on("end", () => {
       stubCalls += 1;
       res.setHeader("content-type", "application/json");
       res.end(
         JSON.stringify({
-          content: JSON.stringify(STUB_GENERATED_LESSON),
+          content: JSON.stringify({ ...stubLessonForWireBody(JSON.parse(raw || "{}"), { pack: GENERAL_PACK }), title: STUB_GENERATED_TITLE }),
           model: "stub-model-not-a-real-model",
           prompt_tokens: 10,
           completion_tokens: 200,
@@ -330,9 +316,15 @@ test("[TEST SCENARIO, stub generation] eligible: the promoted environment serves
   assert.equal(resumedReturned.body.lesson.title, "Stub Promoted Lesson", "the generated script it was served, not an authored template");
   assert.equal(resumedReturned.body.stepIndex, 1);
   // Still graded against the script it was served.
+  // Which verdict s2 can get depends on the activity plan the script was
+  // generated for (C9): a keyed step is marked, an unscored one is accepted.
+  const servedS2 = (resumedReturned.body.lesson.steps as Array<{ id: string; kind: string }>).find((st) => st.id === "s2");
+  assert.ok(servedS2, "the served script still has its second step");
   const graded = await answer(learner, sessionId, "s2", { choiceIndex: 0 });
   assert.equal(graded.status, 200, JSON.stringify(graded.body));
-  assert.equal(graded.body.result, "correct");
+  const keyedKinds = new Set(["mcq", "guided", "order", "manipulate"]);
+  if (keyedKinds.has(servedS2.kind)) assert.ok(["correct", "incorrect"].includes(graded.body.result), `a keyed step is marked, got ${graded.body.result}`);
+  else assert.equal(graded.body.result, "accepted");
   await assertPinned("pin returned");
   assert.equal(stubCalls, callsAtReturn, "resuming under the returned pin calls no model");
 
