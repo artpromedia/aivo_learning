@@ -409,7 +409,8 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     const reopen = Boolean(assignment.authorizedGenerationId) && assignment.profileRevisionPin === resolved.plan.request.profileRevision;
     if (reopen) {
       const [generation] = await db.select().from(lessonStudioGenerations).where(and(eq(lessonStudioGenerations.generationId, assignment.authorizedGenerationId!), eq(lessonStudioGenerations.tenantId, who.tenantId))).limit(1);
-      if (!generation) return refuse({ code: "lesson_generation_withheld", reason: "stored_invalid" });
+      // A pinned resume never generates: a missing record is not found (the runtime's resume_missing).
+      if (!generation) return refuse({ code: "generation_not_found", reason: "resume_missing" });
       const missing = unboundAssets(generation.record as StoredGeneratedLesson, resolved, assignment.stepOccurrences as string[]);
       if (missing) return refuse({ code: "asset_unavailable", reason: "alias_unbound", extra: missing });
       runPlan = pinnedPlan(resolved, generation);

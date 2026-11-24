@@ -59,6 +59,7 @@ import { learnerWorkResumeReceipts } from "./learner-work.js";
 import { servedContentVersion } from "./mastery-observation-contract.js";
 import { taskLedgerOf } from "./task-support/runtime.js";
 import { isWholeLearnerAnySchema } from "./whole-learner-approval.js";
+import { isStudioSessionData, studioTodayResumeEntry } from "./lesson-studio-resume.js";
 
 /** In-progress sessions read per learner (newest first). */
 const MAX_OPEN_SESSIONS = 12;
@@ -302,10 +303,13 @@ async function assignmentStillOpen(
 async function sessionEntry(
   db: any,
   scope: { tenantId: string; learnerId: string },
-  row: { id: string; sessionData: unknown; startedAt: Date | null },
+  row: { id: string; sessionData: unknown; startedAt: Date | null; taskOccurrenceId?: string | null },
   now: Date,
 ): Promise<TodayResumeSource["sessions"][number] | null> {
   const shell = shellOfRow(row);
+  // LS-3: an aivo.lesson.v1 studio session has no lesson-shell state; its
+  // stepId is the child occurrence of the step its journey cursor is on.
+  if (!shell && isStudioSessionData(row.sessionData)) return studioTodayResumeEntry(db, scope, row, now);
   if (!shell || shell.mode !== "lesson" || !isResumable(shell.state, shell.lesson, now)) return null;
   if (shell.entry && !(await assignmentStillOpen(db, scope, shell.entry))) return null;
   const step = shell.lesson.steps[shell.state.stepIndex];
@@ -349,7 +353,7 @@ export async function readTodayResumeSource(
   scope: { tenantId: string; learnerId: string },
   now: Date,
 ): Promise<TodayResumeSource> {
-  const open: Array<{ id: string; sessionData: unknown; startedAt: Date | null }> = await db
+  const open: Array<{ id: string; sessionData: unknown; startedAt: Date | null; taskOccurrenceId?: string | null }> = await db
     .select()
     .from(lessonSessions)
     .where(

@@ -212,8 +212,9 @@ function criteriaCapture(input: StudioReviewInput): { check: StudioReviewCheck; 
       if (rank[ceiling] > rank[best]) best = ceiling;
     });
     coverage[criterion.id] = best;
-    // Practice is never evidence: a criterion only practice can reach is not captured.
-    if (best === "none" || best === "practice") missing.push(index);
+    // A tool that can capture it. A step the host marked as practice still captures the work (its ceiling is
+    // the host's policy, recorded in `coverage`); the model cannot repair a plan the host made practice-only.
+    if (best === "none") missing.push(index);
   });
   return {
     check: missing.length ? { id: "criteria_capture", outcome: "failed", code: "criterion_without_capturing_step", steps: missing } : { id: "criteria_capture", outcome: "passed" },
