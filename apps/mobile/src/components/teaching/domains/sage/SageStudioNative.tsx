@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useTeachingTelemetry, type TeachingCursorProps } from "@mobile/components/teaching/TeachingTelemetry";
-import { Pressable, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "../../../ApprovedType";
 import type { TeachingSegment } from "@aivo/lesson-shell/client";
 import { useTranslations } from "@mobile/i18n";
@@ -52,6 +52,36 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
   const [showAll, setShowAll] = React.useState(false);
   const [draftUndo, setDraftUndo] = React.useState<Record<string, string>>({});
+  const activeTask = cursor.stage === "guided"
+    ? model.guided
+    : cursor.stage === "fresh"
+      ? model.misconception?.fresh ?? model.guided
+      : undefined;
+  const activeTheme = cursor.stage === "fresh"
+    ? model.themes?.find((item) => item.interest === cursor.theme) ?? model.themes?.find((item) => item.interest === "plain")
+    : undefined;
+  const activeDraftKey = activeTask ? `${activeTask.id}:${activeTheme?.interest ?? "plain"}` : "";
+  const activeSeed = activeTheme?.seed ?? activeTask?.draftSeed ?? "";
+  const activeDraftText = activeTask ? cursor.drafts[activeDraftKey] ?? activeSeed : "";
+  const activeHasLearnerWork = activeTask?.action === "draft" &&
+    normalizeDraft(activeDraftText) !== "" &&
+    normalizeDraft(activeDraftText) !== normalizeDraft(activeSeed);
+  const previousDraftWork = React.useRef<{ key: string; hasLearnerWork: boolean } | null>(null);
+  React.useEffect(() => {
+    const previous = previousDraftWork.current;
+    if (
+      activeTask?.action === "draft" &&
+      previous?.key === activeDraftKey &&
+      previous.hasLearnerWork &&
+      !activeHasLearnerWork &&
+      Platform.OS === "ios"
+    ) {
+      AccessibilityInfo.announceForAccessibility?.(sage("draftNeedsChange"));
+    }
+    previousDraftWork.current = activeTask?.action === "draft"
+      ? { key: activeDraftKey, hasLearnerWork: activeHasLearnerWork }
+      : null;
+  }, [activeDraftKey, activeHasLearnerWork, activeTask?.action, sage]);
   const doneCalled = React.useRef(false);
   const setStage = (stage: Stage, beat = 0) => {
     setChoice(null); setFails(0); setClaim(null);
@@ -117,13 +147,13 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
   }
 
   if (cursor.stage === "guided" || cursor.stage === "fresh") {
-    const task = cursor.stage === "guided" ? model.guided : model.misconception?.fresh ?? model.guided;
+    const task = activeTask!;
     const draft = task.action === "draft";
-    const theme = cursor.stage === "fresh" ? model.themes?.find((item) => item.interest === cursor.theme) ?? model.themes?.find((item) => item.interest === "plain") : undefined;
-    const draftKey = `${task.id}:${theme?.interest ?? "plain"}`;
-    const seed = theme?.seed ?? task.draftSeed ?? "";
-    const draftText = cursor.drafts[draftKey] ?? seed;
-    const hasLearnerWork = normalizeDraft(draftText) !== "" && normalizeDraft(draftText) !== normalizeDraft(seed);
+    const theme = activeTheme;
+    const draftKey = activeDraftKey;
+    const seed = activeSeed;
+    const draftText = activeDraftText;
+    const hasLearnerWork = activeHasLearnerWork;
     const checklist = theme?.checklist ?? task.state.board?.checklist ?? [];
     const hint = fails > 0 ? task.hints[Math.min(fails - 1, task.hints.length - 1)] : undefined;
     return <View style={s.wrap} testID={`teaching-studio-${cursor.stage}-${task.id}`}>

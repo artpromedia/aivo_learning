@@ -1,6 +1,6 @@
 import * as React from "react";
 import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
-import { View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 import { generateSageSegment, sageModel } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/sage-generators";
 import { SageStudioNative } from "../SageStudioNative";
@@ -142,6 +142,25 @@ it("ignores whitespace-only edits and requires a normalized change, then undoes"
   expect(next().props.accessibilityState.disabled).toBe(true);
   fireEvent.changeText(input(), "x");
   expect(next().props.accessibilityState.disabled).toBe(false);
+});
+
+it("announces draft guidance when authored work returns to its seed", () => {
+  const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => {});
+  announce.mockClear();
+  try {
+    const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "edit_conventions" }, { segmentId: "draft-guidance" })!;
+    const model = sageModel(segment);
+    const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage: "fresh", beat: 0 }} onDone={() => {}} />);
+    const input = () => api.getByTestId("teaching-draft-input");
+    expect(announce).not.toHaveBeenCalled();
+    fireEvent.changeText(input(), "My own words.");
+    expect(announce).not.toHaveBeenCalled();
+    fireEvent.changeText(input(), model.misconception.fresh.draftSeed);
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith(api.getByTestId("teaching-draft-needs-change").props.children);
+  } finally {
+    announce.mockRestore();
+  }
 });
 
 it.each(["teaching-skip-draft", "teaching-paper-draft"])("%s explicitly skips a draft", (testID) => {
