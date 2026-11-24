@@ -96,6 +96,7 @@ export * from "./support.js";
 export * from "./pilots.js";
 export * from "./help-center.js";
 export * from "./lesson-shell.js";
+export * from "./lesson-studio.js";
 export * from "./adaptive.js";
 export * from "./entry-check.js";
 export * from "./adaptive-teaching.js";

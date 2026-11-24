@@ -40,6 +40,7 @@ import { registerScratchPadRoutes } from "./routes/scratch-pad.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 import { registerLessonShellSupportRoutes } from "./routes/lesson-shell-supports.js";
+import { registerLessonStudioRoutes } from "./routes/lesson-studio.js";
 import { registerLessonEngagementEventRoutes } from "./routes/lesson-engagement-events.js";
 import { registerLessonRepresentationRoutes } from "./routes/lesson-representations.js";
 import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-explanations.js";
@@ -130,6 +131,8 @@ export async function buildApp() {
   registerProgressRoutes(app, db);
   registerLessonShellRoutes(app, db);
   registerLessonShellSupportRoutes(app, db);
+  // LS-3: the aivo.lesson.v1 studio format (LESSON_STUDIO_V1).
+  registerLessonStudioRoutes(app, db);
   registerLessonEngagementEventRoutes(app, db);
   // P4 (D01): representation.v1 — offers, idempotent request, receipt, apply.
   registerLessonRepresentationRoutes(app, db);

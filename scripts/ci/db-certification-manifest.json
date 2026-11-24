@@ -1757,6 +1757,10 @@
         {
           "file": "tests/cre-generated-only-starts.integration.test.ts",
           "minCases": 11
+        },
+        {
+          "file": "tests/ls3-studio-generation.integration.test.ts",
+          "minCases": 13
         }
       ]
     },

@@ -1,4 +1,10 @@
 {
+  "0428_lesson_studio_generations": [
+    { "table": "lesson_studio_step_work" },
+    { "table": "lesson_studio_reviews" },
+    { "table": "lesson_studio_generations" },
+    { "table": "lesson_studio_assignments" }
+  ],
   "0427_homework_completion_evidence": [
     {
       "table": "homework_sessions",

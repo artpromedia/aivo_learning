@@ -1,0 +1,450 @@
+/**
+ * aivo.lesson.v1 studio routes (content discriminator LESSON_STUDIO_V1,
+ * order LS-3): the documents of `@aivo/lesson-studio`, and nothing else.
+ *
+ *   POST /api/learning/lesson-studio/prepare           → aivo.lesson-sequence.v1
+ *   POST /api/learning/lesson-studio/delivery          → aivo.lesson-delivery.v1
+ *   POST /api/learning/lesson-studio/work              → aivo.lesson-work.v1 (load)
+ *   PUT  /api/learning/lesson-studio/work              → aivo.lesson-work.v1 (save)
+ *   POST /api/learning/lesson-studio/check             → aivo.lesson-check.v1
+ *   POST /api/learning/lesson-studio/journey           → aivo.lesson-journey.v1 (load)
+ *   POST /api/learning/lesson-studio/journey/advance   → aivo.lesson-journey.v1 (advance)
+ *
+ * plus one service-only route that authorizes a studio assignment for a
+ * learner (the "internal prepare": the host-authored objective, criteria,
+ * key, plan and resource map), which no learner client calls.
+ *
+ * Every learner route authenticates and authorizes the learner exactly as
+ * the lesson-shell routes do (`checkLearnerAccess`, "write" for a change),
+ * re-reads the consent gate (an approved brain state, a governing profile
+ * whose authority is not withdrawn) and, on prepare, the entitlement and
+ * weekly usage (`resolveSessionAccess`). Every refusal is one of the
+ * fourteen `aivo.lesson-error.v1` codes with its status. A generation, a
+ * step key or an assignment that belongs to another learner or tenant is
+ * answered exactly like one that does not exist (`generation_not_found`).
+ */
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { and, eq } from "drizzle-orm";
+import { learners, lessonStudioAssignments, lessonStudioGenerations } from "@aivo/db";
+import { ALL_TUTOR_KEYS, getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
+import { resolveSessionAccess } from "@aivo/entitlement-runtime";
+import {
+  STUDIO_RESPONSE_MODES,
+  lessonSequenceDocumentSchema,
+  type LessonErrorCode,
+} from "@aivo/lesson-studio";
+import { checkLearnerAccess } from "../lib/tenant.js";
+import { learningRouteLog } from "../lib/route-log.js";
+import { recordLessonServingRefusal } from "../lib/metrics.js";
+import { lessonServingDecision } from "../services/lesson-script-mode.js";
+import { lessonSequenceDocument } from "../services/generated-studio-wire.js";
+import type { StoredGeneratedLesson } from "../services/generated-studio-v1/index.js";
+import {
+  STUDIO_HOST_KEY_CONTRACT,
+  STUDIO_TOOLS_ALL,
+  resolveStudioPlan,
+  studioStepOccurrences,
+  type ResolvedStudioPlan,
+  type StudioAssignmentRow,
+  type StudioPlanRecord,
+} from "../services/lesson-studio-plan.js";
+import {
+  lessonStudioErrorReply,
+  lessonStudioGenerationService,
+  refusalForRuntimeError,
+  rubricDefinition,
+  studioServingReceipt,
+  studioServingRefusal,
+  type LessonStudioRefusal,
+} from "../services/lesson-studio-generation.js";
+import { registerLessonStudioWorkRoutes } from "./lesson-studio-work.js";
+
+const LOOSE = { type: "object", additionalProperties: true } as const;
+const RESPONSES = { 200: LOOSE, 400: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 503: LOOSE };
+export const LESSON_STUDIO_BASE = "/api/learning/lesson-studio" as const;
+
+/* --------------------------------- Shared --------------------------------- */
+
+export function sendRefusal(reply: FastifyReply, refusal: LessonStudioRefusal): FastifyReply {
+  const { status, body } = lessonStudioErrorReply(refusal);
+  return reply.code(status).send(body);
+}
+
+export interface AuthorizedStudioLearner {
+  tenantId: string;
+  learnerId: string;
+  /** The caller acts as the learner (a learner token), not as an adult or a service. */
+  callerIsLearner: boolean;
+  callerIsService: boolean;
+}
+
+/**
+ * The lesson-shell authorization, in this contract's words: no valid caller
+ * is `unauthorized`; a learner the caller may not act for is
+ * `generation_not_found`, the same answer as a learner that does not exist.
+ */
+export async function authorizeStudioLearner(request: FastifyRequest, db: any, learnerId: string, action: "read" | "write"): Promise<AuthorizedStudioLearner | LessonStudioRefusal> {
+  const check = await checkLearnerAccess(request, db, learnerId, action);
+  if (!check.ok) {
+    if (check.status === 401) return { code: "unauthorized" };
+    if (check.unavailable) return { code: "lesson_generation_unavailable", reason: "access_check_unavailable" };
+    return { code: "generation_not_found" };
+  }
+  const role = String((request as { auth?: { role?: string } }).auth?.role ?? "").toUpperCase();
+  return {
+    tenantId: check.access.tenantId,
+    learnerId,
+    callerIsLearner: check.access.relationship === "self" || role === "LEARNER",
+    callerIsService: check.access.relationship === "service",
+  };
+}
+
+export const isRefusal = (value: unknown): value is LessonStudioRefusal =>
+  !!value && typeof value === "object" && "code" in value && !("tenantId" in value) && !("plan" in value && "ok" in value);
+
+/** The step aliases a stored lesson uses that the assignment's resource map no longer authorizes. */
+export function unboundAssets(stored: StoredGeneratedLesson, resolved: ResolvedStudioPlan, occurrences: readonly string[]): { asset: "visual" | "audio" | "instrument"; occurrenceId?: string } | null {
+  const assets = resolved.plan.assets ?? {};
+  for (const [index, step] of stored.lesson.steps.entries()) {
+    const occurrenceId = occurrences[index];
+    if (step.imageAsset && !Object.hasOwn(assets.images ?? {}, step.imageAsset)) return { asset: "visual", ...(occurrenceId ? { occurrenceId } : {}) };
+    if (step.audioAsset && !Object.hasOwn(assets.audio ?? {}, step.audioAsset)) return { asset: "audio", ...(occurrenceId ? { occurrenceId } : {}) };
+    if (step.instrumentRef && !Object.hasOwn(assets.instruments ?? {}, step.instrumentRef)) return { asset: "instrument", ...(occurrenceId ? { occurrenceId } : {}) };
+  }
+  return null;
+}
+
+/**
+ * The plan to reopen an accepted generation with: today's plan, with the
+ * resource map the generation was accepted under. The aliases the lesson
+ * uses must still be authorized (checked first); an alias added since does
+ * not disturb the stored generation's binding.
+ */
+export function pinnedPlan(resolved: ResolvedStudioPlan, generation: { generationId: string; provenance: unknown }): ResolvedStudioPlan {
+  const planAssets = (generation.provenance as { planAssets?: ResolvedStudioPlan["plan"]["assets"] } | null)?.planAssets;
+  return {
+    ...resolved,
+    plan: { ...resolved.plan, request: { ...resolved.plan.request, expectedGenerationId: generation.generationId }, ...(planAssets ? { assets: planAssets } : {}) },
+  };
+}
+
+/** The pins the assignment is served under (the approval version is part of the occurrence pin). */
+export function occurrencePinOf(assignment: Pick<StudioAssignmentRow, "occurrenceId" | "approvalVersion">): string {
+  return assignment.approvalVersion > 1 ? `${assignment.occurrenceId}:a${assignment.approvalVersion}` : assignment.occurrenceId;
+}
+
+export async function resolveForAssignment(db: any, assignment: StudioAssignmentRow, options: { expectedGenerationId?: string } = {}): Promise<ResolvedStudioPlan | LessonStudioRefusal> {
+  const resolved = await resolveStudioPlan(db, assignment, options);
+  if (!resolved.ok) {
+    return { code: resolved.code, reason: resolved.reason, ...(resolved.permitted ? { extra: { permitted: resolved.permitted } } : {}) };
+  }
+  resolved.plan.request.occurrenceId = occurrencePinOf(assignment);
+  return resolved;
+}
+
+/* ------------------------- Internal assignment body ----------------------- */
+
+const PIN = { type: "string", minLength: 1, maxLength: 200, pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$" } as const;
+const TOOLS = { type: "string", enum: [...STUDIO_TOOLS_ALL] } as const;
+const MODES = { type: "array", minItems: 1, maxItems: STUDIO_RESPONSE_MODES.length, uniqueItems: true, items: { type: "string", enum: [...STUDIO_RESPONSE_MODES] } } as const;
+const text = (max: number) => ({ type: "string", minLength: 1, maxLength: max, pattern: "\\S" }) as const;
+const RESOURCE_STATUS = { type: "string", enum: ["ready", "pending", "withdrawn"] } as const;
+const strict = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", additionalProperties: false, required, properties }) as const;
+
+/** The internal prepare's body: the host-authored assignment. */
+const ASSIGNMENT_BODY = strict(
+  {
+    learnerId: { type: "string", format: "uuid" },
+    assignmentId: PIN,
+    occurrenceId: PIN,
+    taskOccurrenceId: { type: "string", format: "uuid" },
+    tutorSlug: { type: "string", minLength: 1, maxLength: 64 },
+    objective: strict(
+      { id: PIN, version: PIN, text: text(900), graphSkillId: { type: ["string", "null"], maxLength: 128 }, standardCodes: { type: "array", maxItems: 12, items: { type: "string", minLength: 1, maxLength: 64 } } },
+      ["id", "version", "text"],
+    ),
+    rubric: strict(
+      {
+        id: PIN,
+        version: PIN,
+        criteria: { type: "array", minItems: 1, maxItems: 12, items: strict({ id: PIN, text: text(450), tools: { type: "array", minItems: 1, maxItems: 7, uniqueItems: true, items: TOOLS } }, ["id", "text"]) },
+        definition: strict({ formId: { type: "string", minLength: 1, maxLength: 200 }, version: { type: "integer", minimum: 1 } }, ["formId", "version"]),
+        allowedModes: MODES,
+      },
+      ["id", "version", "allowedModes"],
+    ),
+    scoring: {
+      type: ["object", "null"],
+      additionalProperties: false,
+      required: ["contract"],
+      properties: {
+        contract: { type: "string", enum: [STUDIO_HOST_KEY_CONTRACT] },
+        quantities: { type: "array", maxItems: 16, items: strict({ referent: { type: "array", minItems: 1, maxItems: 8, items: { type: "string", minLength: 1, maxLength: 80 } }, value: { type: "number" }, unit: { type: "string", maxLength: 40 } }, ["referent", "value"]) },
+        choices: strict({ correct: { type: "array", minItems: 1, maxItems: 10, items: { type: "string", minLength: 1, maxLength: 200 } } }, ["correct"]),
+        sequence: { type: "array", minItems: 2, maxItems: 10, items: { type: "string", minLength: 1, maxLength: 200 } },
+        disclosures: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 200 } },
+      },
+    },
+    plan: strict(
+      {
+        subject: text(160),
+        subjectSlug: { type: "string", pattern: "^[a-z][a-z0-9_-]{0,63}$" },
+        targetGrade: { type: ["string", "null"], maxLength: 12 },
+        stepCount: { type: "integer", minimum: 1, maximum: 8 },
+        allowedTools: { type: "array", minItems: 1, maxItems: 7, uniqueItems: true, items: TOOLS },
+        maxChoices: { type: "integer", minimum: 1, maximum: 12 },
+        language: text(80),
+        audienceBand: text(160),
+        priorEvidence: text(650),
+        supports: { type: "array", maxItems: 12, items: text(260) },
+        sourceMaterials: { type: "array", maxItems: 8, items: strict({ label: text(160), text: { type: "string", minLength: 1, maxLength: 4000 } }, ["label", "text"]) },
+        resources: strict({
+          images: { type: "object", additionalProperties: strict({ status: RESOURCE_STATUS, uri: { type: "string", minLength: 1, maxLength: 2048 }, alt: { type: "string", minLength: 1, maxLength: 512 }, width: { type: "number", exclusiveMinimum: 0 }, height: { type: "number", exclusiveMinimum: 0 } }, ["status", "uri", "alt", "width", "height"]) },
+          audio: {
+            type: "object",
+            additionalProperties: strict(
+              { status: RESOURCE_STATUS, clips: { type: "array", minItems: 1, maxItems: 8, items: strict({ label: { type: "string", minLength: 1, maxLength: 512 }, text: { type: "string", minLength: 1, maxLength: 4000 }, uri: { type: "string", minLength: 1, maxLength: 2048 }, language: { type: "string", minLength: 1, maxLength: 80 } }, ["label"]) } },
+              ["status", "clips"],
+            ),
+          },
+          instruments: { type: "object", additionalProperties: strict({ status: RESOURCE_STATUS, instrument: { type: "object" } }, ["status", "instrument"]) },
+        }),
+        practiceStepIndexes: { type: "array", maxItems: 8, uniqueItems: true, items: { type: "integer", minimum: 0, maximum: 7 } },
+      },
+      ["subject", "subjectSlug", "stepCount", "allowedTools"],
+    ),
+  },
+  ["learnerId", "assignmentId", "occurrenceId", "tutorSlug", "objective", "rubric", "plan"],
+);
+
+interface AssignmentBody {
+  learnerId: string;
+  assignmentId: string;
+  occurrenceId: string;
+  taskOccurrenceId?: string;
+  tutorSlug: string;
+  objective: { id: string; version: string; text: string; graphSkillId?: string | null; standardCodes?: string[] };
+  rubric: { id: string; version: string; criteria?: Array<{ id: string; text: string; tools?: string[] }>; definition?: { formId: string; version: number }; allowedModes: string[] };
+  scoring?: Record<string, unknown> | null;
+  plan: StudioPlanRecord;
+}
+
+/** The learner's prepare body. */
+const PREPARE_BODY = strict(
+  {
+    learnerId: { type: "string", format: "uuid" },
+    assignmentId: PIN,
+    occurrenceId: PIN,
+    taskOccurrenceId: { type: "string", format: "uuid" },
+    /** The generation the client already holds, when it holds one. */
+    expectedGenerationId: { type: "string", minLength: 1, maxLength: 512 },
+    /** Modes the learner asks to work in. Must be within the approved plan; it never widens it. */
+    requestedInputModes: MODES,
+  },
+  ["learnerId"],
+);
+
+interface PrepareBody {
+  learnerId: string;
+  assignmentId?: string;
+  occurrenceId?: string;
+  taskOccurrenceId?: string;
+  expectedGenerationId?: string;
+  requestedInputModes?: string[];
+}
+
+const isTutorKey = (value: string): value is TutorKey => (ALL_TUTOR_KEYS as readonly string[]).includes(value);
+
+/* ---------------------------------- Routes -------------------------------- */
+
+export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void {
+  // ---- Internal: authorize a studio assignment (service callers only) -----
+  app.post(`${LESSON_STUDIO_BASE}/internal/assignments`, {
+    attachValidation: true,
+    schema: { tags: ["LessonStudio"], operationId: "authorizeLessonStudioAssignment", summary: "Authorize an aivo.lesson.v1 studio assignment for a learner (service only)", body: ASSIGNMENT_BODY, response: RESPONSES },
+  }, async (request, reply) => {
+    if ((request as { auth?: { role?: string } }).auth?.role !== "service") return sendRefusal(reply, { code: "unauthorized" });
+    if (request.validationError) return sendRefusal(reply, { code: "invalid_request", reason: "assignment_body_invalid" });
+    const body = request.body as AssignmentBody;
+    if (!isTutorKey(body.tutorSlug)) return sendRefusal(reply, { code: "invalid_request", reason: "unknown_tutor" });
+    const [learner] = await db.select({ id: learners.id, tenantId: learners.tenantId }).from(learners).where(eq(learners.id, body.learnerId)).limit(1);
+    if (!learner) return sendRefusal(reply, { code: "generation_not_found" });
+    if (body.plan.practiceStepIndexes?.some((i: number) => i >= body.plan.stepCount)) return sendRefusal(reply, { code: "invalid_request", reason: "plan_invalid" });
+
+    // The rubric: a registered constructed-response definition, or the host's own criteria.
+    let rubric: Record<string, unknown>;
+    if (body.rubric.definition) {
+      const definition = rubricDefinition({ ...body.rubric, source: "registered_definition", criteria: [] } as never);
+      if (!definition) return sendRefusal(reply, { code: "lesson_generation_unavailable", reason: "definition_not_registered" });
+      rubric = {
+        id: body.rubric.id,
+        version: body.rubric.version,
+        source: "registered_definition",
+        criteria: body.rubric.criteria ?? definition.criteria.map((criterion) => ({ id: criterion.id, text: criterion.statement.slice(0, 450) })),
+        allowedModes: body.rubric.allowedModes,
+        definition: body.rubric.definition,
+      };
+    } else if (body.rubric.criteria?.length) {
+      rubric = { id: body.rubric.id, version: body.rubric.version, source: "host_authored", criteria: body.rubric.criteria, allowedModes: body.rubric.allowedModes };
+    } else {
+      return sendRefusal(reply, { code: "lesson_generation_unavailable", reason: "rubric_missing" });
+    }
+
+    const content = { objective: { ...body.objective, graphSkillId: body.objective.graphSkillId ?? null, standardCodes: body.objective.standardCodes ?? [] }, rubric, scoring: body.scoring ?? null, plan: body.plan as StudioPlanRecord };
+    const result = await db.transaction(async (tx: any) => {
+      const [existing] = await tx
+        .select()
+        .from(lessonStudioAssignments)
+        .where(and(eq(lessonStudioAssignments.tenantId, learner.tenantId), eq(lessonStudioAssignments.learnerId, learner.id), eq(lessonStudioAssignments.assignmentId, body.assignmentId), eq(lessonStudioAssignments.occurrenceId, body.occurrenceId)))
+        .for("update");
+      if (!existing) {
+        const [row] = await tx
+          .insert(lessonStudioAssignments)
+          .values({
+            tenantId: learner.tenantId,
+            learnerId: learner.id,
+            assignmentId: body.assignmentId,
+            occurrenceId: body.occurrenceId,
+            taskOccurrenceId: body.taskOccurrenceId ?? null,
+            tutorSlug: body.tutorSlug,
+            ...content,
+            stepOccurrences: [],
+            createdBy: String((request.headers["x-internal-service"] as string | undefined) ?? "service").slice(0, 64),
+          })
+          .returning();
+        const [bound] = await tx.update(lessonStudioAssignments).set({ stepOccurrences: studioStepOccurrences(row.id, body.plan.stepCount) }).where(eq(lessonStudioAssignments.id, row.id)).returning();
+        return { row: bound, outcome: "created" as const };
+      }
+      const same = JSON.stringify([existing.objective, existing.rubric, existing.scoring ?? null, existing.plan]) === JSON.stringify([content.objective, content.rubric, content.scoring, content.plan]);
+      if (same) return { row: existing, outcome: "unchanged" as const };
+      // A re-authorization: a new approval version (a new occurrence pin, so a fresh generation); the accepted one is superseded.
+      const superseded = Array.isArray(existing.supersededGenerations) ? [...(existing.supersededGenerations as unknown[])] : [];
+      if (existing.authorizedGenerationId) superseded.push({ generationId: existing.authorizedGenerationId, approvalVersion: existing.approvalVersion, lessonSessionId: existing.lessonSessionId, supersededAt: new Date().toISOString() });
+      const [row] = await tx
+        .update(lessonStudioAssignments)
+        .set({
+          ...content,
+          approvalVersion: existing.approvalVersion + 1,
+          stepOccurrences: studioStepOccurrences(existing.id, body.plan.stepCount),
+          authorizedGenerationId: null,
+          lessonSessionId: null,
+          profileRevisionPin: null,
+          supersededGenerations: superseded,
+          taskOccurrenceId: body.taskOccurrenceId ?? existing.taskOccurrenceId,
+          updatedAt: new Date(),
+        })
+        .where(eq(lessonStudioAssignments.id, existing.id))
+        .returning();
+      return { row, outcome: "reauthorized" as const };
+    });
+    return { assignmentId: result.row.assignmentId, occurrenceId: result.row.occurrenceId, approvalVersion: result.row.approvalVersion, outcome: result.outcome };
+  });
+
+  // ---- Prepare / open: the sequence document -------------------------------
+  app.post(`${LESSON_STUDIO_BASE}/prepare`, {
+    attachValidation: true,
+    schema: { tags: ["LessonStudio"], operationId: "prepareLessonStudioSequence", summary: "Open (generating once) the aivo.lesson.v1 sequence of an authorized studio assignment", body: PREPARE_BODY, response: RESPONSES },
+  }, async (request, reply) => {
+    const body = request.body as PrepareBody;
+    if (request.validationError || Boolean(body.taskOccurrenceId) === Boolean(body.assignmentId && body.occurrenceId)) {
+      return sendRefusal(reply, { code: "invalid_request", reason: "prepare_body_invalid" });
+    }
+    const who = await authorizeStudioLearner(request, db, body.learnerId, "write");
+    if (isRefusal(who)) return sendRefusal(reply, who);
+    const scope = and(eq(lessonStudioAssignments.tenantId, who.tenantId), eq(lessonStudioAssignments.learnerId, who.learnerId));
+    const [assignment] = (await db
+      .select()
+      .from(lessonStudioAssignments)
+      .where(
+        body.taskOccurrenceId
+          ? and(scope, eq(lessonStudioAssignments.taskOccurrenceId, body.taskOccurrenceId))
+          : and(scope, eq(lessonStudioAssignments.assignmentId, body.assignmentId!), eq(lessonStudioAssignments.occurrenceId, body.occurrenceId!)),
+      )
+      .limit(1)) as StudioAssignmentRow[];
+    if (!assignment || assignment.status !== "active") return sendRefusal(reply, { code: "generation_not_found" });
+
+    const decision = lessonServingDecision();
+    const refuse = (refusal: LessonStudioRefusal) => {
+      recordLessonServingRefusal({ code: refusal.code, reason: refusal.reason ?? refusal.code, tutorSlug: assignment.tutorSlug });
+      learningRouteLog.logger.info(
+        {
+          event: "lesson_serving_refused",
+          format: "LESSON_STUDIO_V1",
+          code: refusal.code,
+          reason: refusal.reason ?? null,
+          receipt: studioServingReceipt({ decision, tenantId: who.tenantId, tutorSlug: assignment.tutorSlug, refusal: { code: refusal.code, reason: refusal.reason ?? refusal.code } }),
+        },
+        "lesson studio prepare refused",
+      );
+      return sendRefusal(reply, refusal);
+    };
+
+    // Entitlement and weekly usage: the same policy as lesson-shell prepare.
+    const allowUngated = String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
+    if (!who.callerIsService && !allowUngated) {
+      const subjectId = getSubjectsForTutor(assignment.tutorSlug as TutorKey)[0] ?? null;
+      if (subjectId) {
+        const { access } = await resolveSessionAccess(db, { learnerId: who.learnerId, tenantId: who.tenantId, tutorKey: assignment.tutorSlug as TutorKey, subjectId, requestedAt: new Date() });
+        if (!access.allowed) return refuse({ code: "lesson_generation_unavailable", reason: access.denialReason === "quota_exhausted" ? "weekly_limit_reached" : "subscription_needed" });
+      }
+    }
+
+    const resolvedOrRefusal = await resolveForAssignment(db, assignment);
+    if (isRefusal(resolvedOrRefusal)) return refuse(resolvedOrRefusal);
+    const resolved = resolvedOrRefusal;
+    if (body.requestedInputModes?.some((mode) => !(resolved.plan.presentation.inputModes as readonly string[]).includes(mode))) {
+      return refuse({ code: "response_mode_not_permitted", reason: "requested_mode_outside_plan", extra: { permitted: [...resolved.plan.presentation.inputModes] } });
+    }
+
+    const superseded = (Array.isArray(assignment.supersededGenerations) ? assignment.supersededGenerations : []) as Array<{ generationId: string }>;
+    if (body.expectedGenerationId && body.expectedGenerationId !== assignment.authorizedGenerationId) {
+      if (superseded.some((s) => s.generationId === body.expectedGenerationId) && assignment.authorizedGenerationId) {
+        return refuse({ code: "stale_generation", reason: "superseded", extra: { current: { generationId: assignment.authorizedGenerationId } } });
+      }
+      if (!superseded.some((s) => s.generationId === body.expectedGenerationId)) return refuse({ code: "generation_not_found" });
+    }
+
+    const service = lessonStudioGenerationService();
+    let runPlan = resolved;
+    const reopen = Boolean(assignment.authorizedGenerationId) && assignment.profileRevisionPin === resolved.plan.request.profileRevision;
+    if (reopen) {
+      const [generation] = await db.select().from(lessonStudioGenerations).where(and(eq(lessonStudioGenerations.generationId, assignment.authorizedGenerationId!), eq(lessonStudioGenerations.tenantId, who.tenantId))).limit(1);
+      if (!generation) return refuse({ code: "lesson_generation_withheld", reason: "stored_invalid" });
+      const missing = unboundAssets(generation.record as StoredGeneratedLesson, resolved, assignment.stepOccurrences as string[]);
+      if (missing) return refuse({ code: "asset_unavailable", reason: "alias_unbound", extra: missing });
+      runPlan = pinnedPlan(resolved, generation);
+    } else {
+      // A fresh generation (none yet, or the approved profile / access plan changed since): the serving gate first.
+      const gate = studioServingRefusal(decision);
+      if (gate) return refuse(gate);
+    }
+
+    let result;
+    try {
+      result = await service.run({ db, assignment, resolved: runPlan, decision });
+    } catch (err) {
+      return refuse(refusalForRuntimeError(err));
+    }
+    const document = lessonSequenceDocument({
+      plan: runPlan.plan,
+      compiled: result.compiled,
+      stored: { generationId: result.stored.generationId, contentSha256: result.stored.contentSha256 },
+      evidence: result.evidence,
+    });
+    learningRouteLog.logger.info(
+      {
+        event: "lesson_serving_decided",
+        format: "LESSON_STUDIO_V1",
+        outcome: reopen ? "reopened" : result.published ? "published" : "joined",
+        generationId: result.stored.generationId,
+        receipt: studioServingReceipt({ decision, tenantId: who.tenantId, tutorSlug: assignment.tutorSlug, served: { promptVersion: result.calls.at(-1)?.promptVersion ?? null, generationId: result.stored.generationId } }),
+      },
+      "lesson studio sequence served",
+    );
+    return reply.send(lessonSequenceDocumentSchema.parse(document));
+  });
+
+  registerLessonStudioWorkRoutes(app, db);
+}
+
+export type { LessonErrorCode };

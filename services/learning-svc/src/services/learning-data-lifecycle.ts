@@ -47,6 +47,14 @@ export const LEARNING_DATA = [
   ["tutor_outcome_records", s.tutorOutcomeRecords],
   ["tutor_learning_plans", s.tutorLearningPlans],
   ["tutor_agent_outcomes", s.tutorAgentOutcomes],
+  // LS-3 (0428): the aivo.lesson.v1 studio format. The learner's saved step
+  // work, the review records and the accepted generations go before the
+  // assignment record they belong to; all go before lesson_sessions. The
+  // assignment's host-held scoring key is not in its export projection.
+  ["lesson_studio_step_work", s.lessonStudioStepWork],
+  ["lesson_studio_reviews", s.lessonStudioReviews],
+  ["lesson_studio_generations", s.lessonStudioGenerations],
+  ["lesson_studio_assignments", s.lessonStudioAssignments],
   ["lesson_shell_plan_revisions", s.lessonShellPlanRevisions],
   ["lesson_preparation_requests", s.lessonPreparationRequests],
   // B04: comms-owned rows in the shared DB; this lifecycle subscriber

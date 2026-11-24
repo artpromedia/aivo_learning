@@ -890,6 +890,30 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   [
+    "lessonStudioAssignments",
+    "lesson_studio_assignments",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
+    "lessonStudioGenerations",
+    "lesson_studio_generations",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
+    "lessonStudioReviews",
+    "lesson_studio_reviews",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
+    "lessonStudioStepWork",
+    "lesson_studio_step_work",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
     "lessonSupportDecisions",
     "lesson_support_decisions",
     ["learner_id"],

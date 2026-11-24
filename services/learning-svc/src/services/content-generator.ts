@@ -205,6 +205,188 @@ export async function generateLessonContent(params: {
   };
 }
 
+/* ------------------- LESSON_STUDIO_V1 (aivo.lesson.v1) -------------------- */
+
+export const LESSON_STUDIO_CONTENT_TYPE = "LESSON_STUDIO_V1" as const;
+
+/**
+ * ai-svc's `studio` block (`_StudioTurn.view`), parsed. Content-free: typed
+ * outcomes, issue codes, schema paths, rule names, versions and digests.
+ * Nothing in it is lesson text or a value of the request context.
+ */
+export interface LessonStudioBlock {
+  outcome: string;
+  repairEligible: boolean;
+  /** The kit's repair issue codes for a mismatch. */
+  issues: string[];
+  /** `{ path, rule }` pairs: where the reply failed and which rule. */
+  violations: Array<{ path: string; rule: string }>;
+  attempt: number | null;
+  modelCalls: number | null;
+  model: string | null;
+  modelVersion: string | null;
+  modelVersionSource: string | null;
+  providerRequestId: string | null;
+  providerRequestIdSource: string | null;
+  receiptId: string | null;
+  promptVersion: string | null;
+  systemSha256: string | null;
+  userSha256: string | null;
+  systemPromptSha256: string | null;
+  schemaVersion: string | null;
+  schemaSha256: string | null;
+  contentSha256: string | null;
+  canonicalContentSha256: string | null;
+  /** What ai-svc compared the context with, per field (`match` / `not_compared`). */
+  reconciled: Record<string, string>;
+}
+
+const studioStr = (value: unknown): string | null => (typeof value === "string" && value.length > 0 ? value : null);
+const STUDIO_CODE = /^[A-Za-z][A-Za-z0-9_.:-]{0,159}$/;
+
+/** Parse a `studio` block; anything unrecognised is null, never guessed. */
+export function parseLessonStudioBlock(raw: unknown): LessonStudioBlock | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const outcome = studioStr(r.outcome);
+  if (!outcome) return null;
+  const prompt = (r.prompt && typeof r.prompt === "object" ? r.prompt : {}) as Record<string, unknown>;
+  const schema = (r.schema && typeof r.schema === "object" ? r.schema : {}) as Record<string, unknown>;
+  return {
+    outcome,
+    repairEligible: r.repair_eligible === true,
+    issues: Array.isArray(r.issues) ? r.issues.filter((v): v is string => typeof v === "string" && STUDIO_CODE.test(v)).slice(0, 16) : [],
+    violations: Array.isArray(r.violations)
+      ? r.violations
+          .flatMap((v) => {
+            const item = (v ?? {}) as Record<string, unknown>;
+            return typeof item.path === "string" && typeof item.rule === "string" && item.path.length <= 200 && STUDIO_CODE.test(item.rule) ? [{ path: item.path, rule: item.rule }] : [];
+          })
+          .slice(0, 16)
+      : [],
+    attempt: typeof r.attempt === "number" ? r.attempt : null,
+    modelCalls: typeof r.model_calls === "number" ? r.model_calls : null,
+    model: studioStr(r.model),
+    modelVersion: studioStr(r.model_version),
+    modelVersionSource: studioStr(r.model_version_source),
+    providerRequestId: studioStr(r.provider_request_id),
+    providerRequestIdSource: studioStr(r.provider_request_id_source),
+    receiptId: studioStr(r.receipt_id),
+    promptVersion: studioStr(prompt.version),
+    systemSha256: studioStr(prompt.system_sha256),
+    userSha256: studioStr(prompt.user_sha256),
+    systemPromptSha256: studioStr(prompt.system_prompt_sha256),
+    schemaVersion: studioStr(schema.version),
+    schemaSha256: studioStr(schema.sha256),
+    contentSha256: studioStr(r.content_sha256),
+    canonicalContentSha256: studioStr(r.canonical_content_sha256),
+    reconciled: Object.fromEntries(
+      Object.entries((r.reconciled && typeof r.reconciled === "object" ? r.reconciled : {}) as Record<string, unknown>).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].length <= 40,
+      ),
+    ),
+  };
+}
+
+/**
+ * One LESSON_STUDIO_V1 call, as ai-svc answered it. ai-svc makes ONE model
+ * call per request and never repairs; the caller owns the single repair.
+ *
+ *   accepted    200. `content` is the model's reply text, byte for byte.
+ *   repairable  502 with `studio.repair_eligible`: a structural, context or
+ *               quality mismatch. The reply is withheld; `studio.issues`
+ *               carries the kit's repair codes.
+ *   stopped     anything else: a refusal, a safety or privacy denial, a
+ *               cut-off reply, an outage, a digest mismatch (422), a request
+ *               this service built wrongly. Never repaired.
+ */
+export type LessonStudioTurn =
+  | { status: "accepted"; content: string; model: string; studio: LessonStudioBlock; serving: GenerationServing | null }
+  | { status: "repairable"; httpStatus: number; studio: LessonStudioBlock }
+  | { status: "stopped"; httpStatus: number; code: string | null; studio: LessonStudioBlock | null; problems: Array<{ path: string; rule: string }> };
+
+/**
+ * Call ai-svc's `LESSON_STUDIO_V1` branch of `POST /api/ai/generate` through
+ * the same authenticated client as every other generation. `studioRequest`
+ * is the model's user message, exactly (`{ context, repair? }`); the message
+ * digests pin the system and user strings the caller's own builder produced,
+ * and ai-svc sends nothing to a model when its own differ (422).
+ *
+ * Nothing here is logged. The context is instructional text and may carry a
+ * de-identified goal line; it goes in the request body and nowhere else.
+ */
+export async function generateLessonStudioTurn(params: {
+  subject: string;
+  topic: string;
+  gradeTarget: string;
+  deliveryLevel: string;
+  functioningLevel: string;
+  brainContext: Record<string, unknown>;
+  curriculumContext?: Record<string, unknown> | null;
+  responseLanguage?: string;
+  trafficDataClass?: "synthetic";
+  studioRequest: { context: unknown; repair?: { issues: string[] } };
+  studioMessageDigests: { system_sha256: string; user_sha256: string };
+  signal?: AbortSignal;
+  timeoutMs?: number;
+}): Promise<LessonStudioTurn> {
+  const timeoutMs = resolveTimeoutMs(
+    params.timeoutMs,
+    "AI_SVC_STUDIO_GENERATE_TIMEOUT_MS",
+    resolveTimeoutMs(undefined, "AI_SVC_GENERATE_TIMEOUT_MS", DEFAULT_AI_GENERATE_TIMEOUT_MS),
+  );
+  const res = await fetch(`${AI_SVC_URL}/api/ai/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+    signal: buildFetchSignal(timeoutMs, params.signal),
+    body: JSON.stringify({
+      subject: params.subject,
+      topic: params.topic,
+      grade_target: params.gradeTarget,
+      delivery_level: params.deliveryLevel,
+      functioning_level: params.functioningLevel,
+      brain_context: params.brainContext,
+      content_type: LESSON_STUDIO_CONTENT_TYPE,
+      ...(params.curriculumContext ? { curriculum_context: params.curriculumContext } : {}),
+      ...(params.trafficDataClass ? { traffic_data_class: params.trafficDataClass } : {}),
+      ...(params.responseLanguage ? { response_language: params.responseLanguage } : {}),
+      studio_request: params.studioRequest,
+      studio_message_digests: params.studioMessageDigests,
+    }),
+  });
+  let data: unknown = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  const body = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
+  if (res.ok) {
+    const serving = (body.serving && typeof body.serving === "object" ? body.serving : {}) as Record<string, unknown>;
+    const studio = parseLessonStudioBlock(serving.studio);
+    // A 200 without the typed block or the reply text is not an acceptance.
+    if (!studio || studio.outcome !== "accepted" || typeof body.content !== "string") {
+      return { status: "stopped", httpStatus: res.status, code: "lesson_studio_malformed_acceptance", studio, problems: [] };
+    }
+    return { status: "accepted", content: body.content, model: typeof body.model === "string" ? body.model : "", studio, serving: parseGenerationServing(body.serving) };
+  }
+  // FastAPI wraps an HTTPException's detail: `{ detail: { error: { code, studio } } }`
+  // for a typed outcome, `{ detail: { error: "<text>", problems } }` for a 422.
+  const detail = (body.detail && typeof body.detail === "object" ? body.detail : {}) as Record<string, unknown>;
+  const envelope = (detail.error && typeof detail.error === "object" ? detail.error : {}) as Record<string, unknown>;
+  const studio = parseLessonStudioBlock(envelope.studio);
+  if (res.status === 502 && studio?.repairEligible) return { status: "repairable", httpStatus: res.status, studio };
+  const problems = Array.isArray(detail.problems)
+    ? detail.problems
+        .flatMap((p) => {
+          const item = (p ?? {}) as Record<string, unknown>;
+          return typeof item.path === "string" && typeof item.rule === "string" ? [{ path: item.path.slice(0, 200), rule: item.rule.slice(0, 80) }] : [];
+        })
+        .slice(0, 16)
+    : [];
+  return { status: "stopped", httpStatus: res.status, code: studioStr(envelope.code), studio, problems };
+}
+
 /**
  * Serving provenance for one generation, as ai-svc attributed it. The
  * `model` field of the response is an alias and proves nothing about

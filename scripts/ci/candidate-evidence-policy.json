@@ -522,7 +522,8 @@
                 "tests/lesson-serving-mode.test.ts": 12,
                 "tests/lesson-promotion-serving.test.ts": 3,
                 "tests/journey-server-evidence-export.test.ts": 8,
-                "tests/cre-generated-only-starts.integration.test.ts": 11
+                "tests/cre-generated-only-starts.integration.test.ts": 11,
+                "tests/ls3-studio-generation.integration.test.ts": 13
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,

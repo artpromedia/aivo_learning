@@ -98,6 +98,11 @@ function definitionFor(form: { formId: string; version: number }): ConstructedRe
   return (registryOverride ?? constructedResponseRegistry()).get(form.formId, form.version);
 }
 
+/** LS-3: the registry the evidence forms are read against (the test override when one is set), for the lesson studio's scorer. */
+export function constructedDefinitionFor(form: { formId: string; version: number }): ConstructedResponseDefinition | null {
+  return definitionFor(form);
+}
+
 /** The scorer of a step's evidence form when its definition is registered in this build, else null. */
 export function evidenceFormScorer(step: Pick<Step, "evidenceForm">): string | null {
   return step.evidenceForm && definitionFor(step.evidenceForm) ? CONSTRUCTED_RESPONSE_SCORER_VERSION : null;
