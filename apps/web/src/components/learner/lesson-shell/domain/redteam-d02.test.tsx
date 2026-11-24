@@ -25,6 +25,14 @@ const setInput = (el: Element, value: string) => {
   });
 };
 
+const setArea = (el: Element, value: string) => {
+  act(() => {
+    const area = el as HTMLTextAreaElement;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(area, value);
+    area.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+};
+
 const click = async (el: Element) => {
   await act(async () => {
     (el as HTMLButtonElement).click();
@@ -65,12 +73,37 @@ describe("Redteam D02 domain honesty", () => {
   ])("labels Pixel %s execution", async (status, copy) => {
     r = await renderWithIntl(
       <DomainTaskPanel
-        step={step("PIXEL-CODE@v1", { execution: { status, stdout: "from the payload" } })}
+        step={step("PIXEL-CODE@v1", { program: "print(1)", execution: { status, stdout: "from the payload" } })}
         onRespond={vi.fn()}
       />,
     );
     expect(r.container.querySelector('[data-testid="pixel-run-state"]')?.textContent).toBe(copy);
     expect(r.container.querySelector('[data-testid="pixel-run-result"]')?.textContent).toBe("from the payload");
+  });
+
+  it("does not display an execution result without its served program", async () => {
+    r = await renderWithIntl(
+      <DomainTaskPanel
+        step={step("PIXEL-CODE@v1", { execution: { status: "ok", stdout: "1" } })}
+        onRespond={vi.fn()}
+      />,
+    );
+    expect(r.container.querySelector('[data-testid="pixel-run-result"]')).toBeNull();
+  });
+
+  it("identifies the served program and marks its output stale after edits", async () => {
+    r = await renderWithIntl(
+      <DomainTaskPanel
+        step={step("PIXEL-CODE@v1", { program: "print(1)", execution: { status: "ok", stdout: "1" } })}
+        onRespond={vi.fn()}
+      />,
+    );
+    const stale = r.container.querySelector('[data-testid="pixel-run-stale"]');
+    expect(stale).not.toBeNull();
+    expect(stale?.textContent).toBe("");
+    setArea(r.container.querySelector('[data-testid="pixel-editor"]')!, "print(2)");
+    expect(r.container.querySelector('[data-testid="pixel-example-program"]')?.textContent).toBe("print(1)");
+    expect(stale?.textContent).toBe("This output is from the earlier version of the program.");
   });
 
   it("keeps the existing Pixel unavailable message when execution is absent", async () => {
@@ -84,7 +117,7 @@ describe("Redteam D02 domain honesty", () => {
   it("limits Pixel output and announces truncation", async () => {
     const output = "x".repeat(4_100);
     r = await renderWithIntl(
-      <DomainTaskPanel step={step("PIXEL-CODE@v1", { execution: { status: "ok", stdout: output } })} onRespond={vi.fn()} />,
+      <DomainTaskPanel step={step("PIXEL-CODE@v1", { program: "print(1)", execution: { status: "ok", stdout: output } })} onRespond={vi.fn()} />,
     );
     expect(r.container.querySelector('[data-testid="pixel-run-result"]')?.textContent).toHaveLength(4_000);
     expect(r.container.querySelector('[data-testid="pixel-output-truncated"]')?.textContent).toBe("Output was cut short");

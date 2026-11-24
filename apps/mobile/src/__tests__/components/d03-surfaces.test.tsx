@@ -1,6 +1,6 @@
 import { render, fireEvent, act } from "@testing-library/react-native";
 import * as React from "react";
-import { StyleSheet } from "react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
 import { DomainTaskPanel } from "../../components/lessonShellDomain";
 import type { Step } from "@aivo/lesson-shell";
 
@@ -55,9 +55,26 @@ describe("D03 mobile domain surfaces", () => {
     const { getByTestId } = panel("PIXEL-CODE@v1", {});
     expect(getByTestId("pixel-run-unavailable")).toBeTruthy();
   });
+  it("PixelCode does not display an execution result without its served program", () => {
+    const { queryByTestId } = panel("PIXEL-CODE@v1", { execution: { status: "ok", stdout: "hi" } });
+    expect(queryByTestId("pixel-run-result")).toBeNull();
+  });
   it("PixelCode renders execution result", () => {
-    const { getByTestId } = panel("PIXEL-CODE@v1", { execution: { status: "ok", stdout: "hi" } });
+    const { getByTestId } = panel("PIXEL-CODE@v1", { program: "print(1)", execution: { status: "ok", stdout: "hi" } });
     expect(getByTestId("pixel-run-result")).toBeTruthy();
+  });
+  it("PixelCode identifies served program output as stale after edits", () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => {});
+    try {
+      const { getByTestId } = panel("PIXEL-CODE@v1", { program: "print(1)", execution: { status: "ok", stdout: "1" } });
+      expect(getByTestId("pixel-example-program").props.children).toBe("print(1)");
+      fireEvent.changeText(getByTestId("pixel-editor"), "print(2)");
+      expect(getByTestId("pixel-run-stale")).toBeTruthy();
+      expect(announce).toHaveBeenCalledTimes(1);
+      expect(announce).toHaveBeenCalledWith("domain.pixel.outputStale");
+    } finally {
+      announce.mockRestore();
+    }
   });
 
   it("MuseProcess unscored note + share", () => {

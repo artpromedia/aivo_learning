@@ -82,7 +82,7 @@ await click(    [...board.querySelectorAll("button")].at(-1)!);
     expect(q(container, "pixel-run-unavailable")).toBeTruthy();
   });
   it("PixelCode: renders isolated execution result when present", async () => {
-    const { container } = await panel("PIXEL-CODE@v1", { execution: { status: "ok", stdout: "hi" } });
+    const { container } = await panel("PIXEL-CODE@v1", { program: "print(1)", execution: { status: "ok", stdout: "hi" } });
     expect(q(container, "pixel-run-result").textContent).toContain("hi");
   });
 

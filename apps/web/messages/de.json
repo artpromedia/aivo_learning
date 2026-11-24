@@ -31908,7 +31908,9 @@
     },
     "pixel": {
       "codeAria": "Code-Editor",
-      "runUnavailable": "Ausführen ist hier nicht möglich — dein Code bleibt gespeichert."
+      "runUnavailable": "Ausführen ist hier nicht möglich — dein Code bleibt gespeichert.",
+      "exampleRun": "Beispiellauf für das bereitgestellte Programm",
+      "outputStale": "Diese Ausgabe stammt aus der vorherigen Programmversion."
     },
     "muse": {
       "workLabel": "Beschreibe oder gestalte dein Werk",

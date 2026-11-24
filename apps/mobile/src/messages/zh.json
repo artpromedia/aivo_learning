@@ -3148,7 +3148,9 @@
     },
     "pixel": {
       "codeAria": "代码编辑器",
-      "runUnavailable": "——。"
+      "runUnavailable": "——。",
+      "exampleRun": "所提供程序的示例运行",
+      "outputStale": "此输出来自程序的早期版本。"
     },
     "muse": {
       "workLabel": "描述或创作你的作品",

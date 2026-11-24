@@ -5,7 +5,7 @@
  * everything is Pressable/TextInput (switch + keyboard, no drag-only).
  */
 import * as React from "react";
-import { View, StyleSheet } from "react-native";
+import { AccessibilityInfo, Platform, View, StyleSheet } from "react-native";
 import type { DomainTaskCtx } from "./lessonShellDomain";
 import { C as TC } from "@mobile/theme";
 import {
@@ -237,23 +237,36 @@ export function EchoCommSurface({ step, onRespond, submissionPending, t, variant
 
 export function PixelCodeSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { program?: string; goal?: string; execution?: { status?: string; stdout?: string; error?: string } };
-  const [code, setCode] = React.useState(p.program ?? "");
-  const output = p.execution?.stdout || p.execution?.error || "";
-  const runLabel = p.execution?.status === "ok"
+  const program = p.program ?? "";
+  const [code, setCode] = React.useState(program);
+  const execution = typeof p.program === "string" ? p.execution : undefined;
+  const output = execution?.stdout || execution?.error || "";
+  const stale = Boolean(execution && code !== program);
+  const wasStale = React.useRef(false);
+  React.useEffect(() => {
+    if (stale && !wasStale.current && Platform.OS === "ios") {
+      AccessibilityInfo.announceForAccessibility?.(t("domain.pixel.outputStale"));
+    }
+    wasStale.current = stale;
+  }, [stale, t]);
+  const runLabel = execution?.status === "ok"
     ? t("redteamD02.pixel.itRan")
-    : p.execution?.status === "error"
+    : execution?.status === "error"
       ? t("redteamD02.pixel.itError")
-      : p.execution?.status === "timeout"
+      : execution?.status === "timeout"
         ? t("redteamD02.pixel.itStopped")
         : null;
   return (
     <View testID="pixel-code" style={s.card}>
       {p.goal && <Text style={s.prompt}>{p.goal}</Text>}
       <TextInput testID="pixel-editor" value={code} onChangeText={setCode} accessibilityLabel={t("domain.pixel.codeAria")} multiline style={[s.input, s.ta, s.mono]} />
-      {p.execution ? (
+      {execution ? (
         <View>
+          <Text style={s.note}>{t("domain.pixel.exampleRun")}</Text>
+          <Text testID="pixel-example-program" style={s.mono}>{program}</Text>
+          {stale ? <Text testID="pixel-run-stale" accessibilityLiveRegion="polite" style={s.note}>{t("domain.pixel.outputStale")}</Text> : null}
           {runLabel ? <Text testID="pixel-run-state" accessibilityLiveRegion="polite" style={s.note}>{runLabel}</Text> : null}
-          <View testID="pixel-run-result" style={[s.out, p.execution.status === "error" && s.outErr]}>
+          <View testID="pixel-run-result" style={[s.out, execution.status === "error" && s.outErr]}>
             <Text style={s.mono}>{output.slice(0, 4000)}</Text>
           </View>
           {output.length > 4000 ? (
