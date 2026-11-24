@@ -22,8 +22,10 @@ it("does not evaluate a fresh practice draft", () => {
     Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!.call(input, "");
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  act(() => (host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement).click());
-  expect(host.querySelector('[data-testid="teaching-studio"]')?.getAttribute("data-stage")).toBe("done");
+  const next = host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement;
+  expect(next.disabled).toBe(true);
+  expect(host.querySelector('[data-testid="teaching-draft-needs-change"]')).not.toBeNull();
+  expect(host.querySelector('[data-testid="teaching-studio"]')?.getAttribute("data-stage")).toBe("fresh");
   expect(onTeachingEvent).not.toHaveBeenCalled();
 });
 
@@ -73,8 +75,13 @@ it.each(cases)("renders %s %s through guided, repair and fresh without scoring",
   click("teaching-claim-no");
   click("teaching-reteach");
   click("teaching-your-turn");
-  if (model.misconception.fresh.action === "draft") expect(host.querySelector('[data-testid="teaching-draft-input"]')).not.toBeNull();
-  else click(`teaching-choice-${model.misconception.fresh.correct}`);
+  if (model.misconception.fresh.action === "draft") {
+    const input = host.querySelector('[data-testid="teaching-draft-input"]') as HTMLTextAreaElement;
+    act(() => {
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!.call(input, "A learner-authored idea.");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  } else click(`teaching-choice-${model.misconception.fresh.correct}`);
   click("teaching-guided-next");
   expect(props.onDone).not.toHaveBeenCalled();
   click("teaching-done");
@@ -106,6 +113,38 @@ it.each(cases.slice(-4))("saves and restores empty and authored %s practice draf
   api.edit("My own draft keeps my words."); api.remount(); expect(api.input().value).toBe("My own draft keeps my words.");
   expect(api.props.onDone).not.toHaveBeenCalled();
   api.click("teaching-guided-next"); api.click("teaching-done"); expect(api.props.onDone).toHaveBeenCalledTimes(1);
+});
+
+it("ignores whitespace-only edits and requires a normalized change, then undoes", () => {
+  const api = draftSetup("revision_lab", "WRITE-12", "edit_conventions");
+  api.fresh();
+  const next = () => host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement;
+  const seed = api.model.misconception.fresh.draftSeed;
+  expect(api.input().value).toBe(seed);
+  expect(next().disabled).toBe(true);
+  expect(host.querySelector('[data-testid="teaching-draft-needs-change"]')).not.toBeNull();
+  api.edit(`${seed}\n`);
+  expect(next().disabled).toBe(true);
+  api.edit(`${seed}   `);
+  expect(next().disabled).toBe(true);
+  api.edit(`${seed} with new words`);
+  expect(next().disabled).toBe(false);
+  api.edit("");
+  expect(next().disabled).toBe(true);
+  api.edit(`${seed} with another change`);
+  expect(next().disabled).toBe(false);
+  api.click("teaching-draft-undo");
+  expect(api.input().value).toBe("");
+  expect(next().disabled).toBe(true);
+  api.edit("x");
+  expect(next().disabled).toBe(false);
+});
+
+it.each(["teaching-skip-draft", "teaching-paper-draft"])("%s records an explicit skip rather than learner work", (testId) => {
+  const api = draftSetup("revision_lab", "WRITE-12", "edit_conventions");
+  api.fresh();
+  api.click(testId);
+  expect(api.props.onDone).not.toHaveBeenCalled();
 });
 
 it("switches only the fresh writing topic and retains a separate draft for plain and interest themes", () => {

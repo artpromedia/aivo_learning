@@ -4235,6 +4235,10 @@
             "englishStudy": "Estudio de palabras y escritura en inglés",
             "units": "Partes de la palabra",
             "draftLabel": "Tu borrador de práctica",
+            "draftNeedsChange": "Cambia el texto inicial con tus propias palabras o elige una opción.",
+            "undoDraft": "Deshacer",
+            "skipDraft": "Omitir esta actividad",
+            "paperDraft": "Lo hice en papel",
             "localDraftNote": "Solo para practicar; no se envía para revisión. El guardado local puede permitirte volver a este borrador durante esta sesión.",
             "draftChecklist": "Relee tu borrador",
             "sourceLabel": "Fuente de práctica",
@@ -4266,6 +4270,8 @@
             "fresh": "Probar un ejemplo nuevo",
             "choices": "Elige una respuesta",
             "hint": "Mostrar una pista",
+            "showMeHow": "Muéstrame cómo",
+            "skipQuestion": "Omitir esta actividad",
             "notice": "Observa el razonamiento.",
             "lookAgain": "Compara tu elección con la explicación.",
             "continue": "Continuar",
@@ -24956,6 +24962,11 @@
       "next": "Pregunta siguiente",
       "saveForLater": "📌 Guardar para después",
       "markDone": "✓ Terminé esta",
+      "studioWhichSubject": "¿De qué asignatura se trata?",
+      "studioNeutralCue": "¿Qué parte puedes empezar?",
+      "studioSubjectClarification": "Elige una asignatura para personalizar este espacio.",
+      "studioSubjectOptions": "Opciones de asignatura",
+      "studioTryTogether": "Intentémoslo juntos",
       "worksheetLabel": "Tu hoja de trabajo",
       "worksheetTitle": "Mi hoja de trabajo",
       "itemLabel": "P{n}",
@@ -31903,7 +31914,9 @@
     },
     "pixel": {
       "codeAria": "Editor de código",
-      "runUnavailable": "Ejecutar no está disponible aquí — tu código se guarda igualmente."
+      "runUnavailable": "Ejecutar no está disponible aquí — tu código se guarda igualmente.",
+      "exampleRun": "Ejecución de ejemplo del programa proporcionado",
+      "outputStale": "Esta salida pertenece a una versión anterior del programa."
     },
     "muse": {
       "workLabel": "Describe o crea tu pieza",
@@ -31921,7 +31934,20 @@
       "compareLabel": "¿En qué coinciden o difieren las fuentes?"
     },
     "atlas": {
-      "textAlt": "Pasos en texto (sin mapa)"
+      "textAlt": "Pasos en texto (sin mapa)",
+      "emptyItinerary": "Aún no hay paradas. Añádelas en el orden del viaje.",
+      "availableStops": "Paradas disponibles",
+      "itinerary": "Itinerario",
+      "add": "Añadir",
+      "addStop": "Añadir {label}",
+      "remove": "Quitar",
+      "removeStop": "Quitar {label}",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "moveStopUp": "Subir {label}",
+      "moveStopDown": "Bajar {label}",
+      "clear": "Borrar",
+      "undo": "Deshacer"
     },
     "cadence": {
       "beatPrompt": "Toca {count} veces al ritmo",

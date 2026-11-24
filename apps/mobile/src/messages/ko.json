@@ -1672,6 +1672,10 @@
             "englishStudy": "영어 단어와 글자 학습",
             "units": "단어의 부분",
             "draftLabel": "연습용 초안",
+            "draftNeedsChange": "시작 문장을 자신의 말로 바꾸거나 아래 선택지를 고르세요.",
+            "undoDraft": "실행 취소",
+            "skipDraft": "이 항목 건너뛰기",
+            "paperDraft": "종이에 했어요",
             "localDraftNote": "연습용이며 검토를 위해 전송되지 않습니다. 로컬 저장이 가능하면 이 세션 중에 초안으로 돌아올 수 있습니다.",
             "draftChecklist": "초안 다시 읽기",
             "sourceLabel": "연습 자료",
@@ -1701,6 +1705,8 @@
             "guided": "함께 해 보기",
             "fresh": "새 예시로 해 보기",
             "hint": "힌트 보기",
+            "showMeHow": "어떻게 하는지 보여 주세요",
+            "skipQuestion": "이 항목 건너뛰기",
             "notice": "추론 과정에 주목하세요.",
             "lookAgain": "선택한 답과 설명을 비교하세요.",
             "continue": "계속하기",
@@ -3148,7 +3154,9 @@
     },
     "pixel": {
       "codeAria": "코드 편집기",
-      "runUnavailable": "여기서는 실행할 수 없어 — 코드는 그래도 저장돼."
+      "runUnavailable": "여기서는 실행할 수 없어 — 코드는 그래도 저장돼.",
+      "exampleRun": "제공된 프로그램의 예시 실행",
+      "outputStale": "이 출력은 프로그램의 이전 버전에서 나온 결과입니다."
     },
     "muse": {
       "workLabel": "작품을 설명하거나 만들어 봐",
@@ -3166,7 +3174,20 @@
       "compareLabel": "두 자료가 어디서 같고 어디서 달라?"
     },
     "atlas": {
-      "textAlt": "글 단계 (지도 없이)"
+      "textAlt": "글 단계 (지도 없이)",
+      "emptyItinerary": "아직 경유지가 없습니다. 이동할 순서대로 추가하세요.",
+      "availableStops": "이용 가능한 장소",
+      "itinerary": "경로",
+      "add": "추가",
+      "addStop": "{label} 추가",
+      "remove": "삭제",
+      "removeStop": "{label} 삭제",
+      "moveUp": "위로",
+      "moveDown": "아래로",
+      "moveStopUp": "{label} 위로",
+      "moveStopDown": "{label} 아래로",
+      "clear": "지우기",
+      "undo": "실행 취소"
     },
     "cadence": {
       "beatPrompt": "박자에 맞춰 {count}번 탭 해",
@@ -3432,7 +3453,12 @@
       "showOriginalWording": "활동지 원문 보기",
       "verbatimWorksheetNote": "활동지 원문 텍스트",
       "studioGoGuided": "안내 단계 해보기",
-      "studioGoAttempt": "내 답 적어보기"
+      "studioGoAttempt": "내 답 적어보기",
+      "studioWhichSubject": "어떤 과목인가요?",
+      "studioNeutralCue": "어떤 부분부터 시작할 수 있나요?",
+      "studioSubjectClarification": "과목을 선택해 이 작업 공간을 맞춰 보세요.",
+      "studioSubjectOptions": "과목 선택지",
+      "studioTryTogether": "함께 해보기"
     }
   }
 }

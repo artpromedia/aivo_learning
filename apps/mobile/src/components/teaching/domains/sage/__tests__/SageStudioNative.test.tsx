@@ -1,6 +1,6 @@
 import * as React from "react";
 import { TeachingTelemetryProvider } from "@mobile/components/teaching/TeachingTelemetry";
-import { View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import { fireEvent, render } from "@testing-library/react-native";
 import { generateSageSegment, sageModel } from "../../../../../../../../packages/lesson-shell/src/teaching/domains/sage-generators";
 import { SageStudioNative } from "../SageStudioNative";
@@ -38,7 +38,9 @@ it("does not evaluate a fresh practice draft", () => {
   </TeachingTelemetryProvider>);
   fireEvent.changeText(api.getByTestId("teaching-draft-input"), "");
   fireEvent.press(api.getByTestId("teaching-guided-next"));
-  expect(api.getByTestId("teaching-studio-done")).toBeTruthy();
+  expect(api.getByTestId("teaching-guided-next").props.accessibilityState.disabled).toBe(true);
+  expect(api.getByTestId("teaching-draft-needs-change")).toBeTruthy();
+  expect(api.queryByTestId(/teaching-studio-done/)).toBeNull();
   expect(onTeachingEvent).not.toHaveBeenCalled();
 });
 
@@ -90,7 +92,7 @@ it.each(cases)("%s %s models, guides, repairs and continues only on Done", (kind
   fireEvent.press(api.getByTestId("teaching-claim-no"));
   fireEvent.press(api.getByTestId("teaching-reteach"));
   fireEvent.press(api.getByTestId("teaching-your-turn"));
-  if (model.misconception.fresh.action === "draft") expect(api.getByTestId("teaching-draft-input")).toBeTruthy();
+  if (model.misconception.fresh.action === "draft") fireEvent.changeText(api.getByTestId("teaching-draft-input"), "A learner-authored idea.");
   else fireEvent.press(api.getByTestId(`teaching-choice-${model.misconception.fresh.correct}`));
   fireEvent.press(api.getByTestId("teaching-guided-next"));
   expect(onDone).not.toHaveBeenCalled();
@@ -113,6 +115,61 @@ it.each(cases.slice(-4))("restores empty and authored %s drafts from the session
   fireEvent.changeText(api.getByTestId("teaching-draft-input"), "My words stay in my draft."); api.unmount(); api = render(<SageStudioNative {...props} />);
   expect(api.getByTestId("teaching-draft-input").props.value).toBe("My words stay in my draft.");
   expect(onDone).not.toHaveBeenCalled(); press("teaching-guided-next"); press("teaching-done"); expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+it("ignores whitespace-only edits and requires a normalized change, then undoes", () => {
+  const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "edit_conventions" }, { segmentId: "draft-undo" })!;
+  const model = sageModel(segment);
+  const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage: "fresh", beat: 0 }} onDone={() => {}} />);
+  const input = () => api.getByTestId("teaching-draft-input");
+  const next = () => api.getByTestId("teaching-guided-next");
+  const seed = model.misconception.fresh.draftSeed;
+  expect(input().props.value).toBe(seed);
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  expect(api.getByTestId("teaching-draft-needs-change")).toBeTruthy();
+  fireEvent.changeText(input(), `${seed}\n`);
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  fireEvent.changeText(input(), `${seed}   `);
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  fireEvent.changeText(input(), `${seed} with new words`);
+  expect(next().props.accessibilityState.disabled).toBe(false);
+  fireEvent.changeText(input(), "");
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  fireEvent.changeText(input(), `${seed} with another change`);
+  expect(next().props.accessibilityState.disabled).toBe(false);
+  fireEvent.press(api.getByTestId("teaching-draft-undo"));
+  expect(input().props.value).toBe("");
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  fireEvent.changeText(input(), "x");
+  expect(next().props.accessibilityState.disabled).toBe(false);
+});
+
+it("announces draft guidance when authored work returns to its seed", () => {
+  const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => {});
+  announce.mockClear();
+  try {
+    const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "edit_conventions" }, { segmentId: "draft-guidance" })!;
+    const model = sageModel(segment);
+    const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage: "fresh", beat: 0 }} onDone={() => {}} />);
+    const input = () => api.getByTestId("teaching-draft-input");
+    expect(announce).not.toHaveBeenCalled();
+    fireEvent.changeText(input(), "My own words.");
+    expect(announce).not.toHaveBeenCalled();
+    fireEvent.changeText(input(), model.misconception.fresh.draftSeed);
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith(api.getByTestId("teaching-draft-needs-change").props.children);
+  } finally {
+    announce.mockRestore();
+  }
+});
+
+it.each(["teaching-skip-draft", "teaching-paper-draft"])("%s explicitly skips a draft", (testID) => {
+  const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "edit_conventions" }, { segmentId: testID })!;
+  const onDone = jest.fn();
+  const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage: "fresh", beat: 0 }} onDone={onDone} />);
+  fireEvent.press(api.getByTestId(testID));
+  expect(api.getByTestId("teaching-studio-done")).toBeTruthy();
+  expect(onDone).not.toHaveBeenCalled();
 });
 
 it("changes only the fresh topic and restores each plain or interest draft independently", () => {

@@ -40,13 +40,13 @@ const surfaces = [
   { schema: "CHR-SEQ@v1", root: "chrono-seq", payload: { events: ["B", "A"] }, keys: ["order"] },
   { schema: "CHR-SRC@v1", root: "chrono-src", payload: { sources: [{ id: "a", title: "Source A" }] }, keys: ["comparison", "sourceIds"] },
   { schema: "ATL-MAP@v1", root: "atlas-map", payload: { routeNodes: [{ id: "a", label: "A" }] }, keys: ["route"] },
-  { schema: "CAD-BEAT@v1", root: "cadence-beat", payload: { beats: 1 }, keys: ["tapOffsetsMs"] },
-  { schema: "CAD-NOTE@v1", root: "cadence-note", payload: { notes: ["C", "E"] }, keys: ["notes"] },
+  { schema: "CAD-BEAT@v1", root: "cadence-beat", payload: { beats: 1 }, keys: ["latencyMs", "tapOffsetsMs"] },
+  { schema: "CAD-NOTE@v1", root: "cadence-note", payload: { notes: ["C", "E"], stimulus: { url: "https://example.test/note.mp3" } }, keys: ["noteId"] },
   { schema: "VIG-HLTH@v1", root: "vigor-health", payload: { topic: "Rest", choices: ["early", "late"] }, keys: ["choice", "note", "participation"] },
   { schema: "FRG-OUT@v1", root: "forge", payload: { sections: ["intro"] }, keys: ["build", "revise", "testNote"] },
   { schema: "FRG-PROC@v1", root: "forge", payload: { steps: ["first"] }, keys: ["build", "revise", "testNote"] },
   { schema: "COMP-SEQ@v1", root: "compass-seq", payload: { steps: ["wake", "eat"] }, keys: ["order"] },
-  { schema: "HAR-ID@v1", root: "harmony-feelings", payload: { items: [{ id: "f1", label: "happy" }], multiAnswer: true, shareSkippable: true }, keys: ["selected"] },
+  { schema: "HAR-ID@v1", root: "harmony-feelings", payload: { items: [{ id: "f1", label: "happy" }], multiAnswer: true, shareSkippable: true }, keys: ["ids"] },
   { schema: "LING-L@v1", root: "lingua-surface", payload: { prompt: "Listen", targetUtterance: "hola" }, keys: ["text"] },
   { schema: "LING-R@v1", root: "lingua-surface", payload: { prompt: "Read this" }, keys: ["text"] },
   { schema: "LING-S@v1", root: "lingua-surface", payload: { prompt: "Say hola" }, keys: ["text"] },
@@ -102,14 +102,48 @@ it.each([
 ])("renders one list and Check for $schema and preserves tap-tap response values", async ({ schema, payload, value }) => {
   const onRespond = vi.fn();
   const view = await renderWithIntl(<DomainTaskPanel step={clientStep(schema, payload)} register="prek2" presentationMode="supported" onRespond={onRespond} />);
-  expect(view.container.querySelectorAll("ol")).toHaveLength(1);
-  expect(view.container.querySelectorAll("li")).toHaveLength(2);
+  if (schema === "ATL-MAP@v1") {
+    expect(buttonsNamed(view.container, "Check")[0].disabled).toBe(true);
+    await click(byTestId(view.container, "atlas-add-a"));
+    await click(byTestId(view.container, "atlas-add-b"));
+  } else {
+    expect(view.container.querySelectorAll("ol")).toHaveLength(1);
+    expect(view.container.querySelectorAll("li")).toHaveLength(2);
+    await click(buttonsNamed(view.container, "B, 1")[0]);
+    await click(buttonsNamed(view.container, "A, 2")[0]);
+  }
   expect(buttonsNamed(view.container, "Check")).toHaveLength(1);
-  await click(buttonsNamed(view.container, "B, 1")[0]);
-  await click(buttonsNamed(view.container, "A, 2")[0]);
   await click(buttonsNamed(view.container, "Check")[0]);
   expect(onRespond).toHaveBeenCalledTimes(1);
   expect(onRespond).toHaveBeenCalledWith(value);
+  view.unmount();
+});
+
+it("lets single-switch users add Atlas stops through the available-stop scan controls", async () => {
+  const onRespond = vi.fn();
+  const view = await renderWithIntl(
+    <DomainTaskPanel
+      step={clientStep("ATL-MAP@v1", {
+        routeNodes: [
+          { id: "c", label: "Cedar" },
+          { id: "a", label: "Amber" },
+          { id: "b", label: "Birch" },
+        ],
+      })}
+      register="g35"
+      presentationMode="non_verbal"
+      onRespond={onRespond}
+    />,
+  );
+
+  await click(byTestId(view.container, "atlas-add-scan-next"));
+  await click(byTestId(view.container, "atlas-add-scan-select"));
+  await click(byTestId(view.container, "atlas-add-scan-next"));
+  await click(byTestId(view.container, "atlas-add-scan-select"));
+
+  expect(buttonsNamed(view.container, "Check")[0].disabled).toBe(false);
+  await click(buttonsNamed(view.container, "Check")[0]);
+  expect(onRespond).toHaveBeenCalledWith({ route: ["b", "a"] });
   view.unmount();
 });
 
@@ -134,6 +168,7 @@ async function enterValue(element: HTMLInputElement | HTMLTextAreaElement, value
 
 async function completeSurface(container: HTMLElement, schema: string) {
   const choose = async (id: string) => click(byTestId(container, id));
+  if (schema === "ATL-MAP@v1" && byTestId(container, "atlas-add-a")) await choose("atlas-add-a");
   if (schema === "SAGE-DEC@v1") {
     if (container.querySelector('[data-testid="sage-word-0"]')) await choose("sage-word-0");
     else await enterValue(container.querySelector("textarea") as HTMLTextAreaElement, "cat");
@@ -422,7 +457,7 @@ describe("domain presentation matrix", () => {
     await click(byTestId(view.container, "domain-chunk-next"));
     expect(byTestId(view.container, "sage-answer-1-1").getAttribute("aria-checked")).toBe("true");
     await click([...view.container.querySelectorAll("button")].at(-1)!);
-    expect((onRespond.mock.calls[0][0] as { answers: Record<string, string> }).answers).toEqual({ q0: "yes", q1: "down" });
+    expect((onRespond.mock.calls[0][0] as { answers: Record<string, string> }).answers).toEqual({ "0": "yes", "1": "down" });
     view.unmount();
   });
 

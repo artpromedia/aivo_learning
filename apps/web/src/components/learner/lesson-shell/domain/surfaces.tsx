@@ -9,6 +9,8 @@ import type { SequenceItem } from "../../stage/kit/Sequencer";
 import { controlStyle, targetStyle } from "../../stage/kit/kitStyles";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { DomainTaskCtx } from "./index";
+import { buildSageCompResponse, sageCompQuestionId } from "./sageCompAnswers";
+import { EMPTY_ATLAS_ITINERARY, reduceAtlasItinerary, sortAtlasStops } from "./atlasItinerary";
 import {
   ChoiceTiles,
   ChunkPager,
@@ -86,7 +88,7 @@ export function SageSurface(ctx: DomainTaskCtx) {
   const constructKey = dt.schema.slice(5, 8);
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
   const [selectedWord, setSelectedWord] = React.useState("");
-  const questions = (p.questions as { q: string; choices?: string[] }[] | undefined) ?? [];
+  const questions = (p.questions as { id?: string; q: string; choices?: string[] }[] | undefined) ?? [];
   const words = Array.isArray(p.words) ? (p.words as string[]) : [];
   const target = typeof p.target === "string" ? p.target : ctx.step.prompt ?? "";
   const passage = typeof p.passage === "string" ? p.passage : "";
@@ -196,6 +198,7 @@ export function SageSurface(ctx: DomainTaskCtx) {
             renderPart={(index) => {
               const question = questions[index];
               if (!question) return null;
+              const questionId = sageCompQuestionId(question, index);
               return (
                 <div data-testid={`sage-question-${index}`} style={panelStyle}>
                   <SurfacePrompt register={variant.register}>{question.q}</SurfacePrompt>
@@ -204,11 +207,11 @@ export function SageSurface(ctx: DomainTaskCtx) {
                       variant={variant}
                       legend={question.q}
                       options={question.choices.map((choice) => ({ value: choice, label: choice }))}
-                      value={answers[`q${index}`] ?? ""}
+                      value={answers[questionId] ?? ""}
                       testIdPrefix={`sage-answer-${index}`}
                       onChange={(value) => {
                         if (typeof value === "string") {
-                          setAnswers((state) => ({ ...state, [`q${index}`]: value }));
+                          setAnswers((state) => ({ ...state, [questionId]: value }));
                         }
                       }}
                     />
@@ -216,8 +219,8 @@ export function SageSurface(ctx: DomainTaskCtx) {
                     <DomainTextField
                       register={variant.register}
                       label={question.q}
-                      value={answers[`q${index}`] ?? ""}
-                      onChange={(value) => setAnswers((state) => ({ ...state, [`q${index}`]: value }))}
+                      value={answers[questionId] ?? ""}
+                      onChange={(value) => setAnswers((state) => ({ ...state, [questionId]: value }))}
                     />
                   )}
                 </div>
@@ -238,7 +241,19 @@ export function SageSurface(ctx: DomainTaskCtx) {
             ))
           : null}
         {!dt.scored ? <UnscoredNote /> : null}
-        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ construct: dt.construct, answers })}>
+        <SubmitButton register={variant.register} onClick={() => {
+          if (!isComprehension) {
+            ctx.onRespond({ construct: dt.construct, answers });
+            return;
+          }
+          const responseAnswers = Object.fromEntries(
+            questions.map((question, index) => {
+              const id = sageCompQuestionId(question, index);
+              return [id, answers[id] ?? ""];
+            }),
+          );
+          ctx.onRespond(buildSageCompResponse(dt.construct, responseAnswers));
+        }}>
           {t("check")}
         </SubmitButton>
       </div>
@@ -252,9 +267,10 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
   const td = useTranslations("learningPatterns.domain");
   const td02 = useTranslations("redteamD02");
   const variant = useDomainVariant(ctx);
-  const p = ctx.step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
+  const p = ctx.step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[]; mode?: string };
   const symbols = p.aacBoard ?? p.choices ?? [];
   const [picked, setPicked] = React.useState<string[]>([]);
+  const [choiceId, setChoiceId] = React.useState("");
   const [typedMessage, setTypedMessage] = React.useState("");
   const typedField = (
     <DomainTextField
@@ -268,37 +284,61 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
   return (
     <DomainFrame variant={variant} title={t("echo.boardAria")} prompt={p.prompt ?? ctx.step.prompt} testId="echo-comm">
       <div style={panelStyle}>
-        <ChoiceTiles
-          variant={variant}
-          legend={t("echo.boardAria")}
-          visuallyHiddenLegend
-          options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
-          value={[]}
-          multiple
-          testIdPrefix="echo-symbol"
-          onChange={(next) => setPicked((current) => [...current, ...(Array.isArray(next) ? next : [next])])}
-        />
-        <p data-testid="echo-message-strip" aria-live="polite" role="status" style={{ minHeight: "var(--register-" + variant.register + "-target)", padding: "var(--space-2)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-row)" }}>
-          {picked.join(" ")}
-        </p>
-        <HearButton
-          readAloud={ctx.readAloud}
-          text={picked.join(" ") || p.prompt || ctx.step.prompt || ""}
-          label={td("hearMessage")}
-          register={variant.register}
-          testId="echo-hear-message"
-        />
-        {variant.typingDefault === "behindToggle"
-          ? <TypeInstead defaultShown={false} register={variant.register}>{typedField}</TypeInstead>
-          : typedField}
-        {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
-        <SubmitButton
-          register={variant.register}
-          disabled={!picked.length && !typedMessage.trim()}
-          onClick={() => ctx.onRespond({ message: typedMessage.trim() ? typedMessage : picked.join(" ") })}
-        >
-          {t("send")}
-        </SubmitButton>
+        {p.mode === "comprehension" ? (
+          <>
+            <ChoiceTiles
+              variant={variant}
+              legend={t("echo.boardAria")}
+              options={(p.choices ?? []).map((choice) => ({ value: choice, label: choice }))}
+              value={choiceId}
+              testIdPrefix="echo-comprehension-choice"
+              onHear={ctx.readAloud}
+              onChange={(value) => { if (typeof value === "string") setChoiceId(value); }}
+            />
+            <HearButton
+              readAloud={ctx.readAloud}
+              text={p.prompt ?? ctx.step.prompt ?? ""}
+              label={td("hearMessage")}
+              register={variant.register}
+              testId="echo-hear-prompt"
+            />
+            <SubmitButton register={variant.register} disabled={!choiceId} onClick={() => ctx.onRespond({ choiceId })}>{t("check")}</SubmitButton>
+          </>
+        ) : (
+          <>
+            <ChoiceTiles
+              variant={variant}
+              legend={t("echo.boardAria")}
+              visuallyHiddenLegend
+              options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
+              value={[]}
+              multiple
+              testIdPrefix="echo-symbol"
+              onChange={(next) => setPicked((current) => [...current, ...(Array.isArray(next) ? next : [next])])}
+            />
+            <p data-testid="echo-message-strip" aria-live="polite" role="status" style={{ minHeight: "var(--register-" + variant.register + "-target)", padding: "var(--space-2)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-row)" }}>
+              {picked.join(" ")}
+            </p>
+            <HearButton
+              readAloud={ctx.readAloud}
+              text={picked.join(" ") || p.prompt || ctx.step.prompt || ""}
+              label={td("hearMessage")}
+              register={variant.register}
+              testId="echo-hear-message"
+            />
+            {variant.typingDefault === "behindToggle"
+              ? <TypeInstead defaultShown={false} register={variant.register}>{typedField}</TypeInstead>
+              : typedField}
+            {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
+            <SubmitButton
+              register={variant.register}
+              disabled={!picked.length && !typedMessage.trim()}
+              onClick={() => ctx.onRespond({ message: typedMessage.trim() ? typedMessage : picked.join(" ") })}
+            >
+              {t("send")}
+            </SubmitButton>
+          </>
+        )}
       </div>
     </DomainFrame>
   );
@@ -314,11 +354,13 @@ export function PixelCodeSurface(ctx: DomainTaskCtx) {
     goal?: string;
     execution?: { status?: "ok" | "error" | "timeout"; stdout?: string; error?: string };
   };
-  const [code, setCode] = React.useState(p.program ?? "");
-  const output = p.execution?.stdout || p.execution?.error || "";
-  const runState = p.execution?.status === "ok" ? "pixel.itRan"
-    : p.execution?.status === "error" ? "pixel.itError"
-      : p.execution?.status === "timeout" ? "pixel.itStopped" : null;
+  const program = p.program ?? "";
+  const [code, setCode] = React.useState(program);
+  const execution = typeof p.program === "string" ? p.execution : undefined;
+  const output = execution?.stdout || execution?.error || "";
+  const runState = execution?.status === "ok" ? "pixel.itRan"
+    : execution?.status === "error" ? "pixel.itError"
+      : execution?.status === "timeout" ? "pixel.itStopped" : null;
   return (
     <DomainFrame variant={variant} title={t("pixel.codeAria")} prompt={p.goal ?? ctx.step.prompt} testId="pixel-code">
       <div style={panelStyle}>
@@ -343,16 +385,19 @@ export function PixelCodeSurface(ctx: DomainTaskCtx) {
             }}
           />
         </label>
-        {p.execution ? (
+        {execution ? (
           <>
+            <p>{t("pixel.exampleRun")}</p>
+            <pre data-testid="pixel-example-program" style={{ whiteSpace: "pre-wrap" }}>{program}</pre>
+            <p role="status" data-testid="pixel-run-stale">{code !== program ? t("pixel.outputStale") : ""}</p>
             {runState ? <p role="status" data-testid="pixel-run-state">{td02(runState)}</p> : null}
             <output
               data-testid="pixel-run-result"
               style={{
                 display: "block",
                 padding: "var(--space-3)",
-                color: p.execution.status === "error" ? "var(--status-watch-fg)" : p.execution.status === "timeout" ? "var(--status-warn-fg)" : "var(--status-ok-fg)",
-                background: p.execution.status === "error" ? "var(--status-watch-bg)" : p.execution.status === "timeout" ? "var(--status-warn-bg)" : "var(--status-ok-bg)",
+                color: execution.status === "error" ? "var(--status-watch-fg)" : execution.status === "timeout" ? "var(--status-warn-fg)" : "var(--status-ok-fg)",
+                background: execution.status === "error" ? "var(--status-watch-bg)" : execution.status === "timeout" ? "var(--status-warn-bg)" : "var(--status-ok-bg)",
                 borderRadius: "var(--radius-row)",
                 fontFamily: "var(--font-mono)",
                 whiteSpace: "pre-wrap",
@@ -539,26 +584,77 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
   const variant = useDomainVariant(ctx);
   const p = ctx.step.domainTask!.payload as { routeNodes?: { id: string; label: string }[]; textSteps?: string[] };
   const nodes = p.routeNodes ?? [];
-  const items = nodes.map((node) => ({ id: node.id, label: node.label }));
-  const [order, setOrder] = React.useState(items.map((item) => item.id));
+  const items = sortAtlasStops(nodes);
+  const savedRoute = ctx.task?.resume?.drafts[ctx.step.id]?.draft.route;
+  const restoredRoute = Array.isArray(savedRoute)
+    ? Array.from(new Set(savedRoute.filter((id): id is string => typeof id === "string" && nodes.some((node) => node.id === id))))
+    : [];
+  const [itinerary, dispatch] = React.useReducer(reduceAtlasItinerary, { ...EMPTY_ATLAS_ITINERARY, route: restoredRoute });
   const [scanAnchor, setScanAnchor] = React.useState<number | null>(null);
+  const route = itinerary.route;
+  const availableStops = items.filter((item) => !route.includes(item.id));
   return (
     <DomainFrame variant={variant} title={t("atlas.textAlt")} prompt={ctx.step.prompt} testId="atlas-map">
       <div style={panelStyle}>
-        {nodes.length ? <Sequencer register={variant.register} items={items} order={order} onOrderChange={setOrder} /> : null}
-        {variant.singleSwitch && nodes.length ? (
-          <ScanControls
-            register={variant.register}
-            testId="atlas-map-scan"
-            labels={order.map((id) => items.find((item) => item.id === id)?.label ?? id)}
-            onSelect={(index) => {
-              if (scanAnchor === null) setScanAnchor(index);
-              else {
-                setOrder((current) => swapAt(current, scanAnchor, index));
-                setScanAnchor(null);
-              }
-            }}
-          />
+        {nodes.length > 0 ? (
+          <>
+            <h3 id="atlas-available-stops">{t("atlas.availableStops")}</h3>
+            <ul aria-labelledby="atlas-available-stops">
+              {availableStops.map((item) => (
+                <li key={item.id}>
+                  <span>{item.label}</span>
+                  <button
+                    type="button"
+                    data-testid={`atlas-add-${item.id}`}
+                    aria-label={t("atlas.addStop", { label: item.label })}
+                    onClick={() => dispatch({ type: "add", id: item.id })}
+                  >{t("atlas.add")}</button>
+                </li>
+              ))}
+            </ul>
+            {variant.singleSwitch && availableStops.length ? (
+              <ScanControls
+                register={variant.register}
+                testId="atlas-add-scan"
+                labels={availableStops.map((item) => item.label)}
+                onSelect={(index) => {
+                  const stop = availableStops[index];
+                  if (stop) dispatch({ type: "add", id: stop.id });
+                }}
+              />
+            ) : null}
+            <h3 id="atlas-itinerary">{t("atlas.itinerary")}</h3>
+            {route.length === 0 ? <p>{t("atlas.emptyItinerary")}</p> : (
+              <ol aria-label={t("atlas.itinerary")}>
+                {route.map((id, index) => {
+                  const stop = nodes.find((node) => node.id === id);
+                  if (!stop) return null;
+                  return <li key={id}>
+                    {stop.label}
+                    <button type="button" data-testid={`atlas-remove-${id}`} aria-label={t("atlas.removeStop", { label: stop.label })} onClick={() => dispatch({ type: "remove", id })}>{t("atlas.remove")}</button>
+                    <button type="button" data-testid={`atlas-move-up-${id}`} aria-label={t("atlas.moveStopUp", { label: stop.label })} disabled={index === 0} onClick={() => dispatch({ type: "move", from: index, to: index - 1 })}>{t("atlas.moveUp")}</button>
+                    <button type="button" data-testid={`atlas-move-down-${id}`} aria-label={t("atlas.moveStopDown", { label: stop.label })} disabled={index === route.length - 1} onClick={() => dispatch({ type: "move", from: index, to: index + 1 })}>{t("atlas.moveDown")}</button>
+                  </li>;
+                })}
+              </ol>
+            )}
+            <button type="button" data-testid="atlas-clear" disabled={route.length === 0} onClick={() => dispatch({ type: "clear" })}>{t("atlas.clear")}</button>
+            <button type="button" data-testid="atlas-undo" disabled={!itinerary.undoRoute} onClick={() => dispatch({ type: "undo" })}>{t("atlas.undo")}</button>
+            {variant.singleSwitch && route.length ? (
+              <ScanControls
+                register={variant.register}
+                testId="atlas-map-scan"
+                labels={route.map((id) => items.find((item) => item.id === id)?.label ?? id)}
+                onSelect={(index) => {
+                  if (scanAnchor === null) setScanAnchor(index);
+                  else {
+                    dispatch({ type: "move", from: scanAnchor, to: index });
+                    setScanAnchor(null);
+                  }
+                }}
+              />
+            ) : null}
+          </>
         ) : null}
         {p.textSteps?.length && (p.textSteps.length !== nodes.length || p.textSteps.some((text, index) => text !== nodes[index]?.label)) ? (
           <div>
@@ -568,7 +664,7 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
             </ol>
           </div>
         ) : null}
-        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ route: order })}>{t("check")}</SubmitButton>
+        <SubmitButton register={variant.register} disabled={nodes.length > 0 && route.length === 0} onClick={() => ctx.onRespond({ route })}>{t("check")}</SubmitButton>
       </div>
     </DomainFrame>
   );
@@ -649,7 +745,7 @@ export function CadenceBeatSurface(ctx: DomainTaskCtx) {
         <SubmitButton
           register={variant.register}
           disabled={taps.length < beats}
-          onClick={() => ctx.onRespond({ tapOffsetsMs: taps.map((time, index) => (index === 0 ? 0 : time - taps[0])) })}
+          onClick={() => ctx.onRespond({ tapOffsetsMs: taps.map((time, index) => (index === 0 ? 0 : time - taps[0])), latencyMs: null })}
         >
           {t("check")}
         </SubmitButton>
@@ -662,7 +758,8 @@ export function CadenceNoteSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
   const variant = useDomainVariant(ctx);
   const { notes } = ctx.step.domainTask!.payload as { notes: string[] };
-  const [picked, setPicked] = React.useState<string[]>([]);
+  const [picked, setPicked] = React.useState("");
+  const selectNote = (value: string | string[]) => setPicked(Array.isArray(value) ? value[0] ?? "" : value);
   return (
     <DomainFrame variant={variant} title={t("cadence.notePrompt")} prompt={ctx.step.prompt} testId="cadence-note">
       <div style={panelStyle}>
@@ -671,12 +768,11 @@ export function CadenceNoteSurface(ctx: DomainTaskCtx) {
           legend={t("cadence.noteAria")}
           options={notes.map((note) => ({ value: note, label: note }))}
           value={picked}
-          multiple
           testIdPrefix="cadence-note-choice"
           onHear={ctx.readAloud ? (note) => ctx.readAloud?.(note) : undefined}
-          onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+          onChange={selectNote}
         />
-        <SubmitButton register={variant.register} disabled={!picked.length} onClick={() => ctx.onRespond({ notes: picked })}>
+        <SubmitButton register={variant.register} disabled={!picked} onClick={() => ctx.onRespond({ noteId: picked })}>
           {t("check")}
         </SubmitButton>
       </div>
@@ -853,7 +949,7 @@ export function HarmonyFeelingsSurface(ctx: DomainTaskCtx) {
           >
             {t("harmony.share")}
           </button>
-          <SubmitButton register={variant.register} disabled={!picked.length} onClick={() => ctx.onRespond({ selected: picked })}>
+          <SubmitButton register={variant.register} disabled={!picked.length} onClick={() => ctx.onRespond({ ids: picked })}>
             {t("check")}
           </SubmitButton>
         </div>

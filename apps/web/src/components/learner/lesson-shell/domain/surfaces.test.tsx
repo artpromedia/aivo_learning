@@ -5,6 +5,7 @@ import { act } from "react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { DomainTaskPanel } from "./index";
 import type { ClientStep } from "@aivo/lesson-shell";
+import { domainScorerFor } from "../../../../../../../services/learning-svc/src/services/domain-scorers";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -17,9 +18,14 @@ function step(schema: string, payload: unknown, scored = true): ClientStep {
   } as unknown as ClientStep;
 }
 
-async function panel(schema: string, payload: unknown, scored = true) {
+async function panel(
+  schema: string,
+  payload: unknown,
+  scored = true,
+  readAloud?: (text: string, opts?: { scope?: string }) => void,
+) {
   const onRespond = vi.fn();
-  const r = await renderWithIntl(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} />);
+  const r = await renderWithIntl(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} readAloud={readAloud} />);
   return { ...r, onRespond };
 }
 
@@ -45,6 +51,18 @@ describe("D03 tutor domain surfaces", () => {
     expect(container.querySelectorAll("[data-testid=domain-generic]")).toHaveLength(0);
   });
 
+  it("submits SAGE-COMP answer IDs accepted by the server scorer", async () => {
+    const { container, onRespond } = await panel("SAGE-COMP@v1", {
+      questions: [{ q: "Where was the seed?", choices: ["In a tree", "Under the soil"] }],
+    });
+    await click(q(container, "sage-answer-0-1"));
+    await click([...container.querySelectorAll("button")].at(-1)!);
+    const response = onRespond.mock.calls[0]?.[0] as { answers: Record<string, string> };
+    const score = domainScorerFor("SAGE-COMP@v1");
+    expect(score).not.toBeNull();
+    expect(score!(response, { answers: { "0": "Under the soil" } })).toBe("correct");
+  });
+
   it("EchoComm: AAC board toggles symbols + sends message", async () => {
     const { container, onRespond } = await panel("ECHO-COMM@v1", { prompt: "Ask", aacBoard: ["want", "break"] });
     const board = q(container, "echo-comm");
@@ -64,7 +82,7 @@ await click(    [...board.querySelectorAll("button")].at(-1)!);
     expect(q(container, "pixel-run-unavailable")).toBeTruthy();
   });
   it("PixelCode: renders isolated execution result when present", async () => {
-    const { container } = await panel("PIXEL-CODE@v1", { execution: { status: "ok", stdout: "hi" } });
+    const { container } = await panel("PIXEL-CODE@v1", { program: "print(1)", execution: { status: "ok", stdout: "hi" } });
     expect(q(container, "pixel-run-result").textContent).toContain("hi");
   });
 
@@ -103,20 +121,52 @@ await click(    [...container.querySelectorAll("button")].at(-1)!);
     expect(q(container, "atlas-text-steps").textContent).toContain("Go north");
   });
 
-  it("CadenceBeat: tap N times then submit", async () => {
+  it("keeps text-only Atlas steps submittable with an empty route", async () => {
+    const { container, onRespond } = await panel("ATL-MAP@v1", { textSteps: ["Turn left at the next street."] });
+    expect(q(container, "atlas-text-steps").textContent).toContain("Turn left at the next street.");
+    expect(container.textContent).not.toContain("Available stops");
+    expect(container.textContent).not.toContain("Itinerary");
+    expect(q(container, "atlas-clear")).toBeNull();
+    expect(q(container, "atlas-undo")).toBeNull();
+
+    const check = [...container.querySelectorAll("button")].at(-1)! as HTMLButtonElement;
+    expect(check.disabled).toBe(false);
+    await click(check);
+    expect(onRespond).toHaveBeenCalledWith({ route: [] });
+  });
+
+  it("starts an Atlas itinerary empty instead of preselecting every stop", async () => {
+    const { container, onRespond } = await panel("ATL-MAP@v1", {
+      routeNodes: [{ id: "home", label: "Home" }, { id: "school", label: "School" }],
+    });
+    const check = [...q(container, "atlas-map").querySelectorAll("button")].at(-1) as HTMLButtonElement;
+    expect(check.disabled).toBe(true);
+    await click(q(container, "atlas-add-school"));
+    await click(q(container, "atlas-add-home"));
+    await click(check);
+    expect(onRespond).toHaveBeenCalledWith({ route: ["school", "home"] });
+  });
+
+  it("CadenceBeat sends scorer-shaped taps and nullable latency", async () => {
     const { container, onRespond } = await panel("CAD-BEAT@v1", { beats: 2 });
     const tap = q(container, "cadence-tap");
     await keyEnter(tap);
     await keyEnter(tap);
 await click(    [...container.querySelectorAll("button")].at(-1)!);
-    expect(onRespond.mock.calls[0][0].tapOffsetsMs).toHaveLength(2);
+    expect(onRespond.mock.calls[0][0]).toMatchObject({ tapOffsetsMs: expect.any(Array), latencyMs: null });
+    const scorer = domainScorerFor("CAD-BEAT@v1");
+    expect(scorer).not.toBeNull();
+    expect(scorer!(onRespond.mock.calls[0][0], {})).not.toBe("malformed");
   });
 
-  it("CadenceNote: multi-pick notes", async () => {
+  it("CadenceNote sends one scorer-shaped note id", async () => {
     const { container, onRespond } = await panel("CAD-NOTE@v1", { notes: ["C", "E", "G"] });
 await click(    q(container, "cadence-note").querySelector("button")!);
 await click(    [...container.querySelectorAll("button")].at(-1)!);
-    expect(onRespond).toHaveBeenCalledWith({ notes: ["C"] });
+    expect(onRespond).toHaveBeenCalledWith({ noteId: "C" });
+    const scorer = domainScorerFor("CAD-NOTE@v1");
+    expect(scorer).not.toBeNull();
+    expect(scorer!(onRespond.mock.calls[0][0], { noteId: "C" })).toBe("correct");
   });
 
   it("VigorHealth: scenario + unscored participation", async () => {
@@ -155,6 +205,36 @@ await click(    q(container, "harmony-share"));
     expect(push).toHaveBeenCalledWith("/learner/calm?from=harmony");
 await click(    [...harm.querySelectorAll("[role=group] button")][0]);
 await click(    [...container.querySelectorAll("button")].at(-1)!);
-    expect(onRespond).toHaveBeenCalledWith({ selected: ["f1"] });
+    expect(onRespond).toHaveBeenCalledWith({ ids: ["f1"] });
+    const scorer = domainScorerFor("HAR-ID@v1");
+    expect(scorer).not.toBeNull();
+    expect(scorer!(onRespond.mock.calls[0][0], { ids: ["f1"] })).toBe("correct");
+  });
+
+  it("EchoComm comprehension single-selects and sends a scorer-accepted choice id", async () => {
+    const { container, onRespond } = await panel("ECHO-COMM@v1", {
+      mode: "comprehension",
+      choices: ["hello", "goodbye"],
+    });
+    const choice = q(container, "echo-comprehension-choice-1");
+    expect(choice).toBeTruthy();
+    await click(choice);
+    await click([...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond).toHaveBeenCalledWith({ choiceId: "goodbye" });
+    const scorer = domainScorerFor("ECHO-COMM@v1");
+    expect(scorer).not.toBeNull();
+    expect(scorer!(onRespond.mock.calls[0][0], { mode: "comprehension", choiceId: "goodbye" })).toBe("correct");
+  });
+
+  it("EchoComm comprehension plays its prompt aloud", async () => {
+    const readAloud = vi.fn();
+    const { container } = await panel("ECHO-COMM@v1", {
+      mode: "comprehension",
+      prompt: "Listen to this message.",
+      choices: ["hello", "goodbye"],
+    }, true, readAloud);
+    expect(q(container, "echo-hear-prompt")).toBeTruthy();
+    await click(q(container, "echo-hear-prompt"));
+    expect(readAloud).toHaveBeenCalledWith("Listen to this message.", { scope: "stimulus" });
   });
 });

@@ -1672,6 +1672,10 @@
             "englishStudy": "英語の単語と文字の学習",
             "units": "単語の部分",
             "draftLabel": "練習用の下書き",
+            "draftNeedsChange": "最初の文を自分の言葉に直すか、下の選択肢を選んでください。",
+            "undoDraft": "元に戻す",
+            "skipDraft": "今回はスキップ",
+            "paperDraft": "紙に書いてやりました",
             "localDraftNote": "練習専用で、確認のために送信されません。端末内に保存できる場合は、このセッション中に下書きに戻れることがあります。",
             "draftChecklist": "下書きを読み直そう",
             "sourceLabel": "練習用の資料",
@@ -1701,6 +1705,8 @@
             "guided": "一緒にやってみよう",
             "fresh": "新しい例に挑戦する",
             "hint": "ヒントを表示する",
+            "showMeHow": "やり方を見せて",
+            "skipQuestion": "今回はスキップ",
             "notice": "考え方に注目しましょう。",
             "lookAgain": "選んだ答えを説明と比べましょう。",
             "continue": "続ける",
@@ -3148,7 +3154,9 @@
     },
     "pixel": {
       "codeAria": "コードエディター",
-      "runUnavailable": "ここではじっこうできません — コードはほぞんされます。"
+      "runUnavailable": "ここではじっこうできません — コードはほぞんされます。",
+      "exampleRun": "提供されたプログラムの実行例",
+      "outputStale": "この出力はプログラムの以前のバージョンのものです。"
     },
     "muse": {
       "workLabel": "さくひんをせつめいするかつくろう",
@@ -3166,7 +3174,20 @@
       "compareLabel": "2つのしりょうはどこでいっちし、どこでちがう？"
     },
     "atlas": {
-      "textAlt": "テキストのてじゅん（ちずなし）"
+      "textAlt": "テキストのてじゅん（ちずなし）",
+      "emptyItinerary": "立ち寄り先はまだありません。旅の順に追加します。",
+      "availableStops": "利用できる場所",
+      "itinerary": "ルート",
+      "add": "追加",
+      "addStop": "{label}を追加",
+      "remove": "削除",
+      "removeStop": "{label}を削除",
+      "moveUp": "上へ",
+      "moveDown": "下へ",
+      "moveStopUp": "{label}を上へ",
+      "moveStopDown": "{label}を下へ",
+      "clear": "クリア",
+      "undo": "元に戻す"
     },
     "cadence": {
       "beatPrompt": "リズムにあわせて{count}かいタップ",
@@ -3432,7 +3453,12 @@
       "showOriginalWording": "プリントの原文を表示",
       "verbatimWorksheetNote": "プリントそのままの文章",
       "studioGoGuided": "ガイド付きステップへ",
-      "studioGoAttempt": "自分の答えを書く"
+      "studioGoAttempt": "自分の答えを書く",
+      "studioWhichSubject": "これは何の教科ですか？",
+      "studioNeutralCue": "どの部分から始められそう？",
+      "studioSubjectClarification": "教科を選ぶと、このワークスペースを合わせられます。",
+      "studioSubjectOptions": "教科の選択肢",
+      "studioTryTogether": "一緒にやってみよう"
     }
   }
 }

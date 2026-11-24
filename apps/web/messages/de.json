@@ -4235,6 +4235,10 @@
             "englishStudy": "Englische Wörter und Schrift untersuchen",
             "units": "Wortteile",
             "draftLabel": "Dein Übungsentwurf",
+            "draftNeedsChange": "Formuliere den Anfangstext mit eigenen Worten um oder wähle unten eine Option.",
+            "undoDraft": "Rückgängig",
+            "skipDraft": "Diese Aufgabe überspringen",
+            "paperDraft": "Ich habe es auf Papier gemacht",
             "localDraftNote": "Nur zur Übung, nicht zur Prüfung eingereicht. Lokales Speichern kann dir ermöglichen, in dieser Sitzung zu diesem Entwurf zurückzukehren.",
             "draftChecklist": "Lies deinen Entwurf noch einmal",
             "sourceLabel": "Übungsquelle",
@@ -4266,6 +4270,8 @@
             "fresh": "Ein neues Beispiel ausprobieren",
             "choices": "Wähle eine Antwort",
             "hint": "Einen Hinweis anzeigen",
+            "showMeHow": "Zeig mir, wie es geht",
+            "skipQuestion": "Diese Aufgabe überspringen",
             "notice": "Achte auf die Begründung.",
             "lookAgain": "Vergleiche deine Auswahl mit der Erklärung.",
             "continue": "Fortfahren",
@@ -24956,6 +24962,11 @@
       "next": "Nächste Frage",
       "saveForLater": "📌 Für später aufheben",
       "markDone": "✓ Die hab ich geschafft",
+      "studioWhichSubject": "Um welches Fach geht es?",
+      "studioNeutralCue": "Womit kannst du anfangen?",
+      "studioSubjectClarification": "Wähle ein Fach, um diesen Arbeitsbereich anzupassen.",
+      "studioSubjectOptions": "Fachoptionen",
+      "studioTryTogether": "Gemeinsam ausprobieren",
       "worksheetLabel": "Dein Arbeitsblatt",
       "worksheetTitle": "Mein Arbeitsblatt",
       "itemLabel": "F{n}",
@@ -31903,7 +31914,9 @@
     },
     "pixel": {
       "codeAria": "Code-Editor",
-      "runUnavailable": "Ausführen ist hier nicht möglich — dein Code bleibt gespeichert."
+      "runUnavailable": "Ausführen ist hier nicht möglich — dein Code bleibt gespeichert.",
+      "exampleRun": "Beispiellauf für das bereitgestellte Programm",
+      "outputStale": "Diese Ausgabe stammt aus der vorherigen Programmversion."
     },
     "muse": {
       "workLabel": "Beschreibe oder gestalte dein Werk",
@@ -31921,7 +31934,20 @@
       "compareLabel": "Worin stimmen die Quellen überein, worin nicht?"
     },
     "atlas": {
-      "textAlt": "Textschritte (ohne Karte)"
+      "textAlt": "Textschritte (ohne Karte)",
+      "emptyItinerary": "Noch keine Stationen. Füge sie in der Reihenfolge deiner Reise hinzu.",
+      "availableStops": "Verfügbare Orte",
+      "itinerary": "Route",
+      "add": "Hinzufügen",
+      "addStop": "{label} hinzufügen",
+      "remove": "Entfernen",
+      "removeStop": "{label} entfernen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "moveStopUp": "{label} nach oben",
+      "moveStopDown": "{label} nach unten",
+      "clear": "Leeren",
+      "undo": "Rückgängig"
     },
     "cadence": {
       "beatPrompt": "Tippe {count}-mal im Takt",

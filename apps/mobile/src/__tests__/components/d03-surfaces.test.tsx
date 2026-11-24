@@ -1,6 +1,6 @@
 import { render, fireEvent, act } from "@testing-library/react-native";
 import * as React from "react";
-import { StyleSheet } from "react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
 import { DomainTaskPanel } from "../../components/lessonShellDomain";
 import type { Step } from "@aivo/lesson-shell";
 
@@ -39,13 +39,42 @@ describe("D03 mobile domain surfaces", () => {
     expect(onRespond).toHaveBeenCalledWith({ message: "want" });
   });
 
+  it("EchoComm comprehension plays its prompt aloud", () => {
+    const readAloud = jest.fn();
+    const { getByTestId } = panel("ECHO-COMM@v1", {
+      mode: "comprehension",
+      prompt: "Listen to this message.",
+      choices: ["hello", "goodbye"],
+    }, true, readAloud);
+    expect(getByTestId("echo-hear-prompt")).toBeTruthy();
+    fireEvent.press(getByTestId("echo-hear-prompt"));
+    expect(readAloud).toHaveBeenCalledWith("Listen to this message.", { scope: "stimulus" });
+  });
+
   it("PixelCode honest run-unavailable", () => {
     const { getByTestId } = panel("PIXEL-CODE@v1", {});
     expect(getByTestId("pixel-run-unavailable")).toBeTruthy();
   });
+  it("PixelCode does not display an execution result without its served program", () => {
+    const { queryByTestId } = panel("PIXEL-CODE@v1", { execution: { status: "ok", stdout: "hi" } });
+    expect(queryByTestId("pixel-run-result")).toBeNull();
+  });
   it("PixelCode renders execution result", () => {
-    const { getByTestId } = panel("PIXEL-CODE@v1", { execution: { status: "ok", stdout: "hi" } });
+    const { getByTestId } = panel("PIXEL-CODE@v1", { program: "print(1)", execution: { status: "ok", stdout: "hi" } });
     expect(getByTestId("pixel-run-result")).toBeTruthy();
+  });
+  it("PixelCode identifies served program output as stale after edits", () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => {});
+    try {
+      const { getByTestId } = panel("PIXEL-CODE@v1", { program: "print(1)", execution: { status: "ok", stdout: "1" } });
+      expect(getByTestId("pixel-example-program").props.children).toBe("print(1)");
+      fireEvent.changeText(getByTestId("pixel-editor"), "print(2)");
+      expect(getByTestId("pixel-run-stale")).toBeTruthy();
+      expect(announce).toHaveBeenCalledTimes(1);
+      expect(announce).toHaveBeenCalledWith("domain.pixel.outputStale");
+    } finally {
+      announce.mockRestore();
+    }
   });
 
   it("MuseProcess unscored note + share", () => {
@@ -94,7 +123,7 @@ describe("D03 mobile domain surfaces", () => {
     const { getByText, onRespond } = panel("CAD-NOTE@v1", { notes: ["C"] });
     fireEvent.press(getByText("C"));
     fireEvent.press(getByText("domain.check"));
-    expect(onRespond).toHaveBeenCalledWith({ notes: ["C"] });
+    expect(onRespond).toHaveBeenCalledWith({ noteId: "C" });
   });
 
   it("VigorHealth participation", () => {
@@ -129,6 +158,6 @@ describe("D03 mobile domain surfaces", () => {
     // The shared submit guard holds the second press until the first settles.
     await act(async () => {});
     fireEvent.press(getByText("domain.check"));
-    expect(onRespond).toHaveBeenLastCalledWith({ selected: ["f1"] });
+    expect(onRespond).toHaveBeenLastCalledWith({ ids: ["f1"] });
   });
 });

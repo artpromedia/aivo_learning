@@ -1672,6 +1672,10 @@
             "englishStudy": "Estudo de palavras e escrita em inglês",
             "units": "Partes da palavra",
             "draftLabel": "Seu rascunho de prática",
+            "draftNeedsChange": "Mude o texto inicial usando suas palavras ou escolha uma opção abaixo.",
+            "undoDraft": "Desfazer",
+            "skipDraft": "Pular esta atividade",
+            "paperDraft": "Fiz no papel",
             "localDraftNote": "Apenas para praticar, sem envio para revisão. O salvamento local pode permitir que você volte a este rascunho durante esta sessão.",
             "draftChecklist": "Releia seu rascunho",
             "sourceLabel": "Fonte de prática",
@@ -1701,6 +1705,8 @@
             "guided": "Tentar juntos",
             "fresh": "Tentar um novo exemplo",
             "hint": "Mostrar uma dica",
+            "showMeHow": "Mostre como fazer",
+            "skipQuestion": "Pular esta atividade",
             "notice": "Observe o raciocínio.",
             "lookAgain": "Compare sua escolha com a explicação.",
             "continue": "Continuar",
@@ -3148,7 +3154,9 @@
     },
     "pixel": {
       "codeAria": "Editor de código",
-      "runUnavailable": "Executar não está disponível aqui — o seu código fica guardado na mesma."
+      "runUnavailable": "Executar não está disponível aqui — o seu código fica guardado na mesma.",
+      "exampleRun": "Execução de exemplo do programa fornecido",
+      "outputStale": "Esta saída é de uma versão anterior do programa."
     },
     "muse": {
       "workLabel": "Descreva ou crie a sua peça",
@@ -3166,7 +3174,20 @@
       "compareLabel": "Em que as fontes concordam ou diferem?"
     },
     "atlas": {
-      "textAlt": "Passos em texto (sem mapa)"
+      "textAlt": "Passos em texto (sem mapa)",
+      "emptyItinerary": "Ainda não há paradas. Adicione-as na ordem da viagem.",
+      "availableStops": "Paradas disponíveis",
+      "itinerary": "Itinerário",
+      "add": "Adicionar",
+      "addStop": "Adicionar {label}",
+      "remove": "Remover",
+      "removeStop": "Remover {label}",
+      "moveUp": "Mover para cima",
+      "moveDown": "Mover para baixo",
+      "moveStopUp": "Mover {label} para cima",
+      "moveStopDown": "Mover {label} para baixo",
+      "clear": "Limpar",
+      "undo": "Desfazer"
     },
     "cadence": {
       "beatPrompt": "Toque {count} vezes no ritmo",
@@ -3432,7 +3453,12 @@
       "showOriginalWording": "Mostrar texto da folha",
       "verbatimWorksheetNote": "Texto exato da folha",
       "studioGoGuided": "Tentar passos guiados",
-      "studioGoAttempt": "Tentar minha própria resposta"
+      "studioGoAttempt": "Tentar minha própria resposta",
+      "studioWhichSubject": "De que matéria é esta atividade?",
+      "studioNeutralCue": "Que parte você pode começar?",
+      "studioSubjectClarification": "Escolha uma matéria para personalizar este espaço.",
+      "studioSubjectOptions": "Opções de matéria",
+      "studioTryTogether": "Vamos tentar juntos"
     }
   }
 }

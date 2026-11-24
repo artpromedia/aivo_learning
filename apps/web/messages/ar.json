@@ -4235,6 +4235,10 @@
             "englishStudy": "دراسة الكلمات والكتابة بالإنجليزية",
             "units": "أجزاء الكلمة",
             "draftLabel": "مسودتك للتدريب",
+            "draftNeedsChange": "غيّر النص الأولي بكلماتك أو اختر أحد الخيارات أدناه.",
+            "undoDraft": "تراجع",
+            "skipDraft": "تخطَّ هذا النشاط",
+            "paperDraft": "أنجزته على الورق",
             "localDraftNote": "للتدريب فقط، ولا تُرسل للمراجعة. قد يتيح الحفظ المحلي العودة إلى هذه المسودة خلال هذه الجلسة.",
             "draftChecklist": "أعد قراءة مسودتك",
             "sourceLabel": "مصدر للتدريب",
@@ -4266,6 +4270,8 @@
             "fresh": "جرّب مثالًا جديدًا",
             "choices": "اختر إجابة",
             "hint": "عرض تلميح",
+            "showMeHow": "أرني الطريقة",
+            "skipQuestion": "تخطَّ هذا النشاط",
             "notice": "لاحظ طريقة الاستدلال.",
             "lookAgain": "قارن اختيارك بالشرح.",
             "continue": "متابعة",
@@ -24956,6 +24962,11 @@
       "next": "السؤال التالي",
       "saveForLater": "📌 احفظه لوقت لاحق",
       "markDone": "✓ أنهيت هذا السؤال",
+      "studioWhichSubject": "ما المادة الدراسية هنا؟",
+      "studioNeutralCue": "أي جزء يمكنك البدء به؟",
+      "studioSubjectClarification": "اختر مادة لتخصيص مساحة العمل هذه.",
+      "studioSubjectOptions": "خيارات المواد",
+      "studioTryTogether": "لنجرب معًا",
       "worksheetLabel": "ورقة عملك",
       "worksheetTitle": "ورقة عملي",
       "itemLabel": "س{n}",
@@ -31903,7 +31914,9 @@
     },
     "pixel": {
       "codeAria": "محرر الشيفرة",
-      "runUnavailable": "التشغيل غير متاح هنا — تظل شيفرتك محفوظة."
+      "runUnavailable": "التشغيل غير متاح هنا — تظل شيفرتك محفوظة.",
+      "exampleRun": "تشغيل تجريبي للبرنامج المقدم",
+      "outputStale": "هذا الإخراج من إصدار سابق للبرنامج."
     },
     "muse": {
       "workLabel": "صف أو اصنع عملك",
@@ -31921,7 +31934,20 @@
       "compareLabel": "على ماذا يتفق المصدران أو يختلفان؟"
     },
     "atlas": {
-      "textAlt": "خطوات نصية (دون خريطة)"
+      "textAlt": "خطوات نصية (دون خريطة)",
+      "emptyItinerary": "لا توجد محطات بعد. أضف المحطات بالترتيب الذي ستسافر به.",
+      "availableStops": "المحطات المتاحة",
+      "itinerary": "المسار",
+      "add": "إضافة",
+      "addStop": "إضافة {label}",
+      "remove": "إزالة",
+      "removeStop": "إزالة {label}",
+      "moveUp": "تحريك لأعلى",
+      "moveDown": "تحريك لأسفل",
+      "moveStopUp": "تحريك {label} لأعلى",
+      "moveStopDown": "تحريك {label} لأسفل",
+      "clear": "مسح",
+      "undo": "تراجع"
     },
     "cadence": {
       "beatPrompt": "انقر {count} مرات على الإيقاع",

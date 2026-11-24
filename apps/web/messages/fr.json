@@ -4235,6 +4235,10 @@
             "englishStudy": "Étude des mots et de l’écrit en anglais",
             "units": "Parties du mot",
             "draftLabel": "Ton brouillon d’entraînement",
+            "draftNeedsChange": "Reformule le texte de départ avec tes mots ou choisis une option ci-dessous.",
+            "undoDraft": "Annuler",
+            "skipDraft": "Passer cette activité",
+            "paperDraft": "Je l’ai fait sur papier",
             "localDraftNote": "Pour s’entraîner uniquement, sans envoi pour révision. La sauvegarde locale peut permettre de retrouver ce brouillon pendant cette session.",
             "draftChecklist": "Relis ton brouillon",
             "sourceLabel": "Source d’entraînement",
@@ -4266,6 +4270,8 @@
             "fresh": "Essayer un nouvel exemple",
             "choices": "Choisis une réponse",
             "hint": "Afficher un indice",
+            "showMeHow": "Montre-moi comment faire",
+            "skipQuestion": "Passer cette activité",
             "notice": "Observe le raisonnement.",
             "lookAgain": "Compare ton choix à l’explication.",
             "continue": "Continuer",
@@ -24956,6 +24962,11 @@
       "next": "Question suivante",
       "saveForLater": "📌 Garder pour plus tard",
       "markDone": "✓ J’ai fini celle-ci",
+      "studioWhichSubject": "De quelle matière s’agit-il ?",
+      "studioNeutralCue": "Quelle partie peux-tu commencer ?",
+      "studioSubjectClarification": "Choisis une matière pour personnaliser cet espace.",
+      "studioSubjectOptions": "Options de matière",
+      "studioTryTogether": "Essayons ensemble",
       "worksheetLabel": "Ta fiche d’exercices",
       "worksheetTitle": "Ma fiche d’exercices",
       "itemLabel": "Q. {n}",
@@ -31903,7 +31914,9 @@
     },
     "pixel": {
       "codeAria": "Éditeur de code",
-      "runUnavailable": "L'exécution n'est pas disponible ici — ton code est quand même enregistré."
+      "runUnavailable": "L'exécution n'est pas disponible ici — ton code est quand même enregistré.",
+      "exampleRun": "Exécution d’exemple du programme fourni",
+      "outputStale": "Cette sortie provient de la version précédente du programme."
     },
     "muse": {
       "workLabel": "Décris ou crée ta pièce",
@@ -31921,7 +31934,20 @@
       "compareLabel": "Sur quoi les sources sont-elles d'accord ou pas ?"
     },
     "atlas": {
-      "textAlt": "Étapes en texte (sans carte)"
+      "textAlt": "Étapes en texte (sans carte)",
+      "emptyItinerary": "Pas encore d’étapes. Ajoute-les dans l’ordre du trajet.",
+      "availableStops": "Étapes disponibles",
+      "itinerary": "Itinéraire",
+      "add": "Ajouter",
+      "addStop": "Ajouter {label}",
+      "remove": "Retirer",
+      "removeStop": "Retirer {label}",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "moveStopUp": "Monter {label}",
+      "moveStopDown": "Descendre {label}",
+      "clear": "Effacer",
+      "undo": "Annuler"
     },
     "cadence": {
       "beatPrompt": "Tape {count} fois en rythme",
