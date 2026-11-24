@@ -4270,6 +4270,8 @@
             "fresh": "Tentar um novo exemplo",
             "choices": "Escolha uma resposta",
             "hint": "Mostrar uma dica",
+            "showMeHow": "Mostre como fazer",
+            "skipQuestion": "Pular esta atividade",
             "notice": "Observe o raciocínio.",
             "lookAgain": "Compare sua escolha com a explicação.",
             "continue": "Continuar",

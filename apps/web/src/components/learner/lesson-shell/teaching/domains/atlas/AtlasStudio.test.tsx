@@ -61,7 +61,11 @@ for (const segment of segments) it(`${segment.model.kind}: generated scene, work
   expect(host.textContent).not.toContain(segment.model.guided.right);
   expect(button("Continue").disabled).toBe(true);
   click("Show a hint"); expect(host.textContent).toContain(segment.model.guided.hints[0]!);
-  act(() => choices()[0]!.click()); expect(host.textContent).toContain(segment.model.guided.right);
+  const wrongChoice = segment.model.guided.correct === 0 ? 1 : 0;
+  act(() => choices()[wrongChoice]!.click());
+  expect(host.textContent).not.toContain(segment.model.guided.right);
+  act(() => choices()[segment.model.guided.correct]!.click());
+  expect(host.textContent).toContain(segment.model.guided.right);
   click("Continue"); expect(stage()).toBe("misconception");
   click("Yes"); expect(host.textContent).toContain(segment.model.misconception.feedbackYes);
   click("No"); expect(host.textContent).toContain(segment.model.misconception.feedbackNo);
@@ -119,6 +123,27 @@ it("keeps plain as the default for a validated optional interest variant", () =>
   expect(host.textContent).toContain(`Interest example: ${s.model.beats[0]!.caption}`);
 });
 
+it("reveals Atlas hints one at a time and keeps the answer hidden after a wrong choice", () => {
+  const segment = structuredClone(segments[0]!);
+  segment.model.guided.hints = [segment.model.guided.hints[0]!, "A second hint."];
+  mount(segment);
+  advance("model");
+  click("Show a hint");
+  expect(host.textContent).toContain(segment.model.guided.hints[0]!);
+  expect(host.textContent).not.toContain(segment.model.guided.hints[1]!);
+  click("Show a hint");
+  expect(host.querySelector('[data-testid="atlas-hint"]')?.textContent).toBe(segment.model.guided.hints[1]);
+  const wrong = segment.model.guided.correct === 0 ? 1 : 0;
+  act(() => choices()[wrong]!.click());
+  expect(host.textContent).not.toContain(segment.model.guided.right);
+  expect(button("Continue").disabled).toBe(true);
+  click("Show me how");
+  expect(host.querySelector('[data-testid="atlas-worked-example"]')?.textContent).toBe(segment.model.guided.right);
+  expect(button("Continue").disabled).toBe(false);
+  click("Skip this one");
+  expect(stage()).toBe("misconception");
+});
+
 for (const segment of segments) it(`${segment.model.kind} emits one event per teaching action`, () => {
   const send = vi.fn();
   mount(segment, {}, send);
@@ -138,5 +163,9 @@ for (const segment of segments) it(`${segment.model.kind} emits one event per te
   expect(events("teaching_beat_viewed")).toHaveLength(3);
   advance("reteach");
   act(() => choices()[0]!.click());
-  expect(events("teaching_guided_attempt")).toHaveLength(1);
+  expect(events("teaching_guided_attempt")).toHaveLength(2);
+  expect(events("teaching_guided_attempt")[1]![2]).toMatchObject({
+    taskId: segment.model.misconception.fresh.id,
+    correct: segment.model.misconception.fresh.correct === 0,
+  });
 });

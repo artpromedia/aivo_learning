@@ -29,7 +29,8 @@ function Studio({ segment: raw, large, reducedMotion, awaitingNext, cursorKey, i
     return { segmentId: segment.segmentId, stage, beat: initialCursor && Number.isInteger(initialCursor.beat) ? Math.max(0, Math.min(initialCursor.beat, beats.length - 1)) : 0, variant: "plain" };
   });
   const [all, setAll] = React.useState(false), [choice, setChoice] = React.useState<number | null>(null);
-  const [hint, setHint] = React.useState(false), [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
+  const [hintCount, setHintCount] = React.useState(0), [workedExample, setWorkedExample] = React.useState(false);
+  const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
   const [osReduced, setReduced] = React.useState(true), done = React.useRef(false);
   const reduced = Boolean(reducedMotion) || osReduced;
   React.useEffect(() => {
@@ -58,7 +59,10 @@ function Studio({ segment: raw, large, reducedMotion, awaitingNext, cursorKey, i
     if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
   }, [cursor.stage, segment.segmentId, telemetry]);
   const pick = (i: number) => {
-    if (cursor.stage === "guided") telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: m.guided.id, pickedCount: ++picks.current, correct: i === m.guided.correct, hintIndex: hint ? m.guided.hints.length : 0 });
+    if (cursor.stage === "guided" || cursor.stage === "fresh") {
+      const task = cursor.stage === "guided" ? m.guided : m.misconception.fresh;
+      telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: ++picks.current, correct: i === task.correct, hintIndex: hintCount });
+    }
     setChoice(i);
   };
   const answerClaim = (answer: "yes" | "no") => {
@@ -66,7 +70,7 @@ function Studio({ segment: raw, large, reducedMotion, awaitingNext, cursorKey, i
     setClaim(answer);
   };
   const last = cursor.beat >= beats.length - 1;
-  const stage = (next: Stage) => { setAll(false); picks.current = 0; setChoice(null); setHint(false); setClaim(null); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
+  const stage = (next: Stage) => { setAll(false); picks.current = 0; setChoice(null); setHintCount(0); setWorkedExample(false); setClaim(null); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
   const btn = (label: string, onPress: () => void, disabled = false, testID?: string) => <Action label={label} onPress={onPress} disabled={disabled} testID={testID} large={large} />;
   const scene = (state: typeof m.guided.state, worked = false, key = cursor.stage as string) => <Scene key={key} kind={m.kind} state={state} large={large} worked={worked} />;
   const currentState = inPlayer ? beat.state : cursor.stage === "misconception" ? m.misconception.state : cursor.stage === "fresh" ? m.misconception.fresh.state : m.guided.state;
@@ -85,10 +89,20 @@ function Studio({ segment: raw, large, reducedMotion, awaitingNext, cursorKey, i
       {btn(last ? cursor.stage === "model" ? t("guided") : t("fresh") : t("next"), () => { if (last) stage(cursor.stage === "model" ? "guided" : "fresh"); else setCursor(c => ({ ...c, beat: c.beat + 1 })); }, false, "atlas-next")}</View>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const q = cursor.stage === "guided" ? m.guided : m.misconception.fresh;
+      const showHow = () => {
+        telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: q.id, pickedCount: picks.current, correct: false, hintIndex: hintCount });
+        setWorkedExample(true);
+      };
+      const skipQuestion = () => {
+        telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage });
+        stage(cursor.stage === "guided" ? "misconception" : "done");
+      };
       return <View style={s.wrap}><Copy large={large}>{q.prompt}</Copy>{scene(q.state)}<View style={s.wrap}>{q.choices.map((c, i) => <Action key={i} testID={`atlas-choice-${i}`} label={c.label} selected={choice === i} large={large} onPress={() => pick(i)} />)}</View>
-        {btn(t("hint"), () => setHint(true))}{hint && q.hints.map(h => <Copy large={large} key={h}>{h}</Copy>)}
-        {choice !== null && <Copy large={large} testID="atlas-feedback" accessibilityLiveRegion="polite">{choice === q.correct ? t("notice") : t("lookAgain")} {q.right}</Copy>}
-        {btn(t("continue"), () => stage(cursor.stage === "guided" ? "misconception" : "done"), choice === null)}
+        {btn(t("hint"), () => setHintCount(count => Math.min(q.hints.length, count + 1)), hintCount >= q.hints.length)}{hintCount > 0 && <Copy large={large} testID="atlas-hint" accessibilityLiveRegion="polite">{q.hints[hintCount - 1]}</Copy>}
+        {choice !== null && choice === q.correct && <Copy large={large} testID="atlas-feedback" accessibilityLiveRegion="polite">{t("notice")} {q.right}</Copy>}
+        {choice !== null && choice !== q.correct && !workedExample && <Copy large={large} testID="atlas-feedback" accessibilityLiveRegion="polite">{t("lookAgain")}</Copy>}
+        {workedExample && <Copy large={large} testID="atlas-worked-example" accessibilityLiveRegion="polite">{q.right}</Copy>}
+        <View style={s.row}>{btn(t("showMeHow"), showHow, workedExample)}{btn(t("skipQuestion"), skipQuestion)}{btn(t("continue"), () => stage(cursor.stage === "guided" ? "misconception" : "done"), choice !== q.correct && !workedExample)}</View>
       </View>;
     })() : cursor.stage === "misconception" ? <View style={s.wrap}><Copy large={large}>{m.misconception.prompt}</Copy>{scene(m.misconception.state)}{btn(t("yes"), () => answerClaim("yes"))}{btn(t("no"), () => answerClaim("no"))}{claim && <Copy large={large} accessibilityLiveRegion="polite">{claim === "yes" ? m.misconception.feedbackYes : m.misconception.feedbackNo}</Copy>}{btn(t("reteach"), () => stage("reteach"), claim === null)}</View> : <View style={s.wrap}><Copy large={large}>{t("doneNote")}</Copy>{btn(t("done"), () => { if (!awaitingNext && !done.current) { done.current = true; onDone(); } }, awaitingNext)}{btn(t("watchAgain"), () => { done.current = false; stage("model"); })}</View>}
     {currentState.inputLabels?.map((label, i) => <Copy key={i} large={large}>{label}</Copy>)}

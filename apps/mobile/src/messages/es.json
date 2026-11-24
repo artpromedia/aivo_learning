@@ -1705,6 +1705,8 @@
             "guided": "Probar juntos",
             "fresh": "Probar un ejemplo nuevo",
             "hint": "Mostrar una pista",
+            "showMeHow": "Muéstrame cómo",
+            "skipQuestion": "Omitir esta actividad",
             "notice": "Observa el razonamiento.",
             "lookAgain": "Compara tu elección con la explicación.",
             "continue": "Continuar",

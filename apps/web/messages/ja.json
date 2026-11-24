@@ -4270,6 +4270,8 @@
             "fresh": "新しい例に挑戦する",
             "choices": "答えを選ぶ",
             "hint": "ヒントを表示する",
+            "showMeHow": "やり方を見せて",
+            "skipQuestion": "今回はスキップ",
             "notice": "考え方に注目しましょう。",
             "lookAgain": "選んだ答えを説明と比べましょう。",
             "continue": "続ける",

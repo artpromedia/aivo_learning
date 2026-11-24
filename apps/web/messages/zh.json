@@ -4270,6 +4270,8 @@
             "fresh": "尝试新示例",
             "choices": "选择答案",
             "hint": "显示提示",
+            "showMeHow": "给我演示一下",
+            "skipQuestion": "跳过此题",
             "notice": "留意推理过程。",
             "lookAgain": "将你的选择与解释进行比较。",
             "continue": "继续",

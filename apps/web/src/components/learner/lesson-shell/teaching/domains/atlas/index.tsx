@@ -35,7 +35,8 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
   const reduced = useMediaFlag("(prefers-reduced-motion: reduce)", false) || preference;
   const [cursor, setCursor] = React.useState(() => restore(cursorKey, segment));
   const [all, setAll] = React.useState(false), [playing, setPlaying] = React.useState(false);
-  const [choice, setChoice] = React.useState<number | null>(null), [hint, setHint] = React.useState(false);
+  const [choice, setChoice] = React.useState<number | null>(null), [hintCount, setHintCount] = React.useState(0);
+  const [workedExample, setWorkedExample] = React.useState(false);
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
   const done = React.useRef(false);
   const selectedVariant = m.variants?.find(v => v.variant === cursor.variant);
@@ -54,7 +55,10 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
     if (cursor.stage === "reteach") telemetry.reteachViewed({ segmentId: segment.segmentId });
   }, [cursor.stage, segment.segmentId, telemetry]);
   const pick = (i: number) => {
-    if (cursor.stage === "guided") telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: m.guided.id, pickedCount: ++picks.current, correct: i === m.guided.correct, hintIndex: hint ? m.guided.hints.length : 0 });
+    if (cursor.stage === "guided" || cursor.stage === "fresh") {
+      const task = cursor.stage === "guided" ? m.guided : m.misconception.fresh;
+      telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: task.id, pickedCount: ++picks.current, correct: i === task.correct, hintIndex: hintCount });
+    }
     setChoice(i);
   };
   const answerClaim = (answer: "yes" | "no") => {
@@ -69,7 +73,7 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
     const timer = window.setTimeout(() => setCursor(c => ({ ...c, beat: c.beat + 1 })), 5000);
     return () => window.clearTimeout(timer);
   }, [playing, inPlayer, last, reduced, all, cursor.beat]);
-  const stage = (next: Stage) => { setAll(false); picks.current = 0; setPlaying(false); setChoice(null); setClaim(null); setHint(false); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
+  const stage = (next: Stage) => { setAll(false); picks.current = 0; setPlaying(false); setChoice(null); setClaim(null); setHintCount(0); setWorkedExample(false); setCursor(c => ({ ...c, stage: next, beat: 0 })); };
   const next = () => { setPlaying(false); if (!last) setCursor(c => ({ ...c, beat: c.beat + 1 })); else stage(cursor.stage === "model" ? "guided" : "fresh"); };
   const back = () => { setPlaying(false); setCursor(c => ({ ...c, beat: Math.max(0, c.beat - 1) })); };
   const button = "min-h-11 rounded-lg border-2 border-muted bg-card px-4 py-2 font-bold disabled:opacity-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-info";
@@ -99,10 +103,24 @@ function Studio({ segment: raw, largeText, reducedMotion: preference, awaitingNe
       </div>
     </> : cursor.stage === "guided" || cursor.stage === "fresh" ? (() => {
       const q = cursor.stage === "guided" ? m.guided : m.misconception.fresh;
+      const showHow = () => {
+        telemetry.guidedAttempt({ segmentId: segment.segmentId, taskId: q.id, pickedCount: picks.current, correct: false, hintIndex: hintCount });
+        setWorkedExample(true);
+      };
+      const skipQuestion = () => {
+        telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage });
+        stage(cursor.stage === "guided" ? "misconception" : "done");
+      };
       return <><p>{q.prompt}</p>{scene(q.state)}<div role="group" aria-label={t("choices")} className="grid gap-2 sm:grid-cols-3">{q.choices.map((c, i) => <button type="button" key={i} className={button} aria-pressed={choice === i} onClick={() => pick(i)}>{c.label}</button>)}</div>
-        <button type="button" className={button} onClick={() => setHint(true)}>{t("hint")}</button>{hint && <ul>{q.hints.map(h => <li key={h}>{h}</li>)}</ul>}
-        {choice !== null && <p role="status">{t(choice === q.correct ? "notice" : "lookAgain")} {q.right}</p>}
-        <button type="button" className={button} disabled={choice === null} onClick={() => stage(cursor.stage === "guided" ? "misconception" : "done")}>{t("continue")}</button></>;
+        <button type="button" className={button} disabled={hintCount >= q.hints.length} onClick={() => setHintCount(count => Math.min(q.hints.length, count + 1))}>{t("hint")}</button>{hintCount > 0 && <p role="status" data-testid="atlas-hint">{q.hints[hintCount - 1]}</p>}
+        {choice !== null && choice === q.correct && <p role="status">{t("notice")} {q.right}</p>}
+        {choice !== null && choice !== q.correct && !workedExample && <p role="status">{t("lookAgain")}</p>}
+        {workedExample && <p role="status" data-testid="atlas-worked-example">{q.right}</p>}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={button} onClick={showHow} disabled={workedExample}>{t("showMeHow")}</button>
+          <button type="button" className={button} onClick={skipQuestion}>{t("skipQuestion")}</button>
+          <button type="button" className={button} disabled={choice !== q.correct && !workedExample} onClick={() => stage(cursor.stage === "guided" ? "misconception" : "done")}>{t("continue")}</button>
+        </div></>;
     })() : cursor.stage === "misconception" ? <><p>{m.misconception.prompt}</p>{scene(m.misconception.state)}<div className="flex flex-wrap gap-2"><button type="button" className={button} onClick={() => answerClaim("yes")}>{t("yes")}</button><button type="button" className={button} onClick={() => answerClaim("no")}>{t("no")}</button></div>{claim && <p role="status">{claim === "yes" ? m.misconception.feedbackYes : m.misconception.feedbackNo}</p>}<button type="button" className={button} disabled={!claim} onClick={() => stage("reteach")}>{t("reteach")}</button></> : <><p>{t("doneNote")}</p><button type="button" className={button} disabled={awaitingNext} onClick={() => { if (!awaitingNext && !done.current) { done.current = true; onDone(); } }}>{t("done")}</button><button type="button" className={button} onClick={() => { done.current = false; stage("model"); }}>{t("watchAgain")}</button></>}
     <ul className={largeText ? "space-y-1" : "space-y-1 text-sm"}>{(inPlayer ? beat.state : cursor.stage === "misconception" ? m.misconception.state : cursor.stage === "fresh" ? m.misconception.fresh.state : m.guided.state).inputLabels?.map((label, i) => <li key={i}>{label}</li>)}</ul>
   </section>;

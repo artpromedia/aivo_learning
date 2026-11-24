@@ -4270,6 +4270,8 @@
             "fresh": "Ein neues Beispiel ausprobieren",
             "choices": "Wähle eine Antwort",
             "hint": "Einen Hinweis anzeigen",
+            "showMeHow": "Zeig mir, wie es geht",
+            "skipQuestion": "Diese Aufgabe überspringen",
             "notice": "Achte auf die Begründung.",
             "lookAgain": "Vergleiche deine Auswahl mit der Erklärung.",
             "continue": "Fortfahren",
