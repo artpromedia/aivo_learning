@@ -7,6 +7,8 @@
     "moduleResolution": "bundler",
     "paths": {
       "@aivo/adult-journeys": ["../../packages/adult-journeys/src/index"],
+      "react-native": ["./node_modules/react-native"],
+      "react-native-svg": ["./node_modules/react-native-svg"],
       "@aivo/tutor-surface-protocol": ["../../packages/tutor-surface-protocol/src/index"],
       "@aivo/stage-runtime/learner/today": ["../../packages/stage-runtime/src/learner/today"],
       "@aivo/stage-runtime/learner": ["../../packages/stage-runtime/src/learner/index"],

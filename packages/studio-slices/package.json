@@ -1,0 +1,21 @@
+{
+  "name": "@aivo/studio-slices",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./core": "./src/core/index.ts",
+    "./web": "./src/web/index.ts",
+    "./web/served": "./src/web/ServedLessonScreen.tsx",
+    "./web/sequence": "./src/web/LessonSequenceScreen.tsx",
+    "./native": "./src/native/index.ts",
+    "./native/served": "./src/native/ServedLessonScreen.tsx",
+    "./native/sequence": "./src/native/LessonSequenceScreen.tsx",
+    "./reference": "./src/reference/catalog.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0"
+  }
+}

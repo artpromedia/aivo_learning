@@ -36,7 +36,7 @@ const nextConfig = {
   // PGlite ships WASM and must not be bundled — it runs in the Node server runtime
   // (route handlers). Swapping to managed Postgres is a DATABASE_URL change only.
   serverExternalPackages: ["@electric-sql/pglite"],
-  transpilePackages: ["@aivo/case-study-kit"],
+  transpilePackages: ["@aivo/case-study-kit", "@aivo/studio-slices"],
   // Compile the server, edge and browser bundles in separate worker processes,
   // one after another, so each releases its memory before the next starts.
   // Next does this by default, but only for apps with no custom webpack hook,

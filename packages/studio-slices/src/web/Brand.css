@@ -1,0 +1,21 @@
+.aivo-wordmark {
+  display: block;
+  width: clamp(98px, 17vw, 116px);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 2048 / 824;
+  object-fit: contain;
+  flex: 0 1 auto;
+}
+.aivo-screen-brand {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  align-self: start;
+  width: fit-content;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin-block-end: 0.45rem;
+}

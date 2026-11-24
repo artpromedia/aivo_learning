@@ -290,7 +290,15 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
-    case "stage": case "tutor": body = <TutorStage tutorId={stageTutor} />; break;
+    case "stage": case "tutor": {
+      if (__DEV__ && process.env.EXPO_PUBLIC_AIVO_STUDIO_PREVIEW === "1" && learnerId) {
+        const Preview = require("./src/screens/StudioSlicesPreviewNative").default;
+        body = <Preview key={learnerId} learnerKey={learnerId} />;
+      } else {
+        body = <TutorStage tutorId={stageTutor} />;
+      }
+      break;
+    }
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     case "link-recovery": body = <LinkRecovery />; break;
     case "web-handoff": body = <WebHandoff />; break;
