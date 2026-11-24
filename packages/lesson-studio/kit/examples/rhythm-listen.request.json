@@ -1,0 +1,28 @@
+{
+  "context": {
+    "subject": "Music",
+    "instructionalLevel": "Grade 1",
+    "targetGrade": "1",
+    "audienceBand": "Early elementary",
+    "language": "English",
+    "objective": "Hear which of two regular beat patterns is faster.",
+    "rubricCriteria": [
+      "Identify the faster beat from the timing of audible events."
+    ],
+    "supports": [
+      "Play and replay the two supplied clips named Rhythm A and Rhythm B. A partner may read the labels and play new rhythms for a fresh comparison."
+    ],
+    "allowedTools": [
+      "mark"
+    ],
+    "stepCount": 1,
+    "allowedAssets": {
+      "imageAsset": [],
+      "audioAsset": [
+        "beat_pair"
+      ],
+      "instrumentRef": []
+    },
+    "maxChoices": 2
+  }
+}

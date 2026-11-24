@@ -1,0 +1,32 @@
+{
+  "context": {
+    "subject": "Physical science",
+    "instructionalLevel": "Grade 8 force and distance; short source sentences",
+    "audienceBand": "Secondary school; use laboratory terms and a concise technical register.",
+    "language": "Spanish",
+    "objective": "Infer from controlled measurements how applied force varies with distance to a pivot for a fixed load, then justify a directional prediction.",
+    "rubricCriteria": [
+      "Cite two paired distance and force measurements, with units.",
+      "Predict whether a longer effort arm requires greater or smaller force and explain the prediction using the measured trend."
+    ],
+    "supports": [
+      "Present a labeled table. Use short Spanish directions. Permit a typed or dictated explanation."
+    ],
+    "allowedTools": [
+      "compose"
+    ],
+    "stepCount": 1,
+    "allowedAssets": {
+      "imageAsset": [],
+      "audioAsset": [],
+      "instrumentRef": []
+    },
+    "targetGrade": "8",
+    "sourceMaterials": [
+      {
+        "label": "Ensayo de equilibrio (datos simulados)",
+        "text": "La carga de la palanca y su posición se mantuvieron fijas. La fuerza se aplicó perpendicularmente a la palanca hasta alcanzar el equilibrio. Se registraron estos pares de distancia y fuerza: 6 cm, 4 N. 12 cm, 2 N. 24 cm, 1 N."
+      }
+    ]
+  }
+}

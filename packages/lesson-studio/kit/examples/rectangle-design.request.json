@@ -1,0 +1,27 @@
+{
+  "context": {
+    "subject": "Mathematics",
+    "instructionalLevel": "Grade 6",
+    "language": "English",
+    "objective": "Construct two rectangles with the same area and different perimeters, and verify both conditions.",
+    "rubricCriteria": [
+      "Specify a valid pair of whole-number side lengths for each rectangle.",
+      "Use dimensions and units to verify equal areas and unequal perimeters."
+    ],
+    "supports": [
+      "Allow a freehand plan or a written description of each rectangle with dimensions."
+    ],
+    "allowedTools": [
+      "sketch",
+      "compose"
+    ],
+    "stepCount": 2,
+    "allowedAssets": {
+      "imageAsset": [],
+      "audioAsset": [],
+      "instrumentRef": []
+    },
+    "targetGrade": "6",
+    "audienceBand": "Middle school"
+  }
+}

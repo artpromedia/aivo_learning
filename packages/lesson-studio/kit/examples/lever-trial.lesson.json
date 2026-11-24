@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aivo.lesson.v1",
+  "title": "¿Dónde aplicarías la fuerza?",
+  "steps": [
+    {
+      "title": "Usa los datos de la palanca",
+      "goal": "Predice qué ocurre con la fuerza cuando cambia la distancia al punto de apoyo.",
+      "materials": [
+        "En el ensayo simulado de equilibrio, la carga y su posición se mantuvieron fijas. En cada intento se aplicó la fuerza perpendicularmente a la palanca hasta equilibrar la misma carga. La tabla muestra los resultados."
+      ],
+      "tool": "compose",
+      "prompt": "Si se aplica la fuerza a 30 cm del punto de apoyo, ¿será mayor o menor que a 24 cm? Justifica tu predicción con dos pares de medidas. No necesitas calcular una fuerza exacta.",
+      "options": [
+        "Mi predicción",
+        "Dos pares de medidas y mi explicación"
+      ],
+      "hint": "Compara dos filas. Cuando cambió la distancia, ¿qué ocurrió con la fuerza necesaria?",
+      "feedback": "Revisa las unidades de tus dos pares de medidas. ¿Cómo apoyan la dirección de tu predicción?",
+      "transfer": "Otra palanca mantiene fija su carga. A 8 cm necesita 3 N para equilibrarse. A 16 cm necesita 1,5 N. Predice si a 20 cm necesitará más o menos fuerza que a 16 cm. Usa las dos medidas para explicar por qué.",
+      "access": "Puedes escribir o dictar dos frases breves. Empareja cada distancia con la fuerza medida en esa fila.",
+      "table": {
+        "caption": "Ensayo de equilibrio (datos simulados)",
+        "rows": [
+          [
+            "Distancia al punto de apoyo (cm)",
+            "Fuerza (N)"
+          ],
+          [
+            "6",
+            "4"
+          ],
+          [
+            "12",
+            "2"
+          ],
+          [
+            "24",
+            "1"
+          ]
+        ]
+      }
+    }
+  ]
+}

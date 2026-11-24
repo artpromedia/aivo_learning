@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "aivo.lesson.v1",
+  "title": "Fence two gardens",
+  "steps": [
+    {
+      "title": "Design two plots",
+      "goal": "Represent two plots that cover the same area with different perimeters.",
+      "materials": [
+        "Each garden must be a rectangle with an area of 24 square metres. Each side is a positive whole number of metres. The two fences must have different lengths."
+      ],
+      "tool": "sketch",
+      "prompt": "Design two rectangles that meet the conditions. Label each pair of side lengths and its unit.",
+      "options": [],
+      "hint": "What side lengths could make the required area? Try changing the shape while keeping that area.",
+      "feedback": "Use the side labels to check what each plot covers. Then trace a full trip around each boundary.",
+      "transfer": "Design two rectangles of area 18 square metres with different fence lengths. Give the two side lengths of each and show how you checked the fences.",
+      "access": "Draw the rectangles and add their dimensions in the description, or describe both rectangles entirely in words."
+    },
+    {
+      "title": "Check both conditions",
+      "goal": "Use calculations to verify your designs.",
+      "materials": [
+        "Design two different rectangles with whole-number side lengths in metres. Each must cover 24 square metres. Their fences must have different lengths."
+      ],
+      "tool": "compose",
+      "prompt": "For each rectangle, give its side lengths, area and perimeter. Use your results to show how your pair meets both conditions.",
+      "options": [
+        "First rectangle and calculations",
+        "Second rectangle and calculations",
+        "My comparison"
+      ],
+      "hint": "What would you measure to buy enough fence? What would you measure to cover the ground?",
+      "feedback": "Match each calculation to its unit. Does your comparison show both what stayed the same and what changed?",
+      "transfer": "A plot must cover 20 square metres. Design two rectangles with that area and different perimeter lengths. Use dimensions and units to verify each.",
+      "access": "A labeled pair of number sentences can stand in for full sentences."
+    }
+  ]
+}

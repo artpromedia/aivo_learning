@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "aivo.lesson.v1",
+  "title": "Build a record of plant growth",
+  "steps": [
+    {
+      "title": "Build two rows",
+      "goal": "Show how much height each plant gained.",
+      "materials": [
+        "Mint was 6 centimetres tall on Monday and 10 on Friday.",
+        "Basil was 8 centimetres tall on Monday and 11 on Friday."
+      ],
+      "tool": "board",
+      "prompt": "Use the top row for mint and the next row for basil. Place one piece for each centimetre that plant grew. Start both rows at the left.",
+      "options": [
+        "Mint growth",
+        "Basil growth"
+      ],
+      "hint": "For one plant, begin at its Monday height. Count on to its Friday height.",
+      "feedback": "Read a row back as centimetres of growth. Do the pieces take you from that plant’s starting height to its ending height?",
+      "transfer": "Mint goes from 10 to 12 cm. Basil goes from 11 to 16 cm in the same week. Make new rows or describe them. Use the changes to say which plant grew more.",
+      "access": "Choose a piece and a cell, or tell a partner every placement you want."
+    },
+    {
+      "title": "Explain the two rows",
+      "goal": "Use both changes to justify your comparison.",
+      "materials": [
+        "Mint was 6 centimetres tall on Monday and 10 on Friday.",
+        "Basil was 8 centimetres tall on Monday and 11 on Friday."
+      ],
+      "tool": "compose",
+      "prompt": "Which plant grew more? Give the centimetres each plant gained. Tell how the two gains support your choice.",
+      "options": [
+        "My choice",
+        "The two gains and how I compared them"
+      ],
+      "hint": "Try finishing this question for each plant: How many centimetres did it gain?",
+      "feedback": "Could someone who heard your two gains tell why you chose that plant? Add any missing unit or comparison.",
+      "transfer": "Mint starts at 12 cm and ends at 15 cm. Basil starts at 7 cm and ends at 10 cm. Which grew more, or did they tie? Support your decision with both gains.",
+      "access": "Use short phrases. You can direct a partner to put your own words or number sentences into the fields."
+    }
+  ]
+}

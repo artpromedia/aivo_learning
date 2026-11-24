@@ -1,0 +1,261 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:aivo:lesson:v1",
+  "title": "AIVO generated lesson content, version 1",
+  "description": "Learner-facing content only. Trusted hosts supply identities, objectives, rubrics, approved supports and asset resolution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "title",
+    "steps"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "aivo.lesson.v1"
+    },
+    "title": {
+      "$ref": "#/definitions/title"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/definitions/step"
+      }
+    }
+  },
+  "definitions": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^(?=[\\s\\S]*\\S)(?![\\s\\S]*(?:[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]|</?[A-Za-z][A-Za-z0-9:-]*(?:\\s[^<>]*)?/?>|<!--|<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]|<\\?|[A-Za-z][A-Za-z0-9+.\\-]*://|[Ww][Ww][Ww]\\.|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]:|[Dd][Aa][Tt][Aa]:[A-Za-z0-9+.-]+/[A-Za-z0-9+.-]+))[\\s\\S]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^(?=[\\s\\S]*\\S)(?![\\s\\S]*(?:[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]|</?[A-Za-z][A-Za-z0-9:-]*(?:\\s[^<>]*)?/?>|<!--|<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]|<\\?|[A-Za-z][A-Za-z0-9+.\\-]*://|[Ww][Ww][Ww]\\.|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]:|[Dd][Aa][Tt][Aa]:[A-Za-z0-9+.-]+/[A-Za-z0-9+.-]+))[\\s\\S]*$"
+    },
+    "material": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200,
+      "pattern": "^(?=[\\s\\S]*\\S)(?![\\s\\S]*(?:[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]|</?[A-Za-z][A-Za-z0-9:-]*(?:\\s[^<>]*)?/?>|<!--|<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]|<\\?|[A-Za-z][A-Za-z0-9+.\\-]*://|[Ww][Ww][Ww]\\.|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]:|[Dd][Aa][Tt][Aa]:[A-Za-z0-9+.-]+/[A-Za-z0-9+.-]+))[\\s\\S]*$"
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^(?=[\\s\\S]*\\S)(?![\\s\\S]*(?:[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]|</?[A-Za-z][A-Za-z0-9:-]*(?:\\s[^<>]*)?/?>|<!--|<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]|<\\?|[A-Za-z][A-Za-z0-9+.\\-]*://|[Ww][Ww][Ww]\\.|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]:|[Dd][Aa][Tt][Aa]:[A-Za-z0-9+.-]+/[A-Za-z0-9+.-]+))[\\s\\S]*$"
+    },
+    "option": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140,
+      "pattern": "^(?!\\s)(?![\\s\\S]*\\s$)(?=[\\s\\S]*\\S)(?![\\s\\S]*(?:[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]|</?[A-Za-z][A-Za-z0-9:-]*(?:\\s[^<>]*)?/?>|<!--|<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]|<\\?|[A-Za-z][A-Za-z0-9+.\\-]*://|[Ww][Ww][Ww]\\.|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]:|[Dd][Aa][Tt][Aa]:[A-Za-z0-9+.-]+/[A-Za-z0-9+.-]+))[\\s\\S]*$"
+    },
+    "transfer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^(?=[\\s\\S]*\\S)(?![\\s\\S]*(?:[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]|</?[A-Za-z][A-Za-z0-9:-]*(?:\\s[^<>]*)?/?>|<!--|<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]|<\\?|[A-Za-z][A-Za-z0-9+.\\-]*://|[Ww][Ww][Ww]\\.|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]:|[Dd][Aa][Tt][Aa]:[A-Za-z0-9+.-]+/[A-Za-z0-9+.-]+))[\\s\\S]*$"
+    },
+    "tableText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^(?=[\\s\\S]*\\S)(?![\\s\\S]*(?:[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]|</?[A-Za-z][A-Za-z0-9:-]*(?:\\s[^<>]*)?/?>|<!--|<![Dd][Oo][Cc][Tt][Yy][Pp][Ee]|<\\?|[A-Za-z][A-Za-z0-9+.\\-]*://|[Ww][Ww][Ww]\\.|[Jj][Aa][Vv][Aa][Ss][Cc][Rr][Ii][Pp][Tt]:|[Dd][Aa][Tt][Aa]:[A-Za-z0-9+.-]+/[A-Za-z0-9+.-]+))[\\s\\S]*$"
+    },
+    "assetToken": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caption",
+        "rows"
+      ],
+      "properties": {
+        "caption": {
+          "$ref": "#/definitions/tableText"
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/definitions/tableText"
+            }
+          },
+          "anyOf": [
+            {
+              "items": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            {
+              "items": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            {
+              "items": {
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            {
+              "items": {
+                "minItems": 5,
+                "maxItems": 5
+              }
+            },
+            {
+              "items": {
+                "minItems": 6,
+                "maxItems": 6
+              }
+            }
+          ]
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "goal",
+        "materials",
+        "tool",
+        "prompt",
+        "options",
+        "hint",
+        "feedback",
+        "transfer",
+        "access"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/title"
+        },
+        "goal": {
+          "$ref": "#/definitions/goal"
+        },
+        "materials": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/definitions/material"
+          }
+        },
+        "tool": {
+          "enum": [
+            "mark",
+            "order",
+            "model",
+            "compose",
+            "sketch",
+            "board",
+            "observe"
+          ]
+        },
+        "prompt": {
+          "$ref": "#/definitions/instruction"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/definitions/option"
+          },
+          "uniqueItems": true
+        },
+        "hint": {
+          "$ref": "#/definitions/instruction"
+        },
+        "feedback": {
+          "$ref": "#/definitions/instruction"
+        },
+        "transfer": {
+          "$ref": "#/definitions/transfer"
+        },
+        "access": {
+          "$ref": "#/definitions/instruction"
+        },
+        "imageAsset": {
+          "$ref": "#/definitions/assetToken"
+        },
+        "audioAsset": {
+          "$ref": "#/definitions/assetToken"
+        },
+        "instrumentRef": {
+          "$ref": "#/definitions/assetToken"
+        },
+        "table": {
+          "$ref": "#/definitions/table"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tool": {
+                "enum": [
+                  "mark",
+                  "order"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tool": {
+                "enum": [
+                  "model",
+                  "compose",
+                  "board",
+                  "observe"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "aivo.lesson.v1",
+  "title": "What can the count establish?",
+  "steps": [
+    {
+      "title": "Choose the relevant details",
+      "goal": "Identify evidence about an outcome and a limit on its interpretation.",
+      "materials": [
+        "In a fictional transit trial, one bus route started running ten minutes earlier for a week. A student reporter counted 9 late arrivals on that route the week before and 4 during the trial. The reporter used the same definition of late both weeks. No other routes were counted.",
+        "The student newspaper proposes this headline: “An earlier bus guarantees fewer late arrivals across the district.”"
+      ],
+      "tool": "mark",
+      "prompt": "Select the two details most directly needed to judge the claim: the observed result and a limit on how far it reaches.",
+      "options": [
+        "The bus began running ten minutes earlier.",
+        "Late arrivals on the route went from 9 to 4.",
+        "The reporter used the same definition of late both weeks.",
+        "One route was counted, with no comparison route."
+      ],
+      "hint": "Look for one detail about what changed and one about who or what the reporter compared.",
+      "feedback": "For each selection, identify its role. Does it describe a result or limit a conclusion beyond this route?",
+      "transfer": "Fictional library trial: one branch offered a later closing time for a week. Visits rose from 30 to 41; no other branches were tracked. It rained twice. Name the observed result and a limit on a claim about every branch.",
+      "access": "Read each source block separately. Use the full source when choosing each detail."
+    },
+    {
+      "title": "Write the supported claim",
+      "goal": "Use the source to distinguish an observation from a causal conclusion.",
+      "materials": [
+        "A fictional reporter counted 9 late arrivals on one bus route the week before that route began running earlier. During the trial week the count was 4. The reporter did not track other routes.",
+        "A headline claims: “An earlier bus guarantees fewer late arrivals across the district.”"
+      ],
+      "tool": "compose",
+      "prompt": "Write a claim the count supports. Cite a specific detail and explain what else you would need to test the headline.",
+      "options": [
+        "My claim and evidence",
+        "What the count cannot establish and why"
+      ],
+      "hint": "Which words in the headline extend beyond the people, time, or routes the reporter observed?",
+      "feedback": "Underline your evidence mentally. Would it still support your wording if a second route showed a different pattern?",
+      "transfer": "A fictional club says a reminder doubled turnout everywhere. One meeting drew 16 people after a reminder; the previous one drew 8. No other clubs were studied. Give a warranted claim using a number and explain one limit.",
+      "access": "Two short statements are sufficient if they include the source detail and the limit."
+    }
+  ]
+}
