@@ -3432,7 +3432,12 @@
       "showOriginalWording": "활동지 원문 보기",
       "verbatimWorksheetNote": "활동지 원문 텍스트",
       "studioGoGuided": "안내 단계 해보기",
-      "studioGoAttempt": "내 답 적어보기"
+      "studioGoAttempt": "내 답 적어보기",
+      "studioWhichSubject": "어떤 과목인가요?",
+      "studioNeutralCue": "어떤 부분부터 시작할 수 있나요?",
+      "studioSubjectClarification": "과목을 선택해 이 작업 공간을 맞춰 보세요.",
+      "studioSubjectOptions": "과목 선택지",
+      "studioTryTogether": "함께 해보기"
     }
   }
 }

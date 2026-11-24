@@ -3432,7 +3432,12 @@
       "showOriginalWording": "Arbeitsblatttext zeigen",
       "verbatimWorksheetNote": "Genauer Arbeitsblatttext",
       "studioGoGuided": "Geführte Schritte probieren",
-      "studioGoAttempt": "Eigene Antwort probieren"
+      "studioGoAttempt": "Eigene Antwort probieren",
+      "studioWhichSubject": "Um welches Fach geht es?",
+      "studioNeutralCue": "Womit kannst du anfangen?",
+      "studioSubjectClarification": "Wähle ein Fach, um diesen Arbeitsbereich anzupassen.",
+      "studioSubjectOptions": "Fachoptionen",
+      "studioTryTogether": "Gemeinsam ausprobieren"
     }
   }
 }
