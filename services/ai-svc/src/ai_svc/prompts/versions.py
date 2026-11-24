@@ -19,6 +19,19 @@ PROMPT_VERSIONS: dict[str, str] = {
     # generated-activity plan — one validated example per planned template —
     # and a learner-profile block; see services/lesson_shell_activities.py.)
     "content_generation": "content-generation/2026-11-24.1",
+    # services/lesson_studio.py — the aivo.lesson.v1 studio format
+    # (content type LESSON_STUDIO_V1). The prompt is NOT written here: it is
+    # the authoring kit's system prompt, verbatim, with the kit schema
+    # appended the way the kit's message builder appends it, vendored under
+    # ai_svc/resources/aivo_lesson_v1 and pinned by SHA-256 in
+    # services/lesson_studio_protocol.py:
+    #   system prompt   34db2ca94e1d0a8256de4c235950de691a46282d6bd6ef3138f8e8a8b820d6f4
+    #   schema          29ff7c14c20a1a6f52af1489a23a3200fa5c2ebd05cd654cbcb5043a43d3fab8
+    #   system message  3eae94f702207f0aadb46e09f179db2be2f40eb22cedc6fb1a5bf6c26ca8f637
+    # Bump this version in the same change that replaces the vendored kit
+    # files and those digests (tests/test_lesson_studio_protocol.py pins all
+    # four together).
+    "lesson_studio_v1": "lesson-studio/aivo.lesson.v1/2026-11-24.1",
     "tutor_chat": "tutor-chat/2026-07-05.1",
     # prompts/tutor_personas.py — the 14 persona blocks + functioning-level adaptations
     "tutor_personas": "tutor-personas/2026-07-04.1",
@@ -47,7 +60,9 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (the fixed system instruction, the trusted turn context and the
     # homework-coaching-action/1 response schema). Bump when that block's
     # wording changes; the schema and the adapter carry their own versions.
-    "homework_coaching": "homework-coaching/2026-11-23.1",
+    # (2026-11-24: one more trusted-context line, on a turn the caller marks
+    # transfer_eligible — a transfer is allowed and must be a new problem.)
+    "homework_coaching": "homework-coaching/2026-11-24.1",
     # services/homework_solution.py — the worked solution of an authorized
     # solution reveal (CR-F): the solution instruction, the trusted context
     # and the homework-solution/1 response schema, plus the method-explanation

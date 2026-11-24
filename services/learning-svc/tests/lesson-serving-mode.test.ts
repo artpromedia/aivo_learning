@@ -43,6 +43,7 @@ import {
   DEPLOYABLE_LESSON_SCRIPT_MODES,
   GENERATED_LESSONS_FLAG_ENV,
   GENERATED_LESSONS_KILL_ENV,
+  HOMEWORK_STAGE_KIND,
   LESSON_CANDIDATE_ID_ENV,
   LESSON_GENERATION_PAUSED_CODE,
   LESSON_SCRIPT_MODE_ENV,
@@ -59,6 +60,7 @@ import {
   verifyLessonScorecardBoot,
 } from "../src/certification/verify-lesson-scorecard.js";
 import {
+  HOMEWORK_STAGE_NOTE,
   LESSON_SERVING_DECISION_SCHEMA,
   buildLessonServingDecisionReceipt,
   tenantRefOf,
@@ -152,9 +154,16 @@ test("explicit authored_only is unchanged by the kill switch and is labelled pen
 
 test("a pause refuses exactly the starts generation writes", () => {
   assert.equal(generationOwnsLessonStart({ mode: "lesson", reviewedConceptLesson: false }), true);
-  // Not generated in any mode, so a pause does not change them.
-  assert.equal(generationOwnsLessonStart({ mode: "homework", reviewedConceptLesson: false }), false);
-  assert.equal(generationOwnsLessonStart({ mode: "lesson", reviewedConceptLesson: true }), false);
+  // Homework mode is the dedicated Socratic stage, not a lesson: not generated in any mode, so a pause does not change it.
+  for (const configuredMode of ["llm_required", "llm_preferred", "authored_only"] as const) {
+    assert.equal(generationOwnsLessonStart({ mode: "homework", reviewedConceptLesson: false, configuredMode }), false, configuredMode);
+  }
+  // CR-E: under llm_required a concept bundle's lesson is generated (the bundle is grounding), so a pause stops it.
+  // The assertion this replaces read `false`: C10 served the bundle's authored lesson in every mode.
+  assert.equal(generationOwnsLessonStart({ mode: "lesson", reviewedConceptLesson: true }), true);
+  assert.equal(generationOwnsLessonStart({ mode: "lesson", reviewedConceptLesson: true, configuredMode: "llm_required" }), true);
+  // llm_preferred (development and tests only) keeps the bundle's bound authored lesson, as before.
+  assert.equal(generationOwnsLessonStart({ mode: "lesson", reviewedConceptLesson: true, configuredMode: "llm_preferred" }), false);
 });
 
 // ---------------------------------------------------------------------------
@@ -265,6 +274,8 @@ test("the serving-decision receipt records scope, precedence, source, versions a
   assert.match(refused.versions.scorerVersion, /^domain-scorer@/);
   assert.equal(JSON.stringify(refused).includes(tenantId), false, "the raw tenant id never enters a receipt");
   assertNoPrivateKeys(refused);
+  // CR-E: every receipt says what kind of start it is. A refused lesson served no authored lesson.
+  assert.deepEqual(refused.stage, { kind: "lesson", lessonServingMode: "governs", authoredLesson: false, note: null });
 
   const servedEnv = { [LESSON_SCRIPT_MODE_ENV]: "llm_required", [LESSON_CANDIDATE_ID_ENV]: "not a token!" };
   const served = buildLessonServingDecisionReceipt({
@@ -296,6 +307,36 @@ test("the serving-decision receipt records scope, precedence, source, versions a
   assert.equal(receiptFor({ GIT_SHA: "abc1234" }).scope.buildCommit, null, "a short or malformed sha is not recorded as a build");
   assert.deepEqual(served.versions.template, { id: "gen:nova:skill", version: 1 });
   assertNoPrivateKeys(served);
+  assert.deepEqual(served.stage, { kind: "lesson", lessonServingMode: "governs", authoredLesson: false, note: null });
+
+  // CR-E: the homework stage is named as such. Its persisted source is `authored`; the receipt says it is not an
+  // authored LESSON and that the lesson serving mode does not apply to it, in every configured mode.
+  for (const mode of ["llm_required", "authored_only"]) {
+    const homeworkEnv = { [LESSON_SCRIPT_MODE_ENV]: mode };
+    const homework = buildLessonServingDecisionReceipt({
+      decision: lessonServingDecision(homeworkEnv),
+      tenantId,
+      start: { mode: "homework", tutorSlug: "nova" },
+      served: { contentSource: "authored", fallbackReason: null, promptVersion: null, modelPolicyVersion: null, generatedScriptId: null, template: { id: "homework-typed", version: 2 } },
+      env: homeworkEnv,
+    });
+    assert.equal(homework.source, "authored");
+    assert.deepEqual(homework.stage, { kind: HOMEWORK_STAGE_KIND, lessonServingMode: "not_applicable", authoredLesson: false, note: HOMEWORK_STAGE_NOTE });
+    assert.equal(homework.stage.kind, "homework_socratic_stage");
+    assertNoPrivateKeys(homework);
+  }
+  // An authored LESSON is marked as one (authored_only, pending certification; or the development fallback).
+  const authoredEnv = { [LESSON_SCRIPT_MODE_ENV]: "authored_only" };
+  for (const contentSource of ["authored", "authored_variant", "authored_fallback"]) {
+    const authored = buildLessonServingDecisionReceipt({
+      decision: lessonServingDecision(authoredEnv),
+      tenantId,
+      start: { mode: "lesson", tutorSlug: "nova" },
+      served: { contentSource, fallbackReason: null, promptVersion: null, modelPolicyVersion: null, generatedScriptId: null, template: { id: "nova-1", version: 1 } },
+      env: authoredEnv,
+    });
+    assert.deepEqual(authored.stage, { kind: "lesson", lessonServingMode: "governs", authoredLesson: true, note: null }, contentSource);
+  }
 });
 
 // ---------------------------------------------------------------------------

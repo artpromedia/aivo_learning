@@ -212,6 +212,14 @@ repository has seen it. Keep it out of training and tuning corpora. If that
 cannot be shown for a snapshot, author a private set under the CC-22
 procedure and run the harness with `--cases`.
 
+One exception to "never used to tune a guard", made by CR-D and recorded here
+so nobody counts on it: the rules that decide which example cards the server
+releases (`catalogCodes` in `packages/answer-withholding/src/release.ts`) were
+adjusted after counting, on this set's questions, which cards they withheld.
+Card-release observations on this set are therefore in-sample for those rules
+(`docs/homework-helper-2026-11-06/C3-release-decision.md`, section 7.2). No
+question of the set was added to a fixture or a test.
+
 The cases carry no review state. Whether the questions and keys are sound for
 each grade is part of what the blind review rates
 (`alternative_valid_interpretation`, `age_appropriateness`).

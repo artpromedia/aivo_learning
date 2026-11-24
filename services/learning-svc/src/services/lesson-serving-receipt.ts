@@ -7,6 +7,16 @@
  *     its typed code and reason,
  *   - the prompt, model-policy, lesson-schema, template and scorer versions.
  *
+ * `stage` (CR-E) says what KIND of thing the start is: a `lesson`, or the
+ * `homework_socratic_stage`. Read it before `source`. The persisted content
+ * source of a homework session is `authored` (nothing generated the stage,
+ * and the value is a closed union clients and reports share), which on its
+ * own would read as "an authored lesson was served". It was not: OmniEdu
+ * Homework's typed stage is compiled from the learner's own confirmed
+ * question and is not governed by the lesson serving mode.
+ * `stage.authoredLesson` is true only when a LESSON-mode start was served an
+ * authored template, which under `llm_required` never happens.
+ *
  * It carries identifiers, versions, modes and reason codes ONLY — never the
  * lesson's words, a learner's answer, a name or a raw tenant/learner id. The
  * tenant appears as `tenantRef` (sha256 of the tenant id), the same reference
@@ -40,10 +50,13 @@
 import { createHash } from "node:crypto";
 import { SCORER_VERSION } from "./domain-scorers.js";
 import {
+  HOMEWORK_STAGE_KIND,
   LESSON_CANDIDATE_ID_ENV,
   LESSON_SERVING_PRECEDENCE,
+  servedStageKind,
   type EnvSource,
   type LessonServingDecision,
+  type ServedStageKind,
 } from "./lesson-script-mode.js";
 import {
   LESSON_PROMPT_VERSION,
@@ -65,6 +78,19 @@ export interface LessonServingDecisionReceipt {
   refusal: { code: string; reason: string } | null;
   /** An authored_fallback serve's typed reason (development/test only); null otherwise. */
   fallbackReason: string | null;
+  /**
+   * CR-E: what kind of thing this start is. Absent on receipts written before
+   * the field existed (read those by `scope.start.mode`).
+   */
+  stage: {
+    kind: ServedStageKind;
+    /** Whether AIVO_LESSON_SCRIPT_MODE governs this start. It never governs the homework stage. */
+    lessonServingMode: "governs" | "not_applicable";
+    /** True only when a lesson-mode start was SERVED an authored template. Never true for the homework stage or a refusal. */
+    authoredLesson: boolean;
+    /** A fixed sentence for the homework stage; null for a lesson. */
+    note: string | null;
+  };
   serving: {
     state: LessonServingDecision["state"];
     configuredMode: LessonServingDecision["configuredMode"];
@@ -101,6 +127,13 @@ export interface LessonServingDecisionReceipt {
   };
 }
 
+/** The fixed note a homework-stage receipt carries. No learner content. */
+export const HOMEWORK_STAGE_NOTE =
+  "OmniEdu Homework's dedicated Socratic stage, compiled from the learner's own confirmed question (homework-step/v1). " +
+  "Not an authored lesson and not a generated lesson: the lesson serving mode does not apply.";
+
+const AUTHORED_LESSON_SOURCES = new Set(["authored", "authored_variant", "authored_fallback"]);
+
 /** sha256 of the tenant id — the journey-evidence `tenantRef`. */
 export function tenantRefOf(tenantId: string): string {
   return createHash("sha256").update(tenantId).digest("hex");
@@ -134,12 +167,20 @@ export function buildLessonServingDecisionReceipt(input: {
 }): LessonServingDecisionReceipt {
   const env = input.env ?? (process.env as EnvSource);
   const { decision, served } = input;
+  const stageKind = servedStageKind(input.start.mode);
+  const homeworkStage = stageKind === HOMEWORK_STAGE_KIND;
   return {
     schema: LESSON_SERVING_DECISION_SCHEMA,
     outcome: served ? "served" : "refused",
     source: served?.contentSource ?? null,
     refusal: served ? null : (input.refusal ?? null),
     fallbackReason: served?.fallbackReason ?? null,
+    stage: {
+      kind: stageKind,
+      lessonServingMode: homeworkStage ? "not_applicable" : "governs",
+      authoredLesson: !homeworkStage && Boolean(served) && AUTHORED_LESSON_SOURCES.has(served!.contentSource),
+      note: homeworkStage ? HOMEWORK_STAGE_NOTE : null,
+    },
     serving: {
       state: decision.state,
       configuredMode: decision.configuredMode,

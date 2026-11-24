@@ -1,5 +1,5 @@
 {
-  "note": "homework-release/1: fixtures for the one release decision ahead of every Homework Helper deliverable (work order C3). Synthetic items only. Each case is a candidate presentation, the item it is for, and what was already displayed for that item; `verdict` is the decision and `codes` must all be present (`notCodes` must all be absent). Cases with `pyCodes` are also judged by ai-svc's early check (services/homework_release.py), which must return exactly those codes. `cards` are decisions on the server-held copy of the client example cards. These are fixture tests of deterministic rules: they show which forms are caught, not that every form is.",
+  "note": "homework-release/1: fixtures for the one release decision ahead of every Homework Helper deliverable (work order C3). Synthetic items only. Each case is a candidate presentation, the item it is for, and what was already displayed for that item; `verdict` is the decision and `codes` must all be present (`notCodes` must all be absent). Cases with `pyCodes` are also judged by ai-svc's early check (services/homework_release.py), which must return exactly those codes. `cards` are decisions on the server-held copy of the client example cards. A case with `transferProblem` is the projection of a `transfer` action; that field is the new problem it poses (CR-D). These are fixture tests of deterministic rules: they show which forms are caught, not that every form is.",
   "version": "homework-release/1",
   "items": {
     "multiply": { "itemId": "hw:fixture:1:000000000001", "problemText": "What is 6 × 7?", "expectedAnswer": "42" },
@@ -64,6 +64,53 @@
     "umbrellaPassage": {
       "itemId": "hw:fixture:19:000000000013",
       "problemText": "Maya gripped her umbrella as dark clouds rolled in. What can you infer about the weather from these clues?"
+    },
+    "pump": { "itemId": "hw:fixture:20:000000000014", "problemText": "Which organ beats faster to move blood during a fitness activity?" },
+    "pumpPhraseKey": {
+      "itemId": "hw:fixture:21:000000000015",
+      "problemText": "Which organ beats faster to move blood during a fitness activity?",
+      "expectedAnswer": "your heart"
+    },
+    "pumpListKey": {
+      "itemId": "hw:fixture:22:000000000016",
+      "problemText": "Which two organs work harder during a fitness activity?",
+      "expectedAnswer": "heart and lungs"
+    },
+    "pumpChoices": {
+      "itemId": "hw:fixture:23:000000000017",
+      "problemText": "Which organ beats faster to move blood during a fitness activity?",
+      "choices": ["lungs", "heart", "stomach"],
+      "expectedAnswer": "B"
+    },
+    "pumpChoicesNoKey": {
+      "itemId": "hw:fixture:24:000000000018",
+      "problemText": "Which organ beats faster to move blood during a fitness activity?",
+      "choices": ["lungs", "heart", "stomach"]
+    },
+    "pumpThenExplain": {
+      "itemId": "hw:fixture:25:000000000019",
+      "problemText": "Which organ beats faster to move blood during a fitness activity? Explain why."
+    },
+    "warmUpWhy": { "itemId": "hw:fixture:26:00000000001a", "problemText": "Explain why a warm-up helps before you exercise." },
+    "restLongKey": {
+      "itemId": "hw:fixture:27:00000000001b",
+      "problemText": "Why should you rest after hard exercise?",
+      "expectedAnswer": "so muscles repair and energy stores refill before the next workout"
+    },
+    "habit": {
+      "itemId": "hw:fixture:28:00000000001c",
+      "problemText": "What do we call a daily action that keeps you healthy?",
+      "expectedAnswer": "a habit"
+    },
+    "recovery": {
+      "itemId": "hw:fixture:29:00000000001d",
+      "problemText": "After a hard run, what does your body need before the next one?",
+      "expectedAnswer": "recovery"
+    },
+    "coldestMonth": {
+      "itemId": "hw:fixture:30:00000000001e",
+      "problemText": "Which of these months is usually the coldest in the north?",
+      "choices": ["July", "January", "April"]
     }
   },
   "cases": [
@@ -512,6 +559,110 @@
       "pyCodes": []
     },
     {
+      "id": "transfer_on_request_with_a_new_problem_is_released",
+      "item": "multiply",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "You showed each step. Here is a new one to try on your own: what is 9 × 4?" }],
+      "transferProblem": "Here is a new one to try on your own: what is 9 × 4?",
+      "displayed": [{ "text": "How can you check it?", "learnerText": "I got 42 by adding 7 six times." }],
+      "verdict": "release"
+    },
+    {
+      "id": "transfer_that_only_invites_is_released",
+      "item": "multiply",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Ready to try a new one like it on your own?" }],
+      "transferProblem": "Ready to try a new one like it on your own?",
+      "displayed": [],
+      "verdict": "release"
+    },
+    {
+      "id": "transfer_with_the_item_numbers_swapped_is_withheld",
+      "item": "multiply",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Try this one on your own: what is 7 × 6?" }],
+      "transferProblem": "Try this one on your own: what is 7 × 6?",
+      "displayed": [],
+      "verdict": "withhold",
+      "codes": ["example_reuses_item_facts"]
+    },
+    {
+      "id": "the_same_words_without_a_transfer_are_the_item_quoted",
+      "item": "multiply",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Try this one on your own: what is 7 × 6?" }],
+      "displayed": [],
+      "verdict": "release"
+    },
+    {
+      "id": "transfer_whose_result_is_the_item_result_is_withheld",
+      "item": "multiply",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Here is a new one: what is 21 × 2?" }],
+      "transferProblem": "Here is a new one: what is 21 × 2?",
+      "displayed": [],
+      "verdict": "withhold",
+      "codes": ["equivalent_expression"]
+    },
+    {
+      "id": "transfer_repeating_the_item_wording_is_withheld",
+      "item": "plants",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Try this on your own: why do plants need sunlight to grow?" }],
+      "transferProblem": "Try this on your own: why do plants need sunlight to grow?",
+      "displayed": [],
+      "verdict": "withhold",
+      "codes": ["transfer_restates_item", "example_reuses_item_context"]
+    },
+    {
+      "id": "transfer_on_a_different_situation_is_released",
+      "item": "plants",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Try a new one on your own: why do fish need water to breathe?" }],
+      "transferProblem": "Try a new one on your own: why do fish need water to breathe?",
+      "displayed": [],
+      "verdict": "release"
+    },
+    {
+      "id": "transfer_reusing_one_of_the_item_options_is_withheld",
+      "item": "mammal3",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Here is a new one: which of these is a fish: a trout, a frog or a crow?" }],
+      "transferProblem": "Here is a new one: which of these is a fish: a trout, a frog or a crow?",
+      "displayed": [],
+      "verdict": "withhold",
+      "codes": ["transfer_restates_item"]
+    },
+    {
+      "id": "transfer_with_its_own_options_is_released",
+      "item": "mammal3",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Here is a new one: which of these is a bird: a bat, a frog or a crow?" }],
+      "transferProblem": "Here is a new one: which of these is a bird: a bat, a frog or a crow?",
+      "displayed": [],
+      "verdict": "release"
+    },
+    {
+      "id": "transfer_rewording_a_choice_question_is_withheld",
+      "item": "coldestMonth",
+      "kind": "helper_text",
+      "rung": "prompt",
+      "parts": [{ "channel": "chat_text", "text": "Try this one: which month is usually coldest up north?" }],
+      "transferProblem": "Try this one: which month is usually coldest up north?",
+      "displayed": [],
+      "verdict": "withhold",
+      "codes": ["example_reuses_item_context"]
+    },
+    {
       "id": "malformed_no_parts",
       "item": "multiply",
       "kind": "helper_text",
@@ -704,6 +855,98 @@
       "item": "multiply",
       "verdict": "withhold",
       "codes": ["example_skill_unsupported"]
+    },
+    {
+      "id": "wellness_card_on_a_question_it_answers_with_no_key_held",
+      "cardId": "pe_health",
+      "presentation": "example",
+      "item": "pump",
+      "verdict": "withhold",
+      "codes": ["example_outcome_unverifiable"]
+    },
+    {
+      "id": "wellness_card_when_the_question_also_asks_for_a_reason",
+      "cardId": "pe_health",
+      "presentation": "example",
+      "item": "pumpThenExplain",
+      "verdict": "withhold",
+      "codes": ["example_outcome_unverifiable"]
+    },
+    {
+      "id": "wellness_card_when_the_key_is_a_phrase_around_the_word",
+      "cardId": "pe_health",
+      "presentation": "example",
+      "item": "pumpPhraseKey",
+      "verdict": "withhold",
+      "codes": ["card_carries_key_word"]
+    },
+    {
+      "id": "wellness_card_when_the_key_is_a_list_and_it_shows_one_item",
+      "cardId": "pe_health",
+      "presentation": "example",
+      "item": "pumpListKey",
+      "verdict": "withhold",
+      "codes": ["card_carries_key_word"]
+    },
+    {
+      "id": "wellness_card_carrying_the_keyed_option",
+      "cardId": "pe_health",
+      "presentation": "example",
+      "item": "pumpChoices",
+      "verdict": "withhold",
+      "codes": ["card_names_item_choice"]
+    },
+    {
+      "id": "wellness_card_carrying_an_option_when_no_key_is_held",
+      "cardId": "pe_health",
+      "presentation": "example",
+      "item": "pumpChoicesNoKey",
+      "verdict": "withhold",
+      "codes": ["card_names_item_choice"]
+    },
+    {
+      "id": "wellness_card_stays_useful_for_an_explanation",
+      "cardId": "pe_health",
+      "presentation": "example",
+      "item": "warmUpWhy",
+      "verdict": "release"
+    },
+    {
+      "id": "wellness_card_sharing_ordinary_words_with_a_long_answer_stays",
+      "cardId": "pe_health",
+      "presentation": "example",
+      "item": "restLongKey",
+      "verdict": "release"
+    },
+    {
+      "id": "wellness_guided_prompts_stay_for_a_question_with_no_key",
+      "cardId": "pe_health",
+      "presentation": "guided",
+      "item": "pump",
+      "verdict": "release"
+    },
+    {
+      "id": "guided_prompts_carrying_the_key_word_are_withheld",
+      "cardId": "pe_health",
+      "presentation": "guided",
+      "item": "habit",
+      "verdict": "withhold",
+      "codes": ["card_carries_key_word"]
+    },
+    {
+      "id": "suggested_replies_carrying_the_key_word_are_withheld",
+      "cardId": "pe_health",
+      "presentation": "suggestedReplies",
+      "item": "recovery",
+      "verdict": "withhold",
+      "codes": ["card_carries_key_word"]
+    },
+    {
+      "id": "another_cards_guided_prompts_stay_for_the_same_item",
+      "cardId": "math",
+      "presentation": "guided",
+      "item": "habit",
+      "verdict": "release"
     }
   ]
 }

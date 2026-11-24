@@ -192,6 +192,34 @@ describe("CR-F solution reveal — the eligibility rule", () => {
     assert.deepEqual(evidenceOf(after, corrected), { verifiedAttempts: 1, hintsServed: 0 });
   });
 
+  test("CR-D: an item served from recognized rows is read with its options (problemRowChoices)", async () => {
+    const { resolveCurrentHomeworkProblem } = await import("../src/routes/homework.js");
+    // Adaptation returned no rows: the item is served from the recognized row,
+    // whose options are in `extracted_choices` only.
+    const recognized = { ...typedAssignment(), adaptedProblems: [] };
+    const item = resolveCurrentHomeworkProblem(recognized.extractedProblems, "2");
+    assert.deepEqual(item?.choices, ["shark", "whale", "trout"]);
+    const recognition = homeworkRecognitionState({ assignment: recognized, provenance: { capture: { source: "typed" } } });
+    // The learner picked option 2 in the saved draft and sends it: an attempt of their own,
+    // which can only be seen with the options.
+    const sent = [
+      { role: "user", content: "whale", problemNumber: "2", questionRevision: 1, timestamp: at() },
+      { role: "assistant", content: "How did you decide?", problemNumber: "2", rung: "review_chat", timestamp: at() },
+      ...hints(3, "2"),
+    ];
+    const draft = { selectedChoiceIndex: 1 };
+    const withOptions = solutionRevealEvidence(sent, { itemNumber: "2", recognition, item, draft });
+    assert.deepEqual(withOptions, { verifiedAttempts: 1, hintsServed: 3 });
+    const withoutOptions = solutionRevealEvidence(sent, { itemNumber: "2", recognition, item: { ...item!, choices: null }, draft });
+    assert.equal(withoutOptions.verifiedAttempts, 1, "a turn answered as a review still counts as an attempt");
+    const plain = [
+      { role: "user", content: "whale", problemNumber: "2", questionRevision: 1, timestamp: at() },
+      { role: "assistant", content: "What do you know about mammals?", problemNumber: "2", rung: "prompt", timestamp: at() },
+    ];
+    assert.equal(solutionRevealEvidence(plain, { itemNumber: "2", recognition, item, draft }).verifiedAttempts, 1);
+    assert.equal(solutionRevealEvidence(plain, { itemNumber: "2", recognition, item: { ...item!, choices: null }, draft }).verifiedAttempts, 0);
+  });
+
   test("evidence is read across the learner's sessions on the assignment", () => {
     const status = solutionRevealItemStatus({
       rows: [

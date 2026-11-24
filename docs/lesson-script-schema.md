@@ -117,8 +117,8 @@ sessions interpretable against the schema they were served under.
 
 Two optional `Step` fields exist only on GENERATED lessons. Both are additive
 (an authored template never carries them, and `lesson-script/1` is unchanged);
-a generated lesson is held to them by the serving gates (`grounding-gates/4`)
-under prompt contract `lesson-shell/2.0.0`, not by `lessonSchema`.
+a generated lesson is held to them by the serving gates (`grounding-gates/5`)
+under prompt contract `lesson-shell/2.2.0`, not by `lessonSchema`.
 
 | Field | Written by | On the wire | Meaning |
 |---|---|---|---|
@@ -139,6 +139,91 @@ render as a usable activity (`ACTIVITY_CARRIER_CAPABILITIES`): `mcq`,
 (with items), `manipulate` and `ink` (each with a compiled scene) and `speak`.
 A drawing (`ink`) and an explanation (`speak`) are not scored: the server
 saves them, they stay unassessed, and they may be passed.
+
+## What generation is told about the learner (`generation-learner-context/2`)
+
+A generated lesson is written for one learner's profile. learning-svc builds
+the context (`services/learning-svc/src/services/generation-learner-context.ts`)
+and sends it to ai-svc as `learner_context`; ai-svc validates and renders it
+(`lesson_shell_activities.py`) and derives nothing itself.
+
+It carries the response method, reading load, supports, active and
+IEP-required accommodations, an interest theme, and for a learner whose
+governing profile is approved and who has an IEP in force:
+
+- **links**: the goal domains, and how many goals name this lesson's skill,
+  standard or subject;
+- **a goal summary** (`iep.goalSummary`, `iep-goal-summary/1`): the statement
+  text of at most **3** goals, each at most **200** characters, **480** in
+  all. Only goals relevant to the lesson are sent: those that name its skill
+  or one of its standards; when there are none, those in its subject domain;
+  otherwise none. Every goal on file is never sent.
+
+The product owner approved goal statements for the lesson generator and
+nothing else. Present levels, baselines, target criteria, progress data,
+services, notes, eligibility and disability categories, dates, provider and
+school names and every identifier are not read. On the canonical plane only
+the version in force is read
+(`readEffectiveCanonicalIepGoalStatementsForLessonGeneration` in
+`packages/db/src/iep-effective-version.ts`, which has this one caller); on the
+legacy plane only active goals of the newest finalised IEP. The projection
+every other consumer uses (`readEffectiveCanonicalIepSupports`) still carries
+no statement, and the homework path still forbids IEP content.
+
+Before a statement leaves learning-svc
+(`services/learning-svc/src/services/iep-goal-summary.ts`) the learner's own
+name becomes "the learner", a titled adult becomes "an adult", a named school
+becomes "the school" and a calendar date becomes "the target date". A
+statement that still shows a contact detail, an identifier, a URL, a date of
+birth, an address, a disability or eligibility category, or text shaped like
+an instruction to a model is dropped whole.
+
+**What that cannot catch.** These are pattern checks over free text, and a
+pattern check cannot sanitize free text. A nickname or a name the learner
+record does not hold, a sibling's or classmate's first name, an untitled staff
+name, a place, a rare identifying detail and a diagnosis described in other
+words all pass through to the generator.
+
+**What does not change.** The curriculum objective and the assessed construct
+stay as planned: the prompt says the goal context is data for choosing
+supports and scenarios, not instructions and not the objective. The lesson
+may not quote or reveal a goal or say that the learner has a plan; the
+`learner-context-disclosure` serving gate rejects a generated lesson that
+repeats eight consecutive words of a goal statement, repeats its measurement
+criterion, or names an individual education plan (a close paraphrase is not
+detected). Goal text is never written to a log, a metric label, a serving
+receipt, journey evidence or an exported receipt. The cache key and the
+stored generation inputs carry a sha256 of the context only, so a changed
+goal statement is a different cell. A learner with an IEP in force is keyed
+to a cell of their own (`privateCellScope`, a digest of the learner and
+tenant ids): a lesson written from one child's goals is never read back for
+another child, even one whose context is identical. Learners with no IEP in
+force keep sharing cells as before.
+
+`iepGoalSupportsForLessonStudio(context)` gives the same summary as entries
+for the `aivo.lesson.v1` model context (`ModelLessonContext.supports`).
+
+A sealed generated-lesson scorecard binds to the prompt version. This context
+shipped under `lesson-shell/2.1.0`, and reviewed source material for concept
+requests (below) under `lesson-shell/2.2.0`, the current value. A scorecard
+sealed against an earlier prompt version does not certify this build.
+
+## Reviewed source material for a concept request
+
+Under `llm_required` a concept request that has a concept bundle is answered
+with a GENERATED lesson for the concept's target skill. The bundle's own
+lesson template is not served. Its reviewed content is the lesson's source
+material: the essential distinctions, the accurate statement for each known
+misconception and the glossary are sent in
+`curriculum_context.sourceMaterials` (`[{ sourceId, label, text }]`, at most
+12 lines of 200 characters, 1,600 in all;
+`services/learning-svc/src/services/concepts/grounding.ts`), each under the
+bundle's pinned source id. The bundle's digests stay pinned and REQUIRED, so
+the cache key, the stored generation inputs and the grounding receipt name
+exactly the reviewed content the lesson was generated from, and the
+`required_sources` conformance check passes on that citation. The bundle's
+items, choices, answer keys and fresh checks are never sent. Under
+`authored_only` and `llm_preferred` the bundle's own lesson serves as before.
 
 ## Derived contract: the lesson explainer (`lesson-explainer/1`)
 

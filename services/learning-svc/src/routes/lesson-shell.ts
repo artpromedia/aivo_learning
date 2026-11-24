@@ -160,6 +160,7 @@ import {
   type RenderProfile,
   type ResponseMethod,
   type Step,
+  type TaskDraftRecord,
   type PracticeGuidedReason,
   type SpeechEvidence,
   type TutorAdaptationProfile,
@@ -172,6 +173,8 @@ import {
   LEARNER_WORK_MAX_BYTES,
   isGradedStep,
   activityAllowsSkip,
+  activityGuidedByDesign,
+  hasEvidenceBinding,
   TASK_SUPPORT_KEY_SCHEMAS,
   TASK_SUPPORT_PAYLOAD_SCHEMAS,
   TASK_SUPPORT_RESPONSE_SCHEMAS,
@@ -244,6 +247,21 @@ import {
   submittedWorkReceipt,
   type WorkCommit,
 } from "../services/learner-work.js";
+import {
+  CLARIFICATION_LINES,
+  countClarificationHolds,
+  evidenceFormScorer,
+  readWorkEvidence,
+  scoredWorkEvidence,
+  studioDraftWire,
+  studioLogFields,
+  studioRequestRefusal,
+  studioResumeWire,
+  studioScoringInput,
+  studioWorkFor,
+  workEvidenceBlock,
+  type WorkEvidenceReading,
+} from "../services/work-evidence.js";
 import { isTenantFlagEnabled } from "../lib/tenant-flags.js";
 import {
   ADJUST_EVENT_TYPE,
@@ -392,6 +410,7 @@ import {
 } from "../services/adaptive-teaching-prepare.js";
 import { learnerMayNameClassGoal, learnerSessionProvenance, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
 import { conceptBundleById, conceptCatalogEntry, draftContentDecision, resolveEffectiveConceptBundle } from "../services/concepts/registry.js";
+import { conceptBundleGroundingMaterials } from "../services/concepts/grounding.js";
 import { effectiveReviewStatus } from "../services/content-review/status.js";
 import { findObjectiveTeachingPackBySkill, findObjectiveTeachingPackByTemplateId } from "../services/objective-teaching-packs.js";
 import { readTeacherAlignmentPolicy } from "../services/objective-skill-mapping.js";
@@ -445,6 +464,11 @@ import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesso
 import {
   LESSON_GENERATION_PAUSED_CODE,
   LESSON_GENERATION_PAUSED_REASON,
+  readinessScriptMode,
+  servedStageKind,
+  LESSON_PLAN_MISSING_GRADE_TARGET,
+  LESSON_PLAN_UNAVAILABLE_REASON,
+  NO_GENERATED_LESSON_REASON,
   generationOwnsLessonStart,
   lessonScriptMode,
   lessonServingDecision,
@@ -573,7 +597,7 @@ export interface ShellSessionData {
      * adaptive-action route reads the bundle's representations and
      * prerequisite teaching from it. Null/absent for other lessons.
      */
-    concept?: { conceptId: string; bundleId: string | null; bundleVersion: string | null } | null;
+    concept?: { conceptId: string; bundleId: string | null; bundleVersion: string | null; groundedInBundle?: { bundleId: string; version: string } } | null;
     /** A07: the governing profile revision the plan was built from (resume reconciliation). */
     governingProfileRevisionId?: string | null;
     /**
@@ -1021,7 +1045,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .limit(1);
     if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
     const storedAlignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-    const scriptModeNow = lessonScriptMode();
+    // CR-E: readiness describes what /prepare serves under the CONFIGURED
+    // mode. A pause holds generation off (lessonScriptMode() then reads
+    // authored_only), but a paused llm_required deployment does not serve
+    // authored inventory, so it is not projected as if it did; the
+    // `lessonServing: paused` block below tells the hub lessons are paused.
+    const scriptModeNow = readinessScriptMode();
     // studio-practice/v1: the same tenant verdict /prepare reads, so a grade
     // the serve fills with practice lessons is not listed as unavailable.
     const studioPracticeNow = await studioPracticeLessonsEnabledForTenant(db, access.tenantId);
@@ -1240,10 +1269,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       }),
     );
-    // C10: the per-tutor readiness above is projected from the generation
-    // gate, which a paused deployment holds off. Say so here, so a hub can
-    // show "lessons are paused" instead of offering a lesson /prepare will
-    // refuse with the same code. Absent whenever lessons are being served.
+    // C10: a paused deployment refuses fresh lessons. Say so here, so a hub
+    // can show "lessons are paused" instead of offering a lesson /prepare
+    // will refuse with the same code. Absent whenever lessons are being
+    // served. (CR-E: the per-tutor readiness above is projected under the
+    // configured mode, so a paused llm_required hub shows generated-lesson
+    // readiness, never authored inventory.)
     const tutorsLessonServing = lessonServingDecision();
     return {
       ...base,
@@ -1297,6 +1328,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       hasEvidence: false,
       fingerprint: null,
     };
+    // CR-E: the same configured-mode reading the /tutors projection uses, so
+    // a request made during a pause is judged against generated-lesson
+    // serving, not against authored inventory the deployment does not serve.
+    const preparationScriptMode = readinessScriptMode();
+    const preparationPaused = lessonServingDecision().state === "paused";
     const decision = decideLessonReadiness({
       tutorSlug,
       subject: shellDef.subject,
@@ -1307,7 +1343,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       masteredSkillIds: evidence.masteredSkillIds,
       hasEvidence: evidence.hasEvidence,
       evidenceFingerprint: evidence.fingerprint,
-      scriptMode: lessonScriptMode(),
+      scriptMode: preparationScriptMode,
       servingDecision: null,
       entitlement: "entitled",
       baselineCompleted: true,
@@ -1317,7 +1353,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       now,
     });
     // Nothing will ever fulfil a request this configuration cannot serve:
-    // say so rather than recording a job that cannot finish.
+    // say so rather than recording a job that cannot finish. Under
+    // llm_required that is a cell with nothing to generate FOR (CR-E).
     if (decision.readinessV2.inventory === "none") {
       return reply.code(409).send({
         error: "nothing can prepare this cell in the current configuration",
@@ -1329,7 +1366,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // A cell that is already servable needs no job: the record is created
     // (so "tell me when it's ready" subscribers have an anchor) but born
     // fulfilled.
-    const initialStatus = decision.readinessV2.state === "ready" ? "ready" : "requested";
+    // CR-E: while lessons are paused nothing is servable, so the record is
+    // not born fulfilled; the first serve after the pause fulfils it.
+    const initialStatus = decision.readinessV2.state === "ready" && !preparationPaused ? "ready" : "requested";
     const [row] = await db
       .insert(lessonPreparationRequests)
       .values({
@@ -1369,7 +1408,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             masteredSkillIds: evidence.masteredSkillIds,
             hasEvidence: evidence.hasEvidence,
             evidenceFingerprint: evidence.fingerprint,
-            scriptMode: lessonScriptMode(),
+            scriptMode: preparationScriptMode,
             servingDecision: null,
             entitlement: "entitled",
             baselineCompleted: true,
@@ -2504,10 +2543,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // explicitly configured authored_only deployment is not paused by the
     // switch (there is no generation to stop) and serves as before while it
     // is pending certification.
+    // CR-E: under llm_required a concept request is generated too (the
+    // bundle is grounding, not the lesson), so the pause stops it as well.
+    // Homework mode is the dedicated Socratic stage, not a lesson: never
+    // paused, never generated.
     const lessonServing = lessonServingDecision();
     const freshStartPaused =
       lessonServing.state === "paused" &&
-      generationOwnsLessonStart({ mode, reviewedConceptLesson: conceptBundle !== null });
+      generationOwnsLessonStart({ mode, reviewedConceptLesson: conceptBundle !== null, configuredMode: lessonServing.configuredMode });
 
     // teaching-runtime/v1 (request 5): a requested resume that did not happen.
     let resumeMiss: { requestedSessionId: string; reason: ResumeUnavailableReason } | null = null;
@@ -2656,6 +2699,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           taskSupport: {
             ...taskSupportWire(resumed.state),
             work: await learnerWorkResumeReceipts(db, { sessionId: row.id, tenantId, learnerId: row.learnerId, lesson: resumed.lesson, state: resumed.state }),
+            ...studioDraftsWire(resumed.lesson, resumed.state),
           },
           agentic: await agenticProbe,
         });
@@ -2944,6 +2988,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
      * generated serve; the normal generation branch below must not run. */
     let emptyCellGenerated = false;
     const scriptMode = lessonScriptMode();
+    /**
+     * CR-E: under llm_required a concept request with a bundle is answered
+     * with a GENERATED lesson for the concept's target, grounded in the
+     * bundle's reviewed content and pinned to its digest. The bundle's own
+     * lesson template, its prerequisite bridge lessons and its prerequisite
+     * teaching steps are not served.
+     */
+    const conceptLessonGenerated = conceptBundle !== null && mode === "lesson" && scriptMode === "llm_required";
     let effectiveSkillCode = "";
     /** BX01: the served template's declared skill-graph ids (evidence keys). */
     let servedGraphSkillIds: string[] = [];
@@ -3237,6 +3289,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             learningRouteLog.logger.warn({ event: "lesson_shell.prior_frontier_read_failed", err }, "persisted prerequisite frontier unreadable; this walk cannot see spent budgets (the write will report a conflict, never overwrite)");
           }
         }
+        // CR-E: a lesson-mode start for which the planner returned NO plan.
+        // That happens in exactly one case: `resolveGradeTargets` could not
+        // resolve a grade target for this subject (the stored alignment's
+        // grade_band is not a grade, and neither is learners.grade_level; a
+        // missing grade altogether returned `grade_unresolvable` above). A
+        // missing profile, an open topic or an empty walk do not remove the
+        // plan. Without a grade target there is no objective to generate
+        // for, and none is invented. Under llm_required the start is
+        // refused with its own typed reason; it used to fall through to a
+        // band-selected authored template. An authored_only deployment
+        // (pending certification) is unchanged, as is llm_preferred, the
+        // development mode whose authored fallback is its definition.
+        if (!adaptivePlan && scriptMode === "llm_required") {
+          const refusal = { code: LESSON_PLAN_UNAVAILABLE_REASON, reason: LESSON_PLAN_MISSING_GRADE_TARGET };
+          recordLessonServingRefusal({ ...refusal, tutorSlug });
+          learningRouteLog.logger.warn(
+            {
+              event: "lesson_serving_refused",
+              learnerId,
+              tutorSlug,
+              mode,
+              // What an operator needs to fix it: which inputs were present. Presence only, never a value.
+              missing: ["grade_target"],
+              alignmentGradeBandPresent: typeof alignment.grade_band === "string" && alignment.grade_band.length > 0,
+              learnerGradeLevelPresent: Boolean(learnerRow.gradeLevel),
+              receipt: buildLessonServingDecisionReceipt({ decision: lessonServing, tenantId, start: { mode, tutorSlug }, refusal }),
+            },
+            "llm_required: no lesson plan could be built (grade target unresolvable); refusing instead of serving an authored template",
+          );
+          return state("empty_curriculum", {
+            stateContext: {
+              reason: LESSON_PLAN_UNAVAILABLE_REASON,
+              reasonCode: LESSON_PLAN_MISSING_GRADE_TARGET,
+              missing: "grade_target",
+              subject: identity.subject,
+            },
+          });
+        }
       } else {
         // A04 + T06: homework traverses the same governed profile → access plan →
         // contract → conformance → plan-row path, and resolves a bounded
@@ -3311,12 +3401,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // shed instructional prompts, never the approved access in force.
       if (adaptivePlan) adaptivePlan = { ...adaptivePlan, accessPlan: applyRequiredSupportFloor(adaptivePlan.accessPlan, earlySupports) };
       // C9: what a generated lesson is told about THIS learner
-      // (generation-learner-context/1): the governed profile outcome, the
+      // (generation-learner-context/2): the governed profile outcome, the
       // floored access plan, the active accommodations, the interest
-      // constraint engine's theme and the learner's IEP goal LINKS (never
-      // goal text). Built only from sources this prepare already governs:
-      // a withdrawn consent returned before this line. De-identified, sent
-      // to ai-svc only, never logged; the cache key carries its digest.
+      // constraint engine's theme, the learner's IEP goal links and (CR-E)
+      // the de-identified statement of the few goals relevant to the
+      // lesson. Built only from sources this prepare already governs: a
+      // withdrawn consent returned before this line. Sent to ai-svc only,
+      // never logged; the cache key carries its digest. The learner's name
+      // is passed for one use: removing it from goal statements.
       const generationLearnerContextFor = adaptivePlan
         ? createLearnerContextResolver(db, {
             tenantId,
@@ -3327,6 +3419,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
             activeAccommodations: governed.plannerInputs.activeAccommodations,
             resolveInterestTheme: () => resolveHomeworkInterestTheme({ tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
+            learnerNames: [learnerRow.name],
           })
         : null;
       // BX06: the planner's verdict on the class objective (bound / bridge /
@@ -3499,7 +3592,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 // A02/B6: a concept bundle IS authoritative authored
                 // material: its digests are pinned and REQUIRED, so the
                 // served artifact must cite them (a generated or other
-                // template cannot silently stand in for it).
+                // template cannot silently stand in for it). CR-E: under
+                // llm_required the served artifact is a lesson GENERATED
+                // from that material; it cites the digests through its
+                // grounding receipt, and one that does not stays
+                // `required_sources: unresolved`.
                 required: true,
                 pinned: conceptBundle.sources.map((src) => ({ sourceId: src.sourceId, contentHash: src.contentHash })),
                 authorizationScope: "global",
@@ -3649,6 +3746,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // concept request — it is never registered for band selection, so it
       // cannot reach a learner who did not ask for that concept.
       const activeConceptBridgeEntry =
+        // CR-E: a generated concept lesson does not select the bundle's
+        // authored bridge lesson; the bridge skills ride the instruction
+        // contract to the generator instead.
+        !conceptLessonGenerated &&
         conceptBundle?.prerequisiteTemplates &&
         adaptivePlan?.prerequisiteWalk &&
         adaptivePlan.prerequisiteWalk.status !== "clear"
@@ -3688,7 +3789,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 difficultyBand: adaptation.difficultyBand,
                 objectiveBinding: "target" as const,
                 boundSkillId: conceptBundle.targetSkillId,
-                rationale: `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) for concept ${conceptBundle.conceptId}`,
+                // CR-E: under llm_required this entry only carries the
+                // concept's binding into the generation branch below; its
+                // template is replaced by the generated lesson or the start
+                // is refused (never served).
+                rationale: conceptLessonGenerated
+                  ? `generated for concept ${conceptBundle.conceptId}, grounded in concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus})`
+                  : `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) for concept ${conceptBundle.conceptId}`,
                 learnerRationale: `Let's explore ${conceptTarget!.label.toLowerCase()}.`,
               },
             }
@@ -3908,6 +4015,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             now,
           });
           if (
+            // CR-E: under llm_required the planner's own target (checked
+            // above: adaptivePlan.skill) is what there is to generate for.
+            // The projection's walk is not asked a second time, so a
+            // difference between the two walks can never turn a plannable
+            // lesson into an empty state.
+            scriptMode === "llm_required" ||
             cellDecision.readinessV2.inventory === "generated_eligible" ||
             cellDecision.readinessV2.inventory === "certified"
           ) {
@@ -4095,9 +4208,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           contentHash: openTopicServe.contentHash,
         };
       }
-      // A concept bundle's reviewed, source-pinned authored lesson is served
-      // as authored content: generation never replaces it (B6).
-      if (!openTopicServe && !emptyCellGenerated && adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
+      // A concept bundle (B6): under authored_only (pending certification)
+      // and under llm_preferred its reviewed, source-pinned authored lesson
+      // serves as authored content. Under llm_required (CR-E) the lesson is
+      // GENERATED like every other lesson: the bundle's reviewed content is
+      // forwarded as source material and its digests stay pinned and
+      // required, so the generated lesson is grounded in exactly that
+      // review. A failed generation is the typed 503 below, never the
+      // bundle's template.
+      if (!openTopicServe && !emptyCellGenerated && adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && (!conceptBundle || conceptLessonGenerated)) {
         const targets = adaptivePlan.targets;
         const nextSkill = adaptivePlan.skill;
         const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
@@ -4147,6 +4266,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // it, and the skill's own evidence, through the one helper.
             currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: skillCode }),
             learnerContext: await generationLearnerContextFor!({ skillCode, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
+            // CR-E: the concept bundle's reviewed distinctions, corrections
+            // and glossary, as quoted source material under its pinned id.
+            ...(conceptLessonGenerated ? { sourceMaterials: conceptBundleGroundingMaterials(conceptBundle!) } : {}),
         } as const;
         // BX03 selection order: (1) bound authored (llm_preferred), (2) the
         // certified script promoted for THIS image, (3) the live/cached
@@ -4405,6 +4527,36 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // CR-E, the last line of "no authored lesson under llm_required": a
+      // lesson-mode start that reaches this point without a generated lesson
+      // is refused. Every branch above already generates or returns a typed
+      // state; this holds the rule in one place so a branch added later
+      // cannot serve an authored template by omission. Homework mode is the
+      // dedicated Socratic stage, not a lesson, and is not checked here.
+      if (mode === "lesson" && scriptMode === "llm_required" && provenance.contentSource !== "generated") {
+        const refusal = { code: "lesson_generation_unavailable", reason: NO_GENERATED_LESSON_REASON };
+        recordLessonServingRefusal({ ...refusal, tutorSlug });
+        learningRouteLog.logger.warn(
+          {
+            event: "lesson_generation_unavailable",
+            learnerId,
+            tutorSlug,
+            reason: refusal.reason,
+            wouldHaveServed: provenance.contentSource,
+            receipt: buildLessonServingDecisionReceipt({ decision: lessonServing, tenantId, start: { mode, tutorSlug }, refusal }),
+          },
+          "llm_required: content selection ended without a generated lesson; refusing instead of serving an authored template",
+        );
+        return reply.code(503).send({
+          error: "lesson_generation_unavailable",
+          code: "lesson_generation_unavailable",
+          retryable: true,
+          state: "preparing",
+          reason: refusal.reason,
+          serveState: lessonServeState({ contentSource: null }),
+        });
+      }
+
       // The persisted scaffold rung for THIS skill drives how much support
       // the composition serves — and withdraws it as independence is earned.
       const scaffoldLevel =
@@ -4506,7 +4658,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // lesson when the bundle carries them, or truthfully record `gap_known_unserved`.
       const teachFrontier = (adaptivePlan?.prerequisiteWalk?.frontier ?? []).filter((f) => f.action === "teach");
       if (teachFrontier.length > 0) {
-        const prereqTeachingMap = new Map((conceptBundle?.prerequisiteTeaching ?? []).map((p) => [p.skillId, p]));
+        // CR-E: a generated concept lesson is not spliced with the bundle's
+        // authored prerequisite steps. A known gap the generated lesson
+        // does not teach is recorded `gap_known_unserved`, truthfully.
+        const prereqTeachingMap = new Map((conceptLessonGenerated ? [] : conceptBundle?.prerequisiteTeaching ?? []).map((p) => [p.skillId, p]));
         const injectedSteps: Step[] = [];
         const servedSkillIds: string[] = [];
         const unservedSkillIds: string[] = [];
@@ -4684,6 +4839,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         conceptBundle !== null &&
         (composed.templateId === conceptBundle.template.id ||
           Object.values(conceptBundle.prerequisiteTemplates ?? {}).some((t) => t.id === composed.templateId));
+      // CR-E: a lesson GENERATED from the bundle cites the bundle sources
+      // its grounding receipt names: the digests the generation request
+      // pinned (and, on a cache read, the ones the stored script was
+      // generated from). A generated lesson whose receipt names none cites
+      // none, and required_sources stays unresolved.
+      const groundedSourceIds = new Set<string>(
+        conceptLessonGenerated && provenance.contentSource === "generated"
+          ? (((provenance.qualityGateResult as { groundingReceipt?: { sourceChunkIds?: unknown } } | null)?.groundingReceipt?.sourceChunkIds ?? []) as unknown[]).filter((id): id is string => typeof id === "string")
+          : [],
+      );
       const boundContract = instructionContract;
       const conformanceOf = (measuredReadabilityGrade: number | null) =>
         checkLessonConformance(boundContract, {
@@ -4696,7 +4861,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           measuredReadabilityGrade,
           citedSourceIds: servedBundleTemplate
             ? conceptBundle!.sources.filter((src) => src.kind === "authored_bundle").map((src) => src.sourceId)
-            : [],
+            : conceptBundle
+              ? conceptBundle.sources.filter((src) => src.kind === "authored_bundle" && groundedSourceIds.has(src.sourceId)).map((src) => src.sourceId)
+              : [],
           requiredSupport: supportReadiness.check,
         });
       // A01/R6: the per-serve enforcement decision — a qualified cell always
@@ -5327,8 +5494,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         entry: assignmentEntry
           ? { ...assignmentEntry, ...(taskOccurrenceId ? { taskOccurrenceId } : {}) }
           : null,
+        // CR-E: `bundleId` binds the session to the bundle's authored
+        // step-level material (representations, fresh checks, misconception
+        // map), which belongs to the bundle's own lesson. A generated
+        // concept lesson is not that lesson, so it carries no bundle
+        // binding; the bundle it was grounded in is recorded beside it.
         concept: conceptTarget
-          ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
+          ? conceptLessonGenerated
+            ? { conceptId: conceptTarget.conceptId, bundleId: null, bundleVersion: null, groundedInBundle: { bundleId: conceptBundle!.bundleId, version: conceptBundle!.version } }
+            : { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
           : null,
         governingProfileRevisionId: approvedRevision?.id ?? null,
         supportLedger,
@@ -5883,6 +6057,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       generationMode: provenance.generationMode,
       // C9: fresh | cached | authored (a withheld lesson is the 503 above).
       serveState: ((provenance.qualityGateResult as { serveState?: LessonServeState } | null)?.serveState) ?? lessonServeState({ contentSource: provenance.contentSource }),
+      // CR-E: a lesson, or the homework Socratic stage. The homework stage
+      // keeps `contentSource: "authored"` (a closed union); this says it is
+      // not an authored lesson.
+      servedStage: servedStageKind(mode),
       ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
       ...(explainer ? { explainer } : {}),
       // Child-Profile Adaptive Teaching pack: qualification label (adult /
@@ -5897,9 +6075,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? {
             conceptId: conceptTarget.conceptId,
             label: conceptTarget.label,
-            bundleId: conceptBundle?.bundleId ?? null,
-            reviewStatus: conceptBundle?.reviewStatus ?? null,
-            diagrams: conceptBundle?.diagrams ?? [],
+            // CR-E: a generated concept lesson is not the bundle's reviewed
+            // lesson, so it does not present the bundle's id, review status
+            // or diagrams as its own.
+            bundleId: conceptLessonGenerated ? null : (conceptBundle?.bundleId ?? null),
+            reviewStatus: conceptLessonGenerated ? null : (conceptBundle?.reviewStatus ?? null),
+            diagrams: conceptLessonGenerated ? [] : (conceptBundle?.diagrams ?? []),
           }
         : null,
       planVersion: 0,
@@ -5958,6 +6139,34 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // receipt + sibling rows in the same transaction — or nothing. The
     // response carries the canonical receipt on both the original and every
     // replay, so no client ever has to guess a receipt id.
+    // aivo.studio-response.v1 (C17): a studio task's response is checked
+    // against the step's served task and becomes the two things this
+    // transaction already takes: the learner-work/v1 envelope (`work`), and
+    // the `response` the keyed scorer reads. It is mapped here, before the
+    // attempt's input digest is taken, so a retry digests identically and
+    // the same key with another response is refused like any changed input.
+    // On a studio practice try (C16) the same mapping yields the envelope
+    // that step's own reader takes; nothing there is scored.
+    const studioIn = body.studio ?? null;
+    if (studioIn) {
+      if (body.work) {
+        return reply.code(400).send({ error: "invalid_answer", issues: [{ path: ["studio"], message: "send studio or work, not both" }] });
+      }
+      const studioStep = shellData.lesson.steps.find((s) => s.id === body.stepId)!;
+      const refused = studioRequestRefusal(studioStep, studioIn, { learner: access.relationship === "self" });
+      if (refused) return reply.code(refused.status).send(refused.body);
+      const itemRef = studioStep.domainTask?.itemRef;
+      body.response = studioScoringInput(studioStep, studioIn.response);
+      body.work = {
+        binding: { ...(itemRef ? { itemKey: itemRef.itemKey, itemVersion: itemRef.version } : {}), planVersion: adaptiveLedgerOf(shellData.state).planVersion },
+        baseRevision: studioIn.baseRevision,
+        value: studioWorkFor(studioStep, studioIn.response, body.inputMode),
+      };
+      // A composed response says how it was given (typed, AAC, dictated):
+      // that is the attempt's input mode, on the receipt too.
+      if (studioIn.response.action === "compose" && body.work.value.responseMode) body.inputMode = body.work.value.responseMode;
+    }
+
     const scope = { sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug };
     const attemptKey = body.clientEventId;
     // B10: a speech receipt is part of the attempt's input — the stored
@@ -6054,6 +6263,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // every artifact reference against the store that owns it. A refusal
         // aborts the attempt with the stored draft untouched. What comes
         // back is committed with the verdict below, or not at all.
+        // C17: the studio response was mapped against the step as it was read
+        // before the lock. It is for THIS task or it is refused: a task id
+        // names the task's content, so the same id is the same mapping.
+        if (studioIn) {
+          const stale = studioRequestRefusal(step, studioIn, { learner: access.relationship === "self" });
+          if (stale) throw new AnswerReject(stale.status, { ...stale.body, attemptKey });
+        }
         const workCtx = learnerWorkContext({ ...scope, step, state: prior });
         // CR-A: the explicit unscored alternative on a banked domain step
         // (any schema): the learner passes a task whose renderer cannot be
@@ -6077,7 +6293,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           speechClient: defaultSpeechEvalClient(),
           now: new Date(),
         });
-        if (isLearnerWorkRefusal(workResolved)) throw new AnswerReject(workResolved.status, { ...workResolved.body, attemptKey });
+        if (isLearnerWorkRefusal(workResolved)) {
+          // C17: a studio writer refused as stale gets the newer draft back as
+          // the studio response it was saved from, as the draft route does.
+          const newer = studioIn && workResolved.body.error === "draft_conflict" ? studioDraftWire(step, (workResolved.body as { current?: TaskDraftRecord | null }).current ?? null) : null;
+          throw new AnswerReject(workResolved.status, { ...workResolved.body, ...(newer ? { studio: newer } : {}), attemptKey });
+        }
         const workCommit: WorkCommit | null = workResolved;
         // A capture the learner could not give is an access failure, not an
         // answer: recorded with its work, never scored, never a miss. The
@@ -6189,6 +6410,57 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
         }
 
+        // 3d. work-evidence/v1 (C17): constructed work on a generated
+        // activity, a studio task or an evidence form is read against what
+        // the step was served with, before anything is scored. A response
+        // that cannot be read yet (blank, an untouched starter, a part still
+        // empty, something not on the served task) is a clarification
+        // request: the work is saved, the step stays current, no attempt is
+        // counted and nothing is marked wrong. An adapter outcome (a form
+        // read by its registered definition, an observation, studio
+        // practice, work kept for review, a scorer that was not available)
+        // replaces the keyed scorer below. A keyed activity is scored
+        // exactly as before and gains its criterion feedback. Null: this
+        // step is not the adapter's, and nothing changes. A studio practice
+        // step (3c) carries none of the three, so the two never read the
+        // same step.
+        const evidenceRead: WorkEvidenceReading | null = readWorkEvidence({
+          step,
+          state: prior,
+          work: body.work?.value ?? null,
+          studio: studioIn?.response ?? null,
+          hintsUsed: body.hintsUsed,
+          answerExposed: isItemExposed(prior, step.id),
+          priorHolds: hasEvidenceBinding(step) ? await countClarificationHolds(tx, sessionId, step.id) : 0,
+        });
+        if (evidenceRead) {
+          learningRouteLog.logger.info(
+            {
+              event: "work_evidence.read",
+              sessionId,
+              stepId: step.id,
+              reading: evidenceRead.kind,
+              reasonCode: evidenceRead.kind === "hold" ? evidenceRead.reasonCode : evidenceRead.kind === "outcome" ? evidenceRead.validity.reasonCode : null,
+              ...(studioIn ? studioLogFields(step, studioIn) : {}),
+            },
+            "constructed work read (codes and counts only, no learner text)",
+          );
+        }
+        if (evidenceRead?.kind === "hold") {
+          return recordClarificationAttempt(tx, scope, current, step, attemptKey, inputDigest, {
+            inputMode: body.inputMode,
+            hintsUsed: body.hintsUsed,
+            clientMs: body.clientMs ?? null,
+            pins: body.pins ?? null,
+            work: workCommit ? { commit: workCommit, locked } : null,
+            reasonCode: evidenceRead.reasonCode,
+            line: evidenceRead.line,
+            evidence: evidenceRead,
+            studio: studioIn !== null,
+          });
+        }
+        const evidenceOutcome = evidenceRead?.kind === "outcome" ? evidenceRead : null;
+
         // 3. A genuinely new attempt: score + apply (pure), plan the continuation.
         const shellDef = getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!;
         // task-support@v1: a word-problem / sentence / tense step is scored
@@ -6243,7 +6515,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             throw new AnswerReject(verified.status, { error: verified.error, detail: verified.detail, retryable: verified.retryable, stepId: step.id, attemptId: body.speech.attemptId });
           }
           speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt });
-        } else if (step.kind === "speak" && !taskSchema && !domainUnscored) {
+        } else if (step.kind === "speak" && !taskSchema && !domainUnscored && !evidenceOutcome) {
           speechScoring = typedFallbackOutcome({
             step,
             shell: shellDef,
@@ -6485,6 +6757,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // BH-09: neutral — no verdict, no deltas, no hint; applied so the
           // withheld task is never re-served.
           ? { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
+          // C17: the evidence adapter's own verdict (see 3d).
+          : evidenceOutcome
+          ? evidenceOutcome.outcome
           : taskAttempt
           ? taskAttempt.outcome
           : domainUnscored
@@ -6794,6 +7069,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // `feedback` is its one cue. The block names the kept work by
           // revision and digest (the attempt row holds the work itself).
           ...(practiceTurn ? practiceTurn.verdict : {}),
+          // C17: the adapter's validity and stable reason (kept for review,
+          // studio practice, an observation record, a criterion not met).
+          ...(evidenceOutcome && !withheld ? evidenceOutcome.validity : {}),
           ...(scratchPadVerified?.ok
             ? {
                 scratchPadEvidence: {
@@ -6827,7 +7105,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           {
             result: outcome.result,
             masteryDelta: outcome.masteryDelta,
-            practice: practice?.mode ?? null,
+            // C17: a generated activity worked with the tutor by design (the
+            // modelled example) is supported practice on the receipt.
+            practice: practice?.mode ?? (activityGuidedByDesign(step) ? "guided" : null),
             validity: verdictSnapshot.validity ?? null,
             reasonCode: verdictSnapshot.reasonCode ?? null,
             countsTowardMastery: verdictSnapshot.countsTowardMastery,
@@ -6840,16 +7120,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               hintsUsed: body.hintsUsed,
               practiceReason: practice?.reason ?? null,
               solveTogether: outcome.result === "support",
-              adultObservation: wlEvidenceClassification === "adult_observation" || practiceTurn?.reading.status === "observed",
+              adultObservation: wlEvidenceClassification === "adult_observation" || practiceTurn?.reading.status === "observed" || evidenceOutcome?.observation === true,
               inputMode: body.inputMode,
             }),
             inputMode: body.inputMode,
+            // C17: the scorer that read a constructed response, when one did.
+            ...(evidenceOutcome ? { evidenceScorer: evidenceOutcome.scorer } : step.evidenceForm ? { evidenceScorer: evidenceFormScorer(step) } : {}),
             // C16: a studio practice step's own facts. They only narrow:
             // unassessed, a pass, or an adult's observation with no credit.
             ...(practiceTurn ? practiceTurn.receiptFacts : {}),
           },
           new Date(),
         );
+        // C17: how the submission read against the step's criteria and the
+        // one thing to revisit, snapshotted with the verdict. Its outcome and
+        // the studio disposition are read off the receipt just built.
+        const evidenceCore = withheld
+          ? null
+          : evidenceOutcome ?? (evidenceRead?.kind === "score" ? scoredWorkEvidence(step, effectiveResponseForScoring, outcome) : null);
+        if (evidenceCore) verdictSnapshot.workEvidence = workEvidenceBlock(step, verdictSnapshot.workReceipt, evidenceCore, studioIn !== null);
         if (workCommit) {
           learningRouteLog.logger.info(
             { event: "learner_work.submitted", ...learnerWorkLogFields(workCtx, workCommit.record, verdictSnapshot.workReceipt.status) },
@@ -7020,7 +7309,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
 
     const freshShell = shellOf((await db.select({ sessionData: lessonSessions.sessionData }).from(lessonSessions).where(eq(lessonSessions.id, sessionId)).limit(1))[0] ?? { sessionData: null });
-    return { ...committed.response, progress: freshShell ? progressFor(freshShell) : null, usage: committed.fresh ? usageSnapshot : committed.response.usage };
+    // C17: a studio review names the durable verdict row it was recorded as
+    // (the same id as `receipt.receiptId`), on the original and on a replay.
+    const answered = committed.response;
+    const workEvidence =
+      answered.workEvidence?.studio && answered.receipt
+        ? { ...answered.workEvidence, studio: { ...answered.workEvidence.studio, receiptId: answered.receipt.receiptId } }
+        : answered.workEvidence;
+    return { ...answered, ...(workEvidence ? { workEvidence } : {}), progress: freshShell ? progressFor(freshShell) : null, usage: committed.fresh ? usageSnapshot : answered.usage };
   });
 
   // ---- Support events -------------------------------------------------------
@@ -7654,12 +7950,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
-    const out = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<{ status: 200 | 400 | 403 | 409 | 503; body: Record<string, unknown> }> => {
+    const out = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<{ status: 200 | 400 | 403 | 409 | 413 | 503; body: Record<string, unknown> }> => {
       if (!locked || !shellData) return { status: 409, body: { error: "not_a_lesson_shell_session" } };
       const state = shellData.state;
       const step = shellData.lesson.steps[state.stepIndex];
       if (state.completedAt || !step) return { status: 409, body: { error: "lesson_completed" } };
       if (step.id !== body.stepId) return { status: 409, body: { error: "stale_cursor", retryable: false, cursorStepId: step.id } };
+      // aivo.studio-response.v1 (C17): a studio draft is checked against the
+      // step's served task and saved as the learner-work/v1 envelope it maps
+      // to. Same store, same revisions, same receipt as any other draft.
+      if (body.studio) {
+        if (body.work) return { status: 400, body: { error: "invalid_task_draft", issues: [{ path: ["studio"], message: "send studio or work, not both" }] } };
+        const refused = studioRequestRefusal(step, body.studio, { learner: access.relationship === "self" });
+        if (refused) return { status: refused.status, body: refused.body };
+        body.work = studioWorkFor(step, body.studio.response, body.studio.inputMode);
+        if (Buffer.byteLength(JSON.stringify(body.work), "utf8") > LEARNER_WORK_MAX_BYTES) {
+          return { status: 413, body: { error: "work_too_large", maxBytes: LEARNER_WORK_MAX_BYTES } };
+        }
+      }
       const schema = taskSchemaOf(step);
       // CR-A: what this step's draft may hold. A task-support step keeps its
       // workspace state; any other banked domain step (ATL-MAP, SAGE-COMP,
@@ -7701,10 +8009,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         await saveShell(tx, sessionId, locked, { ...shellData, state: withDraft(tickClock(state, now), step.id, saved.record) });
         if (saved.record.work) {
           learningRouteLog.logger.info(
-            { event: "learner_work.saved", ...learnerWorkLogFields(workCtx, saved.record, "draft") },
+            { event: "learner_work.saved", ...learnerWorkLogFields(workCtx, saved.record, "draft"), ...(body.studio ? studioLogFields(step, body.studio) : {}) },
             "learner work saved as a draft (ids, revision and shape only, no learner text)",
           );
         }
+      }
+      // C17: a studio writer refused as stale gets the newer draft back as
+      // the studio response it was saved from, beside the stored record.
+      if (body.studio && saved.status === 409) {
+        const newer = studioDraftWire(step, (saved.body as { current?: TaskDraftRecord | null }).current ?? null);
+        if (newer) return { status: saved.status, body: { ...saved.body, studio: newer } };
       }
       return { status: saved.status, body: saved.body };
     });
@@ -9386,6 +9700,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       taskSupport: {
         ...taskSupportWire(shellData.state),
         work: await learnerWorkResumeReceipts(db, { sessionId: row.id, tenantId: access.tenantId, learnerId: row.learnerId, lesson: shellData.lesson, state: shellData.state }),
+        ...studioDraftsWire(shellData.lesson, shellData.state),
       },
       // F1: served-content version + live quarantine status for revalidate
       // (a resumed/offline client checks this before claiming credit).
@@ -9743,6 +10058,16 @@ function taskSupportWire(state: LessonShellState) {
   };
 }
 
+/**
+ * C17 resume payload: `taskSupport.studio[stepId]`, each saved studio draft
+ * as the `aivo.studio-response.v1` value it was saved from. Absent when the
+ * session holds none, so an existing client sees the payload it always saw.
+ */
+function studioDraftsWire(lesson: { steps: Step[] }, state: LessonShellState): { studio?: ReturnType<typeof studioResumeWire> } {
+  const studio = studioResumeWire(lesson, state);
+  return Object.keys(studio).length > 0 ? { studio } : {};
+}
+
 function pickShellState(state: LessonShellState) {
   return {
     stars: state.stars,
@@ -9784,6 +10109,7 @@ type VerdictSnapshot = Pick<
   | "workReceipt"
   | "homeworkEvidence"
   | "practiceTurn"
+  | "workEvidence"
 >;
 
 interface AnswerCommit {
@@ -10052,6 +10378,16 @@ async function replayCommittedAttempt(
         ? {
             practiceTurn: practiceTurnWithReturnedWork(snap.practiceTurn, { attemptPayload: attemptRow.payload, state, stepId: step.id, attemptKey }),
             ...(snap.advance === false ? { advance: false, nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex) } : {}),
+          }
+        : {}),
+      // C17: the criterion reading exactly as committed. A clarification
+      // request and a first miss on a form never advanced; a second miss on
+      // a form and work kept for review did. The replay keeps whichever it was.
+      ...(snap?.workEvidence
+        ? {
+            workEvidence: snap.workEvidence,
+            advance: snap.advance,
+            nextStepIndex: state.completedAt ? null : snap.advance ? state.stepIndex : Math.max(0, stepIndex),
           }
         : {}),
     },
@@ -10682,6 +11018,112 @@ async function recordStudioPracticeHold(
   });
   await answerFaultPoint("after_verdict_event");
   await answerFaultPoint("before_commit");
+  return {
+    fresh: false,
+    state: null,
+    response: {
+      ...snapshot,
+      reveal: null,
+      replacementSteps: null,
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: false,
+    },
+  } satisfies AnswerCommit;
+}
+
+/**
+ * work-evidence/v1 (C17): record a clarification request. The submission
+ * could not be read as a response to the served task yet (blank, an
+ * untouched starter, a part still empty, something that is not on the task).
+ * It is never a miss: the work that was sent is saved as the step's latest
+ * revision, the attempt and its verdict rows are written so a retry replays
+ * verbatim, and nothing is scored. Zero mastery, zero stars, no attempt
+ * counted, no hint rung charged; the step stays current. Same shape as a
+ * denied-capture attempt.
+ */
+async function recordClarificationAttempt(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string,
+  args: {
+    inputMode: string;
+    hintsUsed: number;
+    clientMs: number | null;
+    pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
+    work: { commit: WorkCommit; locked: LockedSessionRow } | null;
+    reasonCode: string;
+    line: string;
+    evidence: Extract<WorkEvidenceReading, { kind: "hold" }>;
+    studio: boolean;
+  },
+): Promise<AnswerCommit> {
+  const state = current.state;
+  if (args.work) {
+    await saveShell(tx, scope.sessionId, args.work.locked, { ...current, state: withDraft(state, step.id, args.work.commit.record) });
+    await answerFaultPoint("after_state_write");
+  }
+  await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_submitted",
+    stepId: step.id,
+    clientEventId: attemptKey,
+    payload: {
+      result: "recorded",
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      clientMs: args.clientMs,
+      inputDigest,
+      ...(args.work ? { work: args.work.commit.attemptWork } : {}),
+      ...attemptPinsPayload(current, args.pins),
+    },
+  });
+  await answerFaultPoint("after_attempt_event");
+  const workReceipt = heldAttemptWorkReceipt(scope, current, step, attemptKey, args.work?.commit ?? null, {
+    inputMode: args.inputMode,
+    hintsUsed: args.hintsUsed,
+    validity: "unscored",
+    reasonCode: args.reasonCode,
+    // The verdict, not the envelope, says what this attempt was: a request to clarify, never a pass.
+    disposition: "response",
+  });
+  const snapshot: VerdictSnapshot = {
+    result: "recorded",
+    feedback: args.line || CLARIFICATION_LINES.blank_response!,
+    revealHint: null,
+    revealAnotherWay: null,
+    masteryDelta: 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: false,
+    nextStepIndex: state.stepIndex,
+    completed: Boolean(state.completedAt),
+    practice: null,
+    validity: "unscored",
+    reasonCode: args.reasonCode,
+    countsTowardMastery: false,
+    workReceipt,
+    workEvidence: workEvidenceBlock(step, workReceipt, args.evidence, args.studio),
+  };
+  const verdictRow = await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_recorded",
+    stepId: step.id,
+    clientEventId: verdictClientEventId(attemptKey),
+    payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot },
+  });
+  await answerFaultPoint("after_verdict_event");
+  await answerFaultPoint("before_commit");
+  if (args.work) {
+    learningRouteLog.logger.info(
+      { event: "learner_work.submitted", ...learnerWorkLogFields({ sessionId: scope.sessionId, step }, args.work.commit.record, workReceipt.status) },
+      "learner work kept with a clarification request (ids, revision and shape only, no learner text)",
+    );
+  }
   return {
     fresh: false,
     state: null,

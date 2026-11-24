@@ -11,6 +11,7 @@ import litellm
 from ..routing.errors import (
     AnthropicFallbackUnavailable,
     AnthropicOutputRejected,
+    GeneratedOutputRejected,
     HighImpactReviewQueued,
     SelfHostedUnavailable,
 )
@@ -940,6 +941,10 @@ def _routed_result(outcome: RoutedOutcome, requested_model: str | None) -> dict:
             outcome.parsed.model_dump() if hasattr(outcome.parsed, "model_dump") else None
         ),
         "escalation": outcome.escalation_view(),
+        # What the plane reported for this output: the bound deployment's
+        # model version and the runtime's finish reason (None when absent).
+        "model_version": outcome.attribution.get("modelVersion"),
+        "finish_reason": outcome.finish_reason,
     }
 
 
@@ -984,12 +989,18 @@ async def generate_completion(
     hosted_allowed: bool | None = None,
     *,
     _fallback_messages: list[dict] | None = None,
+    hosted_response_format: dict | None = None,
 ) -> dict:
     """Owned inference first, then an explicitly enabled Anthropic fallback.
 
     False is a transfer veto; True cannot enable the operator flag. None
     delegates to operator policy. A task routing context is required for
     fallback eligibility; unclassified calls and certification stay owned.
+
+    ``response_format`` reaches the owned plane as its ``responseSchema`` (a
+    JSON Schema). ``hosted_response_format``, when given, is what the hosted
+    fallback is sent instead (a provider ``response_format`` object); absent,
+    the fallback receives ``response_format`` as before.
 
     B8: the global AI kill switch refuses first, with the typed
     ``AiKillSwitchEngaged``; its outcome is never a fallback grant.
@@ -1047,7 +1058,8 @@ async def generate_completion(
             raise
         attempted = [{"outcome": "owned_timeout"}]
     except SelfHostedUnavailable as exc:
-        if not eligible:
+        if not eligible or isinstance(exc, GeneratedOutputRejected):
+            # A rejected single generation is never an egress grant.
             raise
         attempted = exc.attempted
         # Availability only: rejected media, safety breakers, validation
@@ -1077,12 +1089,22 @@ async def generate_completion(
         temperature=temperature,
         max_tokens=max_tokens,
         tenant_id=tenant_id,
-        response_format=response_format,
+        response_format=(
+            hosted_response_format if hosted_response_format is not None else response_format
+        ),
         prompt_version=prompt_version,
         routing=routing,
         requested_model=preferred_model,
         attempted=attempted,
     )
+
+
+def _provider_string(value: Any) -> str | None:
+    """A provider-reported identifier as a plain, bounded string, or None."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    return text[:512] if text else None
 
 
 def _rejection_feedback(
@@ -1289,6 +1311,11 @@ async def _anthropic_fallback_completion(
             completion_tokens=completion_tokens,
             retryable=finish_reason not in {"refusal", "content_filter"},
             feedback=_rejection_feedback(report, ctx, content, schema_ok, finish_reason),
+            finish_reason=str(finish_reason) if finish_reason is not None else None,
+            failed_stages=[s.receipt_view() for s in report.failures],
+            receipt_id=receipt_id,
+            model_version=_provider_string(getattr(response, "model", None)),
+            provider_request_id=_provider_string(getattr(response, "id", None)),
         )
     return {
         "content": content,
@@ -1296,6 +1323,11 @@ async def _anthropic_fallback_completion(
         "self_hosted": False,
         "served_pool": "hosted-fallback",
         "provider": "anthropic",
+        # What the provider itself reported for this response: its model
+        # string, its response id and its finish reason (None when absent).
+        "model_version": _provider_string(getattr(response, "model", None)),
+        "provider_request_id": _provider_string(getattr(response, "id", None)),
+        "finish_reason": str(finish_reason) if finish_reason is not None else None,
         "prompt_tokens": prompt_tokens,
         "completion_tokens": completion_tokens,
         "total_tokens": prompt_tokens + completion_tokens,
@@ -1369,6 +1401,23 @@ async def generate_completion_self_hosted(
         )
         if outcome.status == "served":
             return _routed_result(outcome, None)
+        if outcome.generation_rejected:
+            # The caller owns the repair (``single_generation``): the one
+            # output this request may produce was rejected, so neither the
+            # ladder below nor a hosted fallback runs a second generation.
+            raise GeneratedOutputRejected(
+                task_type=decision.task_type,
+                attempted=outcome.route_entries(),
+                model=outcome.rejected_model,
+                failed_stages=(
+                    [s.receipt_view() for s in outcome.validation.failures]
+                    if outcome.validation
+                    else []
+                ),
+                finish_reason=outcome.finish_reason,
+                receipt_id=outcome.receipt_id,
+                model_version=outcome.rejected_model_version,
+            )
         if decision.high_impact:
             raise HighImpactReviewQueued(
                 task_type=decision.task_type,
@@ -1430,7 +1479,11 @@ async def generate_completion_self_hosted(
             )
         elif self_hosted is not None:
             route.append({"model": model, "outcome": "served_self_hosted"})
-            content, _usage = extract_text(self_hosted.get("output"))
+            plane_output = self_hosted.get("output")
+            finish_reason = (
+                plane_output.get("finishReason") if isinstance(plane_output, dict) else None
+            )
+            content, _usage = extract_text(plane_output)
             result = {
                 "content": content,
                 "model": model,
@@ -1444,6 +1497,10 @@ async def generate_completion_self_hosted(
                 "deployment_id": self_hosted.get("deploymentId"),
                 "artifact_digest": self_hosted.get("artifactDigest"),
                 "serving_stage": self_hosted.get("stage"),
+                # What the plane reported for this output: the bound
+                # deployment's model version and the runtime's finish reason.
+                "model_version": _provider_string(self_hosted.get("modelVersion")),
+                "finish_reason": str(finish_reason) if finish_reason is not None else None,
                 "receipt_id": emit_routing_receipt(
                     tenant_id=tenant_id,
                     requested_model=None,

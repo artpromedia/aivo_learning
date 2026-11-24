@@ -30,6 +30,7 @@
  * Nothing here logs learner text, a reference or a digest.
  */
 import {
+  practiceTurnObservedLevels,
   practiceTurnOwnParts,
   practiceTurnReceiptFacts,
   practiceTurnStamp,
@@ -115,9 +116,10 @@ export function resolveStudioPracticeTurn(input: StudioPracticeTurnInput): Studi
  * observation an adult did not make. Null when the save may go ahead.
  */
 export function studioPracticeDraftGate(step: Step, work: LearnerWork | null | undefined, savedBy: "learner" | "adult"): LearnerWorkRefusal | null {
-  const surface = step.practiceTurn?.work?.observation.surfaceId;
-  if (!surface || !work || savedBy === "adult") return null;
-  const observes = work.parts.some((part) => part.kind === "selection" && part.surfaceId === surface && part.ids.length > 0);
+  const turnWork = step.practiceTurn?.work;
+  if (!turnWork || !work || savedBy === "adult") return null;
+  // A selection on the observation surface, or an `observation` part (C17).
+  const observes = practiceTurnObservedLevels(work, turnWork).length > 0;
   return observes ? { status: 403, body: { error: "practice_observation_requires_adult", retryable: false, stepId: step.id } } : null;
 }
 

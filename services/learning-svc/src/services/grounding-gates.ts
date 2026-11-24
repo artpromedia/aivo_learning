@@ -20,8 +20,9 @@
  * expression to check, no source chunks pinned to a request that cites
  * none) reports "not-run", never a fabricated "pass". Only "exact-target",
  * "answer-key-structure", "answer-key-arithmetic" (when it actually ran and
- * found a mismatch) and "source-integrity" are HARD gates — a "fail" on any
- * of them blocks the serve. "readability-heuristic" is SOFT: it is recorded
+ * found a mismatch), "source-integrity" and the gates listed in
+ * HARD_GATE_KEYS below ("learner-context-disclosure" among them, CR-E) are
+ * HARD gates — a "fail" on any of them blocks the serve. "readability-heuristic" is SOFT: it is recorded
  * honestly (including "fail") but never blocks on its own, and it says so
  * in its own note.
  */
@@ -63,7 +64,12 @@ import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
 // keyed manipulate steps. A script cached under /3 was written to the fixed
 // multiple-choice sequence; it keys differently, stays stored, and the cell
 // regenerates under the template contract.
-export const GROUNDING_GATES_VERSION = "grounding-gates/4";
+// CR-E bumped /4 → /5: the learner-context-disclosure HARD gate joined the
+// set when IEP goal statements began to reach generation. A lesson that
+// quotes a goal statement it was given, repeats its measurement criterion, or
+// names an individual education plan is rejected. A script cached under /4
+// was never held to it; it keys differently and the cell regenerates.
+export const GROUNDING_GATES_VERSION = "grounding-gates/5";
 
 export type GateVerdict = "pass" | "fail" | "not-run";
 
@@ -98,6 +104,9 @@ const HARD_GATE_KEYS: ReadonlySet<string> = new Set([
   // derives them (wrong template, missing work contract, a carrier with no
   // work surface for the access class, a check that is not fresh).
   "activity-contract",
+  // CR-E: the lesson reveals what generation was told about the learner (a
+  // goal statement, its measurement criterion) or names an individual plan.
+  "learner-context-disclosure",
 ]);
 
 export function hasHardFailure(verdicts: readonly ValidatorVerdict[]): boolean {
@@ -644,6 +653,139 @@ export function runSourceIntegrityGate(input: SourceIntegrityGateInput): Validat
 }
 
 // ---------------------------------------------------------------------------
+// (e) learner-context-disclosure gate — HARD (CR-E)
+// ---------------------------------------------------------------------------
+
+export interface LearnerContextDisclosureGateInput {
+  /**
+   * The de-identified IEP goal statements this generation was told
+   * (`learner_context.iep.goalSummary.statements`); empty when there were
+   * none. Read to compare, never written to the verdict.
+   */
+  goalStatements: readonly string[];
+}
+
+/** A lesson names an individual plan. Checked for EVERY generated lesson, with or without a goal summary. */
+const PLAN_REFERENCE = /\bI\.?E\.?P\b/;
+const PLAN_REFERENCE_CASELESS = /individuali[sz]ed education|individual education(?:al)? (?:plan|program)|special education|\b504 plan\b|\bannual goals?\b|\bgoal statements?\b/i;
+
+/** Measurement-criterion phrasing of a goal: it has no place in a lesson. */
+const CRITERION_PATTERNS: readonly RegExp[] = [
+  /\b\d{1,3}\s?(?:%|percent)\s+(?:accuracy|of (?:the )?(?:time|trials|opportunities|attempts))\b/gi,
+  /\b\d{1,2}\s+(?:out\s+)?of\s+\d{1,2}\s+(?:trials|opportunities|attempts|sessions|probes|occasions)\b/gi,
+  /\bas measured by\b[^.,;]{3,60}/gi,
+  /\bwith (?:no more than |fewer than |at most )?\d{1,2}\s+(?:verbal |visual |gestural |physical |adult )?prompts?\b/gi,
+  /\b(?:across|over|for) \d{1,2} (?:consecutive )?(?:sessions|days|weeks|trials|data days)\b/gi,
+];
+
+const QUOTE_WINDOW_WORDS = 8;
+const QUOTE_MIN_STATEMENT_WORDS = 6;
+
+function disclosureWords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[\u2018\u2019']/g, "")
+    .replace(/[^\p{L}\p{N}%]+/gu, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean);
+}
+
+/** Every string a lesson holds, with the step it sits in (or `lesson`). */
+function lessonStrings(lesson: Pick<Lesson, "steps"> & Record<string, unknown>): Array<{ where: string; text: string }> {
+  const out: Array<{ where: string; text: string }> = [];
+  const walk = (value: unknown, where: string, depth: number): void => {
+    if (depth > 12) return;
+    if (typeof value === "string") {
+      if (value.trim()) out.push({ where, text: value });
+    } else if (Array.isArray(value)) {
+      for (const item of value) walk(item, where, depth + 1);
+    } else if (value && typeof value === "object") {
+      for (const item of Object.values(value as Record<string, unknown>)) walk(item, where, depth + 1);
+    }
+  };
+  for (const [key, value] of Object.entries(lesson)) {
+    if (key === "steps") continue;
+    walk(value, "lesson", 0);
+  }
+  for (const step of lesson.steps ?? []) walk(step, `step ${String((step as { id?: unknown }).id ?? "?")}`, 0);
+  return out;
+}
+
+/**
+ * The generated lesson must not reveal what generation was told about the
+ * learner. It fails when any string of the lesson (learner-facing or held
+ * server-side: both are stored and one is shown)
+ *
+ *   - names an individual education plan (checked for every lesson);
+ *   - repeats eight consecutive words of a goal statement it was given (a
+ *     whole statement, when the statement is six or seven words long);
+ *   - repeats a measurement criterion of a goal statement ("with 80 percent
+ *     accuracy", "in 4 of 5 trials").
+ *
+ * It is a pattern check. A close paraphrase of a goal is not detected. The
+ * verdict note names the step and the rule, never the text, and reads the
+ * same whether or not a goal summary was supplied, so a stored receipt does
+ * not say whether a learner has a plan.
+ */
+export function runLearnerContextDisclosureGate(
+  lesson: Pick<Lesson, "steps"> & Record<string, unknown>,
+  input: LearnerContextDisclosureGateInput | null | undefined,
+): ValidatorVerdict {
+  const validatorKey = "learner-context-disclosure";
+  const version = GROUNDING_GATES_VERSION;
+  const strings = lessonStrings(lesson);
+  const problems = new Set<string>();
+
+  const windows = new Set<string>();
+  const criteria = new Set<string>();
+  for (const statement of input?.goalStatements ?? []) {
+    if (typeof statement !== "string") continue;
+    const words = disclosureWords(statement);
+    if (words.length >= QUOTE_MIN_STATEMENT_WORDS) {
+      const size = Math.min(QUOTE_WINDOW_WORDS, words.length);
+      for (let i = 0; i + size <= words.length; i += 1) windows.add(words.slice(i, i + size).join(" "));
+    }
+    for (const pattern of CRITERION_PATTERNS) {
+      for (const match of statement.matchAll(pattern)) criteria.add(disclosureWords(match[0]).join(" "));
+    }
+  }
+
+  for (const { where, text } of strings) {
+    if (PLAN_REFERENCE.test(text) || PLAN_REFERENCE_CASELESS.test(text)) problems.add(`${where}: names an individual plan`);
+    if (windows.size === 0 && criteria.size === 0) continue;
+    const words = disclosureWords(text);
+    const joined = ` ${words.join(" ")} `;
+    for (const criterion of criteria) {
+      if (criterion && joined.includes(` ${criterion} `)) {
+        problems.add(`${where}: repeats learner-context text`);
+        break;
+      }
+    }
+    if (windows.size > 0) {
+      for (const size of new Set([...windows].map((w) => w.split(" ").length))) {
+        let hit = false;
+        for (let i = 0; i + size <= words.length; i += 1) {
+          if (windows.has(words.slice(i, i + size).join(" "))) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit) {
+          problems.add(`${where}: repeats learner-context text`);
+          break;
+        }
+      }
+    }
+  }
+
+  if (problems.size > 0) {
+    return { validatorKey, version, verdict: "fail", note: [...problems].slice(0, 8).join("; ") };
+  }
+  return { validatorKey, version, verdict: "pass", note: "no string of the lesson names an individual plan or repeats learner-context text" };
+}
+
+// ---------------------------------------------------------------------------
 // Orchestration
 // ---------------------------------------------------------------------------
 
@@ -668,6 +810,12 @@ export interface RunGroundingGatesInput {
    * supplies it, for a fresh generation and for every cache read.
    */
   activity?: ActivityContractGateInput | null;
+  /**
+   * CR-E: the goal statements generation was told, for the disclosure gate.
+   * The gate runs for every lesson; with none it still rejects a lesson that
+   * names an individual plan.
+   */
+  learnerContextDisclosure?: LearnerContextDisclosureGateInput | null;
 }
 
 export interface RunGroundingGatesResult {
@@ -701,6 +849,7 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
       locale: input.objectiveReference?.locale ?? null,
       version: GROUNDING_GATES_VERSION,
     }),
+    runLearnerContextDisclosureGate(input.lesson as Lesson & Record<string, unknown>, input.learnerContextDisclosure ?? null),
   ];
   return { verdicts, hardFailure: hasHardFailure(verdicts) };
 }

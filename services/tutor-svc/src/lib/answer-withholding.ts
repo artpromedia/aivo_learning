@@ -658,6 +658,59 @@ export function cleanChoices(value: unknown): string[] | null {
   return out.length > 0 ? out.slice(0, 26) : null;
 }
 
+// ── the option texts of a stored problem row ────────────────────────────────
+//
+// CR-D. A stored problem row keeps its options in one of two fields:
+// `choices` (an adapted row, and a recognized row once it has been
+// corrected) or `extracted_choices` (a recognized row as the recognizer
+// wrote it; adaptation that returns no rows leaves the assignment served
+// from these). Three readers used to pick the field on their own and the
+// current-item resolver read `choices` only, so a photographed
+// multiple-choice question served from recognized rows reached every guard
+// with no options. The readers below are the only places that name the two
+// fields for a guard, for the item id and for the confirmed source.
+
+const rowOf = (row: unknown): Record<string, unknown> =>
+  row && typeof row === "object" && !Array.isArray(row) ? (row as Record<string, unknown>) : {};
+
+/**
+ * The options of a stored problem row AS THE GUARDS READ THEM: `choices`,
+ * else `extracted_choices` — whichever holds a usable list. Used by the
+ * current-item resolver (so by answer withholding, the release decision,
+ * the coaching context sent to ai-svc, the turn classifier and the example
+ * cards) and by the guide-field check.
+ */
+export function problemRowChoices(row: unknown): string[] | null {
+  const r = rowOf(row);
+  return cleanChoices(r.choices) ?? cleanChoices(r.extracted_choices);
+}
+
+/**
+ * The options the ITEM ID's version digest covers (`coachingItemId`): the
+ * row's `choices` field alone, exactly as before CR-D. The id is the
+ * question identity of C18, the key of C3's displayed-hints ledger and the
+ * id on every stored coaching and release block, so it must not move for
+ * rows that exist already: a recognized row with only `extracted_choices`
+ * keeps the id it was issued. Nothing is lost by that: a recognized row's
+ * options change only through a correction, and a correction writes
+ * `choices` too, which does move the id.
+ */
+export function problemRowIdentityChoices(row: unknown): string[] | null {
+  return cleanChoices(rowOf(row).choices);
+}
+
+/**
+ * The options of a RECOGNIZED row as C18's confirmed source reads them
+ * (`homeworkSourceQuestions`): the field value `extracted_choices`, else
+ * `choices`, uncleaned — the caller applies its own cleaning. Kept byte for
+ * byte as it was before CR-D: the source digest is what a recorded
+ * confirmation and a saved work record are bound to.
+ */
+export function problemRowSourceChoiceList(row: unknown): unknown {
+  const r = rowOf(row);
+  return r.extracted_choices ?? r.choices;
+}
+
 const KEY_FIELDS = ["expected_answer", "expectedAnswer"] as const;
 
 /**
@@ -713,7 +766,7 @@ function guideFieldPasses(
           itemId: "adapted-row",
           expectedAnswer: cleanExpectedAnswer(row.expected_answer ?? row.expectedAnswer),
           problemText: problemText || null,
-          choices: cleanChoices(row.choices ?? row.extracted_choices),
+          choices: problemRowChoices(row),
         },
         kind,
         parts: [{ channel: "hint", text }],

@@ -1,5 +1,5 @@
 /**
- * generation-learner-context/1: what a generated lesson is told about the
+ * generation-learner-context/2: what a generated lesson is told about the
  * learner it is written for.
  *
  * Before this, the lesson-script request carried the learner's access plan
@@ -11,49 +11,90 @@
  *     holds under the existing rules: the typed governing-profile lookup
  *     (consent withdrawn or expired stops prepare before this is built), the
  *     access plan resolved from that profile, tutor-svc's interest
- *     constraint engine (stored opt-out, avoid signals, quiet), and the
- *     purpose-limited IEP projection `readEffectiveCanonicalIepSupports`.
- *     No store is read here that those paths do not already read;
- *   - MINIMAL. An IEP reaches generation as LINKS: that a plan is in force,
- *     the goal domains, and how many goals name this lesson's skill, its
- *     standards or its subject. Goal statements, present levels, baselines,
- *     target criteria and notes are not selected by the readers this module
- *     uses and are not on any type it builds. `projectGoalLinks` copies an
- *     allow-list of fields, so a reader that grew a text field would still
- *     not pass it on;
+ *     constraint engine (stored opt-out, avoid signals, quiet), and the IEP
+ *     read described next. The IEP is read only for a learner whose
+ *     governing profile is `approved`;
+ *   - MINIMAL. An IEP reaches generation as LINKS (that a plan is in force,
+ *     the goal domains, how many goals name this lesson's skill, its
+ *     standards or its subject) and, since /2, as a GOAL SUMMARY: the
+ *     statement text of at most three goals relevant to this lesson
+ *     (iep-goal-summary/1, see iep-goal-summary.ts for the selection, the
+ *     caps and the de-identification). The product owner approved goal
+ *     statements for the lesson generator and nothing else: present levels,
+ *     baselines, target criteria, progress data, services, notes,
+ *     eligibility, dates and identifiers are not selected by the readers
+ *     this module uses and are not on any type it builds. `projectGoalLinks`
+ *     copies an allow-list of fields, so a reader that grew another text
+ *     field would still not pass it on;
  *   - DE-IDENTIFIED. No learner id, tenant id, profile revision id, goal id
- *     or IEP version id. Two learners whose contexts are equal are, for the
- *     words of a lesson, the same request;
+ *     or IEP version id. In a goal statement the learner's own name becomes
+ *     "the learner" and a statement that still shows a contact detail, an
+ *     identifier, a URL or a date of birth is dropped, before the text
+ *     leaves this service. That is a pattern check over free text: it does
+ *     not catch a nickname, a sibling's name or a rare identifying detail
+ *     (iep-goal-summary.ts states the limits in full). Two learners with
+ *     no IEP in force whose contexts are equal are, for the words of a
+ *     lesson, the same request and share a cached script; a learner with an
+ *     IEP in force has a cache cell of their own (`privateCellScope` in
+ *     lesson-script-generator.ts);
  *   - NEVER LOGGED. Nothing here is written to a log, a metric label or a
  *     serve receipt. The cache key and the stored generation inputs carry
- *     `fingerprint` only (a sha256 over the context).
+ *     `fingerprint` only (a sha256 over the context, goal summary included,
+ *     so a changed goal statement is a different cell).
  *
  * What it changes is supports and context: the response method, the reading
  * load, the support ladder, the accessible equivalent and a scenario theme.
  * It never changes the objective. The curriculum objective at the subject's
  * grade target stays what is taught and what is assessed; an IEP goal does
- * not replace it and does not lower the construct.
+ * not replace it and does not lower the construct. The generated lesson may
+ * not quote or reveal a goal, or say that the learner has a plan: the prompt
+ * says so and the `learner-context-disclosure` serving gate rejects a lesson
+ * that does.
+ *
+ * The homework path does not use this module. tutor-svc's homework context
+ * still forbids IEP content.
  */
-import { and, eq } from "drizzle-orm";
-import { districtSettings, iepGoals, readEffectiveCanonicalIepSupports, type GovernedIepSupports, type GoverningProfileLookup } from "@aivo/db";
+import { and, eq, sql } from "drizzle-orm";
+import {
+  districtSettings,
+  iepGoals,
+  iepProfiles,
+  readEffectiveCanonicalIepGoalStatementsForLessonGeneration,
+  readEffectiveCanonicalIepSupports,
+  type GovernedIepSupports,
+  type GoverningProfileLookup,
+  type LessonGenerationIepGoals,
+} from "@aivo/db";
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import type { AccessPlan } from "@aivo/pedagogy";
 import { activityGradeNumber, type ActivityProfileInput, type LearnerWorkResponseMode } from "@aivo/lesson-shell";
+import { deidentifyGoalStatement, learnerNameParts, selectIepGoalSummary, type IepGoalSummary } from "./iep-goal-summary.js";
 
-export const GENERATION_LEARNER_CONTEXT_VERSION = "generation-learner-context/1" as const;
+// /2 (order CR-E) adds `iep.goalSummary`. ai-svc reads /2 and still reads /1.
+export const GENERATION_LEARNER_CONTEXT_VERSION = "generation-learner-context/2" as const;
 
-/** One IEP goal as generation may see it: where it sits, never what it says. */
+/** One IEP goal's links: where it sits. */
 export interface IepGoalLink {
   domain: string | null;
   standardRefs: string[];
   skillRefs: string[];
 }
 
+/**
+ * One IEP goal as lesson generation may see it: its links and, when the
+ * generation read produced one, its statement ALREADY de-identified and
+ * bounded (`deidentifyGoalStatement`). Raw statement text is never held on
+ * this type.
+ */
+export interface IepGoalForGeneration extends IepGoalLink {
+  statement?: string | null;
+}
+
 /** What the governed IEP read established for this learner. */
 export type GovernedIepLinks =
-  /** A plan is in force; its goal links. */
-  | { state: "in_force"; goals: IepGoalLink[] }
+  /** A plan is in force; its goals. */
+  | { state: "in_force"; goals: IepGoalForGeneration[] }
   /** The read succeeded and nothing is in force. */
   | { state: "none" }
   /** No approved governing profile, so the IEP was not read at all. */
@@ -94,20 +135,37 @@ export interface GenerationLearnerContext {
         /** Goals that name this lesson's skill, one of its standards, or its subject. */
         alignedGoals: number;
         alignedBy: Array<"skill" | "standard" | "domain">;
+        /**
+         * iep-goal-summary/1: the de-identified statement text of the goals
+         * relevant to THIS lesson (at most three). Empty when no goal is
+         * relevant, or every relevant statement was refused.
+         */
+        goalSummary: IepGoalSummary;
       }
     | { state: "none" | "not_read" | "unavailable" };
   /** sha256:<hex> over every field above. The only part that is stored or keyed. */
   fingerprint: string;
 }
 
-/** Allow-list projection of governed goal links. Anything else on a row is dropped. */
+/**
+ * Allow-list projection of governed goal links. Anything else on a row is
+ * dropped. A reference is a plain code, or the canonical plane's object form
+ * (`{ framework, code }` for a standard, `{ skillGraphId, skillId }` for a
+ * skill), of which only the code or skill id is kept.
+ */
 export function projectGoalLinks(goals: readonly unknown[]): IepGoalLink[] {
-  const strings = (value: unknown): string[] =>
-    Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && v.trim().length > 0).map((v) => v.trim().slice(0, 80)).slice(0, 12) : [];
+  const refs = (value: unknown, key: "code" | "skillId"): string[] =>
+    Array.isArray(value)
+      ? value
+          .map((v) => (typeof v === "string" ? v : v && typeof v === "object" && typeof (v as Record<string, unknown>)[key] === "string" ? ((v as Record<string, unknown>)[key] as string) : ""))
+          .filter((v) => v.trim().length > 0)
+          .map((v) => v.trim().slice(0, 80))
+          .slice(0, 12)
+      : [];
   return goals.slice(0, 40).flatMap((goal) => {
     if (!goal || typeof goal !== "object") return [];
     const g = goal as Record<string, unknown>;
-    return [{ domain: typeof g.domain === "string" && g.domain.trim() ? g.domain.trim().slice(0, 60) : null, standardRefs: strings(g.standardRefs), skillRefs: strings(g.skillRefs) }];
+    return [{ domain: typeof g.domain === "string" && g.domain.trim() ? g.domain.trim().slice(0, 60) : null, standardRefs: refs(g.standardRefs, "code"), skillRefs: refs(g.skillRefs, "skillId") }];
   });
 }
 
@@ -119,6 +177,20 @@ export interface LoadGovernedIepLinksDeps {
   readCanonical?: (db: unknown, input: { tenantId: string; learnerId: string }) => Promise<GovernedIepSupports>;
   /** Legacy plane: the learner's ACTIVE goals, domain column only. */
   readLegacyDomains?: (db: unknown, learnerId: string) => Promise<Array<{ domain: string | null }>>;
+}
+
+/** One legacy goal as the generation read returns it: the statement is null unless it may be read. */
+export interface LegacyGoalForGeneration {
+  domain: string | null;
+  statement: string | null;
+}
+
+export interface LoadGovernedIepGoalsDeps {
+  readPlane?: (db: unknown, tenantId: string) => Promise<"canonical" | "legacy" | null>;
+  /** Canonical plane: the goals of the version in force, with statements. */
+  readCanonicalGoals?: (db: unknown, input: { tenantId: string; learnerId: string }) => Promise<LessonGenerationIepGoals>;
+  /** Legacy plane: the learner's ACTIVE goals; a statement only for a goal of the newest finalised IEP. */
+  readLegacyGoals?: (db: unknown, learnerId: string) => Promise<LegacyGoalForGeneration[]>;
 }
 
 async function tenantIepPlane(db: any, tenantId: string): Promise<"canonical" | "legacy" | null> {
@@ -159,6 +231,80 @@ export async function loadGovernedIepLinks(
     }
     const rows = await (deps.readLegacyDomains ?? legacyGoalDomains)(db, args.learnerId);
     return rows.length > 0 ? { state: "in_force", goals: projectGoalLinks(rows) } : { state: "none" };
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+/**
+ * Legacy plane (`iep_goals`), for generation. Every ACTIVE goal contributes
+ * its domain, as before. A goal's TEXT is selected only when the goal
+ * belongs to a FINALISED `iep_profiles` row, and of those only the newest
+ * one: `iep_goals.status` defaults to `active` on a goal added to a draft
+ * that nobody has finalised, and a goal linked to no profile cannot be shown
+ * to belong to an agreed plan. `baseline`, `target_criteria` and
+ * `current_progress` are not selected. The SQL returns NULL for the text of
+ * every other goal, so it never reaches this process.
+ */
+async function legacyGoalsForGeneration(db: any, learnerId: string): Promise<LegacyGoalForGeneration[]> {
+  const rows: Array<{ domain: string | null; statement: string | null; profileId: string | null; profileAt: Date | string | null }> = await db
+    .select({
+      domain: iepGoals.domain,
+      statement: sql<string | null>`case when ${iepProfiles.lifecycleState} = 'finalised' then ${iepGoals.goalText} else null end`,
+      profileId: sql<string | null>`case when ${iepProfiles.lifecycleState} = 'finalised' then ${iepProfiles.id}::text else null end`,
+      profileAt: sql<Date | null>`case when ${iepProfiles.lifecycleState} = 'finalised' then ${iepProfiles.createdAt} else null end`,
+    })
+    .from(iepGoals)
+    .leftJoin(iepProfiles, and(eq(iepProfiles.id, iepGoals.iepProfileId), eq(iepProfiles.learnerId, iepGoals.learnerId)))
+    .where(and(eq(iepGoals.learnerId, learnerId), eq(iepGoals.status, "active")));
+  let newest: { id: string; at: number } | null = null;
+  for (const row of rows) {
+    if (!row.profileId) continue;
+    const at = row.profileAt ? new Date(row.profileAt).getTime() : 0;
+    if (!newest || at > newest.at || (at === newest.at && row.profileId > newest.id)) newest = { id: row.profileId, at };
+  }
+  // The profile id decided which statements count and stops here.
+  return rows.map((row) => ({ domain: row.domain, statement: newest && row.profileId === newest.id ? row.statement : null }));
+}
+
+/**
+ * The learner's IEP goals FOR LESSON GENERATION: the links
+ * `loadGovernedIepLinks` reads, plus each goal's statement, de-identified
+ * here before it is returned. Same approval rule: only a learner with an
+ * APPROVED governing profile has an IEP read at all, the tenant's plane
+ * decides the store, on the canonical plane only the version in force today
+ * counts, and on the legacy plane only the newest finalised IEP's active
+ * goals carry text. A failed read is `unavailable`, never "no IEP".
+ *
+ * `learnerNames` is the learner's name as the learner record holds it. With
+ * no name, no statement can be de-identified and none is returned.
+ *
+ * This is the one caller of
+ * `readEffectiveCanonicalIepGoalStatementsForLessonGeneration`.
+ */
+export async function loadGovernedIepGoalsForGeneration(
+  db: unknown,
+  args: { tenantId: string; learnerId: string; lookup: PlannableLookup; learnerNames: readonly (string | null | undefined)[] },
+  deps: LoadGovernedIepGoalsDeps = {},
+): Promise<GovernedIepLinks> {
+  if (args.lookup.status !== "approved") return { state: "not_read" };
+  const nameParts = learnerNameParts(args.learnerNames);
+  const withStatement = (links: IepGoalLink[], statements: readonly unknown[]): IepGoalForGeneration[] =>
+    links.map((link, index) => {
+      const result = deidentifyGoalStatement(statements[index], nameParts);
+      return { ...link, statement: result.ok ? result.statement : null };
+    });
+  try {
+    const plane = await (deps.readPlane ?? tenantIepPlane)(db, args.tenantId);
+    if (plane === null) return { state: "unavailable" };
+    if (plane === "canonical") {
+      const read = await (deps.readCanonicalGoals ?? readEffectiveCanonicalIepGoalStatementsForLessonGeneration)(db, { tenantId: args.tenantId, learnerId: args.learnerId });
+      if (!read.inForce) return { state: "none" };
+      const rows = read.goals.filter((g) => g && typeof g === "object").slice(0, 40);
+      return { state: "in_force", goals: withStatement(projectGoalLinks(rows), rows.map((g) => g.statement)) };
+    }
+    const rows = (await (deps.readLegacyGoals ?? legacyGoalsForGeneration)(db, args.learnerId)).filter((g) => g && typeof g === "object").slice(0, 40);
+    return rows.length > 0 ? { state: "in_force", goals: withStatement(projectGoalLinks(rows), rows.map((g) => g.statement)) } : { state: "none" };
   } catch {
     return { state: "unavailable" };
   }
@@ -210,6 +356,7 @@ export function buildGenerationLearnerContext(input: BuildGenerationLearnerConte
       goalDomains: sortedUnique(input.iep.goals.flatMap((g) => (g.domain ? [domainLabel(g.domain)] : []))).slice(0, 8),
       alignedGoals,
       alignedBy: [...alignedBy].sort(),
+      goalSummary: selectIepGoalSummary(input.iep.goals, input.lesson),
     };
   } else {
     iep = { state: input.iep.state };
@@ -315,19 +462,25 @@ export interface LearnerContextResolverInput {
   activeAccommodations: readonly string[];
   /** The governed interest decision (tutor-svc's constraint engine); null when no theme may be used. */
   resolveInterestTheme: () => Promise<string | null>;
-  iepDeps?: LoadGovernedIepLinksDeps;
+  /**
+   * The learner's name from the learner record (`learners.name`), used ONLY
+   * to remove it from goal statements. With none, no goal statement is sent.
+   */
+  learnerNames: readonly (string | null | undefined)[];
+  iepDeps?: LoadGovernedIepGoalsDeps;
 }
 
 /**
- * One resolver per prepare: the IEP links and the interest decision are
+ * One resolver per prepare: the IEP goals and the interest decision are
  * read once, and a context is built for each lesson the prepare may
- * generate (the aligned goals depend on the lesson's skill).
+ * generate (the aligned goals, and so the goal summary, depend on the
+ * lesson's skill).
  */
 export function createLearnerContextResolver(db: unknown, input: LearnerContextResolverInput): (lesson: { skillCode: string; standardCodes: readonly string[] }) => Promise<GenerationLearnerContext> {
   let loaded: Promise<{ iep: GovernedIepLinks; interestTheme: string | null }> | null = null;
   const load = () =>
     (loaded ??= Promise.all([
-      loadGovernedIepLinks(db, { tenantId: input.tenantId, learnerId: input.learnerId, lookup: input.lookup }, input.iepDeps),
+      loadGovernedIepGoalsForGeneration(db, { tenantId: input.tenantId, learnerId: input.learnerId, lookup: input.lookup, learnerNames: input.learnerNames }, input.iepDeps),
       input.resolveInterestTheme().catch(() => null),
     ]).then(([iep, interestTheme]) => ({ iep, interestTheme })));
   return async (lesson) => {

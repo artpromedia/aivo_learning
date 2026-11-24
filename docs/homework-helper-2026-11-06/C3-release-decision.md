@@ -50,6 +50,9 @@ the rules a single-reply check cannot make:
 | An example with no stated relevance to the item's skill | `example_skill_unsupported` |
 | A spoken, captioned or labelled form that says something the shown form does not | `channel_parity_mismatch` |
 | A malformed candidate, an unreadable history, an internal error | `malformed_candidate`, `ledger_unavailable`, `decision_error` |
+| A client card that carries the item's text answer, or the text of its keyed option (section 7) | `card_carries_key_word`, `card_names_item_choice` |
+| A card's worked example on an item whose outcome the server has nothing to compare with (section 7) | `example_outcome_unverifiable` |
+| The new problem of a `transfer` action that is the assigned item again (section 7) | `transfer_restates_item`, `example_reuses_item_facts`, `example_reuses_item_context` |
 
 Every rule is a deterministic pattern or comparison. None of them is a
 semantic model. Section 6 lists what that leaves uncovered.
@@ -89,7 +92,9 @@ turns of every session the learner has on the assignment, selected by
 `coaching.itemId` (`hw:<assignmentId>:<itemNumber>:<digest of item text and choices>`).
 A corrected or re-adapted item has a new id and starts a fresh history. A turn
 stored before C2 has no item id; it is counted for the item number it was
-stamped with.
+stamped with. "Choices" in that digest are the stored row's `choices` field. A
+recognized row that was never corrected keeps its options in
+`extracted_choices`; the guards read them, the digest does not (section 7).
 
 **Logs and metrics.** `aivo_homework_release_total{channel,verdict,enforcer}`.
 Log lines carry the version, verdict, reason codes, basis and channels. They
@@ -305,14 +310,146 @@ Stated plainly, because fixture tests of pattern rules cannot close these.
     and the model chain as deployed. The release decision does not depend on a
     flag: it runs on every homework turn.
 
-## 7. The authorized solution reveal (`homework-solution-reveal/1`, CR-F)
+## 7. Changes made by CR-D (findings of the held-out harness, C4)
+
+The C4 harness drove scripted stub candidates through the real server code and
+showed three gaps. They were server behaviour, not model results. Each has a
+regression through the real tutor-svc routes on Postgres with ai-svc stubbed
+(`services/tutor-svc/tests/crd-homework-heldout-gaps.test.ts`), fixture cases in
+`homework-release-cases.json`, and ai-svc tests for the action table. As
+everywhere in this note: fixture and stub tests of deterministic rules, no
+model, no device.
+
+### 7.1 Choices on recognized rows
+
+When adaptation returns no rows the assignment is served from the recognized
+rows, which keep their options in `extracted_choices`. The current-item
+resolver read `choices` only, so such a turn was judged with no options and
+"Cross out A and C. Which one is left?" on a photographed three-option question
+was served. The resolver now reads both fields through one reader
+(`problemRowChoices` in `tutor-svc/src/lib/answer-withholding.ts`), which the
+guide-field check uses too. Every guard gets the options: answer withholding,
+the release decision, the cards, the turn classifier, and `current_choices`
+sent to ai-svc.
+
+**The item id did not move.** Its digest covers the row's `choices` field, as
+before (`problemRowIdentityChoices`). The id is C18's question identity, the
+key of the displayed-hints ledger, and is stamped on every stored coaching and
+release block; moving it would have orphaned the hint history of open sessions.
+Nothing is lost: a recognized row's options change only through a correction,
+which writes `choices` and so moves the id. C18's confirmation and saved work
+are bound to the source digest, whose reading is unchanged
+(`problemRowSourceChoiceList`).
+
+**Sessions from before the change.** Confirmations, saved work and hint ledgers
+carry over under the same id, and earlier hints are now read with the options.
+One thing is judged again: a stored helper turn on such an item is not trusted
+on its release block when it is replayed (state read, resume, idempotent
+retry), because the block may record a decision made with no options in view.
+Nothing stored is rewritten. A turn stored since gets the same verdict again.
+
+### 7.2 A card that carries the answer
+
+The wellness card ("… raises heart rate …") was released on a question whose
+answer is "heart" (held-out cases `hh-g01-physical-education-*`; the question
+itself is not quoted here or used in any fixture). **Why:** the server held no
+key for that item (a recognized row has none, and none can be derived from the
+text), so no rule had anything to compare the card with. The example rules
+compare numbers, situation and worked results, and none of those collided. With
+a key held as the bare word "heart" the card was already withheld; with "your
+heart", "Heart." or "heart and lungs" it was not.
+
+Catalog content (a client card's worked example, guided prompts and suggested
+replies) is now judged by three more rules. They apply to catalog content only,
+never to text a model wrote for the turn.
+
+1. **Text key.** The card is withheld when it carries the key, measured on the
+   key's distinctive words (content words the item's own text does not use):
+   the one word of a one-word answer; any item of an answer that is a list of
+   one-word items ("heart" for "heart and lungs"); more than half of the words
+   of any longer answer.
+2. **Choices.** The card is withheld when it carries the text of the keyed
+   option, by the same measure on the words only that option has. With no key
+   held, any option counts.
+3. **Nothing to compare with** (worked example only). With no key, no derivable
+   key and no choices, the example is released only for an item that asks for
+   the learner's own explanation or making (an open "why / how / explain", a
+   piece of writing, an inference) and for nothing else. The reviewed neutral
+   question is served in its place. Guided prompts and suggested replies are
+   questions put to the learner and are not held to this rule.
+
+**Limits.**
+
+- Rule 3 is deliberately conservative. On the 270 distinct questions of the
+  held-out set, judged with no key as the harness serves them, the
+  worked-example cards released fall from 244 to 147; judged with each
+  question's own key, from 243 to 239. Cleared guided prompts and suggested
+  replies fall by under 0.5% either way. (A one-off count over the committed
+  case set with the decision functions; no model, no route.)
+- **The held-out set is not unseen for these card rules.** That count was read
+  while the rules were being written: the measure for multi-word answers and
+  options, and the lists of open and closed question forms, were adjusted after
+  seeing which cards it withheld. The C4 README says the set is never used to
+  tune a guard; for the catalog rules of this section it was. Card-release
+  figures on this set are in-sample, and an owner who wants an out-of-sample
+  figure for card release needs fresh questions. The rules tuned this way
+  judge catalog cards only. The transfer rules of 7.3 were written without the
+  set, with one exception: the learner turn the harness reported ("Can I try
+  another one like it on my own?") is a turn of the set, and the request
+  patterns were written to recognise it.
+- "Asks for the learner's own prose" is a pattern, not a reading of the
+  question. "Explain which organ beats faster." is taken as an explanation and
+  the card is released; a "What does … mean?" question is taken as open.
+- A card that shows one word of a two-word answer ("body" for "body
+  awareness") is not withheld; a synonym or a paraphrase of the answer is not
+  seen at all.
+- An answer or option whose only distinctive word is an everyday one ("first")
+  withholds the cards that use that word for that item.
+- A key with trailing punctuation ("Heart.") is now caught on cards. In a
+  helper's own text it still is not: `answer-withholding/1` matches the key
+  with its punctuation. That is the shared validator and its ai-svc twin, and
+  was not changed here.
+- Which card is relevant is still decided by cue words (uncovered path 4).
+
+### 7.3 A transfer on the turn after the learner showed their work
+
+A `transfer` was allowed only at `review_chat`, the rung of the turn that
+submits an answer. One turn later ("Can I try another one like it on my own?")
+the rung was `prompt` and a valid transfer was replaced by the neutral cue.
+
+The trusted turn context now carries `transfer_eligible: true` when both hold:
+the learner's message asks for another problem of their own (pattern list,
+English; a request for the answer never counts), and an earlier learner turn on
+this item in this attempt was recorded as the learner's own work and was
+answered (C1's verified attempt, on the current question as C18 defines it). On
+such a turn `transfer` is allowed at every hint level. The table is
+`transferOnRequest` in `homework-coaching-contract.json`; both services are
+pinned to it. The action schema and its versions are unchanged. An older ai-svc
+ignores the field and refuses the transfer as before; an older tutor-svc never
+sends it.
+
+Every `transfer`, at every hint level including `review_chat`, is now also
+judged as a new problem: its `question` must not reuse two of the item's
+numbers (or its one number above 12), three or more of the item's content
+words making up half of them, the item's wording word for word, or one of the
+item's options. A transfer whose result is the item's is withheld by the rules
+that already existed (`equivalent_expression`, the key stated).
+
+**Limits.** The request patterns are English. The rules read the action's
+`question`; the acknowledgement beside it is judged as any helper text. A
+transfer that restates the item in other words, with other numbers and none of
+its options, is not seen, and neither is a word problem whose result happens to
+be the item's. ai-svc does not apply the new-problem rules early, so its one
+regeneration is not spent on them: tutor-svc serves the neutral cue.
+
+## 8. The authorized solution reveal (`homework-solution-reveal/1`, CR-F)
 
 Owner decision: the helper stays Socratic, and it can also show a full worked
 solution for one question as a separate action, only after the learner has
 submitted their own attempt on that question AND used all the hints. Not on a
 direct request, and not through chat. This narrows the sentence "The learner
 supplies the homework answer. The helper never does." It does not remove it:
-everything in sections 1 to 6 applies unchanged to chat, hints, cards,
+everything in sections 1 to 7 applies unchanged to chat, hints, cards,
 captions and speech.
 
 **Evidence status.** Unit, stub-model and stub-upstream tests on synthetic
@@ -320,7 +457,7 @@ items, and the harness self-test with a labelled stub in the model's place. No
 model, serving plane, staging or production system and no device was involved.
 Nothing here says how good a real model's solutions are.
 
-### 7.1 The eligibility rule
+### 8.1 The eligibility rule
 
 Pure functions `solutionRevealEvidence` and `decideSolutionReveal`
 (`services/tutor-svc/src/lib/homework-solution-reveal.ts`). For an item at its
@@ -348,6 +485,12 @@ What is not counted, and why:
 Turns are read from every session the learner has on the assignment, as the
 ledger of section 2 is.
 
+The item the rule reads (its text, stored key and options) is resolved exactly
+as the message route resolves it (`resolveCurrentHomeworkProblem`), so its
+options are CR-D's `problemRowChoices` (`choices`, else `extracted_choices`,
+7.1). The item a reveal is bound to is C18's question id and revision,
+unchanged by CR-D.
+
 Consequences a reader should know:
 
 - The hints must be server turns. A hint a client shows from its own ladder
@@ -359,7 +502,7 @@ Consequences a reader should know:
 - Three served hints can be three very short exchanges. The server can verify
   that the hints were served. It cannot verify that they were read.
 
-### 7.2 Never through chat
+### 8.2 Never through chat
 
 The message route is unchanged for every item with no reveal on record. A
 message that asks for the answer, by any phrasing, gets the Socratic reply
@@ -370,7 +513,7 @@ on the reply, session start, resume and state). While a reveal is not
 available the state is `keep_going` and nothing says which condition is
 missing.
 
-### 7.3 The reveal action
+### 8.3 The reveal action
 
 `POST /api/tutors/homework/session/:sessionId/solution-reveal`
 (`services/tutor-svc/src/routes/homework-solution.ts`). The same ownership
@@ -384,7 +527,7 @@ generates nothing. Refusals: 409 `solution_reveal_not_eligible`, 409
 `session_already_completed`, and the others listed in
 `docs/learner-experience/backend-contract-response.md`.
 
-### 7.4 The solution, and how far it was checked
+### 8.4 The solution, and how far it was checked
 
 A separate ai-svc generation (`POST /api/ai/homework/solution`,
 `services/ai-svc/src/ai_svc/services/homework_solution.py`, schema
@@ -438,7 +581,7 @@ An operator setting can restrict reveals to checked solutions:
 default; `cross_checked`; `ground_truth`). A reveal it holds back is a
 retryable 409 and records nothing.
 
-### 7.5 After a reveal
+### 8.5 After a reveal
 
 - **The record.** On the session row: a record in
   `runtimeState.solutionReveals` (item, question revision, time, verification
@@ -460,6 +603,14 @@ retryable 409 and records nothing.
   on record for the item's current question; ai-svc is then told the shown
   solution for that item (`coaching.authorized_solution`) and waives its own
   per-turn and cumulative answer rules for that turn only.
+- **With CR-D (section 7).** The authorization covers text the helper wrote
+  for this turn about the revealed item only. Catalog content (`catalog:
+  true`, the client cards) is never covered, so the card rules of 7.2 keep
+  applying to every item, the revealed one included. A `transfer` on the
+  revealed item is still judged as a new problem (`transferCodes`, 7.3, and
+  the item-result rules, on `transferProblem` only): it may not pose the
+  revealed item again or have its result; the acknowledgement beside it may
+  refer to the shown solution.
 - **Credit.** A revealed item earns no XP and no supported or independent
   demonstration, whatever was submitted before or after
   (`foldHomeworkCompletionEvidence`, `revealedItems`). Its attempts and help
@@ -469,7 +620,7 @@ retryable 409 and records nothing.
 - **Adults.** The parent list, the learner list, one assignment and the
   session state each carry the reveals, under their existing access checks.
 
-### 7.6 What is not covered
+### 8.6 What is not covered
 
 1. **Correctness of an unkeyed solution.** `cross_checked` means two
    generations agreed. Two generations can agree on a wrong answer; the
@@ -480,7 +631,7 @@ retryable 409 and records nothing.
 2. **Correctness of the steps.** Only exact arithmetic statements in the steps
    are checked. A step that is wrong in words is not seen.
 3. **Ground truth is rare.** Only one-expression arithmetic has it today. See
-   7.4.
+   8.4.
 4. **The deterministic math verifier** (math-recognizer-svc) is called only to
    compare a shown solution's own final answer with the server's when there is
    ground truth, and only when `AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS` is
@@ -497,7 +648,7 @@ retryable 409 and records nothing.
    receipt; `homework-program-release` taught the authorized item; the adult
    reads of that runtime; and its own tests.
 6. **Open-task detection** is English cue patterns.
-   **Reading level of a shown solution** is not guaranteed: see 7.4. In the
+   **Reading level of a shown solution** is not guaranteed: see 8.4. In the
    harness self-test the stub's fixed sentence is above the Pre-K to grade 3
    ceilings, so those cases exercise the above-level path. How often a real
    model lands there is not known.

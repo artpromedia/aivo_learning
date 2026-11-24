@@ -1,0 +1,10 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "work_interpretation_unconfirmed",
+  "code": "work_interpretation_unconfirmed",
+  "retryable": false,
+  "state": "needs_confirmation",
+  "where": [
+    "synthetic-part-1"
+  ]
+}

@@ -393,7 +393,10 @@
                 "tests/whole-learner-district-approval.test.ts": 4,
                 "tests/d10-plan-brain-state-seq-pin.test.ts": 2,
                 "tests/generation-current-mastery.integration.test.ts": 1,
-                "tests/c9-generated-activity-route.integration.test.ts": 3,
+                "tests/c9-generated-activity-route.integration.test.ts": 5,
+                "tests/c17-work-evidence.integration.test.ts": 17,
+                "tests/c17-studio-response.integration.test.ts": 14,
+                "tests/c17-studio-practice-try.integration.test.ts": 4,
                 "tests/lesson-shell-completion-attempt-telemetry.test.ts": 1,
                 "tests/n5-learning-lifecycle.test.ts": 3,
                 "src/routes/__tests__/test-helpers.test.ts": 9,
@@ -518,7 +521,8 @@
                 "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 2,
                 "tests/lesson-serving-mode.test.ts": 12,
                 "tests/lesson-promotion-serving.test.ts": 3,
-                "tests/journey-server-evidence-export.test.ts": 8
+                "tests/journey-server-evidence-export.test.ts": 8,
+                "tests/cre-generated-only-starts.integration.test.ts": 11
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,
@@ -657,6 +661,7 @@
                 "tests/k-lessons-route.test.ts": 15,
                 "tests/c1-homework-completion-evidence.test.ts": 11,
                 "tests/c18-homework-work.test.ts": 4,
+                "tests/crd-homework-heldout-gaps.test.ts": 8,
                 "tests/crf-homework-solution-reveal.test.ts": 12,
                 "tests/c13-k-learner-work.test.ts": 14,
                 "tests/k12-7-agent-plan-paths.test.ts": 6,

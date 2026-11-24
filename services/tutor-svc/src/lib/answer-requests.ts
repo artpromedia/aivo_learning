@@ -138,8 +138,9 @@ const NEGATION_FILLERS = new Set([
  * "you don't have to tell me the answer", "no need to tell me the answer").
  * A negator outside the clause ("I don't know, just tell me the answer") or
  * behind a content word ("I don't want hints just tell me…") does not.
+ * (CR-D: also used for a learner's request for another problem.)
  */
-function negatedAt(t: string, index: number): boolean {
+export function negatedAt(t: string, index: number): boolean {
   const clause = t.slice(0, index).split(/[.!?,;:—–]|\s-\s/).pop() ?? "";
   const words = clause.trim().split(/\s+/).filter(Boolean);
   for (let k = words.length - 1, seen = 0; k >= 0 && seen <= 4; k -= 1, seen += 1) {

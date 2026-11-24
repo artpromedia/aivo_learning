@@ -34,6 +34,10 @@
  *                           session row, nothing charged or scored, and NO
  *                           authored substitute. Saved sessions stay
  *                           resumable on the version they were served.
+ *                           Under `llm_required` that is EVERY lesson-mode
+ *                           start (CR-E), a concept request included.
+ *                           Homework mode is not a lesson and is not paused
+ *                           (see HOMEWORK_STAGE_KIND below).
  *   configured authored_only (or unset) → unchanged: the switch has nothing
  *                           to stop.
  *
@@ -150,6 +154,18 @@ export function lessonScriptMode(env: EnvSource = defaultEnv()): LessonScriptMod
 }
 
 /**
+ * The mode a READINESS projection describes (CR-E): what `/prepare` serves
+ * under the CONFIGURED mode. It differs from `lessonScriptMode()` in one
+ * case: a pause. The generation gate then reads `authored_only` so that no
+ * code path reaches the model, but a paused llm deployment does not serve
+ * authored templates, so its hub is not projected as authored inventory.
+ */
+export function readinessScriptMode(env: EnvSource = defaultEnv()): LessonScriptMode {
+  const decision = lessonServingDecision(env);
+  return decision.state === "paused" ? decision.configuredMode : decision.generationMode;
+}
+
+/**
  * The order the serving state is resolved in. The first rule that applies
  * decides; recorded on every serving receipt so an audit can see why a
  * learner got what they got.
@@ -214,18 +230,71 @@ export function lessonServingDecision(env: EnvSource = defaultEnv()): LessonServ
 }
 
 /**
- * Whether GENERATION writes the lesson this start asks for under an llm mode.
- * It mirrors the content-source decision in routes/lesson-shell.ts: a normal
- * lesson-mode start is generated; homework mode and a reviewed concept
- * bundle's own source-pinned lesson are not generated in any mode, so a
- * pause does not change them. A paused deployment refuses exactly the starts
+ * OmniEdu Homework's dedicated Socratic path is NOT a lesson, in any mode.
+ *
+ * A homework-mode start serves a typed homework STAGE compiled from the
+ * learner's own confirmed question (`homework-step/v1`, order C19; released
+ * by `homework-release/1`, order C3). The product owner keeps it on that
+ * path: "Keep OmniEdu Homework on its dedicated Socratic path". It is never
+ * routed through lesson generation, `AIVO_LESSON_SCRIPT_MODE` does not govern
+ * it, and a pause does not stop it.
+ *
+ * The persisted `content_source` of such a session is still `authored` (a
+ * closed union that clients and reports read; nothing generated the stage).
+ * That value alone would read as "an authored lesson was served", so the
+ * serving receipt names the stage explicitly (`stage.kind`), and that is the
+ * field to read first.
+ */
+export const HOMEWORK_STAGE_KIND = "homework_socratic_stage" as const;
+export const LESSON_STAGE_KIND = "lesson" as const;
+export type ServedStageKind = typeof LESSON_STAGE_KIND | typeof HOMEWORK_STAGE_KIND;
+
+/** What kind of thing a start serves: a lesson, or the homework Socratic stage. */
+export function servedStageKind(mode: "lesson" | "homework"): ServedStageKind {
+  return mode === "homework" ? HOMEWORK_STAGE_KIND : LESSON_STAGE_KIND;
+}
+
+/**
+ * Typed unavailable state of a lesson-mode start for which no plan could be
+ * built (CR-E). The planner returns no plan in exactly one case: the grade
+ * target for the subject cannot be resolved from the learner's curriculum
+ * alignment or grade level. Under `llm_required` nothing can be generated
+ * without a grade target and no objective is invented, so the start is
+ * refused with this reason instead of serving an authored template.
+ */
+export const LESSON_PLAN_UNAVAILABLE_REASON = "lesson_plan_unavailable";
+export const LESSON_PLAN_MISSING_GRADE_TARGET = "grade_target_unresolvable";
+/**
+ * Typed reason of the last-line guard in the prepare route: under
+ * `llm_required` a lesson-mode start reached the end of content selection
+ * without a generated lesson. It is refused, never served authored.
+ */
+export const NO_GENERATED_LESSON_REASON = "no_generated_lesson";
+
+/**
+ * Whether GENERATION writes the lesson this start asks for under the
+ * configured mode. It mirrors the content-source decision in
+ * routes/lesson-shell.ts. A paused deployment refuses exactly the starts
  * this returns true for.
+ *
+ *   - homework mode: never. It is the homework Socratic stage, not a lesson.
+ *   - a lesson-mode start: always, under any llm mode.
+ *   - a reviewed concept bundle's lesson: under `llm_required` it is
+ *     GENERATED (CR-E: the bundle's reviewed content is grounding and source
+ *     material, never the lesson), so it is generation's and a pause stops
+ *     it. Under `llm_preferred` (development and tests only) the bundle's
+ *     bound authored lesson still serves, as before, and a pause does not
+ *     change it. `configuredMode` omitted reads as `llm_required`, the
+ *     target mode.
  */
 export function generationOwnsLessonStart(start: {
   mode: "lesson" | "homework";
   reviewedConceptLesson: boolean;
+  configuredMode?: LessonScriptMode;
 }): boolean {
-  return start.mode === "lesson" && !start.reviewedConceptLesson;
+  if (start.mode !== "lesson") return false;
+  if (!start.reviewedConceptLesson) return true;
+  return (start.configuredMode ?? LESSON_SERVING_TARGET_MODE) === "llm_required";
 }
 
 /** The one-line statement of the serving state for the boot log. */
@@ -238,7 +307,10 @@ export function describeLessonServing(decision: LessonServingDecision): string {
         "saved sessions stay resumable on the version they were served."
       );
     case "llm_required":
-      return "lesson serving: llm_required — a generated lesson, or a typed 503 (never an authored substitute).";
+      return (
+        "lesson serving: llm_required — a generated lesson, or a typed unavailable state (never an authored substitute). " +
+        "Homework mode is the dedicated Socratic stage, not a lesson, and is not governed by this mode."
+      );
     case "llm_preferred":
       return (
         "lesson serving: llm_preferred — DEVELOPMENT/TEST ONLY (authored fallback on generation failure); " +

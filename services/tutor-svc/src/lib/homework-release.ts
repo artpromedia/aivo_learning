@@ -217,6 +217,12 @@ export function releaseHomeworkText(
     channel?: ReleaseChannel;
     pairedExample?: { id: string; text: string } | null;
     /**
+     * CR-D: the candidate is the projection of a `transfer` action and this
+     * is the new problem it poses (the action's `question`). It must be a
+     * different problem from the item, at whatever hint level it was served.
+     */
+    transferProblem?: string | null;
+    /**
      * CR-F: a solution reveal on record for one item (the separate reveal
      * action). The decision treats disclosure as authorized only when this
      * id IS the item's (`item.itemId`), and only for the helper text: a
@@ -257,6 +263,7 @@ export function releaseHomeworkText(
     rung,
     locale,
     channel,
+    transferProblem: input.transferProblem ?? null,
     authorizedDisclosure: input.authorizedDisclosure ?? null,
   });
   if (input.record !== false) recordReleaseOutcome(channel, out.decision.verdict);
@@ -302,6 +309,16 @@ export interface TranscriptReleaseView {
  * hints before it in this transcript; when it would not be released, the
  * view shows the reviewed neutral cue in its place and drops the model
  * action that text was the projection of. Nothing stored is changed.
+ *
+ * CR-D: one kind of turn is judged again even with a matching release
+ * block. A recognized row keeps its options in `extracted_choices`, which
+ * the decision could not read before CR-D (the item carries
+ * `identityChoices` exactly when that is so). A turn stored for such an
+ * item may have been released with no options in view — "Cross out A and
+ * C." — and its block says nothing about that. Judging it again costs one
+ * pure decision per turn. A turn stored since is cleared again (the history
+ * here is a subset of the one it was stored against, and more history only
+ * withholds more) and is then shown exactly as stored, block included.
  */
 export function releaseTranscriptView(
   messages: unknown,
@@ -320,13 +337,16 @@ export function releaseTranscriptView(
     const row = m as Record<string, unknown>;
     if (row.role !== "assistant" || row.safetyRoute === true || typeof row.content !== "string") return m;
     const stored = row.release as Partial<ClientRelease> | null | undefined;
-    if (stored?.version === RELEASE_VERSION && stored.textDigest === releaseTextDigest(row.content)) return m;
     const itemNumber = row.problemNumber == null ? null : String(row.problemNumber);
     const item = input.resolveItem(itemNumber);
+    const optionsUnreadBeforeCrd = item?.identityChoices !== undefined;
+    const releasedWhenStored = stored?.version === RELEASE_VERSION && stored.textDigest === releaseTextDigest(row.content);
+    if (releasedWhenStored && !optionsUnreadBeforeCrd) return m;
     const currentId = coachingItemId({ assignmentId: input.assignmentId, sessionId: input.sessionId, item });
     const stampedId = (row.coaching as { itemId?: unknown } | null | undefined)?.itemId;
     const itemId = typeof stampedId === "string" && stampedId ? stampedId : currentId;
     const before = rows[i - 1] as { role?: unknown; content?: unknown } | undefined;
+    const storedAction = (row.coaching as { action?: { action?: unknown; question?: unknown } | null } | null | undefined)?.action;
     const out = releaseHomeworkText(row.content, {
       item: {
         itemId,
@@ -339,10 +359,13 @@ export function releaseTranscriptView(
       rung: typeof row.rung === "string" ? (row.rung as Rung) : "prompt",
       locale: input.locale ?? null,
       channel: "replay",
+      transferProblem:
+        storedAction?.action === "transfer" && typeof storedAction.question === "string" ? storedAction.question : null,
       record: false,
     });
     judged += 1;
-    if (out.served === "candidate") return { ...row, release: out.release };
+    // Cleared again: a turn that carries its own release block is shown exactly as stored.
+    if (out.served === "candidate") return releasedWhenStored ? m : { ...row, release: out.release };
     withheld += 1;
     let coaching: Record<string, unknown> | undefined;
     if (row.coaching && typeof row.coaching === "object") {

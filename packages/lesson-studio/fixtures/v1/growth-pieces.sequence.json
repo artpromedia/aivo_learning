@@ -1,0 +1,52 @@
+{
+  "contract": "aivo.lesson-sequence.v1",
+  "format": "LESSON_STUDIO_V1",
+  "lessonSchemaVersion": "aivo.lesson.v1",
+  "generationId": "synthetic-generation-pieces-0001",
+  "contentSha256": "17d6782928fff0d3469a68ec5c5307b452d92f6ed978e79ac6adff04161ff324",
+  "assignment": {
+    "assignmentId": "synthetic-assignment-plant-growth",
+    "occurrenceId": "synthetic-occurrence-b"
+  },
+  "sequence": {
+    "title": "Build a record of plant growth",
+    "steps": [
+      {
+        "learnerKey": "synthetic-learner-scope-b",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-b-step-1",
+        "profileRevision": "synthetic-profile-revision-b1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "expectedGenerationId": "synthetic-generation-pieces-0001"
+      },
+      {
+        "learnerKey": "synthetic-learner-scope-b",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-b-step-2",
+        "profileRevision": "synthetic-profile-revision-b1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "expectedGenerationId": "synthetic-generation-pieces-0001"
+      }
+    ]
+  },
+  "stepSummaries": [
+    {
+      "stepIndex": 0,
+      "occurrenceId": "synthetic-occurrence-b-step-1",
+      "tool": "board",
+      "evidence": "practice"
+    },
+    {
+      "stepIndex": 1,
+      "occurrenceId": "synthetic-occurrence-b-step-2",
+      "tool": "compose",
+      "evidence": "review"
+    }
+  ]
+}

@@ -86,5 +86,12 @@
       "transfer",
       "parallel_example"
     ]
+  },
+  "transferOnRequest": {
+    "note": "CR-D: on a turn the trusted context marks with contextField (true), the actions in `adds` are allowed at every hint level, on top of actionsByRung. tutor-svc sets the field only when the learner asks for another problem of their own after demonstrating work on the item earlier in the attempt. The action schema is unchanged.",
+    "contextField": "transfer_eligible",
+    "adds": [
+      "transfer"
+    ]
   }
 }

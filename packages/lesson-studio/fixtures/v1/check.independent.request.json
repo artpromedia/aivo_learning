@@ -1,0 +1,23 @@
+{
+  "contract": "aivo.lesson-check.v1",
+  "draftKey": "aivo-studio/1/synthetic-learner-scope-b/generated-step-2/synthetic-generation-pieces-0001/%5B%22served%22%2C%22synthetic-learner-scope-b%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-b-step-2%22%2C%22synthetic-profile-revision-b1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-pieces-0001%22%5D",
+  "attemptKey": "synthetic-attempt-b-step-2-1",
+  "baseRevision": 1,
+  "work": {
+    "selected": [],
+    "ordered": [],
+    "quantities": {},
+    "recordedCounts": false,
+    "fields": {
+      "p1": "synthetic learner entry C",
+      "p2": "synthetic learner entry D"
+    },
+    "strokes": [],
+    "cells": {},
+    "description": "",
+    "observation": "",
+    "support": ""
+  },
+  "hintUsed": false,
+  "inputMode": "type"
+}

@@ -21,7 +21,9 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";
+import { getTemplatesForTutor } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 
 const SKIP = dbSuiteSkip();
 
@@ -32,32 +34,14 @@ const realFetch = globalThis.fetch;
 const ENV_KEYS = ["AIVO_LESSON_SCRIPT_MODE", "AIVO_FEATURE_GENERATED_LESSONS"] as const;
 const envWas: Record<string, string | undefined> = {};
 
-/** A generated lesson the schema + grounding gates accept. It declares no
- * skillCode of its own: the serve is force-pinned to the request target and
- * the exact-target gate records "no independent target id to cross-check". */
-const GENERATED_LESSON = {
-  title: "Generated for this cell",
-  objective: "Practice the projected next objective at the learner's own band.",
-  why: "This was made for exactly this learner's target.",
-  already: ["You have done the warm-up.", "You know the basics."],
-  byEnd: "By the end you'll have practiced the target skill.",
-  steps: [
-    { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-    {
-      id: "s2",
-      stage: "practice",
-      kind: "mcq",
-      prompt: "Pick the best answer.",
-      simplePrompt: "Pick one.",
-      choices: [{ t: "Right", correct: true }, { t: "Not right" }],
-      hints: ["Think it through."],
-      masteryDelta: 10,
-    },
-    { id: "s3", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
-  ],
-  nextUp: "More practice next time.",
-  homeworkTie: null,
-};
+/**
+ * STUB GENERATION (canned content, no model): the lesson for the activity
+ * plan each request carries (C9: a generated lesson must realize the plan it
+ * was asked for; the fixed three-step fixture this suite used before C9 is
+ * refused as `schema_invalid`). The title of the last one served is kept so
+ * a test can tell the generated lesson from a borrowed authored template.
+ */
+let lastStubTitle: string | null = null;
 
 let aiGenerateMode: "ok" | "fail" | "off" = "off";
 let aiGenerateCalls = 0;
@@ -68,9 +52,11 @@ function stubFetch(): void {
     if (u.endsWith("/api/ai/generate")) {
       aiGenerateCalls++;
       if (aiGenerateMode === "ok") {
+        const lesson = stubLessonForWireBody(JSON.parse(init?.body ?? "{}"));
+        lastStubTitle = String(lesson.title);
         return new Response(
           JSON.stringify({
-            content: JSON.stringify(GENERATED_LESSON),
+            content: JSON.stringify(lesson),
             model: "stub-model",
             prompt_tokens: 10,
             completion_tokens: 100,
@@ -277,7 +263,9 @@ test("empty authored cell under llm_preferred resolves through the generated pat
   // generated script on a re-run against the same database. Either way the
   // content source is honest and no authored template was borrowed.
   assert.equal(res.body.contentSource, "generated");
-  assert.equal(res.body.lesson.title, GENERATED_LESSON.title, "the served lesson is the generated one, not a borrowed authored template");
+  // On a first run the stub wrote it; on a re-run against the same database the cell's stored script serves.
+  if (res.body.serveState === "fresh") assert.equal(res.body.lesson.title, lastStubTitle, "the served lesson is the generated one, not a borrowed authored template");
+  assert.equal(getTemplatesForTutor("sage").some((t) => t.lesson.title === res.body.lesson.title), false, "no authored template was borrowed");
   assert.ok(res.body.asOf && res.body.etag, "prepare responses carry asOf/etag");
 });
 

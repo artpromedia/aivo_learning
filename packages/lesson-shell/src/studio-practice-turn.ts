@@ -283,6 +283,9 @@ const normalized = (text: string): string => text.trim().replace(/\s+/g, " ").to
 
 /** The parts of an envelope that are the learner's own: not the served starter, not a way out, not an observation. */
 export function practiceTurnOwnParts(work: Pick<LearnerWork, "parts"> | null | undefined, turnWork: PracticeTurnWork): LearnerWorkPart[] {
+  // C17: an envelope that holds an `observation` part (learner-work/v1) is an
+  // observer's record, its note included. None of it is the learner's own work.
+  if ((work?.parts ?? []).some((part) => part.kind === "observation")) return [];
   const reserved = new Set([turnWork.actions.surfaceId, turnWork.observation.surfaceId]);
   const starterTexts = new Set<string>();
   const starterById = new Map<string, string>();
@@ -311,6 +314,16 @@ function formOf(parts: readonly LearnerWorkPart[]): Exclude<PracticeTurnWorkForm
 
 const selectedOn = (work: Pick<LearnerWork, "parts">, surface: string): string[] =>
   work.parts.flatMap((part) => (part.kind === "selection" && part.surfaceId === surface ? part.ids : []));
+
+/**
+ * Every observation level an envelope records: a selection on the try's
+ * observation surface, or (C17) an `observation` part, the form an
+ * `aivo.studio-response.v1` observe response is saved in. Both are an
+ * observer's record and both are read by the same rules.
+ */
+export function practiceTurnObservedLevels(work: Pick<LearnerWork, "parts">, turnWork: PracticeTurnWork): string[] {
+  return [...selectedOn(work, turnWork.observation.surfaceId), ...work.parts.flatMap((part) => (part.kind === "observation" ? [part.status] : []))];
+}
 
 export interface PracticeTurnInput {
   turn: StudioPracticeTurn;
@@ -354,7 +367,9 @@ export interface PracticeTurnReading {
  *      with it;
  *   3. an observation is read only from an adult's own submission. From a
  *      learner it is refused, so a learner cannot record what an adult saw.
- *      A level on the ladder that says the try was seen is an observation;
+ *      A level on the ladder that says the try was seen is an observation.
+ *      It is read from a selection on the observation surface or from an
+ *      `observation` part, alike;
  *   4. anything the learner made beyond the served starter is their work;
  *   5. the explicit ways out: "Not now" is a pass, and "I did it away from
  *      the screen" is a self-report that closes participation;
@@ -387,7 +402,7 @@ export function readPracticeTurnSubmission(input: PracticeTurnInput): PracticeTu
   }
   if (submitted.disposition === "skipped") return done("deferred");
 
-  const observed = selectedOn(submitted, turnWork.observation.surfaceId);
+  const observed = practiceTurnObservedLevels(submitted, turnWork);
   let level: PracticeObservationLevel | null = null;
   if (observed.length > 0) {
     if (input.submittedBy !== "adult") return { refused: true, status: 403, error: "practice_observation_requires_adult" };

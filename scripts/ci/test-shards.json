@@ -115,6 +115,7 @@
         "@aivo/learning-analytics",
         "@aivo/lesson-media",
         "@aivo/lesson-media-render",
+        "@aivo/lesson-studio",
         "@aivo/level-transforms",
         "@aivo/mobile-store-contract",
         "@aivo/nav-registry"

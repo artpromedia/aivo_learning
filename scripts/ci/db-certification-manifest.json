@@ -1656,7 +1656,19 @@
         },
         {
           "file": "tests/c9-generated-activity-route.integration.test.ts",
-          "minCases": 3
+          "minCases": 5
+        },
+        {
+          "file": "tests/c17-work-evidence.integration.test.ts",
+          "minCases": 17
+        },
+        {
+          "file": "tests/c17-studio-response.integration.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "tests/c17-studio-practice-try.integration.test.ts",
+          "minCases": 4
         },
         {
           "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
@@ -1741,6 +1753,10 @@
         {
           "file": "tests/journey-server-evidence-export.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "tests/cre-generated-only-starts.integration.test.ts",
+          "minCases": 11
         }
       ]
     },
@@ -2419,6 +2435,7 @@
         { "file": "tests/k-lessons-route.test.ts", "minCases": 15 },
         { "file": "tests/c1-homework-completion-evidence.test.ts", "minCases": 11 },
         { "file": "tests/c18-homework-work.test.ts", "minCases": 4 },
+        { "file": "tests/crd-homework-heldout-gaps.test.ts", "minCases": 8 },
         { "file": "tests/crf-homework-solution-reveal.test.ts", "minCases": 12 },
         { "file": "tests/c13-k-learner-work.test.ts", "minCases": 14 },
         { "file": "tests/k12-7-agent-plan-paths.test.ts", "minCases": 6 },

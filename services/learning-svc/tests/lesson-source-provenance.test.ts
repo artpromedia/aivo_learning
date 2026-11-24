@@ -586,8 +586,9 @@ test("generated serve persists full provenance + source event; second learner hi
   // SG13 added "objective-alignment": the content-vs-objective verdict rides
   // every receipt, and the receipt states what it established.
   // C9 added "activity-contract", "reflection-interaction" and
-  // "render-capability" (grounding-gates/4).
-  assert.deepEqual(verdictKeys, ["activity-contract", "answer-key-arithmetic", "answer-key-structure", "exact-target", "objective-alignment", "readability-heuristic", "reflection-interaction", "render-capability", "scaffold-rungs", "source-integrity"]);
+  // "render-capability" (grounding-gates/4). CR-E added
+  // "learner-context-disclosure" (grounding-gates/5).
+  assert.deepEqual(verdictKeys, ["activity-contract", "answer-key-arithmetic", "answer-key-structure", "exact-target", "learner-context-disclosure", "objective-alignment", "readability-heuristic", "reflection-interaction", "render-capability", "scaffold-rungs", "source-integrity"]);
   for (const key of ["activity-contract", "reflection-interaction", "render-capability", "scaffold-rungs"]) {
     assert.equal(receipt.validatorVerdicts.find((v: any) => v.validatorKey === key).verdict, "pass", key);
   }
@@ -652,7 +653,7 @@ test("generated serve persists full provenance + source event; second learner hi
   // IEP that was not read. Two learners with the same profile shared a cell.
   const sent = aiBodies[aiBodies.length - 1]!;
   assert.equal(sent.activity_plan.version, "generated-activity-plan/1");
-  assert.equal(sent.learner_context.version, "generation-learner-context/1");
+  assert.equal(sent.learner_context.version, "generation-learner-context/2");
   assert.deepEqual(sent.learner_context.iep, { state: "not_read" });
   assert.equal(sent.learner_context.profileStatus, "none_on_file");
   assert.doesNotMatch(JSON.stringify(sent.learner_context), new RegExp(`${famA.learnerId}|${famB.learnerId}`));

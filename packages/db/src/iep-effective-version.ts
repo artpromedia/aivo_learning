@@ -244,6 +244,13 @@ const VERSION_COPY_SOURCE = "iep_version_copy";
  * instruction: accommodations (needed to derive presentation supports) and
  * goal LINKS (ids, domain, standard/skill refs, lineage). Goal statements,
  * present levels, notes and eligibility never leave this function.
+ *
+ * This is the projection every consumer uses (Discovery, the tutor's
+ * teaching contract, the assessment evidence bundle, the family and staff
+ * readers). It does not select `statement`, and that must stay so: the one
+ * caller allowed to read goal statements is lesson generation, through
+ * `readEffectiveCanonicalIepGoalStatementsForLessonGeneration` below, which
+ * is a separate function with its own, narrower return type.
  */
 export async function readEffectiveCanonicalIepSupports(
   db: unknown,
@@ -307,6 +314,78 @@ export async function readEffectiveCanonicalIepSupports(
       standardRefs: g.standardRefs ?? [],
       skillRefs: g.skillRefs ?? [],
       continuesGoalId: g.sourceSystem === VERSION_COPY_SOURCE && g.sourceId ? String(g.sourceId) : null,
+    })),
+  };
+}
+
+/** One goal of the version in force as LESSON GENERATION may read it. No id of any kind. */
+export interface LessonGenerationIepGoal {
+  domain: string | null;
+  standardRefs: unknown;
+  skillRefs: unknown;
+  /** The goal statement, verbatim. The caller de-identifies it before it leaves its service. */
+  statement: string;
+}
+
+export interface LessonGenerationIepGoals {
+  /** True when a version is in force on `asOf`. False means no goal was read. */
+  inForce: boolean;
+  goals: LessonGenerationIepGoal[];
+}
+
+/**
+ * The ONLY reader of canonical IEP goal STATEMENTS outside `services/iep-svc`
+ * and the family/staff record views, and it has exactly one permitted
+ * caller: learning-svc's lesson-generation context
+ * (`services/learning-svc/src/services/generation-learner-context.ts`).
+ *
+ * Why it exists (product-owner decision, order CR-E): a generated lesson is
+ * written "according to the learner's learning profile and IEP goals", and
+ * the goal statement may be sent to the lesson generator as a minimal
+ * instructional summary. Nothing else was approved, so this function reads
+ * nothing else:
+ *
+ *   - only the version IN FORCE on `asOf` (`loadEffectiveIepVersion`, the
+ *     same selection `readEffectiveCanonicalIepSupports` uses). A lapsed,
+ *     scheduled-only, draft, voided or archived version yields no goal;
+ *   - of each goal, the statement, its domain and its standard/skill links.
+ *     `baseline_statement`, `target_statement`, `evidence`, the measurement
+ *     plan, objectives, services, accommodations, present levels, notes,
+ *     eligibility, effective dates and EVERY identifier (goal, version, plan,
+ *     learner, tenant) are not selected and are not on the return type.
+ *
+ * The caller owns the rest of the rule: it calls this only for a learner
+ * whose governing profile is approved, selects the goals relevant to one
+ * lesson, de-identifies and bounds each statement before it leaves the
+ * service, and stores only a digest. Do not add a second caller: the
+ * homework path, the tutor's teaching contract and every other consumer keep
+ * `readEffectiveCanonicalIepSupports`, which carries no statement.
+ */
+export async function readEffectiveCanonicalIepGoalStatementsForLessonGeneration(
+  db: unknown,
+  input: { tenantId: string; learnerId: string; asOf?: Date },
+): Promise<LessonGenerationIepGoals> {
+  const d = db as any;
+  const selection = await loadEffectiveIepVersion(db, input);
+  if (selection.status !== "in_force" || !selection.version || !selection.plan) {
+    return { inForce: false, goals: [] };
+  }
+  const goalRows = await d
+    .select({
+      statement: spedGoals.statement,
+      domain: spedGoals.domain,
+      standardRefs: spedGoals.standardRefs,
+      skillRefs: spedGoals.skillRefs,
+    })
+    .from(spedGoals)
+    .where(and(eq(spedGoals.tenantId, input.tenantId), eq(spedGoals.versionId, selection.version.id)));
+  return {
+    inForce: true,
+    goals: goalRows.map((g: any) => ({
+      domain: g.domain ? String(g.domain) : null,
+      standardRefs: g.standardRefs ?? [],
+      skillRefs: g.skillRefs ?? [],
+      statement: typeof g.statement === "string" ? g.statement : "",
     })),
   };
 }

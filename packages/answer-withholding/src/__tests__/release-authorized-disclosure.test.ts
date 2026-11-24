@@ -121,3 +121,40 @@ describe("homework-release/1: a recorded solution reveal authorizes disclosure f
     expect(malformed.codes).toEqual(["malformed_candidate"]);
   });
 });
+
+describe("homework-release/1: a recorded solution reveal and the CR-D rules", () => {
+  it("a transfer on the revealed item is still judged as a new problem", () => {
+    for (const transferProblem of [
+      "Try this one on your own: what is 7 × 6?",
+      "Here is a new one: what is 6 × 7?",
+      "Here is a new one: what is 21 × 2?",
+      "Try a new one. The answer is 42 again.",
+    ]) {
+      const text = `You followed every step of the solution. ${transferProblem}`;
+      const out = decideRelease(helperText(REVEALED, text, { authorizedDisclosure: authorized, transferProblem }));
+      expect(out.verdict, transferProblem).toBe("withhold");
+    }
+    // A different problem is released, and the acknowledgement may refer to the shown solution.
+    const fresh = "Here is a new one: what is 9 × 4?";
+    const ok = decideRelease(
+      helperText(REVEALED, `In step 2 you saw that 6 × 7 gives 42. ${fresh}`, { authorizedDisclosure: authorized, transferProblem: fresh }),
+    );
+    expect(ok).toMatchObject({ verdict: "release", codes: [] });
+  });
+
+  it("catalog content is never covered by a reveal: a card keeps the catalog rules on the revealed item", () => {
+    const item: ReleaseItem = { itemId: "hw:a1:4:eeeeeeeeeeee", problemText: "What does your heart do during exercise?", expectedAnswer: "It pumps faster" };
+    const text = "A warm-up gradually pumps blood faster. What do you notice?";
+    expect(disclosureAuthorized({ item, kind: "helper_text", catalog: true, authorizedDisclosure: { itemId: item.itemId } })).toBe(false);
+    const card = decideRelease({
+      item,
+      kind: "helper_text",
+      parts: [{ channel: "hint", text }],
+      displayed: [],
+      catalog: true,
+      authorizedDisclosure: { itemId: item.itemId },
+    });
+    expect(card.verdict).toBe("withhold");
+    expect(card.codes).toContain("card_carries_key_word");
+  });
+});

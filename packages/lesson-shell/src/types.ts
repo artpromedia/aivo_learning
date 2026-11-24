@@ -27,6 +27,9 @@ import { learnerWorkSubmissionSchema, type LearnerWorkReceipt } from "./learner-
 import { homeworkStepSchema, type HomeworkEvidenceReceipt } from "./homework-step.js";
 import { studioPracticeTurnSchema, type PracticeTurnVerdict } from "./studio-practice-turn.js";
 import { stepActivitySchema, studioTaskV1Schema, type ClientStepActivity } from "./generated-activity-contract.js";
+import { evidenceFormSchema } from "./constructed-response.js";
+import { studioSubmissionSchema } from "./studio-response.js";
+import type { WorkEvidenceReceipt } from "./work-evidence.js";
 import {
   domainTaskSupportBindingSchema,
   taskBindingSchema,
@@ -491,6 +494,18 @@ export const stepSchema = z.object({
    * faithful studio action (the client keeps its existing renderer).
    */
   studioTask: studioTaskV1Schema.optional(),
+  /**
+   * constructed-response/v1: the evidence form of a fresh independent check
+   * (`{ formId, version, fields, assistanceAllowed: false }`), the client
+   * projection of a registered constructed-response definition. It holds no
+   * criterion and no accepted value, so it is stored on the step and sent
+   * unchanged. The definition itself stays server-held and is looked up by
+   * `(formId, version)` when a response is scored. A step that carries a
+   * form is scored ONLY from a submitted form response: a choice, a tap or
+   * an acknowledgement alone never satisfies it. Absent: the step makes no
+   * independent constructed-response claim.
+   */
+  evidenceForm: evidenceFormSchema.optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
 export type { DomainTaskSupportBinding };
@@ -1365,6 +1380,18 @@ export interface PrepareLessonResponse {
    */
   serveState?: "fresh" | "cached" | "authored" | "withheld";
   /**
+   * What KIND of thing was served (order CR-E): a `lesson`, or OmniEdu
+   * Homework's `homework_socratic_stage` (the typed stage compiled from the
+   * learner's own confirmed question, `homework-step/v1`). A homework start
+   * still carries `contentSource: "authored"` and `serveState: "authored"`,
+   * because nothing generated it and those are closed unions; it is not an
+   * authored lesson. A surface that labels the content source should read
+   * this field first and not label the homework stage "Authored lesson".
+   * Present on a served (`ready` / `placement_deferred`) response. Absent
+   * from a server that predates it.
+   */
+  servedStage?: "lesson" | "homework_socratic_stage";
+  /**
    * Optional pre-lesson explainer (ADR 0017; design handoff
    * `design_handoff_lesson_explainer`). Absent = feature off or
    * disabled_by_policy, the ready stage renders byte-identical to a build
@@ -1483,6 +1510,16 @@ export const answerRequestSchema = z.object({
    * what is scored; this is what is kept. Absent = unchanged contract.
    */
   work: learnerWorkSubmissionSchema.optional(),
+  /**
+   * aivo.studio-response.v1: a studio task's response, submitted for review
+   * (`{ contract, taskId, version, baseRevision, response }`). The runtime
+   * checks it against the step's served `studioTask`, maps it onto the
+   * learner-work/v1 envelope and submits that as `work`; for a keyed `mark`
+   * or `order` it also derives the `response` the keyed scorer reads. It
+   * takes the place of `work` (a request carries one or the other) and the
+   * request's own `response` is not read. Absent = unchanged contract.
+   */
+  studio: studioSubmissionSchema.optional(),
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 
@@ -1669,6 +1706,18 @@ export interface AnswerResponse {
    * contract.
    */
   practiceTurn?: PracticeTurnVerdict | null;
+  /**
+   * work-evidence/v1 (C17): on a step that carries a generated activity, a
+   * studio task or an evidence form, how the submission read against the
+   * step's criteria and the one thing to revisit (which criterion, which of
+   * the learner's own marks or fields, and one cue that never states an
+   * answer). For a studio task it also carries the review projection
+   * (`studio.disposition`). `workReceipt` stays the receipt; this block has
+   * no status of its own. Snapshotted on the verdict row, so a replay
+   * carries it verbatim. Absent on every other step and on verdicts
+   * persisted before the field existed.
+   */
+  workEvidence?: WorkEvidenceReceipt | null;
 }
 
 export const WHOLE_LEARNER_EVIDENCE_CLASSIFICATIONS = [

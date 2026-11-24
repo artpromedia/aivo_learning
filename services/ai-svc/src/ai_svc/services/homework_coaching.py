@@ -122,6 +122,16 @@ ACTIONS_BY_RUNG: dict[str, tuple[str, ...]] = {
     ),
 }
 
+#: CR-D — the actions the trusted context adds at ANY hint level on a turn the
+#: caller marked ``transfer_eligible``: the learner asked for another problem
+#: of their own after demonstrating work on this item (tutor-svc decides that
+#: from stored turns; a caller that sends no trusted block never gets it).
+#: Before CR-D a transfer could only be offered on the turn that submitted an
+#: answer (``review_chat``). Pinned, with tutor-svc, to ``transferOnRequest``
+#: in the shared contract fixture.
+TRANSFER_ELIGIBLE_FIELD = "transfer_eligible"
+ACTIONS_WHEN_TRANSFER_ELIGIBLE: tuple[str, ...] = (ACTION_TRANSFER,)
+
 # What a turn's coaching receipt reports.
 OUTCOME_PASS = "pass"  # noqa: S105 — a verdict, not a credential
 OUTCOME_REWRITE = "rewrite"
@@ -218,12 +228,17 @@ class CoachingContext:
     #: "caller" — tutor-svc sent the trusted block; "derived" — an older
     #: caller sent none and it was derived from homework_context.
     source: str = "derived"
+    #: CR-D — the caller marked this turn: a transfer may be offered whatever
+    #: the hint level (see ``ACTIONS_WHEN_TRANSFER_ELIGIBLE``).
+    transfer_eligible: bool = False
 
     @property
     def allowed_actions(self) -> tuple[str, ...]:
         allowed = ACTIONS_BY_RUNG.get(self.hint_ceiling, ACTIONS_BY_RUNG["prompt"])
         if not self.approved_examples:
-            return tuple(a for a in allowed if a != ACTION_PARALLEL_EXAMPLE)
+            allowed = tuple(a for a in allowed if a != ACTION_PARALLEL_EXAMPLE)
+        if self.transfer_eligible:
+            allowed += tuple(a for a in ACTIONS_WHEN_TRANSFER_ELIGIBLE if a not in allowed)
         return allowed
 
     def example(self, ref: str | None) -> ApprovedExample | None:
@@ -352,6 +367,7 @@ def resolve_coaching_context(
             response_mode=str(supplied_mode) if supplied_mode else mode,
             reading_limit=limit,
             source="caller",
+            transfer_eligible=supplied.get(TRANSFER_ELIGIBLE_FIELD) is True,
         ),
         dropped,
     )
@@ -391,6 +407,14 @@ def render_coaching_block(ctx: CoachingContext) -> str:
         lines.append(
             "- No approved example this turn: example_ref is null and you do not write a "
             "worked example."
+        )
+    if ctx.transfer_eligible:
+        lines.append(
+            "- The learner asked for another problem to try on their own, after showing their "
+            "work on this one: action transfer is allowed this turn. A transfer is a NEW problem "
+            "of the same kind: different numbers, a different situation and a different result. "
+            "Never the assigned question again in other words, never one of its answer choices, "
+            "and never its result."
         )
     lines += [
         "- `feedback` (may be empty) acknowledges one move you observed or gives the one cue; "

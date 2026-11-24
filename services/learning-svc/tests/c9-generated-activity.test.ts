@@ -384,8 +384,10 @@ test("a cached row is re-checked on every read: an edited work contract, scene o
 
 test("old content versions are kept: a script written under an earlier prompt contract is neither served nor overwritten", async () => {
   const c = cell();
-  assert.equal(LESSON_PROMPT_VERSION, "lesson-shell/2.0.0");
-  assert.equal(GROUNDING_GATES_VERSION, "grounding-gates/4");
+  // CR-E: the IEP goal summary (2.1.0) and reviewed source material (2.2.0) joined the prompt, and the disclosure
+  // gate joined the set (/5).
+  assert.equal(LESSON_PROMPT_VERSION, "lesson-shell/2.2.0");
+  assert.equal(GROUNDING_GATES_VERSION, "grounding-gates/5");
   const { store, rows } = keyedStore();
   // A row as lesson-shell/1.1.0 wrote it: the fixed sequence, keyed under that version's grounding key.
   const legacyKey = "sha256:" + "1".repeat(64);
@@ -413,7 +415,7 @@ test("old content versions are kept: a script written under an earlier prompt co
   assert.deepEqual([refused.outcome, (refused as { reason?: string }).reason], ["failed", "cached_invalid"]);
   // The new row records which templates, and which versions of them, it realizes.
   const stored = rows.get(scriptGroundingKey(c));
-  assert.equal(stored.generationInputs.promptVersion, "lesson-shell/2.0.0");
+  assert.equal(stored.generationInputs.promptVersion, "lesson-shell/2.2.0");
   assert.equal(stored.generationInputs.activityPlan.version, "generated-activity-plan/1");
   assert.ok(stored.generationInputs.activityPlan.templates.every((tag: string) => /^s\d:[a-z-]+@\d+/.test(tag)));
 });
@@ -628,7 +630,8 @@ test("the same objective for a learner with no IEP, one with an IEP goal and acc
   assert.equal(ra.out.template.lesson.steps.length, 8);
 
   // The REQUESTS differ in the expected fields.
-  assert.deepEqual(rb.request.learnerContext.iep, { state: "in_force", goalDomains: ["communication", "math"], alignedGoals: 1, alignedBy: ["domain", "standard"] });
+  // The links-only read carries no statement, so the goal summary is empty (CR-E covers the statement read in cre-iep-goal-summary.test.ts).
+  assert.deepEqual(rb.request.learnerContext.iep, { state: "in_force", goalDomains: ["communication", "math"], alignedGoals: 1, alignedBy: ["domain", "standard"], goalSummary: { version: "iep-goal-summary/1", statements: [], basis: "none" } });
   assert.deepEqual(rb.request.learnerContext.accommodations, { required: ["read_aloud"], requiredByIep: ["read_aloud"], active: ["extended_time", "read_aloud"] });
   assert.equal(rb.request.learnerContext.interestTheme, "trains");
   assert.deepEqual([ra.request.learnerContext.response.mode, rc.request.learnerContext.response.mode], ["touch", "speech"]);
@@ -710,7 +713,7 @@ test("the learner context carries no identifier and a goal in another subject do
   assert.doesNotMatch(JSON.stringify(b.context), /learner-uuid|tenant-uuid|rev-secret-id|goal-secret-id|version-secret-id/);
   assert.match(b.context.fingerprint, /^sha256:[0-9a-f]{64}$/);
   const speechOnly = buildGenerationLearnerContext({ lookup: APPROVED, accessPlan: TOUCH_PLAN, functioningLevel: "STANDARD", activeAccommodations: [], interestTheme: null, iep: { state: "in_force", goals: [{ domain: "Communication", standardRefs: [], skillRefs: [] }] }, lesson: LESSON });
-  assert.deepEqual(speechOnly.iep, { state: "in_force", goalDomains: ["communication"], alignedGoals: 0, alignedBy: [] });
+  assert.deepEqual(speechOnly.iep, { state: "in_force", goalDomains: ["communication"], alignedGoals: 0, alignedBy: [], goalSummary: { version: "iep-goal-summary/1", statements: [], basis: "none" } });
   assert.equal(activityPlanForCell(learnerCell(TOUCH_PLAN, speechOnly, ["read_aloud"])).profile.supportLadder, "standard");
   // An unreadable IEP is its own cell: a script written without seeing the IEP is not the no-IEP script.
   const unreadable = buildGenerationLearnerContext({ lookup: APPROVED, accessPlan: TOUCH_PLAN, functioningLevel: "STANDARD", activeAccommodations: ["read_aloud"], interestTheme: null, iep: { state: "unavailable" }, lesson: LESSON });

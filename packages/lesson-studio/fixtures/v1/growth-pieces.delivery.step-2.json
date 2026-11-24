@@ -1,0 +1,75 @@
+{
+  "contract": "aivo.lesson-delivery.v1",
+  "stepIndex": 1,
+  "evidence": "review",
+  "stepKey": "aivo-studio/1/synthetic-learner-scope-b/generated-step-2/synthetic-generation-pieces-0001/%5B%22served%22%2C%22synthetic-learner-scope-b%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-b-step-2%22%2C%22synthetic-profile-revision-b1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-pieces-0001%22%5D",
+  "delivery": {
+    "learnerKey": "synthetic-learner-scope-b",
+    "assignmentId": "synthetic-assignment-plant-growth",
+    "occurrenceId": "synthetic-occurrence-b-step-2",
+    "profileRevision": "synthetic-profile-revision-b1",
+    "objectiveId": "synthetic-objective-plant-growth",
+    "objectiveVersion": "1",
+    "rubricId": "synthetic-rubric-plant-growth",
+    "rubricVersion": "1",
+    "generationId": "synthetic-generation-pieces-0001",
+    "studio": {
+      "id": "generated-step-2",
+      "version": "synthetic-generation-pieces-0001",
+      "instanceKey": "[\"served\",\"synthetic-learner-scope-b\",\"synthetic-assignment-plant-growth\",\"synthetic-occurrence-b-step-2\",\"synthetic-profile-revision-b1\",\"synthetic-objective-plant-growth\",\"1\",\"synthetic-rubric-plant-growth\",\"1\",\"synthetic-generation-pieces-0001\"]",
+      "served": {
+        "learnerKey": "synthetic-learner-scope-b",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-b-step-2",
+        "profileRevision": "synthetic-profile-revision-b1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "generationId": "synthetic-generation-pieces-0001"
+      },
+      "grade": "4",
+      "subject": "Mathematics",
+      "slug": "math",
+      "skill": "synthetic-objective-plant-growth",
+      "title": "Explain the two rows",
+      "goal": "Use both changes to justify your comparison.",
+      "stimulus": [
+        "Mint was 6 centimetres tall on Monday and 10 on Friday.",
+        "Basil was 8 centimetres tall on Monday and 11 on Friday."
+      ],
+      "tool": "compose",
+      "label": "Which plant grew more? Give the centimetres each plant gained. Tell how the two gains support your choice.",
+      "options": [
+        {
+          "id": "p1",
+          "label": "My choice"
+        },
+        {
+          "id": "p2",
+          "label": "The two gains and how I compared them"
+        }
+      ],
+      "hint": "Try finishing this question for each plant: How many centimetres did it gain?",
+      "feedback": "Could someone who heard your two gains tell why you chose that plant? Add any missing unit or comparison.",
+      "transfer": "Mint starts at 12 cm and ends at 15 cm. Basil starts at 7 cm and ends at 10 cm. Which grew more, or did they tie? Support your decision with both gains.",
+      "access": "Use short phrases. You can direct a partner to put your own words or number sentences into the fields."
+    },
+    "allowedModes": [
+      "manipulate",
+      "partner",
+      "type"
+    ],
+    "presentation": {
+      "chunkSize": 1,
+      "readAloud": true,
+      "reducedMotion": false,
+      "focusMode": false,
+      "inputModes": [
+        "manipulate",
+        "partner",
+        "type"
+      ]
+    }
+  }
+}

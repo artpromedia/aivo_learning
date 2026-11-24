@@ -138,9 +138,10 @@ export async function generateLessonContent(params: {
    */
   activityPlan?: object | null;
   /**
-   * C9: generation-learner-context/1 — the de-identified profile and IEP
-   * links the lesson is written for (see generation-learner-context.ts). No
-   * learner reference, no goal text.
+   * C9 / CR-E: generation-learner-context/2 — the de-identified profile, the
+   * IEP links and the bounded, de-identified goal summary the lesson is
+   * written for (see generation-learner-context.ts). No learner reference.
+   * It is sent in the request body and nowhere else: never log it.
    */
   learnerContext?: object | null;
   /** Optional caller abort signal (combined with AbortSignal.timeout). */

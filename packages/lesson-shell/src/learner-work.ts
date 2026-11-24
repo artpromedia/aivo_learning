@@ -106,8 +106,21 @@ export type LearnerWorkCaptureDeniedReason = (typeof LEARNER_WORK_CAPTURE_DENIED
 
 /* -------------------------------- Parts ---------------------------------- */
 
-export const LEARNER_WORK_PART_KINDS = ["typed_step", "edit", "placement", "selection", "artifact", "capture_denied"] as const;
+export const LEARNER_WORK_PART_KINDS = ["typed_step", "edit", "placement", "selection", "artifact", "capture_denied", "observation"] as const;
 export type LearnerWorkPartKind = (typeof LEARNER_WORK_PART_KINDS)[number];
+
+/** C17: who recorded an observation of the learner. Never the learner. */
+export const LEARNER_WORK_OBSERVER_ROLES = ["adult", "partner"] as const;
+export type LearnerWorkObserverRole = (typeof LEARNER_WORK_OBSERVER_ROLES)[number];
+
+/**
+ * C17: what the observer saw. The first four are the observation ladder the
+ * kindergarten and Pre-K observation records use; `declined` means the
+ * observer chose not to observe. `not_observed` and `declined` say nothing
+ * about the learner: neither is ever a miss.
+ */
+export const LEARNER_WORK_OBSERVATION_STATUSES = ["independent", "prompted", "partner_assisted", "not_observed", "declined"] as const;
+export type LearnerWorkObservationStatus = (typeof LEARNER_WORK_OBSERVATION_STATUSES)[number];
 
 export const learnerWorkPartSchema = z.discriminatedUnion("kind", [
   /** One typed line of working. Order is the order of `parts`. */
@@ -131,6 +144,24 @@ export const learnerWorkPartSchema = z.discriminatedUnion("kind", [
       id: workId,
       mode: z.enum(LEARNER_WORK_CAPTURE_MODES),
       reason: z.enum(LEARNER_WORK_CAPTURE_DENIED_REASONS),
+    })
+    .strict(),
+  /**
+   * C17, additive: an adult's or a partner's observation of the learner on
+   * this step. It is a record made by someone else, never the learner's own
+   * response: a runtime refuses it from a learner caller and never reads it
+   * as an independent demonstration. `mode` names how the learner was
+   * observed (an option id of the served task). The observer's note, when
+   * there is one, is a separate `typed_step` part: free text stays in the
+   * parts that already carry free text.
+   */
+  z
+    .object({
+      kind: z.literal("observation"),
+      id: workId,
+      observerRole: z.enum(LEARNER_WORK_OBSERVER_ROLES),
+      status: z.enum(LEARNER_WORK_OBSERVATION_STATUSES),
+      mode: workId.optional(),
     })
     .strict(),
 ]);
@@ -182,6 +213,13 @@ export const learnerWorkSchema = z
     responseMode: z.enum(LEARNER_WORK_RESPONSE_MODES).optional(),
     /** View state restored on resume: the part to return focus to. */
     focusPartId: workId.optional(),
+    /**
+     * C17, additive. View state restored on resume: how many strokes the
+     * drawing surface held on the client that drew them. The strokes
+     * themselves are not here (ink is work only by artifact reference), so
+     * this number is not part of the work's identity and is never evidence.
+     */
+    inkStrokeCount: z.number().int().min(0).max(100_000).optional(),
     parts: z.array(learnerWorkPartSchema).max(LEARNER_WORK_MAX_PARTS),
     stimulus: learnerWorkStimulusSchema.nullable().default(null),
   })
@@ -231,7 +269,7 @@ export type LearnerWorkSubmission = z.infer<typeof learnerWorkSubmissionSchema>;
 
 /**
  * The canonical text of the RESPONSE: the parts and the disposition. View
- * state (`responseMode`, `focusPartId`) and the stimulus are not part of it,
+ * state (`responseMode`, `focusPartId`, `inkStrokeCount`) and the stimulus are not part of it,
  * so moving focus or correcting the source does not make the learner's work
  * a different piece of work.
  */
@@ -335,6 +373,135 @@ export type LearnerWorkAssistance = (typeof LEARNER_WORK_ASSISTANCE)[number];
 /** Assistance that is instructional help: work it touched is never `independent`. */
 export const LEARNER_WORK_INSTRUCTIONAL_ASSISTANCE: readonly LearnerWorkAssistance[] = ["cue", "worked_example"];
 
+/* ------------------------- Evidence binding (C17) ------------------------- */
+
+/**
+ * C17: what a committed submission IS as evidence, in one word. It is a
+ * reading of `status` and `reasonCode` (`learnerWorkEvidenceOutcome`), never
+ * a second verdict:
+ *   - `accepted_attempt`: an accepted attempt that is not yet a success (a
+ *     criterion was not met; the learner may revise);
+ *   - `supported_success`: a success reached with instructional help;
+ *   - `independent_demonstration`: a counted, unaided success on an
+ *     eligible item;
+ *   - `clarification_requested`: nothing could be read as a response yet
+ *     (blank, an untouched starter, a part still empty, something that is
+ *     not on the served task). The work is saved; never a miss;
+ *   - `outside_rubric_review`: a rubric read the work and it is not one of
+ *     the responses the rubric anticipates. Kept for review; never a miss;
+ *   - `review_pending`: kept for a person or a scorer that has not read it
+ *     (a rubric only a person applies, a scorer that was unavailable);
+ *   - `non_assessable_access`: the response could not be given through an
+ *     available route (a denied capture, a required support that was not
+ *     there). Says nothing about the learner;
+ *   - `observed`: an adult's or a partner's observation record;
+ *   - `practice`: practice only, by design. Never counts;
+ *   - `skipped`: an explicit pass;
+ *   - `not_assessed`: accepted and kept with no assessment, for a reason
+ *     that is none of the above.
+ */
+export const LEARNER_WORK_EVIDENCE_OUTCOMES = [
+  "accepted_attempt",
+  "supported_success",
+  "independent_demonstration",
+  "clarification_requested",
+  "outside_rubric_review",
+  "review_pending",
+  "non_assessable_access",
+  "observed",
+  "practice",
+  "skipped",
+  "not_assessed",
+] as const;
+export type LearnerWorkEvidenceOutcome = (typeof LEARNER_WORK_EVIDENCE_OUTCOMES)[number];
+
+/** Reasons of a `submitted` receipt whose work is waiting to be read. */
+export const LEARNER_WORK_REVIEW_PENDING_REASONS = ["adult_review_pending", "outside_rubric_review", "rubric_review_pending", "scorer_unavailable"] as const;
+/**
+ * Reasons of a `supported` receipt that is an observation record, not the
+ * learner's scored answer: the evidence adapter's two, the studio practice
+ * try's (`practice_adult_observation`) and the lesson studio's
+ * (`assisted_observation`).
+ */
+export const LEARNER_WORK_OBSERVATION_REASONS = ["adult_observation", "partner_observation", "practice_adult_observation", "assisted_observation"] as const;
+/** Reasons of an `unassessed` receipt that asks the learner for something readable. */
+export const LEARNER_WORK_CLARIFICATION_REASONS = [
+  "blank_response",
+  "unchanged_starter",
+  "incomplete_response",
+  "one_choice_needed",
+  "response_not_on_served_task",
+  "form_response_required",
+] as const;
+/** Reasons of an `unassessed` receipt where the route, not the learner, was the problem. */
+export const LEARNER_WORK_ACCESS_REASONS = ["capture_denied", "required_support_unavailable"] as const;
+/** Reasons of an `unassessed` receipt that is practice by design (plus every `practice_` reason of a studio practice step). */
+export const LEARNER_WORK_PRACTICE_REASONS = ["practice_only", "studio_practice", "ungraded_step"] as const;
+
+const oneOf = (list: readonly string[], value: string | null | undefined): boolean => typeof value === "string" && list.includes(value);
+
+/** The evidence outcome a committed receipt's status and reason amount to. Pure. */
+export function learnerWorkEvidenceOutcome(receipt: { status: LearnerWorkStatus; reasonCode?: string | null }): LearnerWorkEvidenceOutcome {
+  const reason = receipt.reasonCode ?? null;
+  switch (receipt.status) {
+    case "independent":
+      return "independent_demonstration";
+    case "supported":
+      return oneOf(LEARNER_WORK_OBSERVATION_REASONS, reason) ? "observed" : "supported_success";
+    case "submitted":
+      if (reason === "outside_rubric_review") return "outside_rubric_review";
+      return oneOf(LEARNER_WORK_REVIEW_PENDING_REASONS, reason) ? "review_pending" : "accepted_attempt";
+    case "skipped":
+      return "skipped";
+    default:
+      if (oneOf(LEARNER_WORK_CLARIFICATION_REASONS, reason)) return "clarification_requested";
+      if (oneOf(LEARNER_WORK_ACCESS_REASONS, reason)) return "non_assessable_access";
+      // studio-practice-turn/v1 stamps every outcome of a practice step with a `practice_` reason.
+      return oneOf(LEARNER_WORK_PRACTICE_REASONS, reason) || (reason ?? "").startsWith("practice_") ? "practice" : "not_assessed";
+  }
+}
+
+/**
+ * C17: what the submission was read against. Identifiers only: no criterion
+ * text, no accepted value, no learner text.
+ *   - `content`: the served content version (a generated activity's
+ *     template, a studio task by its content-hashed id, an evidence form);
+ *   - `servedDigest`: `sha256:<hex>` of the step as a learner client is
+ *     served it (its client projection: no key, no rubric). Two receipts
+ *     with the same digest were answered against the same served step; a
+ *     step whose prompt, options or form changed has another digest. Set by
+ *     a runtime that hashes; absent otherwise;
+ *   - `rubricId`: the criterion set, or null when the step has none;
+ *   - `scorer`: the approved scorer that read this response against that
+ *     rubric, or null when none did. A scored claim (`independent`, a
+ *     counted `supported`) on such a step is made only with a scorer here;
+ *   - `method`: where the response went and how it was given. `route` says
+ *     whether the input mode is one the step's own carrier lists
+ *     (`primary`), one of its accessible equivalents (`accessible`), or
+ *     neither (`other`). It is recorded, and it never changes credit: an
+ *     equivalent response earns the same through any route.
+ */
+export const learnerWorkEvidenceSchema = z
+  .object({
+    outcome: z.enum(LEARNER_WORK_EVIDENCE_OUTCOMES),
+    content: z
+      .object({ kind: z.enum(["generated_activity", "studio_task", "evidence_form"]), id: z.string().min(1).max(200), version: z.number().int().min(1).max(9999) })
+      .strict(),
+    servedDigest: z.string().regex(/^sha256:[0-9a-f]{64}$/).optional(),
+    rubricId: z.string().min(1).max(200).nullable(),
+    scorer: z.string().min(1).max(80).nullable(),
+    method: z
+      .object({
+        surfaceId: z.string().min(1).max(200),
+        carrier: z.string().min(1).max(40),
+        mode: z.enum(LEARNER_WORK_RESPONSE_MODES).nullable(),
+        route: z.enum(["primary", "accessible", "other"]),
+      })
+      .strict(),
+  })
+  .strict();
+export type LearnerWorkEvidence = z.infer<typeof learnerWorkEvidenceSchema>;
+
 /** A link to earlier submitted work on the same step. Identifiers only. */
 export const learnerWorkLinkSchema = z
   .object({ attemptKey: z.string().min(1).max(128), revision: z.number().int().min(0), workDigest: z.string().nullable() })
@@ -374,6 +541,14 @@ export const learnerWorkReceiptSchema = z
      * `responseMode` for a draft. Absent when none was recorded.
      */
     inputMode: z.enum(LEARNER_WORK_RESPONSE_MODES).optional(),
+    /**
+     * C17: what the submission was read against and what it is as evidence
+     * (see `learnerWorkEvidenceSchema`). Present on a verdict receipt of a
+     * step that carries a generated activity, a studio task or an evidence
+     * form. Absent on every other receipt and on receipts written before the
+     * field existed; absent means not bound, never "no rubric".
+     */
+    evidence: learnerWorkEvidenceSchema.optional(),
   })
   .strict();
 export type LearnerWorkReceipt = z.infer<typeof learnerWorkReceiptSchema>;
@@ -459,7 +634,8 @@ export function learnerWorkAssistance(facts: LearnerWorkAssistanceFacts): Learne
  * help makes it `supported`; anything the runtime did not assess is
  * `unassessed`. A skip, a denied capture, a draft and a conflict never count
  * toward mastery. CR-A: `independent` is never returned when `assistance`
- * is instructional (`cue`, `worked_example`).
+ * is instructional (`cue`, `worked_example`). C17: nor for an observation
+ * record or for work that is waiting to be read.
  */
 export function classifyLearnerWork(facts: LearnerWorkVerdictFacts): {
   status: LearnerWorkVerdictStatus;
@@ -473,7 +649,12 @@ export function classifyLearnerWork(facts: LearnerWorkVerdictFacts): {
   if (reason === "task_not_attempted") return none("skipped", reason);
   if (facts.validity === "access_barrier") return none("unassessed", reason ?? "required_support_unavailable");
   if (facts.validity === "inconclusive") return none("unassessed", reason ?? "inconclusive");
-  if (reason === "adult_review_pending") return none("submitted", reason);
+  // C17: work kept for a reader that has not read it yet (an adult, a rubric
+  // only a person applies, a scorer that was unavailable, a response outside
+  // the rubric). Accepted, never a miss, never a success.
+  if (oneOf(LEARNER_WORK_REVIEW_PENDING_REASONS, reason)) return none("submitted", reason);
+  // C17: an observation record. Supported at most, whatever level was seen.
+  if (oneOf(LEARNER_WORK_OBSERVATION_REASONS, reason)) return none("supported", reason);
   if (facts.validity === "unscored" || facts.result === "recorded") return none("unassessed", reason ?? "not_scored");
   if (facts.result === "accepted") return none("unassessed", reason ?? "ungraded_step");
   if (facts.result === "incorrect") return none("submitted", reason);

@@ -122,6 +122,11 @@ class AnthropicOutputRejected(AnthropicFallbackUnavailable):
         completion_tokens: int,
         retryable: bool,
         feedback: str = "",
+        finish_reason: str | None = None,
+        failed_stages: list[dict] | None = None,
+        receipt_id: str | None = None,
+        model_version: str | None = None,
+        provider_request_id: str | None = None,
     ):
         super().__init__(attempted=attempted)
         self.model = model
@@ -131,6 +136,57 @@ class AnthropicOutputRejected(AnthropicFallbackUnavailable):
         # Code-owned rejection reasons for the corrective retry prompt. Never
         # part of str()/envelope(), so it never reaches logs or responses.
         self.feedback = feedback
+        # Why the reply was withheld, for a route that reports a typed
+        # outcome: the provider's finish reason ("refusal", "content_filter",
+        # "length", …) and the validation stages that failed (stage and
+        # closed code, no content); and what the provider said served it.
+        self.finish_reason = finish_reason
+        self.failed_stages = list(failed_stages or [])
+        self.receipt_id = receipt_id
+        self.model_version = model_version
+        self.provider_request_id = provider_request_id
+
+
+class GeneratedOutputRejected(SelfHostedUnavailable):
+    """A single-generation request's one model output failed validation.
+
+    Raised for a request whose CALLER owns the repair (the routing context's
+    ``single_generation``): the routed pools produced an output, it was
+    rejected, and nothing else was tried — no contract retry, no escalation,
+    no plane ladder and no hosted fallback. It is a ``SelfHostedUnavailable``
+    so a route that does not know it still answers without content, but it is
+    NOT an availability state: the route that set ``single_generation``
+    reports the typed mismatch from ``failed_stages`` instead.
+    """
+
+    def __init__(
+        self,
+        *,
+        task_type: str | None,
+        attempted: list[dict],
+        model: str | None,
+        failed_stages: list[dict],
+        finish_reason: str | None,
+        receipt_id: str | None,
+        model_version: str | None = None,
+    ):
+        super().__init__(task_type=task_type, attempted=attempted)
+        self.args = ("the generated output was rejected by validation",)
+        self.model = model
+        self.failed_stages = list(failed_stages)
+        self.finish_reason = finish_reason
+        self.receipt_id = receipt_id
+        self.model_version = model_version
+        #: The owned plane reports no request id of its own.
+        self.provider_request_id: str | None = None
+
+    def envelope(self) -> dict[str, object]:
+        return {
+            "code": "dependency-unavailable",
+            "message": "The generated content did not pass validation. Nothing was served.",
+            "retryable": False,
+            "details": {"taskType": self.task_type, "attempted": self.attempted},
+        }
 
 
 class AiKillSwitchEngaged(SelfHostedUnavailable):

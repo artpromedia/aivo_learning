@@ -1,0 +1,14 @@
+{
+  "contract": "aivo.lesson-delivery.v1",
+  "request": {
+    "learnerKey": "synthetic-learner-scope-a",
+    "assignmentId": "synthetic-assignment-plant-growth",
+    "occurrenceId": "synthetic-occurrence-a-step-1",
+    "profileRevision": "synthetic-profile-revision-a1",
+    "objectiveId": "synthetic-objective-plant-growth",
+    "objectiveVersion": "1",
+    "rubricId": "synthetic-rubric-plant-growth",
+    "rubricVersion": "1",
+    "expectedGenerationId": "synthetic-generation-table-0001"
+  }
+}
