@@ -140,14 +140,14 @@ export default function AssessmentPage() {
     syncStep(step);
   };
 
-  // A fresh family round begins with the coordinator’s named request list.
-  // Historical and explicit post-baseline editing flows retain their original instrument.
+  // A fresh family round MAY begin with the coordinator’s named request list
+  // (discovery preparation). Preparation is optional (owner decision): the
+  // parent's own assessment below stays the default path, and the preparation
+  // board is offered beside it, never forced. Historical and explicit
+  // post-baseline editing flows retain their original instrument.
   const currentDraft = draft.status === "success" && draft.data?.learnerId === learnerId ? draft.data : null;
   const freshRound = Boolean(learnerId && currentDraft && !returnTo
     && !currentDraft.submitted && Object.keys(currentDraft.answers ?? {}).length === 0);
-  React.useEffect(() => {
-    if (freshRound) router.replace(`/discovery-preparation/${encodeURIComponent(learnerId)}?source=family`);
-  }, [freshRound, learnerId, router]);
   if (!qpLearnerId && owned.status === "error") return <ErrorState onRetry={owned.reload} />;
   if (!qpLearnerId && (owned.data?.length ?? 0) > 1) {
     return <section><h1>Choose a learner</h1><ul>{owned.data?.map(child => {
@@ -158,7 +158,6 @@ export default function AssessmentPage() {
         href={"/onboarding/assessment?" + search.toString()}>{child.firstName}</Link></li>;
     })}</ul></section>;
   }
-  if (freshRound) return <Loading />;
   if (learnerId && draft.status === "success" && draft.data && !currentDraft) {
     return <ErrorState onRetry={draft.reload} />;
   }
@@ -301,6 +300,16 @@ export default function AssessmentPage() {
     >
       <p>{t("split.body", { name })}</p>
       <p className="mt-1 text-xs text-muted">{t("split.reportedNote", { name })}</p>
+      {freshRound ? (
+        <p className="mt-2">
+          <Link
+            className="inline-flex min-h-11 items-center font-bold text-action underline"
+            href={`/discovery-preparation/${encodeURIComponent(learnerId)}?source=family`}
+          >
+            Prepare discovery
+          </Link>
+        </p>
+      ) : null}
     </section>
   );
 

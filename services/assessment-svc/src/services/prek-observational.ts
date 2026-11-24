@@ -121,7 +121,8 @@ export async function completePrekObservationalBaseline(
   input: {
     learner: any;
     readinessCtx: LoadedBaselineReadiness;
-    preparation:PreparedStart;
+    /** The completed preparation round this start uses; null when it uses none (preparation is optional). */
+    preparation: PreparedStart | null;
     accessPreferences?: unknown;
     accessContext?: unknown;
     request?: unknown;
@@ -129,20 +130,52 @@ export async function completePrekObservationalBaseline(
   },
 ): Promise<PrekObservationalResult> {
   const { learner, readinessCtx } = input;
+  const preparation = input.preparation;
+
+  // Idempotent replay (a start that uses no preparation round): an existing
+  // finalized observational session answers again instead of appending a
+  // duplicate. The PreK picture is re-derived from the evidence as it stands
+  // now (observations may have been recorded since the session completed).
+  if (!preparation) {
+    const [existing] = await db
+      .select({ id: adaptiveBaselineSessions.id, state: adaptiveBaselineSessions.state })
+      .from(adaptiveBaselineSessions)
+      .where(
+        and(
+          eq(adaptiveBaselineSessions.learnerId, learner.id),
+          eq(adaptiveBaselineSessions.status, "completed"),
+        ),
+      )
+      .orderBy(sql`${adaptiveBaselineSessions.startedAt} DESC`)
+      .limit(1);
+    if (existing && (existing.state as any)?.observational === PREK_OBSERVATIONAL_MODE) {
+      return {
+        sessionId: existing.id,
+        done: true,
+        resumed: true,
+        itemsAnswered: 0,
+        mode: PREK_OBSERVATIONAL_MODE,
+        placement: { gradeBand: "K", measuredBand: "PRE_K", status: "not_measured" },
+        prekObservation: await loadPrekObservationSummary(db, learner.id),
+      };
+    }
+  }
 
   const now = new Date();
   const { sessionId, prekObservation, resumed } = await db.transaction(
     async (tx: any): Promise<{ sessionId:string; prekObservation:PrekObservationSummaryForBaseline; resumed:boolean }> => {
-      await assertConsentForCollection(tx,learner);
-      await preparationStart(tx,learner,input.preparation.scope,true,input.preparation);
-      // The preparation lock serializes parallel starts. Recheck for this
-      // exact cycle under that lock before appending a completed PreK run.
-      const [prior]=await tx.select({id:adaptiveBaselineSessions.id}).from(adaptiveBaselineSessions).where(and(
-        eq(adaptiveBaselineSessions.learnerId,learner.id),eq(adaptiveBaselineSessions.status,"completed"),
-        sql`${adaptiveBaselineSessions.state}->'preparation'->>'cycleId' = ${input.preparation.scope.cycleId}`,
-        sql`${adaptiveBaselineSessions.state}->>'observational' = ${PREK_OBSERVATIONAL_MODE}`
-      )).limit(1);
-      if(prior)return {sessionId:prior.id,prekObservation:await loadPrekObservationSummary(tx,learner.id),resumed:true};
+      if (preparation) {
+        await assertConsentForCollection(tx,learner);
+        await preparationStart(tx,learner,preparation.scope,true,preparation);
+        // The preparation lock serializes parallel starts. Recheck for this
+        // exact cycle under that lock before appending a completed PreK run.
+        const [prior]=await tx.select({id:adaptiveBaselineSessions.id}).from(adaptiveBaselineSessions).where(and(
+          eq(adaptiveBaselineSessions.learnerId,learner.id),eq(adaptiveBaselineSessions.status,"completed"),
+          sql`${adaptiveBaselineSessions.state}->'preparation'->>'cycleId' = ${preparation.scope.cycleId}`,
+          sql`${adaptiveBaselineSessions.state}->>'observational' = ${PREK_OBSERVATIONAL_MODE}`
+        )).limit(1);
+        if(prior)return {sessionId:prior.id,prekObservation:await loadPrekObservationSummary(tx,learner.id),resumed:true};
+      }
       const [session] = await tx
         .insert(adaptiveBaselineSessions)
         .values({
@@ -154,7 +187,7 @@ export async function completePrekObservationalBaseline(
           finalizedAt: now,
           state: {
             observational: PREK_OBSERVATIONAL_MODE,
-            preparation:input.preparation.scope,
+            ...(preparation ? { preparation: preparation.scope } : {}),
             bankParams: { gradeBand: learner.gradeLevel ?? "PreK", countPerSubject: 0 },
             itemsAnswered: 0,
             ...(input.accessPreferences ? { accessPreferences: input.accessPreferences } : {}),

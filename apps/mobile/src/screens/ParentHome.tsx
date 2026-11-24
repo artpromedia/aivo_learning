@@ -305,9 +305,12 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           baselineReadiness.data?.status === "waiting_for_required_inputs";
         if (waitingForInputs) {
           // Honest waiting state: the required care-team inputs aren't
-          // confirmed yet, so the PARENT is routed to discovery preparation,
-          // where those inputs are collected — the learner-facing waiting
-          // screen stays in Baseline.
+          // confirmed yet, so the PARENT is routed to the Readiness Center
+          // (board 1d), which names the missing inputs and starts discovery
+          // once they are in — the learner-facing waiting screen stays in
+          // Baseline. Discovery preparation is optional (owner decision) and
+          // never the gate, so it stays a side path (learner detail), not
+          // this CTA.
           return (
             <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
               <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
@@ -320,7 +323,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 why={t("baselineWaitingBody")}
                 ctaLabel={t("baselineWaitingCta")}
                 ctaTestID="parent-home-baseline-readiness-cta"
-                onAct={() => navigate("discovery-preparation", { detail: activeDetail })}
+                onAct={() => navigate("readiness", { detail: activeDetail })}
                 reassurance={t("baselineWaitingReassurance", { name })}
               />
               <HomeMobileSection>
@@ -558,7 +561,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 userId={parentId}
                 onOpen={(id: ChecklistItemId) => {
                   if (id === "assessment") navigate("assessment", { detail: activeDetail });
-                  else if (id === "baseline") navigate("discovery-preparation", { detail: activeDetail });
+                  else if (id === "baseline") navigate("readiness", { detail: activeDetail });
                   else if (id === "careTeam" || id === "secondParent") navigate("care-team", { detail: activeDetail });
                   else if (id === "iep") navigate("iep-review", { detail: activeDetail });
                   else if (id === "review") navigate("brain", { detail: activeDetail });

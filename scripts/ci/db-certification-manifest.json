@@ -2055,7 +2055,8 @@
           "test/baseline-readiness-resolver.test.ts",
           "test/baseline-requirements-api.test.ts",
           "test/baseline-policy-templates.test.ts",
-          "test/baseline-policy-exceptions.test.ts"
+          "test/baseline-policy-exceptions.test.ts",
+          "test/baseline-optional-preparation.test.ts"
         ],
         "official-evidence-and-retired-iep-ingestion": [
           "test/official-evidence-materializer.test.ts",
@@ -2139,6 +2140,10 @@
         },
         {
           "file": "test/baseline-policy-exceptions.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/baseline-optional-preparation.test.ts",
           "minCases": 4
         },
         {

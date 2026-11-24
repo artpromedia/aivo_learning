@@ -51,10 +51,13 @@ describe("/onboarding/baseline server guard", () => {
     await expect(renderPage()).rejects.toThrow("NEXT_REDIRECT:/onboarding/baseline-adaptive");
   });
 
-  it("redirects learner-scoped bookmarks to /discovery-preparation/:learnerId", async () => {
+  it("redirects learner-scoped bookmarks to that learner's server-scored baseline", async () => {
+    // Discovery preparation is optional (owner decision): a bookmark of the
+    // retired baseline opens the learner's adaptive baseline, never the
+    // preparation board.
     setEnv("production");
     await expect(renderPage({ learnerId: "learner-123" })).rejects.toThrow(
-      "NEXT_REDIRECT:/discovery-preparation/learner-123",
+      "NEXT_REDIRECT:/onboarding/baseline-adaptive?learnerId=learner-123",
     );
   });
 

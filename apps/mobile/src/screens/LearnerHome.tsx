@@ -15,6 +15,7 @@ import { useTranslations, useLocale, type TFn } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { HolidayTodayCard } from "@mobile/components/HolidayTodayCard";
+import { DiscoveryReadyCard } from "@mobile/components/DiscoveryReadyCard";
 import { Button as PreparationButton } from "@mobile/preparation/Parts";
 import { speak } from "@mobile/speak";
 import { TutorTileBox } from "@mobile/components/TutorTile";
@@ -228,7 +229,10 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
           today; otherwise the home stays exactly as it was. */}
       {learnerId ? <HolidayTodayCard learnerId={learnerId} /> : null}
 
-      {/* FD-1: a calm "Discovery is ready" card when the server says it can start. */}
+      {/* FD-1: a calm "Discovery is ready" card when the server says it can start.
+          Preparation is optional (owner decision): its request inbox and the
+          "My discovery" entry sit beside the start card, never in place of it. */}
+      {learnerId ? <DiscoveryReadyCard learnerId={learnerId} onStart={() => navigate("baseline")} /> : null}
       {learnerId ? <RequestInbox learnerId={learnerId} /> : null}
       {learnerId ? <PreparationButton label={tPrep("myDiscovery")} act={()=>navigate("discovery-preparation")}/> : null}
 
