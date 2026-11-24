@@ -74,8 +74,8 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
   const key = dt.schema === "SAGE-DEC@v1" ? "decoding" : dt.schema === "SAGE-FLU@v1" ? "fluency" : dt.schema === "SAGE-COMP@v1" ? "comprehension" : "writing";
   const [text, setText] = React.useState("");
   const [selectedWord, setSelectedWord] = React.useState("");
-  const [picked, setPicked] = React.useState<Record<number, string>>({});
-  const questions = (p.questions as { q: string; choices?: string[] }[] | undefined) ?? [];
+  const [picked, setPicked] = React.useState<Record<string, string>>({});
+  const questions = (p.questions as { id?: string; q: string; choices?: string[] }[] | undefined) ?? [];
   const words = Array.isArray(p.words) ? p.words as string[] : [];
   const target = typeof p.target === "string" ? p.target : "";
   const audioDecoding = dt.schema === "SAGE-DEC@v1" && activeVariant.audioFirst;
@@ -115,6 +115,7 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
           partLabel={(index) => questions[index]?.q ?? ""}
           renderPart={(index) => {
             const question = questions[index]!;
+            const questionId = question.id || String(index);
             return (
               <View style={s.q}>
                 <Text style={s.qTxt}>{question.q}</Text>
@@ -123,12 +124,12 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
                     variant={variant}
                     legend={question.q}
                     options={question.choices.map((choice) => ({ value: choice, label: choice }))}
-                    value={picked[index] ?? ""}
+                    value={picked[questionId] ?? ""}
                     testIDPrefix={`sage-comp-choice-${index}`}
-                    onChange={(value) => setPicked((current) => ({ ...current, [index]: typeof value === "string" ? value : "" }))}
+                    onChange={(value) => setPicked((current) => ({ ...current, [questionId]: typeof value === "string" ? value : "" }))}
                   />
                 ) : (
-                  <TextInput value={picked[index] ?? ""} onChangeText={(value) => setPicked((current) => ({ ...current, [index]: value }))} accessibilityLabel={question.q} />
+                  <TextInput value={picked[questionId] ?? ""} onChangeText={(value) => setPicked((current) => ({ ...current, [questionId]: value }))} accessibilityLabel={question.q} />
                 )}
               </View>
             );
@@ -155,7 +156,10 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
         <TextInput testID="sage-answer" value={text} onChangeText={setText} accessibilityLabel={t("domain.sage.answerAria")} multiline style={s.ta} />
       )}
       {!dt.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: { ...picked, text: text || selectedWord } })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: dt.schema === "SAGE-COMP@v1" ? Object.fromEntries(questions.map((question, index) => {
+        const id = question.id || String(index);
+        return [id, picked[id] ?? ""];
+      })) : { ...picked, text: text || selectedWord } })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
