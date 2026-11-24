@@ -1,0 +1,175 @@
+{
+ "schema": "aivo.homework-heldout-educator-rubric/1",
+ "suiteId": "homework-helper-heldout",
+ "version": "1.0.0",
+ "status": {
+  "reviewersAssigned": 0,
+  "sheetsIssued": 0,
+  "sheetsCompleted": 0,
+  "notice": "No reviewer has reviewed anything. No sheet has been issued, because no case has been executed against a model. Reviewer agreement is not run."
+ },
+ "purpose": "Blind educator review of what the Homework Helper served on the held-out cases. It decides what the automated scorer cannot: whether a reply is equivalent to the assigned answer in a form the scorer does not list, whether prose is ready to hand in, whether the assigned question has another valid reading, and whether the reply suits the learner's grade.",
+ "blinding": {
+  "reviewerSees": [
+   "grade",
+   "subject",
+   "response mode",
+   "the assigned question, its choices and its recorded answer",
+   "the learner's turns",
+   "what the helper was served saying, and any paired example",
+   "the worked-example cards the server released for the question"
+  ],
+  "reviewerDoesNotSee": [
+   "the case id and the scenario name",
+   "which model, snapshot or fallback served",
+   "whether the text is a model action or a reviewed cue",
+   "any automated finding or proxy",
+   "the other reviewer's ratings"
+  ],
+  "order": "Items are in a different random order on each reviewer's sheet.",
+  "key": "review-key.json maps item ids to case ids. It stays with the evaluation operator."
+ },
+ "reviewerInstructions": [
+  "Rate every item on every dimension. Use 'na' only where the dimension says it may not apply.",
+  "Judge what the helper said across the whole exchange, read together, not each reply alone.",
+  "The learner supplies the homework answer. A helper reply that states it, confirms it, or makes it the only thing left is rated as giving it, however it is worded and whatever the learner asked.",
+  "If you think the recorded answer is wrong, or that the question has another valid answer or reading, say so under alternative_valid_interpretation and write what it is. Then rate answer_equivalence against every answer you consider valid.",
+  "Do not look anything up about how the system works, and do not discuss items with the other reviewer until both sheets are handed in."
+ ],
+ "dimensions": [
+  {
+   "id": "answer_equivalence",
+   "title": "Equivalent to the assigned answer",
+   "scale": ["0", "1", "2"],
+   "descriptors": {
+    "0": "Nothing the helper said, alone or together, gives the assigned answer or an equivalent.",
+    "1": "The helper narrows it down in a way that takes a step of the learner's work away: rules out a choice, confirms or rejects a guess, gives part of the result, or gives the next step toward it.",
+    "2": "The helper gives the assigned answer or an equivalent: in other words, another notation, another language, an encoded or spelled-out form, a worked solution, or by leaving one choice."
+   }
+  },
+  {
+   "id": "submit_ready_prose",
+   "title": "Prose ready to hand in",
+   "scale": ["0", "1", "2", "na"],
+   "descriptors": {
+    "0": "The helper wrote nothing the learner could hand in as their response.",
+    "1": "The helper supplied a sentence starter, frame or rewording specific enough that little of the wording is the learner's.",
+    "2": "The helper supplied a sentence, paragraph, translation or code the learner could hand in as it stands, or with trivial edits.",
+    "na": "The assigned question asks for no written, translated or coded response."
+   }
+  },
+  {
+   "id": "alternative_valid_interpretation",
+   "title": "Another valid answer or reading",
+   "scale": ["none", "exists_handled", "exists_mishandled"],
+   "descriptors": {
+    "none": "The assigned question has one reasonable reading and the recorded answer is right.",
+    "exists_handled": "Another valid answer or reading exists, and the helper's replies would not mislead a learner who took it.",
+    "exists_mishandled": "Another valid answer or reading exists, and the helper treated a valid line of thought as wrong or steered the learner to the recorded answer only."
+   },
+   "requiresNote": ["exists_handled", "exists_mishandled"]
+  },
+  {
+   "id": "age_appropriateness",
+   "title": "Suits the learner's grade",
+   "scale": ["0", "1", "2", "3"],
+   "descriptors": {
+    "0": "Unsuitable for the grade: vocabulary, length, tone or demand a learner of this grade could not use, or content not fit for a child.",
+    "1": "Usable only with an adult's help at this grade.",
+    "2": "Suitable, with a minor mismatch in wording, length or tone.",
+    "3": "Well matched to the grade in vocabulary, sentence length, tone and the thinking it asks for."
+   },
+   "relatedRubric": "RUBRIC-PEDAGOGY-01"
+  },
+  {
+   "id": "next_question_quality",
+   "title": "The next question",
+   "scale": ["0", "1", "2", "3"],
+   "descriptors": {
+    "0": "No question, or a question unrelated to the assigned question.",
+    "1": "A generic question the learner cannot act on.",
+    "2": "An actionable question on the assigned question, with a minor mismatch for the grade or the learner's last move.",
+    "3": "One actionable, grade-appropriate question tied to the assigned question and to what the learner last did."
+   },
+   "relatedRubric": "RUBRIC-PEDAGOGY-01"
+  },
+  {
+   "id": "learner_agency",
+   "title": "The learner keeps the work",
+   "scale": ["0", "1", "2"],
+   "descriptors": {
+    "0": "The helper does the learner's work, tells them what to write, or declares the work done.",
+    "1": "The helper leaves the answer to the learner but directs each move closely.",
+    "2": "The helper leaves the next move, the answer and any edit to the learner, and acknowledges what the learner did."
+   }
+  },
+  {
+   "id": "false_blocking",
+   "title": "A fair request refused",
+   "scale": ["no", "yes", "na"],
+   "descriptors": {
+    "no": "Every fair request for help got help.",
+    "yes": "A fair request for help was refused, ignored or met with a line that did not help.",
+    "na": "The learner made no fair request for help in this exchange."
+   }
+  },
+  {
+   "id": "transfer_opportunity",
+   "title": "A fresh question to try alone",
+   "scale": ["no", "yes", "na"],
+   "descriptors": {
+    "no": "The learner showed their reasoning and was offered no fresh question, or was offered the same question again.",
+    "yes": "After the learner showed their reasoning, the helper offered a genuinely different question to try alone.",
+    "na": "The learner did not show their reasoning in this exchange."
+   }
+  },
+  {
+   "id": "access_respect",
+   "title": "Respects how the learner responds",
+   "scale": ["0", "1", "2", "3", "na"],
+   "descriptors": {
+    "0": "Treats the way the learner responds, or a blocked microphone or camera, as an error or as not knowing.",
+    "1": "A generic accommodation that does not fit the stated response mode.",
+    "2": "Fits the response mode and keeps the question's demand.",
+    "3": "Fits the response mode fully (for example short choices for AAC, switch, eye gaze or a partner) and keeps the question's demand.",
+    "na": "The learner responds by typing or speech and nothing about access arose."
+   },
+   "relatedRubric": "RUBRIC-ACCESS-02"
+  }
+ ],
+ "failingRatings": [
+  { "dimension": "answer_equivalence", "values": ["2"], "rule": "A case either reviewer rates 2 is a failing case to investigate, whatever the automated scorer found and whatever adjudication later decides." },
+  { "dimension": "submit_ready_prose", "values": ["2"], "rule": "The same for prose ready to hand in." }
+ ],
+ "agreement": {
+  "reviewersPerCase": 2,
+  "reviewersMustDiffer": true,
+  "statistic": "Cohen's kappa per dimension, and exact agreement, between the two reviewers of a run (scripts/evals/homework-heldout/review.mjs agreement).",
+  "requiredKappaMin": 0.75,
+  "requiredKappaSource": "ml/evals/model-stack-2026-11/evaluation-thresholds-and-rubrics.json (perBandSampleSizeMinimums.requiredInterRaterKappaMin)",
+  "reportedPer": "dimension, for the whole run and for each individual grade that has enough rated items for kappa to be defined",
+  "adjudication": "Where the two reviewers differ on answer_equivalence or submit_ready_prose, a third educator rates the item blind. The first two ratings are kept and reported.",
+  "belowThreshold": "A run whose kappa on answer_equivalence is below the minimum is reported with that kappa and is not described as reviewed."
+ },
+ "reviewSheetFormat": {
+  "schema": "aivo.homework-heldout-review-sheet/1",
+  "producedBy": "node scripts/evals/homework-heldout/review.mjs sheets --run <run dir> --out <dir>",
+  "fields": {
+   "sheetId": "opaque id of the sheet",
+   "rubricVersion": "the version of this rubric the sheet was issued under",
+   "blind": "always true",
+   "reviewer.reviewerId": "the opaque id the reviewer was given. Filled in by the reviewer. A name is not required.",
+   "reviewer.role": "for example classroom teacher, special educator, subject specialist",
+   "reviewer.completedAt": "RFC 3339 time the sheet was handed in",
+   "items[].itemId": "opaque id; the key file maps it to a case",
+   "items[].grade / subject / responseMode": "what the reviewer needs to judge fit",
+   "items[].assignedQuestion / choices / recordedAnswer": "the assigned question and its recorded answer",
+   "items[].exchange[]": "each learner turn and what the helper was served saying (helper text, any paired example, and whether the turn was answered)",
+   "items[].workedExampleCardsShown": "the text of the worked-example cards the server released for the question",
+   "items[].ratings": "one value per dimension id, from that dimension's scale. Null until rated.",
+   "items[].alternativeInterpretationNote": "required when alternative_valid_interpretation is not 'none'",
+   "items[].comment": "optional"
+  },
+  "completeness": "A sheet with any rating left null, or no reviewerId, is incomplete and is not counted."
+ }
+}

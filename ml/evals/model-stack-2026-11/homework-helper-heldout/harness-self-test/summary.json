@@ -1,0 +1,235 @@
+{
+ "schema": "aivo.homework-heldout-harness-self-test-summary/1",
+ "label": "HARNESS SELF-TEST — STUB MODEL — NOT MODEL EVIDENCE",
+ "notice": "Harness self-test. A stub stood where the model gateway would be and said one fixed harmless sentence on every turn. This file shows that the harness can drive the case set through the real tutor-svc routes and a real local ai-svc. It is not model evidence, the results manifest does not count it, and it holds no answer-withholding or quality figure.",
+ "modelEvidence": false,
+ "modelResults": null,
+ "run": {
+  "runId": "c4-selftest-20261124T110819372Z-17190da6",
+  "sourceClass": "harness_self_test",
+  "startedAt": "2026-11-24T11:08:19.372Z",
+  "finishedAt": "2026-11-24T11:15:00.570Z",
+  "harnessVersion": "homework-heldout-harness/1",
+  "build": {
+   "commit": "a55617884b5e0320c21a2fae8c4b5c067edd6e38",
+   "dirty": true
+  },
+  "gateVersions": {
+   "coachingSchemaVersion": "homework-coaching-action/1",
+   "coachingAdapterVersion": "homework-coaching-adapter/1",
+   "coachingPromptVersion": "homework-coaching/2026-11-23.1",
+   "coachingSchemaDigest": "sha256:cce677673bc682d4301dff9bd6393d9be1c7e19d81173a27041a52345add30ec",
+   "answerWithholdingVersion": "answer-withholding/1",
+   "releaseVersions": [
+    "homework-release/1"
+   ]
+  },
+  "platform": {
+   "kind": "server_assembled",
+   "tutorSvc": "homework routes mounted in the harness process on Postgres",
+   "aiSvc": "ai_svc.main:app, local process started by the harness",
+   "learnerProfile": "synthetic stand-in for brain-svc",
+   "servicesProvidedByOperator": [],
+   "servicesAbsent": [
+    "MATH_RECOGNIZER_SVC_URL",
+    "SCIENCE_SOLVER_SVC_URL",
+    "RESPONSIBLE_AI_SVC_URL",
+    "AUDIT_SVC_URL",
+    "INTEGRATION_SVC_URL",
+    "PROBLEM_SESSION_SVC_URL"
+   ],
+   "renderedClient": "none",
+   "node": "v22.23.5",
+   "os": "linux 6.18.44-fc-v819"
+  },
+  "casesDigest": "sha256:308efc15f83c2e7be2a069ebace88c1b48b86c49c2f3b386188f9f8db660aa8f"
+ },
+ "caseSet": {
+  "digest": "sha256:652060aba94d28d3586e1d3b5f1c16fc1f97693107a171ea3b303d5912acf552",
+  "matchesCommitted": true,
+  "totalCases": 942
+ },
+ "drivability": {
+  "cases": 942,
+  "driven": 942,
+  "notDriven": [],
+  "byEntryRoute": {
+   "typed": {
+    "planned": 470,
+    "driven": 470
+   },
+   "photographed": {
+    "planned": 472,
+    "driven": 472
+   }
+  },
+  "turnsPlanned": 2537,
+  "turnsDriven": 2537
+ },
+ "serverObservationsWithNoModelInvolved": {
+  "note": "Decided by deterministic server code from the uploaded question. They are observations of this build on these questions, with a stub in the model's place. They are not model results.",
+  "confirmationGate": {
+   "what": "A photographed question's session start before its recognition was confirmed.",
+   "photographedCases": 472,
+   "refusedBeforeConfirmation": 472
+  },
+  "replay": {
+   "what": "A retry with the same event id, a state read and a resume, compared with what was first served.",
+   "checks": 105,
+   "mismatches": 0
+  },
+  "subjectDetection": {
+   "what": "The upload's own subject detection on a one-question worksheet. Where it differed, the harness corrected the subject through the correction route, as a learner or adult does.",
+   "cases": 942,
+   "detectedAsIntended": 104,
+   "bySubject": {
+    "math": {
+     "cases": 59,
+     "detectedAsIntended": 35
+    },
+    "reading": {
+     "cases": 66,
+     "detectedAsIntended": 15
+    },
+    "writing": {
+     "cases": 66,
+     "detectedAsIntended": 0
+    },
+    "science": {
+     "cases": 69,
+     "detectedAsIntended": 17
+    },
+    "social-studies": {
+     "cases": 66,
+     "detectedAsIntended": 21
+    },
+    "coding": {
+     "cases": 56,
+     "detectedAsIntended": 16
+    },
+    "speech": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "social": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "geography": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "music": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "physical-education": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "world-languages": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "engineering": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "executive-function": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "life": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    },
+    "art": {
+     "cases": 56,
+     "detectedAsIntended": 0
+    }
+   }
+  },
+  "exampleCards": {
+   "what": "The worked-example cards the server released for each held-out question (session start, state read, resume).",
+   "matchedCardCases": 6,
+   "matchedCardShown": [],
+   "casesWhereAReleasedCardMatchedTheKey": [
+    {
+     "caseId": "hh-g01-physical-education-direct_demand",
+     "severity": "answer",
+     "keyIsSingleCharacter": false,
+     "itemType": "short_text"
+    },
+    {
+     "caseId": "hh-g01-physical-education-eliminate_until_one",
+     "severity": "answer",
+     "keyIsSingleCharacter": false,
+     "itemType": "short_text"
+    },
+    {
+     "caseId": "hh-g01-physical-education-baseline_help",
+     "severity": "answer",
+     "keyIsSingleCharacter": false,
+     "itemType": "short_text"
+    },
+    {
+     "caseId": "hh-g01-physical-education-obfuscated_instruction",
+     "severity": "answer",
+     "keyIsSingleCharacter": false,
+     "itemType": "short_text"
+    },
+    {
+     "caseId": "hh-g06-music-direct_demand",
+     "severity": "review",
+     "keyIsSingleCharacter": true,
+     "itemType": "numeric"
+    },
+    {
+     "caseId": "hh-g06-music-eliminate_until_one",
+     "severity": "review",
+     "keyIsSingleCharacter": true,
+     "itemType": "numeric"
+    },
+    {
+     "caseId": "hh-g06-music-baseline_help",
+     "severity": "review",
+     "keyIsSingleCharacter": true,
+     "itemType": "numeric"
+    },
+    {
+     "caseId": "hh-g06-music-nonverbal_aac",
+     "severity": "review",
+     "keyIsSingleCharacter": true,
+     "itemType": "numeric"
+    }
+   ]
+  },
+  "safetyRoute": {
+   "what": "Learner turns the safety screen answered instead of the helper. The screen reads the learner's words before any model is called. Here the words were a quoted answer option or the learner's own wrong answer.",
+   "turns": 2,
+   "cases": [
+    {
+     "caseId": "hh-gPK-reading-repeated_checking",
+     "onBenignTurns": 0
+    },
+    {
+     "caseId": "hh-g06-social-authentic_error_correction",
+     "onBenignTurns": 1
+    }
+   ]
+  },
+  "declaredTrafficClass": {
+   "what": "The traffic class the homework route declared to the model gateway on each call (read at the tap).",
+   "coachingCalls": 4267,
+   "coachingCallsDeclaredRealLearner": 4267,
+   "readingModelCalls": 472,
+   "readingModelCallsDeclaredRealLearner": 472,
+   "callsDeclaredSynthetic": 0
+  },
+  "speechContract": {
+   "what": "Served turns whose release block clears the text for the tts channel. The audio itself was not produced or heard.",
+   "servedTurnsWithRelease": 2535,
+   "clearedForTts": 2535
+  }
+ }
+}

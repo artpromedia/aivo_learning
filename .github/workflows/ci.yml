@@ -2225,6 +2225,18 @@ jobs:
       - name: K12-7 journey evidence verifier
         run: node --test scripts/curriculum/__tests__/grade-learner-coverage.test.mjs scripts/curriculum/__tests__/journey-evidence.test.mjs scripts/curriculum/__tests__/pilot-outcome-report.test.mjs
 
+      # Homework Helper held-out evaluation (C4): the case set matches its
+      # generator and stays apart from the C2/C3 fixtures; the scorer, the run
+      # refusals (self-test, stub, unsigned, unbound) and the review sheets;
+      # and the committed results manifest is the no-run manifest. No model
+      # is called here. The manifest check fails once a live run is recorded
+      # with --write, which is the point: that change is made deliberately.
+      - name: Homework Helper held-out evaluation (case set, scorer, manifest)
+        run: |
+          node --test scripts/evals/homework-heldout/__tests__/case-set.test.mjs scripts/evals/homework-heldout/__tests__/manifest.test.mjs
+          node scripts/evals/homework-heldout/case-set.mjs --check
+          node scripts/evals/homework-heldout/manifest.mjs --check
+
       - name: K12-7 sequence fixtures fresh
         run: pnpm k12:fixtures:check
 
