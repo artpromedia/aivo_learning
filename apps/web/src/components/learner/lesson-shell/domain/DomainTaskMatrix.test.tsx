@@ -422,7 +422,7 @@ describe("domain presentation matrix", () => {
     await click(byTestId(view.container, "domain-chunk-next"));
     expect(byTestId(view.container, "sage-answer-1-1").getAttribute("aria-checked")).toBe("true");
     await click([...view.container.querySelectorAll("button")].at(-1)!);
-    expect((onRespond.mock.calls[0][0] as { answers: Record<string, string> }).answers).toEqual({ q0: "yes", q1: "down" });
+    expect((onRespond.mock.calls[0][0] as { answers: Record<string, string> }).answers).toEqual({ "0": "yes", "1": "down" });
     view.unmount();
   });
 

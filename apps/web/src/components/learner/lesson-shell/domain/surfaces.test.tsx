@@ -5,6 +5,7 @@ import { act } from "react";
 import { renderWithIntl } from "@/test/render-with-intl";
 import { DomainTaskPanel } from "./index";
 import type { ClientStep } from "@aivo/lesson-shell";
+import { domainScorerFor } from "../../../../../../../services/learning-svc/src/services/domain-scorers";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -43,6 +44,18 @@ describe("D03 tutor domain surfaces", () => {
     await click(container.querySelector("button:last-of-type")!);
     expect(onRespond).toHaveBeenCalled();
     expect(container.querySelectorAll("[data-testid=domain-generic]")).toHaveLength(0);
+  });
+
+  it("submits SAGE-COMP answer IDs accepted by the server scorer", async () => {
+    const { container, onRespond } = await panel("SAGE-COMP@v1", {
+      questions: [{ q: "Where was the seed?", choices: ["In a tree", "Under the soil"] }],
+    });
+    await click(q(container, "sage-answer-0-1"));
+    await click([...container.querySelectorAll("button")].at(-1)!);
+    const response = onRespond.mock.calls[0]?.[0] as { answers: Record<string, string> };
+    const score = domainScorerFor("SAGE-COMP@v1");
+    expect(score).not.toBeNull();
+    expect(score!(response, { answers: { "0": "Under the soil" } })).toBe("correct");
   });
 
   it("EchoComm: AAC board toggles symbols + sends message", async () => {

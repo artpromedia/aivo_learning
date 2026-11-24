@@ -9,6 +9,7 @@ import type { SequenceItem } from "../../stage/kit/Sequencer";
 import { controlStyle, targetStyle } from "../../stage/kit/kitStyles";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { DomainTaskCtx } from "./index";
+import { buildSageCompResponse, sageCompQuestionId } from "./sageCompAnswers";
 import {
   ChoiceTiles,
   ChunkPager,
@@ -86,7 +87,7 @@ export function SageSurface(ctx: DomainTaskCtx) {
   const constructKey = dt.schema.slice(5, 8);
   const [answers, setAnswers] = React.useState<Record<string, string>>({});
   const [selectedWord, setSelectedWord] = React.useState("");
-  const questions = (p.questions as { q: string; choices?: string[] }[] | undefined) ?? [];
+  const questions = (p.questions as { id?: string; q: string; choices?: string[] }[] | undefined) ?? [];
   const words = Array.isArray(p.words) ? (p.words as string[]) : [];
   const target = typeof p.target === "string" ? p.target : ctx.step.prompt ?? "";
   const passage = typeof p.passage === "string" ? p.passage : "";
@@ -196,6 +197,7 @@ export function SageSurface(ctx: DomainTaskCtx) {
             renderPart={(index) => {
               const question = questions[index];
               if (!question) return null;
+              const questionId = sageCompQuestionId(question, index);
               return (
                 <div data-testid={`sage-question-${index}`} style={panelStyle}>
                   <SurfacePrompt register={variant.register}>{question.q}</SurfacePrompt>
@@ -204,11 +206,11 @@ export function SageSurface(ctx: DomainTaskCtx) {
                       variant={variant}
                       legend={question.q}
                       options={question.choices.map((choice) => ({ value: choice, label: choice }))}
-                      value={answers[`q${index}`] ?? ""}
+                      value={answers[questionId] ?? ""}
                       testIdPrefix={`sage-answer-${index}`}
                       onChange={(value) => {
                         if (typeof value === "string") {
-                          setAnswers((state) => ({ ...state, [`q${index}`]: value }));
+                          setAnswers((state) => ({ ...state, [questionId]: value }));
                         }
                       }}
                     />
@@ -216,8 +218,8 @@ export function SageSurface(ctx: DomainTaskCtx) {
                     <DomainTextField
                       register={variant.register}
                       label={question.q}
-                      value={answers[`q${index}`] ?? ""}
-                      onChange={(value) => setAnswers((state) => ({ ...state, [`q${index}`]: value }))}
+                      value={answers[questionId] ?? ""}
+                      onChange={(value) => setAnswers((state) => ({ ...state, [questionId]: value }))}
                     />
                   )}
                 </div>
@@ -238,7 +240,19 @@ export function SageSurface(ctx: DomainTaskCtx) {
             ))
           : null}
         {!dt.scored ? <UnscoredNote /> : null}
-        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ construct: dt.construct, answers })}>
+        <SubmitButton register={variant.register} onClick={() => {
+          if (!isComprehension) {
+            ctx.onRespond({ construct: dt.construct, answers });
+            return;
+          }
+          const responseAnswers = Object.fromEntries(
+            questions.map((question, index) => {
+              const id = sageCompQuestionId(question, index);
+              return [id, answers[id] ?? ""];
+            }),
+          );
+          ctx.onRespond(buildSageCompResponse(dt.construct, responseAnswers));
+        }}>
           {t("check")}
         </SubmitButton>
       </div>
