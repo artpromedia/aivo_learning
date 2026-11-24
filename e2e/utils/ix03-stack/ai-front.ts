@@ -23,6 +23,10 @@ export type FakeGenerate = (input: {
   functioningLevel?: string;
   brainContext?: Record<string, unknown>;
   contentType?: string;
+  /** C9: the generated-activity plan the lesson must realize (the stub builds its steps from it). */
+  activityPlan?: object;
+  /** C9: the de-identified learner context the request carries. */
+  learnerContext?: object;
 }) => Promise<{
   content: unknown;
   promptTokens: number;
@@ -67,6 +71,11 @@ export async function startAiFront(opts: { aiSvcUrl: string; generate: FakeGener
             functioningLevel: parsed.functioning_level,
             brainContext: parsed.brain_context ?? {},
             contentType: parsed.content_type,
+            // C9: learning-svc validates the result against the plan it sent;
+            // a double that drops the plan makes every seeded non-default cell
+            // fail schema and fall back to an authored (unbound) template.
+            ...(parsed.activity_plan ? { activityPlan: parsed.activity_plan } : {}),
+            ...(parsed.learner_context ? { learnerContext: parsed.learner_context } : {}),
           });
           res.writeHead(200, { "content-type": "application/json" });
           res.end(
