@@ -2,7 +2,7 @@
  "schema": "aivo.objective-delivery-validation/1",
  "note": "Static delivery validation with generation OFF. Witnessed counts only passed signed-in client receipts. model_required objectives have no lesson without a served model and are not counted as valid.",
  "inputs": {
-  "workOrderManifestSha256": "829c222498fa07d71f21a1d3553aca7e90df4b0ea6e12064d5199929aff2e227",
+  "workOrderManifestSha256": "8d43c613c04f22bdf46f548547f377fb0cdd83d3ae684f102e687f173b22f264",
   "rendererSources": {
    "apps/web/src/components/learner/lesson-shell/StepActivity.tsx": "36b572f5a54096754f1c7926a73cae483b0bc207c678cb070e6b0559db2c4f10",
    "apps/mobile/src/components/lessonShell.tsx": "dce05801be62120bd124c0fd0894b2c1530fac46499a49a93fe23d481329bb17",
@@ -153,24 +153,24 @@
  "totals": {
   "web": {
    "inventoried": 4428,
-   "validated": 637,
-   "gap": 1,
+   "validated": 638,
+   "gap": 0,
    "model_required": 3790,
    "no_route": 0,
    "witnessed": 0
   },
   "ios": {
    "inventoried": 4428,
-   "validated": 637,
-   "gap": 1,
+   "validated": 638,
+   "gap": 0,
    "model_required": 3790,
    "no_route": 0,
    "witnessed": 0
   },
   "android": {
    "inventoried": 4428,
-   "validated": 637,
-   "gap": 1,
+   "validated": 638,
+   "gap": 0,
    "model_required": 3790,
    "no_route": 0,
    "witnessed": 0
@@ -466,24 +466,24 @@
   "social": {
    "web": {
     "inventoried": 210,
-    "validated": 34,
-    "gap": 1,
+    "validated": 35,
+    "gap": 0,
     "model_required": 175,
     "no_route": 0,
     "witnessed": 0
    },
    "ios": {
     "inventoried": 210,
-    "validated": 34,
-    "gap": 1,
+    "validated": 35,
+    "gap": 0,
     "model_required": 175,
     "no_route": 0,
     "witnessed": 0
    },
    "android": {
     "inventoried": 210,
-    "validated": 34,
-    "gap": 1,
+    "validated": 35,
+    "gap": 0,
     "model_required": 175,
     "no_route": 0,
     "witnessed": 0
@@ -594,13 +594,7 @@
    }
   }
  },
- "gapIndex": {
-  "template_does_not_bind_objective_skill": {
-   "web": 1,
-   "ios": 1,
-   "android": 1
-  }
- },
+ "gapIndex": {},
  "shards": [
   {
    "subject": "art",
@@ -672,7 +666,7 @@
    "subject": "social",
    "file": "objective-delivery-validation/social.json",
    "objectives": 210,
-   "sha256": "b55fb9c147de6db3bc3196d8887b9585d0f2e86ff19f53abb521f982ddca9486"
+   "sha256": "52fa727488ec09d54840c18db5faddbf82ab03837599b0d1ff9ca60e83e4b610"
   },
   {
    "subject": "social-studies",

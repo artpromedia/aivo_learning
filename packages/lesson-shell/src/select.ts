@@ -144,6 +144,22 @@ function preferTeachingPrograms(pool: LessonTemplate[], skill: ContractSkillRef)
   return [...pool.filter(exact), ...pool.filter((t) => !exact(t))];
 }
 
+/**
+ * Among templates that bind a skill, one that DECLARES the skill's graph id
+ * comes before one that binds only through its display `skillCode` (stable
+ * otherwise). A display code can equal a framework's competency label, which
+ * many skills share: Harmony's "Inside weather" (display code
+ * "Self-awareness") matches every skill whose CASEL reference is
+ * "Self-Awareness", so it was the first pick for the Grade 1 body-clues skill
+ * although it does not teach body clues. A lesson written for the skill
+ * declares it and is served first; the display-code match keeps its place
+ * behind it.
+ */
+function preferDeclaredSkill(pool: LessonTemplate[], skills: readonly ContractSkillRef[]): LessonTemplate[] {
+  const declared = (t: LessonTemplate) => skills.some((skill) => graphSkillIdsMatchSkill(t.graphSkillIds, skill));
+  return [...pool.filter(declared), ...pool.filter((t) => !declared(t))];
+}
+
 export function selectLesson(input: SelectInput): SelectResult | null {
   if (input.mode === "homework") {
     if (input.homeworkTask && input.homeworkTask.taskText.trim().length > 0) {
@@ -229,9 +245,9 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   }
   if (objective) {
     const matchTarget = objective.targetStatus === "validated" && objective.targetSkill
-      ? preferTeachingPrograms(templates.filter((t) => templateBindsSkill(t, objective.targetSkill!)), objective.targetSkill)
+      ? preferTeachingPrograms(preferDeclaredSkill(templates.filter((t) => templateBindsSkill(t, objective.targetSkill!)), [objective.targetSkill]), objective.targetSkill)
       : [];
-    const matchBridge = templates.filter((t) => objective.bridgeSkills.some((b) => templateBindsSkill(t, b)));
+    const matchBridge = preferDeclaredSkill(templates.filter((t) => objective.bridgeSkills.some((b) => templateBindsSkill(t, b))), objective.bridgeSkills);
     const pick = (pool: LessonTemplate[]): LessonTemplate | null =>
       pool.length === 0 ? null : (pool.find((t) => !recent.has(t.id)) ?? pool[0]!);
     const target = pick(matchTarget);

@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { caseLabels, checkKLesson, kInteractionOf, loadWitnessed, registryKeys, unionMembers, validateObjective } from "../objective-delivery-validation.mjs";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { KEY, NOW, makeCandidate, makeJourney, makeRows, signedExport } from "./journey-evidence.fixture.mjs";
 
@@ -74,4 +75,13 @@ test("source parsers read registries, dispatch cases and unions", () => {
   assert.deepEqual(registryKeys("const R: X = {\n  a: (p) => <A {...p} />,\n  bee: (p) => ({ nested: 1 }),\n};", "R"), ["a", "bee"]);
   assert.deepEqual(caseLabels('switch (k) { case "mcq": case "teach": break; }'), ["mcq", "teach"]);
   assert.deepEqual(unionMembers('export type K = "tap" | "draw";', "K"), ["draw", "tap"]);
+});
+
+test("the Grade 1 body-outline objective is statically bound on every platform through its own lesson, and witnessed on none", () => {
+  const shard = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../../docs/curriculum/k12-7/objective-delivery-validation/social.json"), "utf8"));
+  const o = shard.objectives.find((x) => x.id === "u.social.aivo.self-awareness.1.body-outline-feelings");
+  assert.deepEqual(o.modelFreeRoutes, ["lesson_shell_prepare"]);
+  for (const p of ["web", "ios", "android"]) {
+    assert.deepEqual(o.platforms[p], { staticStatus: "validated", route: "lesson_shell_prepare", item: "harmony.body-clues-outline.v1", gaps: [], witnessed: false }, p);
+  }
 });

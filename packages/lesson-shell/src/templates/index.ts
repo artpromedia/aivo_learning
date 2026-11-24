@@ -20,7 +20,7 @@ import { SPARK_TEMPLATES } from "./spark.js";
 import { CHRONO_TEMPLATES } from "./chrono.js";
 import { PIXEL_TEMPLATES } from "./pixel.js";
 import { ECHO_TEMPLATES } from "./echo.js";
-import { HARMONY_TEMPLATES } from "./harmony.js";
+import { HARMONY_BODY_CLUES_TEMPLATES, HARMONY_TEMPLATES } from "./harmony.js";
 import { ATLAS_TEMPLATES } from "./atlas.js";
 import { CADENCE_TEMPLATES } from "./cadence.js";
 import { VIGOR_TEMPLATES } from "./vigor.js";
@@ -84,7 +84,11 @@ const RAW_BY_TUTOR: Record<TutorKey, LessonTemplate[]> = {
   chrono: [...CHRONO_TEMPLATES, ...handoffFor("chrono"), ...allTutorsFor("chrono")],
   pixel: [...PIXEL_TEMPLATES, ...handoffFor("pixel"), ...allTutorsFor("pixel")],
   echo: [...ECHO_TEMPLATES, ...handoffFor("echo"), ...allTutorsFor("echo")],
-  harmony: [...HARMONY_TEMPLATES, ...handoffFor("harmony"), ...allTutorsFor("harmony")],
+  // HARMONY_BODY_CLUES_TEMPLATES is registered LAST so every existing Harmony
+  // template keeps its registration order (the band heuristic's tie order).
+  // Objective-first selection reaches it by its declared graph skill, which
+  // comes before a display-code match (see `select.ts`).
+  harmony: [...HARMONY_TEMPLATES, ...handoffFor("harmony"), ...allTutorsFor("harmony"), ...HARMONY_BODY_CLUES_TEMPLATES],
   atlas: [...ATLAS_TEMPLATES, ...handoffFor("atlas"), ...allTutorsFor("atlas")],
   cadence: [...CADENCE_TEMPLATES, ...handoffFor("cadence"), ...allTutorsFor("cadence")],
   vigor: [...VIGOR_TEMPLATES, ...handoffFor("vigor"), ...allTutorsFor("vigor")],

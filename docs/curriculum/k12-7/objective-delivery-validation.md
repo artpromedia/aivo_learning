@@ -14,9 +14,9 @@ An objective reachable only through the agentic tutor plan is `model_required`: 
 
 | Platform | Inventoried | Statically validated | Gap | Model required | No route | Witnessed |
 |---|---|---|---|---|---|---|
-| web | 4428 | 637 | 1 | 3790 | 0 | 0 |
-| ios | 4428 | 637 | 1 | 3790 | 0 | 0 |
-| android | 4428 | 637 | 1 | 3790 | 0 | 0 |
+| web | 4428 | 638 | 0 | 3790 | 0 | 0 |
+| ios | 4428 | 638 | 0 | 3790 | 0 | 0 |
+| android | 4428 | 638 | 0 | 3790 | 0 | 0 |
 
 ## By subject (web; native identical except witnessed)
 
@@ -33,7 +33,7 @@ An objective reachable only through the agentic tutor plan is `model_required`: 
 | physical-education | 208 | 26 | 0 | 182 | 0 / 0 / 0 |
 | reading | 397 | 64 | 0 | 333 | 0 / 0 / 0 |
 | science | 257 | 38 | 0 | 219 | 0 / 0 / 0 |
-| social | 210 | 34 | 1 | 175 | 0 / 0 / 0 |
+| social | 210 | 35 | 0 | 175 | 0 / 0 / 0 |
 | social-studies | 483 | 90 | 0 | 393 | 0 / 0 / 0 |
 | speech | 250 | 42 | 0 | 208 | 0 / 0 / 0 |
 | world-languages | 209 | 21 | 0 | 188 | 0 / 0 / 0 |
@@ -41,9 +41,7 @@ An objective reachable only through the agentic tutor plan is `model_required`: 
 
 ## Gaps
 
-| Gap | web | iOS | Android |
-|---|---|---|---|
-| `template_does_not_bind_objective_skill` | 1 | 1 | 1 |
+No static gaps on any model-free route.
 
 Gap codes: `k_type_falls_back_to_narration` (an activity type the kindergarten projection does not know becomes a no-response narration step), `k_interaction_unrendered`, `unknown_activity_fallback` (the platform shows the generic "continue" card), `generic_teach_card` (a teach step with no studio attached), `no_learner_action`, `gate_closed` (feature gate off in committed config), `template_not_composable_statically`, `template_does_not_bind_objective_skill`, `compose_failed`, `observer_surface_missing`.
 

@@ -8711,7 +8711,8 @@
      }
     ],
     "templates": [
-     "harmony.all-tutors.v1"
+     "harmony.all-tutors.v1",
+     "harmony.body-clues-outline.v1"
     ]
    },
    "evidence": {
@@ -8841,6 +8842,16 @@
         "gradeBand": "K-2",
         "evidenceRole": "graph",
         "scoredSteps": 2,
+        "checks": 1,
+        "reviewOfRecord": null
+       },
+       {
+        "kind": "authored_lesson",
+        "id": "harmony.body-clues-outline.v1",
+        "version": 1,
+        "gradeBand": "1",
+        "evidenceRole": "graph",
+        "scoredSteps": 3,
         "checks": 1,
         "reviewOfRecord": null
        }

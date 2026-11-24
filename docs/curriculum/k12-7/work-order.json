@@ -7153,7 +7153,7 @@
     "note": null
    },
    "lessonShell": {
-    "authoredLessonsInSpan": 3,
+    "authoredLessonsInSpan": 4,
     "servingCell": "unsupported",
     "measuredPrepare": {
      "record": "S",
@@ -44726,7 +44726,7 @@
    "file": "work-order/social.json",
    "rows": 210,
    "remaining": 0,
-   "sha256": "84d3a5bca009f363398277b68949c0b6f1dd09ccc7879f489179d10c231c322c"
+   "sha256": "65b42bd555fde074598534820ccd8b8396fea8391c3ad0f6603841d26c773033"
   },
   {
    "subject": "social-studies",

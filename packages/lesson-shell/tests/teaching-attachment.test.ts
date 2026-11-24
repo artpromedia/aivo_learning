@@ -231,7 +231,7 @@ describe("attachment outcome", () => {
 
   it("every registered subject template has a recorded outcome, and none is silent", () => {
     const rows = getAllTemplates().filter((t) => t.tutorSlug !== "homework").map((t) => composeLesson({ template: t, adaptation: adaptationFor(t.tutorSlug), mode: "lesson" }).teachingAttachment);
-    expect(rows).toHaveLength(60);
+    expect(rows).toHaveLength(61);
     // Every registered subject template serves a studio on a default serve.
     // A template may not silently drop out of this: a refusal here is a
     // release failure with a reason code, not a quiet omission.
@@ -304,7 +304,7 @@ describe("final answer isolation after composition", () => {
       expect(r.outcome, t.id).toBe(c.teachingAttachment);
       if (c.teachingAttachment.path === "segment" && c.teachingAttachment.modelSource !== "authored") checked += 1;
     }
-    expect(checked).toBe(56);
+    expect(checked).toBe(57);
   });
 
   it("a bank item's server-held answer that the model shows withholds the studio", () => {

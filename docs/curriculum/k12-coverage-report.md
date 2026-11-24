@@ -371,8 +371,8 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | social-studies | 12 | chrono | 0 | social-studies-g12-lessons-fall-2026*, social-studies-9-12-fall-2026, social-studies-g9-lessons-fall-2026, social-studies-g10-lessons-fall-2026, social-studies-g11-lessons-fall-2026 |
 | social-studies | PreK | chrono | 2 | social-studies-prek-fall-2026*, social-studies-prek-protocols-fall-2026*, social-studies-k-fall-2026, social-studies-k-lessons-fall-2026, social-studies-1-fall-2026, social-studies-g1-lessons-fall-2026, social-studies-2-fall-2026, social-studies-g2-lessons-fall-2026, chrono-history-k2-starter |
 | social-studies | K | chrono | 2 | social-studies-k-fall-2026*, social-studies-k-lessons-fall-2026*, social-studies-prek-fall-2026, social-studies-prek-protocols-fall-2026, social-studies-1-fall-2026, social-studies-g1-lessons-fall-2026, social-studies-2-fall-2026, social-studies-g2-lessons-fall-2026, chrono-history-k2-starter* |
-| social | 1 | harmony | 3 | sel-g1-lessons-fall-2026*, sel-prek-fall-2026, sel-prek-protocols-fall-2026, sel-k-fall-2026, sel-k2-fall-2026, sel-k-lessons-fall-2026, sel-k-gap-fall-2026, sel-g2-lessons-fall-2026, harmony-sel-k2-starter |
-| social | 2 | harmony | 3 | sel-g2-lessons-fall-2026*, sel-prek-fall-2026, sel-prek-protocols-fall-2026, sel-k-fall-2026, sel-k2-fall-2026, sel-k-lessons-fall-2026, sel-k-gap-fall-2026, sel-g1-lessons-fall-2026, harmony-sel-k2-starter |
+| social | 1 | harmony | 4 | sel-g1-lessons-fall-2026*, sel-prek-fall-2026, sel-prek-protocols-fall-2026, sel-k-fall-2026, sel-k2-fall-2026, sel-k-lessons-fall-2026, sel-k-gap-fall-2026, sel-g2-lessons-fall-2026, harmony-sel-k2-starter |
+| social | 2 | harmony | 4 | sel-g2-lessons-fall-2026*, sel-prek-fall-2026, sel-prek-protocols-fall-2026, sel-k-fall-2026, sel-k2-fall-2026, sel-k-lessons-fall-2026, sel-k-gap-fall-2026, sel-g1-lessons-fall-2026, harmony-sel-k2-starter |
 | social | 3 | harmony | 1 | sel-3-5-fall-2026*, sel-3-5-depth-fall-2026*, sel-g3-lessons-fall-2026*, sel-g4-lessons-fall-2026, sel-g5-lessons-fall-2026 |
 | social | 4 | harmony | 1 | sel-g4-lessons-fall-2026*, sel-3-5-fall-2026, sel-3-5-depth-fall-2026, sel-g3-lessons-fall-2026, sel-g5-lessons-fall-2026 |
 | social | 5 | harmony | 1 | sel-g5-lessons-fall-2026*, sel-3-5-fall-2026, sel-3-5-depth-fall-2026, sel-g3-lessons-fall-2026, sel-g4-lessons-fall-2026 |
@@ -383,8 +383,8 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 | social | 10 | harmony | 0 | sel-g10-lessons-fall-2026*, sel-9-12-fall-2026, sel-9-12-depth-fall-2026, sel-g9-lessons-fall-2026, sel-g11-lessons-fall-2026, sel-g12-lessons-fall-2026 |
 | social | 11 | harmony | 0 | sel-g11-lessons-fall-2026*, sel-9-12-fall-2026, sel-9-12-depth-fall-2026, sel-g9-lessons-fall-2026, sel-g10-lessons-fall-2026, sel-g12-lessons-fall-2026 |
 | social | 12 | harmony | 0 | sel-g12-lessons-fall-2026*, sel-9-12-fall-2026, sel-9-12-depth-fall-2026, sel-g9-lessons-fall-2026, sel-g10-lessons-fall-2026, sel-g11-lessons-fall-2026 |
-| social | PreK | harmony | 3 | sel-prek-fall-2026*, sel-prek-protocols-fall-2026*, sel-k-fall-2026, sel-k2-fall-2026, sel-k-lessons-fall-2026, sel-k-gap-fall-2026, sel-g1-lessons-fall-2026, sel-g2-lessons-fall-2026, harmony-sel-k2-starter |
-| social | K | harmony | 3 | sel-k-fall-2026*, sel-k2-fall-2026*, sel-k-lessons-fall-2026*, sel-k-gap-fall-2026*, sel-prek-fall-2026, sel-prek-protocols-fall-2026, sel-g1-lessons-fall-2026, sel-g2-lessons-fall-2026, harmony-sel-k2-starter* |
+| social | PreK | harmony | 4 | sel-prek-fall-2026*, sel-prek-protocols-fall-2026*, sel-k-fall-2026, sel-k2-fall-2026, sel-k-lessons-fall-2026, sel-k-gap-fall-2026, sel-g1-lessons-fall-2026, sel-g2-lessons-fall-2026, harmony-sel-k2-starter |
+| social | K | harmony | 4 | sel-k-fall-2026*, sel-k2-fall-2026*, sel-k-lessons-fall-2026*, sel-k-gap-fall-2026*, sel-prek-fall-2026, sel-prek-protocols-fall-2026, sel-g1-lessons-fall-2026, sel-g2-lessons-fall-2026, harmony-sel-k2-starter* |
 | coding | 1 | pixel | 3 | coding-1-fall-2026*, coding-1-depth-fall-2026*, coding-prek-fall-2026, coding-prek-protocols-fall-2026, coding-k2-fall-2026, coding-k-lessons-fall-2026, coding-2-fall-2026, coding-2-depth-fall-2026, pixel-coding-k2-starter |
 | coding | 2 | pixel | 3 | coding-2-fall-2026*, coding-2-depth-fall-2026*, coding-prek-fall-2026, coding-prek-protocols-fall-2026, coding-k2-fall-2026, coding-k-lessons-fall-2026, coding-1-fall-2026, coding-1-depth-fall-2026, pixel-coding-k2-starter |
 | coding | 3 | pixel | 1 | coding-3-5-fall-2026*, coding-g3-lessons-fall-2026* |
@@ -529,7 +529,7 @@ Readiness: not evaluated by this report (decideLessonReadiness is exercised by s
 
 ## Translation coverage (K-T0)
 
-Source language: `en`. English source units: 4691 skill texts, 19131 placement items, 60 authored lessons (unattributed to a subject: 0 items, 2 lessons).
+Source language: `en`. English source units: 4691 skill texts, 19131 placement items, 61 authored lessons (unattributed to a subject: 0 items, 2 lessons).
 
 Localized variants: none: no localized variant store exists yet (K-T1 adds it), so every unit counts as missing.
 
@@ -537,15 +537,15 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 
 | locale | L-2 setting | missing | machine draft | stale | reviewed | of | record mismatches |
 |---|---|---|---|---|---|---|---|
-| ar | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
-| de | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
-| es | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
-| fr | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
-| hi | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
-| ja | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
-| ko | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
-| pt | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
-| zh | reviewed_only | 23882 | 0 | 0 | 0 | 23882 | 0 |
+| ar | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
+| de | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
+| es | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
+| fr | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
+| hi | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
+| ja | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
+| ko | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
+| pt | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
+| zh | reviewed_only | 23883 | 0 | 0 | 0 | 23883 | 0 |
 
 <details><summary>ar: per subject</summary>
 
@@ -558,7 +558,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
@@ -581,7 +581,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
@@ -604,7 +604,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
@@ -627,7 +627,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
@@ -650,7 +650,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
@@ -673,7 +673,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
@@ -696,7 +696,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
@@ -719,7 +719,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |
@@ -742,7 +742,7 @@ Counts read missing / machine draft / stale / reviewed of the English units. Sta
 | social-studies | UNAVAILABLE | 515 / 0 / 0 / 0 of 515 | 2555 / 0 / 0 / 0 of 2555 | 4 / 0 / 0 / 0 of 4 |
 | coding | UNAVAILABLE | 145 / 0 / 0 / 0 of 145 | 747 / 0 / 0 / 0 of 747 | 4 / 0 / 0 / 0 of 4 |
 | speech | UNAVAILABLE | 282 / 0 / 0 / 0 of 282 | 684 / 0 / 0 / 0 of 684 | 3 / 0 / 0 / 0 of 3 |
-| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 4 / 0 / 0 / 0 of 4 |
+| social | UNAVAILABLE | 224 / 0 / 0 / 0 of 224 | 1006 / 0 / 0 / 0 of 1006 | 5 / 0 / 0 / 0 of 5 |
 | geography | UNAVAILABLE | 274 / 0 / 0 / 0 of 274 | 702 / 0 / 0 / 0 of 702 | 4 / 0 / 0 / 0 of 4 |
 | music | UNAVAILABLE | 261 / 0 / 0 / 0 of 261 | 666 / 0 / 0 / 0 of 666 | 4 / 0 / 0 / 0 of 4 |
 | physical-education | UNAVAILABLE | 236 / 0 / 0 / 0 of 236 | 597 / 0 / 0 / 0 of 597 | 4 / 0 / 0 / 0 of 4 |

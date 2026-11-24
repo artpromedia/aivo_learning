@@ -47,7 +47,7 @@
   "totals": {
     "cellsPerPlatform": 208,
     "cellsAllPlatforms": 624,
-    "registeredSubjectTemplates": 60,
+    "registeredSubjectTemplates": 61,
     "cellsWithAuthoredTemplate": 72,
     "cellsExpectedUnavailable": 136,
     "servingSupported": 0,
@@ -4994,7 +4994,7 @@
         "note": "capability metadata, not a qualification result"
       },
       "authored": {
-        "count": 3,
+        "count": 4,
         "templates": [
           {
             "templateId": "harmony.big-feelings-small-steps.v1",
@@ -5024,6 +5024,15 @@
               "prek.sel.name-feeling"
             ],
             "contentHash": "sha256:394f80a7fe847819"
+          },
+          {
+            "templateId": "harmony.body-clues-outline.v1",
+            "version": 1,
+            "gradeBand": "1",
+            "objectiveIds": [
+              "casel.g1.self_awareness.body_clues"
+            ],
+            "contentHash": "sha256:3fe31cb95b86c1b9"
           }
         ]
       },

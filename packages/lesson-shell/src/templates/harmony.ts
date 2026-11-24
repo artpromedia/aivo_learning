@@ -283,3 +283,176 @@ export const HARMONY_TEMPLATES: LessonTemplate[] = [
     },
   },
 ];
+
+/**
+ * "Where feelings show up" — the Grade 1 body-outline lesson, bound by graph
+ * id to `casel.g1.self_awareness.body_clues` (universe objective
+ * `u.social.aivo.self-awareness.1.body-outline-feelings`: "Mark on a body
+ * outline where a feeling shows up").
+ *
+ * Kept in its own list, registered AFTER every existing Harmony template
+ * (`templates/index.ts`), so the band rotation's first picks are what they
+ * were; objective-first selection reaches it by its declared skill.
+ *
+ * What the task is, and what it never does:
+ *  - Every keyed item is about a story character (Pip, Juno). The stem names
+ *    the body clue, so the key is in the story, not in the learner's body.
+ *    No keyed item asks about the learner's own feeling and none offers a
+ *    pass, so a pass can never land as a wrong answer.
+ *  - hb7 is the learner's own choice: a spot for one more clue (Pip's, or
+ *    their own only if they want) or an explicit "Pass". It is a `checkin`,
+ *    so every pick is accepted with no correctness verdict and no credit
+ *    (score.ts: checkin → "accepted"). "Pass" stays in the reduced set.
+ *    It sits in the Show stage, not Reflect, so its chip is not the session's
+ *    closing confidence line (machine.ts captures the ready check-in and the
+ *    reflect/exit chip only).
+ *  - TRUTH: the copy says a pick is never marked. It does NOT claim the pick
+ *    is private: step responses persist in the session record.
+ */
+export const HARMONY_BODY_CLUES_TEMPLATES: LessonTemplate[] = [
+  {
+    id: "harmony.body-clues-outline.v1",
+    tutorSlug: "harmony",
+    version: 1,
+    skillCode: "SEL.1",
+    graphSkillIds: ["casel.g1.self_awareness.body_clues"],
+    difficultyBand: "on_grade",
+    gradeBand: "1",
+    lesson: {
+      title: "Where feelings show up",
+      objective: "Find where a feeling shows up in the body. Mark it on a body outline.",
+      why: "Body clues are hints. They help you know what you feel.",
+      already: [],
+      byEnd: "You’ll mark where Pip’s feeling shows up. You’ll match body clues to a feeling word.",
+      skillCode: "SEL.1 — Body clues for feelings",
+      steps: [
+        { id: "hb1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
+        {
+          id: "hb2", stage: "ready", kind: "checkin",
+          prompt: "We are about to start. How does that sound? Any pick is a good pick.",
+          simplePrompt: "How does a new start sound?",
+          choices: [
+            { t: "Ready to try", e: "💪" },
+            { t: "A bit unsure", e: "🤔" },
+            { t: "Not sure yet", e: "🤍" },
+          ],
+          hints: [],
+          feedbackRight: "Thanks for telling me. We go one step at a time.",
+          brainWhy: "There are no wrong picks here. Your pick is never marked.",
+        },
+        {
+          id: "hb3", stage: "learn", kind: "teach",
+          title: "Feelings leave clues",
+          prompt: "Meet Pip. Pip is a story friend. Watch where Pip’s feeling shows up.",
+          vocab: [
+            "body clue — what a body does when a feeling comes",
+            "body outline — a simple drawing of a body",
+          ],
+          chunks: [
+            "Feelings can show up in the body. We call these body clues.",
+            "Pip’s block tower falls down. Pip feels mad. Pip’s fists squeeze tight.",
+            "This is a body outline. A sticker shows where the clue is. Tight fists are in the hands. So Pip’s sticker goes on the hands.",
+            "Bodies are not all the same. Your clues may not match Pip’s. Every feeling is okay.",
+          ],
+          visual: { type: "scene", emoji: "🧍", caption: "A body outline. The sticker is on the hands." },
+          readAloud:
+            "Feelings can show up in the body. We call these body clues. Pip’s block tower falls down. Pip feels mad. Pip’s fists squeeze tight. This is a body outline. A sticker shows where the clue is. Pip’s sticker goes on the hands. Bodies are not all the same. Every feeling is okay.",
+          hints: [],
+          brainWhy: "First we watch Pip. Then we try one as a team.",
+        },
+        {
+          id: "hb4", stage: "guided", kind: "guided",
+          prompt:
+            "Let’s try one. Pip waits for a turn to share. Pip feels worried. It feels like flutters inside. Where does Pip’s sticker go on the body outline?",
+          simplePrompt: "Pip feels worried. Flutters inside. Where does Pip’s sticker go?",
+          visual: { type: "scene", emoji: "🦋", caption: "Pip waits for a turn to share." },
+          choices: [
+            { t: "Tummy", e: "🦋", correct: true },
+            { t: "Hands", e: "✋" },
+            { t: "Legs", e: "🦵" },
+          ],
+          reduced: [0, 1],
+          hints: ["Hear Pip’s body clue again: flutters inside.", "Where would a flutter sit in a body?"],
+          anotherWay: "Flutters inside can feel like butterflies in the tummy. Find the tummy on the outline.",
+          feedbackRight: "Yes. Flutters inside is a tummy clue. Pip’s sticker goes on the tummy.",
+          masteryDelta: 10,
+          brainWhy: "We do this one as a team. The next one is yours.",
+        },
+        {
+          id: "hb5", stage: "practice", kind: "mcq",
+          prompt:
+            "Juno is Pip’s friend. Juno is about to sing for the class. Juno’s heart thumps fast. Juno’s knees feel wobbly. Which feeling word fits Juno’s body clues?",
+          simplePrompt: "Juno is about to sing. Fast heart. Wobbly knees. Which feeling word fits?",
+          visual: { type: "scene", emoji: "🎤", caption: "Juno is about to sing." },
+          choices: [
+            { t: "Sleepy", e: "😴" },
+            { t: "Nervous", e: "😬", correct: true },
+            { t: "Bored", e: "😐" },
+          ],
+          reduced: [0, 1],
+          hints: ["Body clues are hints. What is Juno about to do?"],
+          anotherWay: "A fast heart and wobbly knees can come just before a big moment. That often goes with feeling nervous.",
+          feedbackRight: "Yes. A fast heart and wobbly knees fit nervous. The clues and the story both helped.",
+          masteryDelta: 12,
+          brainWhy: "A body clue is a hint. The story helps you pick the word.",
+        },
+        {
+          id: "hb6", stage: "show", kind: "mcq",
+          prompt:
+            "Your turn. Pip gets a happy surprise. Pip feels excited. Pip’s knees feel bouncy and wiggly. Where does Pip’s sticker go on the body outline?",
+          simplePrompt: "Pip feels excited. Bouncy, wiggly knees. Where does Pip’s sticker go?",
+          visual: { type: "scene", emoji: "🎁", caption: "Pip gets a happy surprise." },
+          choices: [
+            { t: "Chest", e: "💓" },
+            { t: "Legs", e: "🦵", correct: true },
+            { t: "Tummy", e: "🦋" },
+          ],
+          reduced: [0, 1],
+          hints: ["Hear Pip’s body clue again: bouncy, wiggly knees."],
+          anotherWay: "Knees are part of the legs. Find the legs on the outline.",
+          feedbackRight: "Yes. Knees are part of the legs. Pip’s sticker goes on the legs.",
+          masteryDelta: 12,
+          noHintPenalty: true,
+          isCheck: true,
+          brainWhy: "This one is about Pip, not about you. The clue is in the story.",
+        },
+        {
+          // The learner's own choice. Unscored `checkin`: no key, every pick
+          // (a spot or "Pass") is accepted with no verdict. "Pass" is index 5
+          // and stays in the reduced set.
+          id: "hb7", stage: "show", kind: "checkin",
+          prompt:
+            "This part is your choice. You can pass. Pick a spot for one more body clue. It can be Pip’s clue. It can be yours, only if you want.",
+          simplePrompt: "Your choice. Pick a spot, or pass.",
+          choices: [
+            { t: "Hands", e: "✋" },
+            { t: "Chest", e: "💓" },
+            { t: "Tummy", e: "🦋" },
+            { t: "Legs", e: "🦵" },
+            { t: "Somewhere else", e: "✨" },
+            { t: "Pass", e: "🤍" },
+          ],
+          reduced: [0, 2, 5],
+          hints: [],
+          feedbackRight: "Thank you. Any spot is okay. Passing is okay too.",
+          brainWhy: "There is no right or wrong spot here. Nothing is marked. You never have to share.",
+        },
+        {
+          // Unscored exit (no correct choice): score.ts treats it as a
+          // check-in, so every pick is accepted.
+          id: "hb8", stage: "reflect", kind: "exit",
+          prompt: "Last one. How did finding body clues go today?",
+          choices: [
+            { t: "Easy to spot", e: "🌟" },
+            { t: "A bit tricky", e: "🧩" },
+            { t: "I want more practice", e: "🔁" },
+          ],
+          hints: [],
+          feedbackRight: "Thank you for looking for body clues with me.",
+        },
+      ],
+      nextUp: "A calm-down tool that fits",
+      homeworkTie: null,
+    },
+  },
+];

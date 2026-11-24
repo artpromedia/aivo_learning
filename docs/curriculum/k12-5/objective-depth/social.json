@@ -4332,7 +4332,8 @@
     }
    ],
    "templates": [
-    "harmony.all-tutors.v1"
+    "harmony.all-tutors.v1",
+    "harmony.body-clues-outline.v1"
    ],
    "boundPackIds": [
     "sel-g1-lessons-fall-2026",

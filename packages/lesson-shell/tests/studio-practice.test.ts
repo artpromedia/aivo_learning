@@ -379,7 +379,7 @@ describe("where the practice lessons live", () => {
     for (const tutor of ALL_TUTOR_KEYS) {
       expect(getTemplatesForTutor(tutor).some((t) => t.studioPractice), tutor).toBe(false);
     }
-    expect(getAllTemplates().filter((t) => t.tutorSlug !== "homework")).toHaveLength(60);
+    expect(getAllTemplates().filter((t) => t.tutorSlug !== "homework")).toHaveLength(61);
   });
 
   it("still resolves by id, for a stored session that names it", () => {

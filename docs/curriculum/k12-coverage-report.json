@@ -11555,11 +11555,12 @@
     "social": {
       "1": {
         "tutor": "harmony",
-        "inGuardTemplates": 3,
+        "inGuardTemplates": 4,
         "templateIds": [
           "harmony.big-feelings-small-steps.v1",
           "harmony.stage-handoff.v1",
-          "harmony.all-tutors.v1"
+          "harmony.all-tutors.v1",
+          "harmony.body-clues-outline.v1"
         ],
         "resolverPacks": [
           {
@@ -11611,11 +11612,12 @@
       },
       "2": {
         "tutor": "harmony",
-        "inGuardTemplates": 3,
+        "inGuardTemplates": 4,
         "templateIds": [
           "harmony.big-feelings-small-steps.v1",
           "harmony.stage-handoff.v1",
-          "harmony.all-tutors.v1"
+          "harmony.all-tutors.v1",
+          "harmony.body-clues-outline.v1"
         ],
         "resolverPacks": [
           {
@@ -12013,11 +12015,12 @@
       },
       "PreK": {
         "tutor": "harmony",
-        "inGuardTemplates": 3,
+        "inGuardTemplates": 4,
         "templateIds": [
           "harmony.big-feelings-small-steps.v1",
           "harmony.stage-handoff.v1",
-          "harmony.all-tutors.v1"
+          "harmony.all-tutors.v1",
+          "harmony.body-clues-outline.v1"
         ],
         "resolverPacks": [
           {
@@ -12070,11 +12073,12 @@
       },
       "K": {
         "tutor": "harmony",
-        "inGuardTemplates": 3,
+        "inGuardTemplates": 4,
         "templateIds": [
           "harmony.big-feelings-small-steps.v1",
           "harmony.stage-handoff.v1",
-          "harmony.all-tutors.v1"
+          "harmony.all-tutors.v1",
+          "harmony.body-clues-outline.v1"
         ],
         "resolverPacks": [
           {
@@ -18169,7 +18173,7 @@
     "sourceUnits": {
       "skill_text": 4691,
       "items": 19131,
-      "lessons": 60
+      "lessons": 61
     },
     "unattributed": {
       "items": 0,
@@ -18188,64 +18192,64 @@
     ],
     "totals": {
       "ar": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "de": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "es": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "fr": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "hi": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "ja": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "ko": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "pt": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
       },
       "zh": {
-        "units": 23882,
-        "missing": 23882,
+        "units": 23883,
+        "missing": 23883,
         "machineDraft": 0,
         "stale": 0,
         "reviewed": 0
@@ -18448,8 +18452,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -18853,8 +18857,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -19258,8 +19262,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -19663,8 +19667,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -20068,8 +20072,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -20473,8 +20477,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -20878,8 +20882,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -21283,8 +21287,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0
@@ -21688,8 +21692,8 @@
               "reviewed": 0
             },
             "lessons": {
-              "units": 4,
-              "missing": 4,
+              "units": 5,
+              "missing": 5,
               "machineDraft": 0,
               "stale": 0,
               "reviewed": 0

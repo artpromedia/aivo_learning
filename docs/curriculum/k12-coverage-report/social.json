@@ -2866,7 +2866,8 @@
      "complete": true,
      "binding": "template_and_pack",
      "templateIds": [
-      "harmony.all-tutors.v1"
+      "harmony.all-tutors.v1",
+      "harmony.body-clues-outline.v1"
      ],
      "packLoops": [
       {
@@ -2910,7 +2911,8 @@
     "runtime": {
      "complete": true,
      "templatesInGuardRange": [
-      "harmony.all-tutors.v1"
+      "harmony.all-tutors.v1",
+      "harmony.body-clues-outline.v1"
      ],
      "resolverBoundPacks": [
       "sel-g1-lessons-fall-2026"
@@ -2919,7 +2921,8 @@
     "lesson": {
      "complete": true,
      "templateIds": [
-      "harmony.all-tutors.v1"
+      "harmony.all-tutors.v1",
+      "harmony.body-clues-outline.v1"
      ]
     },
     "quality": {

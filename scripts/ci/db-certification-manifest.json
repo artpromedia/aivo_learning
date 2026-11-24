@@ -1660,6 +1660,10 @@
           "minCases": 3
         },
         {
+          "file": "tests/c15-harmony-body-clues-prepare.integration.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "tests/fx08-break-mode.test.ts",
           "minCases": 4
         },

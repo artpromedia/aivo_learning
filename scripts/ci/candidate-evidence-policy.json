@@ -501,6 +501,7 @@
                 "tests/k12-7-readiness-prepare-parity.integration.test.ts": 6,
                 "tests/k12-7-replay-recovery.integration.test.ts": 4,
                 "tests/k12-7-science-bridge.integration.test.ts": 3,
+                "tests/c15-harmony-body-clues-prepare.integration.test.ts": 4,
                 "tests/fx08-break-mode.test.ts": 4,
                 "tests/generated-lessons-resilience.test.ts": 3,
                 "tests/project-media-hardening.test.ts": 4,
