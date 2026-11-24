@@ -1519,14 +1519,24 @@ function cardParts(card: HomeworkExampleCard, presentation: ExampleCardPresentat
   return card.suggestedReplies.flatMap((r) => [r.label, r.message].map(part("suggested_reply")));
 }
 
-/** The decision on one presentation of one registered card for one item. An unknown card is withheld. */
+/**
+ * The decision on one presentation of one registered card for one item. An
+ * unknown card is withheld.
+ *
+ * `cards` is the card set the decision reads; it defaults to the live
+ * registry (HOMEWORK_EXAMPLE_CARDS, the text clients render). The rules do
+ * not depend on which set it is: a test passes a frozen set of
+ * answer-bearing cards to keep the rules exercised on text that carries
+ * worked results, whatever the live cards hold.
+ */
 export function decideExampleCard(
   cardId: string,
   presentation: ExampleCardPresentation,
   item: ReleaseItem,
   locale?: string | null,
+  cards: readonly HomeworkExampleCard[] = HOMEWORK_EXAMPLE_CARDS,
 ): ReleaseDecision {
-  const card = HOMEWORK_EXAMPLE_CARDS.find((c) => c.cardId === cardId);
+  const card = cards.find((c) => c.cardId === cardId);
   if (!card) {
     return {
       version: RELEASE_VERSION,
@@ -1583,10 +1593,14 @@ export function decideExampleCard(
   });
 }
 
-/** The cards cleared for one item, by presentation (card ids in catalog order). */
+/**
+ * The cards cleared for one item, by presentation (card ids in catalog
+ * order). `cards` defaults to the live registry, as for decideExampleCard.
+ */
 export function clearedExampleCards(
   item: ReleaseItem,
   locale?: string | null,
+  cards: readonly HomeworkExampleCard[] = HOMEWORK_EXAMPLE_CARDS,
 ): Record<ExampleCardPresentation, string[]> {
   const cleared: Record<ExampleCardPresentation, string[]> = { example: [], guided: [], suggestedReplies: [] };
   for (const presentation of EXAMPLE_CARD_PRESENTATIONS) {
@@ -1597,19 +1611,19 @@ export function clearedExampleCards(
       // judged on its own.
       const together = decideRelease({
         item,
-        parts: HOMEWORK_EXAMPLE_CARDS.flatMap((card) => cardParts(card, presentation)),
+        parts: cards.flatMap((card) => cardParts(card, presentation)),
         kind: presentation === "suggestedReplies" ? "suggested_reply" : "helper_text",
         displayed: [],
         locale,
         catalog: true,
       });
       if (together.verdict === "release") {
-        cleared[presentation] = HOMEWORK_EXAMPLE_CARDS.map((card) => card.cardId);
+        cleared[presentation] = cards.map((card) => card.cardId);
         continue;
       }
     }
-    for (const card of HOMEWORK_EXAMPLE_CARDS) {
-      if (decideExampleCard(card.cardId, presentation, item, locale).verdict === "release") {
+    for (const card of cards) {
+      if (decideExampleCard(card.cardId, presentation, item, locale, cards).verdict === "release") {
         cleared[presentation].push(card.cardId);
       }
     }

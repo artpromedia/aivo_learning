@@ -1,5 +1,5 @@
 {
-  "note": "homework-release/1: fixtures for the one release decision ahead of every Homework Helper deliverable (work order C3). Synthetic items only. Each case is a candidate presentation, the item it is for, and what was already displayed for that item; `verdict` is the decision and `codes` must all be present (`notCodes` must all be absent). Cases with `pyCodes` are also judged by ai-svc's early check (services/homework_release.py), which must return exactly those codes. `cards` are decisions on the server-held copy of the client example cards. A case with `transferProblem` is the projection of a `transfer` action; that field is the new problem it poses (CR-D). These are fixture tests of deterministic rules: they show which forms are caught, not that every form is.",
+  "note": "homework-release/1: fixtures for the one release decision ahead of every Homework Helper deliverable (work order C3). Synthetic items only. Each case is a candidate presentation, the item it is for, and what was already displayed for that item; `verdict` is the decision and `codes` must all be present (`notCodes` must all be absent). Cases with `pyCodes` are also judged by ai-svc's early check (services/homework_release.py), which must return exactly those codes. `cards` are decisions on the card set that `cardSet` names (a frozen set of answer-bearing cards, not the live registry: see `cardSet.note`). A case with `transferProblem` is the projection of a `transfer` action; that field is the new problem it poses (CR-D). These are fixture tests of deterministic rules: they show which forms are caught, not that every form is.",
   "version": "homework-release/1",
   "items": {
     "multiply": { "itemId": "hw:fixture:1:000000000001", "problemText": "What is 6 × 7?", "expectedAnswer": "42" },
@@ -786,6 +786,11 @@
       "codes": ["example_skill_unsupported"]
     }
   ],
+  "cardSet": {
+    "file": "homework-example-cards.answer-bearing-test-set.json",
+    "version": "homework-example-cards/1",
+    "note": "A TEST SET of answer-bearing cards that no client renders: the Homework Studio cards as they were before B1 removed every worked example, copied byte for byte from git (cf4b5ad64~1:packages/answer-withholding/fixtures/homework-example-cards.json; the note inside that file describes the registry of that time, not this file's use). The `cards` cases below are judged against this set so that every card rule keeps being tested on cards that carry worked results (\"1/2 + 1/6 = 2/3\", \"… raises heart rate …\"). The live registry, homework-example-cards/2 in homework-example-cards.json, has no worked example on any card; it is tested separately. Never edit this file: add a new test set instead."
+  },
   "cards": [
     {
       "id": "exact_collision_fraction_card_on_the_same_fractions",

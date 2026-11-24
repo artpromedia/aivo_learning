@@ -11,13 +11,23 @@
  */
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { LADDER_LINES } from "@aivo/answer-withholding";
+import {
+  HOMEWORK_EXAMPLE_CARDS,
+  clearedExampleCards,
+  decideExampleCard,
+  type HomeworkExampleCard,
+  type ReleaseItem,
+} from "@aivo/answer-withholding/release";
 import { stripAnswerKeys, withholdAnswerInGuides } from "../src/lib/answer-withholding.js";
 import { clientCoaching, type CoachingAction } from "../src/lib/homework-coaching.js";
 import {
   RELEASE_VERSION,
   clientRelease,
   displayedHintsIn,
+  LIVE_EXAMPLE_CARD_SET,
   homeworkExampleCardRelease,
   loadDisplayedHints,
   releaseHomeworkText,
@@ -158,20 +168,99 @@ describe("C3 replay: a stored transcript as it may be shown again", () => {
 });
 
 describe("C3 the example-card block", () => {
-  test("lists verified examples per item and never a key", () => {
-    const block = homeworkExampleCardRelease(
-      [
-        { itemNumber: "1", text: "Add 1/2 and 1/6.", expectedAnswer: "2/3", choices: null },
-        { itemNumber: "2", text: "Add 3/4 and 1/8.", expectedAnswer: "7/8", choices: null },
-        { itemNumber: "3", text: "", expectedAnswer: null, choices: null },
-      ],
-      { assignmentId: "asg", sessionId: "s", locale: "es" },
-    );
+  // The card rules are tested on a frozen set of answer-bearing cards that no
+  // client renders (the cards before B1); the live registry has none.
+  const FIXTURES = path.resolve(import.meta.dirname, "../../../packages/answer-withholding/fixtures");
+  const releaseCases = JSON.parse(readFileSync(path.join(FIXTURES, "homework-release-cases.json"), "utf8")) as {
+    items: Record<string, ReleaseItem>;
+    cardSet: { file: string; version: string };
+  };
+  const testSet = JSON.parse(readFileSync(path.join(FIXTURES, releaseCases.cardSet.file), "utf8")) as { version: string; cards: HomeworkExampleCard[] };
+  const ANSWER_BEARING = { version: testSet.version, cards: testSet.cards };
+  const ITEMS = [
+    { itemNumber: "1", text: "Add 1/2 and 1/6.", expectedAnswer: "2/3", choices: null },
+    { itemNumber: "2", text: "Add 3/4 and 1/8.", expectedAnswer: "7/8", choices: null },
+    { itemNumber: "3", text: "", expectedAnswer: null, choices: null },
+  ];
+  // Every fixture item of the shared release cases, as stored rows.
+  const FIXTURE_ROWS = Object.values(releaseCases.items).map((item, i) => ({
+    itemNumber: String(i + 1),
+    text: item.problemText ?? "",
+    expectedAnswer: item.expectedAnswer ?? null,
+    choices: item.choices ?? null,
+  }));
+  const asReleaseItem = (block: ReturnType<typeof homeworkExampleCardRelease>, row: (typeof FIXTURE_ROWS)[number]): ReleaseItem => ({
+    itemId: block.items[row.itemNumber]!.itemId,
+    problemText: row.text,
+    expectedAnswer: row.expectedAnswer,
+    choices: row.choices,
+  });
+
+  test("lists verified examples per item and never a key (answer-bearing test set)", () => {
+    const block = homeworkExampleCardRelease(ITEMS, { assignmentId: "asg", sessionId: "s", locale: "es", cardSet: ANSWER_BEARING });
+    assert.equal(block.registry, "homework-example-cards/1");
     assert.deepEqual(Object.keys(block.items), ["1", "2"]);
+    // "Add 1/2 and 1/6." — the fraction card works that very sum: not cleared.
     assert.deepEqual(block.items["1"]!.examples.filter((e) => e.exampleId === "math"), []);
-    assert.equal(block.items["2"]!.examples.find((e) => e.exampleId === "math")?.disclosureVerified, true);
+    // "Add 3/4 and 1/8." — the same skill on other fractions: cleared, with the card's own line.
+    const math = block.items["2"]!.examples.find((e) => e.exampleId === "math");
+    assert.equal(math?.disclosureVerified, true);
+    assert.equal(math?.text, testSet.cards.find((c) => c.cardId === "math")!.example.parallelPrompt);
+    assert.match(math!.text, /1\/2 and 1\/6/);
     assert.equal(block.fallback.text, LADDER_LINES.es.reread);
     assert.doesNotMatch(JSON.stringify(block), /"7\/8"|expected/i);
+  });
+
+  test("the live registry is homework-example-cards/2 and offers no worked example: no card has an example line", () => {
+    assert.equal(LIVE_EXAMPLE_CARD_SET.cards, HOMEWORK_EXAMPLE_CARDS);
+    assert.ok(HOMEWORK_EXAMPLE_CARDS.every((c) => c.example.parallelPrompt === ""));
+    const block = homeworkExampleCardRelease(ITEMS, { assignmentId: "asg", sessionId: "s", locale: "es" });
+    assert.equal(block.registry, "homework-example-cards/2", "the registry the client receives");
+    assert.deepEqual(Object.keys(block.items), ["1", "2"]);
+    for (const n of ["1", "2"]) assert.deepEqual(block.items[n]!.examples, [], `item ${n}`);
+    // On the answer-bearing set the fraction card is cleared for item 2; on the live set it is not offered.
+    const answerBearing = homeworkExampleCardRelease(ITEMS, { assignmentId: "asg", sessionId: "s", locale: "es", cardSet: ANSWER_BEARING });
+    assert.ok(answerBearing.items["2"]!.examples.some((e) => e.exampleId === "math"));
+  });
+
+  test("no example with an empty text is ever offered, for any fixture item, on the live set or the test set", () => {
+    for (const cardSet of [undefined, ANSWER_BEARING]) {
+      const block = homeworkExampleCardRelease(FIXTURE_ROWS, { assignmentId: "asg", sessionId: "s", cardSet });
+      for (const [n, item] of Object.entries(block.items)) {
+        for (const example of item.examples) assert.ok(example.text.trim().length > 0, `${cardSet?.version ?? "live"} item ${n}: ${example.exampleId}`);
+      }
+      if (!cardSet) assert.ok(Object.values(block.items).every((item) => item.examples.length === 0));
+    }
+    // The live cards' panels are withheld by the decision too (an empty line is not a presentable example).
+    const add = { itemId: "hw:asg:2:x", problemText: "Add 3/4 and 1/8.", expectedAnswer: "7/8" };
+    assert.equal(decideExampleCard("math", "example", add).verdict, "withhold");
+    assert.equal(decideExampleCard("math", "example", add, null, testSet.cards).verdict, "release");
+  });
+
+  test("guided prompts and suggested replies are judged against each item exactly as before", () => {
+    // The block lists what the decision clears on the set it reads, for every fixture item, on both sets.
+    for (const cardSet of [LIVE_EXAMPLE_CARD_SET, ANSWER_BEARING]) {
+      const block = homeworkExampleCardRelease(FIXTURE_ROWS, { assignmentId: "asg", sessionId: "s", cardSet });
+      for (const row of FIXTURE_ROWS.filter((r) => r.text)) {
+        const cleared = clearedExampleCards(asReleaseItem(block, row), null, cardSet.cards);
+        assert.deepEqual(block.items[row.itemNumber]!.guided, cleared.guided, `${cardSet.version} item ${row.itemNumber}`);
+        assert.deepEqual(block.items[row.itemNumber]!.suggestedReplies, cleared.suggestedReplies, `${cardSet.version} item ${row.itemNumber}`);
+      }
+    }
+    // B1 changed only the example line: the live cards' questions get the decisions the test set's got.
+    const live = homeworkExampleCardRelease(FIXTURE_ROWS, { assignmentId: "asg", sessionId: "s" });
+    const before = homeworkExampleCardRelease(FIXTURE_ROWS, { assignmentId: "asg", sessionId: "s", cardSet: ANSWER_BEARING });
+    for (const n of Object.keys(live.items)) {
+      assert.deepEqual(live.items[n]!.guided, before.items[n]!.guided, `item ${n}`);
+      assert.deepEqual(live.items[n]!.suggestedReplies, before.items[n]!.suggestedReplies, `item ${n}`);
+    }
+    // And a card whose questions carry an item's key is still withheld for it (CR-D).
+    const habitRow = FIXTURE_ROWS[Object.keys(releaseCases.items).indexOf("habit")]!;
+    const recoveryRow = FIXTURE_ROWS[Object.keys(releaseCases.items).indexOf("recovery")]!;
+    assert.ok(!live.items[habitRow.itemNumber]!.guided.includes("pe_health"));
+    assert.equal(live.items[habitRow.itemNumber]!.guided.length, HOMEWORK_EXAMPLE_CARDS.length - 1);
+    assert.ok(!live.items[recoveryRow.itemNumber]!.suggestedReplies.includes("pe_health"));
+    assert.equal(live.items[recoveryRow.itemNumber]!.suggestedReplies.length, HOMEWORK_EXAMPLE_CARDS.length - 1);
   });
 });
 

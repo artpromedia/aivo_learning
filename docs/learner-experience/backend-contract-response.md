@@ -221,8 +221,22 @@ exampleCards: {
   coach prompts are cleared for that item.
 - `registry` names the card set the server judged. If the client catalog
   differs, show the neutral question.
-- Both clients still render the catalog card unconditionally today; gating on
-  this field is the B1 change.
+- **Since B1 the live cards carry no worked example.** B1 emptied every
+  card's `parallelModel.parallelPrompt` and both clients show a neutral cue
+  in the model panel (`selectHomeworkModelCard`). The server copy was
+  regenerated from the catalog as `homework-example-cards/2`, so `examples`
+  is empty for every card and item: tutor-svc never lists a card with an
+  empty example line. `guided` and `suggestedReplies` are judged against
+  each item exactly as before (B1 did not change those strings).
+- The card rules stay for any future card text. They are tested on a frozen
+  set of answer-bearing cards that no client renders
+  (`packages/answer-withholding/fixtures/homework-example-cards.answer-bearing-test-set.json`),
+  so a card that gets a worked example again is judged by rules known to
+  catch one that carries the item's answer.
+- When card text changes, run
+  `pnpm --filter @aivo/answer-withholding run cards:sync` (it regenerates the
+  server copy from the web catalog) and bump the registry version with it;
+  CI fails on a stale copy (`cards:check`).
 
 Types and fixtures are in `@aivo/ui-state-contracts`:
 `HomeworkReleasePayload`, `HomeworkVerifiedExamplePayload`,

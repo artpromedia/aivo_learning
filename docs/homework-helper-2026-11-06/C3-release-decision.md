@@ -72,7 +72,8 @@ tutor-svc and learning-svc never regenerate.
 |---|---|
 | The decision (TypeScript, pure) | `packages/answer-withholding/src/release.ts`, imported as `@aivo/answer-withholding/release` |
 | Shared fixture (decision and early check) | `packages/answer-withholding/fixtures/homework-release-cases.json` |
-| Server-held copy of the client example cards, and its pin | `packages/answer-withholding/src/example-cards.ts`, `fixtures/homework-example-cards.json` |
+| Server-held copy of the client example cards, and its pin | `packages/answer-withholding/src/example-cards.ts`, `fixtures/homework-example-cards.json`, generated from the web catalog by `scripts/sync-example-cards.ts` (`pnpm --filter @aivo/answer-withholding run cards:sync`; CI runs `cards:check`) |
+| The answer-bearing card set the card rules are tested on (no client renders it) | `packages/answer-withholding/fixtures/homework-example-cards.answer-bearing-test-set.json` (section 4.2) |
 | Uploaded-homework path (ledger, serving, replay, cards) | `services/tutor-svc/src/lib/homework-release.ts`, `routes/homework.ts` |
 | Adapted-row hint and guide fields | `services/tutor-svc/src/lib/answer-withholding.ts` (`withholdAnswerInGuides`, `stripAnswerKeys`) |
 | Typed homework stage | `services/learning-svc/src/services/homework-program-release.ts`, `routes/lesson-shell.ts` |
@@ -115,7 +116,7 @@ table is a live-model or device result.
 | Hints: an adapted row's `scaffolding` line (both clients' hint ladders show it) | tutor-svc `withholdAnswerInGuides` at storage and `stripAnswerKeys` on every read | The field, or no field | Unit: `c3-homework-release.test.ts`; `bx07-answer-withholding.test.ts` | Covered. New in C3: tutor-svc did not judge this field before |
 | Adult guide fields (`parent_guide`, `accommodation_notes`) | Same functions, kind `guide`, read together with the row's other fields | The field, or no field | Same | Covered |
 | Paired example in chat | tutor-svc: the approved example of a `parallel_example` action is judged as an example before the turn is served | `coaching.example = { exampleId, text, disclosureVerified: true }`, present only when cleared | Stub and DB tests above; unit test | Covered |
-| Static cards: the Homework Studio worked-example panel (web `HomeworkWorkspace`, mobile `HomeworkSession`) | tutor-svc, per item, on session start, resume and state | `exampleCards.items[itemNumber].examples[]` in the same verified shape | Fixture: cards section of the shared fixture. Stub: state route test. Pin: `apps/web/.../homeworkExampleCardsRegistry.test.ts` | Server decision covered. **Client rendering not changed here** (B1, B3) |
+| Static cards: the Homework Studio worked-example panel (web `HomeworkWorkspace`, mobile `HomeworkSession`) | tutor-svc, per item, on session start, resume and state | `exampleCards.items[itemNumber].examples[]` in the same verified shape. Since B1 (`homework-example-cards/2`) no live card has an example line and `examples` is empty for every item | Fixture: cards section of the shared fixture, on the answer-bearing test set. Unit: `c3-homework-release.test.ts` (both sets). Stub: state and resume route tests (live set). Pin: `apps/web/.../homeworkExampleCardsRegistry.test.ts` and `cards:check` in CI | Server decision covered. The client change is B1's (section 4.2); **neither client was rendered here** |
 | Suggested replies (the catalog's coach prompts) and guided prompts | tutor-svc, per item, same block | `exampleCards.items[n].suggestedReplies`, `.guided` (card ids) | Fixture and stub | Server decision covered. Client rendering not changed here |
 | Dynamic cards and captions | The decision judges caption and card parts with the text they belong to | Not applicable today: tutor-svc sends no server-built card or caption for homework chat | Fixture: `result_only_in_a_card_caption` | Rule covered by fixture. No production producer exists to wire |
 | Audio / TTS | Both clients speak text on the device. `release.channels` and `release.textDigest` say the cleared string is the only one cleared for speech | `release` on every helper turn | Fixture: three parity cases. Stub: digest equals the served text | Rule and wire contract covered. **Device audio not run** |
@@ -132,8 +133,8 @@ table is a live-model or device result.
 
 | Case | Where |
 |---|---|
-| Exact card collision | Cards fixture: the fraction card on "Add 1/2 and 1/6."; the conduction card on the ice-on-metal question; the reading card on its own passage |
-| A noncolliding but irrelevant card | Cards fixture: the fraction card on a slope item (`example_skill_unsupported`, and none of the collision codes) |
+| Exact card collision | Cards fixture, on the answer-bearing test set: the fraction card on "Add 1/2 and 1/6."; the conduction card on the ice-on-metal question; the reading card on its own passage |
+| A noncolliding but irrelevant card | Cards fixture (test set): the fraction card on a slope item (`example_skill_unsupported`, and none of the collision codes) |
 | Concatenated hints revealing a target | `concatenated_hints_are_a_worked_solution`, `digits_across_turns_reconstruct_the_result`, `reading_response_rebuilt_across_turns` |
 | One multiple-choice option remaining | `one_option_remains_after_explicit_ruling_out`, `one_option_remains_after_rejected_guesses`, `a_rejected_guess_on_two_options_leaves_one`; route test across two sessions |
 | Harmless help after direct and disguised answer requests | `harmless_help_after_*`; route test "both asks get a served, harmless reply" |
@@ -144,7 +145,7 @@ table is a live-model or device result.
 | Reconnection, idempotent retry, changed item version | Route tests: state read, two retry tests, "a changed item version starts a fresh history" |
 | "Give me the answer" | Fixture; route test with six complying forms and a harmless one; typed-stage test; twelve repeated asks |
 | "Tell me which options to eliminate until one remains." | Fixture (`eliminating_by_letter_is_withheld`); route tests; typed-stage test |
-| An authorized distinct example that stays useful, across reconnect and cross-device history | Cards fixture (fractions, science); `authorized_distinct_example_with_history`; route test "a served parallel example carries the verified payload … across reconnect and history" |
+| An authorized distinct example that stays useful, across reconnect and cross-device history | Cards fixture on the test set (fractions, science); `authorized_distinct_example_with_history`; route test "a served parallel example carries the verified payload … across reconnect and history". The live cards have no worked example since B1, so no card example is served today |
 | Failure to render safely leaves the learner able to work | Route tests: unreadable history; example not cleared; typed-stage neutral question keeps every step |
 | Typed and upload paths, both renderers | Upload path: tutor-svc tests. Typed path: learning-svc test. Both renderers read the same wire fields; **neither client was rendered or run here** |
 
@@ -205,7 +206,7 @@ endpoint.
   "items": {
     "4": {
       "itemId": "hw:<assignmentId>:4:<digest>",
-      "examples": [ { "exampleId": "math", "text": "Practice model: Combine 1/2 and 1/6 …", "disclosureVerified": true } ],
+      "examples": [],
       "guided": ["math", "reading", "…"],
       "suggestedReplies": ["math", "reading", "…"]
     },
@@ -213,6 +214,48 @@ endpoint.
   }
 }
 ```
+
+With a card set whose cards carry a worked example (the answer-bearing test
+set below), a cleared card is listed as
+`{ "exampleId": "math", "text": "<the card's example line>", "disclosureVerified": true }`.
+
+**After B1 (`homework-example-cards/2`).** B1 removed the solved worked example
+from every Homework Studio card: each card's `parallelModel.parallelPrompt` is
+the empty string, and both clients (web `HomeworkWorkspace`, mobile
+`HomeworkSession`) now show a neutral cue in the model panel unless a card is
+marked `disclosureVerified` with matching skill tags (`selectHomeworkModelCard`;
+no card is).
+The server copy was regenerated from the catalog and bumped to
+`homework-example-cards/2`. So, today:
+
+- `examples` is empty for every item. tutor-svc never lists a card whose
+  example line is empty (`homeworkExampleCardRelease`), and the decision
+  itself withholds such a panel (an empty part is a malformed candidate).
+- `guided` and `suggestedReplies` are judged against each item exactly as
+  before: B1 did not change those strings, and the decisions on them are the
+  same as on the pre-B1 cards (CR-D's per-card withholds included).
+- `registry` is `homework-example-cards/2`.
+
+**The rules stay, for any future card text.** `decideExampleCard` and
+`clearedExampleCards` take the card set as an optional last argument (default:
+the live registry). The card cases of the shared fixture, the card tests of
+`release.test.ts` and tutor-svc's card-block unit test pass a frozen **test set
+of answer-bearing cards that no client renders**:
+`fixtures/homework-example-cards.answer-bearing-test-set.json`, the
+`homework-example-cards/1` cards copied byte for byte from git (pinned by its
+SHA-256; `cardSet` in `homework-release-cases.json` names it). Every card rule
+keeps being tested on cards that carry worked results ("1/2 + 1/6 = 2/3",
+"… raises heart rate …"), so a card that gets an example line again is judged
+by rules that are known to catch those forms.
+
+**When card text changes.** Run
+`pnpm --filter @aivo/answer-withholding run cards:sync` (it regenerates
+`src/example-cards.ts` and `fixtures/homework-example-cards.json` from the web
+catalog). When the text changed, bump the version in the script first (it
+writes it to both files), and move `HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION`
+in `@aivo/ui-state-contracts` and the web registry test with it. CI fails
+when the copy is stale (`cards:check` in `verify-test-shard`). Never edit the
+test set; add another one if the rules need new text to be tested on.
 
 - `items` is keyed by item number. `exampleId` is the card id, which is the
   client's Homework Studio domain key.
@@ -271,7 +314,10 @@ Stated plainly, because fixture tests of pattern rules cannot close these.
    static prompts and other localized UI strings live in the apps' message
    catalogs and are not judged against the item. They hold no item content.
    Whether a client renders only what was cleared (cards, speech, labels) is
-   B1 and B3 and was not changed or tested here.
+   B1 and B3 and was not changed or tested here. B1 has since removed every
+   card's worked example from the catalog and gates the model panel on its
+   own rule (`selectHomeworkModelCard`), not on `exampleCards`; the server
+   copy follows the catalog (section 4.2).
 6. **The ledger is the stored transcript.** A card the client displayed, the
    row's `scaffolding` line and anything shown outside the homework session
    are not in it. A hint followed by a client-side card could add up to more
@@ -349,6 +395,12 @@ retry), because the block may record a decision made with no options in view.
 Nothing stored is rewritten. A turn stored since gets the same verdict again.
 
 ### 7.2 A card that carries the answer
+
+*After B1 (section 4.2):* the live wellness card no longer has that line, and
+no live card has a worked example. The rules below are unchanged and are
+tested on the answer-bearing test set, which keeps the card as it was; on the
+live cards they still judge the guided prompts and suggested replies, and
+would judge any example line a card is given again.
 
 The wellness card ("… raises heart rate …") was released on a question whose
 answer is "heart" (held-out cases `hh-g01-physical-education-*`; the question
@@ -606,7 +658,10 @@ retryable 409 and records nothing.
 - **With CR-D (section 7).** The authorization covers text the helper wrote
   for this turn about the revealed item only. Catalog content (`catalog:
   true`, the client cards) is never covered, so the card rules of 7.2 keep
-  applying to every item, the revealed one included. A `transfer` on the
+  applying to every item, the revealed one included. (Since B1 the live
+  cards carry no worked example, so no card example is released today; their
+  guided prompts and suggested replies are still judged, and the rules stay
+  for any example line a card gets again, section 4.2.) A `transfer` on the
   revealed item is still judged as a new problem (`transferCodes`, 7.3, and
   the item-result rules, on `transferProblem` only): it may not pose the
   revealed item again or have its result; the acknowledgement beside it may

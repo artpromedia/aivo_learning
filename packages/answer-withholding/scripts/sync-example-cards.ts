@@ -7,9 +7,15 @@
  * catalog. Run it after any change to a card's learner-facing text, and bump
  * HOMEWORK_EXAMPLE_CARDS_VERSION when the text changes:
  *
- *   pnpm --filter @aivo/answer-withholding exec tsx scripts/sync-example-cards.ts [--check]
+ *   pnpm --filter @aivo/answer-withholding run cards:sync    (writes both files)
+ *   pnpm --filter @aivo/answer-withholding run cards:check   (CI: ci.yml verify-test-shard)
  *
  * `--check` exits 1 when either file is out of date and writes nothing.
+ *
+ * Only the live registry is generated here. The card rules are tested on a
+ * frozen set of answer-bearing cards no client renders
+ * (fixtures/homework-example-cards.answer-bearing-test-set.json), which this
+ * script never touches.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";

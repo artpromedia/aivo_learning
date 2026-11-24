@@ -24,7 +24,10 @@
  *   - an idempotent retry and a state read are replays: stored turns are
  *     served only as released; learner turns are returned as stored;
  *   - a served parallel example comes with the verified `coaching.example`
- *     payload, and the example-card decision of a session uses the same shape;
+ *     payload, and the example-card decision of a session uses the same shape
+ *     (with the live cards, homework-example-cards/2, no card has an example
+ *     line, so no item is offered one; the card rules are tested on an
+ *     answer-bearing test set in c3-homework-release.test.ts and the package);
  *   - nothing here puts a reason code or a key in a client response.
  */
 import { test, describe, before, after, beforeEach } from "node:test";
@@ -549,6 +552,7 @@ describe("C3 homework release decision — routes (stubbed ai-svc, no model)", (
     assert.deepEqual(Object.keys(cards).sort(), ["fallback", "items", "registry", "version"]);
     assert.equal(cards.version, "homework-release/1");
     assert.equal(cards.registry, HOMEWORK_EXAMPLE_CARDS_VERSION);
+    assert.equal(cards.registry, "homework-example-cards/2", "the client is told the live card set, which has no worked examples");
     assert.deepEqual(cards.fallback, { kind: "neutral_question", text: LADDER_LINES.en.reread });
     assert.deepEqual(Object.keys(cards.items).sort(), ["1", "2", "3", "4"]);
     for (const item of Object.values<any>(cards.items)) {
@@ -559,14 +563,15 @@ describe("C3 homework release decision — routes (stubbed ai-svc, no model)", (
       }
     }
     assert.equal(cards.items["1"].itemId, ITEM_ID);
-    const cardIds = (n: string): string[] => cards.items[n].examples.map((e: any) => e.exampleId);
-    // "Add 1/2 and 1/6." — the fraction card works that very sum: not cleared.
-    assert.ok(!cardIds("3").includes("math"));
-    // "Add 3/4 and 1/8." — the same skill on different fractions: cleared, and useful.
-    assert.ok(cardIds("4").includes("math"));
-    assert.match(cards.items["4"].examples.find((e: any) => e.exampleId === "math").text, /1\/2 and 1\/6/);
-    // "What is 6 × 7?" — not a fraction item: the fraction card is irrelevant.
-    assert.ok(!cardIds("1").includes("math"));
+    // B1: no live card carries a worked example, so no item is offered one,
+    // and no entry with an empty text is ever sent. (Which card WOULD be
+    // cleared — not the fraction card on "Add 1/2 and 1/6.", the fraction
+    // card on "Add 3/4 and 1/8." — is tested on the answer-bearing test set
+    // in c3-homework-release.test.ts.)
+    for (const n of ["1", "2", "3", "4"]) assert.deepEqual(cards.items[n].examples, [], `item ${n}`);
+    // The cards' questions for the learner are still judged per item and offered.
+    assert.ok(cards.items["4"].guided.includes("math") && cards.items["4"].suggestedReplies.includes("math"));
+    assert.ok(cards.items["3"].guided.includes("math") && cards.items["3"].suggestedReplies.includes("math"));
     assertNoCodesOrKeys(res.body);
   });
 
@@ -590,7 +595,11 @@ describe("C3 homework release decision — routes (stubbed ai-svc, no model)", (
     assert.equal(body.messages[1].release.verdict, "neutral_cue");
     assert.ok(!res.body.includes("The answer is 42."));
     assert.deepEqual(Object.keys(body.exampleCards.items).sort(), ["1", "2", "3", "4"]);
-    assert.ok(body.exampleCards.items["4"].examples.some((e: any) => e.exampleId === "math" && e.disclosureVerified === true));
+    assert.equal(body.exampleCards.registry, "homework-example-cards/2");
+    // The resumed session gets the same per-item block as a state read: with
+    // the live cards no worked example, the cards' questions still cleared.
+    assert.deepEqual(body.exampleCards.items["4"].examples, []);
+    assert.ok(body.exampleCards.items["4"].guided.includes("math") && body.exampleCards.items["4"].suggestedReplies.includes("math"));
     assertNoCodesOrKeys(res.body);
   });
 

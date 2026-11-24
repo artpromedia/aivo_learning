@@ -44,6 +44,7 @@ import {
   releaseOrNeutralCue,
   type DisplayedHint,
   type ExampleCardPresentation,
+  type HomeworkExampleCard,
   type ReleaseChannel,
   type ReleaseDecision,
   type ReleaseItem,
@@ -383,32 +384,46 @@ export function releaseTranscriptView(
 
 export interface ClientExampleCardRelease {
   version: typeof RELEASE_VERSION;
-  /** The card set these decisions are about; a client whose catalog is another set shows the fallback. */
-  registry: typeof HOMEWORK_EXAMPLE_CARDS_VERSION;
+  /**
+   * The card set these decisions are about (live: HOMEWORK_EXAMPLE_CARDS_VERSION);
+   * a client whose catalog is another set shows the fallback.
+   */
+  registry: string;
   /** What to show in place of a card that is not cleared: a reviewed question, never an example. */
   fallback: { kind: "neutral_question"; text: string };
   /**
    * Per item number: the item id (owner + version) the decisions are for;
    * `examples` — the worked-example cards cleared for the item, each in the
    * same verified shape a chat turn's paired example has (`exampleId` is the
-   * card id, `text` the card's example line as the server holds it); and
+   * card id, `text` the card's example line as the server holds it, never
+   * empty: a card with no example line is not offered as an example); and
    * the card ids whose guided prompts and suggested replies are cleared. A
    * card that is not listed is not shown, spoken or labelled for that item.
+   * With homework-example-cards/2 (B1) no card has an example line, so
+   * `examples` is empty for every item.
    */
   items: Record<string, { itemId: string; examples: VerifiedExample[]; guided: string[]; suggestedReplies: string[] }>;
 }
+
+/** A card set and the version that names it (the version is part of the cache key: one version, one text). */
+export interface ExampleCardSet {
+  version: string;
+  cards: readonly HomeworkExampleCard[];
+}
+/** The registry clients render; what every route reads. */
+export const LIVE_EXAMPLE_CARD_SET: ExampleCardSet = { version: HOMEWORK_EXAMPLE_CARDS_VERSION, cards: HOMEWORK_EXAMPLE_CARDS };
 
 /** Decisions are a pure function of the item and its key; a small cache keeps a 20-item worksheet cheap to re-read. */
 const CARD_CACHE_MAX = 512;
 const cardCache = new Map<string, Record<ExampleCardPresentation, string[]>>();
 
-function cachedClearedCards(item: ReleaseItem, locale: string | null): Record<ExampleCardPresentation, string[]> {
+function cachedClearedCards(item: ReleaseItem, locale: string | null, cardSet: ExampleCardSet): Record<ExampleCardPresentation, string[]> {
   const key = createHash("sha256")
-    .update(JSON.stringify([RELEASE_VERSION, HOMEWORK_EXAMPLE_CARDS_VERSION, item.itemId, item.problemText ?? "", item.expectedAnswer ?? "", item.choices ?? [], locale ?? ""]), "utf8")
+    .update(JSON.stringify([RELEASE_VERSION, cardSet.version, item.itemId, item.problemText ?? "", item.expectedAnswer ?? "", item.choices ?? [], locale ?? ""]), "utf8")
     .digest("hex");
   const hit = cardCache.get(key);
   if (hit) return hit;
-  const cleared = clearedExampleCards(item, locale);
+  const cleared = clearedExampleCards(item, locale, cardSet.cards);
   if (cardCache.size >= CARD_CACHE_MAX) cardCache.delete(cardCache.keys().next().value as string);
   cardCache.set(key, cleared);
   return cleared;
@@ -420,15 +435,27 @@ function cachedClearedCards(item: ReleaseItem, locale: string | null): Record<Ex
  * relevant to it and distinct from it. `items` are the stored rows WITH
  * their keys; only card ids and item ids leave here. Never throws — a card
  * that cannot be judged is not cleared.
+ *
+ * A card whose example line is empty is never listed in `examples`, whatever
+ * the decision on its panel: there is no worked example to offer. Its guided
+ * prompts and suggested replies are judged as for any card. `cardSet`
+ * defaults to the live registry; tests pass the answer-bearing test set.
  */
 export function homeworkExampleCardRelease(
   items: readonly CoachingItem[],
-  input: { assignmentId: string | null | undefined; sessionId: string; locale?: string | null; record?: boolean },
+  input: {
+    assignmentId: string | null | undefined;
+    sessionId: string;
+    locale?: string | null;
+    record?: boolean;
+    cardSet?: ExampleCardSet;
+  },
 ): ClientExampleCardRelease {
   const locale = input.locale ?? null;
+  const cardSet = input.cardSet ?? LIVE_EXAMPLE_CARD_SET;
   const block: ClientExampleCardRelease = {
     version: RELEASE_VERSION,
-    registry: HOMEWORK_EXAMPLE_CARDS_VERSION,
+    registry: cardSet.version,
     fallback: { kind: "neutral_question", text: ladderStep("reread", { problemText: null, locale }) },
     items: {},
   };
@@ -440,17 +467,20 @@ export function homeworkExampleCardRelease(
       cleared = cachedClearedCards(
         { itemId, problemText: item.text, expectedAnswer: item.expectedAnswer ?? null, choices: item.choices ?? null },
         locale,
+        cardSet,
       );
     } catch {
       cleared = { example: [], guided: [], suggestedReplies: [] };
     }
-    if (input.record) recordReleaseOutcome("card_static", cleared.example.length > 0 ? "release" : "withhold");
+    const examples = cleared.example.flatMap((cardId) => {
+      const card = cardSet.cards.find((c) => c.cardId === cardId);
+      const text = typeof card?.example.parallelPrompt === "string" ? card.example.parallelPrompt : "";
+      return text.trim() ? [{ exampleId: cardId, text, disclosureVerified: true as const }] : [];
+    });
+    if (input.record) recordReleaseOutcome("card_static", examples.length > 0 ? "release" : "withhold");
     block.items[item.itemNumber] = {
       itemId,
-      examples: cleared.example.flatMap((cardId) => {
-        const card = HOMEWORK_EXAMPLE_CARDS.find((c) => c.cardId === cardId);
-        return card ? [{ exampleId: cardId, text: card.example.parallelPrompt, disclosureVerified: true as const }] : [];
-      }),
+      examples,
       guided: [...cleared.guided],
       suggestedReplies: [...cleared.suggestedReplies],
     };

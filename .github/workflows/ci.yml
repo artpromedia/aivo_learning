@@ -827,6 +827,25 @@ jobs:
           echo "pnpm turbo test --continue=dependencies-successful ${args[*]}"
           pnpm turbo test --continue=dependencies-successful "${args[@]}"
 
+      # The release decision judges the Homework Studio cards as the server
+      # holds them (packages/answer-withholding src/example-cards.ts and
+      # fixtures/homework-example-cards.json), generated from the web catalog
+      # (apps/web homeworkStudioModel.ts). Run on the shard that tests
+      # @aivo/answer-withholding, outside turbo: the catalog is not an input
+      # of that package's cached test task. Fails when either copy is stale.
+      - name: Server example-card copy matches the web catalog (answer-withholding)
+        if: ${{ !cancelled() }}
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          args_text="$(node scripts/ci/workspace-shards.mjs test-args "${SHARD}")"
+          if ! grep -qx -- "--filter=@aivo/answer-withholding" <<<"${args_text}"; then
+            echo "shard ${SHARD}: @aivo/answer-withholding is tested on another shard"
+            exit 0
+          fi
+          pnpm --filter @aivo/answer-withholding run cards:check
+
   # Fail-closed fan-in under the job name the candidate-evidence policy and
   # the staging deploy's verify-candidate-ci gate require: it cannot succeed
   # unless all four web shards and every workspace shard concluded success

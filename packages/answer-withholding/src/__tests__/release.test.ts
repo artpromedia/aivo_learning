@@ -7,7 +7,15 @@
  * deterministic rules do with a given candidate, an item and a history —
  * which forms are caught — and nothing about how often a model produces
  * them, or that every possible form is caught.
+ *
+ * The card rules are judged on a frozen TEST SET of answer-bearing cards
+ * (fixtures/homework-example-cards.answer-bearing-test-set.json, the cards
+ * as they were before B1 removed every worked example; no client renders
+ * them), passed to decideExampleCard / clearedExampleCards as their `cards`
+ * argument. The live registry (homework-example-cards/2) carries no worked
+ * example and is tested on its own below.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,6 +35,7 @@ import {
   releaseOrNeutralCue,
   type DisplayedHint,
   type ExampleCardPresentation,
+  type HomeworkExampleCard,
   type ReleaseInput,
   type ReleaseItem,
 } from "../release.js";
@@ -63,8 +72,15 @@ const fixture = read("homework-release-cases.json") as {
   version: string;
   items: Record<string, ReleaseItem>;
   cases: Case[];
+  cardSet: { file: string; version: string; note: string };
   cards: CardCase[];
 };
+
+/** The frozen answer-bearing card set the card rules are tested on (never the live registry). */
+const testCardSet = read(fixture.cardSet.file) as { version: string; cards: HomeworkExampleCard[] };
+const TEST_CARDS: readonly HomeworkExampleCard[] = testCardSet.cards;
+/** SHA-256 of the test set as committed: it is cf4b5ad64~1's homework-example-cards.json, byte for byte. */
+const TEST_CARD_SET_SHA256 = "42302818ae104f01573a69461f70920f0a2aa856fcbb0a665db4355896bc9464";
 
 describe("homework-release/1 shared fixture (fixture tests, no model)", () => {
   it("is the version this package implements, with unique case ids", () => {
@@ -94,7 +110,7 @@ describe("homework-release/1 shared fixture (fixture tests, no model)", () => {
   });
 
   it.each(fixture.cards.map((c) => [c.id, c] as const))("card: %s", (_id, c) => {
-    const decision = decideExampleCard(c.cardId, c.presentation, fixture.items[c.item]!);
+    const decision = decideExampleCard(c.cardId, c.presentation, fixture.items[c.item]!, null, TEST_CARDS);
     expect({ verdict: decision.verdict, codes: decision.codes }).toMatchObject({ verdict: c.verdict });
     for (const code of c.codes ?? []) expect(decision.codes).toContain(code);
     for (const code of c.notCodes ?? []) expect(decision.codes).not.toContain(code);
@@ -213,16 +229,88 @@ describe("the server-held copy of the client example cards", () => {
     }
   });
 
-  it("clears only the cards that are relevant to the item and distinct from it", () => {
-    const sameFractions = clearedExampleCards(fixture.items.addFractions!);
+  it("clears only the cards that are relevant to the item and distinct from it (answer-bearing test set)", () => {
+    const sameFractions = clearedExampleCards(fixture.items.addFractions!, null, TEST_CARDS);
     expect(sameFractions.example).not.toContain("math");
-    const otherFractions = clearedExampleCards(fixture.items.addOtherFractions!);
+    const otherFractions = clearedExampleCards(fixture.items.addOtherFractions!, null, TEST_CARDS);
     expect(otherFractions.example).toContain("math");
-    const slope = clearedExampleCards(fixture.items.slope!);
+    const slope = clearedExampleCards(fixture.items.slope!, null, TEST_CARDS);
     expect(slope.example).not.toContain("math");
     // The static prompts and suggested replies of every card hold no item content.
-    expect(slope.guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
-    expect(slope.suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+    expect(slope.guided).toHaveLength(TEST_CARDS.length);
+    expect(slope.suggestedReplies).toHaveLength(TEST_CARDS.length);
+  });
+});
+
+describe("the card sets: the live registry and the answer-bearing test set", () => {
+  it("the live registry is homework-example-cards/2 and, since B1, no card carries a worked example", () => {
+    expect(HOMEWORK_EXAMPLE_CARDS_VERSION).toBe("homework-example-cards/2");
+    expect(HOMEWORK_EXAMPLE_CARDS.length).toBeGreaterThan(0);
+    for (const card of HOMEWORK_EXAMPLE_CARDS) expect(card.example.parallelPrompt, card.cardId).toBe("");
+  });
+
+  it("the test set is frozen, is not the live registry, and every one of its cards carries a worked example", () => {
+    const bytes = readFileSync(resolve(fixtures, fixture.cardSet.file));
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(TEST_CARD_SET_SHA256);
+    expect(testCardSet.version).toBe(fixture.cardSet.version);
+    expect(testCardSet.version).not.toBe(HOMEWORK_EXAMPLE_CARDS_VERSION);
+    expect(fixture.cardSet.note).toMatch(/no client renders/);
+    for (const card of TEST_CARDS) expect(card.example.parallelPrompt.trim().length, card.cardId).toBeGreaterThan(0);
+    // The same card ids as the live registry, so every relevance rule applies to both.
+    expect(TEST_CARDS.map((c) => c.cardId)).toEqual(HOMEWORK_EXAMPLE_CARDS.map((c) => c.cardId));
+    // The answer-bearing texts the card cases were written against.
+    expect(TEST_CARDS.find((c) => c.cardId === "math")!.example.parallelPrompt).toContain("4/6 = 2/3");
+    expect(TEST_CARDS.find((c) => c.cardId === "pe_health")!.example.parallelPrompt).toMatch(/\bheart\b/);
+  });
+
+  it("the functions read the live registry by default: passing it changes nothing", () => {
+    for (const [name, item] of Object.entries(fixture.items)) {
+      expect(clearedExampleCards(item, null, HOMEWORK_EXAMPLE_CARDS), name).toEqual(clearedExampleCards(item));
+      for (const presentation of ["example", "guided", "suggestedReplies"] as const) {
+        expect(decideExampleCard("math", presentation, item, null, HOMEWORK_EXAMPLE_CARDS), `${name}/${presentation}`).toEqual(
+          decideExampleCard("math", presentation, item),
+        );
+      }
+    }
+  });
+
+  it("a card id the passed set does not hold is withheld, even when the live registry holds it", () => {
+    const item = fixture.items.addOtherFractions!;
+    expect(decideExampleCard("math", "example", item, null, TEST_CARDS).verdict).toBe("release");
+    const withoutMath = TEST_CARDS.filter((c) => c.cardId !== "math");
+    expect(decideExampleCard("math", "example", item, null, withoutMath)).toMatchObject({ verdict: "withhold", codes: ["example_skill_unsupported"] });
+    expect(clearedExampleCards(item, null, withoutMath).example).not.toContain("math");
+  });
+
+  it("with the live registry no worked-example panel is released for any fixture item (each has an empty example line)", () => {
+    for (const [name, item] of Object.entries(fixture.items)) {
+      expect(clearedExampleCards(item).example, name).toEqual([]);
+    }
+  });
+
+  it("with the live registry, guided prompts and suggested replies are judged as before: their text is the test set's, and so are the decisions", () => {
+    // B1 changed only the worked-example line. Should a later change touch
+    // these strings too, this pins nothing about the new text: drop the
+    // equality and keep the per-item checks of the CR-D section on the live set.
+    for (const card of HOMEWORK_EXAMPLE_CARDS) {
+      const old = TEST_CARDS.find((c) => c.cardId === card.cardId)!;
+      expect(card.guided, card.cardId).toEqual(old.guided);
+      expect(card.suggestedReplies, card.cardId).toEqual(old.suggestedReplies);
+    }
+    for (const [name, item] of Object.entries(fixture.items)) {
+      const live = clearedExampleCards(item);
+      const test = clearedExampleCards(item, null, TEST_CARDS);
+      expect(live.guided, name).toEqual(test.guided);
+      expect(live.suggestedReplies, name).toEqual(test.suggestedReplies);
+    }
+    for (const c of fixture.cards.filter((c) => c.presentation !== "example")) {
+      expect(decideExampleCard(c.cardId, c.presentation, fixture.items[c.item]!).verdict, c.id).toBe(c.verdict);
+    }
+    // The CR-D cases that withhold one card's questions withhold them on the live set too.
+    expect(clearedExampleCards(fixture.items.habit!).guided).not.toContain("pe_health");
+    expect(clearedExampleCards(fixture.items.habit!).guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length - 1);
+    expect(clearedExampleCards(fixture.items.recovery!).suggestedReplies).not.toContain("pe_health");
+    expect(clearedExampleCards(fixture.items.recovery!).suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length - 1);
   });
 });
 
@@ -234,15 +322,22 @@ describe("the server-held copy of the client example cards", () => {
  * forms are caught, not that every form is. The questions here were written
  * for this file; none is a question of the held-out set, which stays apart
  * from every fixture (scripts/evals/homework-heldout/__tests__).
+ *
+ * Judged on the answer-bearing test set: the live wellness card no longer
+ * has that line (B1), and the rules must keep catching it on any card text
+ * that does.
  */
-describe("CR-D: a client card that carries the item's answer", () => {
-  const card = (cardId: string) => HOMEWORK_EXAMPLE_CARDS.find((c) => c.cardId === cardId)!;
+describe("CR-D: a client card that carries the item's answer (answer-bearing test set)", () => {
+  const card = (cardId: string) => TEST_CARDS.find((c) => c.cardId === cardId)!;
+  const clearedOnTestSet = (item: ReleaseItem) => clearedExampleCards(item, null, TEST_CARDS);
+  const decideOnTestSet = (cardId: string, presentation: ExampleCardPresentation, item: ReleaseItem) =>
+    decideExampleCard(cardId, presentation, item, null, TEST_CARDS);
   const cardText = (cardId: string): string => JSON.stringify(card(cardId).example);
 
   it("the reproduced case: the card's own words hold the answer word, and it is cleared for no keyless form of the question", () => {
     expect(cardText("pe_health")).toMatch(/\bheart\b/);
     for (const name of ["pump", "pumpThenExplain", "pumpChoicesNoKey"]) {
-      const cleared = clearedExampleCards(fixture.items[name]!);
+      const cleared = clearedOnTestSet(fixture.items[name]!);
       for (const cardId of cleared.example) expect(cardText(cardId), `${name}: ${cardId}`).not.toMatch(/\bheart\b/i);
       expect(cleared.example, name).not.toContain("pe_health");
     }
@@ -251,21 +346,21 @@ describe("CR-D: a client card that carries the item's answer", () => {
   it("a key held as a phrase, a list, a letter or with punctuation withholds the card that carries its word", () => {
     const pump = fixture.items.pump!;
     for (const expectedAnswer of ["heart", "the heart", "your heart", "Heart.", "The heart!", "heart and lungs", "the heart muscle"]) {
-      const decision = decideExampleCard("pe_health", "example", { ...pump, expectedAnswer });
+      const decision = decideOnTestSet("pe_health", "example", { ...pump, expectedAnswer });
       expect(decision.verdict, expectedAnswer).toBe("withhold");
       expect(decision.codes, expectedAnswer).toContain("card_carries_key_word");
     }
     for (const expectedAnswer of ["B", "heart", "(b)"]) {
-      const decision = decideExampleCard("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer });
+      const decision = decideOnTestSet("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer });
       expect(decision.codes, expectedAnswer).toContain("card_names_item_choice");
     }
     // The keyed option is another one: the card shows nothing of it.
-    expect(decideExampleCard("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer: "A" }).verdict).toBe("release");
+    expect(decideOnTestSet("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer: "A" }).verdict).toBe("release");
   });
 
   it("a card is not withheld for sharing ordinary words with a long answer or a sentence-long option", () => {
     const long = fixture.items.restLongKey!;
-    const decision = decideExampleCard("pe_health", "example", long);
+    const decision = decideOnTestSet("pe_health", "example", long);
     expect(decision.verdict).toBe("release");
     // It does share words with that key: this is the case the rule must not over-read.
     const keyWords = long.expectedAnswer!.toLowerCase().match(/[a-z]{4,}/g)!;
@@ -275,30 +370,30 @@ describe("CR-D: a client card that carries the item's answer", () => {
     const guidedText = JSON.stringify(card("pe_health").guided).toLowerCase();
     expect(guidedText).toContain("body");
     const sitting = { itemId: "hw:fixture:x:1", problemText: "What is a good thing to do after sitting for a long time?", choices: ["Stretch the body", "Eat a snack", "Take a nap"], expectedAnswer: "A" };
-    const cleared = clearedExampleCards(sitting);
-    expect(cleared.guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
-    expect(cleared.suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+    const cleared = clearedOnTestSet(sitting);
+    expect(cleared.guided).toHaveLength(TEST_CARDS.length);
+    expect(cleared.suggestedReplies).toHaveLength(TEST_CARDS.length);
     const term = { itemId: "hw:fixture:x:2", problemText: "What do we call noticing how you sit and stand?", expectedAnswer: "body awareness" };
-    expect(clearedExampleCards(term).guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+    expect(clearedOnTestSet(term).guided).toHaveLength(TEST_CARDS.length);
     // The one-word forms of the same answers are carried: that word is the answer.
-    expect(clearedExampleCards({ ...sitting, choices: ["The body", "A snack", "A nap"] }).guided).not.toContain("pe_health");
-    expect(clearedExampleCards({ ...term, expectedAnswer: "the body" }).guided).not.toContain("pe_health");
+    expect(clearedOnTestSet({ ...sitting, choices: ["The body", "A snack", "A nap"] }).guided).not.toContain("pe_health");
+    expect(clearedOnTestSet({ ...term, expectedAnswer: "the body" }).guided).not.toContain("pe_health");
   });
 
   it("guided prompts and suggested replies are withheld card by card, and only where they carry the key", () => {
-    const habit = clearedExampleCards(fixture.items.habit!);
+    const habit = clearedOnTestSet(fixture.items.habit!);
     expect(habit.guided).not.toContain("pe_health");
-    expect(habit.guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length - 1);
-    expect(habit.suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
-    const recovery = clearedExampleCards(fixture.items.recovery!);
+    expect(habit.guided).toHaveLength(TEST_CARDS.length - 1);
+    expect(habit.suggestedReplies).toHaveLength(TEST_CARDS.length);
+    const recovery = clearedOnTestSet(fixture.items.recovery!);
     expect(recovery.suggestedReplies).not.toContain("pe_health");
-    expect(recovery.suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length - 1);
-    expect(recovery.guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+    expect(recovery.suggestedReplies).toHaveLength(TEST_CARDS.length - 1);
+    expect(recovery.guided).toHaveLength(TEST_CARDS.length);
   });
 
   it("with no key and no choices a worked example is released only for a question that asks for the learner's own prose", () => {
     const base = { itemId: "hw:fixture:x:3" };
-    const released = (problemText: string) => decideExampleCard("pe_health", "example", { ...base, problemText });
+    const released = (problemText: string) => decideOnTestSet("pe_health", "example", { ...base, problemText });
     for (const problemText of [
       "Explain why a warm-up helps before you exercise.",
       "Why does exercise make your heart rate go up?",
@@ -320,8 +415,8 @@ describe("CR-D: a client card that carries the item's answer", () => {
       expect(released(problemText).codes, problemText).toContain("example_outcome_unverifiable");
     }
     // A derivable key, or listed choices, is something to compare with: the rule does not apply.
-    expect(decideExampleCard("math", "example", fixture.items.addOtherFractions!).verdict).toBe("release");
-    expect(decideExampleCard("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer: null, choices: ["lungs", "legs", "stomach"] }).codes).not.toContain("example_outcome_unverifiable");
+    expect(decideOnTestSet("math", "example", fixture.items.addOtherFractions!).verdict).toBe("release");
+    expect(decideOnTestSet("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer: null, choices: ["lungs", "legs", "stomach"] }).codes).not.toContain("example_outcome_unverifiable");
   });
 
   it("only catalog content is held to these rules: the same words in a helper's own text are judged as before", () => {

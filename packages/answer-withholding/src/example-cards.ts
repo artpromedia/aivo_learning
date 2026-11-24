@@ -10,6 +10,14 @@
  *                     example, steps, note, organizer)
  *   guided            the guided prompts and the work-notes label/placeholder
  *   suggestedReplies  the coach prompts a learner can send with one tap
+ *
+ * Generated from the catalog by scripts/sync-example-cards.ts (run it, and
+ * bump the version, whenever a card's text changes; CI runs it with
+ * --check). Since homework-example-cards/2 (B1) no card carries a worked
+ * example: every `parallelPrompt` is empty, and tutor-svc offers no
+ * `exampleCards.items[n].examples` entry for a card without one. The card
+ * rules are tested on a frozen set of answer-bearing cards that no client
+ * renders (fixtures/homework-example-cards.answer-bearing-test-set.json).
  */
 export const HOMEWORK_EXAMPLE_CARDS_VERSION = "homework-example-cards/2";
 

@@ -1556,9 +1556,12 @@ export const FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE: HomeworkHelpReplyPayload 
 };
 
 /**
- * C3 — `exampleCards` as the session start / state responses carry it: for
- * item 1 the fraction card is cleared (a different pair of fractions); for
- * item 2 no worked-example card is (the client shows its neutral question).
+ * C3 — `exampleCards` as the session start / state responses carry it. With
+ * homework-example-cards/2 (B1) no card has a worked-example line, so no
+ * item lists an example (the client shows its neutral question); the cards'
+ * guided prompts and coach prompts are still cleared per item. An `examples`
+ * entry, when a future card set has one, has the shape of a chat turn's
+ * `coaching.example` (FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE).
  */
 export const FIXTURE_HOMEWORK_EXAMPLE_CARDS: HomeworkExampleCardReleasePayload = {
   version: "homework-release/1",
@@ -1567,13 +1570,7 @@ export const FIXTURE_HOMEWORK_EXAMPLE_CARDS: HomeworkExampleCardReleasePayload =
   items: {
     "1": {
       itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
-      examples: [
-        {
-          exampleId: "math",
-          text: "Practice model: Combine 1/2 and 1/6 by rewriting with a shared denominator of 6 → 3/6 + 1/6 = 4/6 = 2/3.",
-          disclosureVerified: true,
-        },
-      ],
+      examples: [],
       guided: ["math"],
       suggestedReplies: ["math"],
     },
