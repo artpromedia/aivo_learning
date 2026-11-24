@@ -6,6 +6,7 @@ import {
 } from '../core/lessonSequence';
 import { LessonWorkspaceScreen } from './LessonWorkspaceScreen';
 import { ScreenBrand, BrandProvided } from './AivoBrand';
+import { StudioStatusContent } from './StudioStatusScreen';
 import './Studio.css';
 export type {
   LessonSequenceScreenProps,
@@ -115,36 +116,13 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
             </div>
           </section>
         ) : (
-          <section className="aivo-served-status">
-            <h1>
-              {panel.status === 'idle'
-                ? ''
-                : panel.status === 'error'
-                  ? "Let's get this ready"
-                  : panel.status === 'advancing'
-                    ? 'Saving your place'
-                    : 'Opening your lesson'}
-            </h1>
-            <p role={panel.status === 'error' ? 'alert' : 'status'}>
-              {panel.status === 'idle'
-                ? 'Pick an assignment on Today to start.'
-                : panel.status === 'error'
-                  ? 'Your work is saved. Try again, or go back to Today.'
-                  : panel.status === 'advancing'
-                    ? 'Confirming your checked work…'
-                    : 'Getting your materials…'}
-            </p>
-            {panel.status === 'error' && panel.retryable && (
-              <button type="button" onClick={retry}>
-                Try again
-              </button>
-            )}
-            {onBack && (
-              <button type="button" onClick={onBack}>
-                {backLabel}
-              </button>
-            )}
-          </section>
+          <StudioStatusContent
+            status={panel.status === 'working' ? 'loading' : panel.status}
+            retryable={panel.status === 'error' && panel.retryable}
+            onRetry={panel.status === 'error' ? retry : undefined}
+            onBack={onBack}
+            backLabel={backLabel}
+          />
         )}
       </BrandProvided>
     </main>

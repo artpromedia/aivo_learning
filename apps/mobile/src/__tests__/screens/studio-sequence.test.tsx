@@ -13,6 +13,10 @@ jest.mock("@mobile/AppContext", () => ({
   }),
   useRouteIntent: () => mockRoute.current,
 }));
+jest.mock("@aivo/studio-slices/native", () => ({
+  StudioStatusScreen: ({ status }: { status: string }) =>
+    require("react").createElement(require("react-native").Text, { testID: `studio-status-${status}` }, status),
+}));
 jest.mock("../../screens/StudioSliceNative", () => ({
   StudioSliceNativeSequence: ({ sequence }: { sequence: { title: string } }) =>
     require("react").createElement(require("react-native").Text, { testID: "served-sequence" }, sequence.title),

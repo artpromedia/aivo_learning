@@ -1,13 +1,11 @@
-import { ScreenBrand } from './AivoBrand';
 import React from 'react';
-import { View, Text } from 'react-native';
 import { useServedLesson } from '../core/servedLesson';
 import {
   responseFits,
   type ServedLessonScreenProps,
 } from '../core/servedPresentation';
 import { LessonWorkspaceScreen } from './LessonWorkspaceScreen';
-import { Action, ui } from './StudioUI';
+import { StudioStatusScreen } from './StudioStatusScreen';
 export type { ServedLessonScreenProps } from '../core/servedPresentation';
 
 export function ServedLessonScreen({
@@ -35,26 +33,19 @@ export function ServedLessonScreen({
       />
     );
   }
-  const failed = view.status === 'error' || view.status === 'ready';
+  const status =
+    view.status === 'idle'
+      ? 'idle'
+      : view.status === 'error' || view.status === 'ready'
+        ? 'error'
+        : 'loading';
   return (
-    <View style={[ui.wrap, ui.stack]}>
-      <ScreenBrand />
-      <Text accessibilityRole="header" style={ui.title}>
-        {view.status === 'idle'
-          ? 'Pick an assignment on Today to start.'
-          : failed
-            ? "Let's get this ready"
-            : 'Opening your lesson'}
-      </Text>
-      <Text accessibilityLiveRegion="polite" style={ui.body}>
-        {failed
-          ? 'Your work is saved. Try again, or go back to Today.'
-          : view.status === 'idle'
-            ? ''
-            : 'Getting the materials for this assignment…'}
-      </Text>
-      {view.status === 'error' && view.retryable && <Action onPress={view.retry}>Try again</Action>}
-      {onBack && <Action onPress={onBack}>{backLabel}</Action>}
-    </View>
+    <StudioStatusScreen
+      status={status}
+      retryable={view.status === 'error' && view.retryable}
+      onRetry={view.status === 'error' ? view.retry : undefined}
+      onBack={onBack}
+      backLabel={backLabel}
+    />
   );
 }

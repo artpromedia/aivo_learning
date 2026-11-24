@@ -1,5 +1,4 @@
 'use client';
-import { ScreenBrand } from './AivoBrand';
 import * as React from 'react';
 import { useServedLesson } from '../core/servedLesson';
 import {
@@ -7,6 +6,7 @@ import {
   type ServedLessonScreenProps,
 } from '../core/servedPresentation';
 import { LessonWorkspaceScreen } from './LessonWorkspaceScreen';
+import { StudioStatusScreen } from './StudioStatusScreen';
 export type { ServedLessonScreenProps } from '../core/servedPresentation';
 
 export function ServedLessonScreen({
@@ -36,34 +36,19 @@ export function ServedLessonScreen({
       </main>
     );
   }
-  const failed = view.status === 'error' || view.status === 'ready';
+  const status =
+    view.status === 'idle'
+      ? 'idle'
+      : view.status === 'error' || view.status === 'ready'
+        ? 'error'
+        : 'loading';
   return (
-    <section className="aivo-workspace aivo-served-status">
-      <ScreenBrand />
-      <h1>
-        {view.status === 'idle'
-          ? 'Pick an assignment on Today to start.'
-          : failed
-            ? "Let's get this ready"
-            : 'Opening your lesson'}
-      </h1>
-      <p role={failed ? 'alert' : 'status'}>
-        {failed
-          ? 'Your work is saved. Try again, or go back to Today.'
-          : view.status === 'idle'
-            ? ''
-            : 'Getting the materials for this assignment…'}
-      </p>
-      {view.status === 'error' && view.retryable && (
-        <button type="button" onClick={view.retry}>
-          Try again
-        </button>
-      )}
-      {onBack && (
-        <button type="button" className="aivo-inline-action" onClick={onBack}>
-          {backLabel}
-        </button>
-      )}
-    </section>
+    <StudioStatusScreen
+      status={status}
+      retryable={view.status === 'error' && view.retryable}
+      onRetry={view.status === 'error' ? view.retry : undefined}
+      onBack={onBack}
+      backLabel={backLabel}
+    />
   );
 }

@@ -1,7 +1,6 @@
 import { ScreenBrand } from './AivoBrand';
 import React, { useMemo, useState } from 'react';
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,8 +12,8 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import { grades, type Grade, type Studio } from '../core/types';
 import { studioAppearance, gradeLabel } from '../core/appearance';
-import { nativeAssets } from '../reference/nativeAssets';
 import { Action, ink, muted, rule, ui } from './StudioUI';
+import { StudioHero } from './StudioHero';
 
 export interface NativeLibraryProps {
   catalog: Studio[];
@@ -103,22 +102,11 @@ export function StudioLibraryScreen({
             )}
           </View>
         </View>
-        <View style={[s.hero, width < 620 && s.heroStack]}>
-          <View style={s.heroWords}>
-            <Text accessibilityRole="header" style={s.heroTitle}>
-              Learning studios
-            </Text>
-            <Text style={s.heroSub}>
-              Choose a grade and a subject to begin.
-            </Text>
-          </View>
-          <Image
-            accessible={false}
-            source={nativeAssets[hero] ?? { uri: hero }}
-            resizeMode="cover"
-            style={width < 620 ? s.heroSmallImage : s.heroImage}
-          />
-        </View>
+        <StudioHero
+          title="Learning studios"
+          subtitle="Choose a grade and a subject to begin."
+          heroSrc={hero}
+        />
         <View style={ui.stack}>
           <Text accessibilityRole="header" style={ui.label}>
             Grade
@@ -207,24 +195,6 @@ export function StudioLibraryScreen({
   );
 }
 const s = StyleSheet.create({
-  hero: {
-    backgroundColor: '#214c40',
-    borderRadius: 21,
-    overflow: 'hidden',
-    flexDirection: 'row',
-    minHeight: 165,
-  },
-  heroStack: { flexDirection: 'column-reverse' },
-  heroWords: { flex: 1, justifyContent: 'center', padding: 22, gap: 8 },
-  heroTitle: {
-    color: '#fff',
-    fontSize: 36,
-    fontWeight: '700',
-    letterSpacing: -1.1,
-  },
-  heroSub: { color: '#e3efe2', fontSize: 17, lineHeight: 24 },
-  heroImage: { width: '38%', alignSelf: 'stretch' },
-  heroSmallImage: { width: '100%', height: 105 },
   search: {
     backgroundColor: '#fff',
     borderWidth: 1,

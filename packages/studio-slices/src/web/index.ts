@@ -25,6 +25,12 @@ export { TodayPlanScreen } from './TodayPlanScreen';
 export type { TodayPlanScreenProps } from '../core/todayPlan';
 
 export { AivoBrand, ScreenBrand, BrandProvided } from './AivoBrand';
+export { StudioHero } from './StudioHero';
+export {
+  StudioStatusContent,
+  StudioStatusScreen,
+  type StudioStatusScreenProps,
+} from './StudioStatusScreen';
 export {
   ServedLessonScreen,
   type ServedLessonScreenProps,

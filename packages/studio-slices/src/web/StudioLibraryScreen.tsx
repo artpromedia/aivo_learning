@@ -6,6 +6,7 @@ import { grades } from '../core/types';
 import type { Grade, Studio } from '../core/types';
 import { gradeLabel, studioAppearance } from '../core/appearance';
 import './Gallery.css';
+import { StudioHero } from './StudioHero';
 
 export { gradeLabel, studioAppearance };
 
@@ -83,24 +84,21 @@ export function StudioLibraryScreen({
   return (
     <section className="aivo-gallery" aria-label="Studio library">
       <ScreenBrand />
-      <header className="aivo-gallery-hero">
-        {heroSrc && (
-          <img src={heroSrc} alt="" className="aivo-gallery-hero-image" />
+      <StudioHero
+        title="Learning studios"
+        subtitle="Choose your grade and open a studio."
+        imageSrc={heroSrc}
+      >
+        {onOpenToday && (
+          <button
+            className="aivo-gallery-today"
+            type="button"
+            onClick={() => onOpenToday(grade)}
+          >
+            Today
+          </button>
         )}
-        <div className="aivo-gallery-hero-copy">
-          <h1>Learning studios</h1>
-          <p>Choose your grade and open a studio.</p>
-          {onOpenToday && (
-            <button
-              className="aivo-gallery-today"
-              type="button"
-              onClick={() => onOpenToday(grade)}
-            >
-              Today
-            </button>
-          )}
-        </div>
-      </header>
+      </StudioHero>
       <section className="aivo-gallery-grades" aria-labelledby={groupId}>
         <h2 id={groupId}>Grade</h2>
         <div

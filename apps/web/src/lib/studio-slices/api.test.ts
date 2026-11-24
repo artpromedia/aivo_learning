@@ -76,10 +76,16 @@ describe("served lesson API", () => {
     api.dispose();
 
     let finish!: (response: Response) => void;
-    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => { finish = resolve; })));
+    let requestSignal: AbortSignal | undefined;
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => {
+      requestSignal = init.signal as AbortSignal;
+      return new Promise<Response>((resolve) => { finish = resolve; });
+    }));
     const switched = createLessonStudioApi();
     const late = switched.checkWork(fixture("check.independent.request.json"));
+    expect(requestSignal?.aborted).toBe(false);
     switched.dispose();
+    expect(requestSignal?.aborted).toBe(true);
     finish(new Response(JSON.stringify(fixture("check.independent.response.json")), { status: 200 }));
     await expect(late).rejects.toMatchObject({ name: "AbortError" });
   });

@@ -7,6 +7,7 @@ import {
 import { LessonWorkspaceScreen } from './LessonWorkspaceScreen';
 import { ScreenBrand, BrandProvided } from './AivoBrand';
 import { Action, Notice, ui } from './StudioUI';
+import { StudioStatusContent } from './StudioStatusScreen';
 export type {
   LessonSequenceScreenProps,
   LessonSequence,
@@ -114,31 +115,14 @@ export function LessonSequenceScreen(props: LessonSequenceScreenProps) {
             <Action onPress={revisit}>Review last step</Action>
           </>
         ) : (
-          <>
-            <Text accessibilityRole="header" style={ui.title}>
-              {panel.status === 'idle'
-                ? ''
-                : panel.status === 'error'
-                  ? "Let's get this ready"
-                  : panel.status === 'advancing'
-                    ? 'Saving your place'
-                    : 'Opening your lesson'}
-            </Text>
-            <Notice>
-              {panel.status === 'idle'
-                ? 'Pick an assignment on Today to start.'
-                : panel.status === 'error'
-                  ? 'Your work is saved. Try again, or go back to Today.'
-                  : panel.status === 'advancing'
-                    ? 'Confirming your checked work…'
-                    : 'Getting your materials…'}
-            </Notice>
-            {panel.status === 'error' && panel.retryable && (
-              <Action onPress={retry}>Try again</Action>
-            )}
-          </>
+          <StudioStatusContent
+            status={panel.status === 'working' ? 'loading' : panel.status}
+            retryable={panel.status === 'error' && panel.retryable}
+            onRetry={panel.status === 'error' ? retry : undefined}
+            onBack={onBack}
+            backLabel={backLabel}
+          />
         )}
-        {onBack && <Action onPress={onBack}>{backLabel}</Action>}
       </View>
     </ScrollView>
   );

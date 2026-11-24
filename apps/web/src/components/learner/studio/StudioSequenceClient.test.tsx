@@ -8,6 +8,14 @@ const { prepare } = vi.hoisted(() => ({ prepare: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@aivo/studio-slices/web", () => ({
   LessonSequenceScreen: ({ sequence }: { sequence: { title: string } }) => <div data-testid="served-sequence">{sequence.title}</div>,
+  StudioStatusScreen: ({ status, retryable, onRetry, onBack, backLabel = "Back to Today" }: {
+    status: string; retryable?: boolean; onRetry?: () => void; onBack?: () => void; backLabel?: string;
+  }) => <main data-status={status}>
+    <h1>{status === "error" ? "Let's get this ready" : "Opening your lesson"}</h1>
+    {status === "error" && <p>Your work is saved. Try again, or go back to Today.</p>}
+    {retryable && onRetry && <button onClick={onRetry}>Try again</button>}
+    {onBack && <button onClick={onBack}>{backLabel}</button>}
+  </main>,
 }));
 vi.mock("@aivo/studio-slices/core", () => ({
   createServedPorts: () => ({ host: {}, ports: {}, journey: {} }),
