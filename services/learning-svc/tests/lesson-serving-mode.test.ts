@@ -253,6 +253,8 @@ test("the serving-decision receipt records scope, precedence, source, versions a
     selection: "environment",
     environment: "staging",
     candidateId: "glp-candidate-1",
+    // C12: this env names no build commit, so none is recorded.
+    buildCommit: null,
     tenantRef: createHash("sha256").update(tenantId).digest("hex"),
     start: { mode: "lesson", tutorSlug: "nova" },
   });
@@ -283,6 +285,15 @@ test("the serving-decision receipt records scope, precedence, source, versions a
   assert.equal(served.source, "generated");
   assert.equal(served.refusal, null);
   assert.equal(served.scope.candidateId, null, "a malformed candidate label is dropped, not recorded");
+  assert.equal(served.scope.buildCommit, null);
+
+  // C12: the build commit is the image's GIT_SHA (the value /health reports), kept only when it is a full sha.
+  const receiptFor = (extra: Record<string, string>) =>
+    buildLessonServingDecisionReceipt({ decision: lessonServingDecision(servedEnv), tenantId, start: { mode: "lesson", tutorSlug: "nova" }, env: { ...servedEnv, ...extra } });
+  assert.equal(receiptFor({ GIT_SHA: "A1".repeat(20) }).scope.buildCommit, "a1".repeat(20));
+  assert.equal(receiptFor({ AGENT_BUILD_SHA: "b2".repeat(20) }).scope.buildCommit, "b2".repeat(20));
+  assert.equal(receiptFor({ GIT_SHA: "c3".repeat(20), AGENT_BUILD_SHA: "b2".repeat(20) }).scope.buildCommit, "c3".repeat(20));
+  assert.equal(receiptFor({ GIT_SHA: "abc1234" }).scope.buildCommit, null, "a short or malformed sha is not recorded as a build");
   assert.deepEqual(served.versions.template, { id: "gen:nova:skill", version: 1 });
   assertNoPrivateKeys(served);
 });

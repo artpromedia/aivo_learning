@@ -516,7 +516,8 @@
                 "tests/g4-objective-packs-and-isolation.integration.test.ts": 3,
                 "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 2,
                 "tests/lesson-serving-mode.test.ts": 12,
-                "tests/lesson-promotion-serving.test.ts": 3
+                "tests/lesson-promotion-serving.test.ts": 3,
+                "tests/journey-server-evidence-export.test.ts": 8
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,

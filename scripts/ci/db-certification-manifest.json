@@ -1733,6 +1733,10 @@
         {
           "file": "tests/lesson-promotion-serving.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "tests/journey-server-evidence-export.test.ts",
+          "minCases": 8
         }
       ]
     },

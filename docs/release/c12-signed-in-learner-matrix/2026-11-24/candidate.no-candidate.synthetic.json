@@ -1,0 +1,24 @@
+{
+  "schema": "aivo.journey-candidate/1",
+  "synthetic": true,
+  "notice": "NO CANDIDATE EXISTS - placeholder for an empty run. The commit is the source tree examined. Not learner, device or release evidence.",
+  "candidateId": "SYNTHETIC-no-candidate-2026-11-24",
+  "commit": "a55617884b5e0320c21a2fae8c4b5c067edd6e38",
+  "environment": "SYNTHETIC-no-candidate-environment",
+  "tenantRef": "758f60cf324938bcb4318d508aebdeb5650c615404d42a9fb9efe5446e9b7219",
+  "builds": {
+    "web": null,
+    "ios": null,
+    "android": null
+  },
+  "flags": {
+    "lessonScriptMode": "llm_required",
+    "lessonServingState": "llm_required",
+    "generatedLessonsKillSwitch": false,
+    "lessonPromptVersion": "lesson-shell/1.1.0",
+    "lessonModelPolicyVersion": "lesson-model-policy/1.0.0",
+    "lessonSchemaVersion": "lesson-script/1"
+  },
+  "notBefore": "2026-11-24T00:00:00Z",
+  "maxReceiptAgeHours": 72
+}

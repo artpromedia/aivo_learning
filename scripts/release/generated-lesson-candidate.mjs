@@ -17,9 +17,15 @@
  *     the reference learning-svc stamps on its serving-decision receipts.
  *
  * The operator supplies what only the operator knows: the candidate id, the
- * exact commit, the environment name, the tenant, and each client's build.
- * A manifest is refused unless the journey-evidence verifier's own
- * `candidateProblems` accepts it.
+ * exact commit, the environment name, the tenant, the candidate's database
+ * and each client's build. A manifest is refused unless the journey-evidence
+ * verifier's own `candidateProblems` accepts it.
+ *
+ * The database is named by `--database-ref` (C12): the value
+ * `node scripts/release/journey-server-evidence-export.mjs --print-database-ref`
+ * prints for the candidate's database. A real candidate must name it. The
+ * server-evidence exporter reads no other database for this manifest, and the
+ * verifier accepts no export from another one.
  *
  * `--synthetic` writes a manifest labelled synthetic. The verifier awards a
  * synthetic candidate nothing; it exists to show the shape, never as evidence.
@@ -27,6 +33,7 @@
  *   node scripts/release/generated-lesson-candidate.mjs \
  *     --candidate-id <id> --commit <40-hex sha> --environment <name> \
  *     --tenant-id <tenant uuid> | --tenant-ref <64-hex sha256> \
+ *     --database-ref <64-hex, from journey-server-evidence-export.mjs --print-database-ref> \
  *     [--web-build <label>] [--ios-build <label>] [--android-build <label>] \
  *     --not-before <YYYY-MM-DDTHH:MM:SSZ> [--max-receipt-age-hours 72] \
  *     [--paused] [--synthetic] [--out <path>]
@@ -100,6 +107,7 @@ export function buildCandidateManifest(input) {
     environment,
     tenantId,
     tenantRef,
+    databaseRef,
     builds = {},
     notBefore,
     maxReceiptAgeHours = 72,
@@ -117,6 +125,7 @@ export function buildCandidateManifest(input) {
     commit,
     environment,
     tenantRef: ref,
+    ...(databaseRef === undefined ? {} : { databaseRef }),
     builds: { web: builds.web ?? null, ios: builds.ios ?? null, android: builds.android ?? null },
     flags: candidateFlags({ overlayText, versionsText, paused }),
     notBefore,
@@ -130,6 +139,9 @@ export function buildCandidateManifest(input) {
     if (/^0{40}$/.test(commit)) throw new Error("a real candidate names a real commit (use --synthetic for a sample)");
     if (/^(synthetic|fixture)[-_:.]/i.test(candidateId) || /^(synthetic|fixture)[-_:.]/i.test(environment)) {
       throw new Error("a candidate or environment named synthetic/fixture must be written with --synthetic");
+    }
+    if (manifest.databaseRef === undefined) {
+      throw new Error("a real candidate names its database (--database-ref; print it with journey-server-evidence-export.mjs --print-database-ref)");
     }
     if (Object.values(manifest.builds).every((b) => b === null)) {
       throw new Error("a real candidate names at least one client build (--web-build / --ios-build / --android-build)");
@@ -160,6 +172,7 @@ if (isMain) {
       environment: args.environment,
       tenantId: args["tenant-id"],
       tenantRef: args["tenant-ref"],
+      databaseRef: args["database-ref"],
       builds: { web: args["web-build"], ios: args["ios-build"], android: args["android-build"] },
       notBefore: args["not-before"],
       maxReceiptAgeHours: args["max-receipt-age-hours"] === undefined ? 72 : Number(args["max-receipt-age-hours"]),

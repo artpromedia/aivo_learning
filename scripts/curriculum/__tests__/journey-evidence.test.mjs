@@ -172,6 +172,78 @@ describe("the verifier rejects receipts that are not this candidate's evidence",
     }
   });
 
+  it("accepts an export only from the database the candidate names (C12)", () => {
+    const journey = makeJourney();
+    const { databaseRef: _omitted, ...unbound } = makeCandidate();
+    const cases = [
+      // A candidate that is not synthetic and names no database: nothing says which database is its own.
+      [{ candidate: unbound }, "server_evidence_database_not_declared_by_candidate"],
+      [{ serverEvidence: signedExport([journey.session], { databaseRef: ref("another database") }) }, "server_evidence_database_mismatch"],
+      [{ serverEvidence: signedExport([journey.session], { databaseRef: undefined }) }, "server_evidence_database_mismatch"],
+      // The exporter counted lessons that another build or candidate served from the same database.
+      [{ serverEvidence: signedExport([journey.session], { otherDeploymentSessions: 2 }) }, "server_evidence_database_shared"],
+    ];
+    for (const [over, reason] of cases) {
+      const report = verify([journey], over);
+      assert.deepEqual(onlyRejection(report), [`provenance_unverifiable:${reason}`]);
+      assert.equal(report.totals.resolved.passed, 0);
+    }
+    assert.equal(verify([journey], { serverEvidence: signedExport([journey.session], { otherDeploymentSessions: 0 }) }).totals.resolved.passed, 1);
+  });
+
+  it("verifies a test export only beside a synthetic candidate, which awards nothing (C12)", () => {
+    const journey = makeJourney();
+    const testExport = signedExport([journey.session], { synthetic: true, notice: "TEST DATABASE EXPORT" });
+    // Beside a real candidate the test export is no provenance at all.
+    const live = verify([journey], { serverEvidence: testExport });
+    assert.deepEqual(onlyRejection(live), ["provenance_unverifiable:server_evidence_is_synthetic"]);
+    assert.equal(live.provenance.syntheticExport, false);
+    // Beside a synthetic candidate it verifies, is reported as a test export, and the receipt is still awarded nothing.
+    const rehearsal = verify([journey], { serverEvidence: testExport, candidate: makeCandidate({ synthetic: true }) });
+    assert.deepEqual(rehearsal.provenance, { serverEvidence: "verified", reason: null, sessions: 1, syntheticExport: true });
+    assert.deepEqual(onlyRejection(rehearsal), ["synthetic:candidate"]);
+    assert.equal(rehearsal.totals.resolved.passed, 0);
+    assert.equal(rehearsal.receipts.passesAwarded, 0);
+    assert.match(renderJourneyEvidenceMarkdown(rehearsal), /Server evidence: verified\. The export is a TEST OR SAMPLE export: it supports no live pass\./);
+    assert.doesNotMatch(renderJourneyEvidenceMarkdown(verify([journey])), /TEST OR SAMPLE export/);
+  });
+
+  it("checks a receipt against what the exporter adds to a session: assistance, flags and the serving decision (C12)", () => {
+    const journey = makeJourney();
+    const exported = (change) => {
+      const session = structuredClone(journey.session);
+      change(session);
+      return { serverEvidence: signedExport([session]) };
+    };
+    // The exporter's optional fields are part of the export's shape and change nothing for a truthful receipt.
+    const full = exported((session) => {
+      session.status = "COMPLETED";
+      session.startedAt = "2026-11-23T10:00:00.000Z";
+      session.effectiveFlags = { learnerStageV1: true, lessonScorerVersion: "domain-scorer@v3" };
+      session.supportHistory = [{ kind: "scaffold_applied", class: "instructional", count: 1 }];
+      session.attempts[1] = { ...session.attempts[1], recordedResult: "correct", validity: null, reasonCode: null, workStatus: "supported", assistance: "cue", countsTowardMastery: true };
+    });
+    assert.equal(verify([journey], full).totals.resolved.passed, 1);
+    // A flag the server recorded differently from the receipt.
+    const flag = verify([journey], exported((session) => { session.effectiveFlags = { learnerStageV1: false }; }));
+    assert.deepEqual(onlyRejection(flag), ["fabricated:effective_flag_contradicts_server:learnerStageV1"]);
+    // Help the server classed as instructional, on an attempt the receipt calls an unaided transfer.
+    const helped = verify([journey], exported((session) => { session.attempts[2].assistance = "worked_example"; }));
+    assert.deepEqual(onlyRejection(helped), ["fabricated:observation_contradicts_server:fresh_transfer[4]"]);
+    // The same help with no instructional support listed in the receipt at all.
+    const silent = altered((r) => { r.supportHistory = []; });
+    const omitted = verify([silent], exported((session) => {
+      session.attempts[1].hintsUsed = 0;
+      session.attempts[1].assistance = "cue";
+    }));
+    assert.deepEqual(onlyRejection(omitted), ["fabricated:support_history_omits_server_assistance"]);
+    // Assistive entry (a partner, an observation record) is not instructional help.
+    assert.equal(verify([journey], exported((session) => { session.attempts[2].assistance = "partner"; })).totals.resolved.passed, 1);
+    // A field outside the allow-list fails the whole export, wherever it sits.
+    const stray = verify([journey], exported((session) => { session.attempts[0].response = "7"; }));
+    assert.deepEqual(onlyRejection(stray), ["provenance_unverifiable:server_evidence_malformed:private_learner_work:sessions[0].attempts[0].response"]);
+  });
+
   it("rejects a legacy /1 receipt, which carries no provenance at all", () => {
     const legacy = {
       schema: "aivo.client-journey-receipt/1", platform: "web", cellId: "math:1", deliveredObjective: "obj.math.1.a", taskId: "t", completionReceiptId: "c",
