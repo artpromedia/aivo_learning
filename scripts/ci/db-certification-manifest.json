@@ -1320,6 +1320,10 @@
           "minCases": 1
         },
         {
+          "file": "tests/c7-pe-movement-participation.integration.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts",
           "minCases": 1
         },

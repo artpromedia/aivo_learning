@@ -304,10 +304,12 @@ describe("projectLessonForClient strips every server-held key, including inside 
       const shell = TUTOR_SHELLS[scene.tutor] ?? HOMEWORK_SHELL;
       const step = sceneToStep(scene);
       const outcome = scoreAnswer({ step, shell, answer: { sceneResponse: guess }, priorAttempts: 0, hintsUsed: 0 });
-      if (shell.scoringMode === "gentle" && (step.kind === "move" || step.kind === "speak")) {
-        // Gentle tutors never issue a correctness verdict on movement/speech
-        // (design §3 credit ladder): the guess lands as accepted half-weight,
-        // exactly like any other attempt — no advantage from the wire.
+      if (step.kind === "move" || (shell.scoringMode === "gentle" && step.kind === "speak")) {
+        // Gentle tutors never issue a correctness verdict on speech (design
+        // §3 credit ladder: accepted half-weight), and a movement counter is
+        // participation in every shell (C7: accepted, no credit). Either
+        // way the guess lands exactly like any other attempt — no advantage
+        // from the wire.
         expect(outcome.result, scene.sceneId).toBe("accepted");
         expect(outcome.masteryDelta).toBe(
           scoreAnswer({ step, shell, answer: { sceneResponse: {} }, priorAttempts: 0, hintsUsed: 0 }).masteryDelta,

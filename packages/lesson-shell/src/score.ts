@@ -22,6 +22,12 @@
  *    anotherWay opens, ¼ credit, advance enabled.
  *  - Unqualified speech is recorded without correctness or mastery credit.
  *    A modelled utterance and participation are not a semantic rubric.
+ *  - A `move` step (the learner-paced movement counter) is PARTICIPATION for
+ *    every tutor, shell and lesson shape: whatever was submitted (a full
+ *    count, a partial count, no count at all) is accepted, advances, and
+ *    earns zero mastery and zero stars. The count is the learner's own tally
+ *    of movement nobody observed, so it is never a motor-skill measurement
+ *    and nothing is contingent on reaching the target (C7).
  *
  * The functions here are pure; the runtime owns persistence.
  */
@@ -127,6 +133,22 @@ export type ResponseInterpretation =
       modelRevealed?: boolean;
     }
   /**
+   * C7 (PE participation): a `move` step's submission. The count is the
+   * learner's own tally of movement nobody observed, so the record says
+   * participation and nothing more. `capture` names how it was reported:
+   * `self_reported_count` (the tap counter, whatever number it reached),
+   * `attestation` (an acknowledgement with no count — rest, a seated or
+   * own-way version, a partner entering it), or `none`. No value here means
+   * observed or verified movement; that provenance does not exist on this
+   * path.
+   */
+  | {
+      version: "movement-interpretation/v1";
+      status: "unscored";
+      reason: "participation_only";
+      capture: "self_reported_count" | "attestation" | "none";
+    }
+  /**
    * task-support@v1: the response could not be evaluated yet and is NOT a
    * knowledge attempt — unconfirmed handwriting recognition, a scorer or
    * stored key that is unavailable, or a presentation the server never
@@ -225,8 +247,10 @@ function isAnswerCorrect(step: Step, answer: RawAnswer, locale?: NumeralLocaleCo
     case "speak":
       return false; // Speech is handled as unscored below; micSeed is not a qualified rubric.
     case "move":
-      // Movement has no failure state — the client submits once the
-      // learner reaches the target, at their own pace, never on a timer.
+      // Movement has no failure state and no verdict (C7): this only tells
+      // the participation branch which encouraging line to say — the step's
+      // own "round done" line when the learner's tally reached the target,
+      // a general one otherwise. It never decides credit.
       return (
         typeof answer.count === "number" && answer.count >= (step.moves ?? 1)
       );
@@ -244,6 +268,27 @@ function isAnswerCorrect(step: Step, answer: RawAnswer, locale?: NumeralLocaleCo
   }
 }
 
+/**
+ * C7: the step is a learner-paced movement counter. Its submission is
+ * self-reported participation in every tutor, shell and lesson shape
+ * (authored template, generated scene step, a stored lesson resumed later):
+ * never motor mastery, never a mastery star, never independent evidence.
+ * Both runtimes and every completion rollup read this one predicate.
+ */
+export function isMovementParticipationStep(step: Pick<Step, "kind">): boolean {
+  return step.kind === "move";
+}
+
+/** The stable `reasonCode` a runtime stamps on a movement-participation verdict. */
+export const MOVEMENT_PARTICIPATION_REASON = "movement_self_report" as const;
+
+function movementCapture(answer: RawAnswer): "self_reported_count" | "attestation" | "none" {
+  if (typeof answer.count === "number" || answer.sceneResponse?.value !== undefined) {
+    return "self_reported_count";
+  }
+  return answer.acknowledged === true ? "attestation" : "none";
+}
+
 /** True when the step is graded for THIS tutor (unscored tutors accept everything). */
 export function isGradedStep(
   step: Step,
@@ -258,6 +303,8 @@ export function isGradedStep(
   ) {
     return false;
   }
+  // C7: a movement counter is participation, never a graded item.
+  if (isMovementParticipationStep(step)) return false;
   if (shell.scoringMode === "unscored_reflective") return false;
   // Exit tickets without choices (Echo/Harmony feelings exits) are check-ins.
   if (step.kind === "exit" && !(step.choices ?? []).some((c) => c.correct))
@@ -326,6 +373,35 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       },
     };
   }
+  // C7: a movement counter is self-reported participation. The tap count is
+  // the learner's own tally of movement nobody observed (and a client can
+  // send any number), so it is never a motor-skill measurement: no mastery,
+  // no star, no verdict, in any shell — graded (the homework desk) and
+  // gentle alike — and for every lesson shape, whatever `masteryDelta` the
+  // stored step carries. Nothing depends on reaching the target: a partial
+  // count, a zero and a bare acknowledgement (rest, a seated or own-way
+  // version, a partner entering it) all advance exactly like a full count.
+  // Only the encouraging line differs, so "round done" is never said of a
+  // round that was not finished.
+  if (isMovementParticipationStep(step)) {
+    return {
+      result: "accepted",
+      masteryDelta: 0,
+      starsDelta: 0,
+      revealHint: null,
+      revealAnotherWay: null,
+      advance: true,
+      feedback: isAnswerCorrect(step, answer, input.numeralLocale)
+        ? (step.feedbackRight ?? pick(ENCOURAGE, step.id))
+        : pick(ENCOURAGE, step.id),
+      responseInterpretation: {
+        version: "movement-interpretation/v1",
+        status: "unscored",
+        reason: "participation_only",
+        capture: movementCapture(answer),
+      },
+    };
+  }
   if (!isGradedStep(step, shell) || step.scene?.answer.kind === "none") {
     return {
       result: "accepted",
@@ -365,14 +441,13 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
   }
   const correct = isAnswerCorrect(step, answer, input.numeralLocale);
 
-  // Gentle tutors (Echo, Vigor, Harmony): speak and movement submissions
-  // always land as accepted — half-weight mastery, a star, and never a
+  // Gentle tutors (Echo, Vigor, Harmony): a scene-scored speak submission
+  // always lands as accepted — half-weight mastery, a star, and never a
   // correctness verdict in either direction (design §3 credit ladder:
   // "submissions accepted, half-weight mastery, no wrong states, no timers").
-  if (
-    shell.scoringMode === "gentle" &&
-    (step.kind === "speak" || step.kind === "move")
-  ) {
+  // Movement no longer reaches this branch: a `move` step returned above as
+  // participation with no mastery and no star (C7).
+  if (shell.scoringMode === "gentle" && step.kind === "speak") {
     return {
       result: "accepted",
       masteryDelta: Math.round(fullDelta * 0.5),
@@ -382,9 +457,7 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
       advance: true,
       feedback: correct
         ? (step.feedbackRight ?? pick(ENCOURAGE, step.id))
-        : step.kind === "speak"
-          ? "I heard a great try — let's say it together once more. 💗"
-          : pick(ENCOURAGE, step.id),
+        : "I heard a great try — let's say it together once more. 💗",
     };
   }
 
@@ -545,7 +618,10 @@ export function nextStuckSupport(
 export function scoreAnswer(input: ScoreInput): ScoreOutcome {
   const outcome = scoreInterpretedAnswer(input);
   const rule = input.step.scene?.answer;
+  // C7: a movement counter's tally is never read as a numeric answer — its
+  // participation record stands, however the count was typed.
   const numeric =
+    !isMovementParticipationStep(input.step) &&
     (rule?.kind === "count" || rule?.kind === "range") &&
     input.answer.sceneResponse?.value !== undefined
       ? interpretNumeric(

@@ -36,6 +36,8 @@ Defined in `registry.ts` (extends the wire-facing `TutorShellIdentity` from `typ
 
 Scoring modes in one line: `graded` runs the full ladder; `gentle` never marks a speak attempt wrong (accepted with ½ credit + star); `unscored_reflective` (Muse) accepts every activity answer — reflection replaces scoring.
 
+In every scoring mode a `move` step (the learner-paced movement counter) is participation: any submission is accepted and advances, and it earns no mastery and no star. The tap count is the learner's own report of movement nobody observed, so it is never a motor-skill measurement.
+
 ## The 14 tutors
 
 | Slug | Name | Emoji | Subject | Color | Shell archetype | Scoring mode | Meter label |

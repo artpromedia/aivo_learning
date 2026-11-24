@@ -429,6 +429,7 @@
                 "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts": 1,
                 "tests/lesson-shell-c03-probe-narrated-key-self-report.test.ts": 3,
                 "tests/lesson-shell-c03-probe-verify1-mastery-after.test.ts": 1,
+                "tests/c7-pe-movement-participation.integration.test.ts": 8,
                 "tests/lesson-shell-c03-probe-wire-copy-full-credit.test.ts": 1,
                 "tests/lesson-shell-c04-fix2-locked-writers.test.ts": 3,
                 "tests/lesson-shell-c04-fix3-adjust-slot.test.ts": 3,

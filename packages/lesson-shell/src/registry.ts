@@ -163,7 +163,9 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     shell: "Movement mat", shellName: "Movement mat", archetype: "movement_mat",
     allowedActivityTypes: CORE_ACTIVITIES,
     defaultLessonStages: SIX_STAGES,
-    brainUse: "Adapts movements to the motor plan; movement doubles as regulation for other lessons; no failure states for movement.",
+    brainUse: "Adapts movements to the motor plan; movement doubles as regulation for other lessons; no failure states for movement. A tapped movement count is recorded as participation, never as motor mastery; only rule and decision questions are scored.",
+    // Gentle: no wrong states. Movement counters (`move` steps) earn no
+    // mastery and no star in any scoring mode (score.ts, C7).
     scoringMode: "gentle",
   },
   lingua: {

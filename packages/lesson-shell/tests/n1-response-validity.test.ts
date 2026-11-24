@@ -32,9 +32,12 @@ describe("N1 invalid notation and unqualified speech (T01–T03)", () => {
         { kind: "mcq", choices: [{ t: "Three", correct: true }], scene },
       ),
     ).toMatchObject({ result: "correct", advance: true });
+    // C7: a tap count on a movement step still lands and advances, but as
+    // participation — it used to be a `correct` verdict with full credit on
+    // a graded shell.
     expect(
       score({ count: 3 }, { kind: "move", moves: 3, scene }),
-    ).toMatchObject({ result: "correct", advance: true });
+    ).toMatchObject({ result: "accepted", advance: true, masteryDelta: 0, starsDelta: 0 });
     expect(
       score(
         { choiceIndex: 1 },

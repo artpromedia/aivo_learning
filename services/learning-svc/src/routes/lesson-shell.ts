@@ -95,9 +95,11 @@ import {
   getTutorShell,
   independentMasteryEstimate,
   initShellState,
+  isMovementParticipationStep,
   isResumable,
   isScoredKind,
   listTutorShells,
+  MOVEMENT_PARTICIPATION_REASON,
   mayBeNarratedItem,
   narratedWorkedExample,
   nextStuckSupport,
@@ -6181,6 +6183,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               answerExposed: isItemExposed(prior, step.id),
               numeralLocale,
             });
+        // C7 (PE participation): `scoreAnswer` returns a movement counter as
+        // participation — zero mastery, zero stars, always advancing, for a
+        // full count, a partial count or no count, in every shell and for
+        // every stored lesson shape. The verdict says so in the words every
+        // other uncounted response uses (unscored, a stable reason, never
+        // toward mastery) and names its provenance: the learner's own
+        // report. Only the plain counter path is labelled here. A step
+        // answered through a banked item keeps the classification the item
+        // bank gave it, so an adult-reviewed observation stays a separate,
+        // adult-made record and is never implied by a tap count.
+        const movementParticipation =
+          isMovementParticipationStep(step) && !withheld && !taskAttempt && !domainUnscored
+            ? {
+                validity: "unscored" as const,
+                reasonCode: MOVEMENT_PARTICIPATION_REASON,
+                countsTowardMastery: false,
+                evidenceClassification: "learner_self_report" as const,
+                wholeLearnerEvidence: {
+                  evidenceClassification: "learner_self_report" as const,
+                  practiceOnly: true,
+                  countsTowardMastery: false,
+                  approvalDigest: null,
+                },
+              }
+            : null;
         // C03: the server's own practice classification of this attempt —
         // stamped on the durable outcome AND (D01 §1) carried on the verdict
         // + its receipt snapshot, so no client derives mastery credit alone.
@@ -6397,6 +6424,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // B10: the speak step's response-mode record and validity ride the
           // verdict so a replay says exactly how the response was given.
           ...(speechEvidence ? { speechEvidence, ...(speechValidity ?? {}) } : {}),
+          // C7: a movement counter's participation label, snapshotted so a
+          // replay reports the same unscored, self-reported record.
+          ...(movementParticipation ?? {}),
           ...(scratchPadVerified?.ok
             ? {
                 scratchPadEvidence: {

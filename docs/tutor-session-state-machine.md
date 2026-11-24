@@ -97,6 +97,7 @@ Scored kinds: `mcq, guided, order, speak, exit`. `welcome, checkin, teach, refle
 | Speak attempt on a **gentle** tutor (Echo, Harmony, Vigor, Forge) that doesn't match | `accepted` | ½ | +1 | — | yes ("I heard a great try — let's say it together once more.") |
 | Any activity on an **unscored_reflective** tutor (Muse) | `accepted` | 0 | 0 | — | yes |
 | `exit` step with no `correct` choice (Echo/Harmony feelings exits) | `accepted` | 0 | 0 | — | yes (it's a check-in) |
+| `move` step (the movement counter), any tutor and scoring mode, any count or none | `accepted` | 0 | 0 | — | yes (participation; the step's own "done" line only when the count reached the target) |
 
 Speak matching is gentle everywhere: any non-empty transcript sharing a token with `micSeed` (or ≥3 tokens) counts as correct. Feedback strings come from fixed pools (`ENCOURAGE`, `TRY_AGAIN`, `WITH_SUPPORT`) picked deterministically by step id — retried requests produce identical feedback; wrong-answer copy never says "wrong/fail/incorrect".
 

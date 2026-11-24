@@ -70,10 +70,12 @@ describe("sceneToStep", () => {
       step: jumps, shell: getTutorShell("vigor")!,
       answer: { count: 5 }, priorAttempts: 0, hintsUsed: 0,
     });
-    // Gentle tutors (Vigor) land movement as accepted — never a correctness
-    // verdict (design §3: no wrong states, half-weight, still a star).
+    // Movement lands as accepted — never a correctness verdict (design §3:
+    // no wrong states). C7: a tapped count is participation, so it earns no
+    // mastery and no star (it used to earn half-weight mastery and a star).
     expect(done.result).toBe("accepted");
     expect(done.advance).toBe(true);
-    expect(done.starsDelta).toBe(1);
+    expect(done.masteryDelta).toBe(0);
+    expect(done.starsDelta).toBe(0);
   });
 });
