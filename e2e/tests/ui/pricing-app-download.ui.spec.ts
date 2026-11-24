@@ -266,12 +266,17 @@ test.describe("store actions (App Store / Google Play)", () => {
       expect(promptTop).toBeGreaterThanOrEqual(cardBottom - 1);
     }
     await expect(page.getByTestId("auth-language-control")).toBeVisible();
-    // Transient routes never carry the prompt. Legacy deployments bounce an anonymous
-    // /signout straight back to /signin (which legitimately shows it); Clerk deployments
-    // render a processing screen that must stay clean. /verify-email renders under the
-    // same layout on both and is suppressed the same way.
+    // Transient routes never carry the prompt. /signout renders a processing screen in
+    // both identity modes (it purges this browser's assessment drafts, and on Clerk also
+    // ends the provider session) that must stay clean, then replaces itself with /signin
+    // (which legitimately shows it). Wait for that replace: navigating on while it is
+    // still pending aborts the next page load. /verify-email renders under the same
+    // layout on both and is suppressed the same way.
     await page.goto("/signout");
-    if (!/\/signin(?:[/?#]|$)/.test(page.url())) await expect(page.getByTestId("auth-app-prompt")).toHaveCount(0);
+    if (!/\/signin(?:[/?#]|$)/.test(page.url())) {
+      await expect(page.getByTestId("auth-app-prompt")).toHaveCount(0);
+      await page.waitForURL(/\/signin(?:[/?#]|$)/);
+    }
     await page.goto("/verify-email");
     await expect(page.getByTestId("auth-language-control")).toBeVisible();
     await expect(page.getByTestId("auth-app-prompt")).toHaveCount(0);
