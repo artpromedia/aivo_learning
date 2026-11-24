@@ -27,6 +27,7 @@ export default function LearningProfilePage() {
   return (
     <div>
       <ParentSectionHeader title={tt("learningProfile")} description={t("subtitle", { learner: name })} />
+      <a className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/profile-review/${encodeURIComponent(learnerId)}`}>Review discovery results</a>
       <FamilyLearningProfileView learnerId={learnerId} learnerName={name} />
       <div className="mt-6">
         <CrossDomainControlsPanel learnerId={learnerId} learnerName={name} />

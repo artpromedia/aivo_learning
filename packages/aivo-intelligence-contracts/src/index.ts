@@ -56,3 +56,4 @@ export * from "./civil-day.js";
 export * from "./learning-experience.js";
 
 export * from "./learner-safety.js";
+export * from "./discovery-player.js";

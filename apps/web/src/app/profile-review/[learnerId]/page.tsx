@@ -1,3 +1,4 @@
+import { DiscoveryReview } from "@/components/discovery/player/DiscoveryReview";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { ProfileReviewClient } from "./ProfileReviewClient";
@@ -24,5 +25,12 @@ export default async function ProfileReviewPage({
   const sp = await searchParams;
   const name = typeof sp.name === "string" && sp.name ? sp.name : "this learner";
 
-  return <ProfileReviewClient learnerId={learnerId} learnerName={name} viewerRole={session.role} />;
+  const previous = <ProfileReviewClient learnerId={learnerId} learnerName={name} viewerRole={session.role} />;
+  const sessionId = typeof sp.sessionId === "string" ? sp.sessionId : undefined;
+  const reportId = typeof sp.reportId === "string" ? sp.reportId : undefined;
+  if (session.role !== "parent" && session.role !== "teacher") {
+    if (sessionId || reportId) return <p role="status">This discovery report is available to the learner’s authorized parent or assigned teacher.</p>;
+    return previous;
+  }
+  return <DiscoveryReview key={JSON.stringify([learnerId,sessionId,reportId])} reportId={reportId} learnerId={learnerId} sessionId={sessionId} assessmentHref={session.role==="teacher" ? "/discovery/"+encodeURIComponent(learnerId) : "/onboarding/baseline-adaptive?learnerId="+encodeURIComponent(learnerId)} legacy={previous}/>;
 }

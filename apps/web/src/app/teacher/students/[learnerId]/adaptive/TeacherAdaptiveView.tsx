@@ -78,6 +78,7 @@ export default function TeacherAdaptiveView({ supportReasonRequired = false }: {
         </div>
       </header>
       <a className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/discovery-preparation/${encodeURIComponent(learnerId)}?source=district`}>Prepare discovery</a>
+      <a className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/profile-review/${encodeURIComponent(learnerId)}`}>Review discovery results</a>
       <StaffDiscoveryEntryCard
         learnerId={learnerId}
         returnTo={`/teacher/students/${encodeURIComponent(learnerId)}/adaptive`}

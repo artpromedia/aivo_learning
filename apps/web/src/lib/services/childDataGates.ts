@@ -8,6 +8,7 @@
  * route file because Next.js route modules may only export handlers.
  */
 const CHILD_DATA_CONSENT_GATES: Array<{ svc: string; pattern: RegExp }> = [
+  { svc: "assessment", pattern: /^api\/discovery\/([^/]+)\/(?:start|answer|pause)$/ },
   // assessment-svc adaptive baseline. EVERY discovery write is gated, not just
   // the start: start and resume open or re-serve the child's items, respond
   // (and skip) carry the child's answers, pause writes the run's state, and

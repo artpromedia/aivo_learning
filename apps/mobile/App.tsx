@@ -182,6 +182,8 @@ import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
 import { installGlobalErrorReporter } from "@mobile/crashReport";
 import { Assessment } from "@mobile/screens/Assessment";
+import { LinkedAssessment } from "@mobile/screens/LinkedAssessment";
+import { NativeDiscoveryReview } from "@mobile/screens/NativeDiscoveryReview";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 import { BrainInsights } from "@mobile/screens/BrainInsights";
 import { ParentBrain } from "@mobile/screens/ParentBrain";
@@ -253,6 +255,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   const showNav = presentation.nav !== "none";
   let body: React.ReactNode;
   switch (screen) {
+    case "linked-discovery": body = <LinkedAssessment />; break;
     case "discovery-preparation": body = <NativePreparation />; break;
     case "tutors": case "stages": body = <Tutors tablet={tablet} />; break;
     case "tutor-preview": body = <TutorPreview tablet={tablet} />; break;
@@ -395,6 +398,7 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
   // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll
   // wrapper). Each is wrapped in the screen-scoped boundary so a throw inside
   // the flow recovers by remounting the flow, not by replacing the whole app.
+  if ((role === "parent" || role === "teacher") && screen === "linked-discovery") return <ScreenBody screen={screen}><LinkedAssessment /></ScreenBody>;
   if (screen === "discovery-preparation") return <ScreenBody screen={screen}><NativePreparation /></ScreenBody>;
   if (screen === "assessment") {
     return (
@@ -438,6 +442,7 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
     role === "therapist" && screen === "care-adaptive" ? <TherapistAdaptiveCare /> :
     screen === "learner-detail" ? <LearnerDetail tablet={tablet} /> :
     role === "parent" && screen === "learner-edit" ? <EditLearner tablet={tablet} /> :
+    (role === "parent" || role === "teacher") && screen === "discovery-review" ? <NativeDiscoveryReview legacy={role === "parent" && !intent?.query.sessionId ? <BrainCloneWatch tablet={tablet} /> : undefined} /> :
     screen === "brain-clone-watch" ? <BrainCloneWatch tablet={tablet} /> :
     (role === "parent" || role === "teacher") && screen === "correction-notice" ? <CorrectionNotice /> :
     // Main Brain role surfaces (design handoff MB-11): parent gets the task

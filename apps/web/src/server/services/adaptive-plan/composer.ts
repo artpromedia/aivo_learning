@@ -66,6 +66,7 @@ import {
   type ResolvedLearnerDeliveryContext,
 } from "./learnerDeliveryPrefs";
 import { resolvePostCompletionEnrichmentOffer } from "./enrichmentResolver";
+import { readDiscoveryServing, type DiscoveryServing } from "../brain/discoveryServing";
 import { newestBrainState } from "../brain/governing";
 
 export const PLAN_POLICY_VERSION = "web-plan-v3-occurrences";
@@ -776,6 +777,7 @@ async function gatherInputs(
   tenantId: string,
   learnerId: string,
   now: Date,
+  serving: DiscoveryServing,
 ): Promise<{
   openSession: s.WebLessonShellSession | null;
   dueChecks: s.WebRetentionCheck[];
@@ -816,14 +818,17 @@ async function gatherInputs(
 
   const [access, brainRow] = await Promise.all([
     resolvePlanAccess(db, tenantId, learnerId),
-    newestBrainState(db, tenantId, learnerId),
+    serving.kind === "legacy" ? newestBrainState(db, tenantId, learnerId) : null,
   ]);
   return {
     openSession: open ?? null,
     dueChecks: due,
     recentCompleted,
     unlocked: [...access.unlocked],
-    brainMastery: (brainRow?.masteryLevels as Record<string, number> | null) ?? null,
+    brainMastery: (serving.kind === "active" || serving.kind === "active_legacy_revision")
+      ? Object.fromEntries(Object.entries(serving.snapshot.mastery_levels ?? {})
+          .filter((entry): entry is [string, number] => typeof entry[1] === "number" && Number.isFinite(entry[1])))
+      : (brainRow?.masteryLevels as Record<string, number> | null) ?? null,
   };
 }
 
@@ -998,7 +1003,10 @@ export function composeItems(
       status === "paused_resumable"
         ? "Continue Discovery"
         : status === "awaiting_adult"
-          ? "Ask a grown-up to finish setup"
+          ? (discovery.blockerCode === "awaiting_guardian_approval"
+              ? "Your parent or teacher is reviewing your learning profile"
+              : discovery.blockerCode === "more_discovery_evidence" ? "Your grown-up can help plan another check"
+              : "Ask a grown-up to finish setup")
           : status === "awaiting_server"
             ? "Saving your Discovery placement"
             : "Start Discovery";
@@ -1420,10 +1428,11 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
   const greetingName = learner?.firstName ?? "";
   const ageBand = planAgeBand(learner, planDate);
 
+  const serving = await readDiscoveryServing(tenantId, learnerId);
   const [inputs, discovery, deliveryContext] = await Promise.all([
-    gatherInputs(db, tenantId, learnerId, now),
+    gatherInputs(db, tenantId, learnerId, now, serving),
     resolveDiscoveryForToday(db, {
-      tenantId,
+      serving, tenantId,
       learnerId,
       grade: learner?.grade ?? null,
       now,

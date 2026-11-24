@@ -1,3 +1,4 @@
+import { DiscoveryReviewEntry } from "@mobile/discovery/Review";
 /**
  * LearningProfile — the native twin of the guardian family learning-profile
  * (assessment-svc family-view, WS5; four-area Discovery D01 1e/1f).
@@ -284,6 +285,7 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
 
   return (
     <ParentPage title={t("headerTitle", { name: learnerName })}>
+      <DiscoveryReviewEntry learnerId={learnerId}/>
     <View style={[st.page, isTablet && st.tabletPage]}>
       {ackState.kind === "superseded" ? (
         <ProfileRevisionBannerRN kind="superseded" />

@@ -30,6 +30,7 @@ export interface StaffProctorBaselineClientProps {
   staffName: string;
   returnHref: string;
   resume?: boolean;
+  canOpenTeamPreparation?: boolean;
 }
 
 export function StaffProctorBaselineClient({
@@ -38,6 +39,7 @@ export function StaffProctorBaselineClient({
   staffName,
   returnHref,
   resume = false,
+  canOpenTeamPreparation = false,
 }: StaffProctorBaselineClientProps) {
   const appRouter = useRouter();
   const scopedRouter = React.useMemo<AppRouterInstance>(
@@ -53,6 +55,7 @@ export function StaffProctorBaselineClient({
     <AppRouterContext.Provider value={scopedRouter}>
       <AdaptiveBaselineRunner
         context="school_proctor"
+        canOpenTeamPreparation={canOpenTeamPreparation}
         facilitatorName={staffName}
         learnerIdOverride={learnerId}
         learnerNameOverride={learnerName}

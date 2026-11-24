@@ -46,6 +46,7 @@ import { learnerWorkBindingSchema, type LearnerWorkBinding, type LessonShellStat
 import { consumeLocalRateLimit, consumeRateLimit, rateLimitHeaders, type RateLimitDecision } from "@aivo/rate-limit";
 import { CODE_RUN_MAX_SOURCE_CHARS, CODE_RUN_MAX_STDIN_CHARS, codeRunSourceDigest, isCodeRunLanguage, type CodeRunLanguage } from "@aivo/security";
 import { learningRouteLog } from "../lib/route-log.js";
+import { readDiscoveryRelease, sessionMatchesRelease } from "./discovery-release.js";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { defaultCodeRunnerClient, type CodeRunnerClient, type PracticeRunOutcome } from "./code-run-client.js";
 import { PIXEL_CODE_SCHEMA } from "./domain-scorers.js";
@@ -239,6 +240,9 @@ export async function handlePracticeRun(db: any, request: FastifyRequest, reply:
   if (!row) return reply.code(404).send({ error: "Session not found" });
   const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
   if (!access) return;
+  if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+    return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+  }
   const shell = shellOf(row);
   if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", ...tie });
 

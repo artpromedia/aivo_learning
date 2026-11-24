@@ -68,6 +68,7 @@ import { loadLocalAssignment, toLearnerPlanInfo } from "../billing/learnerPlanRe
 import { composeLocalExplainer, localExplainerDescriptor, localExplainersEnabled } from "./explainer";
 import { webLocalLessonServeDecision } from "./serve-policy";
 import { resolveAgenticForPrepare } from "./agentic";
+import { readDiscoveryServing } from "../brain/discoveryServing";
 import { isTeachReadyBrain, newestBrainState } from "../brain/governing";
 import {
   isDecodingConstruct,
@@ -591,6 +592,19 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   // screen, never a locked door first.
 
   // Gate 2 — learning brain (durable web-local Brain Clone; absent ≠ svc-down).
+  const serving = await readDiscoveryServing(tenantId, learnerId);
+  if (serving.kind === "unavailable") {
+    return state("tutor_unavailable", { stateContext: { reason: "approval_service_unavailable", retryable: 1 } });
+  }
+  if (serving.kind === "held") {
+    return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
+  }
+  // Managed discoveries have an approved revision, work history and grade
+  // decisions in learning-svc. The local authored mirror cannot enforce those
+  // on a cached session, even if a legacy deployment opted into local serving.
+  if ((serving.kind === "active" || serving.kind === "active_legacy_revision")) {
+    return state("tutor_unavailable", { stateContext: { reason: "entry_requires_learning_service", retryable: 1 } });
+  }
   const brainRow = await latestBrainState(db, tenantId, learnerId);
   if (!brainRow) {
     return state("missing_brain", { stateContext: { reason: "no_brain_state" } });

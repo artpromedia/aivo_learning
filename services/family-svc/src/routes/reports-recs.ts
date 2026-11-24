@@ -144,7 +144,12 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         masteryLevels: brainStates.masteryLevels,
       })
       .from(brainStates)
-      .where(eq(brainStates.learnerId, learnerId))
+      .innerJoin(learners, and(eq(learners.id, brainStates.learnerId), eq(learners.tenantId, brainStates.tenantId)))
+      .where(and(eq(learners.id, learnerId), sql`exists (
+        select 1 from discovery_brain_gate(${learners.tenantId}, ${learners.id}) g
+        where not g.managed or (g.active_revision_id is not null and g.brain_id = ${brainStates.id})
+      )`))
+      .orderBy(desc(brainStates.version), desc(brainStates.updatedAt), desc(brainStates.id))
       .limit(1);
     if (brain) {
       const asOf = asIso(brain.updatedAt);

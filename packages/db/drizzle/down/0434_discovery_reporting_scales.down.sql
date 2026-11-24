@@ -1,0 +1,5 @@
+DROP TRIGGER IF EXISTS discovery_reporting_release_no_truncate ON discovery_reporting_releases;
+DROP TRIGGER IF EXISTS discovery_reporting_release_immutable ON discovery_reporting_releases;
+DROP FUNCTION IF EXISTS discovery_reporting_release_guard();
+DROP INDEX IF EXISTS discovery_reporting_single_release;
+DROP TABLE IF EXISTS discovery_reporting_releases;

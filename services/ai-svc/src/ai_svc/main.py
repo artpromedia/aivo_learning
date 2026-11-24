@@ -13,6 +13,7 @@ from .routes.baseline_presentation import router as baseline_presentation_router
 from .routes.brain_generate import router as brain_generate_router
 from .routes.budget_admin import router as budget_admin_router
 from .routes.curriculum import router as curriculum_router
+from .routes.discovery_studio import router as discovery_studio_router
 from .routes.generate import router as generate_router
 from .routes.health import root_router as health_root_router, router as health_router
 from .routes.homework import router as homework_router
@@ -226,5 +227,6 @@ app.include_router(budget_admin_router)
 app.include_router(routing_admin_router)
 app.include_router(baseline_images_router)
 app.include_router(baseline_presentation_router)
+app.include_router(discovery_studio_router)
 app.include_router(multimodal_router)
 app.include_router(monitor_evaluate_router)

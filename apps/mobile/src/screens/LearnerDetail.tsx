@@ -1,3 +1,4 @@
+import { DiscoveryReviewEntry } from "@mobile/discovery/Review";
 import * as React from "react";
 import { Button as PreparationButton } from "@mobile/preparation/Parts";
 import { View, ScrollView, Modal, StyleSheet } from "react-native";
@@ -187,6 +188,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
               {/* LearnerWork is routed for every adult role in App.tsx; "stages"
                   is a learner-app-only screen and must never be a guardian/staff
                   destination (it previously dead-ended on an empty fallback). */}
+              <DiscoveryReviewEntry learnerId={id}/>
               <MobileButton label={`${t("viewWork")}  →`} onPress={() => setScreen("learner-work")} />
               {role === "parent" ? (
                 <Pressable

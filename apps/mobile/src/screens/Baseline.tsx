@@ -34,6 +34,8 @@ import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { BaselineResult } from "@mobile/components/BaselineResult";
 import { committedProfileVersion, type BaselineOutcome } from "@mobile/lib/baselineOutcome";
 import { Icon } from "@mobile/icons";
+import { GeneratedPlayer } from "@mobile/discovery/Player";
+import { useApp } from "@mobile/AppContext";
 import { speak } from "@mobile/speak";
 
 type Phase =
@@ -88,7 +90,12 @@ export interface BaselineProps {
  * is deleted — the other learner's run resumes from the server on its next start.
  */
 export function Baseline(props: BaselineProps) {
-  return <BaselineRunner key={JSON.stringify([props.learnerId,props.preparation?.source,props.preparation?.cycleId])} {...props} />;
+  const { currentUser, role } = useApp();
+  const scope = JSON.stringify([currentUser?.tenantId,currentUser?.userId,role,props.learnerId,props.preparation?.source,props.preparation?.cycleId]);
+  return <GeneratedPlayer key={scope} {...props}
+    legacy={<BaselineRunner {...props}/>}
+    consent={done => <BaselineRunner {...props} audience="parent" initialPhase="guardianConsent" onConsentReady={done}/>}/>;
+
 }
 
 function BaselineRunner({
@@ -98,7 +105,8 @@ function BaselineRunner({
   audience = "parent",
   initialPhase,
   preparation,
-}: BaselineProps) {
+  onConsentReady,
+}: BaselineProps & { onConsentReady?: () => void }) {
   const t = useTranslations("mobile.pages.baseline");
   const tm = useTranslations("mobileAccessAndIep");
   const tob = useTranslations("onboarding.baseline");
@@ -474,7 +482,7 @@ function BaselineRunner({
     setConsentBusy(false);
     if (res.status === "success") {
       setConsentState("active");
-      void start();
+      if (!onConsentReady) void start();
     } else {
       setConsentErr(true);
     }
@@ -483,8 +491,11 @@ function BaselineRunner({
   // Consent already on file (or the ledger answered while the card was
   // open): continue straight into the run — never re-ask.
   React.useEffect(() => {
-    if (phase === "guardianConsent" && consentState === "active") void start();
-  }, [phase, consentState, start]);
+    if (phase === "guardianConsent" && consentState === "active") {
+      if (onConsentReady) onConsentReady();
+      else void start();
+    }
+  }, [phase, consentState, start, onConsentReady]);
 
   const begin = () => {
     if (consentState === "active") void start();

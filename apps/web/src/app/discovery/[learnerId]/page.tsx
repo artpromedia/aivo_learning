@@ -51,6 +51,7 @@ export default async function StaffProctorDiscoveryPage({
     <StaffProctorBaselineClient
       learnerId={learnerId}
       learnerName={learnerName}
+      canOpenTeamPreparation={user.role === "teacher"}
       staffName={user.name}
       returnHref={returnHref}
       resume={sp.resume === "1"}

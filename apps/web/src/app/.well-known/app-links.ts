@@ -50,6 +50,8 @@ export const APP_LINK_PATH_PREFIXES = [
   "/assessment",
   "/assessment-request",
   "/discovery-preparation",
+  "/onboarding/baseline-adaptive",
+  "/onboarding/brain-review",
   "/profile-review",
   "/learner",
   "/parent",

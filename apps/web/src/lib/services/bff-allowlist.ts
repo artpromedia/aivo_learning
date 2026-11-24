@@ -84,6 +84,13 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/admin-svc/tenants/:param" },
   ],
   assessment: [
+    { method: "GET", pattern: "/api/discovery/:learnerId/state" },
+    { method: "GET", pattern: "/api/discovery/:learnerId/report" },
+    { method: "POST", pattern: "/api/discovery/:learnerId/start" },
+    { method: "POST", pattern: "/api/discovery/:learnerId/answer" },
+    { method: "POST", pattern: "/api/discovery/:learnerId/pause" },
+    { method: "POST", pattern: "/api/discovery/:learnerId/approve" },
+    { method: "POST", pattern: "/api/discovery/:learnerId/revision" },
     { method: "POST", pattern: "/api/prelearner/command" },
     { method: "GET", pattern: "/api/prelearner/requests/:requestId/draft" },
     { method: "PUT", pattern: "/api/prelearner/requests/:requestId/draft" },
@@ -1179,6 +1186,34 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
     expr: "'/api/bff/family/api/family/collaboration/guardian-request-status'",
     covers: ["POST family /api/family/collaboration/guardian-request-status"],
     note: "Passed through workspaceRequest() with fixed method POST.",
+  },
+  {
+    file: "apps/web/src/components/discovery/player/service.ts",
+    expr: "fetch(\"/api/bff/assessment\" + path)",
+    covers: [
+      "GET assessment /api/discovery/:learnerId/state",
+      "GET assessment /api/discovery/:learnerId/report",
+      "POST assessment /api/discovery/:learnerId/start",
+      "POST assessment /api/discovery/:learnerId/answer",
+      "POST assessment /api/discovery/:learnerId/pause",
+      "POST assessment /api/discovery/:learnerId/approve",
+      "POST assessment /api/discovery/:learnerId/revision",
+    ],
+    note: "Generated discovery player web transport: path is validated to start with /api/discovery/ and built exclusively by @aivo/aivo-intelligence-contracts createDiscoveryClient.",
+  },
+  {
+    file: "apps/mobile/src/discovery/client.ts",
+    expr: "fetch(apiUrl(\"/api/bff/assessment\" + path))",
+    covers: [
+      "GET assessment /api/discovery/:learnerId/state",
+      "GET assessment /api/discovery/:learnerId/report",
+      "POST assessment /api/discovery/:learnerId/start",
+      "POST assessment /api/discovery/:learnerId/answer",
+      "POST assessment /api/discovery/:learnerId/pause",
+      "POST assessment /api/discovery/:learnerId/approve",
+      "POST assessment /api/discovery/:learnerId/revision",
+    ],
+    note: "Generated discovery player mobile transport: path is validated to start with /api/discovery/ and built exclusively by @aivo/aivo-intelligence-contracts createDiscoveryClient.",
   },
 ];
 

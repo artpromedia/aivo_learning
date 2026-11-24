@@ -5,6 +5,7 @@ import {
   invalidateActorDraftSessions,
   ConcurrentDeviceDraft,
 } from "@aivo/prelearner/draft-session";
+import type { DiscoveryAnswer } from "@aivo/aivo-intelligence-contracts";
 import type { DraftStorage, LocalDraft, RequestScope } from "@aivo/prelearner";
 
 interface ChunkIO {
@@ -40,7 +41,25 @@ function split(text: string): string[] {
   if (block) chunks.push(block);
   return chunks;
 }
+export interface DiscoveryWorkScope {
+  tenantId: string;
+  respondentId: string;
+  learnerId: string;
+  sessionId: string;
+  activityId: string;
+  actorRole: string;
+}
+export interface DiscoveryWork {
+  stamp?: string;
+  answer: DiscoveryAnswer | null;
+  numberText: string;
+  attemptId: string;
+  submitted: boolean;
+}
 interface NativeDraftStorage extends DraftStorage {
+  readWork(scope: DiscoveryWorkScope): Promise<DiscoveryWork | null>;
+  writeWork(scope: DiscoveryWorkScope, work: DiscoveryWork): Promise<void>;
+  removeWork(scope: DiscoveryWorkScope): Promise<void>;
   clearActor(adult: string): Promise<void>;
 }
 export function createSecureDraftStorage(io: ChunkIO): NativeDraftStorage {
@@ -56,10 +75,22 @@ export function createSecureDraftStorage(io: ChunkIO): NativeDraftStorage {
     (await actorPrefix(adult)) +
     (await io.digest(draftOwnerKey(tenant, adult))) +
     ".";
-  async function record(s: RequestScope) {
+  async function record(s: RequestScope | DiscoveryWorkScope) {
+    const address =
+      "activityId" in s
+        ? JSON.stringify([
+            "scored-item/1",
+            s.tenantId,
+            s.respondentId,
+            s.actorRole,
+            s.learnerId,
+            s.sessionId,
+            s.activityId,
+          ])
+        : draftScopeKey(s);
     return (
       (await ownerPrefix(s.tenantId, s.respondentId)) +
-      (await io.digest(draftScopeKey(s)))
+      (await io.digest(address))
     );
   }
   const part = (entry: string, i: number) => entry + "." + i;
@@ -88,54 +119,66 @@ export function createSecureDraftStorage(io: ChunkIO): NativeDraftStorage {
     for (const key of keys.filter((k) => k.includes(".gen.")))
       await eraseGeneration(key);
   }
-  const store: NativeDraftStorage = {
-    read: (s) =>
-      ordered(async () => {
-        const id = await record(s),
-          current = await io.metadata.getItem(id + ".head");
-        if (!current) {
-          await collect(id, null);
-          return null;
-        }
-        if (!current.startsWith(id + ".gen."))
-          throw new Error("Invalid secure draft pointer");
-        const count = Number(await io.metadata.getItem(current));
-        if (!Number.isSafeInteger(count) || count < 1)
-          throw new Error("Invalid secure draft index");
-        const chunks: string[] = [];
-        for (let i = 0; i < count; i++) {
-          const value = await io.secret.get(part(current, i));
-          if (value === null) throw new Error("Secure draft is unavailable");
-          chunks.push(value);
-        }
-        await collect(id, current);
-        return JSON.parse(chunks.join("")) as LocalDraft;
-      }),
-    write: (s, draft, expected) =>
-      ordered(async () => {
-        const id = await record(s),
-          head = await io.metadata.getItem(id + ".head");
-        if (
-          expected !== undefined &&
-          (head?.slice((id + ".gen.").length) ?? null) !== expected
-        )
-          throw new ConcurrentDeviceDraft();
-        const stamp = draft.stamp ?? io.random(),
-          entry = id + ".gen." + stamp,
-          chunks = split(JSON.stringify({ ...draft, stamp }));
-        // Journal precedes the first private chunk. Publish a new pointer after all chunks commit.
-        await io.metadata.setItem(entry, String(chunks.length));
-        for (let i = 0; i < chunks.length; i++)
-          await io.secret.put(part(entry, i), chunks[i]);
-        await io.metadata.setItem(id + ".head", entry);
-        await collect(id, entry);
-      }),
-    remove: (s) =>
-      ordered(async () => {
-        const id = await record(s);
-        await io.metadata.removeItem(id + ".head");
+  const read = <T extends LocalDraft | DiscoveryWork>(
+    s: RequestScope | DiscoveryWorkScope,
+  ) =>
+    ordered(async () => {
+      const id = await record(s),
+        current = await io.metadata.getItem(id + ".head");
+      if (!current) {
         await collect(id, null);
-      }),
+        return null;
+      }
+      if (!current.startsWith(id + ".gen."))
+        throw new Error("Invalid secure draft pointer");
+      const count = Number(await io.metadata.getItem(current));
+      if (!Number.isSafeInteger(count) || count < 1)
+        throw new Error("Invalid secure draft index");
+      const chunks: string[] = [];
+      for (let i = 0; i < count; i++) {
+        const value = await io.secret.get(part(current, i));
+        if (value === null) throw new Error("Secure draft is unavailable");
+        chunks.push(value);
+      }
+      await collect(id, current);
+      return JSON.parse(chunks.join("")) as T;
+    });
+  const write = (
+    s: RequestScope | DiscoveryWorkScope,
+    draft: LocalDraft | DiscoveryWork,
+    expected?: string | null,
+  ) =>
+    ordered(async () => {
+      const id = await record(s),
+        head = await io.metadata.getItem(id + ".head");
+      if (
+        expected !== undefined &&
+        (head?.slice((id + ".gen.").length) ?? null) !== expected
+      )
+        throw new ConcurrentDeviceDraft();
+      const stamp = draft.stamp ?? io.random(),
+        entry = id + ".gen." + stamp,
+        chunks = split(JSON.stringify({ ...draft, stamp }));
+      // Journal precedes the first private chunk. Publish a new pointer after all chunks commit.
+      await io.metadata.setItem(entry, String(chunks.length));
+      for (let i = 0; i < chunks.length; i++)
+        await io.secret.put(part(entry, i), chunks[i]);
+      await io.metadata.setItem(id + ".head", entry);
+      await collect(id, entry);
+    });
+  const remove = (s: RequestScope | DiscoveryWorkScope) =>
+    ordered(async () => {
+      const id = await record(s);
+      await io.metadata.removeItem(id + ".head");
+      await collect(id, null);
+    });
+  const store: NativeDraftStorage = {
+    read: (s) => read<LocalDraft>(s),
+    write,
+    remove,
+    readWork: (s) => read<DiscoveryWork>(s),
+    writeWork: write,
+    removeWork: remove,
     clearOwner(tenant, adult) {
       invalidateDraftSessions(store, tenant, adult);
       return ordered(async () => purge(await ownerPrefix(tenant, adult)));

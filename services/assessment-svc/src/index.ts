@@ -43,6 +43,8 @@ import { registerFamilyLearningProfileRoutes } from "./routes/family-learning-pr
 import { registerCareTeamLearningProfileRoutes } from "./routes/care-team-learning-profile.js";
 import { AUTHORIZATION_UNAVAILABLE_BODY, AuthorizationUnavailableError } from "./lib/profile-read-authorization.js";
 import { registerPrelearnerRoutes } from "./routes/prelearner.js";
+import { registerDiscoveryServingRoute } from "./routes/discovery-serving.js";
+import { registerDiscoveryPlayerRoutes } from "./routes/discovery-player.js";
 import { registerBaselineRunRoutes, configuredServingEstimator } from "./routes/baseline-run.js";
 import { loadPinnedScaleArtifacts, scaleArtifactBootSummary } from "./services/scale-artifacts.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
@@ -170,6 +172,8 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerCareTeamLearningProfileRoutes(app);
   registerPrelearnerRoutes(app);
   await registerBaselineRunRoutes(app);
+  registerDiscoveryPlayerRoutes(app);
+  await registerDiscoveryServingRoute(app);
   await registerBaselineRequirementRoutes(app);
   // Onboarding decision 5: learning-svc asks whether the bank can measure a
   // grade before it sends a child to a baseline that cannot start.

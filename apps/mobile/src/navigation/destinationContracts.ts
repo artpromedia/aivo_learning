@@ -526,6 +526,33 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     ],
   },
   {
+    component: "LinkedAssessment",
+    consumes: [],
+    optionalQuery: ["learnerId", "preparationSource", "preparationCycle"],
+    fragments: [],
+    subviews: [],
+    evidence: [
+      "useRouteIntent(\"linked-discovery\")",
+      "intent?.query.learnerId",
+      "intent?.query.preparationSource",
+      "intent?.query.preparationCycle",
+    ],
+  },
+  {
+    component: "NativeDiscoveryReview",
+    consumes: ["learnerId"],
+    optionalQuery: ["learnerId", "sessionId", "reportId"],
+    fragments: [],
+    subviews: [],
+    evidence: [
+      "useRouteIntent(\"discovery-review\")",
+      "intent?.params.learnerId",
+      "intent?.query.learnerId",
+      "intent?.query.sessionId",
+      "intent?.query.reportId",
+    ],
+  },
+  {
     component: "ResetPassword",
     consumes: [],
     optionalQuery: ["token"],

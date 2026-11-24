@@ -1,3 +1,4 @@
+import { DiscoveryReviewEntry } from "@mobile/discovery/Review";
 import * as React from "react";
 import { View, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
@@ -264,6 +265,7 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
   const freshness = freshnessOf(rows[0]?.createdAt ?? null);
   const body = (
     <View style={st.stack}>
+      {role === "teacher" && <DiscoveryReviewEntry learnerId={learnerId}/>}
       {!embedded ? (
         <View style={st.header}>
           <Text style={st.title}>{learnerName ? t("titleFor", { name: learnerName }) : t("title")}</Text>

@@ -216,6 +216,7 @@ import { RELEASE_VERSION as HOMEWORK_STEP_RELEASE_VERSION, homeworkEntryForClien
 import { practiceTurnWithReturnedWork, resolveStudioPracticeTurn, studioPracticeDraftGate, type StudioPracticeTurnResolution } from "../services/studio-practice-turn.js";
 import type { HomeworkEvidenceReceipt } from "@aivo/lesson-shell";
 import { defaultCodeRunnerClient } from "../services/code-run-client.js";
+import { readDiscoveryRelease, sessionMatchesRelease } from "../services/discovery-release.js";
 import { handlePracticeRun } from "../services/practice-run.js";
 import { defaultSpeechEvalClient, scoreSpeechAttempt, typedFallbackOutcome, verifySpeechReceipt, type SpeechOutcome } from "../services/speech-response.js";
 import {
@@ -1001,7 +1002,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         type: "object",
         properties: { learnerId: { type: "string" }, clientCapabilities: { type: "string" } },
       },
-      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { learnerId, clientCapabilities: clientCapabilitiesRaw } = (request.query ?? {}) as {
@@ -1039,6 +1040,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     //   none           — nothing in band and generation is off.
     const access = await requireLearnerAccess(request, reply, db, learnerId, "read");
     if (!access) return;
+    const release = await readDiscoveryRelease(db, access.tenantId, learnerId);
+    if (release.managed && !release.active_revision_id) return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
     const self = access.relationship === "self";
     const [learnerRow] = await db
       .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
@@ -1110,7 +1113,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
       .from(learnerProfiles)
       .where(eq(learnerProfiles.learnerId, learnerId));
-    const baselineCompleted = Boolean(tutorsProfileRow?.baselineCompletedAt);
+    const baselineCompleted = Boolean(release.active_revision_id || tutorsProfileRow?.baselineCompletedAt);
     // Onboarding decision 5: the SAME baseline-gate verdict /prepare serves
     // by (the projection only reads it; /prepare writes the marker), so the
     // hub never says "baseline required" for a learner /prepare would teach.
@@ -1317,6 +1320,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
     const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
+    const release = await readDiscoveryRelease(db, access.tenantId, learnerId);
+    if (release.managed && !release.active_revision_id) return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
     const [learnerRow] = await db
       .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
       .from(learners)
@@ -1439,12 +1444,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           text: { type: "string" },
         },
       },
-      response: { 200: LOOSE },
+      response: { 200: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { learnerId, subject, text } = request.body as { learnerId: string; subject?: string; text?: string };
     const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
+    const release = await readDiscoveryRelease(db, access.tenantId, learnerId);
+    if (release.managed && !release.active_revision_id) return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
     const detection = detectHomeworkTutor({ subject: subject ?? null, text: text ?? null });
     const shell = getTutorShell(detection.tutorSlug)!;
     // Red-team HW-01: persist the learner's ACTUAL typed question, not only
@@ -1535,7 +1542,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           photoRef: { type: "string" },
         },
       },
-      response: { 200: LOOSE },
+      response: { 200: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { learnerId, text, photoRef } = request.body as {
@@ -1545,6 +1552,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     };
     const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
     if (!access) return;
+    const release = await readDiscoveryRelease(db, access.tenantId, learnerId);
+    if (release.managed && !release.active_revision_id) return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
     const cleanText = typeof text === "string"
       ? text.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").trim().slice(0, 2000)
       : "";
@@ -1641,6 +1650,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!intake) return reply.code(404).send({ error: "not found" });
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
+    const release = await readDiscoveryRelease(db, access.tenantId, intake.learnerId);
+    if (release.managed && !release.active_revision_id) return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
     // B03 (F04): a confirm may BIND the intake to the tutor-svc homework
     // assignment (same assignment across corrections — never a new generic
     // intake). The assignment must be this learner's and the version the
@@ -1770,7 +1781,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       tags: ["LessonShell"],
       operationId: "rejectHomeworkIntake",
       summary: "Reject the detected homework objective — nothing binds",
-      response: { 200: LOOSE, 404: LOOSE },
+      response: { 200: LOOSE, 404: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { intakeId } = request.params as { intakeId: string };
@@ -1778,6 +1789,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!intake) return reply.code(404).send({ error: "not found" });
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
+    const release = await readDiscoveryRelease(db, access.tenantId, intake.learnerId);
+    if (release.managed && !release.active_revision_id) return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
     const [rejected] = await db
       .update(homeworkIntakes)
       .set({ status: "rejected", confirmedAt: new Date() })
@@ -1967,6 +1980,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const tenantId = access.tenantId;
     const learnerId = body.learnerId;
+    // Gate before assignment replay and idempotent responses, which precede the ordinary setup gates.
+    const release = await readDiscoveryRelease(db, tenantId, learnerId);
     const todayRefusal = () => reply.code(409).send({ error: "objective_unconfirmed", code: "objective_unconfirmed" });
     let todayOccurrence: typeof learnerPlanTaskOccurrences.$inferSelect | undefined;
     if (body.todayCommandId) {
@@ -2028,7 +2043,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (resolution.resumeSessionId) {
         const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, resolution.resumeSessionId));
         const existingShell = existing ? shellOf(existing) : null;
-        if (existing && existingShell) {
+        if (existing && existing.learnerId === learnerId && existingShell && sessionMatchesRelease(release, existing)) {
           replaySession = {
             id: existing.id,
             shell: existingShell,
@@ -2170,12 +2185,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // SAME prepared session instead of starting a second one. The mapping is
     // written in the session-create transaction below, so a key can never
     // name a session that did not commit.
+    if (release.managed && !release.active_revision_id) {
+      return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
+    }
     const idempotencyKeyRaw = request.headers["idempotency-key"];
     const prepareIdempotencyKey =
       typeof idempotencyKeyRaw === "string" && idempotencyKeyRaw.trim()
         ? idempotencyKeyRaw.trim().slice(0, 200)
         : null;
-    const prepareIdemRoute = `lesson-shell-prepare:${learnerId}:${tutorSlug}`;
+    const prepareIdemRoute = `lesson-shell-prepare:${learnerId}:${tutorSlug}${release.managed ? ":" + release.active_revision_id : ""}`;
     if (prepareIdempotencyKey) {
       const [saved] = await db
         .select()
@@ -2191,7 +2209,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (savedSessionId && stillValid) {
         const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, savedSessionId));
         const existingShell = existing ? shellOf(existing) : null;
-        if (existing && existingShell) {
+        if (existing && existing.learnerId === learnerId && existingShell && sessionMatchesRelease(release, existing)) {
           return state("ready", {
             sessionId: existing.id,
             lesson: projectLessonForClient(
@@ -2234,7 +2252,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .where(eq(brainStates.learnerId, learnerId))
       .orderBy(desc(brainStates.version))
       .limit(1);
-    if (!brainRow) {
+    if (!brainRow || (release.managed && (brainRow.id !== release.brain_id || brainRow.learningProfileRevisionId !== release.active_revision_id))) {
       return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
     }
     if (brainRow.approvalStatus && brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
@@ -2259,7 +2277,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // bank covers the grade. Placement is deferred only on assessment-svc's
     // own verdict (no answer keeps baseline_required); the teach / consent
     // gate above has already run and is unchanged.
-    const baselineCompleted = Boolean(profileRow?.baselineCompletedAt);
+    const baselineCompleted = Boolean(release.active_revision_id || profileRow?.baselineCompletedAt);
     const baselineGate = decideBaselineGate({
       mode,
       baselineCompleted,
@@ -2349,6 +2367,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       );
       return state("missing_brain", { stateContext: { reason: profileLookup.reason } });
     }
+    if (release.managed && (profileLookup.status !== "approved" || profileLookup.revision.id !== release.active_revision_id)) {
+      return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
+    }
     const governedLookup = profileLookup as Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>;
 
     // ---- Supports (Profile Visibility & Recap pack, B3/P06/P07) -----------
@@ -2371,6 +2392,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // derivation shared with the access-plan preview route.
     const governed = governedPlanningInputs({ lookup: governedLookup, tutorSlug, brainAccommodations, prefs: accessibilityPrefs });
     const { approvedRevision, requiredAccommodations, earlySupports } = governed;
+    const reported = (approvedRevision?.synthesisProfile as { reported?: { theme?: unknown } } | null)?.reported;
+    const approvedTheme = release.managed && typeof reported?.theme === "string" ? reported.theme : null;
     const preferredTaskResponseMethod = requiredTaskSupportResponseMethod({
       earlySupports,
       accessProfile: governed.plannerInputs.accessProfile,
@@ -2533,7 +2556,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const now = new Date();
     const resumable = candidates.find((row: any) => {
       const s = shellOf(row);
-      return s && s.mode === mode && isResumable(s.state, s.lesson, now);
+      return sessionMatchesRelease(release, row) && s && s.mode === mode && isResumable(s.state, s.lesson, now);
     });
 
     // Generated-only serving (C10). In a deployment configured for an llm
@@ -3362,6 +3385,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           [...hwPrereqEvidence].filter(([, st]) => st === "gap").map(([id]) => id),
         );
         homeworkInterestTheme = await resolveHomeworkInterestTheme({
+          approvedTheme,
           tenantId,
           learnerId,
           tutorSlug,
@@ -3420,7 +3444,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             accessPlan: adaptivePlan.accessPlan,
             functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
             activeAccommodations: governed.plannerInputs.activeAccommodations,
-            resolveInterestTheme: () => resolveHomeworkInterestTheme({ tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
+            resolveInterestTheme: () => resolveHomeworkInterestTheme({ approvedTheme, tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
             learnerNames: [learnerRow.name],
           })
         : null;
@@ -6133,6 +6157,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
 
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
@@ -7371,6 +7398,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
     // C04: the transition is computed from the row RE-READ UNDER THE LOCK and
@@ -7608,6 +7638,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
     type AdaptOutcome =
@@ -7852,6 +7885,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
     type Out = { status: 200 | 404 | 409; body: Record<string, unknown> };
@@ -7972,6 +8008,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
     const out = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<{ status: 200 | 400 | 403 | 409 | 413 | 503; body: Record<string, unknown> }> => {
@@ -8071,6 +8110,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "read");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     if (!shellData.lesson.steps.some((s) => s.id === stepId)) return reply.code(404).send({ error: "unknown_step", stepId });
@@ -8117,6 +8159,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
     const next = method as ResponseMethod;
@@ -8150,6 +8195,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     // C04: paused from the locked row, in one transaction — an answer that
     // commits meanwhile is exactly what the saved (resumable) session keeps.
@@ -8174,6 +8222,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     await db.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, sessionId));
     const shellData = shellOf(row);
     await logShellEvent(db, {
@@ -8193,7 +8244,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       tags: ["LessonShell"],
       operationId: "getLessonShellExplainer",
       summary: "Fetch the session's pre-lesson explainer descriptor (absent = feature off)",
-      response: { 200: LOOSE, 404: LOOSE },
+      response: { 200: LOOSE, 404: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -8201,6 +8252,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId);
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     if (!(await lessonExplainersEnabledForTenant(db, access.tenantId))) return { explainer: null };
     const shellData = shellOf(row);
     try {
@@ -8238,6 +8292,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
 
     const payload = body.payload as Record<string, unknown>;
     const positionBucket = typeof payload.positionBucket === "number" ? payload.positionBucket : null;
@@ -8326,6 +8383,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
@@ -9654,6 +9714,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId);
     if (!access) return;
+    if (!sessionMatchesRelease(await readDiscoveryRelease(db, access.tenantId, row.learnerId), row)) {
+      return reply.code(409).send({ error: "discovery_release_changed", state: "missing_brain" });
+    }
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     // WhyLesson from PERSISTED provenance + the session's adaptive plan

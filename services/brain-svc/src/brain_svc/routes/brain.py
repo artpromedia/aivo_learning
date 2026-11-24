@@ -269,9 +269,28 @@ def _emit_brain_change(
     except Exception:  # pragma: no cover — table may be absent in legacy schema
         return
 
+def _discovery_release(db: Session, learner_id: str):
+    return db.execute(text(
+        "SELECT gate.* FROM learners l CROSS JOIN LATERAL discovery_brain_gate(l.tenant_id,l.id) gate WHERE l.id=:child"
+    ), {"child": learner_id}).mappings().first()
+
+
+def _guard_discovery_mutation(db: Session, learner_id: str):
+    release = _discovery_release(db, learner_id)
+    if release and release["managed"]:
+        raise HTTPException(status_code=409, detail="Use the learner's versioned discovery report.")
+
+
+def _guard_discovery_read(db: Session, learner_id: str):
+    release = _discovery_release(db, learner_id)
+    if release and release["managed"] and release["active_revision_id"] is None:
+        raise HTTPException(status_code=409, detail="discovery_review_required")
+
+
 @router.post("/clone")
 async def clone_brain_endpoint(request: BrainCloneRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, request.learner_id)
+    _guard_discovery_mutation(db, request.learner_id)
 
     # COPPA gate (ADR 0014 Decision 7) — the SAME fail-closed predicate the
     # durable clone-job worker enforces (granted, unrevoked row in the shared
@@ -590,9 +609,12 @@ async def get_approved_brain_state(learner_id: str, db: Session = Depends(get_db
     request the approved revision at all, so tutors/learning pinned whatever
     was newest, approved or not."""
     verify_learner_access(db, auth, learner_id)
+    _guard_discovery_read(db, learner_id)
 
     result = db.execute(
-        text("""SELECT * FROM brain_states WHERE learner_id = :lid
+        text("""SELECT * FROM brain_states WHERE learner_id = :lid AND EXISTS (
+                    SELECT 1 FROM discovery_brain_gate(brain_states.tenant_id,brain_states.learner_id) gate
+                    WHERE NOT gate.managed OR (gate.brain_id=brain_states.id AND gate.active_revision_id=brain_states.learning_profile_revision_id))
                 AND approval_status IN ('approved', 'amended')
                 ORDER BY version DESC LIMIT 1"""),
         {"lid": learner_id}
@@ -615,6 +637,7 @@ async def get_brain_state(
     auth: AuthClaims = Depends(require_auth),
 ):
     verify_learner_access(db, auth, learner_id)
+    _guard_discovery_read(db, learner_id)
 
     # `?approved=true` narrows to the teach-gate-passing revision — identical
     # semantics to GET /{learner_id}/approved (kept as a query form so existing
@@ -622,14 +645,18 @@ async def get_brain_state(
     # for review surfaces, which legitimately show the pending revision.
     if approved:
         result = db.execute(
-            text("""SELECT * FROM brain_states WHERE learner_id = :lid
+            text("""SELECT * FROM brain_states WHERE learner_id = :lid AND EXISTS (
+                    SELECT 1 FROM discovery_brain_gate(brain_states.tenant_id,brain_states.learner_id) gate
+                    WHERE NOT gate.managed OR (gate.brain_id=brain_states.id AND gate.active_revision_id=brain_states.learning_profile_revision_id))
                     AND approval_status IN ('approved', 'amended')
                     ORDER BY version DESC LIMIT 1"""),
             {"lid": learner_id}
         ).mappings().first()
     else:
         result = db.execute(
-            text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
+            text("""SELECT * FROM brain_states WHERE learner_id = :lid AND EXISTS (
+                    SELECT 1 FROM discovery_brain_gate(brain_states.tenant_id,brain_states.learner_id) gate
+                    WHERE NOT gate.managed OR (gate.brain_id=brain_states.id AND gate.active_revision_id=brain_states.learning_profile_revision_id)) ORDER BY version DESC LIMIT 1"""),
             {"lid": learner_id}
         ).mappings().first()
 
@@ -836,6 +863,7 @@ def _init_learning_paths(learner_id: str, mastery: dict, current) -> None:
 @router.post("/{learner_id}/approve")
 async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, learner_id)
+    _guard_discovery_mutation(db, learner_id)
 
     if not request.consent_given:
         raise HTTPException(status_code=400, detail="COPPA consent is required before approving the brain clone")
@@ -1054,6 +1082,7 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
 @router.post("/{learner_id}/amend")
 async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, learner_id)
+    _guard_discovery_mutation(db, learner_id)
 
     current = db.execute(
         text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
@@ -1184,6 +1213,7 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
 @router.post("/{learner_id}/decline")
 async def decline_brain(learner_id: str, request: BrainDeclineRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, learner_id)
+    _guard_discovery_mutation(db, learner_id)
 
     current = db.execute(
         text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
@@ -1269,6 +1299,7 @@ async def rollback_brain(learner_id: str, request: BrainRollbackRequest, db: Ses
     # Rolling a child's brain back to an earlier snapshot is a guardian
     # act: parent of this learner (or admin / trusted service) only.
     _verify_parent_access(db, auth, learner_id)
+    _guard_discovery_mutation(db, learner_id)
 
     snapshot = db.execute(
         text("SELECT * FROM brain_state_snapshots WHERE id = :sid AND learner_id = :lid"),
@@ -1350,9 +1381,12 @@ async def rollback_brain(learner_id: str, request: BrainRollbackRequest, db: Ses
 @router.get("/{learner_id}/context")
 async def get_brain_context(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     verify_learner_access(db, auth, learner_id)
+    _guard_discovery_read(db, learner_id)
 
     brain = db.execute(
-        text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
+        text("""SELECT * FROM brain_states WHERE learner_id = :lid AND EXISTS (
+                    SELECT 1 FROM discovery_brain_gate(brain_states.tenant_id,brain_states.learner_id) gate
+                    WHERE NOT gate.managed OR (gate.brain_id=brain_states.id AND gate.active_revision_id=brain_states.learning_profile_revision_id)) ORDER BY version DESC LIMIT 1"""),
         {"lid": learner_id}
     ).mappings().first()
     if not brain:
@@ -1420,6 +1454,8 @@ async def get_brain_context(learner_id: str, db: Session = Depends(get_db), auth
 @router.post("/master/seed")
 async def master_seed(db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     """Idempotently seed the central master brain (versioned templates + KT priors)."""
+    if auth.role not in ("PLATFORM_ADMIN", "service"):
+        raise HTTPException(status_code=403, detail="Platform master administration required")
     return {"seeded_levels": seed_master_brain(db)}
 
 
@@ -1432,6 +1468,8 @@ async def master_upgrade(
 ):
     """Upgrade the master brain for a functioning level and propagate: a pending brain_upgrade
     recommendation per APPROVED learner; new defaults applied directly to PENDING learners."""
+    if auth.role not in ("PLATFORM_ADMIN", "service"):
+        raise HTTPException(status_code=403, detail="Platform master administration required")
     template = body.get("template")
     if not isinstance(template, dict):
         raise HTTPException(status_code=400, detail="template (object) required")
@@ -1448,6 +1486,11 @@ async def master_apply(
 ):
     """Apply an APPROVED brain_upgrade recommendation (parent-approval path) — applies the delta and
     writes a main_brain_upgrade snapshot with lineage."""
+    rec = db.execute(text("SELECT learner_id FROM brain_recommendations WHERE id=:id"), {"id": recommendation_id}).first()
+    if not rec:
+        raise HTTPException(status_code=404, detail="Recommendation not found")
+    _verify_parent_access(db, auth, str(rec[0]))
+    _guard_discovery_mutation(db, str(rec[0]))
     return apply_master_upgrade(db, recommendation_id)
 
 
@@ -1622,6 +1665,7 @@ async def update_engagement_profile(learner_id: str, request: dict | None = None
 @router.get("/{learner_id}/next-action")
 async def get_next_action(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, learner_id, allow_self_learner=True)
+    _guard_discovery_read(db, learner_id)
 
     # Adaptation may only read a teach-gate-passing revision ('approved' |
     # 'amended', mirroring canTeach). A learner whose only revisions are
@@ -1629,7 +1673,9 @@ async def get_next_action(learner_id: str, db: Session = Depends(get_db), auth: 
     # with no Brain at all — never a recommendation derived from state no
     # human has approved.
     brain = db.execute(
-        text("""SELECT * FROM brain_states WHERE learner_id = :lid
+        text("""SELECT * FROM brain_states WHERE learner_id = :lid AND EXISTS (
+                    SELECT 1 FROM discovery_brain_gate(brain_states.tenant_id,brain_states.learner_id) gate
+                    WHERE NOT gate.managed OR (gate.brain_id=brain_states.id AND gate.active_revision_id=brain_states.learning_profile_revision_id))
                 AND approval_status IN ('approved', 'amended')
                 ORDER BY version DESC LIMIT 1"""),
         {"lid": learner_id}

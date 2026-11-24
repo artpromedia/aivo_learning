@@ -195,6 +195,7 @@ def propagate_upgrade(
       - PENDING learners take the new defaults directly (+ a main_brain_upgrade snapshot).
     Returns a summary.
     """
+    db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:key))"), {"key": "master_brain:" + functioning_level})
     old_template, old_version = load_master_template(db, functioning_level)
     new_version = int(old_version or 0) + 1
     delta = diff_template(old_template or SEED_TEMPLATES.get(functioning_level, {}), new_template)
@@ -218,7 +219,8 @@ def propagate_upgrade(
     affected = db.execute(
         text(
             "SELECT learner_id, tenant_id, approval_status FROM brain_states "
-            "WHERE functioning_level_profile->>'level' = :fl"
+            "WHERE functioning_level_profile->>'level' = :fl AND NOT EXISTS "
+            "(SELECT 1 FROM discovery_brain_registry r WHERE r.learner_id=brain_states.learner_id)"
         ),
         {"fl": functioning_level},
     ).mappings().all()
@@ -337,11 +339,15 @@ def apply_master_upgrade(db: Session, recommendation_id: str) -> dict:
     main_brain_upgrade snapshot, and mark the recommendation APPLIED. This is the parent-approval path
     (never auto-applied)."""
     rec = db.execute(
-        text("SELECT id, learner_id, payload, status FROM brain_recommendations WHERE id = :id"),
+        text("SELECT id, learner_id, payload, status, type, applied_at FROM brain_recommendations WHERE id = :id FOR UPDATE"),
         {"id": recommendation_id},
     ).mappings().first()
     if not rec:
         return {"applied": False, "reason": "not_found"}
+    if rec.get("applied_at") is not None:
+        return {"applied": False, "reason": "already_applied"}
+    if rec["type"] != "brain_upgrade" or rec["status"] != "APPROVED":
+        return {"applied": False, "reason": "not_approved_upgrade"}
     payload = rec.get("payload")
     if isinstance(payload, str):
         payload = json.loads(payload)
@@ -351,7 +357,9 @@ def apply_master_upgrade(db: Session, recommendation_id: str) -> dict:
 
     applied = _apply_delta_to_learner(db, str(rec["learner_id"]), delta, master_version, basis="parent_approved")
     db.execute(
-        text("UPDATE brain_recommendations SET status = 'APPLIED', applied_at = :now WHERE id = :id"),
+        text("""UPDATE brain_recommendations SET status = coalesce(
+             (SELECT value FROM unnest(enum_range(NULL::recommendation_status)) value WHERE value::text='APPLIED'), status),
+             applied_at = :now WHERE id = :id"""),
         {"now": _utcnow(), "id": recommendation_id},
     )
     db.commit()

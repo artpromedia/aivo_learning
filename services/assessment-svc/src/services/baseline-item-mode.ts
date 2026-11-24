@@ -176,7 +176,17 @@ export function computeScorecardSha256(card: Record<string, unknown>): string {
  * requiring status "certified" AND binding to THIS build's prompt/model-policy
  * versions. Returns error strings; empty = valid.
  */
-export function validateAssessmentScorecard(card: unknown): string[] {
+export interface AssessmentScorecardBinding {
+  promptVersion: string;
+  modelPolicyVersion: string;
+}
+
+const PRESENTATION_BINDING = {
+  promptVersion: BASELINE_PRESENTATION_PROMPT_VERSION,
+  modelPolicyVersion: ASSESSMENT_MODEL_POLICY_VERSION,
+};
+
+export function validateAssessmentScorecard(card: unknown, binding = PRESENTATION_BINDING): string[] {
   const errors: string[] = [];
   if (!card || typeof card !== "object" || Array.isArray(card)) {
     return ["scorecard: not a JSON object"];
@@ -210,13 +220,13 @@ export function validateAssessmentScorecard(card: unknown): string[] {
         : `scorecard: status must be "certified", got ${JSON.stringify(c.status)}`,
     );
   }
-  if (c.boundModelPolicy !== ASSESSMENT_MODEL_POLICY_VERSION) {
+  if (c.boundModelPolicy !== binding.modelPolicyVersion) {
     errors.push(
       `scorecard: boundModelPolicy ${JSON.stringify(c.boundModelPolicy)} != this build's ` +
         `ASSESSMENT_MODEL_POLICY_VERSION "${ASSESSMENT_MODEL_POLICY_VERSION}" — re-certify`,
     );
   }
-  if (c.promptVersion !== BASELINE_PRESENTATION_PROMPT_VERSION) {
+  if (c.promptVersion !== binding.promptVersion) {
     errors.push(
       `scorecard: promptVersion ${JSON.stringify(c.promptVersion)} != this build's ` +
         `BASELINE_PRESENTATION_PROMPT_VERSION "${BASELINE_PRESENTATION_PROMPT_VERSION}" — the ` +
@@ -267,6 +277,7 @@ export function validateAssessmentScorecard(card: unknown): string[] {
 export function collectAssessmentCertificationErrors(
   env: EnvSource,
   readFile: (path: string) => string = (p) => readFileSync(p, "utf8"),
+  binding: AssessmentScorecardBinding = PRESENTATION_BINDING,
 ): string[] {
   const errors: string[] = [];
 
@@ -297,7 +308,7 @@ export function collectAssessmentCertificationErrors(
     return errors;
   }
 
-  const schemaErrors = validateAssessmentScorecard(card);
+  const schemaErrors = validateAssessmentScorecard(card, binding);
   errors.push(...schemaErrors);
   if (schemaErrors.length > 0) return errors;
 

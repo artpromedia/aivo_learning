@@ -219,14 +219,18 @@ export async function resolveHomeworkInterestTheme(input: {
   learnerId: string;
   tutorSlug: string;
   enrolledGrade: string | null;
+  approvedTheme?: string | null;
 }): Promise<string | null> {
   try {
+    // A released theme is only a candidate. The constraint service still applies opt-out, avoids and sensory settings.
+    const theme = input.approvedTheme?.trim().toLowerCase();
+    const safeThemes = ["trains","railways","lego","building","blocks","space","animals","music","art","sports","gardening","nature","robots","cooking","science","games"];
     const decision = await resolver({
       tenantId: input.tenantId,
       learnerId: input.learnerId,
       tutorSlug: input.tutorSlug,
       gradeBand: input.enrolledGrade,
-      candidateSlugs: [...TEACHING_VARIANT_INTEREST_SLUGS],
+      candidateSlugs: theme && safeThemes.includes(theme) ? [theme] : [...TEACHING_VARIANT_INTEREST_SLUGS],
     });
     if (!decision || decision.optedOut || decision.needsQuiet || !decision.slug) {
       return null;

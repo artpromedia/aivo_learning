@@ -1,5 +1,7 @@
 "use client";
 
+import { DiscoveryLearner } from "@/components/discovery/player/DiscoveryLearner";
+
 /**
  * Server-authoritative adaptive baseline runner (adaptiveBaselineV2).
  *
@@ -88,6 +90,7 @@ export type BaselineRunnerContext = "parent" | "learner" | "school_proctor";
 
 export interface AdaptiveBaselineRunnerProps {
   context?: BaselineRunnerContext;
+  canOpenTeamPreparation?: boolean;
   /** Authenticated school facilitator display name (`context === "school_proctor"`). */
   facilitatorName?: string;
   /** Optional prop overrides for `/discovery/[learnerId]`. */
@@ -201,7 +204,7 @@ const DISCOVERY_THEMES: ReadonlyArray<{
   { id: "art", label: "Art", surfaceClass: "bg-amber-50/70", badgeClass: "border-amber-200 bg-amber-50 text-amber-900" },
 ];
 
-export default function AdaptiveBaselineRunner({
+function LegacyAdaptiveBaselineRunner({
   context = "parent",
   facilitatorName,
   learnerIdOverride,
@@ -2198,3 +2201,21 @@ export default function AdaptiveBaselineRunner({
   );
 }
 
+/** An existing scored session may finish on its original renderer. Only the
+ * assessment service can identify that session. Failures never select it. */
+export default function AdaptiveBaselineRunner(props: AdaptiveBaselineRunnerProps = {}) {
+  const params = useSearchParams();
+  const learnerId = props.learnerIdOverride ?? params.get("learnerId") ?? "";
+  const context = props.context ?? "parent";
+  const source = params.get("preparationSource");
+  const cycle = params.get("preparationCycle");
+  const home = props.exitHref ?? (context === "learner" ? "/learner" : context === "school_proctor" ? "/teacher" : "/parent/home");
+  if (!learnerId) return <p role="status">Choose a learner before opening discovery. <a href={home}>Return home</a></p>;
+  return <DiscoveryLearner key={JSON.stringify([context,learnerId,source,cycle])} learnerId={learnerId}
+    name={props.learnerNameOverride || params.get("name") || ""} context={context} home={home}
+    preparation={{...((source==="family" || source==="district") && cycle ? {preparationSource:source,preparationCycle:cycle} : {}),
+      ...(context==="school_proctor" ? {schoolProctor:true} : {})}}
+    canOpenTeamPreparation={context === "parent" || (context === "school_proctor" && props.canOpenTeamPreparation === true)}
+    alternate={<LegacyAdaptiveBaselineRunner {...props} autoResume={false}/>}
+    legacy={<LegacyAdaptiveBaselineRunner {...props} autoResume/>}/>;
+}

@@ -22,6 +22,8 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { isTeachReadyBrain, newestBrainState } from "../brain/governing";
 
+import { readDiscoveryServing, type DiscoveryServing } from "../brain/discoveryServing";
+
 export interface ResolvedDiscoveryForToday {
   projection: TodayDiscoveryProjection;
   /** True when graded lessons requiring placement may launch. */
@@ -129,10 +131,29 @@ export async function resolveDiscoveryForToday(
     learnerId: string;
     grade: string | null;
     now?: Date;
+    serving?: DiscoveryServing;
   },
 ): Promise<ResolvedDiscoveryForToday> {
   const { tenantId, learnerId, grade } = args;
   const evaluatedAt = (args.now ?? new Date()).toISOString();
+  const serving = args.serving ?? await readDiscoveryServing(tenantId, learnerId);
+  if (serving.kind !== "legacy") {
+    const released = (serving.kind === "active" || serving.kind === "active_legacy_revision");
+    const held = serving.kind === "held" ? serving : null;
+    const resume = held?.stage === "resume";
+    const review = held?.stage === "review";
+    const adultAction = review || held?.stage === "needs_evidence" || held?.stage === "access";
+    return {
+      projection: buildProjection({
+        status: released ? "complete" : resume ? "paused_resumable" : adultAction ? "awaiting_adult" : "awaiting_server",
+        sessionId: held?.session ?? null, resumable: resume, launchAllowed: resume,
+        recoveryAction: released || resume ? "none" : adultAction ? "ask_adult" : "refresh_plan",
+        evaluatedAt,
+      }),
+      activeLearningPermitted: released, placementDeferred: false,
+      sourceDegraded: serving.kind === "unavailable", blockerCode: review ? "awaiting_guardian_approval" : held?.stage === "needs_evidence" ? "more_discovery_evidence" : null,
+    };
+  }
   const assessmentBase = serviceBaseUrl("assessment");
 
   if (assessmentBase) {

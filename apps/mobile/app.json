@@ -83,6 +83,16 @@
             {
               "scheme": "https",
               "host": "app.aivolearning.com",
+              "pathPrefix": "/onboarding/baseline-adaptive"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
+              "pathPrefix": "/onboarding/brain-review"
+            },
+            {
+              "scheme": "https",
+              "host": "app.aivolearning.com",
               "pathPrefix": "/profile-review"
             },
             {

@@ -1,5 +1,6 @@
 "use client";
 
+import { DiscoveryReview } from "@/components/discovery/player/DiscoveryReview";
 import styles from "@/components/assessment/FlowSurface.module.css";
 
 import * as React from "react";
@@ -22,7 +23,7 @@ import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
-export default function BrainReviewPage() {
+function LegacyBrainReviewPage() {
   const t = useTranslations("onboarding.brainReview");
   const tRoot = useTranslations("onboarding");
   const router = useRouter();
@@ -462,4 +463,13 @@ export default function BrainReviewPage() {
       </main>
     </Shell>
   );
+}
+
+export default function BrainReviewPage() {
+  const params = useSearchParams();
+  const learnerId = params.get("learnerId");
+  const sessionId = params.get("sessionId") || undefined;
+  if(!learnerId) return <p role="status">Choose a learner to open their assessment results.</p>;
+  const reportId = params.get("reportId") || undefined;
+  return <DiscoveryReview key={JSON.stringify([learnerId,sessionId,reportId])} reportId={reportId} learnerId={learnerId} sessionId={sessionId} assessmentHref={"/onboarding/baseline-adaptive?learnerId="+encodeURIComponent(learnerId)} legacy={<LegacyBrainReviewPage/>}/>;
 }

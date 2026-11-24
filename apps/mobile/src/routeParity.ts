@@ -427,10 +427,19 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
     teacher: { mobileScreen: "assessment", component: "Assessment" },
     therapist: { mobileScreen: "assessment", component: "Assessment" },
   },
-  // Brain profile review (web /profile-review/[learnerId]?name=…) — the parent
-  // watches/reviews the build on the BrainCloneWatch surface.
+  "onboarding/baseline-adaptive": {
+    parent: {mobileScreen:"linked-discovery",component:"LinkedAssessment",queryKeys:["learnerId","preparationSource","preparationCycle"]},
+    teacher: {mobileScreen:"linked-discovery",component:"LinkedAssessment",queryKeys:["learnerId","preparationSource","preparationCycle"]},
+    learner: {mobileScreen:"linked-discovery",component:"LinkedAssessment",queryKeys:["learnerId","preparationSource","preparationCycle"]},
+  },
+  "onboarding/brain-review": {
+    parent: {mobileScreen:"discovery-review",component:"NativeDiscoveryReview",queryKeys:["learnerId","sessionId","reportId"]},
+    teacher: {mobileScreen:"discovery-review",component:"NativeDiscoveryReview",queryKeys:["learnerId","sessionId","reportId"]},
+  },
+  // Identical web and native address. The assessment service authorizes either reviewer.
   "profile-review/[learnerId]": {
-    parent: { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
+    parent: { mobileScreen: "discovery-review", component: "NativeDiscoveryReview", queryKeys: ["sessionId","reportId"] },
+    teacher: { mobileScreen: "discovery-review", component: "NativeDiscoveryReview", queryKeys: ["sessionId","reportId"] },
   },
 };
 

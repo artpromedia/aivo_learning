@@ -74,6 +74,8 @@ export async function selectGoverningRevision(
         eq(learnerAdaptiveProfiles.tenantId, scope.tenantId),
         eq(learnerAdaptiveProfiles.learnerId, scope.learnerId),
         eq(learnerAdaptiveProfiles.reviewStatus, GOVERNING_REVIEW_STATUS),
+        sql`EXISTS (SELECT 1 FROM discovery_brain_gate(${scope.tenantId}::uuid,${scope.learnerId}::uuid) gate
+          WHERE NOT gate.managed OR gate.active_revision_id = ${learnerAdaptiveProfiles.id})`,
       ),
     )
     .orderBy(desc(learnerAdaptiveProfiles.profileVersion))

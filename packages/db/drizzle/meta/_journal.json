@@ -3025,6 +3025,27 @@
       "when": 1795478400003,
       "tag": "0431_prelearner_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 432,
+      "version": "7",
+      "when": 1795478400004,
+      "tag": "0432_discovery_player",
+      "breakpoints": true
+    },
+    {
+      "idx": 433,
+      "version": "7",
+      "when": 1795478400005,
+      "tag": "0433_discovery_brain_release",
+      "breakpoints": true
+    },
+    {
+      "idx": 434,
+      "version": "7",
+      "when": 1795478400006,
+      "tag": "0434_discovery_reporting_scales",
+      "breakpoints": true
     }
   ]
 }
