@@ -41,6 +41,7 @@
     "@aivo/learning-analytics": "workspace:*",
     "@aivo/lesson-media": "workspace:*",
     "@aivo/lesson-shell": "workspace:*",
+    "@aivo/lesson-studio": "workspace:*",
     "@aivo/mobile-store-contract": "workspace:*",
     "@aivo/nav-registry": "workspace:*",
     "@aivo/observability": "workspace:*",

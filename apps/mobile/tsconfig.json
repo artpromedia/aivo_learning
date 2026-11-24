@@ -51,6 +51,15 @@
       "@aivo/lesson-shell/client": [
         "../../packages/lesson-shell/src/client"
       ],
+      "@aivo/lesson-studio/client": [
+        "../../packages/lesson-studio/src/client"
+      ],
+      "@aivo/studio-slices/core": [
+        "../../packages/studio-slices/src/core/index"
+      ],
+      "@aivo/studio-slices/native": [
+        "../../packages/studio-slices/src/native/index"
+      ],
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"
       ],
