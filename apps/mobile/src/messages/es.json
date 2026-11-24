@@ -3432,7 +3432,12 @@
       "showOriginalWording": "Mostrar texto de la hoja",
       "verbatimWorksheetNote": "Texto exacto de la hoja",
       "studioGoGuided": "Probar pasos guiados",
-      "studioGoAttempt": "Probar mi propia respuesta"
+      "studioGoAttempt": "Probar mi propia respuesta",
+      "studioWhichSubject": "¿De qué asignatura se trata?",
+      "studioNeutralCue": "¿Qué parte puedes empezar?",
+      "studioSubjectClarification": "Elige una asignatura para personalizar este espacio.",
+      "studioSubjectOptions": "Opciones de asignatura",
+      "studioTryTogether": "Intentémoslo juntos"
     }
   }
 }

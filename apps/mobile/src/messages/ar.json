@@ -3432,7 +3432,12 @@
       "showOriginalWording": "إظهار نص ورقة العمل",
       "verbatimWorksheetNote": "النص الحرفي لورقة العمل",
       "studioGoGuided": "تجربة الخطوات الموجهة",
-      "studioGoAttempt": "تجربة إجابتي الخاصة"
+      "studioGoAttempt": "تجربة إجابتي الخاصة",
+      "studioWhichSubject": "ما المادة الدراسية هنا؟",
+      "studioNeutralCue": "أي جزء يمكنك البدء به؟",
+      "studioSubjectClarification": "اختر مادة لتخصيص مساحة العمل هذه.",
+      "studioSubjectOptions": "خيارات المواد",
+      "studioTryTogether": "لنجرب معًا"
     }
   }
 }

@@ -53,9 +53,12 @@ import { HomeworkBreakOverlay } from "./HomeworkBreakOverlay";
 import { HomeworkScratchpadOverlay } from "./HomeworkScratchpadOverlay";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import {
+  HOMEWORK_DOMAIN_CATALOG,
   HOMEWORK_STUDIO_PHASES,
   extractOriginalVsAdaptedProblem,
-  resolveHomeworkStudioDomain,
+  resolveHomeworkStudioDomainStrict,
+  selectHomeworkModelCard,
+  type HomeworkStudioDomainKey,
 } from "./homeworkStudioModel";
 
 function problemText(p: HomeworkProblem): string {
@@ -184,6 +187,7 @@ export function HomeworkWorkspace({
   const [studioPhases, setStudioPhases] = React.useState<Record<number, HomeworkStudioPhase>>(
     () => initialHydration.initialPhases,
   );
+  const [studioDomainOverrides, setStudioDomainOverrides] = React.useState<Record<number, HomeworkStudioDomainKey>>({});
   const [needAnswerNudge, setNeedAnswerNudge] = React.useState(false);
 
   // Help ladder (shared machine; per-item max step persists via the store).
@@ -250,19 +254,21 @@ export function HomeworkWorkspace({
   const questionNumber = index + 1;
   const canonicalProblemNumber = homeworkProblemNumber(problem, questionNumber);
 
-  const domainSpec = React.useMemo(
-    () =>
-      resolveHomeworkStudioDomain({
+  const domainSpec = React.useMemo(() => {
+    const override = studioDomainOverrides[index];
+    return override
+      ? HOMEWORK_DOMAIN_CATALOG.find((domain) => domain.domainKey === override) ?? null
+      : resolveHomeworkStudioDomainStrict({
         subject: session.subject,
         tutorSlug: tutor?.slug ?? null,
         problemText: fidelity.displayAdapted || text,
-      }),
-    [session.subject, tutor?.slug, fidelity.displayAdapted, text],
-  );
+      });
+  }, [studioDomainOverrides, index, session.subject, tutor?.slug, fidelity.displayAdapted, text]);
+  const modelCard = selectHomeworkModelCard({ domain: domainSpec, problemText: text });
 
   // Default studio phase is "model" (Teach First -> Guide -> Attempt).
   const explicitPhase = studioPhases[index];
-  const activePhase: HomeworkStudioPhase = explicitPhase ?? "model";
+  const activePhase: HomeworkStudioPhase = domainSpec ? explicitPhase ?? "model" : "model";
 
   const debounceTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirtyDraftRef = React.useRef<{
@@ -890,17 +896,17 @@ export function HomeworkWorkspace({
           {/* 3-Phase Tutor-Led Homework Teaching Studio (HWI-01, HWF-01) */}
           {!presym && (
             <section
-              aria-label={domainSpec.studioTitle}
+              aria-label={domainSpec?.studioTitle ?? t("studioWhichSubject")}
               data-testid="homework-teaching-studio"
-              data-domain={domainSpec.domainKey}
+              data-domain={domainSpec?.domainKey ?? "unresolved"}
               className="mt-4 rounded-lg border bg-white p-4"
               style={{ borderColor: "var(--learner-warm-card-border)" }}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <LearnerUiIcon name={domainSpec.webIcon} className="size-4" />
+                  {domainSpec ? <LearnerUiIcon name={domainSpec.webIcon} className="size-4" /> : null}
                   <span className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "#0F766E" }}>
-                    {domainSpec.studioTitle}
+                    {domainSpec?.studioTitle ?? t("studioWhichSubject")}
                   </span>
                 </div>
                 {tutorName && (
@@ -924,6 +930,7 @@ export function HomeworkWorkspace({
                       role="tab"
                       aria-selected={selected}
                       data-testid={`homework-phase-${phaseMeta.id}`}
+                      disabled={!domainSpec && phaseMeta.id !== "model"}
                       onClick={() => selectStudioPhase(phaseMeta.id)}
                       className={cn(
                         "min-h-10 rounded-md px-3 py-2 text-left text-xs font-extrabold transition",
@@ -943,41 +950,59 @@ export function HomeworkWorkspace({
 
               {activePhase === "model" && (
                 <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-model-panel">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-pill bg-teal-100/80 px-2.5 py-0.5 text-xs font-extrabold text-teal-900">
-                      {domainSpec.parallelModel.badge}
-                    </span>
-                    <span className="text-xs font-bold text-muted">
-                      {domainSpec.representationTitle}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm font-bold text-ink">
-                    {domainSpec.parallelModel.parallelPrompt}
+                  <p className="text-sm font-bold text-ink" data-testid="homework-neutral-cue">
+                    {t("studioNeutralCue")}
                   </p>
-                  <p className="mt-1.5 text-xs font-semibold text-muted">
-                    {domainSpec.representationPrompt}
-                  </p>
-                  <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs font-semibold text-ink">
-                    {domainSpec.representationSteps.map((stepText, si) => (
-                      <li key={si}>{stepText}</li>
-                    ))}
-                  </ol>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-teal-800">
-                      {domainSpec.parallelModel.integrityNote}
-                    </span>
+                  {domainSpec ? (
+                    <>
+                      {modelCard.kind === "example" ? (
+                        <div className="mt-2">
+                          <span className="rounded-pill bg-teal-100/80 px-2.5 py-0.5 text-xs font-extrabold text-teal-900">{modelCard.card.badge}</span>
+                          <p className="mt-2 text-sm font-bold text-ink">{modelCard.card.parallelPrompt}</p>
+                          <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs font-semibold text-ink">
+                            {modelCard.card.steps.map((stepText, si) => <li key={si}>{stepText}</li>)}
+                          </ol>
+                          <p className="mt-2 text-xs font-semibold text-teal-800">{modelCard.card.integrityNote}</p>
+                        </div>
+                      ) : null}
+                      <p className="mt-1.5 text-xs font-semibold text-muted">{domainSpec.representationTitle}</p>
+                      <p className="mt-1.5 text-xs font-semibold text-muted">{domainSpec.representationPrompt}</p>
+                      <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs font-semibold text-ink">
+                        {domainSpec.representationSteps.map((stepText, si) => <li key={si}>{stepText}</li>)}
+                      </ol>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-2 text-sm font-bold text-ink">{t("studioSubjectClarification")}</p>
+                      <div role="group" aria-label={t("studioSubjectOptions")} className="mt-2 flex flex-wrap gap-2">
+                        {HOMEWORK_DOMAIN_CATALOG.map((domain) => (
+                          <button
+                            key={domain.domainKey}
+                            type="button"
+                            data-testid={`homework-subject-${domain.domainKey}`}
+                            aria-pressed={studioDomainOverrides[index] === domain.domainKey}
+                            onClick={() => setStudioDomainOverrides((current) => ({ ...current, [index]: domain.domainKey }))}
+                            className={cn("rounded-pill border border-teal-300 bg-white px-3 py-1.5 text-xs font-extrabold text-teal-900", FOCUS_RING)}
+                          >
+                            {domain.label}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {domainSpec ? (
                     <button
                       type="button"
                       onClick={() => selectStudioPhase("guided")}
                       className={cn("rounded-pill border border-teal-300 bg-white px-3 py-1.5 text-xs font-extrabold text-teal-900", FOCUS_RING)}
                     >
-                      Try Together →
+                      {t("studioTryTogether")}
                     </button>
-                  </div>
+                  ) : null}
                 </div>
               )}
 
-              {activePhase === "guided" && (
+              {activePhase === "guided" && domainSpec && (
                 <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-guided-panel">
                   <p className="text-xs font-extrabold uppercase tracking-[0.04em] text-teal-900">
                     Guided strategy checkpoints
@@ -1016,7 +1041,7 @@ export function HomeworkWorkspace({
                 </div>
               )}
 
-              {activePhase === "attempt" && (
+              {activePhase === "attempt" && domainSpec && (
                 <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-attempt-panel">
                   <label
                     htmlFor="homework-work-notes"

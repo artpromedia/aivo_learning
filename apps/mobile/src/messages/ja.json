@@ -3432,7 +3432,12 @@
       "showOriginalWording": "プリントの原文を表示",
       "verbatimWorksheetNote": "プリントそのままの文章",
       "studioGoGuided": "ガイド付きステップへ",
-      "studioGoAttempt": "自分の答えを書く"
+      "studioGoAttempt": "自分の答えを書く",
+      "studioWhichSubject": "これは何の教科ですか？",
+      "studioNeutralCue": "どの部分から始められそう？",
+      "studioSubjectClarification": "教科を選ぶと、このワークスペースを合わせられます。",
+      "studioSubjectOptions": "教科の選択肢",
+      "studioTryTogether": "一緒にやってみよう"
     }
   }
 }

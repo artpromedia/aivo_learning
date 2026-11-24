@@ -3432,7 +3432,12 @@
       "showOriginalWording": "Afficher le texte de la feuille",
       "verbatimWorksheetNote": "Texte exact de la feuille",
       "studioGoGuided": "Essayer les étapes guidées",
-      "studioGoAttempt": "Essayer ma propre réponse"
+      "studioGoAttempt": "Essayer ma propre réponse",
+      "studioWhichSubject": "De quelle matière s’agit-il ?",
+      "studioNeutralCue": "Quelle partie peux-tu commencer ?",
+      "studioSubjectClarification": "Choisis une matière pour personnaliser cet espace.",
+      "studioSubjectOptions": "Options de matière",
+      "studioTryTogether": "Essayons ensemble"
     }
   }
 }

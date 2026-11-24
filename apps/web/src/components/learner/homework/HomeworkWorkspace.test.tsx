@@ -801,4 +801,31 @@ describe("HomeworkWorkspace", () => {
     });
     expect(host.querySelector('[data-testid="homework-scratchpad-dialog"]')).toBeNull();
   });
+
+  it("does not show the solved fraction answer in the homework model card", async () => {
+    const problem = { problem_number: 1, adapted: "Add 1/2 and 1/6." };
+    await render({
+      session: { ...session, subject: "math", adaptedProblems: [problem] },
+      problems: [problem],
+    });
+    const model = host.querySelector('[data-testid="homework-studio-model-panel"]')!;
+    expect(model.textContent).not.toContain("2/3");
+    expect([...model.querySelectorAll("[aria-label], [aria-description]")].map((element) =>
+      `${element.getAttribute("aria-label") ?? ""} ${element.getAttribute("aria-description") ?? ""}`,
+    ).join(" ")).not.toContain("2/3");
+  });
+
+  it("clarifies an unknown subject while keeping the neutral model cue available", async () => {
+    const problem = { problem_number: 1, adapted: "Write about a new topic." };
+    await render({
+      tutor: null,
+      session: { ...session, subject: "unknown-subject", adaptedProblems: [problem] },
+      problems: [problem],
+    });
+    const studio = host.querySelector('[data-testid="homework-teaching-studio"]')!;
+    const model = host.querySelector('[data-testid="homework-studio-model-panel"]')!;
+    expect(studio.textContent).toContain("Which subject is this?");
+    expect(studio.textContent).toContain("Math");
+    expect(model.textContent).toContain("Which part can you start?");
+  });
 });

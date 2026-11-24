@@ -3513,7 +3513,12 @@
       "showOriginalWording": "Show worksheet wording",
       "verbatimWorksheetNote": "Exact worksheet text",
       "studioGoGuided": "Try guided steps",
-      "studioGoAttempt": "Try my own answer"
+      "studioGoAttempt": "Try my own answer",
+      "studioWhichSubject": "Which subject is this?",
+      "studioNeutralCue": "Which part can you start?",
+      "studioSubjectClarification": "Choose a subject to personalize this workspace.",
+      "studioSubjectOptions": "Subject options",
+      "studioTryTogether": "Try Together"
     }
   }
 }

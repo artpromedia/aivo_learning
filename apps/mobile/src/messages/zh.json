@@ -3432,7 +3432,12 @@
       "showOriginalWording": "显示练习册原文",
       "verbatimWorksheetNote": "练习册原文内容",
       "studioGoGuided": "尝试分步引导",
-      "studioGoAttempt": "尝试自己作答"
+      "studioGoAttempt": "尝试自己作答",
+      "studioWhichSubject": "这是哪一门学科？",
+      "studioNeutralCue": "你可以从哪一部分开始？",
+      "studioSubjectClarification": "选择学科以个性化此工作区。",
+      "studioSubjectOptions": "学科选项",
+      "studioTryTogether": "一起试一试"
     }
   }
 }
