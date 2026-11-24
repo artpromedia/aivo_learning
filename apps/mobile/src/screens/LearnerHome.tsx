@@ -58,7 +58,8 @@ import { TodayTasksEntry } from "@mobile/components/today/TodayTasksEntry";
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const { currentUser, navigate } = useApp();
   const enabled = useLearnerStageFlag(false, `${currentUser?.userId}:${currentUser?.tenantId}:${currentUser?.role}`);
-  if (enabled && currentUser?.tenantId && currentUser.role === "learner") return <><PreparationButton label="My discovery" act={()=>navigate("discovery-preparation")}/><TodayTasksEntry scope={{ accountId: currentUser.userId, tenantId: currentUser.tenantId, learnerId: currentUser.userId }} /></>;
+  const tPrep = useTranslations("mobilePreparation");
+  if (enabled && currentUser?.tenantId && currentUser.role === "learner") return <><PreparationButton label={tPrep("myDiscovery")} act={()=>navigate("discovery-preparation")}/><TodayTasksEntry scope={{ accountId: currentUser.userId, tenantId: currentUser.tenantId, learnerId: currentUser.userId }} /></>;
   return <MobileThemeProvider tone="learner"><LearnerHomeBody tablet={tablet} /></MobileThemeProvider>;
 }
 
@@ -70,6 +71,7 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
   const ts = useTranslations("learner.safeUnknown");
   const tt = useTranslations("tutors");
   const tm = useTranslations("mobile.pages.learnerHome");
+  const tPrep = useTranslations("mobilePreparation");
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
 
@@ -228,7 +230,7 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
 
       {/* FD-1: a calm "Discovery is ready" card when the server says it can start. */}
       {learnerId ? <RequestInbox learnerId={learnerId} /> : null}
-      {learnerId ? <PreparationButton label="My discovery" act={()=>navigate("discovery-preparation")}/> : null}
+      {learnerId ? <PreparationButton label={tPrep("myDiscovery")} act={()=>navigate("discovery-preparation")}/> : null}
 
       {isLoading ? (
         <Skeleton lines={4} />

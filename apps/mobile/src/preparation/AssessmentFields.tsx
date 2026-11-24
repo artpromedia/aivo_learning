@@ -19,6 +19,7 @@ import {
   parseSchoolBinding,
   parseSubjectMap,
 } from "@mobile/components/assessment/EducationContextStep";
+import { useTranslations } from "@mobile/i18n";
 import { Body, Field, Fold, H2, Option, s } from "./Parts";
 
 function SchoolBinding({
@@ -68,6 +69,7 @@ type Props = {
   update: (a: ConstructAnswer) => void;
 };
 export function AssessmentFields({ q, task, mode, cell, update }: Props) {
+  const t = useTranslations("mobilePreparation.fields");
   const scalar = typeof cell.v === "string" ? cell.v : "";
   const choose = (v: string | string[]) => update({ ...cell, v, k: null });
   const selected = Array.isArray(cell.v) ? cell.v : [];
@@ -117,7 +119,7 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
   } else if (q.type === "text") {
     input = (
       <Field
-        label="Your response"
+        label={t("yourResponse")}
         value={scalar}
         onChange={choose}
         multiline
@@ -143,7 +145,7 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
         {q.type === "multi" ? " · Select all that apply" : ""}
       </Body>
       {input}
-      <Fold label="Can’t answer from your experience?" initial={!!cell.k}>
+      <Fold label={t("cantAnswer")} initial={!!cell.k}>
         {KNOWLEDGE_STATES.map((o) => (
           <Option
             key={o.id}
@@ -155,7 +157,7 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
         ))}
       </Fold>
       <Fold
-        label="Observation details (optional)"
+        label={t("observationDetails")}
         initial={
           !!(cell.when || cell.example || cell.settings?.length || cell.support)
         }
@@ -199,7 +201,7 @@ export function AssessmentFields({ q, task, mode, cell, update }: Props) {
           />
         ))}
         <Field
-          label="What did you notice?"
+          label={t("whatNoticed")}
           multiline
           value={cell.example ?? ""}
           maxLength={800}

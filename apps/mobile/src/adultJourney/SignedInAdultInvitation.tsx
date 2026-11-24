@@ -8,6 +8,7 @@ import { AivoWordmark } from '../components/AivoWordmark';
 import { MobileButton } from '../components/mobile-foundation';
 import { Text } from '../components/ApprovedType';
 import { C, FONT } from '../theme';
+import { useTranslations } from '../i18n';
 import { AdultJourneyWorkspace } from './AdultJourneyWorkspace';
 import { guardianStatus } from './wire';
 
@@ -26,6 +27,9 @@ export function SignedInAdultInvitation({
   onClose: () => void;
 }) {
   const { logout, setPendingInviteToken } = useApp();
+  const t = useTranslations('mobileAdultJourney.invitation');
+  const tActions = useTranslations('common.actions');
+  const tInvite = useTranslations('mobile.pages.acceptInvite');
   const [state, setState] = React.useState<Decision>({ kind: 'checking' }),
     [reload, setReload] = React.useState(0);
   const [browserFailed, setBrowserFailed] = React.useState(false);
@@ -101,38 +105,38 @@ export function SignedInAdultInvitation({
         <View style={s.card}>
           <Text accessibilityRole="header" style={s.title}>
             {state.kind === 'checking'
-              ? 'Checking invitation'
+              ? t('checkingTitle')
               : state.kind === 'identity'
-                ? 'Continue with the invited account'
+                ? t('identityTitle')
                 : state.kind === 'retry'
-                  ? 'Invitation service unavailable'
-                  : 'Invitation unavailable for this account'}
+                  ? t('retryTitle')
+                  : t('unavailableTitle')}
           </Text>
           {state.kind === 'checking' ? (
             <ActivityIndicator
               color={C.primary}
               accessibilityRole="progressbar"
-              accessibilityLabel="Checking invitation"
+              accessibilityLabel={t('checkingTitle')}
             />
           ) : (
             <Text style={s.copy}>
               {state.kind === 'identity'
-                ? 'Sign out to complete the account setup in the original invitation.'
+                ? t('identityBody')
                 : state.kind === 'retry'
-                  ? 'Your invitation has not changed. Try again when connected.'
-                  : 'Open the original message with the invited account or ask the sender to check its status.'}
+                  ? t('retryBody')
+                  : t('unavailableBody')}
             </Text>
           )}
           {state.kind === 'retry' && (
-            <MobileButton label="Try again" onPress={() => setReload((n) => n + 1)} />
+            <MobileButton label={tActions('tryAgain')} onPress={() => setReload((n) => n + 1)} />
           )}
           {state.kind === 'identity' || state.kind === 'retry' || state.kind === 'unavailable' ? (
-            <MobileButton label="Switch account" onPress={switchAccount} />
+            <MobileButton label={tInvite('switchAccount')} onPress={switchAccount} />
           ) : null}
         </View>
       )}
       <MobileButton
-        label="Continue in browser"
+        label={t('continueInBrowser')}
         variant="outline"
         onPress={() => {
           setBrowserFailed(false);
@@ -141,10 +145,10 @@ export function SignedInAdultInvitation({
       />
       {browserFailed && (
         <Text accessibilityRole="alert" style={s.copy}>
-          The browser did not open. Reopen the original email on this device.
+          {t('browserFailed')}
         </Text>
       )}
-      <MobileButton label="Back to my workspace" variant="outline" onPress={onClose} />
+      <MobileButton label={t('backToWorkspace')} variant="outline" onPress={onClose} />
     </ScrollView>
   );
 }

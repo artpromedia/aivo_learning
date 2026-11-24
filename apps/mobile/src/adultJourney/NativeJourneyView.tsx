@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text, TextInput } from '../components/ApprovedType';
 import { C, FONT, radiusCard } from '../theme';
+import { useTranslations } from '../i18n';
 import type { Action, Control, Item, ScreenModel, Values } from '@aivo/adult-journeys';
 
 export interface JourneyViewProps {
@@ -155,6 +156,7 @@ export function NativeJourneyView(props: JourneyViewProps) {
   const { model, busy } = props;
   const { width, fontScale } = useWindowDimensions();
   const wide = width >= 920 && fontScale <= 1.35;
+  const t = useTranslations('mobileAdultJourney');
   return (
     <View style={s.page} testID={'adult-journey-' + model.id} accessibilityState={{ busy }}>
       <View style={s.heading}>
@@ -172,7 +174,7 @@ export function NativeJourneyView(props: JourneyViewProps) {
         <ActivityIndicator
           color={C.primary}
           accessibilityRole="progressbar"
-          accessibilityLabel="Updating workspace"
+          accessibilityLabel={t('updatingWorkspace')}
         />
       )}
       <View style={[s.panels, wide && s.columns]}>

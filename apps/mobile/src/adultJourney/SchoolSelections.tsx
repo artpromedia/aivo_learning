@@ -4,6 +4,7 @@ import { Text } from '../components/ApprovedType';
 import { AivoWordmark } from '../components/AivoWordmark';
 import { MobileButton } from '../components/mobile-foundation';
 import { C, FONT } from '../theme';
+import { useTranslations } from '../i18n';
 import { readWorkspaceWire } from './wire';
 
 export type SchoolSeatRole = 'aide' | 'therapist' | 'intervention';
@@ -75,6 +76,8 @@ export function SchoolSelections({
   learnerId?: string;
   backLabel?: string;
 }) {
+  const t = useTranslations('mobileAdultJourney');
+  const tActions = useTranslations('common.actions');
   const [rows, setRows] = React.useState<Choice[] | null>(null),
     [error, setError] = React.useState(false),
     [retry, setRetry] = React.useState(0);
@@ -149,24 +152,22 @@ export function SchoolSelections({
         {heading}
       </Text>
       <Text style={s.copy}>
-        {mode === 'school-seat'
-          ? 'Choose an active school assignment.'
-          : 'Choose a student on your current school roster.'}
+        {mode === 'school-seat' ? t('chooseSchoolAssignment') : t('chooseRosterStudent')}
       </Text>
       {error ? (
         <>
           <Text accessibilityRole="alert" style={s.copy}>
-            The service could not verify your current assignments.
+            {t('assignmentsUnverified')}
           </Text>
-          <MobileButton label="Try again" onPress={() => setRetry((n) => n + 1)} />
+          <MobileButton label={tActions('tryAgain')} onPress={() => setRetry((n) => n + 1)} />
         </>
       ) : rows === null ? (
         <Text accessibilityLiveRegion="polite" style={s.copy}>
-          Checking access…
+          {t('checkingAssignments')}
         </Text>
       ) : rows.length === 0 ? (
         <Text accessibilityLiveRegion="polite" style={s.copy}>
-          No current assignments are available.
+          {t('noAssignments')}
         </Text>
       ) : (
         rows.map((row) => (

@@ -41,9 +41,9 @@ runtime dependencies.
 surface the components rely on — `useTranslations(ns)` → `t(key, vals)` +
 `t.raw(key)` — reading the shared web catalogs plus `src/messages/*.json` mobile
 overlays. Missing locale keys fall back to English. The mobile-only
-`mobileAccessAndIep` messages currently fall back to English until their
-translations have been reviewed; the web catalog audit does not count overlay
-fallbacks.
+`mobileAccessAndIep`, `mobileAdultJourney` and `mobilePreparation` messages
+currently fall back to English until their translations have been reviewed;
+the web catalog audit does not count overlay fallbacks.
 
 ## States & accessibility
 

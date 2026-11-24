@@ -54,6 +54,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("mobile.pages.learnerDetail");
   const tMeta = useTranslations("mobile.components.learnerMeta");
   const tr = useTranslations("mobile.recovery");
+  const tPrep = useTranslations("mobilePreparation");
   // An intent naming a learner is authoritative (deep link / subview route).
   // Otherwise: learner in context, else the guardian's active learner — so
   // arriving from a restored route or a bare link resolves to the learner the
@@ -248,7 +249,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 const main =
                   tab === "overview" ? (
                     <View style={{ gap: 14 }}>
-                      {(role === "parent" || role === "teacher") && id ? <PreparationButton label="Prepare discovery" act={()=>navigate("discovery-preparation",{detail:{kind:"learner",id,title:learner?.firstName??""}})} /> : null}
+                      {(role === "parent" || role === "teacher") && id ? <PreparationButton label={tPrep("prepareDiscovery")} act={()=>navigate("discovery-preparation",{detail:{kind:"learner",id,title:learner?.firstName??""}})} /> : null}
                       {eng.status === "success" ? (
                         tablet ? <OverviewKpis eng={eng.data} /> :
                           <Overview

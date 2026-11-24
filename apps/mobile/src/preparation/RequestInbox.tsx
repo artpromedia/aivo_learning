@@ -5,6 +5,7 @@ import { useData } from "@mobile/useData";
 import { useApp } from "@mobile/AppContext";
 import { Body, Button, Card, H2 } from "./Parts";
 import { preparationInboxTarget } from "@aivo/prelearner";
+import { useTranslations } from "@mobile/i18n";
 
 /** The app shell dispatches directly to its held private-link gate without serializing the token in history. */
 export const PreparationLinkDispatch = React.createContext<
@@ -13,6 +14,7 @@ export const PreparationLinkDispatch = React.createContext<
 export function RequestInbox({ learnerId }: { learnerId?: string } = {}) {
   const { currentUser } = useApp();
   const open = React.useContext(PreparationLinkDispatch);
+  const tActions = useTranslations("common.actions");
   const notifications = useData<Notification[]>(
     () => api.listNotifications(),
     [currentUser?.userId, currentUser?.tenantId],
@@ -25,7 +27,7 @@ export function RequestInbox({ learnerId }: { learnerId?: string } = {}) {
       <Card>
         <H2>{learnerId ? "My discovery" : "Assessment updates"}</H2>
         <Body>Updates could not be loaded.</Body>
-        <Button label="Try again" act={notifications.reload} />
+        <Button label={tActions("tryAgain")} act={notifications.reload} />
       </Card>
     );
   const rows = (notifications.data ?? []).flatMap((n) => {

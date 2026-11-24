@@ -14,6 +14,7 @@ import {
   type Task,
 } from "@aivo/prelearner";
 import type { usePreparation } from "@aivo/prelearner/controller";
+import { useTranslations } from "@mobile/i18n";
 import { AssessmentFields } from "./AssessmentFields";
 import {
   Body,
@@ -47,6 +48,7 @@ export function DisplayAnswers({
   answers: RoleAssessmentAnswers;
   edit?: (key: string) => void;
 }) {
+  const t = useTranslations("mobilePreparation.respondent");
   const entries = visibleQuestions(
     task.role,
     task.learnerName,
@@ -82,7 +84,7 @@ export function DisplayAnswers({
                 <Body small>{evidenceText(answers[x.key])}</Body>
                 {edit ? (
                   <Button
-                    label={"Edit " + x.question.label}
+                    label={t("editQuestion", { question: x.question.label })}
                     act={() => edit(x.key)}
                   />
                 ) : null}
@@ -108,17 +110,18 @@ const saveCopy: Record<string, string> = {
   revoked: "Access to this request has ended.",
 };
 function DraftState({ f }: { f: Flow }) {
+  const t = useTranslations("mobilePreparation.respondent");
   const d = f.draft;
   if (!d) return null;
   return (
     <Card>
       <Text accessibilityLiveRegion="polite" style={s.label}>
-        {saveCopy[d.status] || "Checking save status…"}
+        {saveCopy[d.status] || t("checkingSave")}
       </Text>
       {["sync-error", "device-error", "auth-required", "saved-device"].includes(
         d.status,
       ) ? (
-        <Button label="Retry save" act={() => void f.actions.retrySave()} />
+        <Button label={t("retrySave")} act={() => void f.actions.retrySave()} />
       ) : null}
       {d.status === "conflict" ? (
         <>
@@ -158,11 +161,11 @@ function DraftState({ f }: { f: Flow }) {
             );
           })}
           <Button
-            label="Keep this device’s overlapping edits"
+            label={t("keepDeviceEdits")}
             act={() => void f.actions.resolveConflict("local")}
           />
           <Button
-            label="Keep synced overlapping edits"
+            label={t("keepSyncedEdits")}
             act={() => void f.actions.resolveConflict("server")}
           />
         </>
@@ -180,6 +183,9 @@ export function Respondent({
   authenticate: (create: boolean) => void;
 }) {
   const { screen, task, draft, actions: a } = f;
+  const tp = useTranslations("mobilePreparation");
+  const t = useTranslations("mobilePreparation.respondent");
+  const tActions = useTranslations("common.actions");
   const [checked, check] = React.useState(false),
     [confirm, setConfirm] = React.useState(false),
     [note, setNote] = React.useState("");
@@ -203,7 +209,7 @@ export function Respondent({
       <>
         <Heading
           kicker="Private invitation"
-          title="You have an assessment request"
+          title={t("requestTitle")}
           description="An adult coordinator has requested your observations. Open the request to check your account."
         />
         <Card>
@@ -213,11 +219,11 @@ export function Respondent({
             Sign in to see your request. Keep this link private.
           </Body>
           <Button
-            label="Open private request"
+            label={t("openPrivateRequest")}
             primary
             act={() => void a.openLink()}
           />
-          <Button label="Back" act={exit} />
+          <Button label={tActions("back")} act={exit} />
         </Card>
       </>
     );
@@ -271,11 +277,11 @@ export function Respondent({
           ) : null}
           {!inactive && !ok && st !== "wrong_account" ? (
             <Button
-              label="Create and verify account"
+              label={t("createAccount")}
               act={() => authenticate(true)}
             />
           ) : null}
-          <Button label="Return to workspace" act={exit} />
+          <Button label={tp("returnToWorkspace")} act={exit} />
         </Card>
       </>
     );
@@ -285,7 +291,7 @@ export function Respondent({
     return (
       <Heading
         kicker="Account access"
-        title="Collection is paused"
+        title={t("collectionPaused")}
         description="This assessment can open after the authorized collection decision is in place."
       />
     );
@@ -324,7 +330,7 @@ export function Respondent({
                 here.
               </Body>
               <Option
-                label="I understand this use of my observations and agree to contribute."
+                label={t("consent")}
                 checked={checked}
                 act={() => check(!checked)}
               />
@@ -337,7 +343,7 @@ export function Respondent({
             act={() => void (consented ? a.enter() : a.begin())}
           />
           {!task.self ? (
-            <Button label="Decline request" act={() => setConfirm(true)} />
+            <Button label={t("declineRequest")} act={() => setConfirm(true)} />
           ) : null}
           {confirm ? (
             <>
@@ -346,14 +352,14 @@ export function Respondent({
                 can remove or replace it.
               </Body>
               <Button
-                label="Confirm decline"
+                label={t("confirmDecline")}
                 danger
                 act={() => void a.decline()}
               />
-              <Button label="Keep request" act={() => setConfirm(false)} />
+              <Button label={tp("keepRequest")} act={() => setConfirm(false)} />
             </>
           ) : null}
-          <Button label="Return to workspace" act={exit} />
+          <Button label={tp("returnToWorkspace")} act={exit} />
         </Card>
       </>
     );
@@ -366,7 +372,7 @@ export function Respondent({
           description={roleLabels[task.role] + " · " + source + " observations"}
         />
         <DraftState f={f} />
-        <Fold label="Jump to a section">
+        <Fold label={t("jumpToSection")}>
           {list
             .filter(
               (item, i) => !i || list[i - 1].section.key !== item.section.key,
@@ -379,7 +385,7 @@ export function Respondent({
               />
             ))}
         </Fold>
-        <Button label="Review answers" act={() => void a.review()} />
+        <Button label={t("reviewAnswers")} act={() => void a.review()} />
         <Card>
           <Body small>
             {x.section.eyebrow} · {index + 1} / {list.length}
@@ -393,10 +399,10 @@ export function Respondent({
             update={(v) => void a.edit(x.key, v)}
           />
           <View style={s.row}>
-            <Button label="Back" act={() => void a.back()} />
+            <Button label={tActions("back")} act={() => void a.back()} />
             {x.question.optional ? (
               <Button
-                label="Skip optional question"
+                label={t("skipOptional")}
                 act={() => void a.next()}
               />
             ) : null}
@@ -406,7 +412,7 @@ export function Respondent({
               act={() => void a.next()}
             />
           </View>
-          <Button label="Save and exit" act={() => void a.saveExit()} />
+          <Button label={t("saveAndExit")} act={() => void a.saveExit()} />
         </Card>
       </>
     );
@@ -421,7 +427,7 @@ export function Respondent({
       <>
         <Heading
           kicker={"Assessment for " + task.learnerName}
-          title="Review your observations"
+          title={t("reviewTitle")}
           description={roleLabels[task.role] + " · " + source + " assessment"}
         />
         <DraftState f={f} />
@@ -445,17 +451,17 @@ export function Respondent({
             until discovery starts.
           </Body>
           <Option
-            label="These answers reflect my own observations."
+            label={t("attest")}
             checked={checked}
             act={() => check(!checked)}
           />
           <Button
-            label="Submit my observations"
+            label={t("submit")}
             disabled={!checked || f.loading}
             primary
             act={() => void a.submit(checked)}
           />
-          <Button label="Save and exit" act={() => void a.saveExit()} />
+          <Button label={t("saveAndExit")} act={() => void a.saveExit()} />
         </Card>
       </>
     );
@@ -466,7 +472,7 @@ export function Respondent({
       <>
         <Heading
           kicker="Submission receipt"
-          title="Your observations are saved"
+          title={t("savedTitle")}
           description={task.learnerName + " · " + source + " discovery round"}
         />
         <Card>
@@ -480,7 +486,7 @@ export function Respondent({
           <Body>
             Version {receipt.revision} · Request {receipt.requestId}
           </Body>
-          <Fold label="Read my submitted answers">
+          <Fold label={t("readSubmitted")}>
             <DisplayAnswers task={task} answers={receipt.answers} />
           </Fold>
         </Card>
@@ -499,14 +505,14 @@ export function Respondent({
                 </Body>
               ))}
               <Field
-                label="What should the coordinator know?"
+                label={t("coordinatorNote")}
                 multiline
                 maxLength={1200}
                 value={note}
                 onChange={setNote}
               />
               <Button
-                label="Send correction for next collection"
+                label={t("sendCorrection")}
                 primary
                 disabled={!note.trim() || f.loading}
                 act={() => void a.followUp(note)}
@@ -526,28 +532,28 @@ export function Respondent({
                     will stay on file.
                   </Body>
                   <Button
-                    label="Reopen my assessment"
+                    label={t("reopen")}
                     primary
                     act={() => void a.correct()}
                   />
                   <Button
-                    label="Keep submitted version"
+                    label={t("keepSubmitted")}
                     act={() => setConfirm(false)}
                   />
                 </>
               ) : (
                 <Button
-                  label="Start a correction"
+                  label={t("startCorrection")}
                   act={() => setConfirm(true)}
                 />
               )}
             </>
           )}
         </Card>
-        <Button label="Return to workspace" act={exit} />
+        <Button label={tp("returnToWorkspace")} act={exit} />
       </>
     );
   return (
-    <Button label="Retry opening this assessment" act={() => void a.reload()} />
+    <Button label={t("retryOpening")} act={() => void a.reload()} />
   );
 }

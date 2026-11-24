@@ -20,6 +20,7 @@ import { useApp } from "@mobile/AppContext";
 import { nativeDraftStorage } from "@mobile/lib/prelearner/draftStorage";
 import { ensureFreshToken } from "@mobile/auth";
 import { Baseline } from "@mobile/screens/Baseline";
+import { useTranslations } from "@mobile/i18n";
 import { Body, Button, Card, Frame, H2, Heading, s } from "./Parts";
 import { Coordinator } from "./Coordinator";
 import { Respondent, type Flow } from "./Respondent";
@@ -52,6 +53,7 @@ async function openDraft(t: Task) {
   }
 }
 function Learner({ f, scored }: { f: Flow; scored: () => void }) {
+  const t = useTranslations("mobilePreparation");
   const [support, setSupport] = React.useState("");
   if (f.screen === "LW1") {
     const state = f.learner?.status;
@@ -84,7 +86,7 @@ function Learner({ f, scored }: { f: Flow; scored: () => void }) {
             act={() => void f.actions.start()}
           />
         ) : (
-          <Button label="Check again" act={() => void f.actions.reload()} />
+          <Button label={t("checkAgain")} act={() => void f.actions.reload()} />
         )}
       </Card>
     );
@@ -118,7 +120,7 @@ function Learner({ f, scored }: { f: Flow; scored: () => void }) {
           <Button key={v.id} label={v.label} act={() => setSupport(v.text)} />
         ))}
         <Button
-          label="Read aloud"
+          label={t("learner.readAloud")}
           act={() => {
             setSupport(act.spoken);
             void Speech.stop()
@@ -132,10 +134,17 @@ function Learner({ f, scored }: { f: Flow; scored: () => void }) {
         />
         {support ? <Body>{support}</Body> : null}
         {f.feedback ? (
-          <Button primary label="Continue to discovery" act={scored} />
+          <Button
+            primary
+            label={t("learner.continueToDiscovery")}
+            act={scored}
+          />
         ) : null}
       </Card>
-      <Button label="Back to my discovery" act={() => void f.actions.home()} />
+      <Button
+        label={t("learner.backToMyDiscovery")}
+        act={() => void f.actions.home()}
+      />
     </>
   );
 }
@@ -159,6 +168,8 @@ function Journey({
     mutationId: Crypto.randomUUID,
   });
   const { currentUser, registerNavGuard } = useApp();
+  const t = useTranslations("mobilePreparation");
+  const tActions = useTranslations("common.actions");
   const [scored, setScored] = React.useState(false);
   const [privateScreen, setPrivateScreen] = React.useState(
     AppState.currentState === "background" ||
@@ -238,19 +249,19 @@ function Journey({
     f.screen === "R1" ? undefined : entry.kind === "coordinator" && f.board ? (
       <>
         <Button
-          label="Preparation board"
+          label={t("nav.board")}
           selected={["CO1", "CO2", "CO3"].includes(f.screen)}
           act={() => void navigate(f.actions.home)}
         />
         {f.board.collectionAuthorized ? (
           <>
             <Button
-              label="My assessment"
+              label={t("nav.myAssessment")}
               selected={f.screen.startsWith("R")}
               act={summary}
             />
             <Button
-              label="Discovery plan"
+              label={t("nav.discoveryPlan")}
               selected={f.screen === "CO4"}
               act={() =>
                 void navigate(async () => {
@@ -263,16 +274,20 @@ function Journey({
         ) : null}
       </>
     ) : entry.kind === "learner" && f.learner ? (
-      <Button label="My discovery" selected act={() => void f.actions.home()} />
+      <Button
+        label={t("myDiscovery")}
+        selected
+        act={() => void f.actions.home()}
+      />
     ) : f.task ? (
-      <Button label="My assessment" selected act={summary} />
+      <Button label={t("nav.myAssessment")} selected act={summary} />
     ) : undefined;
   if (privateScreen)
     return (
       <View
         style={s.page}
         accessible
-        accessibilityLabel="Discovery preparation paused"
+        accessibilityLabel={t("access.paused")}
       />
     );
   if (
@@ -317,13 +332,13 @@ function Journey({
         <Learner key={f.screen} f={f} scored={() => setScored(true)} />
       ) : (
         <Card>
-          <Heading kicker="Account access" title="Access and recovery" />
-          <Button label="Return to my workspace" primary act={exit} />
-          <Button label="Check again" act={() => void f.actions.reload()} />
+          <Heading kicker="Account access" title={t("access.title")} />
+          <Button label={t("access.returnToMyWorkspace")} primary act={exit} />
+          <Button label={t("checkAgain")} act={() => void f.actions.reload()} />
         </Card>
       )}
       {f.error && f.screen !== "EX1" ? (
-        <Button label="Try again" act={() => void f.actions.reload()} />
+        <Button label={tActions("tryAgain")} act={() => void f.actions.reload()} />
       ) : null}
     </Frame>
   );
@@ -347,6 +362,8 @@ function FindRound({
   viewer: "coordinator" | "learner";
   exit: () => void;
 }) {
+  const t = useTranslations("mobilePreparation");
+  const tActions = useTranslations("common.actions");
   const [rounds, setRounds] = React.useState<SourceRecord[]>([]),
     [entry, setEntry] = React.useState<PreparationEntry | null>(null),
     [loading, setLoading] = React.useState(true),
@@ -426,7 +443,7 @@ function FindRound({
   return (
     <Frame
       id={viewer === "learner" ? "LW1" : "CO1"}
-      title="Discovery preparation"
+      title={t("discoveryPreparation")}
       home={exit}
       busy={loading}
     >
@@ -454,7 +471,10 @@ function FindRound({
                   ? "You can come back later. There is nothing you need to do right now."
                   : "Return to your workspace or try again."}
               </Body>
-              <Button label="Try again" act={() => retry((n) => n + 1)} />
+              <Button
+                label={tActions("tryAgain")}
+                act={() => retry((n) => n + 1)}
+              />
             </>
           )}
           {unsettled && rounds.length > 0 ? (
@@ -464,7 +484,7 @@ function FindRound({
                 choose the available round.
               </Body>
               <Button
-                label="Check other account"
+                label={t("access.checkOtherAccount")}
                 act={() => retry((n) => n + 1)}
               />
             </>
@@ -484,6 +504,7 @@ export function NativePreparation({
   authenticate?: (create: boolean) => void;
 }) {
   const { currentUser, role, detail, intent, setScreen } = useApp();
+  const t = useTranslations("mobilePreparation");
   const exit = close ?? (() => setScreen("home"));
   const identity = JSON.stringify([
     currentUser?.tenantId,
@@ -514,12 +535,9 @@ export function NativePreparation({
     !["parent", "teacher", "learner"].includes(role)
   )
     return (
-      <Frame id="EX1" title="Access and recovery" home={exit}>
-        <Heading
-          kicker="Account access"
-          title="Choose a learner in your workspace."
-        />
-        <Button label="Return to workspace" act={exit} />
+      <Frame id="EX1" title={t("access.title")} home={exit}>
+        <Heading kicker="Account access" title={t("access.chooseLearner")} />
+        <Button label={t("returnToWorkspace")} act={exit} />
       </Frame>
     );
   const source =

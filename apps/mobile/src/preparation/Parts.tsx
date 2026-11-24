@@ -12,6 +12,7 @@ import {
 import Svg, { Circle } from "react-native-svg";
 import { Text, TextInput } from "@mobile/components/ApprovedType";
 import { FONT } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 import type { ScreenId } from "@aivo/prelearner";
 
 export const color = {
@@ -102,16 +103,17 @@ export function CountRing({ done, total }: { done: number; total: number }) {
   const radius = 26,
     circumference = 2 * Math.PI * radius;
   const fraction = total > 0 ? Math.min(1, done / total) : 0;
+  const t = useTranslations("mobilePreparation.countRing");
   return (
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Assessments submitted"
+      accessibilityLabel={t("label")}
       accessibilityValue={{
         min: 0,
         max: Math.max(1, total),
         now: done,
-        text: done + " of " + total + " submitted",
+        text: t("value", { done, total }),
       }}
       style={{
         width: size,
@@ -341,6 +343,8 @@ export function Frame({
   notice?: string | null;
   busy?: boolean;
 }) {
+  const t = useTranslations("mobilePreparation");
+  const tc = useTranslations("common");
   const headingRef = React.useRef<Text>(null);
   const scroll = React.useRef<ScrollView>(null);
   React.useEffect(() => {
@@ -355,12 +359,12 @@ export function Frame({
     <View testID={"preparation-" + id} style={s.page}>
       <View style={s.top}>
         <Image
-          accessibilityLabel="Aivo Learning"
+          accessibilityLabel={tc("appName")}
           source={require("../../assets/preparation/aivo-logo.png")}
           resizeMode="contain"
           style={s.logo}
         />
-        <Button label="My workspace" act={home} />
+        <Button label={t("frame.myWorkspace")} act={home} />
       </View>
       <ScrollView
         ref={scroll}
@@ -373,7 +377,7 @@ export function Frame({
           accessibilityRole="header"
           style={s.label}
         >
-          {id} · {id === "CO4" ? "New" : "Edited"} · {title}
+          {id} · {id === "CO4" ? t("frame.new") : t("frame.edited")} · {title}
         </Text>
         {nav ? <View style={s.row}>{nav}</View> : null}
         {alert ? (
@@ -392,11 +396,13 @@ export function Frame({
         ) : null}
         {busy ? (
           <Text accessibilityLiveRegion="polite" style={s.fine}>
-            Loading…
+            {tc("states.loading")}
           </Text>
         ) : null}
         {children}
-        <Text style={s.fine}>Aivo Learning · Discovery preparation</Text>
+        <Text style={s.fine}>
+          {tc("appName")} · {t("discoveryPreparation")}
+        </Text>
       </ScrollView>
     </View>
   );

@@ -3541,5 +3541,117 @@
       "studioSubjectOptions": "Subject options",
       "studioTryTogether": "Try Together"
     }
+  },
+  "mobileAdultJourney": {
+    "checkingAccess": "Checking account access. Return to this workspace when your session is verified.",
+    "openWithInvitedAccount": "Open this invitation with the invited account.",
+    "schoolAssignmentNoFamily": "This school assignment cannot open a family workspace.",
+    "mySchoolAssignments": "My school assignments",
+    "myHome": "My home",
+    "updatingWorkspace": "Updating workspace",
+    "chooseSchoolAssignment": "Choose an active school assignment.",
+    "chooseRosterStudent": "Choose a student on your current school roster.",
+    "assignmentsUnverified": "The service could not verify your current assignments.",
+    "checkingAssignments": "Checking access…",
+    "noAssignments": "No current assignments are available.",
+    "invitation": {
+      "checkingTitle": "Checking invitation",
+      "identityTitle": "Continue with the invited account",
+      "retryTitle": "Invitation service unavailable",
+      "unavailableTitle": "Invitation unavailable for this account",
+      "identityBody": "Sign out to complete the account setup in the original invitation.",
+      "retryBody": "Your invitation has not changed. Try again when connected.",
+      "unavailableBody": "Open the original message with the invited account or ask the sender to check its status.",
+      "continueInBrowser": "Continue in browser",
+      "browserFailed": "The browser did not open. Reopen the original email on this device.",
+      "backToWorkspace": "Back to my workspace"
+    }
+  },
+  "mobilePreparation": {
+    "prepareDiscovery": "Prepare discovery",
+    "myDiscovery": "My discovery",
+    "discoveryPreparation": "Discovery preparation",
+    "checkAgain": "Check again",
+    "keepRequest": "Keep request",
+    "returnToWorkspace": "Return to workspace",
+    "frame": {
+      "myWorkspace": "My workspace",
+      "new": "New",
+      "edited": "Edited"
+    },
+    "countRing": {
+      "label": "Assessments submitted",
+      "value": "{done} of {total} submitted"
+    },
+    "fields": {
+      "yourResponse": "Your response",
+      "cantAnswer": "Can’t answer from your experience?",
+      "observationDetails": "Observation details (optional)",
+      "whatNoticed": "What did you notice?"
+    },
+    "coordinator": {
+      "you": "You",
+      "checkDecision": "Check decision",
+      "seeDiscoveryPlan": "See discovery plan",
+      "decisionPending": "Collection decision pending",
+      "chooseRespondents": "Choose respondents",
+      "sendRequests": "Send requests",
+      "backToBoard": "Back to board",
+      "requestActivity": "Request activity",
+      "withdrawThisRequest": "Withdraw this request",
+      "sendReminder": "Send reminder",
+      "withdrawRequest": "Withdraw request",
+      "viewSubmittedInput": "View submitted input",
+      "planTitle": "How observations shape discovery",
+      "differences": "Differences between observations",
+      "closeResponse": "Close response",
+      "viewAnswers": "View answers"
+    },
+    "learner": {
+      "readAloud": "Read aloud",
+      "continueToDiscovery": "Continue to discovery",
+      "backToMyDiscovery": "Back to my discovery"
+    },
+    "nav": {
+      "board": "Preparation board",
+      "myAssessment": "My assessment",
+      "discoveryPlan": "Discovery plan"
+    },
+    "access": {
+      "paused": "Discovery preparation paused",
+      "title": "Access and recovery",
+      "returnToMyWorkspace": "Return to my workspace",
+      "chooseLearner": "Choose a learner in your workspace.",
+      "checkOtherAccount": "Check other account"
+    },
+    "respondent": {
+      "editQuestion": "Edit {question}",
+      "checkingSave": "Checking save status…",
+      "retrySave": "Retry save",
+      "keepDeviceEdits": "Keep this device’s overlapping edits",
+      "keepSyncedEdits": "Keep synced overlapping edits",
+      "requestTitle": "You have an assessment request",
+      "openPrivateRequest": "Open private request",
+      "createAccount": "Create and verify account",
+      "collectionPaused": "Collection is paused",
+      "consent": "I understand this use of my observations and agree to contribute.",
+      "declineRequest": "Decline request",
+      "confirmDecline": "Confirm decline",
+      "jumpToSection": "Jump to a section",
+      "reviewAnswers": "Review answers",
+      "skipOptional": "Skip optional question",
+      "saveAndExit": "Save and exit",
+      "reviewTitle": "Review your observations",
+      "attest": "These answers reflect my own observations.",
+      "submit": "Submit my observations",
+      "savedTitle": "Your observations are saved",
+      "readSubmitted": "Read my submitted answers",
+      "coordinatorNote": "What should the coordinator know?",
+      "sendCorrection": "Send correction for next collection",
+      "reopen": "Reopen my assessment",
+      "keepSubmitted": "Keep submitted version",
+      "startCorrection": "Start a correction",
+      "retryOpening": "Retry opening this assessment"
+    }
   }
 }

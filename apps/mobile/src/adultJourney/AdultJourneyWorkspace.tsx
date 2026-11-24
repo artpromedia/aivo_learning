@@ -19,6 +19,7 @@ import {
 import { useApp } from '../AppContext';
 import { ensureFreshToken } from '../auth';
 import { Text } from '../components/ApprovedType';
+import { useTranslations } from '../i18n';
 import { AivoWordmark } from '../components/AivoWordmark';
 import { C, FONT } from '../theme';
 import { navIntent, resolveDeepRoute } from '../routeParity';
@@ -72,6 +73,8 @@ interface Props {
 export function AdultJourneyWorkspace(props: Props) {
   const { authRole, currentUser, authorityUnverified, signingOut, goBack, canGoBack, setScreen, logout } =
     useApp();
+  const t = useTranslations('mobileAdultJourney');
+  const tInvite = useTranslations('mobile.pages.acceptInvite');
   const open = useOpenAdultJourney();
   const [schoolSeat, setSchoolSeat] = React.useState<SchoolSeat | null>(null);
   const [foreground, setForeground] = React.useState(
@@ -91,7 +94,7 @@ export function AdultJourneyWorkspace(props: Props) {
   ) {
     return (
       <Text accessibilityLiveRegion="polite" style={s.note}>
-        Checking account access. Return to this workspace when your session is verified.
+        {t('checkingAccess')}
       </Text>
     );
   }
@@ -99,11 +102,11 @@ export function AdultJourneyWorkspace(props: Props) {
     return (
       <View>
         <Text accessibilityRole="alert" style={s.note}>
-          Open this invitation with the invited account.
+          {t('openWithInvitedAccount')}
         </Text>
         {props.onSwitchAccount && (
           <Pressable accessibilityRole="button" onPress={props.onSwitchAccount} style={s.entry}>
-            <Text style={s.entryLabel}>Switch account</Text>
+            <Text style={s.entryLabel}>{tInvite('switchAccount')}</Text>
           </Pressable>
         )}
       </View>
@@ -120,7 +123,7 @@ export function AdultJourneyWorkspace(props: Props) {
     if (props.initial.source === 'family')
       return (
         <Text accessibilityRole="alert" style={s.note}>
-          This school assignment cannot open a family workspace.
+          {t('schoolAssignmentNoFamily')}
         </Text>
       );
     if (!schoolSeat || (props.initial.learnerId && props.initial.learnerId !== schoolSeat.learnerId))
@@ -195,6 +198,8 @@ function BoundWorkspace({
   schoolSeat,
 }: Props & { principalId: string; role: AdultRole; schoolSeat?: SchoolSeat }) {
   const { navigate, goBack, canGoBack, setScreen, logout, setPendingDeepLink } = useApp();
+  const t = useTranslations('mobileAdultJourney');
+  const tActions = useTranslations('common.actions');
   const open = useOpenAdultJourney();
   const port = React.useMemo(
     () =>
@@ -392,7 +397,7 @@ function BoundWorkspace({
         <AivoWordmark />
         <Pressable accessibilityRole="button" style={s.entry} onPress={close}>
           <Text style={s.entryLabel}>
-            {schoolSeat ? 'My school assignments' : canGoBack ? 'Back' : 'My home'}
+            {schoolSeat ? t('mySchoolAssignments') : canGoBack ? tActions('back') : t('myHome')}
           </Text>
         </Pressable>
       </View>

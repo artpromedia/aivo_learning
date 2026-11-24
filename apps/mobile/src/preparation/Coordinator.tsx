@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 import { Text } from "@mobile/components/ApprovedType";
+import { useTranslations } from "@mobile/i18n";
 import {
   canStart,
   formatAnswer,
@@ -24,6 +25,7 @@ import {
 import { DisplayAnswers, type Flow } from "./Respondent";
 
 function Row({ r, f }: { r: RequestRow; f: Flow }) {
+  const t = useTranslations("mobilePreparation.coordinator");
   return (
     <View style={s.divider}>
       <View style={s.row}>
@@ -54,7 +56,7 @@ function Row({ r, f }: { r: RequestRow; f: Flow }) {
         <View style={{ flex: 1 }}>
           <Text style={s.btnText}>
             {r.person.name}
-            {r.self ? " · You" : ""}
+            {r.self ? ` · ${t("you")}` : ""}
           </Text>
           <Body small>
             {roleLabels[r.role]} · {statusLabels[r.status]}
@@ -81,6 +83,8 @@ function Row({ r, f }: { r: RequestRow; f: Flow }) {
 }
 export function Coordinator({ f }: { f: Flow }) {
   const { board: b, screen, actions: a } = f;
+  const tp = useTranslations("mobilePreparation");
+  const t = useTranslations("mobilePreparation.coordinator");
   const [ids, setIds] = React.useState<string[]>([]),
     [confirmation, setConfirmation] = React.useState(false);
   if (!b) return null;
@@ -93,7 +97,7 @@ export function Coordinator({ f }: { f: Flow }) {
       <>
         <Heading
           kicker={b.sourceName + " / Discovery"}
-          title="Prepare discovery"
+          title={tp("prepareDiscovery")}
           description={
             "Collect observations for " +
             b.learnerName +
@@ -132,13 +136,13 @@ export function Coordinator({ f }: { f: Flow }) {
                       " requested assessments still need a submission."}
           </Body>
           {!b.collectionAuthorized ? (
-            <Button label="Check decision" act={() => void a.reload()} />
+            <Button label={t("checkDecision")} act={() => void a.reload()} />
           ) : (
             <>
               {ready || b.started ? (
                 <Button
                   primary
-                  label="See discovery plan"
+                  label={t("seeDiscoveryPlan")}
                   act={() => void a.showPlan()}
                 />
               ) : null}
@@ -176,7 +180,7 @@ export function Coordinator({ f }: { f: Flow }) {
             this learner.
           </Body>
           <Button
-            label="See discovery plan"
+            label={t("seeDiscoveryPlan")}
             disabled={!b.collectionAuthorized}
             act={() => void a.showPlan()}
           />
@@ -201,7 +205,7 @@ export function Coordinator({ f }: { f: Flow }) {
     return (
       <Heading
         kicker="Account access"
-        title="Collection decision pending"
+        title={t("decisionPending")}
         description="Return here after the authorized data collection decision is recorded."
       />
     );
@@ -210,7 +214,7 @@ export function Coordinator({ f }: { f: Flow }) {
       <>
         <Heading
           kicker="Prepare discovery"
-          title="Choose respondents"
+          title={t("chooseRespondents")}
           description={
             "Request an assessment about " +
             b.learnerName +
@@ -256,12 +260,12 @@ export function Coordinator({ f }: { f: Flow }) {
             );
           })}
           <Button
-            label="Send requests"
+            label={t("sendRequests")}
             primary
             disabled={!ids.length || b.started || f.loading}
             act={() => void a.send(ids)}
           />
-          <Button label="Back to board" act={() => void a.home()} />
+          <Button label={t("backToBoard")} act={() => void a.home()} />
         </Card>
         <Body small>
           {b.source === "district"
@@ -272,7 +276,8 @@ export function Coordinator({ f }: { f: Flow }) {
     );
   if (screen === "CO3") {
     const r = b.requests.find((x) => x.requestId === f.selectedRequestId);
-    if (!r) return <Button label="Back to board" act={() => void a.home()} />;
+    if (!r)
+      return <Button label={t("backToBoard")} act={() => void a.home()} />;
     const open =
       !r.self &&
       !r.accessLost &&
@@ -282,7 +287,7 @@ export function Coordinator({ f }: { f: Flow }) {
       <>
         <Heading
           kicker="Prepare discovery"
-          title="Request activity"
+          title={t("requestActivity")}
           description={selection}
         />
         <Card>
@@ -310,10 +315,13 @@ export function Coordinator({ f }: { f: Flow }) {
               </Body>
               <Button
                 danger
-                label="Withdraw this request"
+                label={t("withdrawThisRequest")}
                 act={() => void a.manage("withdraw")}
               />
-              <Button label="Keep request" act={() => setConfirmation(false)} />
+              <Button
+                label={tp("keepRequest")}
+                act={() => setConfirmation(false)}
+              />
             </>
           ) : open ? (
             <>
@@ -327,12 +335,12 @@ export function Coordinator({ f }: { f: Flow }) {
               ) : null}
               {["draft", "requested"].includes(r.status) ? (
                 <Button
-                  label="Send reminder"
+                  label={t("sendReminder")}
                   act={() => void a.manage("remind")}
                 />
               ) : null}
               <Button
-                label="Withdraw request"
+                label={t("withdrawRequest")}
                 danger
                 act={() => setConfirmation(true)}
               />
@@ -341,11 +349,11 @@ export function Coordinator({ f }: { f: Flow }) {
           {r.status === "submitted" ? (
             <Button
               primary
-              label="View submitted input"
+              label={t("viewSubmittedInput")}
               act={() => void a.showPlan(r.requestId)}
             />
           ) : null}
-          <Button label="Back to board" act={() => void a.home()} />
+          <Button label={t("backToBoard")} act={() => void a.home()} />
         </Card>
         {f.plan?.histories
           ?.filter((h) => h.requestId === r.requestId)
@@ -385,7 +393,7 @@ export function Coordinator({ f }: { f: Flow }) {
     <>
       <Heading
         kicker={b.sourceName}
-        title="How observations shape discovery"
+        title={t("planTitle")}
         description={
           b.learnerName +
           " · " +
@@ -404,7 +412,7 @@ export function Coordinator({ f }: { f: Flow }) {
       </Card>
       {p.disagreements.length ? (
         <Card>
-          <Fold label="Differences between observations">
+          <Fold label={t("differences")}>
             {p.disagreements.map((group) => (
               <View key={group.key} style={s.divider}>
                 {group.observations.map((o) => {
@@ -460,7 +468,7 @@ export function Coordinator({ f }: { f: Flow }) {
                 {new Date(u.at).toLocaleString()}
               </Body>
             ))}
-          <Button label="Close response" act={() => void a.closeReport()} />
+          <Button label={t("closeResponse")} act={() => void a.closeReport()} />
         </Card>
       ) : null}
       <Card>
@@ -476,7 +484,7 @@ export function Coordinator({ f }: { f: Flow }) {
                 {new Date(r.submittedAt).toLocaleString()}
               </Body>
               <Button
-                label="View answers"
+                label={t("viewAnswers")}
                 act={() => void a.showPlan(r.requestId)}
               />
             </View>
@@ -496,7 +504,7 @@ export function Coordinator({ f }: { f: Flow }) {
           guide how to present it.
         </Body>
       </Card>
-      <Button label="Back to board" act={() => void a.home()} />
+      <Button label={t("backToBoard")} act={() => void a.home()} />
     </>
   );
 }
