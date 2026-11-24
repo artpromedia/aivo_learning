@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { deriveUuidV5 } from "./learner-recognition-v1.js";
+import { RecognitionGrantSchema, deriveUuidV5 } from "./learner-recognition-v1.js";
 
 export const TodayIdSchema = z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
 const tutorId = z.string().min(1).max(64).regex(/^[a-z][a-z0-9-]*$/);
@@ -17,13 +17,137 @@ export const TodayMissionSourceSchema = z.object({
   dueAt: timestamp.nullable(),
 });
 
+/**
+ * today-resume/v1: what saved learner work a Today target resumes.
+ *
+ * An optional, additive part of the lesson targets (`resume`, `lesson`,
+ * `assignment`, `holiday`, `targeted`). Every value is read from the server's
+ * own records of the learner's in-progress session at the time Today is
+ * composed: the session and its current step, the saved work on that step
+ * (learner-work/v1: its revision and when it was saved), the question the
+ * server served on that step, and whether instructional help was used on it.
+ *
+ * `artifactSummary` and `artifactParts` describe the SHAPE of the saved work
+ * (part kinds and counts). They never carry learner text, ink, audio, photo
+ * content, an artifact reference or anything derived from an answer key, and
+ * both are empty (`null` / `[]`) on a whole-learner or private-reflection
+ * step and on a step with no saved work.
+ *
+ * A server that does not hold these records leaves the field off. A client
+ * built before the field existed never receives it: the Today endpoint adds
+ * it only for a request that asks for it (see the route).
+ */
+export const TODAY_RESUME_CONTRACT_VERSION = "today-resume/v1" as const;
+
+export const TODAY_RESUME_ARTIFACT_KINDS = [
+  "typed_step",
+  "edit",
+  "placement",
+  "selection",
+  "ink",
+  "voice",
+  "photo",
+  "workspace",
+] as const;
+export type TodayResumeArtifactKind = (typeof TODAY_RESUME_ARTIFACT_KINDS)[number];
+
+export const TodayResumeArtifactPartSchema = target({
+  kind: z.enum(TODAY_RESUME_ARTIFACT_KINDS),
+  /** How many of this kind the saved work holds. */
+  count: z.number().int().positive().max(1024),
+  /** The step's own total, only where the served step states one (an ordering step's item count). */
+  of: z.number().int().positive().max(1024).optional(),
+});
+export type TodayResumeArtifactPart = Readonly<z.infer<typeof TodayResumeArtifactPartSchema>>;
+
+export const TodayResumeSchema = target({
+  contractVersion: z.literal(TODAY_RESUME_CONTRACT_VERSION),
+  /** The learner's in-progress lesson session. */
+  sessionId: TodayIdSchema,
+  /** The step the session is on (the server's cursor). */
+  stepId: z.string().min(1).max(200),
+  /** The saved revision of the learner's work on that step; 0 = no work saved on it. */
+  workRevision: z.number().int().nonnegative().max(1_000_000),
+  /** A short accessible description of the saved work's shape; null when there is none to describe. */
+  artifactSummary: z.string().trim().min(1).max(240).nullable(),
+  /** The same description as kinds and counts, for a client that words it itself. */
+  artifactParts: z.array(TodayResumeArtifactPartSchema).max(TODAY_RESUME_ARTIFACT_KINDS.length),
+  /** The question the server served on that step, when the step asks one. */
+  outstandingQuestion: z.string().trim().min(1).max(2000).optional(),
+  /** Whether instructional help (a hint, a model, a cue) was used on that step. */
+  helpUsed: z.boolean(),
+  /** When the work was saved; with no saved work, when the session position was. */
+  savedAt: timestamp,
+  /** True for a save the server holds. A server never sends false. */
+  confirmed: z.boolean(),
+  /**
+   * True when what was saved is not what the session serves now: the work was
+   * saved against another item version or plan or a step that now reads
+   * differently, or the session's content has been withdrawn for correction.
+   * The work is shown, never applied silently.
+   */
+  contentChanged: z.boolean(),
+});
+export type TodayResume = Readonly<z.infer<typeof TodayResumeSchema>>;
+
+/**
+ * Optional parts of a lesson target. `rewards` is the durable recognition
+ * grant of the target's completed session, exactly as the confirmed
+ * completion projection (`LearnerRecognitionProjection.grant`) holds it. It
+ * is absent while that grant is pending, ineligible or unread.
+ */
+const lessonTargetExtras = {
+  resume: TodayResumeSchema.optional(),
+  rewards: RecognitionGrantSchema.optional(),
+};
+
+/** Target kinds that open a lesson session and may carry `resume` / `rewards`. */
+export const TODAY_LESSON_TARGET_KINDS = ["resume", "lesson", "assignment", "holiday", "targeted"] as const;
+export type TodayLessonTargetKind = (typeof TODAY_LESSON_TARGET_KINDS)[number];
+
+type TodayLessonExtras = { resume?: z.infer<typeof TodayResumeSchema>; rewards?: z.infer<typeof RecognitionGrantSchema> };
+type TodayTaskBindingView = {
+  state: string;
+  sessionId?: string;
+  completionId?: string;
+  target: { kind: string; sessionId?: string } & TodayLessonExtras;
+};
+
+/**
+ * What a task may claim through its target, checked on every parse:
+ *   - `resume` describes work still to do: never on a completed or
+ *     unavailable task, and always about the task's own session;
+ *   - `rewards` belongs to a completion: only on a completed task, and (where
+ *     the task carries its `completionId`) only the grant of that completion.
+ */
+function refineTaskTargetBinding(task: TodayTaskBindingView, ctx: z.RefinementCtx): void {
+  const { resume, rewards } = task.target;
+  if (resume) {
+    if (task.state === "completed" || task.state === "unavailable") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["target", "resume"], message: "resume is only for a task that can still be worked on" });
+    }
+    const session = task.target.kind === "resume" ? task.target.sessionId : task.sessionId;
+    if (session !== undefined && session !== resume.sessionId) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["target", "resume", "sessionId"], message: "resume must belong to the task's session" });
+    }
+  }
+  if (rewards) {
+    if (task.state !== "completed") {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["target", "rewards"], message: "rewards are only for a completed task" });
+    }
+    if (task.completionId !== undefined && task.completionId !== rewards.completionId) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["target", "rewards", "completionId"], message: "rewards must belong to the task's completion" });
+    }
+  }
+}
+
 export const TodayTargetSchema = z.discriminatedUnion("kind", [
-  target({ kind: z.literal("resume"), tutorId, sessionId: TodayIdSchema }),
-  target({ kind: z.literal("lesson"), tutorId, lessonId: TodayIdSchema.optional() }),
-  target({ kind: z.literal("assignment"), tutorId, assignmentId: TodayIdSchema, assignmentVersion: z.number().int().positive() }),
+  target({ kind: z.literal("resume"), tutorId, sessionId: TodayIdSchema, ...lessonTargetExtras }),
+  target({ kind: z.literal("lesson"), tutorId, lessonId: TodayIdSchema.optional(), ...lessonTargetExtras }),
+  target({ kind: z.literal("assignment"), tutorId, assignmentId: TodayIdSchema, assignmentVersion: z.number().int().positive(), ...lessonTargetExtras }),
   target({ kind: z.literal("homework"), assignmentId: TodayIdSchema.optional() }),
-  target({ kind: z.literal("holiday"), tutorId, holidayItemId: TodayIdSchema }),
-  target({ kind: z.literal("targeted"), tutorId, graphSkillId: TodayIdSchema }),
+  target({ kind: z.literal("holiday"), tutorId, holidayItemId: TodayIdSchema, ...lessonTargetExtras }),
+  target({ kind: z.literal("targeted"), tutorId, graphSkillId: TodayIdSchema, ...lessonTargetExtras }),
   target({ kind: z.literal("classwork"), itemId: TodayIdSchema }),
   target({ kind: z.literal("review"), checkId: TodayIdSchema }),
   target({ kind: z.literal("choice"), optionSetId: TodayIdSchema }),
@@ -40,7 +164,7 @@ export const TodayTaskSchema = target({
   state: z.enum(["ready", "in-progress", "completed", "unavailable"]),
   durationMinutes: z.number().finite().positive().max(1440).optional(),
   dueAt: timestamp.optional(),
-});
+}).superRefine(refineTaskTargetBinding);
 export type TodayTask = Readonly<Omit<z.infer<typeof TodayTaskSchema>, "target"> & { target: TodayTarget }>;
 
 const civilDayField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((day) => {
@@ -235,12 +359,12 @@ export const TodayTaskOfflineSchema = target({
 export type TodayTaskOffline = Readonly<z.infer<typeof TodayTaskOfflineSchema>>;
 
 export const TodayTargetV2Schema = z.discriminatedUnion("kind", [
-  target({ kind: z.literal("resume"), tutorId, sessionId: TodayIdSchema }),
-  target({ kind: z.literal("lesson"), tutorId, lessonId: TodayIdSchema.optional(), objectiveId: TodayIdSchema.optional() }),
-  target({ kind: z.literal("assignment"), tutorId, assignmentId: TodayIdSchema, assignmentVersion: z.number().int().positive() }),
+  target({ kind: z.literal("resume"), tutorId, sessionId: TodayIdSchema, ...lessonTargetExtras }),
+  target({ kind: z.literal("lesson"), tutorId, lessonId: TodayIdSchema.optional(), objectiveId: TodayIdSchema.optional(), ...lessonTargetExtras }),
+  target({ kind: z.literal("assignment"), tutorId, assignmentId: TodayIdSchema, assignmentVersion: z.number().int().positive(), ...lessonTargetExtras }),
   target({ kind: z.literal("homework"), assignmentId: TodayIdSchema.optional() }),
-  target({ kind: z.literal("holiday"), tutorId, holidayItemId: TodayIdSchema }),
-  target({ kind: z.literal("targeted"), tutorId, graphSkillId: TodayIdSchema }),
+  target({ kind: z.literal("holiday"), tutorId, holidayItemId: TodayIdSchema, ...lessonTargetExtras }),
+  target({ kind: z.literal("targeted"), tutorId, graphSkillId: TodayIdSchema, ...lessonTargetExtras }),
   target({ kind: z.literal("classwork"), itemId: TodayIdSchema }),
   target({ kind: z.literal("review"), checkId: TodayIdSchema }),
   target({ kind: z.literal("choice"), optionSetId: TodayIdSchema }),
@@ -282,8 +406,8 @@ export const TodayTaskV2Schema = target({
   dueAt: timestamp.optional(),
   access: TodayTaskAccessSchema.optional(),
   offline: TodayTaskOfflineSchema.optional(),
-});
-export type TodayTaskV2 = Readonly<Omit<z.infer<typeof TodayTaskV2Schema>, "target"> & { target: TodayTargetV2 }>;
+}).superRefine(refineTaskTargetBinding);
+export type TodayTaskV2 =Readonly<Omit<z.infer<typeof TodayTaskV2Schema>, "target"> & { target: TodayTargetV2 }>;
 
 export const TodayCategoryTotalSchema = target({
   total: z.number().int().nonnegative(),
@@ -377,9 +501,13 @@ export function projectTodayTargetV2ToV1(targetV2: TodayTargetV2): TodayTarget {
     case "discovery":
       return { kind: "discovery" };
     case "lesson":
-      return targetV2.lessonId
-        ? { kind: "lesson", tutorId: targetV2.tutorId, lessonId: targetV2.lessonId }
-        : { kind: "lesson", tutorId: targetV2.tutorId };
+      return {
+        kind: "lesson",
+        tutorId: targetV2.tutorId,
+        ...(targetV2.lessonId ? { lessonId: targetV2.lessonId } : {}),
+        ...(targetV2.resume ? { resume: targetV2.resume } : {}),
+        ...(targetV2.rewards ? { rewards: targetV2.rewards } : {}),
+      };
     case "enrichment":
       return targetV2.tutorId ? { kind: "lesson", tutorId: targetV2.tutorId } : { kind: "browse" };
     default:
@@ -417,5 +545,124 @@ export function projectTodayTasksV2ToV1(vm: TodayTasksV2VM): TodayTasksVM {
 export function parseTodayTasksNegotiated(value: unknown): TodayTasksNegotiatedVM | null {
   const res = TodayTasksNegotiatedSchema.safeParse(value);
   return res.success ? res.data : null;
+}
+
+/**
+ * today-resume-source/v1: what the service that holds lesson sessions tells
+ * the Today composer about ONE learner: each resumable in-progress session
+ * with its `resume` and the Today identities it was started under, and the
+ * confirmed recognition grant of each recently completed session. The
+ * composer joins it onto the learner's own tasks with `withTodayResume`.
+ * The identities are join keys for the composer; only `resume` and `grant`
+ * reach a client.
+ */
+export const TODAY_RESUME_SOURCE_VERSION = "today-resume-source/v1" as const;
+
+export const TodayResumeSourceSessionSchema = target({
+  sessionId: TodayIdSchema,
+  tutorId,
+  /** The Today task occurrence the session was started under, when it was started from Today. */
+  taskOccurrenceId: TodayIdSchema.nullable(),
+  /** The assignment and version the session was started under, when it has one. */
+  assignmentId: TodayIdSchema.nullable(),
+  assignmentVersion: z.number().int().positive().nullable(),
+  resume: TodayResumeSchema,
+}).refine((session) => session.resume.sessionId === session.sessionId, {
+  message: "resume must belong to the session", path: ["resume", "sessionId"],
+});
+
+export const TodayResumeSourceRewardSchema = target({
+  sessionId: TodayIdSchema,
+  completionId: z.string().uuid(),
+  grant: RecognitionGrantSchema,
+}).refine((reward) => reward.grant.completionId === reward.completionId, {
+  message: "Grant must belong to the completion", path: ["grant", "completionId"],
+});
+
+export const TodayResumeSourceSchema = target({
+  version: z.literal(TODAY_RESUME_SOURCE_VERSION),
+  learnerId: TodayIdSchema,
+  asOf: timestamp,
+  sessions: z.array(TodayResumeSourceSessionSchema).max(20),
+  rewards: z.array(TodayResumeSourceRewardSchema).max(50),
+});
+export type TodayResumeSource = Readonly<z.infer<typeof TodayResumeSourceSchema>>;
+
+const lessonTargetKinds: ReadonlySet<string> = new Set(TODAY_LESSON_TARGET_KINDS);
+
+/**
+ * Join a learner's resume source onto that learner's Today tasks. Pure, and
+ * closed on every doubt: a source for another learner, an unreadable source
+ * or a result the schema refuses returns the tasks exactly as they were.
+ *
+ * `resume` goes on a task of an ACTIVE day that can still be worked on
+ * (ready / in-progress) and that names the session: a `resume` target's own
+ * session, else the task's `sessionId`, else the task occurrence the session
+ * was started under, else (an assignment target) the same assignment at the
+ * same version. A rest day, a completed day, a day waiting on Discovery and
+ * an unavailable day are left as they are. A session is described on one
+ * task only, and a task that two sessions claim gets neither.
+ *
+ * `rewards` goes on a completed task only, and only the grant whose
+ * completion id is the task's own `completionId`.
+ */
+export function withTodayResume(
+  vm: TodayTasksV2VM,
+  source: unknown,
+  scope: { learnerId: string },
+): TodayTasksV2VM {
+  const parsed = TodayResumeSourceSchema.safeParse(source);
+  if (!parsed.success || parsed.data.learnerId !== scope.learnerId) return vm;
+  const { sessions, rewards } = parsed.data;
+  const dayActive = vm.dayStatus === "active";
+  const used = new Set<string>();
+  const sessionFor = (task: TodayTaskV2) => {
+    const matches = sessions.filter((session) => {
+      if (used.has(session.sessionId)) return false;
+      if ("tutorId" in task.target && task.target.tutorId !== session.tutorId) return false;
+      if (task.target.kind === "resume") return session.sessionId === task.target.sessionId;
+      if (task.sessionId !== undefined) return session.sessionId === task.sessionId;
+      if (session.taskOccurrenceId !== null && session.taskOccurrenceId === task.occurrenceId) return true;
+      return (
+        task.target.kind === "assignment" &&
+        session.assignmentId === task.target.assignmentId &&
+        session.assignmentVersion === task.target.assignmentVersion
+      );
+    });
+    return matches.length === 1 ? matches[0]! : null;
+  };
+  const extend = (task: TodayTaskV2): TodayTaskV2 => {
+    if (!lessonTargetKinds.has(task.target.kind)) return task;
+    if (dayActive && (task.state === "ready" || task.state === "in-progress")) {
+      const session = sessionFor(task);
+      if (!session) return task;
+      used.add(session.sessionId);
+      return { ...task, target: { ...task.target, resume: session.resume } } as TodayTaskV2;
+    }
+    if (task.state === "completed" && task.completionId !== undefined) {
+      const reward = rewards.find(
+        (candidate) =>
+          candidate.completionId === task.completionId &&
+          (task.sessionId === undefined || candidate.sessionId === task.sessionId),
+      );
+      if (!reward) return task;
+      return { ...task, target: { ...task.target, rewards: reward.grant } } as TodayTaskV2;
+    }
+    return task;
+  };
+  const primary = vm.primary ? extend(vm.primary) : null;
+  const additional = vm.additional.map(extend);
+  const next = TodayTasksV2Schema.safeParse({ ...vm, primary, additional });
+  return next.success ? next.data : vm;
+}
+
+/** The same tasks with no `resume` and no `rewards`: the shape every client built before today-resume/v1 parses. */
+export function withoutTodayResume(vm: TodayTasksV2VM): TodayTasksV2VM {
+  const strip = (task: TodayTaskV2): TodayTaskV2 => {
+    if (!("resume" in task.target) && !("rewards" in task.target)) return task;
+    const { resume: _resume, rewards: _rewards, ...rest } = task.target as TodayTaskV2["target"] & { resume?: unknown; rewards?: unknown };
+    return { ...task, target: rest as TodayTaskV2["target"] };
+  };
+  return { ...vm, primary: vm.primary ? strip(vm.primary) : null, additional: vm.additional.map(strip) };
 }
 

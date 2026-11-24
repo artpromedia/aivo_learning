@@ -200,6 +200,8 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { resolveSelfLearner } from "../lib/learning-experience.js";
+import { readTodayResumeSource } from "../services/today-resume.js";
 import { matchesInternalServiceToken } from "@aivo/security";
 import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
 import { BANKED_REPAIR_FEEDBACK, bankedResponseReceiptFor, type BankedResponseReceipt } from "../services/banked-domain-response.js";
@@ -9215,6 +9217,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const items = rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: summaryForReader(projectSummaryForAudience(r.summary, audience), self), createdAt: r.createdAt }));
     if (!month) return items;
     return { month: month.key, summaries: items, truncated: fetched.length > SUMMARY_MONTH_BOUND };
+  });
+
+  // ---- today-resume/v1: what Today may say about saved work and rewards ------
+  // GET /api/learning/lesson-shell/today-resume
+  // The signed-in LEARNER's own resumable sessions (current step, saved work
+  // revision, a structural summary, the served question, help used) and the
+  // confirmed recognition grants of their recently completed sessions. The
+  // learner comes from the verified token: there is no learner id to supply,
+  // so an account that switches children can only ever read the child it is
+  // signed in as. Read-only.
+  app.get("/api/learning/lesson-shell/today-resume", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "getLessonShellTodayResume",
+      summary: "Read the signed-in learner's resumable saved work and confirmed rewards for Today",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const self = await resolveSelfLearner(db, request, reply);
+    if (!self) return;
+    return readTodayResumeSource(db, { tenantId: self.tenantId, learnerId: self.learnerId }, new Date());
   });
 
   app.get("/api/learning/lesson-shell/:sessionId/recognition", {

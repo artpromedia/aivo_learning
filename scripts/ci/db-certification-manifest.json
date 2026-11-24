@@ -1039,6 +1039,10 @@
         {
           "file": "src/server/__tests__/g1-g9-today-retention-enrichment.pg.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "src/server/__tests__/today-resume.pg.test.ts",
+          "minCases": 7
         }
       ]
     },
@@ -1302,6 +1306,10 @@
         {
           "file": "tests/learner-work-routes.test.ts",
           "minCases": 10
+        },
+        {
+          "file": "tests/today-resume-routes.test.ts",
+          "minCases": 12
         },
         {
           "file": "tests/lesson-shell-answer-receipts.test.ts",
