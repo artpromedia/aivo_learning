@@ -33,6 +33,7 @@
     "@aivo/lesson-media": "workspace:*",
     "@aivo/lesson-media-render": "workspace:*",
     "@aivo/lesson-shell": "workspace:*",
+    "@aivo/lesson-studio": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/pedagogy": "workspace:*",

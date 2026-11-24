@@ -2698,6 +2698,9 @@ importers:
       '@aivo/lesson-shell':
         specifier: workspace:*
         version: link:../../packages/lesson-shell
+      '@aivo/lesson-studio':
+        specifier: workspace:*
+        version: link:../../packages/lesson-studio
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
