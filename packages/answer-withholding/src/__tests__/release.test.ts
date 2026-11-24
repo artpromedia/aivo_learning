@@ -12,8 +12,9 @@
  * (fixtures/homework-example-cards.answer-bearing-test-set.json, the cards
  * as they were before B1 removed every worked example; no client renders
  * them), passed to decideExampleCard / clearedExampleCards as their `cards`
- * argument. The live registry (homework-example-cards/2) carries no worked
- * example and is tested on its own below.
+ * argument. The live registry (homework-example-cards/3) carries no solved
+ * worked example, only a neutral practice line and method steps, and is
+ * tested on its own below.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -243,10 +244,17 @@ describe("the server-held copy of the client example cards", () => {
 });
 
 describe("the card sets: the live registry and the answer-bearing test set", () => {
-  it("the live registry is homework-example-cards/2 and, since B1, no card carries a worked example", () => {
-    expect(HOMEWORK_EXAMPLE_CARDS_VERSION).toBe("homework-example-cards/2");
+  it("the live registry is homework-example-cards/3: since B1 no card carries a solved example, only one neutral practice line", () => {
+    expect(HOMEWORK_EXAMPLE_CARDS_VERSION).toBe("homework-example-cards/3");
     expect(HOMEWORK_EXAMPLE_CARDS.length).toBeGreaterThan(0);
-    for (const card of HOMEWORK_EXAMPLE_CARDS) expect(card.example.parallelPrompt, card.cardId).toBe("");
+    const lines = new Set(HOMEWORK_EXAMPLE_CARDS.map((card) => card.example.parallelPrompt));
+    expect([...lines]).toEqual(["Practice this skill with a different example and details from the assigned problem."]);
+    for (const card of HOMEWORK_EXAMPLE_CARDS) {
+      const text = JSON.stringify(card.example);
+      // None of the answer-bearing texts the card cases were written against survives in the live cards.
+      expect(text, card.cardId).not.toContain("4/6 = 2/3");
+      expect(text, card.cardId).not.toMatch(/\bheart\b/i);
+    }
   });
 
   it("the test set is frozen, is not the live registry, and every one of its cards carries a worked example", () => {
@@ -282,9 +290,22 @@ describe("the card sets: the live registry and the answer-bearing test set", () 
     expect(clearedExampleCards(item, null, withoutMath).example).not.toContain("math");
   });
 
-  it("with the live registry no worked-example panel is released for any fixture item (each has an empty example line)", () => {
+  it("with the live registry each card's panel is still judged per item, and is offered only where the item's skill matches", () => {
+    const released = Object.fromEntries(Object.entries(fixture.items).map(([name, item]) => [name, clearedExampleCards(item).example]));
+    // The math panel is offered on the fraction items, which the answer-bearing math card could not be offered on.
+    expect(released.addFractions).toContain("math");
+    expect(released.addOtherFractions).toContain("math");
+    // The heart key of the pump item is never next to a released PE and health panel.
+    expect(released.pump).toEqual([]);
     for (const [name, item] of Object.entries(fixture.items)) {
-      expect(clearedExampleCards(item).example, name).toEqual([]);
+      for (const cardId of released[name]!) {
+        expect(decideExampleCard(cardId, "example", item), `${name}/${cardId}`).toMatchObject({ verdict: "release" });
+      }
+      // Never more panels than the item's skill supports: every live release is a card the test set's relevance rule accepts.
+      for (const cardId of released[name]!) {
+        const codes = decideExampleCard(cardId, "example", item, null, TEST_CARDS).codes ?? [];
+        expect(codes, `${name}/${cardId}`).not.toContain("example_skill_unsupported");
+      }
     }
   });
 

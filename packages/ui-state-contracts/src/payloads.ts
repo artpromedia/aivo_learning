@@ -1128,7 +1128,7 @@ export interface HomeworkReleasePayload {
  * the client was built with. Otherwise the client shows its neutral
  * question (`fallback.text` is the server's reviewed one) — never an example.
  */
-export const HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION = "homework-example-cards/2" as const;
+export const HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION = "homework-example-cards/3" as const;
 
 export interface HomeworkExampleCardReleasePayload {
   version: typeof HOMEWORK_RELEASE_VERSION;
@@ -1556,21 +1556,22 @@ export const FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE: HomeworkHelpReplyPayload 
 };
 
 /**
- * C3 — `exampleCards` as the session start / state responses carry it. With
- * homework-example-cards/2 (B1) no card has a worked-example line, so no
- * item lists an example (the client shows its neutral question); the cards'
- * guided prompts and coach prompts are still cleared per item. An `examples`
- * entry, when a future card set has one, has the shape of a chat turn's
- * `coaching.example` (FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE).
+ * C3 — `exampleCards` as the session start / state responses carry it. In
+ * homework-example-cards/3 no card carries a solved example: each card's
+ * example line is the same neutral practice prompt and its steps describe
+ * the method. A card is listed under an item only where the release
+ * decision cleared it (item 1 here); item 2's card did not clear, so the
+ * client shows its neutral question. An `examples` entry has the shape of a
+ * chat turn's `coaching.example` (FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE).
  */
 export const FIXTURE_HOMEWORK_EXAMPLE_CARDS: HomeworkExampleCardReleasePayload = {
   version: "homework-release/1",
-  registry: "homework-example-cards/2",
+  registry: "homework-example-cards/3",
   fallback: { kind: "neutral_question", text: "Let's read the problem again slowly. What is it asking you to find?" },
   items: {
     "1": {
       itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
-      examples: [],
+      examples: [{ exampleId: "math", text: "Practice this skill with a different example and details from the assigned problem.", disclosureVerified: true }],
       guided: ["math"],
       suggestedReplies: ["math"],
     },

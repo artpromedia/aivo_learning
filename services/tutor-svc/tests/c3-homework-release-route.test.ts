@@ -552,7 +552,7 @@ describe("C3 homework release decision — routes (stubbed ai-svc, no model)", (
     assert.deepEqual(Object.keys(cards).sort(), ["fallback", "items", "registry", "version"]);
     assert.equal(cards.version, "homework-release/1");
     assert.equal(cards.registry, HOMEWORK_EXAMPLE_CARDS_VERSION);
-    assert.equal(cards.registry, "homework-example-cards/2", "the client is told the live card set, which has no worked examples");
+    assert.equal(cards.registry, "homework-example-cards/3", "the client is told the live card set, whose example lines are neutral");
     assert.deepEqual(cards.fallback, { kind: "neutral_question", text: LADDER_LINES.en.reread });
     assert.deepEqual(Object.keys(cards.items).sort(), ["1", "2", "3", "4"]);
     for (const item of Object.values<any>(cards.items)) {
@@ -563,12 +563,17 @@ describe("C3 homework release decision — routes (stubbed ai-svc, no model)", (
       }
     }
     assert.equal(cards.items["1"].itemId, ITEM_ID);
-    // B1: no live card carries a worked example, so no item is offered one,
-    // and no entry with an empty text is ever sent. (Which card WOULD be
-    // cleared — not the fraction card on "Add 1/2 and 1/6.", the fraction
-    // card on "Add 3/4 and 1/8." — is tested on the answer-bearing test set
-    // in c3-homework-release.test.ts.)
-    for (const n of ["1", "2", "3", "4"]) assert.deepEqual(cards.items[n].examples, [], `item ${n}`);
+    // B1: no live card carries a solved example. The neutral math card is
+    // offered on the two fraction items and on neither the times-table nor
+    // the mammal item; its text is the shared practice line. (How the rules
+    // judge an answer-bearing card is tested on the frozen test set in
+    // c3-homework-release.test.ts.)
+    const NEUTRAL = "Practice this skill with a different example and details from the assigned problem.";
+    for (const n of ["1", "2"]) assert.deepEqual(cards.items[n].examples, [], `item ${n}`);
+    for (const n of ["3", "4"]) {
+      assert.deepEqual(cards.items[n].examples.find((e: any) => e.exampleId === "math"), { exampleId: "math", text: NEUTRAL, disclosureVerified: true }, `item ${n}`);
+      for (const example of cards.items[n].examples) assert.equal(example.text, NEUTRAL, `item ${n}: ${example.exampleId}`);
+    }
     // The cards' questions for the learner are still judged per item and offered.
     assert.ok(cards.items["4"].guided.includes("math") && cards.items["4"].suggestedReplies.includes("math"));
     assert.ok(cards.items["3"].guided.includes("math") && cards.items["3"].suggestedReplies.includes("math"));
@@ -595,10 +600,11 @@ describe("C3 homework release decision — routes (stubbed ai-svc, no model)", (
     assert.equal(body.messages[1].release.verdict, "neutral_cue");
     assert.ok(!res.body.includes("The answer is 42."));
     assert.deepEqual(Object.keys(body.exampleCards.items).sort(), ["1", "2", "3", "4"]);
-    assert.equal(body.exampleCards.registry, "homework-example-cards/2");
-    // The resumed session gets the same per-item block as a state read: with
-    // the live cards no worked example, the cards' questions still cleared.
-    assert.deepEqual(body.exampleCards.items["4"].examples, []);
+    assert.equal(body.exampleCards.registry, "homework-example-cards/3");
+    // The resumed session gets the same per-item block as a state read: the
+    // neutral math card on the fraction item, the cards' questions cleared.
+    assert.deepEqual(body.exampleCards.items["4"].examples.find((e: any) => e.exampleId === "math")?.text, "Practice this skill with a different example and details from the assigned problem.");
+    assert.deepEqual(body.exampleCards.items["1"].examples, []);
     assert.ok(body.exampleCards.items["4"].guided.includes("math") && body.exampleCards.items["4"].suggestedReplies.includes("math"));
     assertNoCodesOrKeys(res.body);
   });

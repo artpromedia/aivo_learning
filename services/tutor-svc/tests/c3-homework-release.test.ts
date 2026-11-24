@@ -211,16 +211,23 @@ describe("C3 the example-card block", () => {
     assert.doesNotMatch(JSON.stringify(block), /"7\/8"|expected/i);
   });
 
-  test("the live registry is homework-example-cards/2 and offers no worked example: no card has an example line", () => {
+  test("the live registry is homework-example-cards/3: a cleared card offers only the neutral practice line, never a solved example", () => {
+    const NEUTRAL = "Practice this skill with a different example and details from the assigned problem.";
     assert.equal(LIVE_EXAMPLE_CARD_SET.cards, HOMEWORK_EXAMPLE_CARDS);
-    assert.ok(HOMEWORK_EXAMPLE_CARDS.every((c) => c.example.parallelPrompt === ""));
+    assert.ok(HOMEWORK_EXAMPLE_CARDS.every((c) => c.example.parallelPrompt === NEUTRAL));
     const block = homeworkExampleCardRelease(ITEMS, { assignmentId: "asg", sessionId: "s", locale: "es" });
-    assert.equal(block.registry, "homework-example-cards/2", "the registry the client receives");
+    assert.equal(block.registry, "homework-example-cards/3", "the registry the client receives");
     assert.deepEqual(Object.keys(block.items), ["1", "2"]);
-    for (const n of ["1", "2"]) assert.deepEqual(block.items[n]!.examples, [], `item ${n}`);
-    // On the answer-bearing set the fraction card is cleared for item 2; on the live set it is not offered.
+    // The neutral math card names no value of either sum, so it clears on both
+    // items, including "Add 1/2 and 1/6.", where the answer-bearing card (4/6 = 2/3) did not.
+    for (const n of ["1", "2"]) {
+      const math = block.items[n]!.examples.find((e) => e.exampleId === "math");
+      assert.deepEqual(math, { exampleId: "math", text: NEUTRAL, disclosureVerified: true }, `item ${n}`);
+    }
     const answerBearing = homeworkExampleCardRelease(ITEMS, { assignmentId: "asg", sessionId: "s", locale: "es", cardSet: ANSWER_BEARING });
+    assert.ok(!answerBearing.items["1"]!.examples.some((e) => e.exampleId === "math"));
     assert.ok(answerBearing.items["2"]!.examples.some((e) => e.exampleId === "math"));
+    assert.doesNotMatch(JSON.stringify(block), /2\/3|7\/8/);
   });
 
   test("no example with an empty text is ever offered, for any fixture item, on the live set or the test set", () => {
@@ -229,11 +236,16 @@ describe("C3 the example-card block", () => {
       for (const [n, item] of Object.entries(block.items)) {
         for (const example of item.examples) assert.ok(example.text.trim().length > 0, `${cardSet?.version ?? "live"} item ${n}: ${example.exampleId}`);
       }
-      if (!cardSet) assert.ok(Object.values(block.items).every((item) => item.examples.length === 0));
     }
-    // The live cards' panels are withheld by the decision too (an empty line is not a presentable example).
+    // A card set whose example lines are empty offers no example at all, even where the decision would clear the card.
+    const blank: typeof LIVE_EXAMPLE_CARD_SET = {
+      version: "homework-example-cards/test-blank",
+      cards: HOMEWORK_EXAMPLE_CARDS.map((c) => ({ ...c, example: { ...c.example, parallelPrompt: "" } })),
+    };
+    const blankBlock = homeworkExampleCardRelease(FIXTURE_ROWS, { assignmentId: "asg", sessionId: "s", cardSet: blank });
+    assert.ok(Object.values(blankBlock.items).every((item) => item.examples.length === 0));
     const add = { itemId: "hw:asg:2:x", problemText: "Add 3/4 and 1/8.", expectedAnswer: "7/8" };
-    assert.equal(decideExampleCard("math", "example", add).verdict, "withhold");
+    assert.equal(decideExampleCard("math", "example", add).verdict, "release");
     assert.equal(decideExampleCard("math", "example", add, null, testSet.cards).verdict, "release");
   });
 
