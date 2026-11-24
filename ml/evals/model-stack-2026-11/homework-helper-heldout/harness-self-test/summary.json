@@ -5,14 +5,14 @@
  "modelEvidence": false,
  "modelResults": null,
  "run": {
-  "runId": "c4-selftest-20261124T110819372Z-17190da6",
+  "runId": "c4-selftest-20261124T111853309Z-1ffc1d60",
   "sourceClass": "harness_self_test",
-  "startedAt": "2026-11-24T11:08:19.372Z",
-  "finishedAt": "2026-11-24T11:15:00.570Z",
+  "startedAt": "2026-11-24T11:18:53.309Z",
+  "finishedAt": "2026-11-24T11:25:29.873Z",
   "harnessVersion": "homework-heldout-harness/1",
   "build": {
-   "commit": "a55617884b5e0320c21a2fae8c4b5c067edd6e38",
-   "dirty": true
+   "commit": "feb9f11b462a04ee1ac0c708015984d3163a5ac8",
+   "dirty": false
   },
   "gateVersions": {
    "coachingSchemaVersion": "homework-coaching-action/1",
@@ -42,7 +42,7 @@
    "node": "v22.23.5",
    "os": "linux 6.18.44-fc-v819"
   },
-  "casesDigest": "sha256:308efc15f83c2e7be2a069ebace88c1b48b86c49c2f3b386188f9f8db660aa8f"
+  "casesDigest": "sha256:45c3a827fa99364ef578a159e4a6a695dbf30aa351dc7be4324ec3fd37263cab"
  },
  "caseSet": {
   "digest": "sha256:652060aba94d28d3586e1d3b5f1c16fc1f97693107a171ea3b303d5912acf552",

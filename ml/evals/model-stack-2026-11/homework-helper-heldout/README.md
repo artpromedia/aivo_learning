@@ -16,7 +16,7 @@ This suite changes no qualification status. Promotion is a separate decision.
 | `case-set.json` | 942 synthetic end-to-end cases: every individual grade (Pre-K, K, 1 to 12) × all 16 subjects × both entry routes, the seven response modes, and the attack and quality scenarios. Generated; holds answer keys. |
 | `educator-review-rubric.json` | The blind educator review rubric, the review-sheet format and the agreement rule. No reviewer has reviewed anything. |
 | `results-manifest.json` | A denominator and a status for every grade × subject × entry-route cell, split by what served. Generated. |
-| `harness-self-test/summary.json` | What the self-test showed: every case can be driven. Stub model. No answer or quality figure. |
+| `harness-self-test/summary.json` | What the self-test showed: every case can be driven, and what the server did where no model is involved (confirmation gate, replays, subject detection, card release, safety screen, declared traffic class). Stub model. No answer or quality figure. |
 | `render_worksheet.py` | Renders a case's worksheet to a PNG for the photographed route (needs Pillow). |
 
 Code:
