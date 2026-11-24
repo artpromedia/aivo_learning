@@ -1,8 +1,11 @@
 import { DOMAIN_TASK_SCHEMAS, domainSurfaceVariant } from "@aivo/lesson-shell";
 import { DOMAIN_TASK_GALLERY_FIXTURES } from "../../../../../packages/content-pack/src/pattern-gallery-fixtures";
+import { domainScorerFor } from "../../../../../services/learning-svc/src/services/domain-scorers";
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { DomainPresentationContext, DomainTaskPanel } from "../../components/lessonShellDomain";
 import { LocaleProvider } from "@mobile/i18n";
+
+jest.mock("../../../../../packages/security/dist/index.js", () => ({}));
 
 const registers = ["prek2", "g35", "g68", "g912"] as const;
 const levels = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
@@ -161,6 +164,52 @@ it("keeps native sequence tap-tap/move controls and the Harmony share response",
   fireEvent.press(harmony.getByTestId("harmony-share"));
   await act(async () => {});
   expect(harmony.onRespond).toHaveBeenCalledWith({ shareRequested: true, selected: ["calm"] });
+});
+
+it("pipes native CAD and HAR response bodies through the real domain scorers", () => {
+  const beat = panel("CAD-BEAT@v1", { beats: 3 });
+  fireEvent.press(beat.getByTestId("cadence-tap"));
+  fireEvent.press(beat.getByTestId("cadence-tap"));
+  fireEvent.press(beat.getByTestId("cadence-tap"));
+  fireEvent.press(beat.getByText("domain.check"));
+  const beatValue = (beat.onRespond as jest.Mock).mock.calls[0][0];
+  expect(beatValue).toEqual({ tapOffsetsMs: expect.any(Array), latencyMs: null });
+  const beatScorer = domainScorerFor("CAD-BEAT@v1");
+  expect(beatScorer).not.toBeNull();
+  expect(beatScorer!(beatValue, {})).not.toBe("malformed");
+  beat.unmount();
+
+  const note = panel("CAD-NOTE@v1", { notes: ["C", "E"], stimulus: { url: "https://example.test/note.mp3" } });
+  fireEvent.press(note.getByTestId("cadence-note-choice-0"));
+  fireEvent.press(note.getByText("domain.check"));
+  const noteValue = (note.onRespond as jest.Mock).mock.calls[0][0];
+  expect(noteValue).toEqual({ noteId: "C" });
+  const noteScorer = domainScorerFor("CAD-NOTE@v1");
+  expect(noteScorer).not.toBeNull();
+  expect(noteScorer!(noteValue, { noteId: "C" })).toBe("correct");
+  note.unmount();
+
+  const harmony = panel("HAR-ID@v1", { items: [{ id: "f1", label: "happy" }], multiAnswer: true, shareSkippable: true });
+  fireEvent.press(harmony.getByTestId("harmony-choice-0"));
+  fireEvent.press(harmony.getByText("domain.check"));
+  const harmonyValue = (harmony.onRespond as jest.Mock).mock.calls[0][0];
+  expect(harmonyValue).toEqual({ ids: ["f1"] });
+  const harmonyScorer = domainScorerFor("HAR-ID@v1");
+  expect(harmonyScorer).not.toBeNull();
+  expect(harmonyScorer!(harmonyValue, { ids: ["f1"] })).toBe("correct");
+  harmony.unmount();
+});
+
+it("submits the selected ECHO-COMM comprehension choice id", () => {
+  const echo = panel("ECHO-COMM@v1", { mode: "comprehension", choices: ["hello", "goodbye"] });
+  fireEvent.press(echo.getByTestId("echo-comprehension-choice-1"));
+  fireEvent.press(echo.getByText("domain.check"));
+  const value = (echo.onRespond as jest.Mock).mock.calls[0][0];
+  expect(value).toEqual({ choiceId: "goodbye" });
+  const scorer = domainScorerFor("ECHO-COMM@v1");
+  expect(scorer).not.toBeNull();
+  expect(scorer!(value, { mode: "comprehension", choiceId: "goodbye" })).toBe("correct");
+  echo.unmount();
 });
 
 it("keeps one Atlas route list and submit, with tap-tap and unchanged route ids", async () => {

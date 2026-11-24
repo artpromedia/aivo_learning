@@ -163,12 +163,31 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
 }
 
 export function EchoCommSurface({ step, onRespond, submissionPending, t, variant, readAloud }: Props) {
-  const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
+  const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[]; mode?: string };
   const symbols = p.aacBoard ?? p.choices ?? [];
   const [picked, setPicked] = React.useState<string[]>([]);
+  const [choiceId, setChoiceId] = React.useState("");
   const [typedMessage, setTypedMessage] = React.useState("");
   const activeVariant = variant!;
   const submitDisabled = Boolean(submissionPending || (picked.length === 0 && !typedMessage.trim()));
+  if (p.mode === "comprehension") {
+    return (
+      <View testID="echo-comm" style={s.card}>
+        {p.prompt && <Text style={s.prompt}>{p.prompt}</Text>}
+        <ChoiceTiles
+          variant={activeVariant}
+          legend={t("domain.echo.boardAria")}
+          options={(p.choices ?? []).map((choice) => ({ value: choice, label: choice }))}
+          value={choiceId}
+          testIDPrefix="echo-comprehension-choice"
+          onChange={(value) => { if (typeof value === "string") setChoiceId(value); }}
+        />
+        <Pressable accessibilityRole="button" disabled={submissionPending || !choiceId} onPress={() => onRespond({ choiceId })} style={[s.btn, (submissionPending || !choiceId) && s.dim]}>
+          <Text style={s.btnTxt}>{t("domain.check")}</Text>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <View testID="echo-comm" style={s.card}>
       {p.prompt && <Text style={s.prompt}>{p.prompt}</Text>}
@@ -385,7 +404,7 @@ export function CadenceBeatSurface({ step, onRespond, submissionPending, t, vari
         <Text style={s.tapTxt}>{t("domain.cadence.tap")}</Text>
       </Pressable>
       <Text accessibilityLiveRegion="polite" style={s.note}>{t("domain.cadence.tapCount", { done: taps.length, total: beats })}</Text>
-      <Pressable accessibilityRole="button" disabled={submissionPending || taps.length < beats} onPress={() => onRespond({ tapOffsetsMs: taps.map((t0, i) => (i === 0 ? 0 : t0 - taps[0])) })} style={[s.btn, (submissionPending || taps.length < beats) && s.dim]}>
+      <Pressable accessibilityRole="button" disabled={submissionPending || taps.length < beats} onPress={() => onRespond({ tapOffsetsMs: taps.map((t0, i) => (i === 0 ? 0 : t0 - taps[0])), latencyMs: null })} style={[s.btn, (submissionPending || taps.length < beats) && s.dim]}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
@@ -394,7 +413,8 @@ export function CadenceBeatSurface({ step, onRespond, submissionPending, t, vari
 
 export function CadenceNoteSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const { notes } = step.domainTask!.payload as { notes: string[] };
-  const [picked, setPicked] = React.useState<string[]>([]);
+  const [picked, setPicked] = React.useState("");
+  const selectNote = (value: string | string[]) => setPicked(Array.isArray(value) ? value[0] ?? "" : value);
   return (
     <View testID="cadence-note" style={s.card}>
       <Text style={s.prompt}>{t("domain.cadence.notePrompt")}</Text>
@@ -403,11 +423,10 @@ export function CadenceNoteSurface({ step, onRespond, submissionPending, t, vari
         legend={t("domain.cadence.noteAria")}
         options={notes.map((note) => ({ value: note, label: note }))}
         value={picked}
-        multiple
         testIDPrefix="cadence-note-choice"
-        onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+        onChange={selectNote}
       />
-      <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ notes: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
+      <Pressable accessibilityRole="button" disabled={submissionPending || !picked} onPress={() => onRespond({ noteId: picked })} style={[s.btn, (submissionPending || !picked) && s.dim]}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
@@ -511,7 +530,7 @@ export function HarmonyFeelingsSurface({ step, onRespond, submissionPending, t, 
         <Pressable testID="harmony-share" accessibilityRole="button" disabled={submissionPending} onPress={() => onRespond({ shareRequested: true, selected: picked })} style={s.btnSm}>
           <Text style={s.btnSmTxt}>{t("domain.harmony.share")}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ selected: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
+        <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ ids: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
           <Text style={s.btnTxt}>{t("domain.check")}</Text>
         </Pressable>
       </View>
