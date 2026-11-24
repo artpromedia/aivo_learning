@@ -7,6 +7,11 @@ export * from './homework';
 export * from './useHomework';
 export * from './todayPlan';
 export * from './servedLesson';
+export {
+  isServedIdentifier,
+  projectServedDelivery,
+  servedPinNames,
+} from './projectServedLesson';
 
 export type {
   LessonSequence,

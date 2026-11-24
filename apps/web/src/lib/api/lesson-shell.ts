@@ -79,6 +79,7 @@ export async function jsonCall<T>(
   refTag = "LESSON",
   expectedStatus?: number | "classify",
   idempotencyKey?: string,
+  signal?: AbortSignal,
 ): Promise<Result<T>> {
   const resolvedMethod = method ?? (body === undefined ? "GET" : "POST");
   const init: RequestInit = {
@@ -90,6 +91,7 @@ export async function jsonCall<T>(
       ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    ...(signal ? { signal } : {}),
   };
   const networkError: Result<T> = {
     status: "error",
@@ -171,9 +173,10 @@ export function typedServiceRefusalCode(details: unknown): string | null {
  * lesson. Under `SERVICE_UNCONFIGURED` the mirror is the authority and its
  * answer stands, 404 included.
  */
-export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify", idempotencyKey?: string): Promise<Result<T>> {
-  const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method, "LESSON", expectedStatus, idempotencyKey);
+export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify", idempotencyKey?: string, signal?: AbortSignal): Promise<Result<T>> {
+  const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method, "LESSON", expectedStatus, idempotencyKey, signal);
   if (viaSvc.status === "success") return viaSvc;
+  if (signal?.aborted) return viaSvc;
   // A 502/503 that carries learning-svc's own TYPED refusal (e.g.
   // profile_temporarily_unavailable, lesson_generation_unavailable) is the
   // configured service declining, not a lost response: the web-local mirror
@@ -182,7 +185,7 @@ export async function dual<T>(svcPath: string, localPath: string, body?: unknown
   // (Profile Visibility & Recap §1, A07 regression).
   if (viaSvc.error && typedServiceRefusalCode(viaSvc.error.details) !== null) return viaSvc;
   if (viaSvc.error && SETUP_CODES.has(viaSvc.error.code)) {
-    const viaLocal = await jsonCall<T>(localPath, body, method, "LESSON", expectedStatus);
+    const viaLocal = await jsonCall<T>(localPath, body, method, "LESSON", expectedStatus, undefined, signal);
     if (
       viaLocal.status === "error" &&
       viaLocal.error &&
@@ -387,12 +390,17 @@ export function answerLessonShellStep(
     /** B10 §2.3: a verified speech-attempt receipt; only `attemptId`/`digest`, never raw audio. */
     speech?: AnswerRequest["speech"];
   },
+  signal?: AbortSignal,
 ): Promise<Result<AnswerResponse>> {
   const id = encodeURIComponent(sessionId);
   return dual<AnswerResponse>(
     `/api/learning/lesson-shell/${id}/answer`,
     `/api/lesson-shell/${id}/answer`,
     input,
+    undefined,
+    undefined,
+    undefined,
+    signal,
   );
 }
 
@@ -422,9 +430,9 @@ export function requestLessonShellTaskSupport(sessionId: string, input: TaskSupp
   return dual(`/api/learning/lesson-shell/${id}/task-support`, `/api/lesson-shell/${id}/task-support`, input);
 }
 
-export function saveLessonShellTaskDraft(sessionId: string, input: TaskDraftRequest): Promise<Result<TaskDraftSaved>> {
+export function saveLessonShellTaskDraft(sessionId: string, input: TaskDraftRequest, signal?: AbortSignal): Promise<Result<TaskDraftSaved>> {
   const id = encodeURIComponent(sessionId);
-  return dual(`/api/learning/lesson-shell/${id}/task-draft`, `/api/lesson-shell/${id}/task-draft`, input, "PUT");
+  return dual(`/api/learning/lesson-shell/${id}/task-draft`, `/api/lesson-shell/${id}/task-draft`, input, "PUT", undefined, undefined, signal);
 }
 
 /** Re-read the session's plan version + task-support resume state (stale binding recovery). */
