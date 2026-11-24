@@ -24,6 +24,7 @@
     "@aivo/accessibility-evidence": "workspace:*",
     "@aivo/adaptive-states": "workspace:*",
     "@aivo/admin-contracts": "workspace:*",
+    "@aivo/adult-journeys": "workspace:*",
     "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/brand": "workspace:*",

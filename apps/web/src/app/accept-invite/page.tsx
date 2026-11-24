@@ -2,11 +2,13 @@ import styles from "@/components/auth/InnerAuthShell.module.css";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
-import { getCurrentUser } from "@/lib/auth/session";
+import { ColdInvitation } from "@/components/adult-workspace/ColdInvitation";
+import { AdultWorkspace } from "@/components/adult-workspace/AdultWorkspace";
+import { webAdultSession } from "@/components/adult-workspace/session";
+import { getSession, getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { previewIdentityInvite } from "@/lib/auth/identity";
 import { inviteReasonFromPreview } from "@/lib/invites/reason";
-import { AcceptInviteClient } from "@/components/invite/AcceptInviteClient";
 import { WelcomeAcceptForm } from "@/components/invite/WelcomeAcceptForm";
 import { InviteUnavailable } from "@/components/invite/InviteUnavailable";
 import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
@@ -30,6 +32,7 @@ function InviteGate({ children }: { children: React.ReactNode }) {
 }
 
 export const dynamic = "force-dynamic";
+export const metadata = { referrer: "no-referrer" } as const;
 
 /**
  * Deep-link target for invitation emails: `/accept-invite?token=…&email=…`, and
@@ -54,9 +57,9 @@ export const dynamic = "force-dynamic";
 export default async function AcceptInvitePage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string; email?: string; invite?: string }>;
+  searchParams: Promise<{ token?: string; email?: string; invite?: string; revision?: string }>;
 }) {
-  const { token, email, invite } = await searchParams;
+  const { token, email, invite, revision } = await searchParams;
   const user = await getCurrentUser();
   const teamAccept = await getTranslations("team.accept");
 
@@ -124,19 +127,21 @@ export default async function AcceptInvitePage({
     if (token) qs.set("token", token);
     if (email) qs.set("email", email);
     if (invite) qs.set("invite", invite);
+    if (revision) qs.set("revision", revision);
     const here = `/accept-invite${qs.toString() ? `?${qs.toString()}` : ""}`;
     redirect(`/signin?returnTo=${encodeURIComponent(here)}`);
   }
 
-  return (
-    <InviteGate>
-      <AcceptInviteClient
-        token={token ?? null}
-        inviteId={token ? null : (invite ?? null)}
-        inviteEmail={email ?? null}
-        currentEmail={user.email}
-        homeHref={roleHome(user.role)}
-      />
-    </InviteGate>
-  );
+  const session = await getSession();
+  const adult = session ? await webAdultSession(session) : null;
+  if (adult) {
+    const homeHref = roleHome(user.role);
+    return <InviteGate>{token
+      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref}/>
+      : <AdultWorkspace initial={{ screen: invite ? 'INV5' : 'INV3', ...(invite ? { recordId: invite } : {}), ...(revision ? { revision } : {}) }} session={adult} homeHref={homeHref}/>
+    }</InviteGate>;
+  }
+  // Staff-account activation was handled by the identity branch above. A non-adult
+  // workspace cannot accept family profile membership on another person's behalf.
+  redirect(roleHome(user.role));
 }

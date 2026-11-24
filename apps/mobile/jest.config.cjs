@@ -56,6 +56,7 @@ module.exports = {
     // resolve from the pnpm-managed apps/web tree — force it to THIS app's
     // expo install (same reasoning as the react/react-native pins above).
     "^expo/virtual/env$": "<rootDir>/node_modules/expo/virtual/env.js",
+    "^@aivo/adult-journeys$": "<rootDir>/../../packages/adult-journeys/src/index.ts",
     "^@aivo/brand/tier-themes$": "<rootDir>/../../packages/brand/src/generated/tier-themes.ts",
     "^@aivo/learner-ui/presentation$": "<rootDir>/../../packages/learner-ui/src/presentation/safeUnknown.ts",
     // Workspace packages use ESM-style `./x.js` relative imports in TS

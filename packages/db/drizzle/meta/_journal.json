@@ -3004,6 +3004,20 @@
       "when": 1795478400000,
       "tag": "0428_lesson_studio_generations",
       "breakpoints": true
+    },
+    {
+      "idx": 429,
+      "version": "7",
+      "when": 1795478400001,
+      "tag": "0429_school_support_team",
+      "breakpoints": true
+    },
+    {
+      "idx": 430,
+      "version": "7",
+      "when": 1795478400002,
+      "tag": "0430_adult_journey_authority",
+      "breakpoints": true
     }
   ]
 }

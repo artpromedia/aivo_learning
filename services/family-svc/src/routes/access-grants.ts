@@ -71,6 +71,7 @@ import {
 } from "../lib/policy.js";
 import { sendTeamInviteEmail, TeamInviteEmailError, type TeamInviteEmailDelivery } from "./learner-team.js";
 import { familyRouteLog } from "../lib/route-log.js";
+import { provisionSchoolSupportByEmail } from "../lib/school-support.js";
 
 const INVITE_TTL_HOURS = 72;
 const PUBLIC_REF_BYTES = 6;
@@ -318,6 +319,7 @@ export type AcceptAccessInvitationConflict =
   | { ok: false; reason: "expired" }
   | { ok: false; reason: "not_found" }
   | { ok: false; reason: "duplicate_grant" }
+  | { ok: false; reason: "parent_authorization_required" }
   /** Policy changed between issue and accept (e.g. plan downgrade): the
    *  entitlement no longer admits this relationship (RT-05/B5). */
   | {
@@ -396,19 +398,10 @@ export async function acceptAccessInvitation(
       const relationship = locked.relationship as RelationshipKind;
       const permissionKeys = Array.isArray(locked.permissions) ? (locked.permissions as string[]) : [];
 
-      // RT-06: a district-issued grant carries its organizational scope — the
-      // issuing tenant and the learner's school — instead of null, so scope
-      // revalidation on use has something authoritative to check against.
-      let organizationId: string | null = null;
-      let schoolId: string | null = null;
-      if (locked.invitationSource === "district") {
-        organizationId = tenantId;
-        const [lr] = await tx
-          .select({ schoolId: learners.schoolId })
-          .from(learners)
-          .where(eq(learners.id, locked.learnerId))
-          .limit(1);
-        schoolId = lr?.schoolId ?? null;
+      // An old district invitation cannot become a family profile grant.
+      // Current school staff access is provisioned against the verified school directory.
+      if (locked.invitationSource === "district" || locked.relationship === "district_therapist") {
+        return { ok: false as const, reason: "parent_authorization_required" as const };
       }
 
       const [g] = await tx
@@ -422,8 +415,8 @@ export async function acceptAccessInvitation(
           invitationSource: locked.invitationSource,
           status: "ACCEPTED",
           preset: locked.preset ?? null,
-          organizationId,
-          schoolId,
+          organizationId: null,
+          schoolId: null,
           effectiveAt: now,
           expiresAt: null,
         })
@@ -614,56 +607,33 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const body = (request.body ?? {}) as InviteTherapistBody;
     if (!body.email) return reply.code(400).send({ error: "Email is required" });
 
-    const source = body.source === "district" ? "district" : "parent_invited";
-    const relationship: RelationshipKind =
-      source === "district" ? "district_therapist" : "parent_invited_therapist";
-
-    if (source === "parent_invited") {
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent) {
-        return reply.code(403).send({
-          error: "Only the inviting parent may issue parent-invited therapist invitations",
+    if (body.source === "district") {
+      // This older client sends an address. The directory must resolve it to an
+      // active staff identity at the student's school before access is provisioned.
+      if (typeof body.email !== "string" || !body.email.trim()) {
+        return reply.code(400).send({ error: "Staff email is required" });
+      }
+      const result = await provisionSchoolSupportByEmail(db, claims, learnerId, body.email);
+      if (!result.ok) {
+        return reply.code(result.status).send({
+          error: "This school support assignment could not be authorized.",
+          code: result.code,
         });
       }
-    } else {
-      // District-issued therapist invitations require a district-admin role
-      // AND organizational authority over the target learner (RT-06): a role
-      // claim alone must never authorize an admin for another district's (or
-      // an unrelated family's) learner.
-      const role = claims.role;
-      if (role !== "district_admin" && role !== "school_admin" && role !== "platform_admin") {
-        return reply.code(403).send({ error: "Only district admins may issue district therapist invitations" });
-      }
-      const [targetLearner] = await db
-        .select({ id: learners.id, tenantId: learners.tenantId, schoolId: learners.schoolId })
-        .from(learners)
-        .where(eq(learners.id, learnerId))
-        .limit(1);
-      if (!targetLearner) {
-        return reply.code(404).send({ error: "Learner not found" });
-      }
-      if (role !== "platform_admin" && targetLearner.tenantId !== claims.tenantId) {
-        // Cross-tenant learners are indistinguishable from missing ones.
-        return reply.code(404).send({ error: "Learner not found" });
-      }
-      if (role === "school_admin") {
-        // A school admin operates only within assigned schools: the learner
-        // must belong to a school the admin holds an ACTIVE assignment to.
-        const { hasSchoolAssignment } = await import("@aivo/db");
-        const assigned =
-          !!targetLearner.schoolId &&
-          (await hasSchoolAssignment(db, claims.sub, claims.tenantId, targetLearner.schoolId, [
-            "SCHOOL_ADMIN",
-            "SPED_LEAD",
-            "school_admin",
-          ]));
-        if (!assigned) {
-          return reply.code(403).send({
-            error: "This learner is outside your assigned school scope",
-            code: "scope.school_not_assigned",
-          });
-        }
-      }
+      return reply.code(result.value.created ? 201 : 200).send({
+        id: result.value.memberId,
+        revision: result.value.revision,
+        status: "ACCEPTED",
+        source: "school_support",
+      });
+    }
+    const source = "parent_invited" as const;
+    const relationship: RelationshipKind = "parent_invited_therapist";
+    if (!(await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId))) {
+      return reply.code(403).send({
+        error: "Parent authorization is required for this learner.",
+        code: "parent_authorization_required",
+      });
     }
 
     const email = normalizeEmail(body.email);
@@ -681,9 +651,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const tok = newToken();
     const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
-    // RT-05: parent-invited therapist invitations reserve a consumer
-    // therapist seat; district-sourced ones pass through the same seam (and
-    // its lock) but are governed by the organization, not a family seat.
+    // Preserve the seat policy on this legacy consumer invitation.
     let invite: AccessInvitation;
     try {
       invite = await withSeatReservation(
@@ -713,7 +681,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
           return row;
         },
         {
-          source: source === "district" ? "district_roster" : "family_invitation",
+          source: "family_invitation",
           action: "invite",
           userId: claims.sub,
           excludeIdentity: { email, userId: existingUser?.id ?? null },
@@ -988,6 +956,11 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       // landed in between. Documented outcomes — 409 on a consumed
       // invitation, 410 on expiry — never a uniqueness 500.
       switch (result.reason) {
+        case "parent_authorization_required":
+          return reply.code(403).send({
+            error: "A verified parent must authorize this profile invitation.",
+            code: "parent_authorization_required",
+          });
         case "expired":
           return reply
             .code(410)
@@ -1258,9 +1231,10 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       .where(eq(learnerAccessGrants.id, id))
       .limit(1);
     if (!grant) return reply.code(404).send({ error: "Grant not found" });
-    // Only the original granter (the parent) can change permissions.
-    if (grant.grantedBy !== claims.sub) {
-      return reply.code(403).send({ error: "Only the issuing parent may change permissions" });
+    // Past issuance is not evidence of current parent authority for this child.
+    if (grant.tenantId !== claims.tenantId ||
+        !(await verifyParentOwnership(db, claims.tenantId, claims.sub, grant.learnerId))) {
+      return reply.code(403).send({ error: "Parent authorization is required to change permissions" });
     }
     const body = (request.body ?? {}) as UpdatePermissionsBody;
     const validated = validatePermissions(body.permissions, grant.relationship as RelationshipKind, () => []);
@@ -1401,8 +1375,9 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       reply.code(404).send({ error: "Grant not found" });
       return;
     }
-    if (grant.grantedBy !== claims.sub) {
-      reply.code(403).send({ error: "Only the issuing parent may change status" });
+    if (grant.tenantId !== claims.tenantId ||
+        !(await verifyParentOwnership(db, claims.tenantId, claims.sub, grant.learnerId))) {
+      reply.code(403).send({ error: "Parent authorization is required to change status" });
       return;
     }
     if (!expectedPrior.includes(grant.status)) {

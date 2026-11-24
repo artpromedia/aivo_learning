@@ -45,6 +45,12 @@ function safeDecode(s: string): string {
   try { return decodeURIComponent(s); } catch { return s; }
 }
 
+/** Preserve question marks inside return paths or other query values. */
+function pathAndQuery(raw: string): [string, string] {
+  const separator = raw.indexOf("?");
+  return separator < 0 ? [raw, ""] : [raw.slice(0, separator), raw.slice(separator + 1)];
+}
+
 /** Split "…#fragment" once; the fragment is returned WITHOUT the "#". */
 function splitFragment(url: string): { rest: string; fragment: string | null } {
   const hash = url.indexOf("#");
@@ -59,7 +65,7 @@ export function parseDeepLink(url: string | null | undefined): DeepLink | null {
   // "/parent/learners/123#recommendations") parse directly — no scheme/host.
   if (url.startsWith("/")) {
     const { rest, fragment } = splitFragment(url);
-    const [rawPath, rawQuery = ""] = rest.split("?");
+    const [rawPath, rawQuery] = pathAndQuery(rest);
     const segments = rawPath.split("/").filter(Boolean);
     const query = paramsToObject(rawQuery);
     if (segments.includes("accept-invite") || segments.includes("welcome")) {
@@ -99,7 +105,7 @@ export function parseDeepLink(url: string | null | undefined): DeepLink | null {
       const host = noScheme.split(/[/?]/)[0]?.toLowerCase() ?? "";
       if (!APP_LINK_HOSTS.has(host)) return { kind: "foreign", url };
     }
-    const [rawPath, rawQuery = ""] = noScheme.split("?");
+    const [rawPath, rawQuery] = pathAndQuery(noScheme);
     path = rawPath.replace(/^[^/]*\//, "").replace(/^\/+|\/+$/g, ""); // drop host for https links
     if (/^aivo:/i.test(url)) path = noScheme.split("?")[0].replace(/^\/+|\/+$/g, "");
     query = paramsToObject(rawQuery);

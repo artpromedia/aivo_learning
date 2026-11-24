@@ -383,9 +383,9 @@ test("(f) waiting copy is the mandated child-safe wording and never blames or na
 // Wiring: invite role threading + onboarding gate + attestation + i18n keys.
 // ─────────────────────────────────────────────────────────────────────────────
 
-test("App.tsx no longer discards the accepted invite role", () => {
+test("App.tsx routes signed-in invitations through SignedInAdultInvitation without discarding role context", () => {
   assert.ok(!appSrc.includes("(_r, learner)"), "the accepted role must not be thrown away");
-  assert.match(appSrc, /assessRole: inviteRole/);
+  assert.match(appSrc, /<SignedInAdultInvitation[\s\S]*token=\{pendingInviteToken\}/);
 });
 
 test("Onboarding gates the post-assessment phase behind the form's explicit submit tail", () => {

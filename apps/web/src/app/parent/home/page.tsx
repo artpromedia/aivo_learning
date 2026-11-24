@@ -1,3 +1,4 @@
+import { AdultWorkspaceEntry } from "@/components/adult-workspace/Entry";
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getSession, type SessionData } from "@/lib/auth/session";
@@ -44,6 +45,7 @@ export default async function ParentHomePage() {
     <>
       {/* One-shot arrival note after a last-learner restore (contract 05). */}
       <ContextRestoredNote adultUserId={session.userId} />
+      <AdultWorkspaceEntry route={{ screen: "AC1" }}>Choose a learner workspace</AdultWorkspaceEntry>
       <ParentHomeV2 parentName={firstName} learningExperienceFlags={flags} />
     </>
   );

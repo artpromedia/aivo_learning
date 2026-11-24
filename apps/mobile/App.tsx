@@ -27,7 +27,7 @@ import { ClerkSessionBridge } from "@mobile/components/ClerkBridge";
 import { ACTIVE_WORKSPACE_THEME, C } from "@mobile/theme";
 import { syncWorkspaceTheme } from "@mobile/workspaceThemeSync";
 import { AppProvider, useApp } from "@mobile/AppContext";
-import { takePendingLink, takePendingInviteToken } from "@mobile/pendingLink";
+import { takePendingLink, takePendingInviteHold } from "@mobile/pendingLink";
 import { emitNavEvent } from "@mobile/navTelemetry";
 import { LocaleProvider, useLocale, useTranslations } from "@mobile/i18n";
 import { useAccountLocale } from "@mobile/useAccountLocale";
@@ -160,7 +160,11 @@ import { IepCreate } from "@mobile/screens/IepCreate";
 import { IepImport } from "@mobile/screens/IepImport";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
-import { AcceptInvite } from "@mobile/screens/AcceptInvite";
+import { AdultJourneyEntry, AdultJourneyWorkspace } from "@mobile/screens/AdultJourneyWorkspace";
+import { GuestAdultWorkspace } from "@mobile/adultJourney/GuestAdultWorkspace";
+import type { Route as AdultWorkspaceRoute } from "@aivo/adult-journeys";
+import { SignedInAdultInvitation } from "@mobile/screens/SignedInAdultInvitation";
+import { afterNativeAuthentication, incomingInvitation, nativeWorkspaceQuery, nativeWorkspaceRoute, type IncomingInvitation } from "@mobile/adultJourney/links";
 import { parseDeepLink } from "@mobile/linking";
 import { isRegisteredMobileScreen, resolveDeepRoute, type RouteIntentSource } from "@mobile/routeParity";
 import { topLevelScreens } from "@mobile/navigation/destinations";
@@ -366,32 +370,21 @@ function RoleSwitcher() {
 }
 
 /** Adult roles · professional dashboard baseline (header + content), gated to the signed-in role. */
-function AdultApp({ tablet }: { tablet: boolean }) {
-  const { role, screen, logout, setScreen, navigate, detail, pendingInviteToken, setPendingInviteToken } = useApp();
+function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:IncomingInvitation|null }) {
+  const { role, screen, logout, setScreen, navigate, detail, intent, currentUser, pendingInviteToken, setPendingInviteToken } = useApp();
   const tCommon = useTranslations("common.actions");
   const [menu, setMenu] = React.useState(false);
 
-  // A deep-linked invitation (already signed in) → the acceptance surface. The
-  // collaboration accept matches the caller's verified email; the token is
-  // re-validated server-side.
+  // The identity-activation and recipient grant services own different kinds of invitation.
+  // Resolve the exact held credential before rendering a recipient or child context.
   if (pendingInviteToken) {
-    return (
-      <ScreenBody screen="accept-invite">
-      <AcceptInvite
-        token={pendingInviteToken}
-        onAccept={(inviteRole, learner) => {
-          setPendingInviteToken(null);
-          // The accepted role travels WITH the assessment screen's context
-          // (detail.assessRole) · it is the relationship the submission is
-          // attributed to, so it must not be discarded here.
-          navigate("assessment", {
-            detail: { kind: "learner", id: learner.id, title: learner.name, assessRole: inviteRole },
-          });
-        }}
-        onCancel={() => setPendingInviteToken(null)}
-      />
-      </ScreenBody>
-    );
+    const held=invitation?.kind==="token" && invitation.value===pendingInviteToken ? invitation : null;
+    return <ScreenBody screen="accept-invite">
+      <SignedInAdultInvitation key={(currentUser?.userId??"")+"|"+role+"|"+pendingInviteToken}
+        token={pendingInviteToken} revision={held?.revision}
+        webHref={held?.webHref??("https://app.aivolearning.com/accept-invite?token="+encodeURIComponent(pendingInviteToken))}
+        onClose={()=>setPendingInviteToken(null)}/>
+    </ScreenBody>;
   }
 
   // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll
@@ -428,6 +421,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
         />
       </ScreenBody>
     );
+  }
+  if(screen==="adult-workspace" || screen==="home" && !["parent","teacher","caregiver","therapist"].includes(role)){
+    return <ScreenBody screen={screen}><AdultJourneyWorkspace key={(currentUser?.userId??"")+"|"+role} initial={nativeWorkspaceRoute(intent?.query??{})}/></ScreenBody>;
   }
   const body =
     screen === "link-recovery" ? <LinkRecovery /> :
@@ -577,7 +573,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
               and must not gate sign-in flows (run #78: login-parent signed in
               fine, then timed out on Learners-tab-only copy). */}
           <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
-            <ScreenBody screen={screen}>{body}</ScreenBody>
+            <ScreenBody screen={screen}>{screen==="home" && <AdultJourneyEntry/>}{body}</ScreenBody>
           </KeyboardAwareScrollView>
         </View>
       </View>
@@ -588,7 +584,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
       <NavGuardDialog />
       {header}
       <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
-        <ScreenBody screen={screen}>{body}</ScreenBody>
+        <ScreenBody screen={screen}>{screen==="home" && <AdultJourneyEntry/>}{body}</ScreenBody>
       </KeyboardAwareScrollView>
       <BottomTabs role={role} onMore={() => setMenu(true)} />
       <NavSheet role={role} open={menu} onClose={() => setMenu(false)} />
@@ -602,6 +598,16 @@ function Shell() {
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
+  const [invitation,setInvitation]=React.useState<IncomingInvitation|null>(null);
+  const latestInvite=React.useRef(0);
+  const [guestAuth,setGuestAuth]=React.useState<"signin"|"signup"|null>(null);
+  const authenticateGuest=React.useCallback((route:AdultWorkspaceRoute,mode:"signin"|"signup")=>{
+    const held=pendingDeepLink?.segments[0]==="adult-workspace"?nativeWorkspaceRoute(pendingDeepLink.query):undefined;
+    const next=afterNativeAuthentication(route,held);
+    setPendingDeepLink({segments:["adult-workspace"],query:nativeWorkspaceQuery(next),fragment:null,source:"nav",receivedAt:new Date().toISOString(),heldWhileRole:null});
+    setGuestAuth(mode);
+  },[setPendingDeepLink,pendingDeepLink]);
+  React.useEffect(()=>{if(authRole)setGuestAuth(null);},[authRole]);
 
   // One typed router for EVERY link source · cold-start URL, foregrounded URL
   // events, and push-notification taps. Invite/reset links carry their tokens
@@ -663,8 +669,28 @@ function Shell() {
   authRoleRef.current = authRole;
   const handleLink = React.useCallback(
     (url: string | null, sourceHint?: RouteIntentSource) => {
+      const invitation=incomingInvitation(url);
+      if(invitation) {
+        latestInvite.current++;setGuestAuth(null);
+        setInvitation(invitation.kind==="token"?invitation:null);
+        if(invitation.kind==="token") {setPendingDeepLink(null);setPendingInviteToken(invitation.value,new Date().toISOString(),invitation.revision);return;}
+        // A recipient-scoped row ID or email-only nudge is never a bearer token.
+        setPendingInviteToken(null);
+        if(authRoleRef.current)setPendingDeepLink(null);
+        const query=nativeWorkspaceQuery({screen:"INV3",...(invitation.kind==="record"?{recordId:invitation.value}:{}),revision:invitation.revision});
+        const arrival=sourceHint??(url?.startsWith("aivo:")?"custom_scheme":"universal_link");
+        const path={segments:["adult-workspace"],query,fragment:null};
+        if(!routePath(path,authRoleRef.current,arrival)&&!authRoleRef.current) {
+          setPendingDeepLink({...path,source:arrival,receivedAt:new Date().toISOString(),heldWhileRole:null});
+        }
+        return;
+      }
       const link = parseDeepLink(url);
       if (!link) return;
+      if(link.kind==="path" && link.segments.length===1 && link.segments[0]==="adult-workspace"){
+        // Discard unrecognized query fields and fragment before writing an entry to the native stack.
+        link.query=nativeWorkspaceQuery(nativeWorkspaceRoute(link.query));link.fragment=null;
+      }
       if (link.kind === "foreign") {
         // Not our host: never enters the in-app router. The Focus guard is
         // consulted first · while a protected session runs, external links
@@ -674,7 +700,8 @@ function Shell() {
         return;
       }
       if (link.kind === "accept-invite") {
-        setPendingInviteToken(link.token);
+        // The exact registered invitation routes were handled above. A token
+        // found in some other path or scheme is not an invitation entry.
         return;
       }
       if (link.segments[0] === "reset-password" && link.query.token) {
@@ -716,14 +743,18 @@ function Shell() {
     [routePath, setPendingInviteToken, setPendingResetToken, setPendingDeepLink, interceptNav],
   );
 
+  const routeIncoming=React.useRef(handleLink);
+  routeIncoming.current=handleLink;
   React.useEffect(() => {
-    Linking.getInitialURL().then((u) => handleLink(u)).catch(() => {});
-    const sub = Linking.addEventListener("url", (e) => handleLink(e.url));
-    // Notification taps (foreground, background, cold start) flow through the
-    // exact same handler · the payload's `link` is a web-app path.
-    const detach = attachNotificationTapHandler((url) => handleLink(url, "push"));
-    return () => { sub.remove(); detach(); };
-  }, [handleLink]);
+    let mounted=true, newerArrival=false;
+    const deliver=(url:string,source?:RouteIntentSource)=>{newerArrival=true;routeIncoming.current(url,source);};
+    const sub=Linking.addEventListener("url",event=>deliver(event.url));
+    const detach=attachNotificationTapHandler(url=>deliver(url,"push"));
+    void Linking.getInitialURL().then(url=>{if(mounted&&!newerArrival)routeIncoming.current(url);}).catch(()=>{});
+    return ()=>{mounted=false;sub.remove();detach();};
+  }, []);
+
+  React.useEffect(()=>{if(!pendingInviteToken)setInvitation(null);},[pendingInviteToken]);
 
   // Rehydrate a persisted INVITE hold as soon as the shell mounts (rule R6):
   // a relaunch mid-invite (process evicted between link tap and sign-in) must
@@ -733,8 +764,13 @@ function Shell() {
   pendingInviteTokenRef.current = pendingInviteToken;
   React.useEffect(() => {
     let alive = true;
-    void takePendingInviteToken().then((token) => {
-      if (alive && token && !pendingInviteTokenRef.current) setPendingInviteToken(token);
+    const arrival=latestInvite.current;
+    void takePendingInviteHold().then((held) => {
+      if(alive && held && arrival===latestInvite.current && !pendingInviteTokenRef.current){
+        const href="https://app.aivolearning.com/accept-invite?"+new URLSearchParams({token:held.token,...(held.revision?{revision:held.revision}:{})});
+        setInvitation(incomingInvitation(href));
+        setPendingInviteToken(held.token,held.receivedAt,held.revision);
+      }
     });
     return () => { alive = false; };
   }, [setPendingInviteToken]);
@@ -868,7 +904,9 @@ function Shell() {
           {/* Activation v2 (A1): a value-first welcome ahead of the auth
               surfaces. Login itself · Clerk, legacy, learner PIN · is reused
               verbatim behind it; flag OFF renders Login directly, unchanged. */}
-          {activationV2Enabled() ? <ActivationWelcome /> : <Login />}
+          {pendingDeepLink?.segments[0]==="adult-workspace" && !pendingInviteToken && !guestAuth
+            ? <GuestAdultWorkspace initial={nativeWorkspaceRoute(pendingDeepLink.query)} onAuthenticate={authenticateGuest}/>
+            : activationV2Enabled() && !pendingInviteToken && !pendingDeepLink ? <ActivationWelcome /> : <Login initialView={guestAuth??"signin"}/>}
         </SafeAreaView>
         {/* Sign-out lifecycle (doc 04): the scrim covers the transition while
             the local teardown runs, so nothing is tappable mid-sign-out. */}
@@ -919,7 +957,7 @@ function Shell() {
           </LearnerProfileProvider>
           </NavBadgeProvider>
         )
-        : <NavBadgeProvider><AdultApp tablet={tablet} /></NavBadgeProvider>}
+        : <NavBadgeProvider><AdultApp tablet={tablet} invitation={invitation} /></NavBadgeProvider>}
     </SafeAreaView>
   );
 }

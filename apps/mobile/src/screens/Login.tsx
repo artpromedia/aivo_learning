@@ -61,7 +61,7 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * (no role switcher). Adult → role grid + email/password; Learner → profile picker. Mobile-adapted
  * from Auth.dc.html.
  */
-export function Login() {
+export function Login({initialView="signin"}:{initialView?:"signin"|"signup"}={}) {
   const { signInLearner, signIn, verifyMfa, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, persistenceCleared, ackPersistenceCleared } = useApp();
   const t = useTranslations("mobile.pages.login");
   const ta = useTranslations("auth");
@@ -71,7 +71,7 @@ export function Login() {
   // /learner/exit. Cleared once the user interacts with the adult flow.
   const [adultRelease, setAdultRelease] = React.useState(false);
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "welcome" | "mfa" | "forgot" | "reset" | "signup" | "focus-setup">("signin");
+  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "welcome" | "mfa" | "forgot" | "reset" | "signup" | "focus-setup">(clerkEnabled()?"signin":initialView);
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
   // Kept for the manual "How to accept an invitation?" helper only — the gate
   // owns every token-driven outcome now (DDR-0001).

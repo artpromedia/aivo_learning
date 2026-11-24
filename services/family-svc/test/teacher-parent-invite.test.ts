@@ -4,10 +4,9 @@
  * Boots family-svc against a real Postgres so the new flow is exercised
  * end-to-end:
  *   1. Teacher with a classroom enrolling a learner POSTs invite-parent.
- *   2. The parent (who owns the learner) accepts via accept-invite.
- *   3. A learner_teachers ACCEPTED row appears with classroom_id set
- *      (Sprint 4 affinity).
- *   4. /api/teacher/roster returns the learner once with source="both".
+ *   2. A verified recipient can read the redacted contact-request status.
+ *   3. Email or a pre-provisioned learner owner cannot confirm a district guardian.
+ *   4. The existing roster remains classroom-sourced with no inverse profile seat.
  *
  * Skips when DATABASE_URL is not set — matches the existing
  * inbox-merge.test.ts skip pattern so this stays cleanly opt-in for CI
@@ -150,7 +149,7 @@ async function tokenFor(claims: Record<string, unknown>) {
 }
 
 test(
-  "teacher → parent invite: full happy path with classroom affinity + unified roster",
+  "teacher guardian contact: verified private status, withheld activation and independent roster",
   { skip: SKIP },
   async () => {
     const { app, db } = await bootstrap();
@@ -189,39 +188,55 @@ test(
       });
       assert.equal(dupeRes.statusCode, 409);
 
-      // 3. Parent accepts.
+      // 3. A pre-provisioned parent identity is not verified roster evidence.
       const parentToken = await tokenFor({
         sub: f.parentId,
         role: "PARENT",
         tenantId: f.tenantId,
         email: f.parentEmail,
       });
+      const { learnerTeachers, teacherParentInvites, tenants, users } = await import("@aivo/db");
+      const { eq } = await import("drizzle-orm");
+      const { createHash, randomBytes } = await import("node:crypto");
+      // The emailed raw token never appears in the sender response. Bind a
+      // fresh test secret directly to this isolated fixture as the delivery step.
+      const token = randomBytes(32).toString("base64url");
+      const digest = createHash("sha256").update(token).digest("hex");
+      await db.update(teacherParentInvites).set({ tokenHash: digest }).where(eq(teacherParentInvites.id, inviteBody.invite.id));
+      const read = (bearer: string, secret: string) => app.inject({
+        method: "POST", url: "/api/family/collaboration/guardian-request-status",
+        headers: { authorization: `Bearer ${bearer}` }, payload: { token: secret },
+      });
+      const receipt = await read(parentToken, token);
+      assert.equal(receipt.statusCode, 200, receipt.body);
+      assert.match(String(receipt.headers["cache-control"]), /no-store/);
+      const result = receipt.json() as any;
+      assert.deepEqual(Object.keys(result).sort(), ["recipientVerified", "requestId", "requestStatus", "revision", "roster"]);
+      assert.equal(result.requestId, inviteBody.invite.id);
+      assert.equal(result.requestStatus, "pending");
+      assert.equal(result.roster, "unavailable");
+      assert.equal(result.recipientVerified, true);
+      assert.equal((await read(parentToken, token + "other")).statusCode, 404);
+
+      const targeted = await app.inject({
+        method: "POST", url: "/api/family/collaboration/accept-invite",
+        headers: { authorization: `Bearer ${parentToken}` }, payload: { token },
+      });
+      assert.equal(targeted.statusCode, 409, targeted.body);
+      assert.equal((targeted.json() as any).code, "guardian_roster_source_required");
       const acceptRes = await app.inject({
-        method: "POST",
-        url: "/api/family/collaboration/accept-invite",
+        method: "POST", url: "/api/family/collaboration/accept-invite",
         headers: { authorization: `Bearer ${parentToken}` },
       });
-      assert.equal(acceptRes.statusCode, 200);
-      const acceptBody = acceptRes.json() as any;
-      const teacherParentAccepted = acceptBody.accepted.filter(
-        (a: any) => a.role === "teacher_parent",
-      );
-      assert.equal(teacherParentAccepted.length, 1);
-      assert.equal(teacherParentAccepted[0].learnerId, f.learnerId);
+      assert.equal(acceptRes.statusCode, 200, acceptRes.body);
+      assert.equal((acceptRes.json() as any).accepted.some((a: any) => a.role === "teacher_parent"), false);
+      const [stillPending] = await db.select().from(teacherParentInvites).where(eq(teacherParentInvites.id, inviteBody.invite.id));
+      assert.equal(stillPending.status, "PENDING");
+      assert.equal(stillPending.acceptedUserId, null);
+      const links = await db.select().from(learnerTeachers).where(eq(learnerTeachers.learnerId, f.learnerId));
+      assert.equal(links.length, 0);
 
-      // 4. learner_teachers row was created with classroom affinity.
-      const { learnerTeachers, tenants, users } = await import("@aivo/db");
-      const { eq } = await import("drizzle-orm");
-      const links = await db
-        .select()
-        .from(learnerTeachers)
-        .where(eq(learnerTeachers.learnerId, f.learnerId));
-      assert.equal(links.length, 1);
-      assert.equal(links[0].status, "ACCEPTED");
-      assert.equal(links[0].teacherUserId, f.teacherId);
-      assert.equal(links[0].classroomId, f.classroomId);
-
-      // 5. Unified roster returns the learner once with source=both.
+      // The existing instructional assignment still supplies the roster.
       const rosterRes = await app.inject({
         method: "GET",
         url: "/api/teacher/roster",
@@ -231,7 +246,7 @@ test(
       const roster = rosterRes.json() as any[];
       assert.equal(roster.length, 1);
       assert.equal(roster[0].learnerId, f.learnerId);
-      assert.equal(roster[0].source, "both");
+      assert.equal(roster[0].source, "classroom");
       assert.equal(roster[0].classroomId, f.classroomId);
       assert.equal(roster[0].learnerTenantId, f.tenantId);
 
@@ -454,7 +469,7 @@ test(
 );
 
 test(
-  "teacher → parent invite: a teacher who was removed and seated again keeps the live link when the parent accepts",
+  "teacher guardian contact preserves both ended and independently active teacher seats",
   { skip: SKIP },
   async () => {
     // Remove keeps the seat as a REVOKED row, and since migration 0414 the
@@ -504,7 +519,7 @@ test(
       assert.equal(acceptRes.statusCode, 200, acceptRes.body);
       assert.equal(
         (acceptRes.json() as any).accepted.filter((a: any) => a.role === "teacher_parent").length,
-        1,
+        0,
         acceptRes.body,
       );
 
@@ -519,9 +534,9 @@ test(
           [removed.id, "REVOKED"],
           [seated.id, "ACCEPTED"],
         ],
-        "the removed row stays removed; the live seat is the one the accept confirmed",
+        "the ended row and the independently active seat are unchanged",
       );
-      assert.equal(links[1].classroomId, f.classroomId, "the classroom is recorded on the live seat");
+      assert.equal(links[1].classroomId, null, "the contact request cannot change the source or classroom of an existing seat");
     } finally {
       await cleanup(db, f);
       await teardown(app, db);

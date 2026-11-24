@@ -188,3 +188,5 @@ export * from "./learner-plan-occurrences.js";
 // Versioned family offer: Homework Helper monthly meter and parent IEP report
 // bundles (0423).
 export * from "./family-offer.js";
+export * from "./school-support.js";
+export * from "./adult-journeys.js";
