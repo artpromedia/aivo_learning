@@ -285,7 +285,7 @@ test("(f) CareTeam joins the canonical readiness and invites through the saga wi
   assert.match(careTeamSrc, /seatBlocked \?/);
 });
 
-test("(f) ParentHome's waiting composition routes the PARENT to the readiness center", () => {
+test("(f) ParentHome's waiting composition routes the PARENT to discovery preparation", () => {
   assert.match(parentHomeSrc, /waiting_for_required_inputs/);
   // Slice ends at the first-run card's eyebrow — the composition AFTER the
   // waiting state — so the JSX shape (testIDs etc.) can evolve freely.
@@ -293,10 +293,13 @@ test("(f) ParentHome's waiting composition routes the PARENT to the readiness ce
   const end = parentHomeSrc.indexOf('eyebrow={tp("firstRun.eyebrow")}');
   assert.ok(start >= 0 && end > start, "waiting composition anchors must resolve");
   const waiting = parentHomeSrc.slice(start, end);
-  assert.match(waiting, /navigate\("readiness", \{ detail: activeDetail \}\)/);
+  // Pre-learner preparation (9d4f595cb): the missing care-team inputs are
+  // collected in the discovery-preparation workspace, so the waiting CTA opens
+  // it for the active learner (the Readiness Center links there too).
+  assert.match(waiting, /navigate\("discovery-preparation", \{ detail: activeDetail \}\)/);
   assert.match(waiting, /baselineWaitingTitle/);
   // The learner-facing Baseline waiting screen is untouched by this branch —
-  // it still routes to the readiness center for the PARENT only.
+  // the PARENT is the one routed onward.
   assert.ok(!waiting.includes('navigate("onboarding"'), "waiting state must not offer a start CTA");
 });
 

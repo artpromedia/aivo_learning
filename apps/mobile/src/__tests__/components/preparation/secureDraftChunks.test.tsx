@@ -1,7 +1,9 @@
-import { test } from "node:test";
+// Runs under jest (not `npm test`): secureDraftChunks imports the
+// @aivo/prelearner runtime through the babel/jest alias, which Node's
+// type-stripping runner cannot resolve (same split as offline-packages.test.tsx).
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { createSecureDraftStorage } from "../../lib/prelearner/secureDraftChunks.ts";
+import { createSecureDraftStorage } from "../../../lib/prelearner/secureDraftChunks";
 import type { LocalDraft, RequestScope } from "@aivo/prelearner";
 
 const s: RequestScope = {

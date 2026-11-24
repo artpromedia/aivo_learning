@@ -305,8 +305,9 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           baselineReadiness.data?.status === "waiting_for_required_inputs";
         if (waitingForInputs) {
           // Honest waiting state: the required care-team inputs aren't
-          // confirmed yet, so the PARENT is routed to the Readiness Center
-          // (board 1d) — the learner-facing waiting screen stays in Baseline.
+          // confirmed yet, so the PARENT is routed to discovery preparation,
+          // where those inputs are collected — the learner-facing waiting
+          // screen stays in Baseline.
           return (
             <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
               <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
