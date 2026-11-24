@@ -98,9 +98,12 @@ describe("Redteam D02 domain honesty", () => {
         onRespond={vi.fn()}
       />,
     );
+    const stale = r.container.querySelector('[data-testid="pixel-run-stale"]');
+    expect(stale).not.toBeNull();
+    expect(stale?.textContent).toBe("");
     setArea(r.container.querySelector('[data-testid="pixel-editor"]')!, "print(2)");
     expect(r.container.querySelector('[data-testid="pixel-example-program"]')?.textContent).toBe("print(1)");
-    expect(r.container.querySelector('[data-testid="pixel-run-stale"]')).toBeTruthy();
+    expect(stale?.textContent).toBe("This output is from the earlier version of the program.");
   });
 
   it("keeps the existing Pixel unavailable message when execution is absent", async () => {

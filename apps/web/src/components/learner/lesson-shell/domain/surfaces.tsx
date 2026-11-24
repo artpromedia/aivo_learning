@@ -349,7 +349,7 @@ export function PixelCodeSurface(ctx: DomainTaskCtx) {
           <>
             <p>{t("pixel.exampleRun")}</p>
             <pre data-testid="pixel-example-program" style={{ whiteSpace: "pre-wrap" }}>{program}</pre>
-            {code !== program ? <p role="status" data-testid="pixel-run-stale">{t("pixel.outputStale")}</p> : null}
+            <p role="status" data-testid="pixel-run-stale">{code !== program ? t("pixel.outputStale") : ""}</p>
             {runState ? <p role="status" data-testid="pixel-run-state">{td02(runState)}</p> : null}
             <output
               data-testid="pixel-run-result"
