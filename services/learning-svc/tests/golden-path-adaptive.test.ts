@@ -22,6 +22,7 @@ import { signJWT } from "@aivo/security";
 import { correctAnswerFor, type Step } from "@aivo/lesson-shell";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { GENERAL_PACK, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: any;
@@ -33,51 +34,17 @@ const aiRequests: any[] = [];
 const candidatePayloads: any[] = [];
 const realFetch = globalThis.fetch;
 
-function generatedLessonFor(skillCode: string, topic: string) {
-  return {
-    title: `Lesson: ${topic}`.slice(0, 60),
-    objective: `Grade-4 objective for ${skillCode}.`,
-    why: "This helps you every day.",
-    already: ["You know how to count.", "You know bigger and smaller."],
-    byEnd: "By the end you'll get it.",
-    skillCode,
-    steps: [
-      { id: "g1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-      {
-        id: "g2", stage: "guided", kind: "guided", prompt: "Try one with me.",
-        simplePrompt: "Try with me.",
-        choices: [{ t: "Right", correct: true }, { t: "Not this" }],
-        hints: ["Look again."], masteryDelta: 12,
-      },
-      {
-        id: "g3", stage: "practice", kind: "mcq", prompt: "Pick the answer.",
-        simplePrompt: "Pick one.",
-        choices: [{ t: "Yes", correct: true }, { t: "No" }],
-        hints: ["Think about it."], difficultyTier: "core", masteryDelta: 12,
-      },
-      {
-        id: "g4", stage: "show", kind: "mcq", prompt: "Show what you know.",
-        simplePrompt: "Show me.",
-        choices: [{ t: "This one", correct: true }, { t: "Other" }],
-        hints: ["You know this."], isCheck: true, masteryDelta: 12,
-      },
-      { id: "g5", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
-    ],
-    nextUp: "More next time.",
-    homeworkTie: null,
-  };
-}
-
 function stubFetch() {
   globalThis.fetch = (async (input: any, init?: any) => {
     const url = String(typeof input === "string" ? input : input?.url ?? input);
     if (url.includes("/api/ai/generate")) {
       const body = JSON.parse(init?.body ?? "{}");
       aiRequests.push(body);
-      const skill = /\(skill ([^)]+)\)/.exec(body.topic ?? "")?.[1] ?? "unknown-skill";
       return new Response(
         JSON.stringify({
-          content: JSON.stringify(generatedLessonFor(skill, body.topic ?? "topic")),
+          // C9: a STUB GENERATION (canned content, no model) of the activity
+          // plan the request carries, with concept-neutral content.
+          content: JSON.stringify(stubLessonForWireBody(body, { pack: GENERAL_PACK })),
           model: "stub-model",
           prompt_tokens: 10,
           completion_tokens: 200,

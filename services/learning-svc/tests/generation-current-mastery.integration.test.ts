@@ -24,6 +24,7 @@ import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { GENERAL_PACK, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 process.env.NODE_ENV = "test";
@@ -42,34 +43,6 @@ let orm: any;
 const aiRequests: any[] = [];
 const realFetch = globalThis.fetch;
 
-function generatedLessonFor(skillCode: string, topic: string) {
-  return {
-    title: `Lesson: ${topic}`.slice(0, 60),
-    objective: `Grade-${GRADE} objective for ${skillCode}.`,
-    why: "This helps you every day.",
-    already: ["You know how to count.", "You know bigger and smaller."],
-    byEnd: "By the end you'll get it.",
-    skillCode,
-    steps: [
-      { id: "g1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-      {
-        id: "g2", stage: "guided", kind: "guided", prompt: "Try one with me.", simplePrompt: "Try with me.",
-        choices: [{ t: "Right", correct: true }, { t: "Not this" }], hints: ["Look again."], masteryDelta: 12,
-      },
-      {
-        id: "g3", stage: "practice", kind: "mcq", prompt: "Pick the answer.", simplePrompt: "Pick one.",
-        choices: [{ t: "Yes", correct: true }, { t: "No" }], hints: ["Think about it."], difficultyTier: "core", masteryDelta: 12,
-      },
-      {
-        id: "g4", stage: "show", kind: "mcq", prompt: "Show what you know.", simplePrompt: "Show me.",
-        choices: [{ t: "This one", correct: true }, { t: "Other" }], hints: ["You know this."], isCheck: true, masteryDelta: 12,
-      },
-      { id: "g5", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
-    ],
-    nextUp: "More next time.",
-    homeworkTie: null,
-  };
-}
 
 before(async () => {
   if (SKIP) return;
@@ -88,10 +61,11 @@ before(async () => {
     if (url.includes("/api/ai/generate")) {
       const body = JSON.parse(init?.body ?? "{}");
       aiRequests.push(body);
-      const skill = /\(skill ([^)]+)\)/.exec(body.topic ?? "")?.[1] ?? "unknown-skill";
       return new Response(
         JSON.stringify({
-          content: JSON.stringify(generatedLessonFor(skill, body.topic ?? "topic")),
+          // C9: a STUB GENERATION (canned content, no model) of the activity
+          // plan the request carries, with concept-neutral content.
+          content: JSON.stringify(stubLessonForWireBody(body, { pack: GENERAL_PACK })),
           model: "stub-model", prompt_tokens: 10, completion_tokens: 200,
           quality_score: 0.95, quality_gate_passed: true, quality_gate_log: { gates: [] },
         }),

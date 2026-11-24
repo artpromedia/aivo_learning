@@ -27,6 +27,7 @@ import { projectSceneForClient, type SceneProjectionOptions } from "@aivo/conten
 import { correctChoiceIndexes, effectiveScaffolds, type RawAnswer } from "./score.js";
 import { STEP_SERVER_HELD_COPY_FIELDS, type AnswerReveal, type ClientLesson, type ClientStep, type Lesson, type LessonShellState, type Step } from "./types.js";
 import { teachingWireOf, type TeachingWire } from "./teaching-runtime.js";
+import { projectActivityForClient } from "./generated-activity-contract.js";
 
 /**
  * A correct placement: every non-distractor source goes to the first zone
@@ -367,6 +368,9 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
     misconceptionReteach: _misconceptionReteach,
     // scored-lesson/v1: which wrong values show which misconception.
     responseMisconceptions: _responseMisconceptions,
+    // generated-activity/v1: the rubric is server-held; the rest of the
+    // work contract is what a client mounts its workspace from.
+    activity,
     ...rest
   } = step;
   // The ladder UI counts the rungs the SERVER will serve (the step's own,
@@ -380,6 +384,7 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
   if (reduced && opts.reducedChoices) projected.reduced = [...reduced];
   if (scene) projected.scene = { ...projectSceneForClient(scene, opts), skill: learnerSceneSkill(scene) };
   if (teaching) projected.teaching = { ...teaching, segmentId: clientTeachingSegmentId(teaching.segmentId) };
+  if (activity) projected.activity = projectActivityForClient(activity);
   return projected;
 }
 

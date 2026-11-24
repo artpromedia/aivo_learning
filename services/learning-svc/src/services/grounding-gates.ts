@@ -25,7 +25,13 @@
  * honestly (including "fail") but never blocks on its own, and it says so
  * in its own note.
  */
-import type { Lesson } from "@aivo/lesson-shell";
+import {
+  carrierRenderProblem,
+  checkGeneratedActivities,
+  reflectionInteractionProblem,
+  type Lesson,
+  type LessonActivityPlan,
+} from "@aivo/lesson-shell";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-gate.js";
 import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
@@ -52,7 +58,12 @@ import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
 // lesson whose content is a different concept than the requested objective is
 // rejected even when it echoes the ids), so scripts cached under /2 key
 // differently and regenerate under the new requirement.
-export const GROUNDING_GATES_VERSION = "grounding-gates/3";
+// C9 bumped /3 → /4: three HARD gates joined the set (render-capability,
+// reflection-interaction, activity-contract) and scaffold-rungs now covers
+// keyed manipulate steps. A script cached under /3 was written to the fixed
+// multiple-choice sequence; it keys differently, stays stored, and the cell
+// regenerates under the template contract.
+export const GROUNDING_GATES_VERSION = "grounding-gates/4";
 
 export type GateVerdict = "pass" | "fail" | "not-run";
 
@@ -78,6 +89,15 @@ const HARD_GATE_KEYS: ReadonlySet<string> = new Set([
   // a positive wrong-concept finding fails; "could not decide" is not-run
   // (unverified) and never blocks.
   "objective-alignment",
+  // C9: a step neither client can show as a usable activity.
+  "render-capability",
+  // C9: a reflection or check-in with nothing to press, or one that keys a
+  // choice (a reflection is never scored).
+  "reflection-interaction",
+  // C9: the lesson is not its plan's templates, realized as this build
+  // derives them (wrong template, missing work contract, a carrier with no
+  // work surface for the access class, a check that is not fresh).
+  "activity-contract",
 ]);
 
 export function hasHardFailure(verdicts: readonly ValidatorVerdict[]): boolean {
@@ -220,10 +240,13 @@ export function runScaffoldRungGate(lesson: Pick<Lesson, "steps">): ValidatorVer
   const validatorKey = "scaffold-rungs";
   const version = GROUNDING_GATES_VERSION;
   const problems: string[] = [];
-  const SCORED_KINDS: ReadonlySet<string> = new Set(["mcq", "guided", "order"]);
+  // C9: a manipulate step whose scene the server scores is a scored step
+  // too, and needs the same two rungs.
+  const SCORED_KINDS: ReadonlySet<string> = new Set(["mcq", "guided", "order", "manipulate"]);
 
   for (const step of lesson.steps) {
     if (!SCORED_KINDS.has(step.kind)) continue;
+    if (step.kind === "manipulate" && (!step.scene || step.scene.answer.kind === "none")) continue;
     if (typeof step.simplePrompt !== "string" || step.simplePrompt.trim().length === 0) {
       problems.push(`step ${step.id}: no simplePrompt (rung ≥1 support surface missing)`);
     }
@@ -256,6 +279,88 @@ export function runScaffoldRungGate(lesson: Pick<Lesson, "steps">): ValidatorVer
     version,
     verdict: "pass",
     note: "every scored step carries simplePrompt + a hint; every >2-choice step carries a valid reduced subset containing the correct choice",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// (b2) generated-activity/v1 gates — HARD
+// ---------------------------------------------------------------------------
+
+/**
+ * C9 — render capability (HARD). Every step is a kind BOTH learner clients
+ * render as a usable activity, with what that renderer needs on the step
+ * (choices to press, items to place, a scene). The table is
+ * ACTIVITY_CARRIER_CAPABILITIES in @aivo/lesson-shell, read from the two
+ * client dispatchers. Plan-independent: it also judges a lesson written
+ * under an older contract.
+ */
+export function runRenderCapabilityGate(lesson: Pick<Lesson, "steps">): ValidatorVerdict {
+  const validatorKey = "render-capability";
+  const version = GROUNDING_GATES_VERSION;
+  const problems = lesson.steps.flatMap((step) => {
+    const problem = carrierRenderProblem(step);
+    return problem ? [`step ${step.id}: ${problem}`] : [];
+  });
+  if (problems.length > 0) return { validatorKey, version, verdict: "fail", note: problems.join("; ") };
+  return { validatorKey, version, verdict: "pass", note: "every step is a kind both learner clients render, with the choices, items or scene its renderer needs" };
+}
+
+/**
+ * C9 — reflection interaction (HARD). An acknowledge-only reflection is a
+ * step with nothing to press. A generated reflection or check-in carries
+ * explicit choices, and keys none of them: it is an unscored interaction.
+ */
+export function runReflectionInteractionGate(lesson: Pick<Lesson, "steps">): ValidatorVerdict {
+  const validatorKey = "reflection-interaction";
+  const version = GROUNDING_GATES_VERSION;
+  const problems: string[] = [];
+  let seen = 0;
+  for (const step of lesson.steps) {
+    if (step.kind !== "reflect" && step.kind !== "checkin" && step.kind !== "exit") continue;
+    seen += 1;
+    const problem = reflectionInteractionProblem(step);
+    if (problem) problems.push(`step ${step.id}: ${problem}`);
+    else if (step.kind !== "exit" && (step.choices ?? []).some((c) => c.correct === true)) {
+      problems.push(`step ${step.id}: a ${step.kind} step keys a choice; a reflection is never scored`);
+    }
+  }
+  if (problems.length > 0) return { validatorKey, version, verdict: "fail", note: problems.join("; ") };
+  if (seen === 0) return { validatorKey, version, verdict: "not-run", note: "the lesson has no reflection or check-in step" };
+  return { validatorKey, version, verdict: "pass", note: `every reflection or check-in step (${seen}) carries explicit unscored choices` };
+}
+
+export interface ActivityContractGateInput {
+  /** The plan the cell is generated and read under. */
+  plan: LessonActivityPlan;
+  tutorSlug: string;
+  skillCode: string;
+  subject: string;
+}
+
+/**
+ * C9 — activity contract (HARD). The lesson is its plan's templates,
+ * realized exactly as this build derives them: the planned template on
+ * every slot, the stored work contract and scene equal to the derivation,
+ * each template's own content rules, a carrier that has a work surface for
+ * the access class, an independent check that repeats nothing the learner
+ * already worked with support, and a client projection (`studioTask`) that
+ * is the derived one and gives no key away. "not-run" only when no plan was
+ * supplied (a direct caller of the gate chain; the generator always
+ * supplies one).
+ */
+export function runActivityContractGate(lesson: Pick<Lesson, "steps" | "title" | "byEnd">, activity: ActivityContractGateInput | null | undefined): ValidatorVerdict {
+  const validatorKey = "activity-contract";
+  const version = GROUNDING_GATES_VERSION;
+  if (!activity) {
+    return { validatorKey, version, verdict: "not-run", note: "no activity plan was supplied to check the lesson against" };
+  }
+  const problems = checkGeneratedActivities(lesson, activity.plan, { tutorSlug: activity.tutorSlug, skillCode: activity.skillCode, subject: activity.subject });
+  if (problems.length > 0) return { validatorKey, version, verdict: "fail", note: problems.join("; ") };
+  return {
+    validatorKey,
+    version,
+    verdict: "pass",
+    note: `every activity slot is its planned template (${activity.plan.version}, band ${activity.plan.band}, access ${activity.plan.accessClass}) with the derived work contract and a fresh independent check`,
   };
 }
 
@@ -557,6 +662,12 @@ export interface RunGroundingGatesInput {
    * id match is never promoted to semantic alignment.
    */
   objectiveReference?: { texts: readonly (string | null | undefined)[]; locale?: string | null } | null;
+  /**
+   * C9: the generated-activity plan the lesson is checked against. When
+   * omitted the activity-contract verdict is `not-run`; the generator always
+   * supplies it, for a fresh generation and for every cache read.
+   */
+  activity?: ActivityContractGateInput | null;
 }
 
 export interface RunGroundingGatesResult {
@@ -576,6 +687,9 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
     runAnswerKeyStructureGate(input.lesson),
     runAnswerKeyArithmeticGate(input.lesson),
     runScaffoldRungGate(input.lesson),
+    runRenderCapabilityGate(input.lesson),
+    runReflectionInteractionGate(input.lesson),
+    runActivityContractGate(input.lesson, input.activity ?? null),
     runReadabilityGate(input.lesson, input.requestedReadingDemand ?? null),
     runSourceIntegrityGate({
       pinnedSources: input.pinnedSources,

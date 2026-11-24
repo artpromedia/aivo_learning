@@ -50,6 +50,7 @@ import {
 } from "../src/services/lesson-script-versions.js";
 
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { GENERAL_PACK, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 // ---------------------------------------------------------------------------
@@ -253,6 +254,10 @@ test("version drift: a scorecard bound to another prompt/policy/schema version i
 // DB-backed serving provenance
 // ---------------------------------------------------------------------------
 
+// C9: this hand-written lesson is now used ONLY as an opaque payload by the
+// store-level tests below (the store never validates a template). The
+// ai-svc double answers a prepare with a STUB GENERATION of the activity
+// plan the request carries (canned, concept-neutral content, no model).
 const GENERATED_LESSON = {
   title: "Fair Shares",
   objective: "Compare fractions with unlike denominators.",
@@ -289,6 +294,8 @@ let dbmod: any;
 let aiServer: Server | null = null;
 let aiMode: "ok" | "fail" = "ok";
 let aiCalls = 0;
+/** C9: the generate request bodies the double received. */
+const aiBodies: Array<Record<string, any>> = [];
 
 async function boot() {
   process.env.NODE_ENV = "test"; // no background drain cron; deterministic assertions
@@ -303,10 +310,11 @@ async function boot() {
         res.end("ai-svc unavailable (test)");
         return;
       }
+      aiBodies.push(JSON.parse(body || "{}"));
       res.setHeader("content-type", "application/json");
       res.end(
         JSON.stringify({
-          content: JSON.stringify(GENERATED_LESSON),
+          content: JSON.stringify(stubLessonForWireBody(aiBodies[aiBodies.length - 1]!, { pack: GENERAL_PACK })),
           model: "eval-fake-model",
           prompt_tokens: 12,
           completion_tokens: 240,
@@ -577,7 +585,12 @@ test("generated serve persists full provenance + source event; second learner hi
   const verdictKeys = receipt.validatorVerdicts.map((v: any) => v.validatorKey).sort();
   // SG13 added "objective-alignment": the content-vs-objective verdict rides
   // every receipt, and the receipt states what it established.
-  assert.deepEqual(verdictKeys, ["answer-key-arithmetic", "answer-key-structure", "exact-target", "objective-alignment", "readability-heuristic", "scaffold-rungs", "source-integrity"]);
+  // C9 added "activity-contract", "reflection-interaction" and
+  // "render-capability" (grounding-gates/4).
+  assert.deepEqual(verdictKeys, ["activity-contract", "answer-key-arithmetic", "answer-key-structure", "exact-target", "objective-alignment", "readability-heuristic", "reflection-interaction", "render-capability", "scaffold-rungs", "source-integrity"]);
+  for (const key of ["activity-contract", "reflection-interaction", "render-capability", "scaffold-rungs"]) {
+    assert.equal(receipt.validatorVerdicts.find((v: any) => v.validatorKey === key).verdict, "pass", key);
+  }
   assert.ok(["consistent", "unverified"].includes(receipt.semanticAlignment), "a served receipt is consistent or honestly unverified, never a mismatch");
   // Workstream 9 — the resolved LanguageContext rides the same real row;
   // this family set no language preference, so it is the honest
@@ -623,6 +636,35 @@ test("generated serve persists full provenance + source event; second learner hi
   const [rowB] = await sessionRowsFor(famB.learnerId);
   assert.equal(rowB.contentSource, "generated");
   assert.equal(rowB.generatedScriptId, rowA.generatedScriptId, "same cache row serves learner B");
+
+  // C9: fresh and cached are different states, on the response and on the row.
+  assert.equal(resA.body.serveState, "fresh");
+  assert.equal(resB.body.serveState, "cached");
+  assert.equal(rowA.qualityGateResult.serveState, "fresh");
+  assert.equal(rowB.qualityGateResult.serveState, "cached");
+  // The serve records which templates (and versions) it realizes — no content.
+  const planSummary = rowA.qualityGateResult.activityPlan;
+  assert.equal(planSummary.version, "generated-activity-plan/1");
+  assert.ok(planSummary.templates.length >= 6 && planSummary.templates.every((tag: string) => /^s\d:[a-z-]+@\d+/.test(tag)));
+  assert.match(planSummary.digest, /^sha256:[0-9a-f]{64}$/);
+  // The generate request carried the plan and the learner's de-identified
+  // context: no learner id, and (no approved governing profile on file) an
+  // IEP that was not read. Two learners with the same profile shared a cell.
+  const sent = aiBodies[aiBodies.length - 1]!;
+  assert.equal(sent.activity_plan.version, "generated-activity-plan/1");
+  assert.equal(sent.learner_context.version, "generation-learner-context/1");
+  assert.deepEqual(sent.learner_context.iep, { state: "not_read" });
+  assert.equal(sent.learner_context.profileStatus, "none_on_file");
+  assert.doesNotMatch(JSON.stringify(sent.learner_context), new RegExp(`${famA.learnerId}|${famB.learnerId}`));
+  // The stored script keeps the context's digest only.
+  assert.match(cacheRow.generationInputs.learnerContextFingerprint, /^sha256:[0-9a-f]{64}$/);
+  assert.equal("learnerContext" in cacheRow.generationInputs, false);
+  assert.doesNotMatch(JSON.stringify(cacheRow.generationInputs), /goalDomains|interestTheme|requiredByIep/);
+  // The served lesson is the plan's templates, with the client projection.
+  const servedSteps = resA.body.lesson.steps as Array<Record<string, any>>;
+  assert.ok(servedSteps.filter((step) => step.activity).length >= 6);
+  assert.ok(servedSteps.some((step) => step.studioTask?.contract === "aivo.studio-task.v1"));
+  assert.doesNotMatch(JSON.stringify(resA.body.lesson), /"rubric"|"lookFor"|"correct":true/);
   assert.equal((await generatedScriptRows()).length, before + 1, "cache hit adds no row");
   assert.equal(aiCalls, callsAfterA, "cache hit makes no ai-svc call");
 });

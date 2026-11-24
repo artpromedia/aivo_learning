@@ -15,7 +15,10 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (2026-10-26: the curriculum-grounding block names its source only as the
     # resolver's sourceStatus states it — "published curriculum" for a
     # published version, "standards catalogue" for a catalogue-backed target).
-    "content_generation": "content-generation/2026-10-26.1",
+    # (2026-11-24: the LESSON_SHELL contract is built from the request's
+    # generated-activity plan — one validated example per planned template —
+    # and a learner-profile block; see services/lesson_shell_activities.py.)
+    "content_generation": "content-generation/2026-11-24.1",
     "tutor_chat": "tutor-chat/2026-07-05.1",
     # prompts/tutor_personas.py — the 14 persona blocks + functioning-level adaptations
     "tutor_personas": "tutor-personas/2026-07-04.1",

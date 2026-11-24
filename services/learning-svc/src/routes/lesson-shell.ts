@@ -171,6 +171,7 @@ import {
   TASK_DRAFT_MAX_BYTES,
   LEARNER_WORK_MAX_BYTES,
   isGradedStep,
+  activityAllowsSkip,
   TASK_SUPPORT_KEY_SCHEMAS,
   TASK_SUPPORT_PAYLOAD_SCHEMAS,
   TASK_SUPPORT_RESPONSE_SCHEMAS,
@@ -360,6 +361,8 @@ import {
 } from "../services/instruction-contract-enforcement.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
+import { createLearnerContextResolver } from "../services/generation-learner-context.js";
+import { lessonServeState, type LessonServeState } from "../services/generated-activity.js";
 import type { GoverningProfileLookup } from "@aivo/db";
 import type { SupportUnavailableCause as SupportDeliveryCause } from "@aivo/pedagogy";
 import {
@@ -3306,6 +3309,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // P06: required supports floor the access plan — an independent rung may
       // shed instructional prompts, never the approved access in force.
       if (adaptivePlan) adaptivePlan = { ...adaptivePlan, accessPlan: applyRequiredSupportFloor(adaptivePlan.accessPlan, earlySupports) };
+      // C9: what a generated lesson is told about THIS learner
+      // (generation-learner-context/1): the governed profile outcome, the
+      // floored access plan, the active accommodations, the interest
+      // constraint engine's theme and the learner's IEP goal LINKS (never
+      // goal text). Built only from sources this prepare already governs:
+      // a withdrawn consent returned before this line. De-identified, sent
+      // to ai-svc only, never logged; the cache key carries its digest.
+      const generationLearnerContextFor = adaptivePlan
+        ? createLearnerContextResolver(db, {
+            tenantId,
+            learnerId,
+            subject: identity.subject,
+            lookup: governedLookup,
+            accessPlan: adaptivePlan.accessPlan,
+            functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+            activeAccommodations: governed.plannerInputs.activeAccommodations,
+            resolveInterestTheme: () => resolveHomeworkInterestTheme({ tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
+          })
+        : null;
       // BX06: the planner's verdict on the class objective (bound / bridge /
       // unbound) is persisted with the provenance, so the "Why this lesson"
       // card and adult surfaces never claim an objective the walk left.
@@ -3562,6 +3584,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             tenant_id: tenantId,
             access_plan: adaptivePlan.accessPlan,
           },
+          learnerContext: await generationLearnerContextFor!({ skillCode: openTopicSkillCode(openTopicText), standardCodes: [] }),
         };
         const certifiedOpen = await resolveCertifiedTemplate(db, openCell, learningRouteLog.logger);
         const generatedOpen = certifiedOpen
@@ -3912,6 +3935,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               // D-B: masteryBySkill is family-keyed (never a skill id); read
               // it, and the skill's own evidence, through the one helper.
               currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: nextSkill.skillId }),
+              learnerContext: await generationLearnerContextFor!({ skillCode: nextSkill.skillId, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
             } as const;
             const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, learningRouteLog.logger);
             const generatedEmpty = certifiedEmpty
@@ -4121,6 +4145,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // D-B: masteryBySkill is family-keyed (never a skill id); read
             // it, and the skill's own evidence, through the one helper.
             currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: skillCode }),
+            learnerContext: await generationLearnerContextFor!({ skillCode, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
         } as const;
         // BX03 selection order: (1) bound authored (llm_preferred), (2) the
         // certified script promoted for THIS image, (3) the live/cached
@@ -4161,6 +4186,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               // The promotion record rides with the serve so an audit can
               // walk serve → certified row → sealed scorecard → image.
               certified: certified.certified,
+              // C9: the templates (and their versions) this serve realizes.
+              activityPlan: certified.activityPlan,
               // A certified script is a stored artifact: this serve ran no
               // inference, and is recorded as a cache serve whatever model
               // produced the artifact.
@@ -4193,6 +4220,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               groundingReceipt: generated.groundingReceipt,
               // Fresh inference vs cached artifact, and what generated it.
               servingReceipt: generated.servingReceipt,
+              // C9: the templates (and their versions) this serve realizes.
+              activityPlan: generated.activityPlan,
             }),
             safetyGateResult: generated.safetyGateResult,
             fallbackReason: null,
@@ -4227,6 +4256,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             retryable: true,
             state: "preparing",
             reason: generated.reason,
+            // C9: nothing was served; never read as fresh, cached or authored.
+            serveState: lessonServeState({ contentSource: null }),
           });
         } else if (generated) {
           // llm_preferred: the authored curriculum-aligned template serves
@@ -4550,6 +4581,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // and it is the record of the explicit fallback decision above, not
       // only of a successful generation.
       provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { languageContext }) };
+      // C9: fresh, cached or authored, stamped once for every content source
+      // and persisted with the serve. A generated serve with no recorded
+      // origin is a stored artifact, never reported as a fresh inference.
+      provenance = {
+        ...provenance,
+        qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+          serveState: lessonServeState({
+            contentSource: provenance.contentSource,
+            origin: ((provenance.qualityGateResult as { servingReceipt?: { origin?: "fresh_generation" | "cached_artifact" } } | null)?.servingReceipt?.origin) ?? null,
+          }),
+        }),
+      };
     } catch (err) {
       learningRouteLog.logger.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err }, "lesson composition failed");
       return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
@@ -5837,6 +5880,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // model names reach learner UI (contentModel deliberately omitted).
       contentSource: provenance.contentSource,
       generationMode: provenance.generationMode,
+      // C9: fresh | cached | authored (a withheld lesson is the 503 above).
+      serveState: ((provenance.qualityGateResult as { serveState?: LessonServeState } | null)?.serveState) ?? lessonServeState({ contentSource: provenance.contentSource }),
       ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
       ...(explainer ? { explainer } : {}),
       // Child-Profile Adaptive Teaching pack: qualification label (adult /
@@ -6023,7 +6068,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           skipAvailable:
             !isGradedStep(step, getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!) ||
             (taskSchemaOf(step) !== null && domainResponseIn == null) ||
-            deferral !== null,
+            deferral !== null ||
+            // C9: a generated activity the server does not score (a drawing,
+            // an explanation) may be passed. It stays unassessed either way.
+            activityAllowsSkip(step),
           confirmedBy: access.relationship === "self" ? "learner" : "adult",
           speechClient: defaultSpeechEvalClient(),
           now: new Date(),

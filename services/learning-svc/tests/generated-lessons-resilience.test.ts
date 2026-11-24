@@ -33,6 +33,7 @@ import {
   lessonScriptMode,
 } from "../src/services/lesson-script-mode.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { GENERAL_PACK, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 
 const SKIP = dbSuiteSkip();
 
@@ -83,32 +84,11 @@ test("AIVO_KILL_GENERATED_LESSONS closes the generation gate regardless of AIVO_
 // 2. DB-backed E2E tests — timeout fallback, answer-key withholding, mid-session kill
 // ---------------------------------------------------------------------------
 
-const GENERATED_LESSON_FIXTURE = {
-  title: "Resilient Fractions",
-  objective: "Compare fractions using common denominators.",
-  why: "Comparing shares accurately helps solve real problems.",
-  already: ["You know numerator and denominator.", "You can compare unit fractions."],
-  byEnd: "By the end you will compare two fractions.",
-  steps: [
-    { id: "g1", stage: "ready", kind: "welcome", prompt: "Welcome!", hints: [] },
-    {
-      id: "g2",
-      stage: "practice",
-      kind: "mcq",
-      prompt: "Which fraction is greater: 3/4 or 1/4?",
-      simplePrompt: "Which is bigger?",
-      choices: [
-        { t: "3/4", correct: true },
-        { t: "1/4" },
-      ],
-      hints: ["Compare the numerators when denominators match."],
-      masteryDelta: 10,
-    },
-    { id: "g3", stage: "reflect", kind: "reflect", prompt: "What helped you decide?", hints: [] },
-  ],
-  nextUp: "Next we add fractions with common denominators.",
-  homeworkTie: null,
-};
+// C9: the ai-svc double returns a STUB GENERATION (canned, concept-neutral
+// content, no model) of the activity plan each request carries. Its steps
+// are the plan's slots: s1 is the welcome and s2 the keyed warm-up question,
+// whose first written choice is the keyed one.
+const GENERATED_LESSON_TITLE = "Resilient Fractions";
 
 let app: any;
 let db: any;
@@ -226,7 +206,10 @@ before(async () => {
   if (SKIP) return;
   process.env.NODE_ENV = "test";
   aiServer = createServer((req, res) => {
-    req.on("data", () => {});
+    let raw = "";
+    req.on("data", (chunk) => {
+      raw += String(chunk);
+    });
     req.on("end", () => {
       aiCalls += 1;
       if (aiBehavior === "hang") {
@@ -244,7 +227,7 @@ before(async () => {
       res.setHeader("content-type", "application/json");
       res.end(
         JSON.stringify({
-          content: JSON.stringify(GENERATED_LESSON_FIXTURE),
+          content: JSON.stringify({ ...stubLessonForWireBody(JSON.parse(raw || "{}"), { pack: GENERAL_PACK }), title: GENERATED_LESSON_TITLE }),
           model: "eval-fake-model",
           prompt_tokens: 16,
           completion_tokens: 220,
@@ -362,11 +345,24 @@ test("answer keys are withheld before submission AND mid-session AIVO_KILL_GENER
 
   // 1. Answer keys MUST be withheld on prepare AND on GET /lesson-shell/:sessionId
   assertNoAnswerKeysOnWire(prepBody.lesson, "generated prepare");
-  const mcqStep = prepBody.lesson.steps.find((s: any) => s.id === "g2");
-  assert.ok(mcqStep, "expected generated mcq step g2");
-  assert.equal(mcqStep.choices.length, 2);
+  // The first keyed choice step of the plan (the warm-up, or the guided
+  // step when the plan opens with an unscored prediction).
+  const keyedIndex = prepBody.lesson.steps.findIndex((s: any) => s.kind === "mcq" || s.kind === "guided");
+  const mcqStep = prepBody.lesson.steps[keyedIndex];
+  assert.ok(mcqStep, "expected a generated keyed choice step");
+  assert.ok(mcqStep.choices.length >= 2);
   assert.equal("correct" in mcqStep.choices[0], false);
   assert.equal("correct" in mcqStep.choices[1], false);
+  // C9: the served step carries its work contract and its studio task, and
+  // neither carries anything the server holds back.
+  assert.ok(["choose-answer", "work-it-together"].includes(mcqStep.activity.template.id));
+  assert.equal("rubric" in mcqStep.activity, false);
+  assert.equal("content" in mcqStep.activity, false);
+  assert.equal(mcqStep.studioTask.contract, "aivo.studio-task.v1");
+  assert.equal(mcqStep.studioTask.hints, undefined, "hints of a scored task stay on the charged ladder");
+  assert.doesNotMatch(JSON.stringify(prepBody.lesson), /"rubric"|"lookFor"|"masteryDelta"|"feedbackRight"/);
+  // C9: a model wrote this lesson for this request.
+  assert.equal(prepBody.serveState, "fresh");
 
   const getBeforeRes = await app.inject({
     method: "GET",
@@ -385,7 +381,7 @@ test("answer keys are withheld before submission AND mid-session AIVO_KILL_GENER
     url: `/api/learning/lesson-shell/${prepBody.sessionId}/answer`,
     headers: { authorization: `Bearer ${learner1.learnerToken}` },
     payload: {
-      stepId: "g1",
+      stepId: "s1",
       response: { acknowledged: true },
       clientEventId: `evt-welcome-${randomUUID().slice(0, 8)}`,
     },
@@ -425,13 +421,30 @@ test("answer keys are withheld before submission AND mid-session AIVO_KILL_GENER
   assert.equal(getAfterKillRes.statusCode, 200);
   assert.equal(getAfterKillRes.json().planVersion, initialPlanVersion, "versioned planVersion preserved across kill");
 
+  // Walk the unscored steps between the welcome and the first keyed step
+  // (a prediction is answered with a choice, the teach step acknowledged).
+  for (const step of prepBody.lesson.steps.slice(1, keyedIndex)) {
+    const walked = await app.inject({
+      method: "POST",
+      url: `/api/learning/lesson-shell/${prepBody.sessionId}/answer`,
+      headers: { authorization: `Bearer ${learner1.learnerToken}` },
+      payload: {
+        stepId: step.id,
+        response: step.kind === "teach" ? { acknowledged: true } : { choiceIndex: 0 },
+        clientEventId: `evt-walk-${step.id}-${randomUUID().slice(0, 8)}`,
+      },
+    });
+    assert.equal(walked.statusCode, 200, `walk ${step.id}`);
+    assert.equal(walked.json().result, "accepted", `an unscored step is accepted, never marked: ${step.id}`);
+  }
+
   // Submitting wrong choice (index 1) then right choice (index 0) grades accurately server-side
   const wrongAnsRes = await app.inject({
     method: "POST",
     url: `/api/learning/lesson-shell/${prepBody.sessionId}/answer`,
     headers: { authorization: `Bearer ${learner1.learnerToken}` },
     payload: {
-      stepId: "g2",
+      stepId: mcqStep.id,
       response: { choiceIndex: 1 },
       clientEventId: `evt-wrong-${randomUUID().slice(0, 8)}`,
     },
@@ -444,7 +457,7 @@ test("answer keys are withheld before submission AND mid-session AIVO_KILL_GENER
     url: `/api/learning/lesson-shell/${prepBody.sessionId}/answer`,
     headers: { authorization: `Bearer ${learner1.learnerToken}` },
     payload: {
-      stepId: "g2",
+      stepId: mcqStep.id,
       response: { choiceIndex: 0 },
       clientEventId: `evt-right-${randomUUID().slice(0, 8)}`,
     },

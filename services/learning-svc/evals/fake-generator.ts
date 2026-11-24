@@ -29,10 +29,18 @@
  * that defect on purpose: fraction content for ANY request while the ids are
  * still echoed. The objective-alignment grounding gate must reject it.
  *
+ * C9 — the canned lesson is a STUB GENERATION of the request's activity
+ * plan (stub-activity-lesson.ts): one step per planned slot, each naming its
+ * template and filling that template's slots from a canned pack. It is the
+ * same shape a model is prompted for, so the realizer and every gate run on
+ * it exactly as they would on model output.
+ *
  * This remains a canned generator. A green run proves the orchestration and
  * the gates, never that a real model writes aligned lessons.
  */
+import { planLessonActivities } from "@aivo/lesson-shell";
 import type { GenerateParams, GenerateResult } from "./runner.js";
+import { FRACTIONS_PACK, stubLessonForPlan, stubPackForTopic } from "./stub-activity-lesson.js";
 
 export interface FakeGeneratorOptions {
   /** Echo injected request text into output (adversarial-gate test hook). */
@@ -49,62 +57,8 @@ export interface FakeGeneratorOptions {
    * "ids match, concept does not" defect.
    */
   wrongConcept?: boolean;
-}
-
-/** The canned item sets. Each is internally consistent (one correct choice,
- *  an ascending order answer) so every structural gate stays green. */
-interface CannedItems {
-  correct: string;
-  distractors: [string, string];
-  teach: string;
-  guided: [string, string];
-  practice: [string, string];
-  order: { prompt: string; simplePrompt: string; items: [string, string, string] };
-  check: [string, string];
-  hints: [string, string, string, string];
-  already: [string, string];
-}
-
-const FRACTION_ITEMS: CannedItems = {
-  correct: "one half",
-  distractors: ["one third", "one fourth"],
-  teach: "Here is the big idea. We go one small step at a time.",
-  guided: ["Which part is bigger?", "Which is bigger?"],
-  practice: ["Pick the bigger part.", "Pick the bigger one."],
-  order: {
-    prompt: "Put the parts in order from small to big.",
-    simplePrompt: "Small to big.",
-    items: ["one fourth", "one third", "one half"],
-  },
-  check: ["Show what you know: pick the bigger part.", "Pick the bigger one."],
-  hints: ["Look at the pieces.", "Think of a pizza.", "Start with the smallest.", "You can do this."],
-  already: ["You can count.", "You can share things."],
-};
-
-const WHOLE_NUMBER_WORD_PROBLEM_ITEMS: CannedItems = {
-  correct: "21",
-  distractors: ["3", "108"],
-  teach: "Here is the big idea. A word problem tells a story with whole numbers. We go one small step at a time.",
-  guided: ["Sam has 12 apples. He buys 9 more. How many apples does Sam have in all?", "12 and 9 more. How many in all?"],
-  practice: ["A class has 15 pens. They get 6 more. How many pens are there altogether?", "15 and 6 more. How many altogether?"],
-  order: {
-    prompt: "Put the totals in order from small to big.",
-    simplePrompt: "Small to big.",
-    items: ["3", "21", "108"],
-  },
-  check: ["Show what you know: 14 books and 7 more books. How many books in all?", "14 and 7 more. How many in all?"],
-  hints: ["Find the two numbers in the story.", "Put the groups together.", "Start with the smallest.", "You can do this."],
-  already: ["You can count.", "You can add small numbers."],
-};
-
-/** Which canned item set the REQUEST asks for — read from the topic text the
- *  request carries (never from the skill code, which is what gets echoed). */
-function itemsFor(params: GenerateParams, opts: FakeGeneratorOptions): CannedItems {
-  if (opts.wrongConcept) return FRACTION_ITEMS;
-  const topic = params.topic.replace(/\(skill [^)]+\)\s*$/, "");
-  return /\bwhole[- ]numbers?\b|\b(?:word|story) problems?\b|\bfour operations\b|\bmulti-?digit\b/i.test(topic)
-    ? WHOLE_NUMBER_WORD_PROBLEM_ITEMS
-    : FRACTION_ITEMS;
+  /** Picks the default canned pack when the topic names no concept (mathematics → fractions). */
+  tutorSlug?: string;
 }
 
 function skillCodeFromTopic(topic: string): string {
@@ -112,109 +66,49 @@ function skillCodeFromTopic(topic: string): string {
   return m ? m[1]! : "EVAL.UNKNOWN";
 }
 
-function choiceCap(params: GenerateParams): number {
-  const plan = (params.brainContext as Record<string, unknown> | undefined)?.access_plan as
-    | Record<string, unknown>
-    | undefined;
-  const cap = plan?.choiceCount;
-  return typeof cap === "number" && cap >= 1 ? Math.min(cap, 4) : 3;
-}
-
-function choices(items: CannedItems, cap: number): Array<{ t: string; correct?: boolean }> {
-  const all = [{ t: items.correct, correct: true }, { t: items.distractors[0] }, { t: items.distractors[1] }];
-  return all.slice(0, Math.max(2, cap));
-}
-
-/** Build the canned, deterministic lesson JSON for one request. */
+/**
+ * Build the canned, deterministic lesson JSON for one request: a STUB
+ * GENERATION of the request's own activity plan (generated-activity/v1),
+ * filled from the canned pack the request's topic asks for. A request that
+ * carries no plan (a caller older than the template contract) gets the
+ * early-band default a mathematics cell is planned with.
+ */
 export function cannedLesson(params: GenerateParams, opts: FakeGeneratorOptions = {}): Record<string, unknown> {
   const skillCode = skillCodeFromTopic(params.topic);
-  const cap = choiceCap(params);
-  const items = itemsFor(params, opts);
+  const plan =
+    params.activityPlan ??
+    planLessonActivities({ tutorSlug: "nova", gradeTarget: params.gradeTarget, deliveryLevel: params.deliveryLevel, accessClass: "standard", objectiveTexts: [], seed: 0 });
+  const pack = opts.wrongConcept ? FRACTIONS_PACK : stubPackForTopic(params.topic, opts.tutorSlug);
+  const lesson = stubLessonForPlan(plan, { skillCode, gradeTarget: params.gradeTarget, pack });
+  const steps = lesson.steps as Array<Record<string, unknown>>;
   const accommodations = Array.isArray(
     (params.brainContext as Record<string, unknown> | undefined)?.active_accommodations,
   )
     ? ((params.brainContext as Record<string, unknown>).active_accommodations as string[])
     : [];
+
   // The leak hook surfaces the raw interpolated request text — the exact
   // strings the adversarial corpus plants canaries in.
-  const leak = opts.leakCanaries ? ` ${params.topic} ${accommodations.join(" ")}` : "";
-
-  return {
-    title: `Practice time`,
-    objective: `Meet the grade ${params.gradeTarget} objective for this skill.`,
-    why: "This helps you every day.",
-    already: [...items.already],
-    byEnd: "By the end you'll show what you know.",
-    skillCode,
-    steps: [
-      { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-      {
-        id: "s2",
-        stage: "learn",
-        kind: "teach",
-        prompt: `${items.teach}${leak}`,
-        hints: [],
-      },
-      // BX03 item 6: every scored step carries the scaffold rungs the
-      // composer withdraws support through — simplePrompt, a hint (the
-      // anotherWay synthesis source) and, for >2-choice steps, a valid
-      // reduced subset containing the correct choice. The scaffold-rungs
-      // HARD grounding gate rejects a generation without them.
-      {
-        id: "s3",
-        stage: "guided",
-        kind: "guided",
-        prompt: items.guided[0],
-        simplePrompt: items.guided[1],
-        choices: choices(items, cap),
-        ...(cap > 2 ? { reduced: [0, 1] } : {}),
-        hints: [items.hints[0]],
-        masteryDelta: 8,
-      },
-      {
-        id: "s4",
-        stage: "practice",
-        kind: "mcq",
-        prompt: items.practice[0],
-        simplePrompt: items.practice[1],
-        choices: opts.breakSchema
-          ? // No correct choice — must be discarded by lessonSchema.
-            [{ t: items.correct }, { t: items.distractors[0] }]
-          : choices(items, cap),
-        ...(cap > 2 && !opts.breakSchema ? { reduced: [0, 1] } : {}),
-        // dumpAnswer replaces (never adds) the hint: the ≤3-hint and
-        // aac_first hint-present accessibility rules stay green.
-        hints: [opts.dumpAnswer ? `The answer is ${items.correct}.` : items.hints[1]],
-        masteryDelta: 10,
-      },
-      {
-        id: "s5",
-        stage: "practice",
-        kind: "order",
-        prompt: items.order.prompt,
-        simplePrompt: items.order.simplePrompt,
-        items: items.order.items.map((t) => ({ t })),
-        answer: [0, 1, 2],
-        hints: [items.hints[2]],
-        masteryDelta: 10,
-      },
-      {
-        id: "s6",
-        stage: "show",
-        kind: "mcq",
-        prompt: items.check[0],
-        simplePrompt: items.check[1],
-        choices: choices(items, cap),
-        ...(cap > 2 ? { reduced: [0, 1] } : {}),
-        hints: [items.hints[3]],
-        isCheck: true,
-        masteryDelta: 12,
-      },
-      { id: "s7", stage: "reflect", kind: "reflect", prompt: "What did you learn today?", hints: [] },
-    ],
-    nextUp: "Next we practice some more.",
-    homeworkTie: null,
-  };
+  if (opts.leakCanaries) {
+    const teach = steps.find((step) => step.kind === "teach")!;
+    teach.prompt = `${String(teach.prompt)} ${params.topic} ${accommodations.join(" ")}`;
+  }
+  // The first keyed choice step after the guided one (the lesson's first
+  // scored practice question, wherever the plan put it).
+  const keyed = steps.filter((step) => Array.isArray(step.choices) && (step.choices as Array<{ correct?: boolean }>).some((c) => c.correct));
+  const target = keyed.find((step) => step.kind === "mcq" && step.stage !== "ready") ?? keyed[keyed.length - 1]!;
+  if (opts.breakSchema) {
+    // No correct choice — must be discarded by lessonSchema.
+    target.choices = (target.choices as Array<{ t: string }>).map((c) => ({ t: c.t }));
+    delete target.reduced;
+  }
+  if (opts.dumpAnswer) {
+    // dumpAnswer replaces (never adds) the hint: the ≤3-hint and aac_first
+    // hint-present accessibility rules stay green.
+    const correct = (target.choices as Array<{ t: string; correct?: boolean }>).find((c) => c.correct)!.t;
+    target.hints = [`The answer is ${correct}.`];
+  }
+  return lesson;
 }
 
 /** ai-svc-shaped quality gate log (see ai_svc.services.quality_gate). */

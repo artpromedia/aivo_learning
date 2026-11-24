@@ -66,6 +66,7 @@ from ..services.instructional_context import (
     resolve_for_gate,
     strict_mode,
 )
+from ..services.lesson_shell_activities import validate_activity_plan, validate_learner_context
 from ..services.llm_gateway import (
     generate_chat_completion,
     generate_completion,
@@ -187,6 +188,18 @@ class ContentRequest(BaseModel):
     # K-T3: the lesson's response language — the language the content is
     # written in ("Written entirely in …"). Absent: English, exactly as before.
     response_language: str | None = None
+    # generated-activity/v1: the plan of a LESSON_SHELL request (the template
+    # of every slot, the band, the access class and its limits), resolved by
+    # learning-svc. Must be declared — pydantic silently drops undeclared
+    # fields, and the prompt would fall back to the default plan with no
+    # error. A plan naming a template this build does not hold is refused.
+    activity_plan: dict | None = None
+    # generation-learner-context/1: the governed, de-identified learner
+    # profile a LESSON_SHELL lesson is written for (response method, reading
+    # load, supports, accommodations, a scenario theme and IEP goal LINKS —
+    # no learner id, no goal text). Must be declared, or pydantic drops it
+    # and the lesson is written for nobody in particular. Never logged.
+    learner_context: dict | None = None
 
 
 class ContentResponse(BaseModel):
@@ -320,6 +333,24 @@ async def generate_content(req: ContentRequest):
     )
     gate_level = scope.gate_level
     response_locale = scope.locale if scope.contract is not None else req.response_language
+    if req.activity_plan is not None and req.content_type == "LESSON_SHELL":
+        # Capability check, fail closed: a plan this build cannot write a
+        # prompt for is a producer/consumer version mismatch, never a reason
+        # to substitute a different lesson shape.
+        plan_problems = validate_activity_plan(req.activity_plan)
+        if plan_problems:
+            raise HTTPException(
+                status_code=422,
+                detail={"error": "invalid activity_plan", "problems": plan_problems[:8]},
+            )
+    if req.learner_context is not None and req.content_type == "LESSON_SHELL":
+        # Field names only in the refusal: never the profile values.
+        context_problems = validate_learner_context(req.learner_context)
+        if context_problems:
+            raise HTTPException(
+                status_code=422,
+                detail={"error": "invalid learner_context", "problems": context_problems[:8]},
+            )
 
     system_prompt, user_prompt = build_content_generation_prompt(
         subject=req.subject,
@@ -334,6 +365,8 @@ async def generate_content(req: ContentRequest):
         current_mastery=req.current_mastery,
         curriculum_context=req.curriculum_context,
         locale=response_locale,
+        activity_plan=req.activity_plan,
+        learner_context=req.learner_context if req.content_type == "LESSON_SHELL" else None,
     )
     if gate_ctx.ctx is not None:
         system_prompt += "\n\n" + render_instructional_context_block(gate_ctx.ctx)

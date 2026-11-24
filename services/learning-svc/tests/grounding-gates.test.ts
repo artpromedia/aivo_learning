@@ -345,7 +345,9 @@ test("runGroundingGates: hardFailure is false when every hard gate passes/not-ru
         simplePrompt: "Which is bigger?",
         choices: [{ t: "1/2", correct: true }, { t: "1/4" }], hints: ["Compare the parts."],
       },
-      { id: "s3", stage: "reflect", kind: "reflect", prompt: "r", hints: [] },
+      // C9: a reflection with nothing to press is now a HARD failure, so
+      // this fixture's reflection carries explicit unscored choices.
+      { id: "s3", stage: "reflect", kind: "reflect", prompt: "r", choices: [{ t: "It was fine" }, { t: "I want more practice" }], hints: [] },
     ],
   });
   const { verdicts, hardFailure } = runGroundingGates({

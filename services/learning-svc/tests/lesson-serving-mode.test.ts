@@ -37,6 +37,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
+import { GENERAL_PACK, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 import { signJWT } from "@aivo/security";
 import {
   DEPLOYABLE_LESSON_SCRIPT_MODES,
@@ -290,30 +291,12 @@ test("the serving-decision receipt records scope, precedence, source, versions a
 // DB-backed serving behaviour — STUB GENERATION (local HTTP server, no model)
 // ---------------------------------------------------------------------------
 
-/** What the stub "model" returns. Invented fixture content, not model output. */
-const STUB_GENERATED_LESSON = {
-  title: "Stub Generated Lesson",
-  objective: "Compare two quantities.",
-  why: "Comparing helps you choose.",
-  already: ["You can count.", "You know bigger and smaller."],
-  byEnd: "By the end you will compare two numbers.",
-  steps: [
-    { id: "s1", stage: "ready", kind: "welcome", prompt: "Welcome!", hints: [] },
-    {
-      id: "s2",
-      stage: "practice",
-      kind: "mcq",
-      prompt: "Which is greater: 7 or 4?",
-      simplePrompt: "Which is bigger?",
-      choices: [{ t: "7", correct: true }, { t: "4" }],
-      hints: ["Count up from the smaller one."],
-      masteryDelta: 10,
-    },
-    { id: "s3", stage: "reflect", kind: "reflect", prompt: "What helped you decide?", hints: [] },
-  ],
-  nextUp: "Next we compare three numbers.",
-  homeworkTie: null,
-};
+/**
+ * What the stub "model" returns: a stub generation of the request's own
+ * activity plan (C9: a generated lesson must realize the plan it was asked
+ * for). Invented fixture content, not model output.
+ */
+const STUB_GENERATED_TITLE = "Stub Generated Lesson";
 
 /** A grade no other generation suite uses, so parallel files never share a cache cell. */
 const SUITE_GRADE = "10";
@@ -421,7 +404,10 @@ before(async () => {
   process.env.NODE_ENV = "test";
   // The stub "model": AI_SVC_URL is read at module load, so it is up first.
   stubModel = createServer((req, res) => {
-    req.on("data", () => {});
+    let raw = "";
+    req.on("data", (chunk) => {
+      raw += chunk;
+    });
     req.on("end", () => {
       stubCalls += 1;
       if (stubBehavior === "fail") {
@@ -432,7 +418,7 @@ before(async () => {
       res.setHeader("content-type", "application/json");
       res.end(
         JSON.stringify({
-          content: JSON.stringify(STUB_GENERATED_LESSON),
+          content: JSON.stringify({ ...stubLessonForWireBody(JSON.parse(raw || "{}"), { pack: GENERAL_PACK }), title: STUB_GENERATED_TITLE }),
           model: "stub-model-not-a-real-model",
           prompt_tokens: 10,
           completion_tokens: 200,

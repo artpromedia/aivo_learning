@@ -25,6 +25,7 @@ import type { TeachingCursor, TeachingShellLedger, TeachingStepAssistance, Teach
 import { answerPinsSchema } from "./support-wire.js";
 import { learnerWorkSubmissionSchema, type LearnerWorkReceipt } from "./learner-work.js";
 import { homeworkStepSchema, type HomeworkEvidenceReceipt } from "./homework-step.js";
+import { stepActivitySchema, studioTaskV1Schema, type ClientStepActivity } from "./generated-activity-contract.js";
 import {
   domainTaskSupportBindingSchema,
   taskBindingSchema,
@@ -462,6 +463,23 @@ export const stepSchema = z.object({
       steps: z.array(z.lazy((): z.ZodTypeAny => stepSchema)).min(1).max(3),
     })
     .optional(),
+  /**
+   * generated-activity/v1: on a GENERATED step that asks for a response, the
+   * template it was realized from and its work contract (bounded task,
+   * editable starter, accessible equivalent, response binding, rubric,
+   * support ladder, fresh independent check). Written by the realizer, never
+   * by a model and never in an authored template. The rubric is SERVER-HELD
+   * (`projectStepForClient` removes it).
+   */
+  activity: stepActivitySchema.optional(),
+  /**
+   * aivo.studio-task.v1: the client-facing projection of `activity`, for the
+   * template kinds that map onto a studio action. Written by the realizer
+   * with the work contract and sent to the client unchanged: it holds no
+   * key, no answer and no rubric by construction. Absent on a kind with no
+   * faithful studio action (the client keeps its existing renderer).
+   */
+  studioTask: studioTaskV1Schema.optional(),
 });
 export type Step = z.infer<typeof stepSchema>;
 export type { DomainTaskSupportBinding };
@@ -567,7 +585,9 @@ export type ClientChoice = Omit<Choice, "correct" | "misconception">;
 export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | StepServerHeldCopyField> & {
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | "activity" | StepServerHeldCopyField> & {
+  /** generated-activity/v1 without its server-held rubric. */
+  activity?: ClientStepActivity;
   /** Exact tutor_served_surfaces row pin, only when supplied by the server. */
   servedSurfaceId?: string;
   surfaceId?: string;
@@ -1326,6 +1346,13 @@ export interface PrepareLessonResponse {
   generationMode?: string;
   /** Present iff contentSource = authored_fallback, the typed reason, never silent. */
   fallbackReason?: string;
+  /**
+   * How this response got its content: `fresh` (a model wrote it for this
+   * request), `cached` (a stored generated artifact, re-checked on this
+   * read) or `authored`. `withheld` is the 503 "preparing" body: nothing
+   * was served. Absent from a server that predates it.
+   */
+  serveState?: "fresh" | "cached" | "authored" | "withheld";
   /**
    * Optional pre-lesson explainer (ADR 0017; design handoff
    * `design_handoff_lesson_explainer`). Absent = feature off or

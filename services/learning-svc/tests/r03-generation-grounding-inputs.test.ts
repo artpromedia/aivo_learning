@@ -11,6 +11,8 @@
  * a typed refusal, never a generation.
  */
 import { test } from "node:test";
+import type { LessonActivityPlan } from "@aivo/lesson-shell";
+import { stubLessonForPlan } from "../evals/stub-activity-lesson.js";
 import assert from "node:assert/strict";
 import { buildLessonInstructionContract, type AccessPlan } from "@aivo/pedagogy";
 import {
@@ -60,16 +62,10 @@ function contractFor(opts: { required?: boolean; pinned?: Array<{ sourceId: stri
   });
 }
 
-const LESSON = {
-  title: "Unit rates", objective: "Use ratio reasoning to solve unit-rate problems.", why: "Rates are everywhere.",
-  already: ["Fractions"], byEnd: "You'll find a unit rate.",
-  steps: [
-    { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-    { id: "s2", stage: "practice", kind: "mcq", prompt: "12 km in 3 h: km per hour?", simplePrompt: "12 ÷ 3 = ?", choices: [{ t: "4", correct: true }, { t: "3" }], hints: ["Divide."], masteryDelta: 10 },
-    { id: "s3", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
-  ],
-  nextUp: "Percent.", homeworkTie: null,
-};
+// C9: the lesson is a STUB GENERATION (canned content, no model) of the
+// plan each request carries, so it is valid for whatever cell is under test.
+const stubContent = (params: Record<string, unknown>) =>
+  JSON.stringify(stubLessonForPlan(params.activityPlan as LessonActivityPlan, { skillCode: "ccss-math.6.RP.A.2", gradeTarget: String(params.gradeTarget) }));
 
 const emptyStore: ScriptStore = { loadActive: async () => null, save: async () => ({ id: "row-1" }) };
 const LOG = { warn: () => {}, info: () => {} };
@@ -88,7 +84,7 @@ test("R03: the canonical objective, standards, prerequisite plan and access cons
   const seen: Array<Record<string, unknown>> = [];
   const generate = (async (params: Record<string, unknown>) => {
     seen.push(params);
-    return { content: JSON.stringify(LESSON), model: "m", promptTokens: 1, completionTokens: 1, qualityScore: 1, qualityGatePassed: true, qualityGateLog: {} };
+    return { content: stubContent(params), model: "m", promptTokens: 1, completionTokens: 1, qualityScore: 1, qualityGatePassed: true, qualityGateLog: {} };
   }) as never;
   const out = await resolveLeveledTemplate(emptyStore, cell(contractFor()), LOG, generate);
   assert.equal(out.outcome, "generated");
@@ -109,9 +105,9 @@ test("R03: the canonical objective, standards, prerequisite plan and access cons
 
 test("R03: required sources with nothing pinned is a typed refusal, not a generation", async () => {
   let called = 0;
-  const generate = (async () => {
+  const generate = (async (params: Record<string, unknown>) => {
     called += 1;
-    return { content: JSON.stringify(LESSON), model: "m", promptTokens: 1, completionTokens: 1, qualityScore: 1, qualityGatePassed: true, qualityGateLog: {} };
+    return { content: stubContent(params), model: "m", promptTokens: 1, completionTokens: 1, qualityScore: 1, qualityGatePassed: true, qualityGateLog: {} };
   }) as never;
   const out = await resolveLeveledTemplate(emptyStore, cell(contractFor({ required: true })), LOG, generate);
   assert.equal(out.outcome, "failed");

@@ -97,6 +97,8 @@ function startAiStub(): Promise<{ server: Server; url: string }> {
         functioningLevel: parsed.functioning_level,
         brainContext: parsed.brain_context ?? {},
         contentType: parsed.content_type,
+        // C9: the fixture is a stub generation of the plan the request carries.
+        activityPlan: parsed.activity_plan,
       } as never);
       res.setHeader("content-type", "application/json");
       res.end(

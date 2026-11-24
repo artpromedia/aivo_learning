@@ -124,6 +124,13 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     );
   }
 
+  // generated-activity/v1: a generated step's work contract and its studio
+  // task state the task in the step's own words. When the composer served
+  // the simple prompt above, they say the same thing the learner now reads
+  // (the working level sets the first prompt). Identity (`taskId`), scoring
+  // and the rest of the contract are untouched; authored steps carry neither.
+  steps = syncGeneratedTaskPrompts(steps);
+
   // brainWhy floor: personalization transparency on every prompting step.
   steps = steps.map((step) =>
     step.kind === "welcome" || step.brainWhy
@@ -151,6 +158,26 @@ export function composeLesson(input: ComposeInput): ComposedLesson {
     lessonVersion: template.version,
     teachingAttachment,
   };
+}
+
+/**
+ * Keep a generated step's `activity.task.goal`, `studioTask.prompt` and any
+ * `studioTask.transfer.prompt` that points at it equal to the prompt the
+ * step is composed with. No-op for a step that carries neither block.
+ */
+export function syncGeneratedTaskPrompts(steps: Step[]): Step[] {
+  const promptByTask = new Map<string, string>();
+  for (const step of steps) if (step.studioTask && step.prompt.trim()) promptByTask.set(step.studioTask.taskId, step.prompt);
+  return steps.map((step) => {
+    if (!step.activity && !step.studioTask) return step;
+    const prompt = step.prompt.trim() ? step.prompt : null;
+    const transferPrompt = step.studioTask?.transfer ? promptByTask.get(step.studioTask.transfer.taskId) : undefined;
+    const activity = step.activity && prompt && step.activity.task.goal !== prompt ? { ...step.activity, task: { ...step.activity.task, goal: prompt } } : step.activity;
+    let studioTask = step.studioTask;
+    if (studioTask && prompt && studioTask.prompt !== prompt) studioTask = { ...studioTask, prompt };
+    if (studioTask?.transfer && transferPrompt && studioTask.transfer.prompt !== transferPrompt) studioTask = { ...studioTask, transfer: { ...studioTask.transfer, prompt: transferPrompt } };
+    return activity === step.activity && studioTask === step.studioTask ? step : { ...step, ...(activity ? { activity } : {}), ...(studioTask ? { studioTask } : {}) };
+  });
 }
 
 /**

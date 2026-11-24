@@ -21,7 +21,11 @@
  * "content_generation" family — so the lesson-shell prompt contract is
  * versioned here at the caller until ai-svc grows a first-class family.
  */
-export const LESSON_PROMPT_VERSION = "lesson-shell/1.1.0";
+// C9 bumped 1.1.0 → 2.0.0: the fixed multiple-choice sequence was replaced by
+// the generated-activity/v1 templates (ai_svc/services/lesson_shell_activities.py
+// renders one example per planned template). Scripts written under 1.1.0 key
+// differently; they stay stored and are no longer selected.
+export const LESSON_PROMPT_VERSION = "lesson-shell/2.0.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson

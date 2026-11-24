@@ -130,6 +130,19 @@ export async function generateLessonContent(params: {
   instructionalContext?: Record<string, unknown> | null;
   /** The `teaching-contract/1` for a learner-bound generation. Same rule. */
   teachingContract?: Record<string, unknown> | null;
+  /**
+   * C9: the generated-activity plan of a LESSON_SHELL request (the template
+   * of every slot, the band, the access class and its limits). ai-svc
+   * renders one example per slot's template and refuses a plan that names a
+   * template or version it does not hold. Carries no learner reference.
+   */
+  activityPlan?: object | null;
+  /**
+   * C9: generation-learner-context/1 — the de-identified profile and IEP
+   * links the lesson is written for (see generation-learner-context.ts). No
+   * learner reference, no goal text.
+   */
+  learnerContext?: object | null;
   /** Optional caller abort signal (combined with AbortSignal.timeout). */
   signal?: AbortSignal;
   /** Optional per-call generation timeout override in milliseconds. */
@@ -169,6 +182,8 @@ export async function generateLessonContent(params: {
       ...(params.responseLanguage ? { response_language: params.responseLanguage } : {}),
       ...(params.instructionalContext ? { instructional_context: params.instructionalContext } : {}),
       ...(params.teachingContract ? { teaching_contract: params.teachingContract } : {}),
+      ...(params.activityPlan ? { activity_plan: params.activityPlan } : {}),
+      ...(params.learnerContext ? { learner_context: params.learnerContext } : {}),
     }),
   });
 

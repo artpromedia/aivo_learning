@@ -113,6 +113,33 @@ part of the `generated_lesson_scripts` provenance chain via
 `LESSON_PROMPT_VERSION`/`MODEL_POLICY_VERSION` cache keys — keeps historical
 sessions interpretable against the schema they were served under.
 
+## Generated activities (`generated-activity/v1`, `aivo.studio-task.v1`)
+
+Two optional `Step` fields exist only on GENERATED lessons. Both are additive
+(an authored template never carries them, and `lesson-script/1` is unchanged);
+a generated lesson is held to them by the serving gates (`grounding-gates/4`)
+under prompt contract `lesson-shell/2.0.0`, not by `lessonSchema`.
+
+| Field | Written by | On the wire | Meaning |
+|---|---|---|---|
+| `activity` | the realizer (`realizeGeneratedLesson`), never a model | yes, without `rubric` and `content` | The work contract of a response step: template `{id, version}`, role, evidence type, `demand` / `responseForm`, `alternateOf`, the bounded `task`, the editable `starter` (learner-work/v1 parts), `accessibleEquivalent`, `responseBinding` (surface, carrier, response modes, `scoring`, `skip`), the server-held `rubric`, `supportLadder`, and the `independentCheck` it leads to |
+| `studioTask` | the realizer | yes, unchanged | The client projection for the template kinds that map onto a studio action (`mark`, `order`, `compose`, `sketch`). Absent for `sort-into-groups` and `build-the-model`, which have no faithful action |
+
+A generated lesson is eight steps, one per slot of its plan
+(`planLessonActivities`): welcome, warm-up, teach, guided, two practice slots,
+a fresh independent check, and a reflection with choices. The templates are in
+`packages/lesson-shell/src/generated-activity.ts`; ai-svc's prompt examples
+for them are in `services/ai-svc/src/ai_svc/services/lesson_shell_activities.py`
+and are pinned to the validator by
+`packages/lesson-shell/fixtures/generated-activity-contract.json`.
+
+Step kinds a generated lesson may use are the ones both learner clients
+render as a usable activity (`ACTIVITY_CARRIER_CAPABILITIES`): `mcq`,
+`guided`, `checkin`, `reflect` (each with at least two choices), `order`
+(with items), `manipulate` and `ink` (each with a compiled scene) and `speak`.
+A drawing (`ink`) and an explanation (`speak`) are not scored: the server
+saves them, they stay unassessed, and they may be passed.
+
 ## Derived contract: the lesson explainer (`lesson-explainer/1`)
 
 The Personalized Lesson Explainer (ADR 0017,

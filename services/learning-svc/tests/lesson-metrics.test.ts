@@ -27,6 +27,7 @@ import {
   type LeveledCell,
   type ScriptStore,
 } from "../src/services/lesson-script-generator.js";
+import { stubLessonFor } from "./helpers/c9-stub-lesson.js";
 
 const CELL: LeveledCell = {
   tutorSlug: "nova",
@@ -44,33 +45,10 @@ const CELL: LeveledCell = {
 
 const LOG = { warn: () => {}, info: () => {} };
 
-const VALID_LESSON = {
-  title: "Fair Shares",
-  objective: "Compare fractions with unlike denominators (grade 4 objective).",
-  why: "Sharing fairly uses fractions.",
-  already: ["You can split things in half.", "You know bigger and smaller."],
-  byEnd: "By the end you'll compare two fractions.",
-  // Matches CELL.skillCode: a real ai-svc generation is prompted to echo
-  // the given skill code verbatim, and the exact-target grounding gate
-  // (lesson-script-generator.ts -> grounding-gates.ts) now cross-checks
-  // that echo against the pinned target — a mismatched sentinel here would
-  // (correctly) read as a model that drifted from its target.
-  skillCode: "4.NF.2",
-  steps: [
-    { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-    {
-      id: "s2", stage: "practice", kind: "mcq",
-      prompt: "Which is more: 1/2 or 1/4?",
-      simplePrompt: "Which is more?",
-      choices: [{ t: "1/2", correct: true }, { t: "1/4" }],
-      hints: ["Think of a pizza."],
-      masteryDelta: 10,
-    },
-    { id: "s3", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
-  ],
-  nextUp: "Next we add fractions.",
-  homeworkTie: null,
-};
+// C9: a STUB GENERATION (canned content, no model) of CELL's own
+// generated-activity plan. It echoes CELL.skillCode, as a prompted model
+// does, so the exact-target grounding gate reads it as on target.
+const VALID_LESSON = stubLessonFor(CELL);
 
 function makeStore(overrides: Partial<ScriptStore> = {}): ScriptStore {
   return {

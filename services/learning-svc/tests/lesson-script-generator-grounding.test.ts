@@ -19,6 +19,7 @@ import {
   scriptGroundingKey,
 } from "../src/services/lesson-script-generator.js";
 import type { GroundingReceipt } from "../src/services/grounding-receipt.js";
+import { stubLessonFor, withStub } from "./helpers/c9-stub-lesson.js";
 
 const CELL: LeveledCell = {
   tutorSlug: "nova",
@@ -37,30 +38,23 @@ const CELL: LeveledCell = {
 
 const LOG = { warn: () => {}, info: () => {} };
 
-const ARITHMETIC_LESSON = {
-  title: "Add It Up",
-  objective: "Add single-digit numbers (grade 4 objective).",
-  why: "Addition shows up everywhere.",
-  already: ["You can count."],
-  byEnd: "By the end you'll add two numbers.",
-  // No skillCode here: validateGeneratedTemplate force-pins it to the
-  // cell's target regardless of what (if anything) a real model echoes —
-  // the common case is a model that declares no target id of its own.
-  steps: [
-    { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-    {
-      id: "s2", stage: "practice", kind: "mcq",
-      prompt: "What is 7 + 5?",
-      simplePrompt: "7 + 5 = ?",
-      choices: [{ t: "12", correct: true }, { t: "11" }],
-      hints: ["Count on from 7."],
-      masteryDelta: 10,
-    },
-    { id: "s3", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
-  ],
-  nextUp: "Next we subtract.",
-  homeworkTie: null,
-};
+// C9: a STUB GENERATION (canned content, no model) of CELL's own
+// generated-activity plan, with its warm-up question (steps[1], a keyed
+// choose-answer step) replaced by a computable arithmetic item so the
+// arithmetic gate has something to compute. It declares no skillCode:
+// validateGeneratedTemplate force-pins it to the cell's target regardless
+// of what (if anything) a real model echoes — the common case is a model
+// that declares no target id of its own.
+const ARITHMETIC_LESSON = withStub(stubLessonFor(CELL), (lesson) => {
+  delete lesson.skillCode;
+  Object.assign(lesson.steps[1]!, {
+    prompt: "What is 7 + 5?",
+    simplePrompt: "7 + 5 = ?",
+    choices: [{ t: "12", correct: true }, { t: "11" }],
+    hints: ["Count on from 7."],
+  });
+  delete lesson.steps[1]!.reduced;
+});
 
 function makeStore(overrides: Partial<ScriptStore> = {}) {
   const saved: unknown[] = [];

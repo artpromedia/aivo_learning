@@ -28,6 +28,7 @@ import {
   type ResolveLeveledOutcome,
   type ScriptStore,
 } from "../src/services/lesson-script-generator.js";
+import type { LessonActivityPlan } from "@aivo/lesson-shell";
 import type { Corpus, EvalCell } from "./corpus.js";
 
 /** The generate request resolveLeveledTemplate builds from a cell. */
@@ -41,6 +42,10 @@ export interface GenerateParams {
   contentType?: string;
   currentMastery?: number;
   masteryTrend?: string;
+  /** C9: the generated-activity plan the lesson is asked for. */
+  activityPlan?: LessonActivityPlan;
+  /** C9: the de-identified learner context, when the cell carries one. */
+  learnerContext?: object;
 }
 
 /** The ai-svc /api/ai/generate response shape (content-generator.ts). */

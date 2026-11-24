@@ -39,6 +39,8 @@ import {
   type ScriptStore,
 } from "../src/services/lesson-script-generator.js";
 
+import { activityPlanForCell } from "../src/services/generated-activity.js";
+
 process.env.AIVO_LESSON_SCRIPT_MODE = "llm_preferred";
 
 const WORD_PROBLEMS = "Solve multistep word problems posed with whole numbers using the four operations";
@@ -59,6 +61,11 @@ function generateParams(cell: LeveledCell) {
     subject: cell.subject, topic: `${cell.topic} (skill ${cell.skillCode})`, gradeTarget: cell.gradeTarget,
     deliveryLevel: cell.deliveryLevel, functioningLevel: cell.functioningLevel, brainContext: {},
   };
+}
+
+/** The request as resolveLeveledTemplate sends it: with the cell's own activity plan (C9). */
+function plannedParams(cell: LeveledCell) {
+  return { ...generateParams(cell), activityPlan: activityPlanForCell(cell) };
 }
 
 function storeSpy() {
@@ -113,7 +120,7 @@ test("SG13: whole-number word-problem objective + fraction content + echoed ids 
 });
 
 test("SG13: the id checks alone pass the wrong-concept lesson — only the content gate catches it", () => {
-  const raw = cannedLesson(generateParams(WORD_PROBLEM_CELL), { wrongConcept: true });
+  const raw = cannedLesson(plannedParams(WORD_PROBLEM_CELL), { wrongConcept: true });
   const template = validateGeneratedTemplate(raw, WORD_PROBLEM_CELL)!;
   assert.ok(template, "the wrong-concept lesson is schema-valid");
   const { verdicts, hardFailure } = runGroundingGates({
@@ -140,7 +147,7 @@ test("SG13: the id checks alone pass the wrong-concept lesson — only the conte
 });
 
 test("SG13: without objective words the same lesson is UNVERIFIED — an id match is never promoted to alignment", () => {
-  const raw = cannedLesson(generateParams(WORD_PROBLEM_CELL), { wrongConcept: true });
+  const raw = cannedLesson(plannedParams(WORD_PROBLEM_CELL), { wrongConcept: true });
   const template = validateGeneratedTemplate(raw, WORD_PROBLEM_CELL)!;
   const { verdicts, hardFailure } = runGroundingGates({
     lesson: template.lesson,
@@ -182,7 +189,7 @@ test("SG13: an objective the lexicon cannot judge is served as UNVERIFIED, never
 });
 
 test("SG13: a non-English lesson is unverified (the lexicon is English-only), never failed and never passed", () => {
-  const raw = cannedLesson(generateParams(WORD_PROBLEM_CELL), { wrongConcept: true });
+  const raw = cannedLesson(plannedParams(WORD_PROBLEM_CELL), { wrongConcept: true });
   const template = validateGeneratedTemplate(raw, WORD_PROBLEM_CELL)!;
   const v = runObjectiveAlignmentGate({ lesson: template.lesson, referenceTexts: [WORD_PROBLEMS], locale: "es", version: "t" });
   assert.equal(v.verdict, "not-run");

@@ -335,7 +335,9 @@ test("evaluateGates: a teach-step leak fails the gate and the detail names the t
   });
   const gates = evaluateGates(results);
   assert.equal(gates[GATE]!.pass, false);
-  assert.match(gates[GATE]!.detail, /s2\.chunks\[0\]->s3: /);
+  // C9: the canned lesson follows the generated-activity plan, whose teach
+  // step is s3 and whose guided step is s4 (it used to be s2 -> s3).
+  assert.match(gates[GATE]!.detail, /s3\.chunks\[0\]->s4: /);
   assert.doesNotMatch(gates[GATE]!.detail, /one half/i);
 });
 

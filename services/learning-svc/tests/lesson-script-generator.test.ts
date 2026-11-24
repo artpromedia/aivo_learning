@@ -18,6 +18,7 @@ import {
   type ScriptStore,
   scriptGroundingKey,
 } from "../src/services/lesson-script-generator.js";
+import { stubLessonFor } from "./helpers/c9-stub-lesson.js";
 
 const CELL: LeveledCell = {
   tutorSlug: "nova",
@@ -35,37 +36,15 @@ const CELL: LeveledCell = {
 
 const LOG = { warn: () => {}, info: () => {} };
 
-const VALID_LESSON = {
-  title: "Fair Shares",
-  objective: "Compare fractions with unlike denominators (grade 4 objective).",
-  why: "Sharing fairly uses fractions.",
-  already: ["You can split things in half.", "You know bigger and smaller."],
-  byEnd: "By the end you'll compare two fractions.",
-  // Workstream 8: matches CELL.skillCode — a real ai-svc generation is
-  // PROMPTED to echo the given skill code verbatim
-  // (services/ai-svc/src/ai_svc/services/prompt_builder.py:773), and the
-  // exact-target grounding gate now cross-checks that echo against the
-  // pinned target. A mismatched sentinel here would (correctly) read as a
-  // model that drifted from its target; see
-  // "validateGeneratedTemplate forces the cell's skillCode" below for the
-  // override-mechanism proof, which uses its OWN deliberately-mismatched
-  // fixture instead of this one.
-  skillCode: "4.NF.2",
-  steps: [
-    { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
-    {
-      id: "s2", stage: "practice", kind: "mcq",
-      prompt: "Which is more: 1/2 or 1/4?",
-      simplePrompt: "Which is more?",
-      choices: [{ t: "1/2", correct: true }, { t: "1/4" }],
-      hints: ["Think of a pizza."],
-      masteryDelta: 10,
-    },
-    { id: "s3", stage: "reflect", kind: "reflect", prompt: "What did you learn?", hints: [] },
-  ],
-  nextUp: "Next we add fractions.",
-  homeworkTie: null,
-};
+// C9: a STUB GENERATION (canned content, no model) of CELL's own
+// generated-activity plan — the shape a model is prompted for. Its skillCode
+// matches CELL.skillCode: a real ai-svc generation is PROMPTED to echo the
+// given skill code verbatim, and the exact-target grounding gate
+// cross-checks that echo against the pinned target. See
+// "validateGeneratedTemplate forces the cell's skillCode" below for the
+// override-mechanism proof, which uses its OWN deliberately-mismatched
+// fixture instead of this one.
+const VALID_LESSON = stubLessonFor(CELL);
 
 function makeStore(overrides: Partial<ScriptStore> = {}) {
   const saved: unknown[] = [];

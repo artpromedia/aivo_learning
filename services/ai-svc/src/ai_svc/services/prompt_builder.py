@@ -8,6 +8,11 @@ from ..prompts.tutor_personas import (
     TUTOR_PERSONAS,
 )
 from .injection_guard import detect_prompt_injection
+from .lesson_shell_activities import (
+    build_learner_profile_block,
+    build_lesson_shell_contract,
+    default_activity_plan,
+)
 
 # BCP-47 base locale → human-readable language name. Used to interpolate a
 # clear "Respond in {language}" directive into every persona's system prompt
@@ -1043,6 +1048,8 @@ def build_content_generation_prompt(
     mastery_trend: str = "stable",
     current_mastery: float | None = None,
     curriculum_context: dict | None = None,
+    activity_plan: dict | None = None,
+    learner_context: dict | None = None,
 ) -> tuple[str, str]:
     adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(
         functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"]
@@ -1120,56 +1127,25 @@ Generate 5 practice problems as JSON:
   ]
 }""")
     elif content_type == "LESSON_SHELL":
-        # Phase 2 (G1): a complete Adaptive Lesson Shell script. The shape is
-        # the shell's lessonSchema — the caller validates strictly and
-        # discards anything that does not parse, so the contract below must
-        # be followed EXACTLY. The pedagogy of the promise lives in the two
-        # instructions: objectives from grade_target, language at
-        # delivery_level.
-        user_prompt_parts.append("""
-Write a complete six-stage lesson script as PURE JSON (no markdown fences, no commentary).
-Teach the given skill to the objectives of the GRADE TARGET stated above, but write ALL
-learner-facing text at the reading level of the DELIVERY LEVEL grade stated above: short
-sentences, everyday words, one idea at a time.
-Simplify the LANGUAGE, never the concepts.
-
-Exact JSON shape (every key matters):
-{
-  "title": "friendly lesson title",
-  "objective": "adult-facing objective aligned to the grade target",
-  "why": "one learner-facing sentence: why this matters",
-  "already": ["2-3 things the learner already knows that this builds on"],
-  "byEnd": "By the end you'll ... (learner-facing goal)",
-  "skillCode": "USE THE SKILL CODE GIVEN ABOVE, VERBATIM",
-  "steps": [
-    { "id": "s1", "stage": "ready",    "kind": "welcome", "prompt": "", "hints": [] },
-    { "id": "s2", "stage": "ready",    "kind": "mcq",     "prompt": "warm-up recall question", "simplePrompt": "simpler wording", "choices": [{"t": "...", "correct": true}, {"t": "..."}, {"t": "..."}], "hints": ["gentle hint"], "brainWhy": "why this warm-up", "masteryDelta": 6 },
-    { "id": "s3", "stage": "learn",    "kind": "teach",   "prompt": "teach the concept in 2-4 short sentences", "hints": [], "brainWhy": "why we teach it this way" },
-    { "id": "s4", "stage": "guided",   "kind": "guided",  "prompt": "solve one together, step by step", "simplePrompt": "simpler wording", "choices": [{"t": "...", "correct": true}, {"t": "..."}], "hints": ["hint 1", "hint 2"], "anotherWay": "a second representation of the same idea", "masteryDelta": 8 },
-    { "id": "s5", "stage": "practice", "kind": "mcq",     "prompt": "core practice question", "simplePrompt": "simpler wording", "choices": [{"t": "...", "correct": true}, {"t": "..."}, {"t": "..."}], "hints": ["hint"], "difficultyTier": "core", "masteryDelta": 10, "feedbackRight": "specific praise" },
-    { "id": "s6", "stage": "practice", "kind": "mcq",     "prompt": "stretch question one notch harder", "simplePrompt": "guided version of the same question", "choices": [{"t": "...", "correct": true}, {"t": "..."}, {"t": "..."}], "hints": ["hint"], "difficultyTier": "challenge", "brainWhy": "You were ready for a challenge.", "masteryDelta": 12 },
-    { "id": "s7", "stage": "show",     "kind": "mcq",     "prompt": "show what you know", "choices": [{"t": "...", "correct": true}, {"t": "..."}, {"t": "..."}], "hints": [], "isCheck": true, "masteryDelta": 12 },
-    { "id": "s8", "stage": "reflect",  "kind": "reflect", "prompt": "one-sentence reflection prompt", "hints": [] },
-    { "id": "s9", "stage": "reflect",  "kind": "exit",    "prompt": "warm goodbye + what comes next", "hints": [] }
-  ],
-  "nextUp": "learner-facing teaser for the next lesson",
-  "homeworkTie": null
-}
-
-Hard rules:
-- steps[0].kind MUST be "welcome"; include at least one "reflect"-stage step.
-- stage must be one of: ready, learn, guided, practice, show, reflect.
-- kind must be one of: welcome, checkin, teach, guided, mcq, speak, order, reflect, exit.
-- every mcq/guided step: 2-4 choices, EXACTLY ONE with "correct": true; hints ≤ 3.
-- every scored step (mcq/guided/order) MUST carry "simplePrompt" (a shorter,
-  simpler wording of the same question) and at least one hint — the shell
-  withdraws support through these rungs, and a script without them is
-  rejected by the serving gate (scaffold-rungs), never served.
-- every mcq/guided step with MORE than 2 choices MUST also carry "reduced":
-  the indices of exactly 2 choices to keep for reduced-choice access plans,
-  always including the correct one (example: "reduced": [0, 2]).
-- masteryDelta between 6 and 15; exactly one practice step tagged "difficultyTier": "challenge".
-- every prompt, hint, and feedback line respects the delivery-level reading grade stated above.""")
+        # Phase 2 (G1): a complete Adaptive Lesson Shell script. The caller
+        # validates strictly and discards anything that does not parse, so
+        # the contract below must be followed EXACTLY. The pedagogy of the
+        # promise lives in the two instructions: objectives from
+        # grade_target, language at delivery_level.
+        #
+        # generated-activity/v1: the steps are no longer one fixed run of
+        # multiple-choice questions. learning-svc plans the lesson from
+        # versioned templates chosen for the objective and the evidence it
+        # asks for, and sends that plan; lesson_shell_activities renders one
+        # example per planned template. Every example is validated by
+        # learning-svc's real parser and serving gates (see that module).
+        plan = activity_plan or default_activity_plan(grade_target, delivery_level)
+        user_prompt_parts.append(build_lesson_shell_contract(plan))
+        # generation-learner-context/1: the governed, de-identified profile
+        # and IEP links the lesson is written for. Supports and context only;
+        # the objective stays the grade-target objective.
+        if learner_context:
+            user_prompt_parts.append(build_learner_profile_block(learner_context))
 
         # ACCESS PLAN hard rules for the shell contract. These tighten the
         # generic 2-4 choice rule above to the learner's resolved plan; the
@@ -1185,8 +1161,8 @@ Hard rules:
                 and choice_count >= 1
             ):
                 shell_rules.append(
-                    f"- every mcq/guided step MUST have at most {choice_count} choices "
-                    f"(this tightens the 2-4 rule above; fewer is allowed, more is never allowed)."
+                    f"- every step with choices MUST have at most {choice_count} choices "
+                    f"(this tightens the choice rule above; fewer is allowed, more is never allowed)."
                 )
             hint_policy = access_plan.get("hintPolicy")
             if hint_policy:

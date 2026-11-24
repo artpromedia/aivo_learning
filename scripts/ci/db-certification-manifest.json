@@ -1646,6 +1646,10 @@
           "minCases": 1
         },
         {
+          "file": "tests/c9-generated-activity-route.integration.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
           "minCases": 1
         },

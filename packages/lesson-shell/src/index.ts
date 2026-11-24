@@ -57,6 +57,9 @@ export * from "./learner-work.js";
 export * from "./k-lesson-work.js";
 // homework-step/v1: the typed-homework step contract and its evidence receipt.
 export * from "./homework-step.js";
+// generated-activity/v1: the templates a generated lesson is built from, the
+// plan, the realizer and the check both the generator and the cache read run.
+export * from "./generated-activity.js";
 // task-support@v1: word problems, sentence construction, tense/time and
 // cross-subject task-understanding support with per-dimension evidence.
 export * from "./task-support/index.js";

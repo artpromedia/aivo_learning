@@ -9,9 +9,12 @@
  *
  *   1. ai-svc's quality gates (safety, PII, real Flesch-Kincaid readability
  *      against the delivery level, with one corrective regeneration);
- *   2. strict schema validation against @aivo/lesson-shell `lessonSchema`
- *      (welcome-first, reflect stage, scored steps — anything malformed is
- *      discarded, never patched);
+ *   2. realization of the model's content into its generated-activity/v1
+ *      templates (the cell's activity plan names the template of every
+ *      slot; the realizer compiles the carrier step and its work contract
+ *      and invents nothing), then strict schema validation against
+ *      @aivo/lesson-shell `lessonSchema` (welcome-first, reflect stage,
+ *      scored steps — anything malformed is discarded, never patched);
  *   3. the cache row's `status`/`retired_at` — operators/reviewers retire a
  *      script with a DB update, no deploy.
  *
@@ -33,7 +36,7 @@
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
-import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
+import { isRealizedLesson, lessonSchema, realizeGeneratedLesson, type LessonActivityPlan, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import type { AccessPlan, LessonInstructionContract } from "@aivo/pedagogy";
@@ -53,6 +56,8 @@ import {
   type PinnedSourceChunk,
 } from "./grounding-gates.js";
 import { buildGroundingReceipt, type GroundingReceipt } from "./grounding-receipt.js";
+import { activityPlanDigest, activityPlanForCell, activityPlanSummary, type ActivityPlanSummary } from "./generated-activity.js";
+import { learnerContextKeyPart, type GenerationLearnerContext } from "./generation-learner-context.js";
 
 export { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION };
 
@@ -142,6 +147,15 @@ export interface LeveledCell {
    * prepare route always supplies one for lesson mode.
    */
   instructionContract?: LessonInstructionContract | null;
+  /**
+   * C9: the de-identified learner context (generation-learner-context/1)
+   * the lesson is generated for: response method, reading load, supports,
+   * accommodations, a scenario theme and the learner's IEP goal LINKS. It
+   * carries no id and no goal text. Its fingerprint is part of the cache
+   * key, so a script written for one profile is never read for another.
+   * Absent for a program-authored cell (pre-generation, evals).
+   */
+  learnerContext?: GenerationLearnerContext | null;
 }
 
 /**
@@ -172,6 +186,18 @@ export interface GenerationInputsRecord {
   schemaVersion: string;
   groundingGatesVersion: string;
   generatedAt: string;
+  /**
+   * C9: the generated-activity plan the lesson was written and realized
+   * under (versions, digest and template tags; no content). Absent on rows
+   * written before the template contract.
+   */
+  activityPlan?: ActivityPlanSummary | null;
+  /**
+   * C9: sha256 of the learner context the lesson was generated for; null
+   * for a program-authored cell. The digest only: the context itself (IEP
+   * links, accommodations, interest) is never stored with the script.
+   */
+  learnerContextFingerprint?: string | null;
 }
 
 export interface GeneratedScriptRow {
@@ -262,6 +288,14 @@ export type ResolveLeveledOutcome =
       groundingReceipt: GroundingReceipt;
       /** How THIS serve got its content, and what generated the artifact. */
       servingReceipt: LessonServingReceipt;
+      /**
+       * C9: `fresh` (a model wrote it for this request) or `cached` (a
+       * stored artifact, re-checked on this read). The caller adds the other
+       * two states: `authored` and `withheld`.
+       */
+      serveState: "fresh" | "cached";
+      /** C9: the plan the served lesson realizes (versions and template tags). */
+      activityPlan: ActivityPlanSummary;
     }
   | {
       outcome: "failed";
@@ -400,6 +434,17 @@ export function scriptGroundingKey(cell: LeveledCell): string {
     access: c ? c.access.accessPolicyFingerprint : cell.accessPlanClass,
     languagePair: c?.language.languagePair ?? `${cell.locale}->none`,
     sources: { pinned, authorizationScope, tenantScope: authorizationScope === "global" ? null : c?.scope.tenantId ?? null },
+    // C9: the generated-activity plan the lesson is realized under. A lesson
+    // written for one plan (other templates, another access class's
+    // carriers, another choice limit) is a different cell and is never read
+    // back under this one.
+    activityPlan: activityPlanDigest(activityPlanForCell(cell)),
+    // C9: the learner context, by digest. Two learners share a cell only
+    // when everything generation was told about them is equal; nothing
+    // readable about a profile or an IEP enters the key. Null when the
+    // context adds nothing the contract's access fingerprint does not
+    // already bind (see learnerContextKeyPart).
+    learnerContext: learnerContextKeyPart(cell.learnerContext, c !== null),
     versions: {
       contract: c?.contractVersion ?? null,
       prompt: LESSON_PROMPT_VERSION,
@@ -555,6 +600,61 @@ function generationInputsFor(
     schemaVersion: LESSON_SCHEMA_VERSION,
     groundingGatesVersion: GROUNDING_GATES_VERSION,
     generatedAt: now.toISOString(),
+    activityPlan: activityPlanSummary(activityPlanForCell(cell)),
+    learnerContextFingerprint: cell.learnerContext?.fingerprint ?? null,
+  };
+}
+
+/** Why a payload did not become a template. Step ids and rule names only; never the content. */
+export interface GeneratedTemplateRejection {
+  /** `shape`: not an object. `activity`: a slot could not be realized. `schema`: lessonSchema refused it. */
+  stage: "shape" | "activity" | "schema";
+  problems: string[];
+}
+
+/**
+ * Turn an untrusted payload into a shell-safe LessonTemplate, and say why
+ * when it cannot be one.
+ *
+ * A FRESH model payload names a template on each activity slot
+ * (`"activity": {"template": "<id>@<version>", ...content}`); the realizer
+ * compiles each into its carrier step and work contract under the cell's
+ * plan. A STORED template (a cache or certified row) already carries the
+ * realized blocks and is parsed as it is. Either way the result is then
+ * held to `lessonSchema`, and the activity-contract gate re-derives every
+ * block from the plan before anything is served.
+ */
+export function parseGeneratedTemplate(
+  raw: unknown,
+  cell: LeveledCell,
+  plan: LessonActivityPlan = activityPlanForCell(cell),
+): { template: LessonTemplate; rejection: null } | { template: null; rejection: GeneratedTemplateRejection } {
+  if (!raw || typeof raw !== "object") return { template: null, rejection: { stage: "shape", problems: ["payload is not an object"] } };
+  const candidate = raw as Record<string, unknown>;
+  let lessonRaw = (candidate.lesson ?? candidate) as Record<string, unknown>;
+  if (!lessonRaw || typeof lessonRaw !== "object") return { template: null, rejection: { stage: "shape", problems: ["lesson is not an object"] } };
+  if (!isRealizedLesson(lessonRaw)) {
+    const realized = realizeGeneratedLesson(lessonRaw, plan, { tutorSlug: cell.tutorSlug, skillCode: cell.skillCode, subject: cell.subject });
+    if (!realized.lesson) return { template: null, rejection: { stage: "activity", problems: realized.problems } };
+    lessonRaw = realized.lesson;
+  }
+  const parsed = lessonSchema.safeParse({ ...lessonRaw, skillCode: cell.skillCode });
+  if (!parsed.success) {
+    return {
+      template: null,
+      rejection: { stage: "schema", problems: parsed.error.issues.slice(0, 12).map((issue) => `${issue.path.join(".") || "lesson"}: ${issue.message}`) },
+    };
+  }
+  return {
+    template: {
+      id: templateId(cell),
+      tutorSlug: cell.tutorSlug as LessonTemplate["tutorSlug"],
+      version: 1,
+      skillCode: cell.skillCode,
+      difficultyBand: cell.difficultyBand,
+      lesson: parsed.data,
+    },
+    rejection: null,
   };
 }
 
@@ -563,19 +663,7 @@ export function validateGeneratedTemplate(
   raw: unknown,
   cell: LeveledCell,
 ): LessonTemplate | null {
-  if (!raw || typeof raw !== "object") return null;
-  const candidate = raw as Record<string, unknown>;
-  const lessonRaw = (candidate.lesson ?? candidate) as Record<string, unknown>;
-  const parsed = lessonSchema.safeParse({ ...lessonRaw, skillCode: cell.skillCode });
-  if (!parsed.success) return null;
-  return {
-    id: templateId(cell),
-    tutorSlug: cell.tutorSlug as LessonTemplate["tutorSlug"],
-    version: 1,
-    skillCode: cell.skillCode,
-    difficultyBand: cell.difficultyBand,
-    lesson: parsed.data,
-  };
+  return parseGeneratedTemplate(raw, cell).template;
 }
 
 function extractSafetyGateResult(qualityLog: Record<string, unknown>): Record<string, unknown> | null {
@@ -626,6 +714,9 @@ function computeGroundingReceipt(
     pinnedSources,
     citedSourceChunkIds: extras.citedSourceChunkIds ?? [],
     objectiveReference: objectiveReferenceFor(cell),
+    // C9: the plan is recomputed from the cell on every serve, so a cached
+    // lesson is held to the same template contract as a fresh one.
+    activity: { plan: activityPlanForCell(cell), tutorSlug: cell.tutorSlug, skillCode: cell.skillCode, subject: cell.subject },
   });
   return buildGroundingReceipt({
     curriculumSource: curriculumVersionId,
@@ -718,6 +809,9 @@ export async function resolveLeveledTemplate(
     };
   }
   const groundingKey = scriptGroundingKey(cell);
+  // C9: the templates this cell's lesson is made of. Sent to the model,
+  // used to realize what comes back, and re-checked on every cache read.
+  const activityPlan = activityPlanForCell(cell);
 
   try {
     const cached = await store.loadActive(cell);
@@ -783,6 +877,8 @@ export async function resolveLeveledTemplate(
             freshOwnedInference: false,
             generation: storedGenerationServing(cached.qualityLog),
           },
+          serveState: "cached",
+          activityPlan: activityPlanSummary(activityPlan),
         };
       }
       log.warn(
@@ -815,6 +911,12 @@ export async function resolveLeveledTemplate(
         // only for a non-English cell, so English requests stay byte-identical
         // (the cell locale is clamped to "en" until K-T0 certifies one).
         ...(cell.locale && cell.locale !== "en" ? { responseLanguage: cell.locale } : {}),
+        // C9: the plan the prompt builder renders (one example per slot's
+        // template) and this service validates the result against.
+        activityPlan,
+        // C9: what the generator is told about the learner. De-identified;
+        // sent to ai-svc only, never logged here.
+        ...(cell.learnerContext ? { learnerContext: cell.learnerContext } : {}),
       });
     } catch (err) {
       recordLessonGenerationLatency(generationStartedAtMs);
@@ -852,15 +954,19 @@ export async function resolveLeveledTemplate(
       return { outcome: "failed", reason: "invalid_json" };
     }
 
-    const template = validateGeneratedTemplate(payload, cell);
-    if (!template) {
+    const parsedTemplate = parseGeneratedTemplate(payload, cell, activityPlan);
+    if (!parsedTemplate.template) {
+      const { rejection } = parsedTemplate;
       log.warn(
-        { event: "lesson_gen.schema_invalid", cell: templateId(cell) },
-        "generated script failed lessonSchema validation",
+        { event: "lesson_gen.schema_invalid", cell: templateId(cell), stage: rejection.stage, problems: rejection.problems },
+        rejection.stage === "activity"
+          ? "generated script is not the planned activity templates; not realized"
+          : "generated script failed lessonSchema validation",
       );
       recordLessonGenerationFailure("schema_invalid");
-      return { outcome: "failed", reason: "schema_invalid" };
+      return { outcome: "failed", reason: "schema_invalid", detail: `${rejection.stage}: ${rejection.problems.join("; ")}` };
     }
+    const template = parsedTemplate.template;
 
     const contentHash = lessonContentHash(template);
     const groundingReceipt = computeGroundingReceipt(cell, template, contentHash, result.model, {
@@ -921,6 +1027,8 @@ export async function resolveLeveledTemplate(
         freshOwnedInference: result.serving?.freshOwnedInference === true,
         generation: result.serving ?? null,
       },
+      serveState: "fresh",
+      activityPlan: activityPlanSummary(activityPlan),
     };
   } catch (err) {
     // Store/infra errors degrade to a typed failure, never a throw into the
@@ -1120,6 +1228,8 @@ export interface ResolvedCertifiedScript {
     scorecardImageDigest: string | null;
     certifiedAt: Date | null;
   };
+  /** C9: the plan the served lesson realizes (versions and template tags). */
+  activityPlan: ActivityPlanSummary;
 }
 
 /**
@@ -1194,6 +1304,7 @@ export async function resolveCertifiedTemplate(
       scorecardImageDigest: row.scorecardImageDigest,
       certifiedAt: row.certifiedAt,
     },
+    activityPlan: activityPlanSummary(activityPlanForCell(cell)),
   };
 }
 
