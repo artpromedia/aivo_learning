@@ -39,6 +39,18 @@ describe("D03 mobile domain surfaces", () => {
     expect(onRespond).toHaveBeenCalledWith({ message: "want" });
   });
 
+  it("EchoComm comprehension plays its prompt aloud", () => {
+    const readAloud = jest.fn();
+    const { getByTestId } = panel("ECHO-COMM@v1", {
+      mode: "comprehension",
+      prompt: "Listen to this message.",
+      choices: ["hello", "goodbye"],
+    }, true, readAloud);
+    expect(getByTestId("echo-hear-prompt")).toBeTruthy();
+    fireEvent.press(getByTestId("echo-hear-prompt"));
+    expect(readAloud).toHaveBeenCalledWith("Listen to this message.", { scope: "stimulus" });
+  });
+
   it("PixelCode honest run-unavailable", () => {
     const { getByTestId } = panel("PIXEL-CODE@v1", {});
     expect(getByTestId("pixel-run-unavailable")).toBeTruthy();
@@ -94,7 +106,7 @@ describe("D03 mobile domain surfaces", () => {
     const { getByText, onRespond } = panel("CAD-NOTE@v1", { notes: ["C"] });
     fireEvent.press(getByText("C"));
     fireEvent.press(getByText("domain.check"));
-    expect(onRespond).toHaveBeenCalledWith({ notes: ["C"] });
+    expect(onRespond).toHaveBeenCalledWith({ noteId: "C" });
   });
 
   it("VigorHealth participation", () => {
@@ -129,6 +141,6 @@ describe("D03 mobile domain surfaces", () => {
     // The shared submit guard holds the second press until the first settles.
     await act(async () => {});
     fireEvent.press(getByText("domain.check"));
-    expect(onRespond).toHaveBeenLastCalledWith({ selected: ["f1"] });
+    expect(onRespond).toHaveBeenLastCalledWith({ ids: ["f1"] });
   });
 });

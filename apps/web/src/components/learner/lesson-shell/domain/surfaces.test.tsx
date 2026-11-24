@@ -18,9 +18,14 @@ function step(schema: string, payload: unknown, scored = true): ClientStep {
   } as unknown as ClientStep;
 }
 
-async function panel(schema: string, payload: unknown, scored = true) {
+async function panel(
+  schema: string,
+  payload: unknown,
+  scored = true,
+  readAloud?: (text: string, opts?: { scope?: string }) => void,
+) {
   const onRespond = vi.fn();
-  const r = await renderWithIntl(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} />);
+  const r = await renderWithIntl(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} readAloud={readAloud} />);
   return { ...r, onRespond };
 }
 
@@ -181,5 +186,17 @@ await click(    [...container.querySelectorAll("button")].at(-1)!);
     const scorer = domainScorerFor("ECHO-COMM@v1");
     expect(scorer).not.toBeNull();
     expect(scorer!(onRespond.mock.calls[0][0], { mode: "comprehension", choiceId: "goodbye" })).toBe("correct");
+  });
+
+  it("EchoComm comprehension plays its prompt aloud", async () => {
+    const readAloud = vi.fn();
+    const { container } = await panel("ECHO-COMM@v1", {
+      mode: "comprehension",
+      prompt: "Listen to this message.",
+      choices: ["hello", "goodbye"],
+    }, true, readAloud);
+    expect(q(container, "echo-hear-prompt")).toBeTruthy();
+    await click(q(container, "echo-hear-prompt"));
+    expect(readAloud).toHaveBeenCalledWith("Listen to this message.", { scope: "stimulus" });
   });
 });

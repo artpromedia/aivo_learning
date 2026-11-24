@@ -182,6 +182,12 @@ export function EchoCommSurface({ step, onRespond, submissionPending, t, variant
           testIDPrefix="echo-comprehension-choice"
           onChange={(value) => { if (typeof value === "string") setChoiceId(value); }}
         />
+        <HearButton
+          readAloud={readAloud}
+          text={p.prompt ?? step.prompt ?? ""}
+          label={t("learningPatterns.domain.hearMessage")}
+          testID="echo-hear-prompt"
+        />
         <Pressable accessibilityRole="button" disabled={submissionPending || !choiceId} onPress={() => onRespond({ choiceId })} style={[s.btn, (submissionPending || !choiceId) && s.dim]}>
           <Text style={s.btnTxt}>{t("domain.check")}</Text>
         </Pressable>

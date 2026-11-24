@@ -277,7 +277,15 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
               options={(p.choices ?? []).map((choice) => ({ value: choice, label: choice }))}
               value={choiceId}
               testIdPrefix="echo-comprehension-choice"
+              onHear={ctx.readAloud}
               onChange={(value) => { if (typeof value === "string") setChoiceId(value); }}
+            />
+            <HearButton
+              readAloud={ctx.readAloud}
+              text={p.prompt ?? ctx.step.prompt ?? ""}
+              label={td("hearMessage")}
+              register={variant.register}
+              testId="echo-hear-prompt"
             />
             <SubmitButton register={variant.register} disabled={!choiceId} onClick={() => ctx.onRespond({ choiceId })}>{t("check")}</SubmitButton>
           </>
