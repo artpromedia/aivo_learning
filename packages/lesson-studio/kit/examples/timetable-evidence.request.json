@@ -1,0 +1,28 @@
+{
+  "context": {
+    "subject": "English language arts",
+    "instructionalLevel": "Grade 10",
+    "language": "English",
+    "objective": "Distinguish what a source establishes from a broader causal claim and support a qualified interpretation with specific evidence.",
+    "rubricCriteria": [
+      "Identify the observed outcome and a feature that limits causal interpretation.",
+      "Give a warranted interpretation with a concrete detail and explain why the broader claim requires more evidence."
+    ],
+    "supports": [
+      "Allow short source blocks, repeated access to the source, and a concise typed response."
+    ],
+    "allowedTools": [
+      "mark",
+      "compose"
+    ],
+    "stepCount": 2,
+    "allowedAssets": {
+      "imageAsset": [],
+      "audioAsset": [],
+      "instrumentRef": []
+    },
+    "targetGrade": "10",
+    "audienceBand": "High school",
+    "maxChoices": 4
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "lesson_generation_paused",
+  "code": "lesson_generation_paused",
+  "retryable": true,
+  "state": "paused",
+  "reason": "generation_paused"
+}

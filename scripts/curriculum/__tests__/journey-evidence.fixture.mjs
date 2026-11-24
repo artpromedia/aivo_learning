@@ -18,6 +18,8 @@ export const COMMIT = "a".repeat(40);
 export const ref = (text) => createHash("sha256").update(text).digest("hex");
 export const TENANT_REF = ref("unit-test tenant");
 export const LEARNER_REF = ref("unit-test learner");
+/** The candidate's database, as both the manifest and the export name it (C12). */
+export const DATABASE_REF = ref("unit-test candidate database");
 const PLATFORMS = ["web", "ios", "android"];
 const BUILDS = { web: "web-2026.11.23+a1", ios: "4.2.0 (812)", android: "4.2.0 (20812)" };
 
@@ -80,6 +82,7 @@ export function makeCandidate(over = {}) {
     commit: COMMIT,
     environment: "candidate-unit",
     tenantRef: TENANT_REF,
+    databaseRef: DATABASE_REF,
     builds: { ...BUILDS },
     flags: { learnerStageV1: true },
     notBefore: "2026-11-23T00:00:00Z",
@@ -192,6 +195,7 @@ export function signedExport(sessions, over = {}, key = KEY) {
       commit: COMMIT,
       environment: "candidate-unit",
       tenantRef: TENANT_REF,
+      databaseRef: DATABASE_REF,
       exportedAt: "2026-11-23T11:00:00Z",
       sessions,
       ...over,

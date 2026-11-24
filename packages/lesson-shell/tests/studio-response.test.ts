@@ -8,7 +8,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { canonicalLearnerWorkResponse, learnerWorkSchema, learnerWorkShape, LEARNER_WORK_PART_KINDS } from "../src/learner-work.js";
+import { independentTryTurn, practiceTurnObservedLevels, practiceTurnOwnParts, practiceTurnReceiptFacts, readPracticeTurnSubmission } from "../src/studio-practice-turn.js";
 import {
+  STUDIO_COMPOSE_FIELD_MAX_CHARS,
+  STUDIO_COMPOSE_MAX_FIELDS,
   STUDIO_RESPONSE_CONTRACT,
   learnerWorkToStudioResponse,
   studioDispositionOf,
@@ -229,5 +232,79 @@ describe("aivo.studio-response.v1: dispositions are a projection of the receipt"
     expect(studioDispositionOf({ status: "unassessed", reasonCode: "observation_declined" })).toBe("practice");
     expect(studioDispositionOf({ status: "skipped", reasonCode: "learner_skipped" })).toBe("practice");
     expect(studioDispositionOf({ status: "draft" })).toBe("practice");
+  });
+});
+
+describe("aivo.studio-response.v1: one union for the lesson shell and the lesson studio", () => {
+  it("takes what the studio runtime's Work can hold: a composed field of 4000 characters, sixteen fields", () => {
+    const long = "é".repeat(STUDIO_COMPOSE_FIELD_MAX_CHARS);
+    expect(studioResponseSchema.safeParse({ action: "compose", fields: { "frame-1": long }, inputMode: "typed" }).success).toBe(true);
+    expect(studioResponseSchema.safeParse({ action: "compose", fields: { "frame-1": `${long}x` }, inputMode: "typed" }).success).toBe(false);
+    const many = (count: number) => Object.fromEntries(Array.from({ length: count }, (_, index) => [`f${index}`, "x"]));
+    expect(studioResponseSchema.safeParse({ action: "compose", fields: many(STUDIO_COMPOSE_MAX_FIELDS), inputMode: "typed" }).success).toBe(true);
+    expect(studioResponseSchema.safeParse({ action: "compose", fields: many(STUDIO_COMPOSE_MAX_FIELDS + 1), inputMode: "typed" }).success).toBe(false);
+  });
+
+  it("a composed field longer than one typed line continues in the next part and reads back whole", () => {
+    // 1999 characters, then a two-unit emoji straddling the 2000 boundary, then more.
+    const text = `${"a".repeat(1999)}😀${"b".repeat(1500)}`;
+    const response: StudioResponse = { action: "compose", fields: { "frame-1": text, "frame-2": "short" }, inputMode: "typed" };
+    const work = studioResponseToLearnerWork(TASKS.compose, response, { surfaceId: SURFACE });
+    expect(work.parts.map((part) => part.id)).toEqual(["frame-1", "frame-1~2", "frame-2"]);
+    // No typed line is over the learner-work bound, and no surrogate pair is cut in two.
+    for (const part of work.parts) if (part.kind === "typed_step") expect(part.text.length).toBeLessThanOrEqual(2000);
+    expect(work.parts[0]!.kind === "typed_step" && work.parts[0]!.text.length).toBe(1999);
+    expect(learnerWorkToStudioResponse(TASKS.compose, JSON.parse(JSON.stringify(work)))).toEqual(response);
+    // Several fields at the bound still fit the envelope's part count.
+    const widest: StudioResponse = { action: "compose", fields: Object.fromEntries(Array.from({ length: 4 }, (_, index) => [`f${index}`, "z".repeat(STUDIO_COMPOSE_FIELD_MAX_CHARS)])), inputMode: "typed" };
+    expect(learnerWorkToStudioResponse({ action: "compose", options: [] }, studioResponseToLearnerWork({ action: "compose", options: [] }, widest, { surfaceId: SURFACE }))).toEqual(widest);
+  });
+});
+
+describe("aivo.studio-response.v1 on a studio practice try (studio-practice-turn/v1)", () => {
+  const turn = independentTryTurn("sp-try");
+  const anyAction = (response: StudioResponse) => studioResponseToLearnerWork({ action: response.action, options: [] }, response, { surfaceId: turn.work!.surfaceId });
+  const read = (response: StudioResponse, submittedBy: "learner" | "adult") => readPracticeTurnSubmission({ turn, submitted: anyAction(response), submittedBy });
+
+  it("the try lists every learner-work part kind, the observation kind included", () => {
+    expect(turn.work!.partKinds).toEqual([...LEARNER_WORK_PART_KINDS]);
+    expect(turn.work!.partKinds).toContain("observation");
+  });
+
+  it("a learner's studio response is read as the learner's own work, and the starter sent back is not", () => {
+    expect(read({ action: "compose", fields: { "my-try": "I tried it by counting on from seven." }, inputMode: "typed" }, "learner")).toMatchObject({ status: "work_received", form: "explanation", workKept: true, advance: true });
+    expect(read({ action: "mark", selectedIds: ["a"] }, "learner")).toMatchObject({ status: "work_received", form: "action" });
+    expect(read({ action: "model", values: { mass: 4 } }, "learner")).toMatchObject({ status: "work_received", form: "action" });
+    expect(read({ action: "board", placements: [{ pieceId: "red", col: 0, row: 0 }] }, "learner")).toMatchObject({ status: "work_received", form: "action" });
+    expect(read({ action: "sketch", strokeCount: 3, placements: [], description: "A number line with a jump of three." }, "learner")).toMatchObject({ status: "work_received", form: "explanation" });
+    // The served starter, nothing at all, and strokes with nothing else: not work, and the learner stays on the try.
+    expect(read({ action: "compose", fields: { "my-try": " I tried it by " }, inputMode: "typed" }, "learner")).toMatchObject({ status: "starter_unchanged", advance: false, workKept: false });
+    expect(read({ action: "mark", selectedIds: [] }, "learner")).toMatchObject({ status: "starter_unchanged", advance: false });
+    expect(read({ action: "sketch", strokeCount: 5000, placements: [], description: "" }, "learner")).toMatchObject({ status: "starter_unchanged", advance: false });
+  });
+
+  it("an observe response is an observer's record: refused from a learner, supported at most from an adult, and its note is never the learner's work", () => {
+    const observed: StudioResponse = { action: "observe", observerRole: "adult", status: "independent", note: "Explained it to a partner." };
+    expect(read(observed, "learner")).toEqual({ refused: true, status: 403, error: "practice_observation_requires_adult" });
+    expect(read(observed, "adult")).toMatchObject({ status: "observed", form: "observation", observation: "independent" });
+    expect(practiceTurnReceiptFacts(read(observed, "adult") as never)).toMatchObject({ result: "support", countsTowardMastery: false, practiceOnly: true });
+    // Not seen, or declined, with a note: nothing closes, and the note is not read as the learner's explanation.
+    expect(read({ action: "observe", observerRole: "adult", status: "not_observed", note: "Was out of the room." }, "adult")).toMatchObject({ status: "not_observed", advance: false, workKept: false });
+    expect(read({ action: "observe", observerRole: "partner", status: "declined", note: "Not today." }, "adult")).toMatchObject({ status: "observation_declined", advance: false, workKept: false });
+    expect(practiceTurnOwnParts(anyAction(observed), turn.work!)).toEqual([]);
+    expect(practiceTurnObservedLevels(anyAction(observed), turn.work!)).toEqual(["independent"]);
+    // The envelope form C16 defined (a selection on the observation surface) reads the same way.
+    const selection = learnerWorkSchema.parse({ contractVersion: "learner-work/v1", parts: [{ kind: "selection", id: "seen", surfaceId: turn.work!.observation.surfaceId, ids: ["independent"] }] });
+    expect(readPracticeTurnSubmission({ turn, submitted: selection, submittedBy: "learner" })).toEqual(read(observed, "learner"));
+    expect(readPracticeTurnSubmission({ turn, submitted: selection, submittedBy: "adult" })).toMatchObject({ status: "observed", observation: "independent" });
+    // An observation is never read from a saved draft.
+    expect(readPracticeTurnSubmission({ turn, submitted: null, saved: anyAction(observed), submittedBy: "adult" })).toMatchObject({ status: "acknowledged" });
+  });
+
+  it("the receipt of an observed practice try projects to the observed disposition, and everything else to practice", () => {
+    expect(studioDispositionOf({ status: "supported", reasonCode: "practice_adult_observation" })).toBe("observed");
+    expect(studioDispositionOf({ status: "unassessed", reasonCode: "practice_work_received" })).toBe("practice");
+    expect(studioDispositionOf({ status: "unassessed", reasonCode: "practice_starter_unchanged" })).toBe("practice");
+    expect(studioDispositionOf({ status: "skipped", reasonCode: "practice_deferred" })).toBe("practice");
   });
 });

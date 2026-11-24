@@ -1,0 +1,8 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "work_artifact_not_authorized",
+  "code": "work_artifact_not_authorized",
+  "retryable": false,
+  "state": "artifact_refused",
+  "where": "synthetic-part-1"
+}

@@ -1,0 +1,7 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "unauthorized",
+  "code": "unauthorized",
+  "retryable": false,
+  "state": "signed_out"
+}

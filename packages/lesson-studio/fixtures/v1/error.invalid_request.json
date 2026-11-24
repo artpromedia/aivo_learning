@@ -1,0 +1,7 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "invalid_request",
+  "code": "invalid_request",
+  "retryable": false,
+  "state": "client_fault"
+}

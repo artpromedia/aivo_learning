@@ -24,9 +24,12 @@ const COMMIT = "a".repeat(40);
 const TENANT = "5b8f6c1e-0000-4000-8000-000000000001";
 const LEARNER = "5b8f6c1e-0000-4000-8000-000000000002";
 const candidate = { candidateId: "rc-unit-1", commit: COMMIT, environment: "candidate-unit", tenantRef: opaqueRef(TENANT) };
+/** The candidate's database, named by the manifest and by the export (C12). A receipt does not carry it. */
+const DATABASE_REF = opaqueRef("unit-test candidate database");
 const manifest = {
   schema: CANDIDATE_SCHEMA,
   ...candidate,
+  databaseRef: DATABASE_REF,
   builds: { web: "web-2026.11.23+a1", ios: null, android: null },
   flags: { learnerStageV1: true },
   notBefore: "2026-11-23T00:00:00Z",
@@ -78,6 +81,7 @@ const serverEvidence = (attemptIds: string[]) =>
     {
       schema: SERVER_EVIDENCE_SCHEMA,
       ...candidate,
+      databaseRef: DATABASE_REF,
       exportedAt: "2026-11-23T11:00:00Z",
       sessions: [
         {

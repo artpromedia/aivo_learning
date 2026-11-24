@@ -1,0 +1,5320 @@
+{
+  "schema": "aivo.pilot-outcome-report/1",
+  "scenario": "committed evidence",
+  "generatedAt": "2026-11-24T00:00:00.000Z",
+  "notice": null,
+  "protocol": "docs/curriculum/k12-7/pilot-observation-protocol.md",
+  "rules": [
+    "A zero denominator is reported as unavailable. It is never 0% and never 100%.",
+    "Assistive input (AAC, switch, a partner, eye gaze) is not an instructional hint. Work done with it counts as independent.",
+    "A skipped personal reflection, a slow response and a device failure are set aside. They are never evidence of low ability and enter no rate.",
+    "Deferred means not assessed: an ineligible or undetermined check, a first-cue opportunity with no scored revision, a transfer with no scored result. A deferred item is not a failed one.",
+    "Nothing here is derived from session duration or tap counts.",
+    "Seeded, fixture and synthetic journeys say nothing about real learners. They appear only under a heading that says so."
+  ],
+  "candidate": null,
+  "ledger": {
+    "rows": 672,
+    "source": "docs/curriculum/k12-7/grade-learner-coverage.generated.json"
+  },
+  "definitions": {
+    "measures": {
+      "assessableWorkPerEligibleIndependentCheck": {
+        "numerator": "Eligible independent checks where the learner produced work the scorer could assess.",
+        "denominator": "Independent checks that were eligible for evidence and whose assessability was determined.",
+        "unassessed": "Independent checks that were explicitly ineligible (practice only, early observation, access limited, instructional help given, a skipped personal reflection, a device failure) or whose assessability was never determined."
+      },
+      "correctedRevisionsPerFirstCueOpportunity": {
+        "numerator": "First-cue opportunities where the revision that followed exactly one cue was scored correct.",
+        "denominator": "First-cue opportunities whose revision was submitted and scored.",
+        "unassessed": "First-cue opportunities with no scored revision."
+      },
+      "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+        "numerator": "Fresh transfer opportunities completed successfully with no instructional help. Assistive input is not instructional help.",
+        "denominator": "Transfer opportunities on a task the learner had not seen, with a scored result.",
+        "unassessed": "Transfer opportunities that were not fresh or have no scored result."
+      },
+      "deniedInputRecovery": {
+        "numerator": "Denied inputs after which the learner continued in another mode.",
+        "denominator": "Inputs the platform denied.",
+        "unassessed": "Always 0: every denied input either recovered or did not."
+      },
+      "completionAfterModeRecovery": {
+        "numerator": "Recovered denied inputs after which the learner completed the work.",
+        "denominator": "Recovered denied inputs with a known completion result.",
+        "unassessed": "Recovered denied inputs whose completion result is not known."
+      },
+      "falseNegativeScoring": {
+        "numerator": "Resolved submissions with a correct reference result that the server scored as not correct.",
+        "denominator": "Resolved submissions that have a correct reference result.",
+        "unassessed": "Submissions with no reference result, or unresolved. A submission whose reference result is not correct belongs to neither count."
+      },
+      "unresolvedSubmissions": {
+        "numerator": "Submissions the server never resolved to a verdict.",
+        "denominator": "Submissions.",
+        "unassessed": "Always 0."
+      },
+      "help": {
+        "unaided": "Independent checks and transfer opportunities met with no help.",
+        "assistiveInputOnly": "Met with assistive input only (AAC, switch, partner, eye gaze). Counted as independent.",
+        "instructionalHelp": "Met after an instructional hint, scaffold or worked example."
+      }
+    },
+    "humanOutcomes": {
+      "stalledAt": "The stage at which the observer saw the learner stop making progress, or `none`. A stall is where the design lost the learner; it is not a score.",
+      "explainedDecision": {
+        "numerator": "Observed sessions in which the learner, asked in their own response mode, explained a decision they made.",
+        "denominator": "Observed sessions in which the learner was asked (yes, partly or no).",
+        "unassessed": "Sessions in which the learner was not asked, or the observer could not tell."
+      },
+      "revisedAfterOneCue": {
+        "numerator": "Observed sessions in which the learner changed their work after exactly one cue.",
+        "denominator": "Observed sessions in which exactly one cue was given and the observer saw what followed.",
+        "unassessed": "Sessions with no cue, or not observed."
+      },
+      "returnedWithAccessAid": {
+        "numerator": "Observed sessions in which the learner came back to the task with an access aid and carried on successfully.",
+        "denominator": "Observed sessions in which an access aid was used and the observer saw the outcome.",
+        "unassessed": "Sessions with no access aid, or not observed."
+      },
+      "setAside": "A skipped personal reflection, a slow response or a device failure the observer noted. Context only: never counted against the learner."
+    },
+    "pilotMeasures": [
+      {
+        "key": "assessableWorkPerEligibleIndependentCheck",
+        "label": "Assessable work per eligible independent check",
+        "family": "learning"
+      },
+      {
+        "key": "correctedRevisionsPerFirstCueOpportunity",
+        "label": "Targeted revision per first-cue opportunity",
+        "family": "learning"
+      },
+      {
+        "key": "unaidedSuccessfulTransferPerFreshTransferOpportunity",
+        "label": "Unassisted success per unseen transfer opportunity",
+        "family": "learning"
+      },
+      {
+        "key": "unresolvedSubmissions",
+        "label": "Unresolved submissions",
+        "family": "scoring"
+      },
+      {
+        "key": "falseNegativeScoring",
+        "label": "False-negative scoring",
+        "family": "scoring"
+      },
+      {
+        "key": "deniedInputRecovery",
+        "label": "Access recovery after a denied input",
+        "family": "access"
+      },
+      {
+        "key": "completionAfterModeRecovery",
+        "label": "Completion after access recovery",
+        "family": "access"
+      }
+    ]
+  },
+  "wholeLedger": {
+    "note": "Every journey of the ledger. This is not a cohort; it is the verifier's own figure, passed through.",
+    "journeys": {
+      "resolved": {
+        "passed": 0,
+        "failed": 0,
+        "held": 0,
+        "unavailable": 0,
+        "untested": 672,
+        "total": 672
+      },
+      "firstAttempt": {
+        "passed": 0,
+        "failed": 0,
+        "held": 0,
+        "unavailable": 0,
+        "untested": 672,
+        "total": 672
+      }
+    },
+    "attempts": {
+      "journeysWithAVerifiedAttempt": 0,
+      "attemptsRecorded": 0,
+      "journeysRetested": 0,
+      "firstFailureRetained": 0,
+      "note": "A retried journey counts once: by its latest verified attempt (resolved) or by its first (first attempt)."
+    },
+    "measures": {
+      "resolved": {
+        "journeys": 0,
+        "observations": 0,
+        "overall": {
+          "assessableWorkPerEligibleIndependentCheck": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "correctedRevisionsPerFirstCueOpportunity": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "deniedInputRecovery": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "completionAfterModeRecovery": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "falseNegativeScoring": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "unresolvedSubmissions": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "help": {
+            "unaided": 0,
+            "assistiveInputOnly": 0,
+            "instructionalHelp": 0,
+            "independent": 0,
+            "total": 0
+          }
+        },
+        "byGrade": {
+          "1": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "2": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "3": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "4": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "5": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "6": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "7": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "8": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "9": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "10": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "11": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "12": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "Pre-K": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "K": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          }
+        },
+        "bySubject": {
+          "art": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "coding": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "engineering": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "executive-function": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "geography": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "life": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "math": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "music": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "physical-education": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "reading": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "science": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "social": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "social-studies": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "speech": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "world-languages": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "writing": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          }
+        },
+        "byPlatform": {
+          "web": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "ios": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "android": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          }
+        },
+        "byMode": {
+          "tap": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "type": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "pen": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "voice": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "aac": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "switch": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "partner": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "look": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "draw": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "ink": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          }
+        },
+        "rows": []
+      },
+      "firstAttempt": {
+        "journeys": 0,
+        "observations": 0,
+        "overall": {
+          "assessableWorkPerEligibleIndependentCheck": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "correctedRevisionsPerFirstCueOpportunity": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "deniedInputRecovery": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "completionAfterModeRecovery": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "falseNegativeScoring": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "unresolvedSubmissions": {
+            "numerator": 0,
+            "denominator": 0,
+            "unassessed": 0,
+            "rate": null,
+            "status": "unavailable"
+          },
+          "help": {
+            "unaided": 0,
+            "assistiveInputOnly": 0,
+            "instructionalHelp": 0,
+            "independent": 0,
+            "total": 0
+          }
+        },
+        "byGrade": {
+          "1": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "2": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "3": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "4": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "5": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "6": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "7": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "8": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "9": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "10": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "11": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "12": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "Pre-K": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "K": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          }
+        },
+        "bySubject": {
+          "art": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "coding": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "engineering": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "executive-function": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "geography": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "life": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "math": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "music": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "physical-education": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "reading": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "science": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "social": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "social-studies": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "speech": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "world-languages": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "writing": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          }
+        },
+        "byPlatform": {
+          "web": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "ios": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "android": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          }
+        },
+        "byMode": {
+          "tap": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "type": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "pen": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "voice": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "aac": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "switch": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "partner": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "look": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "draw": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          },
+          "ink": {
+            "assessableWorkPerEligibleIndependentCheck": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "correctedRevisionsPerFirstCueOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unaidedSuccessfulTransferPerFreshTransferOpportunity": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "deniedInputRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "completionAfterModeRecovery": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "falseNegativeScoring": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "unresolvedSubmissions": {
+              "numerator": 0,
+              "denominator": 0,
+              "unassessed": 0,
+              "rate": null,
+              "status": "unavailable"
+            },
+            "help": {
+              "unaided": 0,
+              "assistiveInputOnly": 0,
+              "instructionalHelp": 0,
+              "independent": 0,
+              "total": 0
+            }
+          }
+        },
+        "rows": []
+      }
+    },
+    "setAsideIndependentChecks": {
+      "practice_only": 0,
+      "early_observation": 0,
+      "access_limited": 0,
+      "instructional_help_given": 0,
+      "personal_reflection_skipped": 0,
+      "device_failure": 0,
+      "assessability_undetermined": 0,
+      "note": "Set aside, not failed. A skipped personal reflection, a device failure and access-limited work are never evidence of low ability."
+    },
+    "devices": {
+      "byDeviceClass": {
+        "browser": 0,
+        "physical": 0,
+        "simulator": 0
+      },
+      "deviceNotRecorded": 0,
+      "platformsWithNoVerifiedAttempt": [
+        "web",
+        "ios",
+        "android"
+      ],
+      "note": "A journey with no recorded device, and a platform with no verified attempt, are missing data. Their measures are unavailable; they are not zero."
+    },
+    "rehearsal": null
+  },
+  "cohortManifest": {
+    "supplied": false,
+    "synthetic": false,
+    "problems": [],
+    "approvedCohorts": 0,
+    "note": "An approval reference is reported as given. This tool cannot check that an approval exists or what it covers."
+  },
+  "cohorts": [],
+  "humanOutcomes": {
+    "status": "unmeasured",
+    "statement": "Human outcomes are UNMEASURED. No authorized educator or learner observation was supplied, so nothing is known here about where a learner stalls, whether they can explain a decision, whether they revise after one cue or whether they return successfully with an access aid.",
+    "authorizedRecords": 0,
+    "rehearsalRecords": 0,
+    "refused": []
+  }
+}

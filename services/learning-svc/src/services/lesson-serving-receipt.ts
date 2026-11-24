@@ -27,6 +27,15 @@
  * Scope: the serving mode is selected per PROCESS (env), not per tenant or
  * cohort — `scope.selection` says so. An isolated candidate is therefore a
  * separate environment; `AIVO_LESSON_CANDIDATE_ID` only labels its receipts.
+ *
+ * Build (C12): `scope.buildCommit` is the commit this process was built from
+ * (GIT_SHA, baked into the image; the same value `/health` reports as `sha`).
+ * The journey server-evidence exporter
+ * (scripts/release/journey-server-evidence-export.mjs) refuses a session whose
+ * receipt names another commit than the candidate manifest, so a session can
+ * be bound to a build from the database alone. It is null when the process
+ * does not know its commit, and absent on receipts written before the field
+ * existed; the exporter treats both as "build not recorded".
  */
 import { createHash } from "node:crypto";
 import { SCORER_VERSION } from "./domain-scorers.js";
@@ -45,6 +54,7 @@ import {
 export const LESSON_SERVING_DECISION_SCHEMA = "aivo.lesson-serving-decision/1";
 
 const CANDIDATE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@/+-]{0,159}$/;
+const BUILD_COMMIT_RE = /^[0-9a-f]{40}$/;
 
 export interface LessonServingDecisionReceipt {
   schema: typeof LESSON_SERVING_DECISION_SCHEMA;
@@ -72,6 +82,8 @@ export interface LessonServingDecisionReceipt {
     selection: "environment";
     environment: string | null;
     candidateId: string | null;
+    /** The full commit sha this process was built from, or null when it is not known. */
+    buildCommit: string | null;
     tenantRef: string;
     start: { mode: "lesson" | "homework"; tutorSlug: string };
   };
@@ -97,6 +109,12 @@ export function tenantRefOf(tenantId: string): string {
 function candidateIdFrom(env: EnvSource): string | null {
   const raw = env[LESSON_CANDIDATE_ID_ENV]?.trim();
   return raw && CANDIDATE_ID_RE.test(raw) ? raw : null;
+}
+
+/** The running build's commit: the value `/health` reports as `sha`, kept only when it is a full sha. */
+function buildCommitFrom(env: EnvSource): string | null {
+  const raw = (env.GIT_SHA || env.AGENT_BUILD_SHA || "").trim().toLowerCase();
+  return BUILD_COMMIT_RE.test(raw) ? raw : null;
 }
 
 export function buildLessonServingDecisionReceipt(input: {
@@ -137,6 +155,7 @@ export function buildLessonServingDecisionReceipt(input: {
       selection: "environment",
       environment: env.ENV ?? env.NODE_ENV ?? null,
       candidateId: candidateIdFrom(env),
+      buildCommit: buildCommitFrom(env),
       tenantRef: tenantRefOf(input.tenantId),
       start: input.start,
     },

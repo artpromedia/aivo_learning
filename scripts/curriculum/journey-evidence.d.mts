@@ -23,6 +23,10 @@ export declare const UI_STAGES: readonly string[];
 export declare const REQUIRED_PASSED_STAGES: readonly string[];
 export declare const SERVER_RESULTS: readonly string[];
 export declare const INELIGIBLE_REASONS: readonly string[];
+export declare const SERVER_WORK_STATUSES: readonly string[];
+export declare const SERVER_ASSISTANCE: readonly string[];
+export declare const INSTRUCTIONAL_ASSISTANCE: readonly string[];
+export declare const SERVING_DECISION_SCHEMA: "aivo.lesson-serving-decision/1";
 export declare const OBSERVATION_KINDS: readonly string[];
 export declare const REJECTION_REASONS: Readonly<Record<string, string>>;
 export declare const MEASURE_DEFINITIONS: Readonly<Record<string, Record<string, string>>>;
@@ -82,7 +86,7 @@ export interface JourneyEvidenceReport {
   schema: typeof EVIDENCE_REPORT_SCHEMA;
   verifiedAt: string;
   candidate: Record<string, unknown>;
-  provenance: { serverEvidence: "verified" | "not_verified"; reason: string | null; sessions: number };
+  provenance: { serverEvidence: "verified" | "not_verified"; reason: string | null; sessions: number; syntheticExport: boolean };
   denominator: { journeys: number; expected: number; complete: boolean };
   receipts: { read: number; acceptedLive: number; refusedNonLive: number; rejected: number; passesAwarded: number };
   totals: {
@@ -126,7 +130,8 @@ export declare function signServerEvidence<T extends object>(body: T, key: strin
 export declare function checkServerEvidence(
   doc: unknown,
   context: { key: string | null | undefined; candidate: Record<string, unknown> },
-): { verified: boolean; reason: string | null; sessions: Map<string, Record<string, unknown>> };
+): { verified: boolean; reason: string | null; synthetic: boolean; sessions: Map<string, Record<string, unknown>> };
+export declare function serverEvidenceProblems(body: unknown): string[];
 export declare function verifyJourneyEvidence(input: {
   platformRows: readonly Record<string, unknown>[];
   receipts: readonly unknown[];

@@ -1,0 +1,32 @@
+{
+  "contract": "aivo.lesson-check.v1",
+  "draftKey": "aivo-studio/1/synthetic-learner-scope-b/generated-step-2/synthetic-generation-pieces-0001/%5B%22served%22%2C%22synthetic-learner-scope-b%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-b-step-2%22%2C%22synthetic-profile-revision-b1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-pieces-0001%22%5D",
+  "check": {
+    "status": "matched",
+    "message": "Could someone who heard your two gains tell why you chose that plant? Add any missing unit or comparison."
+  },
+  "workReceipt": {
+    "contractVersion": "learner-work/v1",
+    "status": "independent",
+    "lessonSessionId": "synthetic-lesson-session-b",
+    "stepId": "synthetic-occurrence-b-step-2",
+    "binding": {
+      "itemKey": null,
+      "itemVersion": null,
+      "planVersion": 1
+    },
+    "revision": 1,
+    "workDigest": "sha256:e2920f2415ad6f471773e724ce5989db14f5a2b406d0afdb66859db6a434b778",
+    "stimulus": null,
+    "attemptKey": "synthetic-attempt-b-step-2-1",
+    "revisedFrom": null,
+    "countsTowardMastery": true,
+    "reasonCode": null,
+    "recordedAt": "2026-11-24T10:20:00.000Z",
+    "assistance": "none",
+    "inputMode": "type"
+  },
+  "transferOffered": true,
+  "replayed": false,
+  "revision": 1
+}

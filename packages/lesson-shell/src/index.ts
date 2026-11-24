@@ -57,6 +57,9 @@ export * from "./learner-work.js";
 export * from "./k-lesson-work.js";
 // homework-step/v1: the typed-homework step contract and its evidence receipt.
 export * from "./homework-step.js";
+// studio-practice-turn/v1: what a step of the compiled practice wrapper takes
+// and records (the learner's work, its ways out, a self-rating, a preference).
+export * from "./studio-practice-turn.js";
 // generated-activity/v1: the templates a generated lesson is built from, the
 // plan, the realizer and the check both the generator and the cache read run.
 export * from "./generated-activity.js";

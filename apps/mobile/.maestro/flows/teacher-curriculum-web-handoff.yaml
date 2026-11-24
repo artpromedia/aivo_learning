@@ -117,6 +117,22 @@ tags:
 - tapOn:
     text: "Use without an account.*"
     optional: true
+# Dismissing that first run hands control back to the app instead of loading
+# the URL (exact-release 45335766032: signin_fre_dismiss_button tapped, then
+# source-view in front). Chrome shows its first run once per device, so a
+# second open goes straight to the page. Skipped when Chrome is already up.
+- extendedWaitUntil:
+    visible:
+      id: "web-handoff-open"
+    timeout: 5000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "web-handoff-open"
+    commands:
+      - tapOn:
+          id: "web-handoff-open"
 - tapOn:
     text: "No thanks"
     optional: true

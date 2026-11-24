@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "aivo.lesson.v1",
+  "title": "Where did the hat go?",
+  "steps": [
+    {
+      "title": "Put the story together",
+      "goal": "Show what happened first, next, and last.",
+      "materials": [
+        "A gust blew Bea’s hat into a bush. Jo held the branches apart. Bea reached in and got her hat."
+      ],
+      "tool": "order",
+      "prompt": "Put the three parts in story order.",
+      "options": [
+        "Bea got her hat.",
+        "The wind took the hat.",
+        "Jo held the branches."
+      ],
+      "hint": "Think about where the hat was when Jo came to help.",
+      "feedback": "Tell the story from your tiles. Does each part lead to the next?",
+      "transfer": "Here is another story. A cart wheel stuck in mud. Luz pushed the cart. It rolled free. Show or tell the three parts in order.",
+      "access": "Ask your partner to read the story and each tile. You choose where each tile goes."
+    },
+    {
+      "title": "Tell it your way",
+      "goal": "Help a listener follow the whole story.",
+      "materials": [
+        "A gust blew Bea’s hat into a bush. Jo held the branches apart. Bea reached in and got her hat."
+      ],
+      "tool": "observe",
+      "prompt": "Tell or act out Bea’s story for a partner. Show all three parts in order.",
+      "options": [
+        "I told the story.",
+        "I acted out the story."
+      ],
+      "hint": "What happened to the hat before anyone could get it back?",
+      "feedback": "Tell it once more. Could your partner follow how the hat got back to Bea?",
+      "transfer": "Listen: A gate swung shut. Ren lifted its latch. The dog ran through. Tell or act out all three parts in order.",
+      "access": "Your partner may read the story again and describe the order you showed."
+    }
+  ]
+}

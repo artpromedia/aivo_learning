@@ -230,6 +230,7 @@ describe("@aivo/lesson-shell/client", () => {
       "studioCopyVariantFor",
       "studioCopyVariantRef",
       "studioPracticeFrameCopy",
+      "studioPracticeGuaranteeProblems",
       "studioPracticeLessonsCopy",
       "studioPracticePinnedLessonsCopy",
       "studioPracticeTemplateId",

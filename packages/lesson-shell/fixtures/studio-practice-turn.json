@@ -1,0 +1,1617 @@
+{
+  "note": "studio-practice-turn/v1 (C16). `compiled` is the practice lesson of one manifest row as the compiler produces it now (compare tests/fixtures/studio-practice-wrapper-before.json). `copy` is every learner-facing string the contract adds. `replay` runs each case through the shared reader and the shared receipt classifier: what was sent, how it was read, the stored verdict block, the verdict stamp and the receipt. Synthetic work only.",
+  "contractVersion": "studio-practice-turn/v1",
+  "workContract": "learner-work/v1",
+  "entry": {
+    "tutor": "nova",
+    "kind": "area_model",
+    "skillId": "ccss-math.3.MD.C.5",
+    "gradeBand": "3"
+  },
+  "compiled": {
+    "id": "nova.studio-practice.area_model.v1",
+    "tutorSlug": "nova",
+    "version": 1,
+    "skillCode": "SP.area_model",
+    "graphSkillIds": [
+      "ccss-math.3.MD.C.5"
+    ],
+    "evidenceRole": "practice_only",
+    "difficultyBand": "on_grade",
+    "gradeBand": "3",
+    "studioPractice": {
+      "kind": "area_model",
+      "version": 1
+    },
+    "lesson": {
+      "title": "What area means",
+      "objective": "Tell how much flat space a shape takes up by covering it with same-size squares.",
+      "why": "Nova shows it first, so you always know how to start.",
+      "already": [],
+      "byEnd": "You'll have watched one, tried one together and tried one your own way.",
+      "skillCode": "SP.area_model",
+      "steps": [
+        {
+          "id": "sp-ready",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "",
+          "hints": []
+        },
+        {
+          "id": "sp-checkin",
+          "stage": "ready",
+          "kind": "checkin",
+          "purpose": "entry_check",
+          "prompt": "Before we start, how does this one feel?",
+          "choices": [
+            {
+              "t": "Ready to try",
+              "e": "💪"
+            },
+            {
+              "t": "A little unsure",
+              "e": "🤔"
+            },
+            {
+              "t": "Brand new to me",
+              "e": "🌱"
+            }
+          ],
+          "hints": [],
+          "brainWhy": "Any answer is fine. It helps Nova choose where to start."
+        },
+        {
+          "id": "sp-model",
+          "stage": "learn",
+          "kind": "teach",
+          "purpose": "teaching",
+          "objectiveRole": "target",
+          "title": "What area means",
+          "prompt": "Watch Nova work one through. Then you try one together.",
+          "chunks": [
+            "I can tell how much flat space a shape takes up by covering it with same-size squares.",
+            "First Nova shows one example, a step at a time.",
+            "Then you try one with help, and one more by yourself."
+          ],
+          "hints": [],
+          "brainWhy": "Seeing it done first makes your own try easier."
+        },
+        {
+          "id": "sp-together",
+          "stage": "guided",
+          "kind": "checkin",
+          "purpose": "reflection",
+          "prompt": "You tried one with Nova. How did it go?",
+          "choices": [
+            {
+              "t": "I did it",
+              "e": "✅"
+            },
+            {
+              "t": "I used a hint",
+              "e": "💡"
+            },
+            {
+              "t": "I want to see it again",
+              "e": "🔁"
+            }
+          ],
+          "hints": [],
+          "brainWhy": "This is practice. Nothing here is scored.",
+          "practiceTurn": {
+            "contractVersion": "studio-practice-turn/v1",
+            "role": "self_rating",
+            "evidence": "practice",
+            "independentCheck": null
+          }
+        },
+        {
+          "id": "sp-try",
+          "stage": "practice",
+          "kind": "teach",
+          "purpose": "practice",
+          "objectiveRole": "target",
+          "title": "Your turn, your way",
+          "prompt": "Now try it once more, your own way.",
+          "chunks": [
+            "I can tell how much flat space a shape takes up by covering it with same-size squares.",
+            "You can use paper, objects, your voice or the screen.",
+            "Take your time. Ask for help if you want it."
+          ],
+          "hints": [],
+          "brainWhy": "Trying it your own way is how it starts to stick.",
+          "practiceTurn": {
+            "contractVersion": "studio-practice-turn/v1",
+            "role": "independent_try",
+            "evidence": "practice",
+            "work": {
+              "contractVersion": "learner-work/v1",
+              "surfaceId": "sp-try:work",
+              "forms": [
+                "draft",
+                "explanation",
+                "action",
+                "observation"
+              ],
+              "partKinds": [
+                "typed_step",
+                "edit",
+                "placement",
+                "selection",
+                "artifact",
+                "capture_denied",
+                "observation"
+              ],
+              "modes": [
+                "tap",
+                "type",
+                "pen",
+                "voice",
+                "aac",
+                "switch",
+                "partner",
+                "look",
+                "draw",
+                "ink"
+              ],
+              "keyboardOperable": true,
+              "starter": {
+                "contractVersion": "learner-work/v1",
+                "parts": [
+                  {
+                    "kind": "typed_step",
+                    "id": "my-try",
+                    "text": "I tried it by"
+                  }
+                ]
+              },
+              "actions": {
+                "surfaceId": "sp-try:way-out",
+                "options": [
+                  {
+                    "id": "practiced_offscreen",
+                    "label": "I did it away from the screen"
+                  },
+                  {
+                    "id": "defer",
+                    "label": "Not now"
+                  }
+                ]
+              },
+              "observation": {
+                "surfaceId": "sp-try:observation",
+                "levels": [
+                  "independent",
+                  "prompted",
+                  "partner_assisted",
+                  "not_observed",
+                  "declined"
+                ],
+                "observer": "adult"
+              },
+              "skip": true
+            },
+            "independentCheck": null
+          }
+        },
+        {
+          "id": "sp-show",
+          "stage": "show",
+          "kind": "checkin",
+          "purpose": "reflection",
+          "prompt": "How did your own try go?",
+          "choices": [
+            {
+              "t": "It worked",
+              "e": "🌟"
+            },
+            {
+              "t": "Part of it worked",
+              "e": "🧩"
+            },
+            {
+              "t": "I'd like another go",
+              "e": "🔁"
+            }
+          ],
+          "hints": [],
+          "brainWhy": "This is practice. Nothing here is scored.",
+          "practiceTurn": {
+            "contractVersion": "studio-practice-turn/v1",
+            "role": "self_rating",
+            "evidence": "practice",
+            "independentCheck": null
+          }
+        },
+        {
+          "id": "sp-reflect",
+          "stage": "reflect",
+          "kind": "exit",
+          "purpose": "reflection",
+          "prompt": "What would help most next time?",
+          "choices": [
+            {
+              "t": "Another one like this",
+              "e": "🔁"
+            },
+            {
+              "t": "Something a bit harder",
+              "e": "⛰️"
+            },
+            {
+              "t": "A slower walk-through",
+              "e": "🐢"
+            }
+          ],
+          "hints": [],
+          "masteryDelta": 0,
+          "practiceTurn": {
+            "contractVersion": "studio-practice-turn/v1",
+            "role": "exit_preference",
+            "evidence": "practice",
+            "independentCheck": null
+          },
+          "feedbackRight": "Thanks. Nova will use that to plan what comes next.",
+          "brainWhy": "Nova uses your answer to plan what comes next."
+        }
+      ],
+      "nextUp": "More practice like this, whenever you're ready",
+      "homeworkTie": null
+    }
+  },
+  "copy": {
+    "contractVersion": "studio-practice-turn/v1",
+    "stepId": "sp-try",
+    "starter": "I tried it by",
+    "actions": [
+      {
+        "id": "practiced_offscreen",
+        "label": "I did it away from the screen"
+      },
+      {
+        "id": "defer",
+        "label": "Not now"
+      }
+    ],
+    "cues": [
+      {
+        "id": "sp-cue.work-received",
+        "text": "Your try is saved. Look at it next to the example. Pick one part you want to keep."
+      },
+      {
+        "id": "sp-cue.starter-unchanged",
+        "text": "These are still the starting words. Add your own idea, or pick another way to finish."
+      },
+      {
+        "id": "sp-cue.practiced-offscreen",
+        "text": "You tried it away from the screen. Next time, you can show one part of it here."
+      },
+      {
+        "id": "sp-cue.deferred",
+        "text": "You can come back to this try when you are ready."
+      },
+      {
+        "id": "sp-cue.observed",
+        "text": "An adult shared what they saw. Next, say how the try went for you."
+      },
+      {
+        "id": "sp-cue.not-observed",
+        "text": "Nothing was noted this time. You can show your try here, or do it away from the screen."
+      },
+      {
+        "id": "sp-cue.acknowledged",
+        "text": "Next, say how your own try went."
+      }
+    ]
+  },
+  "reasonCodes": {
+    "work_received": "practice_work_received",
+    "starter_unchanged": "practice_starter_unchanged",
+    "practiced_offscreen": "practice_offscreen_self_report",
+    "deferred": "practice_deferred",
+    "observed": "practice_adult_observation",
+    "not_observed": "practice_not_observed",
+    "observation_declined": "practice_observation_declined",
+    "acknowledged": "practice_acknowledged",
+    "self_rating_recorded": "practice_self_rating",
+    "preference_recorded": "practice_exit_preference"
+  },
+  "replay": [
+    {
+      "name": "ink-artifact",
+      "covers": "a genuine artifact",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "responseMode": "draw",
+        "parts": [
+          {
+            "kind": "artifact",
+            "id": "my-drawing",
+            "ref": {
+              "kind": "ink",
+              "scratchPadSessionId": "pad-synthetic",
+              "artifactId": "art-synthetic",
+              "artifactRevision": 1
+            },
+            "interpretation": {
+              "status": "confirmed",
+              "text": "three rows of four squares"
+            }
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "work_received",
+        "advance": true,
+        "form": "draft",
+        "observation": null,
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "work_received",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "draft",
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.work-received",
+          "text": "Your try is saved. Look at it next to the example. Pick one part you want to keep."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_work_received",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_work_received"
+      }
+    },
+    {
+      "name": "typed-explanation",
+      "covers": "a genuine artifact (a short explanation)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "responseMode": "type",
+        "parts": [
+          {
+            "kind": "typed_step",
+            "id": "why",
+            "text": "I counted the squares in one row and added the rows."
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "work_received",
+        "advance": true,
+        "form": "explanation",
+        "observation": null,
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "work_received",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "explanation",
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.work-received",
+          "text": "Your try is saved. Look at it next to the example. Pick one part you want to keep."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_work_received",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_work_received"
+      }
+    },
+    {
+      "name": "edited-starter",
+      "covers": "a genuine artifact (the learner's own draft)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "edit",
+            "id": "my-edit",
+            "targetId": "my-try",
+            "text": "I tried it by drawing rows of squares."
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "work_received",
+        "advance": true,
+        "form": "draft",
+        "observation": null,
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "work_received",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "draft",
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.work-received",
+          "text": "Your try is saved. Look at it next to the example. Pick one part you want to keep."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_work_received",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_work_received"
+      }
+    },
+    {
+      "name": "directed-action",
+      "covers": "a genuine artifact (a directed action)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "responseMode": "tap",
+        "parts": [
+          {
+            "kind": "placement",
+            "id": "tiles",
+            "surfaceId": "sp-try:work",
+            "operations": [
+              {
+                "kind": "place",
+                "objectId": "tile-1",
+                "targetId": "row-1"
+              }
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "work_received",
+        "advance": true,
+        "form": "action",
+        "observation": null,
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "work_received",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "action",
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.work-received",
+          "text": "Your try is saved. Look at it next to the example. Pick one part you want to keep."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_work_received",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_work_received"
+      }
+    },
+    {
+      "name": "unchanged-starter",
+      "covers": "an unchanged starter",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "typed_step",
+            "id": "my-try",
+            "text": "I tried it by"
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "starter_unchanged",
+        "advance": false,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "starter_unchanged",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.starter-unchanged",
+          "text": "These are still the starting words. Add your own idea, or pick another way to finish."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_starter_unchanged",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_starter_unchanged"
+      }
+    },
+    {
+      "name": "starter-respaced",
+      "covers": "an unchanged starter (spacing and case only)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "typed_step",
+            "id": "my-try",
+            "text": "  I TRIED IT BY  "
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "starter_unchanged",
+        "advance": false,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "starter_unchanged",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.starter-unchanged",
+          "text": "These are still the starting words. Add your own idea, or pick another way to finish."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_starter_unchanged",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_starter_unchanged"
+      }
+    },
+    {
+      "name": "empty-envelope",
+      "covers": "an unchanged starter (nothing sent)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "starter_unchanged",
+        "advance": false,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "starter_unchanged",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.starter-unchanged",
+          "text": "These are still the starting words. Add your own idea, or pick another way to finish."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_starter_unchanged",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_starter_unchanged"
+      }
+    },
+    {
+      "name": "paper-self-report",
+      "covers": "a paper self-report",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "typed_step",
+            "id": "my-try",
+            "text": "I tried it by"
+          },
+          {
+            "kind": "selection",
+            "id": "way-out",
+            "surfaceId": "sp-try:way-out",
+            "ids": [
+              "practiced_offscreen"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "practiced_offscreen",
+        "advance": true,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "practiced_offscreen",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.practiced-offscreen",
+          "text": "You tried it away from the screen. Next time, you can show one part of it here."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_offscreen_self_report",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_offscreen_self_report"
+      }
+    },
+    {
+      "name": "paper-work-shown",
+      "covers": "a paper self-report (with the work shown by reference)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "responseMode": "pen",
+        "parts": [
+          {
+            "kind": "artifact",
+            "id": "paper",
+            "ref": {
+              "kind": "ink",
+              "scratchPadSessionId": "pad-synthetic",
+              "artifactId": "art-synthetic",
+              "artifactRevision": 1
+            },
+            "interpretation": {
+              "status": "confirmed",
+              "text": null
+            }
+          },
+          {
+            "kind": "selection",
+            "id": "way-out",
+            "surfaceId": "sp-try:way-out",
+            "ids": [
+              "practiced_offscreen"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "work_received",
+        "advance": true,
+        "form": "draft",
+        "observation": null,
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "work_received",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "draft",
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.work-received",
+          "text": "Your try is saved. Look at it next to the example. Pick one part you want to keep."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_work_received",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_work_received"
+      }
+    },
+    {
+      "name": "aac-symbols",
+      "covers": "AAC input",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "responseMode": "aac",
+        "parts": [
+          {
+            "kind": "selection",
+            "id": "aac-board",
+            "surfaceId": "sp-try:work",
+            "ids": [
+              "symbol:first",
+              "symbol:count",
+              "symbol:rows"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "work_received",
+        "advance": true,
+        "form": "action",
+        "observation": null,
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "work_received",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "action",
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.work-received",
+          "text": "Your try is saved. Look at it next to the example. Pick one part you want to keep."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_work_received",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_work_received"
+      }
+    },
+    {
+      "name": "skip-disposition",
+      "covers": "a skip",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "skipped",
+        "parts": [
+          {
+            "kind": "typed_step",
+            "id": "my-try",
+            "text": "I tried it by"
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "deferred",
+        "advance": true,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "deferred",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.deferred",
+          "text": "You can come back to this try when you are ready."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_deferred",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "skipped",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_deferred"
+      }
+    },
+    {
+      "name": "skip-not-now",
+      "covers": "a skip (the explicit not-now action)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "selection",
+            "id": "way-out",
+            "surfaceId": "sp-try:way-out",
+            "ids": [
+              "defer"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "deferred",
+        "advance": true,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "deferred",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.deferred",
+          "text": "You can come back to this try when you are ready."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_deferred",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "skipped",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_deferred"
+      }
+    },
+    {
+      "name": "saved-then-acknowledged",
+      "covers": "a retry after save (a client that sends no work settles the saved draft)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": null,
+      "saved": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "typed_step",
+            "id": "why",
+            "text": "I counted the squares in one row and added the rows."
+          }
+        ],
+        "stimulus": null
+      },
+      "reading": {
+        "role": "independent_try",
+        "status": "work_received",
+        "advance": true,
+        "form": "explanation",
+        "observation": null,
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "work_received",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "explanation",
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.work-received",
+          "text": "Your try is saved. Look at it next to the example. Pick one part you want to keep."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_work_received",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_work_received"
+      }
+    },
+    {
+      "name": "saved-starter-then-acknowledged",
+      "covers": "an old client (a saved starter does not block the acknowledgement)",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": null,
+      "saved": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "typed_step",
+            "id": "my-try",
+            "text": "I tried it by"
+          }
+        ],
+        "stimulus": null
+      },
+      "reading": {
+        "role": "independent_try",
+        "status": "acknowledged",
+        "advance": true,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "acknowledged",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.acknowledged",
+          "text": "Next, say how your own try went."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_acknowledged",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_acknowledged"
+      }
+    },
+    {
+      "name": "plain-acknowledgement",
+      "covers": "an old client",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": null,
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "acknowledged",
+        "advance": true,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "acknowledged",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": {
+          "id": "sp-cue.acknowledged",
+          "text": "Next, say how your own try went."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_acknowledged",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_acknowledged"
+      }
+    },
+    {
+      "name": "adult-observation-independent",
+      "covers": "an authorized observation",
+      "role": "independent_try",
+      "submittedBy": "adult",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "responseMode": "partner",
+        "parts": [
+          {
+            "kind": "selection",
+            "id": "seen",
+            "surfaceId": "sp-try:observation",
+            "ids": [
+              "independent"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "observed",
+        "advance": true,
+        "form": "observation",
+        "observation": "independent",
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "observed",
+        "disposition": "observed",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "observation",
+        "observation": "independent",
+        "feedbackCue": {
+          "id": "sp-cue.observed",
+          "text": "An adult shared what they saw. Next, say how the try went for you."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_adult_observation",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "supported",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_adult_observation"
+      }
+    },
+    {
+      "name": "adult-observation-prompted",
+      "covers": "an authorized observation",
+      "role": "independent_try",
+      "submittedBy": "adult",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "selection",
+            "id": "seen",
+            "surfaceId": "sp-try:observation",
+            "ids": [
+              "prompted"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "observed",
+        "advance": true,
+        "form": "observation",
+        "observation": "prompted",
+        "workKept": true
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "observed",
+        "disposition": "observed",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": "observation",
+        "observation": "prompted",
+        "feedbackCue": {
+          "id": "sp-cue.observed",
+          "text": "An adult shared what they saw. Next, say how the try went for you."
+        },
+        "returnedWork": {
+          "revision": 1,
+          "workDigest": "sha256:<digest of the kept work>"
+        },
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_adult_observation",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "supported",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_adult_observation"
+      }
+    },
+    {
+      "name": "adult-not-observed",
+      "covers": "an authorized observation (nothing seen)",
+      "role": "independent_try",
+      "submittedBy": "adult",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "selection",
+            "id": "seen",
+            "surfaceId": "sp-try:observation",
+            "ids": [
+              "not_observed"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "not_observed",
+        "advance": false,
+        "form": null,
+        "observation": "not_observed",
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "not_observed",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": "not_observed",
+        "feedbackCue": {
+          "id": "sp-cue.not-observed",
+          "text": "Nothing was noted this time. You can show your try here, or do it away from the screen."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_not_observed",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_not_observed"
+      }
+    },
+    {
+      "name": "adult-observation-declined",
+      "covers": "an authorized observation (declined, never a miss)",
+      "role": "independent_try",
+      "submittedBy": "adult",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "selection",
+            "id": "seen",
+            "surfaceId": "sp-try:observation",
+            "ids": [
+              "declined"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "independent_try",
+        "status": "observation_declined",
+        "advance": false,
+        "form": null,
+        "observation": "declined",
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "independent_try",
+        "status": "observation_declined",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": "declined",
+        "feedbackCue": {
+          "id": "sp-cue.not-observed",
+          "text": "Nothing was noted this time. You can show your try here, or do it away from the screen."
+        },
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_observation_declined",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_observation_declined"
+      }
+    },
+    {
+      "name": "learner-claims-observation",
+      "covers": "an observation is accepted only from an adult",
+      "role": "independent_try",
+      "submittedBy": "learner",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "selection",
+            "id": "seen",
+            "surfaceId": "sp-try:observation",
+            "ids": [
+              "independent"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "refused": {
+        "status": 403,
+        "error": "practice_observation_requires_adult"
+      }
+    },
+    {
+      "name": "observation-off-the-ladder",
+      "covers": "an observation names a level on the ladder",
+      "role": "independent_try",
+      "submittedBy": "adult",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "selection",
+            "id": "seen",
+            "surfaceId": "sp-try:observation",
+            "ids": [
+              "mastered"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "refused": {
+        "status": 409,
+        "error": "practice_observation_invalid"
+      }
+    },
+    {
+      "name": "self-rating",
+      "covers": "self-rating creates no checked attempt",
+      "role": "self_rating",
+      "submittedBy": "learner",
+      "submitted": null,
+      "saved": null,
+      "reading": {
+        "role": "self_rating",
+        "status": "self_rating_recorded",
+        "advance": true,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "self_rating",
+        "status": "self_rating_recorded",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": null,
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_self_rating",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_self_rating"
+      }
+    },
+    {
+      "name": "self-rating-with-work-attached",
+      "covers": "self-rating creates no checked attempt (whatever rides with it)",
+      "role": "self_rating",
+      "submittedBy": "adult",
+      "submitted": {
+        "contractVersion": "learner-work/v1",
+        "disposition": "response",
+        "parts": [
+          {
+            "kind": "typed_step",
+            "id": "why",
+            "text": "It worked."
+          },
+          {
+            "kind": "selection",
+            "id": "seen",
+            "surfaceId": "sp-try:observation",
+            "ids": [
+              "independent"
+            ]
+          }
+        ],
+        "stimulus": null
+      },
+      "saved": null,
+      "reading": {
+        "role": "self_rating",
+        "status": "self_rating_recorded",
+        "advance": true,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "self_rating",
+        "status": "self_rating_recorded",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": null,
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_self_rating",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_self_rating"
+      }
+    },
+    {
+      "name": "exit-preference",
+      "covers": "the exit preference",
+      "role": "exit_preference",
+      "submittedBy": "learner",
+      "submitted": null,
+      "saved": null,
+      "reading": {
+        "role": "exit_preference",
+        "status": "preference_recorded",
+        "advance": true,
+        "form": null,
+        "observation": null,
+        "workKept": false
+      },
+      "verdict": {
+        "contractVersion": "studio-practice-turn/v1",
+        "role": "exit_preference",
+        "status": "preference_recorded",
+        "disposition": "practice",
+        "evidence": "practice",
+        "checked": false,
+        "countsTowardMastery": false,
+        "form": null,
+        "observation": null,
+        "feedbackCue": null,
+        "returnedWork": null,
+        "independentCheck": null
+      },
+      "stamp": {
+        "validity": "unscored",
+        "reasonCode": "practice_exit_preference",
+        "countsTowardMastery": false
+      },
+      "receipt": {
+        "status": "unassessed",
+        "countsTowardMastery": false,
+        "reasonCode": "practice_exit_preference"
+      }
+    }
+  ]
+}

@@ -417,8 +417,13 @@ export type LearnerWorkEvidenceOutcome = (typeof LEARNER_WORK_EVIDENCE_OUTCOMES)
 
 /** Reasons of a `submitted` receipt whose work is waiting to be read. */
 export const LEARNER_WORK_REVIEW_PENDING_REASONS = ["adult_review_pending", "outside_rubric_review", "rubric_review_pending", "scorer_unavailable"] as const;
-/** Reasons of a `supported` receipt that is an observation record, not the learner's scored answer. */
-export const LEARNER_WORK_OBSERVATION_REASONS = ["adult_observation", "partner_observation"] as const;
+/**
+ * Reasons of a `supported` receipt that is an observation record, not the
+ * learner's scored answer: the evidence adapter's two, the studio practice
+ * try's (`practice_adult_observation`) and the lesson studio's
+ * (`assisted_observation`).
+ */
+export const LEARNER_WORK_OBSERVATION_REASONS = ["adult_observation", "partner_observation", "practice_adult_observation", "assisted_observation"] as const;
 /** Reasons of an `unassessed` receipt that asks the learner for something readable. */
 export const LEARNER_WORK_CLARIFICATION_REASONS = [
   "blank_response",
@@ -430,7 +435,7 @@ export const LEARNER_WORK_CLARIFICATION_REASONS = [
 ] as const;
 /** Reasons of an `unassessed` receipt where the route, not the learner, was the problem. */
 export const LEARNER_WORK_ACCESS_REASONS = ["capture_denied", "required_support_unavailable"] as const;
-/** Reasons of an `unassessed` receipt that is practice by design. */
+/** Reasons of an `unassessed` receipt that is practice by design (plus every `practice_` reason of a studio practice step). */
 export const LEARNER_WORK_PRACTICE_REASONS = ["practice_only", "studio_practice", "ungraded_step"] as const;
 
 const oneOf = (list: readonly string[], value: string | null | undefined): boolean => typeof value === "string" && list.includes(value);
@@ -451,7 +456,8 @@ export function learnerWorkEvidenceOutcome(receipt: { status: LearnerWorkStatus;
     default:
       if (oneOf(LEARNER_WORK_CLARIFICATION_REASONS, reason)) return "clarification_requested";
       if (oneOf(LEARNER_WORK_ACCESS_REASONS, reason)) return "non_assessable_access";
-      return oneOf(LEARNER_WORK_PRACTICE_REASONS, reason) ? "practice" : "not_assessed";
+      // studio-practice-turn/v1 stamps every outcome of a practice step with a `practice_` reason.
+      return oneOf(LEARNER_WORK_PRACTICE_REASONS, reason) || (reason ?? "").startsWith("practice_") ? "practice" : "not_assessed";
   }
 }
 

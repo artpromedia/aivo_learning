@@ -1,0 +1,92 @@
+{
+  "contract": "aivo.lesson-delivery.v1",
+  "stepIndex": 0,
+  "evidence": "practice",
+  "stepKey": "aivo-studio/1/synthetic-learner-scope-a/generated-step-1/synthetic-generation-table-0001/%5B%22served%22%2C%22synthetic-learner-scope-a%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-a-step-1%22%2C%22synthetic-profile-revision-a1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-table-0001%22%5D",
+  "delivery": {
+    "learnerKey": "synthetic-learner-scope-a",
+    "assignmentId": "synthetic-assignment-plant-growth",
+    "occurrenceId": "synthetic-occurrence-a-step-1",
+    "profileRevision": "synthetic-profile-revision-a1",
+    "objectiveId": "synthetic-objective-plant-growth",
+    "objectiveVersion": "1",
+    "rubricId": "synthetic-rubric-plant-growth",
+    "rubricVersion": "1",
+    "generationId": "synthetic-generation-table-0001",
+    "studio": {
+      "id": "generated-step-1",
+      "version": "synthetic-generation-table-0001",
+      "instanceKey": "[\"served\",\"synthetic-learner-scope-a\",\"synthetic-assignment-plant-growth\",\"synthetic-occurrence-a-step-1\",\"synthetic-profile-revision-a1\",\"synthetic-objective-plant-growth\",\"1\",\"synthetic-rubric-plant-growth\",\"1\",\"synthetic-generation-table-0001\"]",
+      "served": {
+        "learnerKey": "synthetic-learner-scope-a",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-a-step-1",
+        "profileRevision": "synthetic-profile-revision-a1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "generationId": "synthetic-generation-table-0001"
+      },
+      "grade": "4",
+      "subject": "Mathematics",
+      "slug": "math",
+      "skill": "synthetic-objective-plant-growth",
+      "title": "Represent each change",
+      "goal": "Find growth over the same four days.",
+      "stimulus": [
+        "Monday and Friday are measurements of the same plants. All heights are in centimetres."
+      ],
+      "tool": "model",
+      "label": "Set each counter to the centimetres that plant grew from Monday to Friday. Record your counts.",
+      "options": [
+        {
+          "id": "p1",
+          "label": "Mint growth (cm)"
+        },
+        {
+          "id": "p2",
+          "label": "Basil growth (cm)"
+        }
+      ],
+      "hint": "Trace one row. Which two heights belong to the same plant?",
+      "feedback": "Check each count against the distance from its Monday height to its Friday height.",
+      "transfer": "Next week mint goes from 10 to 12 cm; basil goes from 11 to 16 cm. Show the change for each plant and say which grew more.",
+      "access": "Follow one table row at a time. Adjust each labeled counter before recording.",
+      "table": {
+        "caption": "Plant height, in centimetres",
+        "rows": [
+          [
+            "Plant",
+            "Monday",
+            "Friday"
+          ],
+          [
+            "Mint",
+            "6",
+            "10"
+          ],
+          [
+            "Basil",
+            "8",
+            "11"
+          ]
+        ]
+      }
+    },
+    "allowedModes": [
+      "manipulate",
+      "type"
+    ],
+    "presentation": {
+      "chunkSize": 2,
+      "readAloud": false,
+      "reducedMotion": false,
+      "focusMode": false,
+      "inputModes": [
+        "manipulate",
+        "type"
+      ]
+    }
+  }
+}

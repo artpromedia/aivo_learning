@@ -1,0 +1,211 @@
+{
+  "version": "v1",
+  "notice": "Versioned example of the aivo.lesson.v1 studio wire contract. Built by services/learning-svc/scripts/lesson-studio-fixtures.ts from the authoring kit's growth-table and growth-pieces examples, which are authored fixtures and not model output. Every identifier and learner entry is synthetic. No model was called and no review took place.",
+  "fixtures": [
+    {
+      "file": "growth-table.sequence.json",
+      "document": "lessonSequenceDocument",
+      "about": "The accepted sequence built from the kit's growth-table example."
+    },
+    {
+      "file": "growth-table.delivery.step-1.json",
+      "document": "lessonDeliveryDocument",
+      "about": "Step 1 of the growth-table sequence, resolved."
+    },
+    {
+      "file": "growth-table.delivery.step-2.json",
+      "document": "lessonDeliveryDocument",
+      "about": "Step 2 of the growth-table sequence, resolved."
+    },
+    {
+      "file": "growth-pieces.sequence.json",
+      "document": "lessonSequenceDocument",
+      "about": "The accepted sequence built from the kit's growth-pieces example."
+    },
+    {
+      "file": "growth-pieces.delivery.step-1.json",
+      "document": "lessonDeliveryDocument",
+      "about": "Step 1 of the growth-pieces sequence, resolved."
+    },
+    {
+      "file": "growth-pieces.delivery.step-2.json",
+      "document": "lessonDeliveryDocument",
+      "about": "Step 2 of the growth-pieces sequence, resolved."
+    },
+    {
+      "file": "delivery.request.json",
+      "document": "lessonDeliveryRequest",
+      "about": "Resolve step 1 of the growth-table sequence."
+    },
+    {
+      "file": "journey.load.request.json",
+      "document": "lessonJourneyLoadRequest",
+      "about": "journey.load for the growth-table sequence."
+    },
+    {
+      "file": "journey.before.json",
+      "document": "lessonJourneyDocument",
+      "about": "The cursor before any work: step 1, nothing saved."
+    },
+    {
+      "file": "work.load.request.json",
+      "document": "lessonWorkLoadRequest",
+      "about": "ports.load for step 1."
+    },
+    {
+      "file": "work.load.empty.response.json",
+      "document": "lessonWorkDocument",
+      "about": "Nothing is saved for step 1 yet."
+    },
+    {
+      "file": "work.save.request.json",
+      "document": "lessonWorkSaveRequest",
+      "about": "ports.save for step 1: two counters set, not yet recorded."
+    },
+    {
+      "file": "work.save.response.json",
+      "document": "lessonWorkSaveResponse",
+      "about": "The save is acknowledged as revision 1."
+    },
+    {
+      "file": "check.practice.request.json",
+      "document": "lessonCheckRequest",
+      "about": "ports.check for step 1 after the counts were recorded and saved as revision 2."
+    },
+    {
+      "file": "check.practice.response.json",
+      "document": "lessonCheckResponse",
+      "about": "A practice outcome: kept, not assessed."
+    },
+    {
+      "file": "journey.advance.request.json",
+      "document": "lessonJourneyAdvanceRequest",
+      "about": "journey.advance from step 1 after its check."
+    },
+    {
+      "file": "journey.during.json",
+      "document": "lessonJourneyDocument",
+      "about": "The cursor during the sequence: step 1 checked, now on step 2."
+    },
+    {
+      "file": "check.revise.request.json",
+      "document": "lessonCheckRequest",
+      "about": "ports.check for step 2, first attempt, saved as revision 1."
+    },
+    {
+      "file": "check.revise.response.json",
+      "document": "lessonCheckResponse",
+      "about": "The attempt is recorded and the cue asks for a revision. No fresh task yet."
+    },
+    {
+      "file": "check.pending-review.request.json",
+      "document": "lessonCheckRequest",
+      "about": "ports.check for step 2 after the learner revised and saved revision 2."
+    },
+    {
+      "file": "check.pending-review.response.json",
+      "document": "lessonCheckResponse",
+      "about": "A pending-review outcome: the revised work waits for a reviewer."
+    },
+    {
+      "file": "work.save.transfer.request.json",
+      "document": "lessonWorkSaveRequest",
+      "about": "ports.save for step 2 with the fresh task answered."
+    },
+    {
+      "file": "work.save.transfer.response.json",
+      "document": "lessonWorkSaveResponse",
+      "about": "The fresh response is saved as revision 3. It is a draft: saving it scores nothing."
+    },
+    {
+      "file": "journey.after.json",
+      "document": "lessonJourneyDocument",
+      "about": "The cursor after the last step: complete."
+    },
+    {
+      "file": "work.load.resume.response.json",
+      "document": "lessonWorkDocument",
+      "about": "ports.load for step 2 on another device: the saved session, and the receipt of the checked work."
+    },
+    {
+      "file": "check.independent.request.json",
+      "document": "lessonCheckRequest",
+      "about": "ports.check for step 2 of the growth-pieces sequence."
+    },
+    {
+      "file": "check.independent.response.json",
+      "document": "lessonCheckResponse",
+      "about": "An independent outcome: the server verified the saved work and recorded no help."
+    },
+    {
+      "file": "error.lesson_generation_unavailable.json",
+      "document": "lessonError",
+      "about": "HTTP 503. No accepted generation exists yet for this occurrence and one could not be produced now. Nothing was started, saved or scored."
+    },
+    {
+      "file": "error.lesson_generation_paused.json",
+      "document": "lessonError",
+      "about": "HTTP 503. Generation is paused by the operator. No generation was attempted. An occurrence that already has an accepted generation still opens."
+    },
+    {
+      "file": "error.lesson_generation_withheld.json",
+      "document": "lessonError",
+      "about": "HTTP 503. A lesson was produced or stored for this occurrence and is not served: it failed validation, the plan check or review, or the stored copy failed its integrity check. Retrying the request does not change that."
+    },
+    {
+      "file": "error.stale_generation.json",
+      "document": "lessonError",
+      "about": "HTTP 409. The request names a generation this occurrence no longer serves; a newer accepted generation exists. Work saved against the older generation is kept against it."
+    },
+    {
+      "file": "error.generation_not_found.json",
+      "document": "lessonError",
+      "about": "HTTP 404. No generation with this identity belongs to this learner's occurrence. A generation that belongs to someone else answers exactly the same way."
+    },
+    {
+      "file": "error.stale_cursor.json",
+      "document": "lessonError",
+      "about": "HTTP 409. The request is about a step the journey is not on, or a step that is not in this generation. Nothing was changed."
+    },
+    {
+      "file": "error.stale_work_revision.json",
+      "document": "lessonError",
+      "about": "HTTP 409. The saved work has moved on from baseRevision (another device or tab saved). The stored work is returned; nothing was overwritten."
+    },
+    {
+      "file": "error.work_interpretation_unconfirmed.json",
+      "document": "lessonError",
+      "about": "HTTP 409. The work includes a reading of ink, speech or a photo that the learner has not confirmed. It can be saved; it cannot be checked."
+    },
+    {
+      "file": "error.work_artifact_not_authorized.json",
+      "document": "lessonError",
+      "about": "HTTP 403. The work refers to an artifact this learner's session does not own. Nothing was saved."
+    },
+    {
+      "file": "error.response_mode_not_permitted.json",
+      "document": "lessonError",
+      "about": "HTTP 422. The work was given in a mode this learner's approved plan does not include for this step. Nothing was saved or scored."
+    },
+    {
+      "file": "error.asset_unavailable.json",
+      "document": "lessonError",
+      "about": "HTTP 503. A picture, recording or instrument the step needs cannot be served now (the alias is no longer bound, or playback is unavailable). The step is held; it is never shown without the resource."
+    },
+    {
+      "file": "error.profile_revision_changed.json",
+      "document": "lessonError",
+      "about": "HTTP 409. The learner's approved profile revision is no longer the one this request pins. Saved work is kept against the revision it was made under."
+    },
+    {
+      "file": "error.unauthorized.json",
+      "document": "lessonError",
+      "about": "HTTP 401. There is no valid signed-in learner for this request."
+    },
+    {
+      "file": "error.invalid_request.json",
+      "document": "lessonError",
+      "about": "HTTP 400. The body is not a document of this contract. Nothing was changed."
+    }
+  ]
+}

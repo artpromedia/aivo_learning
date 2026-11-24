@@ -1,0 +1,99 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "stale_work_revision",
+  "code": "stale_work_revision",
+  "retryable": false,
+  "state": "work_conflict",
+  "current": {
+    "revision": 3,
+    "savedAt": "2026-11-24T10:13:00.000Z",
+    "session": {
+      "work": {
+        "selected": [],
+        "ordered": [],
+        "quantities": {},
+        "recordedCounts": false,
+        "fields": {
+          "p1": "synthetic learner entry A",
+          "p2": "synthetic learner entry B, revised"
+        },
+        "strokes": [],
+        "cells": {},
+        "description": "",
+        "observation": "",
+        "support": ""
+      },
+      "hintUsed": false,
+      "first": {
+        "work": {
+          "selected": [],
+          "ordered": [],
+          "quantities": {},
+          "recordedCounts": false,
+          "fields": {
+            "p1": "synthetic learner entry A",
+            "p2": "synthetic learner entry B"
+          },
+          "strokes": [],
+          "cells": {},
+          "description": "",
+          "observation": "",
+          "support": ""
+        },
+        "check": {
+          "status": "revise",
+          "message": "Look for two changes with units in your explanation. Could a reader check your decision from those numbers?"
+        },
+        "hintUsed": false
+      },
+      "last": {
+        "work": {
+          "selected": [],
+          "ordered": [],
+          "quantities": {},
+          "recordedCounts": false,
+          "fields": {
+            "p1": "synthetic learner entry A",
+            "p2": "synthetic learner entry B, revised"
+          },
+          "strokes": [],
+          "cells": {},
+          "description": "",
+          "observation": "",
+          "support": ""
+        },
+        "check": {
+          "status": "review",
+          "message": "Look for two changes with units in your explanation. Could a reader check your decision from those numbers?"
+        },
+        "hintUsed": false
+      },
+      "check": {
+        "status": "review",
+        "message": "Look for two changes with units in your explanation. Could a reader check your decision from those numbers?"
+      },
+      "transferOpen": true,
+      "transferText": "synthetic fresh response",
+      "transferSaved": true
+    }
+  },
+  "receipt": {
+    "contractVersion": "learner-work/v1",
+    "status": "conflict",
+    "lessonSessionId": "synthetic-lesson-session-a",
+    "stepId": "synthetic-occurrence-a-step-2",
+    "binding": {
+      "itemKey": null,
+      "itemVersion": null,
+      "planVersion": 1
+    },
+    "revision": 3,
+    "workDigest": "sha256:286b526488827dc4c841aaad297e846cbc7f50bf5c5cab8273844f376bee8f8e",
+    "stimulus": null,
+    "attemptKey": null,
+    "revisedFrom": null,
+    "countsTowardMastery": false,
+    "reasonCode": "newer_revision_saved",
+    "recordedAt": "2026-11-24T10:15:00.000Z"
+  }
+}

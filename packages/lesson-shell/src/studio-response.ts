@@ -15,7 +15,10 @@
  *                  operation per quantity that has a value. A quantity set
  *                  to null is left out, and reads back as null;
  *   - `compose` -> one `typed_step` part per field (the field id is the part
- *                  id); `inputMode` is the envelope's `responseMode`;
+ *                  id); `inputMode` is the envelope's `responseMode`. A
+ *                  field longer than one typed line holds (2000 characters)
+ *                  continues in `<id>~2`, `<id>~3`; a field id never holds
+ *                  `~`, so the continuation is read back unambiguously;
  *   - `sketch`  -> a `placement` part (`tokens`) holding a `place` operation
  *                  per token (target `cell:<col>:<row>`) and a `typed_step`
  *                  part (`description`). The stroke count is the envelope's
@@ -61,6 +64,20 @@ const responseId = z.string().min(1).max(160).regex(/^[A-Za-z0-9_.:-]+$/);
 const cell = z.number().int().min(0).max(11);
 const freeText = z.string().max(2000);
 
+/**
+ * The bounds of a composed response. They are the widest either published
+ * source produces: the lesson studio's `Work.fields` holds up to 16 fields
+ * of up to 4000 characters, and a generated compose task serves at most 12
+ * frames of at most 2000.
+ */
+export const STUDIO_COMPOSE_FIELD_MAX_CHARS = 4000;
+export const STUDIO_COMPOSE_MAX_FIELDS = 16;
+/** One learner-work typed line. A longer composed field continues in the next part. */
+const TYPED_LINE_MAX_CHARS = 2000;
+const composeFields = z
+  .record(responseId, z.string().max(STUDIO_COMPOSE_FIELD_MAX_CHARS))
+  .refine((record) => Object.keys(record).length <= STUDIO_COMPOSE_MAX_FIELDS, { message: `at most ${STUDIO_COMPOSE_MAX_FIELDS} fields` });
+
 export const STUDIO_COMPOSE_INPUT_MODES = ["typed", "aac", "dictated"] as const;
 export type StudioComposeInputMode = (typeof STUDIO_COMPOSE_INPUT_MODES)[number];
 
@@ -74,7 +91,7 @@ export const studioResponseSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("mark"), selectedIds: z.array(responseId).max(12) }).strict(),
   z.object({ action: z.literal("order"), orderedIds: z.array(responseId).max(12) }).strict(),
   z.object({ action: z.literal("model"), values: boundedRecord(z.number().finite().min(-1_000_000).max(1_000_000).nullable()) }).strict(),
-  z.object({ action: z.literal("compose"), fields: boundedRecord(freeText), inputMode: z.enum(STUDIO_COMPOSE_INPUT_MODES) }).strict(),
+  z.object({ action: z.literal("compose"), fields: composeFields, inputMode: z.enum(STUDIO_COMPOSE_INPUT_MODES) }).strict(),
   z
     .object({
       action: z.literal("sketch"),
@@ -151,6 +168,22 @@ export interface StudioMappingContext {
   responseMode?: LearnerWorkResponseMode;
 }
 
+/** A composed field as typed lines: split at 2000 characters, never inside a surrogate pair. */
+function typedLines(text: string): string[] {
+  const lines: string[] = [];
+  let rest = text;
+  while (rest.length > TYPED_LINE_MAX_CHARS) {
+    const code = rest.charCodeAt(TYPED_LINE_MAX_CHARS - 1);
+    const cut = code >= 0xd800 && code <= 0xdbff ? TYPED_LINE_MAX_CHARS - 1 : TYPED_LINE_MAX_CHARS;
+    lines.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  lines.push(rest);
+  return lines;
+}
+
+const CONTINUATION = /^(.+)~(\d+)$/;
+
 /** Field order of a composed response: the task's own fields first, in served order, then any others by id. */
 function composeFieldOrder(task: StudioTaskFacts, fields: Record<string, string>): string[] {
   const served = task.options.map((option) => option.id).filter((id) => id in fields);
@@ -193,7 +226,9 @@ export function studioResponseToLearnerWork(task: StudioTaskFacts, response: Stu
       ];
       break;
     case "compose":
-      parts = composeFieldOrder(task, response.fields).map((id) => ({ kind: "typed_step" as const, id, text: response.fields[id] ?? "" }));
+      parts = composeFieldOrder(task, response.fields).flatMap((id) =>
+        typedLines(response.fields[id] ?? "").map((text, index) => ({ kind: "typed_step" as const, id: index === 0 ? id : `${id}~${index + 1}`, text })),
+      );
       responseMode = COMPOSE_MODE[response.inputMode];
       break;
     case "sketch":
@@ -280,7 +315,12 @@ export function learnerWorkToStudioResponse(task: StudioTaskFacts, work: Pick<Le
     case "compose": {
       if (work.parts.some((p) => p.kind !== "typed_step")) break;
       const fields: Record<string, string> = {};
-      for (const p of work.parts) if (p.kind === "typed_step") fields[p.id] = p.text;
+      for (const p of work.parts) {
+        if (p.kind !== "typed_step") continue;
+        const continued = CONTINUATION.exec(p.id);
+        if (continued && continued[1]! in fields) fields[continued[1]!] += p.text;
+        else fields[p.id] = p.text;
+      }
       const inputMode: StudioComposeInputMode = work.responseMode === "aac" ? "aac" : work.responseMode === "voice" ? "dictated" : "typed";
       candidate = { action: "compose", fields, inputMode };
       break;

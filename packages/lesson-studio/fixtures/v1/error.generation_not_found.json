@@ -1,0 +1,7 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "generation_not_found",
+  "code": "generation_not_found",
+  "retryable": false,
+  "state": "not_found"
+}

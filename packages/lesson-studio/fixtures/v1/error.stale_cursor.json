@@ -1,0 +1,15 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "stale_cursor",
+  "code": "stale_cursor",
+  "retryable": true,
+  "state": "stale_cursor",
+  "cursor": {
+    "stepIndex": 1,
+    "complete": false
+  },
+  "currentStep": {
+    "stepIndex": 1,
+    "occurrenceId": "synthetic-occurrence-a-step-2"
+  }
+}

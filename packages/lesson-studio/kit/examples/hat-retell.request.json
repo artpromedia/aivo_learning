@@ -1,0 +1,27 @@
+{
+  "context": {
+    "subject": "English language arts",
+    "instructionalLevel": "Kindergarten",
+    "language": "English",
+    "objective": "Retell a short original story in event order so a listener can follow it.",
+    "rubricCriteria": [
+      "Place the three events in narrative order.",
+      "Tell or demonstrate all three events in sequence."
+    ],
+    "supports": [
+      "A partner may read the story and tile labels aloud, and record what the learner says or demonstrates."
+    ],
+    "allowedTools": [
+      "order",
+      "observe"
+    ],
+    "stepCount": 2,
+    "allowedAssets": {
+      "imageAsset": [],
+      "audioAsset": [],
+      "instrumentRef": []
+    },
+    "targetGrade": "K",
+    "audienceBand": "Early childhood"
+  }
+}

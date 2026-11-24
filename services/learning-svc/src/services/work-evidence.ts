@@ -138,7 +138,8 @@ export interface StudioRequest {
 /**
  * Is this studio response for the task the step is served with now, and may
  * this caller send it? Refusals save nothing:
- *   - 409 `not_a_studio_step`: the step has no studio task;
+ *   - 409 `not_a_studio_step`: the step has no studio task and is not a
+ *     studio practice try;
  *   - 409 `stale_studio_task`: another task id or version than the served
  *     one (the id ends in a hash of the task's content, so changed content
  *     is a different id). `current` names the served task;
@@ -148,21 +149,42 @@ export interface StudioRequest {
  *     kindergarten observation routes apply.
  */
 export function studioRequestRefusal(step: Step, studio: StudioRequest, caller: { learner: boolean }): StudioRefusal | null {
-  const task = step.studioTask;
-  if (!task) return { status: 409, body: { error: "not_a_studio_step", retryable: false, stepId: step.id } };
-  if (task.taskId !== studio.taskId || task.version !== studio.version) {
-    return { status: 409, body: { error: "stale_studio_task", retryable: false, stepId: step.id, current: { taskId: task.taskId, version: task.version } } };
+  const served = servedStudioBinding(step);
+  if (!served) return { status: 409, body: { error: "not_a_studio_step", retryable: false, stepId: step.id } };
+  if (served.taskId !== studio.taskId || served.version !== studio.version) {
+    return { status: 409, body: { error: "stale_studio_task", retryable: false, stepId: step.id, current: { taskId: served.taskId, version: served.version } } };
   }
-  if (task.action !== studio.response.action) {
-    return { status: 409, body: { error: "studio_action_mismatch", retryable: false, stepId: step.id, expected: task.action } };
+  if (served.action !== null && served.action !== studio.response.action) {
+    return { status: 409, body: { error: "studio_action_mismatch", retryable: false, stepId: step.id, expected: served.action } };
   }
   if (studio.response.action === "observe" && caller.learner) return { status: 403, body: { error: "adult_observer_required", retryable: false } };
   return null;
 }
 
+/** The version a studio response names on a studio practice try (studio-practice-turn/v1). */
+export const PRACTICE_TRY_STUDIO_VERSION = 1;
+
+/**
+ * What a studio response on this step has to name. A generated studio task
+ * is named by its own id and version and takes its one action. The
+ * independent try of a studio practice lesson (C16) carries no studio task
+ * (a practice step never carries another response contract): it is named by
+ * its step id and version 1, and it takes any action, because the try takes
+ * a draft, an explanation, a directed action or an adult's observation.
+ * What is sent there is read by the practice turn's own reader and is
+ * practice, whatever the action. Null: the step takes no studio response.
+ */
+function servedStudioBinding(step: Step): { taskId: string; version: number; action: StudioResponse["action"] | null } | null {
+  if (step.studioTask) return { taskId: step.studioTask.taskId, version: step.studioTask.version, action: step.studioTask.action };
+  if (step.practiceTurn?.role === "independent_try" && step.practiceTurn.work) return { taskId: step.id, version: PRACTICE_TRY_STUDIO_VERSION, action: null };
+  return null;
+}
+
 /** The learner-work/v1 envelope a studio response is saved and submitted as. */
 export function studioWorkFor(step: Step, response: StudioResponse, responseMode?: LearnerWorkResponseMode): LearnerWork {
-  return studioResponseToLearnerWork(step.studioTask!, response, { surfaceId: studioSurfaceId(step), ...(responseMode ? { responseMode } : {}) });
+  // A practice try has no served options to order a composed response by.
+  const task = step.studioTask ?? { action: response.action, options: [] };
+  return studioResponseToLearnerWork(task, response, { surfaceId: studioSurfaceId(step), ...(responseMode ? { responseMode } : {}) });
 }
 
 /**

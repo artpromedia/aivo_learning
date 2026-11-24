@@ -134,14 +134,17 @@ describe("every compiled practice lesson", () => {
       const exit = ladder[0]!;
       expect(exit.masteryDelta).toBe(0);
       expect(exit.choices!.length).toBeGreaterThan(1);
-      expect(exit.choices!.every((choice) => choice.correct === true), template.id).toBe(true);
+      // C16: the exit holds no key at all (every choice was keyed correct
+      // before, which recorded a preference as a correct answer).
+      expect(exit.choices!.some((choice) => choice.correct !== undefined), template.id).toBe(false);
       // Whichever chip the learner taps, it is accepted.
       const shell = getTutorShell(template.tutorSlug)!;
       exit.choices!.forEach((_, choiceIndex) => {
         const outcome = scoreAnswer({ step: exit, shell, answer: { choiceIndex }, priorAttempts: 0, hintsUsed: 0 });
-        // Never "incorrect" or "support": the chip is taken as given.
-        expect(["correct", "accepted"], `${template.id} choice ${choiceIndex}`).toContain(outcome.result);
+        // Never "correct", "incorrect" or "support": the chip is taken as given, with no verdict and no star.
+        expect(outcome.result, `${template.id} choice ${choiceIndex}`).toBe("accepted");
         expect(outcome.masteryDelta, `${template.id} choice ${choiceIndex}`).toBe(0);
+        expect(outcome.starsDelta, `${template.id} choice ${choiceIndex}`).toBe(0);
         expect(outcome.advance).toBe(true);
       });
       // No other step carries a key, an expected value or a mastery weight.
@@ -265,6 +268,9 @@ describe("the two pinned-studio lessons (nova finance_ledger and logic_graph)", 
       const values = (state.finance ?? state.logic)!.values;
       expect(values).toEqual(pinned.values);
       // Exactly the segment the generator gives for the spec, with the lesson's scored answers avoided.
+      // C16: the lesson holds no scored answer now (the closing preference is unkeyed), so nothing is avoided…
+      expect(step.teaching).toEqual(generateTeachingSegment(pinned.spec, { segmentId: pinnedStudioSegmentId(pinned), avoid: new Set() }));
+      // …and the segment is the one the three formerly keyed chips gave: the pinned studio is unchanged.
       expect(step.teaching).toEqual(generateTeachingSegment(pinned.spec, { segmentId: pinnedStudioSegmentId(pinned), avoid: new Set(["another one like this", "something a bit harder", "a slower walk-through"]) }));
       // The frame copy carries no studio: only the pinned rows do, and only on their model step.
       expect(template.lesson.steps.filter((s) => s.teaching).map((s) => s.id)).toEqual(["sp-model"]);
@@ -334,7 +340,8 @@ describe("the two pinned-studio lessons (nova finance_ledger and logic_graph)", 
       const ladder = template.lesson.steps.filter((step) => isScoredKind(step.kind));
       expect(ladder.map((step) => step.id)).toEqual(["sp-reflect"]);
       expect(ladder[0]!.masteryDelta).toBe(0);
-      expect(ladder[0]!.choices!.every((choice) => choice.correct === true)).toBe(true);
+      // C16: the closing preference holds no key (it was keyed correct on every choice before).
+      expect(ladder[0]!.choices!.some((choice) => choice.correct !== undefined)).toBe(false);
       for (const step of template.lesson.steps) expect(step.masteryDelta ?? 0, `${template.id}/${step.id}`).toBe(0);
     }
   });

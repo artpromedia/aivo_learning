@@ -1,0 +1,32 @@
+{
+  "contract": "aivo.lesson-check.v1",
+  "draftKey": "aivo-studio/1/synthetic-learner-scope-a/generated-step-1/synthetic-generation-table-0001/%5B%22served%22%2C%22synthetic-learner-scope-a%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-a-step-1%22%2C%22synthetic-profile-revision-a1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-table-0001%22%5D",
+  "check": {
+    "status": "review",
+    "message": "Check each count against the distance from its Monday height to its Friday height."
+  },
+  "workReceipt": {
+    "contractVersion": "learner-work/v1",
+    "status": "unassessed",
+    "lessonSessionId": "synthetic-lesson-session-a",
+    "stepId": "synthetic-occurrence-a-step-1",
+    "binding": {
+      "itemKey": null,
+      "itemVersion": null,
+      "planVersion": 1
+    },
+    "revision": 2,
+    "workDigest": "sha256:0ebbbc38f117be6916b98570e0480e9b75225312ad773e2bff90ca5efdc6b3d0",
+    "stimulus": null,
+    "attemptKey": "synthetic-attempt-a-step-1-1",
+    "revisedFrom": null,
+    "countsTowardMastery": false,
+    "reasonCode": "practice_only",
+    "recordedAt": "2026-11-24T10:04:00.000Z",
+    "assistance": "none",
+    "inputMode": "tap"
+  },
+  "transferOffered": true,
+  "replayed": false,
+  "revision": 2
+}

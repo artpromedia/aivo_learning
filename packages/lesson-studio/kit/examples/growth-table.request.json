@@ -1,0 +1,28 @@
+{
+  "context": {
+    "subject": "Mathematics",
+    "instructionalLevel": "Grade 4",
+    "language": "English",
+    "objective": "Compare the growth of two plants over the same interval and justify the comparison using the change in height for each plant.",
+    "rubricCriteria": [
+      "Determine both changes from start and end heights, in centimetres.",
+      "Identify which plant grew more, or whether they tied, using both changes as evidence."
+    ],
+    "allowedTools": [
+      "model",
+      "compose"
+    ],
+    "supports": [
+      "Present the data as a labeled table. Allow a typed response."
+    ],
+    "priorEvidence": "The learner has read single table entries. Comparing two changes is the next point to check.",
+    "stepCount": 2,
+    "allowedAssets": {
+      "imageAsset": [],
+      "audioAsset": [],
+      "instrumentRef": []
+    },
+    "targetGrade": "4",
+    "audienceBand": "Upper elementary"
+  }
+}

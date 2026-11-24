@@ -1,0 +1,75 @@
+{
+  "contract": "aivo.lesson-delivery.v1",
+  "stepIndex": 0,
+  "evidence": "practice",
+  "stepKey": "aivo-studio/1/synthetic-learner-scope-b/generated-step-1/synthetic-generation-pieces-0001/%5B%22served%22%2C%22synthetic-learner-scope-b%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-b-step-1%22%2C%22synthetic-profile-revision-b1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-pieces-0001%22%5D",
+  "delivery": {
+    "learnerKey": "synthetic-learner-scope-b",
+    "assignmentId": "synthetic-assignment-plant-growth",
+    "occurrenceId": "synthetic-occurrence-b-step-1",
+    "profileRevision": "synthetic-profile-revision-b1",
+    "objectiveId": "synthetic-objective-plant-growth",
+    "objectiveVersion": "1",
+    "rubricId": "synthetic-rubric-plant-growth",
+    "rubricVersion": "1",
+    "generationId": "synthetic-generation-pieces-0001",
+    "studio": {
+      "id": "generated-step-1",
+      "version": "synthetic-generation-pieces-0001",
+      "instanceKey": "[\"served\",\"synthetic-learner-scope-b\",\"synthetic-assignment-plant-growth\",\"synthetic-occurrence-b-step-1\",\"synthetic-profile-revision-b1\",\"synthetic-objective-plant-growth\",\"1\",\"synthetic-rubric-plant-growth\",\"1\",\"synthetic-generation-pieces-0001\"]",
+      "served": {
+        "learnerKey": "synthetic-learner-scope-b",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-b-step-1",
+        "profileRevision": "synthetic-profile-revision-b1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "generationId": "synthetic-generation-pieces-0001"
+      },
+      "grade": "4",
+      "subject": "Mathematics",
+      "slug": "math",
+      "skill": "synthetic-objective-plant-growth",
+      "title": "Build two rows",
+      "goal": "Show how much height each plant gained.",
+      "stimulus": [
+        "Mint was 6 centimetres tall on Monday and 10 on Friday.",
+        "Basil was 8 centimetres tall on Monday and 11 on Friday."
+      ],
+      "tool": "board",
+      "label": "Use the top row for mint and the next row for basil. Place one piece for each centimetre that plant grew. Start both rows at the left.",
+      "options": [
+        {
+          "id": "p1",
+          "label": "Mint growth"
+        },
+        {
+          "id": "p2",
+          "label": "Basil growth"
+        }
+      ],
+      "hint": "For one plant, begin at its Monday height. Count on to its Friday height.",
+      "feedback": "Read a row back as centimetres of growth. Do the pieces take you from that plant’s starting height to its ending height?",
+      "transfer": "Mint goes from 10 to 12 cm. Basil goes from 11 to 16 cm in the same week. Make new rows or describe them. Use the changes to say which plant grew more.",
+      "access": "Choose a piece and a cell, or tell a partner every placement you want."
+    },
+    "allowedModes": [
+      "manipulate",
+      "partner",
+      "type"
+    ],
+    "presentation": {
+      "chunkSize": 1,
+      "readAloud": true,
+      "reducedMotion": false,
+      "focusMode": false,
+      "inputModes": [
+        "manipulate",
+        "partner",
+        "type"
+      ]
+    }
+  }
+}

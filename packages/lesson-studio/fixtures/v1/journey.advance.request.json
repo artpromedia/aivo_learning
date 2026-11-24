@@ -1,0 +1,48 @@
+{
+  "contract": "aivo.lesson-journey.v1",
+  "advance": {
+    "sequence": {
+      "title": "Which plant grew more?",
+      "steps": [
+        {
+          "learnerKey": "synthetic-learner-scope-a",
+          "assignmentId": "synthetic-assignment-plant-growth",
+          "occurrenceId": "synthetic-occurrence-a-step-1",
+          "profileRevision": "synthetic-profile-revision-a1",
+          "objectiveId": "synthetic-objective-plant-growth",
+          "objectiveVersion": "1",
+          "rubricId": "synthetic-rubric-plant-growth",
+          "rubricVersion": "1",
+          "expectedGenerationId": "synthetic-generation-table-0001"
+        },
+        {
+          "learnerKey": "synthetic-learner-scope-a",
+          "assignmentId": "synthetic-assignment-plant-growth",
+          "occurrenceId": "synthetic-occurrence-a-step-2",
+          "profileRevision": "synthetic-profile-revision-a1",
+          "objectiveId": "synthetic-objective-plant-growth",
+          "objectiveVersion": "1",
+          "rubricId": "synthetic-rubric-plant-growth",
+          "rubricVersion": "1",
+          "expectedGenerationId": "synthetic-generation-table-0001"
+        }
+      ]
+    },
+    "stepIndex": 0,
+    "step": {
+      "learnerKey": "synthetic-learner-scope-a",
+      "assignmentId": "synthetic-assignment-plant-growth",
+      "occurrenceId": "synthetic-occurrence-a-step-1",
+      "profileRevision": "synthetic-profile-revision-a1",
+      "objectiveId": "synthetic-objective-plant-growth",
+      "objectiveVersion": "1",
+      "rubricId": "synthetic-rubric-plant-growth",
+      "rubricVersion": "1",
+      "expectedGenerationId": "synthetic-generation-table-0001"
+    },
+    "studioId": "generated-step-1",
+    "studioVersion": "synthetic-generation-table-0001",
+    "draftKey": "aivo-studio/1/synthetic-learner-scope-a/generated-step-1/synthetic-generation-table-0001/%5B%22served%22%2C%22synthetic-learner-scope-a%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-a-step-1%22%2C%22synthetic-profile-revision-a1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-table-0001%22%5D",
+    "checkStatus": "review"
+  }
+}

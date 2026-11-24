@@ -28,6 +28,8 @@ const REAL_SHAPED = {
   commit: "1".repeat(40),
   environment: "aivo-candidate-glp",
   tenantId: "0f0e0d0c-0b0a-4908-8706-050403020100",
+  // C12: the candidate's database, as journey-server-evidence-export.mjs --print-database-ref prints it.
+  databaseRef: "d".repeat(64),
   builds: { web: "web 1.2.3 (456)" },
   notBefore: "2026-11-24T00:00:00Z",
   overlayText,
@@ -41,6 +43,7 @@ test("the manifest is accepted by the journey-evidence verifier and carries the 
   assert.equal(manifest.tenantRef, tenantRefOf(REAL_SHAPED.tenantId));
   assert.match(manifest.tenantRef, /^[0-9a-f]{64}$/);
   assert.equal(JSON.stringify(manifest).includes(REAL_SHAPED.tenantId), false, "the raw tenant id is never written");
+  assert.equal(manifest.databaseRef, REAL_SHAPED.databaseRef);
   assert.deepEqual(manifest.builds, { web: "web 1.2.3 (456)", ios: null, android: null });
   assert.equal(manifest.maxReceiptAgeHours, 72);
   assert.equal(manifest.synthetic, undefined);
@@ -78,6 +81,9 @@ test("a candidate that is not llm_required, or not a real candidate, is refused"
   assert.throws(() => buildCandidateManifest({ ...REAL_SHAPED, commit: "0".repeat(40) }), /real commit/);
   assert.throws(() => buildCandidateManifest({ ...REAL_SHAPED, commit: "abc" }), /not a valid aivo\.journey-candidate\/1/);
   assert.throws(() => buildCandidateManifest({ ...REAL_SHAPED, builds: {} }), /at least one client build/);
+  // C12: a real candidate names its database; without it no server-evidence export could verify.
+  assert.throws(() => buildCandidateManifest({ ...REAL_SHAPED, databaseRef: undefined }), /names its database/);
+  assert.throws(() => buildCandidateManifest({ ...REAL_SHAPED, databaseRef: "candidate-db" }), /not a valid aivo\.journey-candidate\/1/);
   assert.throws(() => buildCandidateManifest({ ...REAL_SHAPED, candidateId: "synthetic-1" }), /--synthetic/);
   assert.throws(() => buildCandidateManifest({ ...REAL_SHAPED, tenantId: undefined }), /not a valid/);
   assert.throws(() => buildCandidateManifest({ ...REAL_SHAPED, tenantRef: "a".repeat(64) }), /not both/);

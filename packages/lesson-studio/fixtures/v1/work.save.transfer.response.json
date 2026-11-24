@@ -1,0 +1,32 @@
+{
+  "contract": "aivo.lesson-work.v1",
+  "draftKey": "aivo-studio/1/synthetic-learner-scope-a/generated-step-2/synthetic-generation-table-0001/%5B%22served%22%2C%22synthetic-learner-scope-a%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-a-step-2%22%2C%22synthetic-profile-revision-a1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-table-0001%22%5D",
+  "saved": true,
+  "replayed": false,
+  "revision": 3,
+  "savedAt": "2026-11-24T10:13:00.000Z",
+  "receipt": {
+    "contractVersion": "learner-work/v1",
+    "status": "draft",
+    "lessonSessionId": "synthetic-lesson-session-a",
+    "stepId": "synthetic-occurrence-a-step-2",
+    "binding": {
+      "itemKey": null,
+      "itemVersion": null,
+      "planVersion": 1
+    },
+    "revision": 3,
+    "workDigest": "sha256:286b526488827dc4c841aaad297e846cbc7f50bf5c5cab8273844f376bee8f8e",
+    "stimulus": null,
+    "attemptKey": null,
+    "revisedFrom": {
+      "attemptKey": "synthetic-attempt-a-step-2-2",
+      "revision": 2,
+      "workDigest": "sha256:286b526488827dc4c841aaad297e846cbc7f50bf5c5cab8273844f376bee8f8e"
+    },
+    "countsTowardMastery": false,
+    "reasonCode": null,
+    "recordedAt": "2026-11-24T10:13:00.000Z",
+    "inputMode": "type"
+  }
+}

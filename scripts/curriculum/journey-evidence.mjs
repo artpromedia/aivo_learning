@@ -30,6 +30,15 @@
  * and every identifier it cites was issued by the server in the signed export.
  * What the verifier refuses, and why, is listed in `REJECTION_REASONS`.
  *
+ * The export is written by scripts/release/journey-server-evidence-export.mjs
+ * (C12), which reads the candidate's database. Two bindings come with it:
+ *
+ *   - `databaseRef`: a candidate that is not synthetic names its database, and
+ *     the export must name the same one. Without that no export verifies.
+ *   - `synthetic: true` on an export marks a test or sample database. It
+ *     verifies only against a candidate that is itself synthetic, and a
+ *     synthetic candidate awards nothing. It can never support a live pass.
+ *
  * Counting rules:
  *
  *   - The denominator is every platform row of the ledger (672). A row with no
@@ -81,6 +90,12 @@ export const UI_STAGES = Object.freeze(["entry", "today", "launch", "work", "fee
 export const REQUIRED_PASSED_STAGES = Object.freeze(["entry", "delivered", "completed"]);
 export const SERVER_RESULTS = Object.freeze(["correct", "incorrect", "not_yet", "access_barrier", "withheld", "unresolved"]);
 export const INELIGIBLE_REASONS = Object.freeze(["practice_only", "early_observation", "access_limited", "instructional_help_given", "personal_reflection_skipped", "device_failure"]);
+/** The learner-work/v1 receipt statuses a committed verdict can have (`packages/lesson-shell/src/learner-work.ts`). */
+export const SERVER_WORK_STATUSES = Object.freeze(["submitted", "supported", "independent", "skipped", "unassessed"]);
+/** The learner-work/v1 `assistance` values. `cue` and `worked_example` are instructional help. */
+export const SERVER_ASSISTANCE = Object.freeze(["none", "cue", "worked_example", "partner", "observation"]);
+export const INSTRUCTIONAL_ASSISTANCE = Object.freeze(["cue", "worked_example"]);
+export const SERVING_DECISION_SCHEMA = "aivo.lesson-serving-decision/1";
 
 /** Every reason code family the verifier can attach to a refused receipt. */
 export const REJECTION_REASONS = Object.freeze({
@@ -265,12 +280,47 @@ const CANDIDATE_SPEC = {
   commit: req(matches(SHA40)),
   environment: req(matches(TOKEN)),
   tenantRef: req(matches(HEX64)),
+  // The candidate's database (C12): `databaseRefOf` in scripts/release/journey-server-evidence-export.mjs.
+  databaseRef: opt(matches(HEX64)),
   builds: { req: true, shape: Object.fromEntries(PLATFORMS.map((platform) => [platform, reqNull(matches(LABEL))])) },
   flags: opt(isFlags),
   notBefore: req(isTime),
   maxReceiptAgeHours: req((value) => Number.isFinite(value) && value > 0),
   synthetic: opt(isBool),
   notice: opt(matches(LABEL)),
+};
+
+/**
+ * The lesson serving-decision receipt learning-svc stored with the session
+ * (`aivo.lesson-serving-decision/1`), flattened. Identifiers, versions, modes
+ * and reason codes only.
+ */
+const SERVING_DECISION_SPEC = {
+  schema: req((value) => value === SERVING_DECISION_SCHEMA),
+  source: reqNull(matches(TOKEN)),
+  fallbackReason: reqNull(matches(TOKEN)),
+  state: req(matches(TOKEN)),
+  configuredMode: req(matches(TOKEN)),
+  configuredSource: req(matches(TOKEN)),
+  generationMode: req(matches(TOKEN)),
+  killSwitch: reqNull(matches(TOKEN)),
+  decidedBy: req(matches(TOKEN)),
+  targetMode: req(matches(TOKEN)),
+  pendingCertification: req(isBool),
+  environment: reqNull(matches(TOKEN)),
+  candidateId: reqNull(matches(TOKEN)),
+  buildCommit: reqNull(matches(SHA40)),
+  startMode: req(matches(TOKEN)),
+  tutorSlug: req(matches(TOKEN)),
+  buildPromptVersion: req(matches(TOKEN)),
+  buildModelPolicyVersion: req(matches(TOKEN)),
+  lessonSchemaVersion: req(matches(TOKEN)),
+  scorerVersion: req(matches(TOKEN)),
+  servedPromptVersion: reqNull(matches(TOKEN)),
+  servedModelPolicyVersion: reqNull(matches(TOKEN)),
+  generatedScriptId: reqNull(matches(TOKEN)),
+  templateId: reqNull(matches(TOKEN)),
+  templateVersion: reqNull(matches(TOKEN)),
 };
 
 const SERVER_SESSION_SPEC = {
@@ -289,6 +339,14 @@ const SERVER_SESSION_SPEC = {
       inputMode: req(oneOf(INPUT_MODES)),
       hintsUsed: req(isCount),
       issuedAt: req(isTime),
+      // What the server itself recorded for the attempt (C12 exporter). `result`
+      // above is that record classified into SERVER_RESULTS.
+      recordedResult: optNull(matches(TOKEN)),
+      validity: optNull(matches(TOKEN)),
+      reasonCode: optNull(matches(TOKEN)),
+      workStatus: optNull(oneOf(SERVER_WORK_STATUSES)),
+      assistance: optNull(oneOf(SERVER_ASSISTANCE)),
+      countsTowardMastery: optNull(isBool),
     },
   },
   completion: {
@@ -296,6 +354,12 @@ const SERVER_SESSION_SPEC = {
     nullable: true,
     shape: { completionId: req(matches(TOKEN)), issuedAt: req(isTime), evidenceOutcome: req(matches(TOKEN)) },
   },
+  // Written by the C12 exporter; absent from a hand-built export.
+  status: opt(matches(TOKEN)),
+  startedAt: opt(isTime),
+  servingDecision: { req: false, shape: SERVING_DECISION_SPEC },
+  effectiveFlags: opt(isFlags),
+  supportHistory: { req: false, each: { kind: req(matches(TOKEN)), class: req(oneOf(SUPPORT_CLASSES)), count: req(isOrdinal) } },
 };
 
 const SERVER_EVIDENCE_SPEC = {
@@ -304,6 +368,10 @@ const SERVER_EVIDENCE_SPEC = {
   commit: req(matches(SHA40)),
   environment: req(matches(TOKEN)),
   tenantRef: req(matches(HEX64)),
+  databaseRef: opt(matches(HEX64)),
+  exporter: opt(matches(TOKEN)),
+  // Lessons in the database, since the candidate began, that another build or candidate served.
+  otherDeploymentSessions: opt(isCount),
   exportedAt: req(isTime),
   synthetic: opt(isBool),
   notice: opt(matches(LABEL)),
@@ -453,12 +521,24 @@ export function signServerEvidence(body, key) {
   };
 }
 
+/** Shape problems of an unsigned server-evidence export body. The exporter checks its own output with this before signing. */
+export function serverEvidenceProblems(body) {
+  const problems = [];
+  checkShape(body, SERVER_EVIDENCE_SPEC, "", problems);
+  return problems;
+}
+
 /**
  * Whether a server-evidence export can be trusted for this candidate.
  * Fail closed: any problem leaves `verified: false` and no session is usable.
+ *
+ * A candidate that is not synthetic must name its database (`databaseRef`),
+ * and the export must name the same one. An export marked `synthetic` came
+ * from a test or sample database: it verifies only against a synthetic
+ * candidate, which awards nothing.
  */
 export function checkServerEvidence(doc, { key, candidate }) {
-  const none = (reason) => ({ verified: false, reason, sessions: new Map() });
+  const none = (reason) => ({ verified: false, reason, synthetic: false, sessions: new Map() });
   if (doc == null) return none("server_evidence_absent");
   if (typeof key !== "string" || Buffer.byteLength(key) < 32) return none("server_evidence_key_missing");
   if (!isObject(doc)) return none("server_evidence_malformed");
@@ -477,10 +557,13 @@ export function checkServerEvidence(doc, { key, candidate }) {
   const problems = [];
   checkShape(body, SERVER_EVIDENCE_SPEC, "", problems);
   if (problems.length) return none(`server_evidence_malformed:${problems[0]}`);
-  if (body.synthetic === true) return none("server_evidence_is_synthetic");
+  if (body.synthetic === true && candidate.synthetic !== true) return none("server_evidence_is_synthetic");
   if (body.candidateId !== candidate.candidateId || body.commit !== candidate.commit) return none("server_evidence_candidate_mismatch");
   if (body.environment !== candidate.environment) return none("server_evidence_environment_mismatch");
   if (body.tenantRef !== candidate.tenantRef) return none("server_evidence_tenant_mismatch");
+  if (candidate.synthetic !== true && candidate.databaseRef == null) return none("server_evidence_database_not_declared_by_candidate");
+  if ((body.databaseRef ?? null) !== (candidate.databaseRef ?? null)) return none("server_evidence_database_mismatch");
+  if (candidate.synthetic !== true && (body.otherDeploymentSessions ?? 0) > 0) return none("server_evidence_database_shared");
   const sessions = new Map();
   const issued = new Set();
   for (const session of body.sessions) {
@@ -492,7 +575,7 @@ export function checkServerEvidence(doc, { key, candidate }) {
     }
     sessions.set(session.sessionId, session);
   }
-  return { verified: true, reason: null, sessions };
+  return { verified: true, reason: null, synthetic: body.synthetic === true, sessions };
 }
 
 /** Checks that apply only to a receipt claiming to be live candidate evidence. */
@@ -555,12 +638,20 @@ function liveReceiptProblems(receipt, row, { candidate, provenance, now }) {
   if (session.attempts.some((attempt) => attempt.hintsUsed > 0) && !receipt.supportHistory.some((entry) => entry.class === "instructional")) {
     problems.push("fabricated:support_history_omits_server_hints");
   }
+  // Help the server itself classified as instructional (a cue, a modelled answer) on any attempt of the session.
+  if (session.attempts.some((attempt) => INSTRUCTIONAL_ASSISTANCE.includes(attempt.assistance)) && !receipt.supportHistory.some((entry) => entry.class === "instructional")) {
+    problems.push("fabricated:support_history_omits_server_assistance");
+  }
+  for (const [flag, value] of Object.entries(session.effectiveFlags ?? {})) {
+    if (Object.hasOwn(receipt.effectiveFlags, flag) && receipt.effectiveFlags[flag] !== value) problems.push(`fabricated:effective_flag_contradicts_server:${flag}`);
+  }
   if (outcome === "passed") {
     // Attempts the server holds for this session that no recorded UI action produced were driven some other way.
     if (session.attempts.some((attempt) => !cited.attemptIds.includes(attempt.attemptId))) problems.push("fixture_only:server_attempts_not_ui_linked");
     if (!session.attempts.some((attempt) => attempt.inputMode === receipt.inputMode)) problems.push("fabricated:input_mode_mismatch");
   }
 
+  const helped = (attempt) => attempt.hintsUsed > 0 || INSTRUCTIONAL_ASSISTANCE.includes(attempt.assistance);
   observations.forEach((observation, index) => {
     const contradiction = () => problems.push(`fabricated:observation_contradicts_server:${observation.kind}[${index}]`);
     const at = (id) => (id == null ? null : issued.get(id) ?? null);
@@ -568,7 +659,7 @@ function liveReceiptProblems(receipt, row, { candidate, provenance, now }) {
       const attempt = at(observation.attemptId);
       if (!attempt) return;
       if (attempt.inputMode !== observation.mode) contradiction();
-      else if (observation.help !== "instructional" && attempt.hintsUsed > 0) contradiction();
+      else if (observation.help !== "instructional" && helped(attempt)) contradiction();
     } else if (observation.kind === "first_cue_revision") {
       const cue = at(observation.cueAttemptId);
       const revision = at(observation.revisionAttemptId);
@@ -578,7 +669,7 @@ function liveReceiptProblems(receipt, row, { candidate, provenance, now }) {
       const attempt = at(observation.attemptId);
       if (!attempt) return;
       if (observation.successful !== null && (attempt.result === "correct") !== observation.successful) contradiction();
-      else if (observation.help !== "instructional" && attempt.hintsUsed > 0) contradiction();
+      else if (observation.help !== "instructional" && helped(attempt)) contradiction();
     } else if (observation.kind === "submission") {
       const attempt = at(observation.attemptId);
       if (!attempt) return;
@@ -995,13 +1086,20 @@ export function verifyJourneyEvidence({ platformRows, receipts, sources = [], ca
       commit: candidate.commit,
       environment: candidate.environment,
       tenantRef: candidate.tenantRef,
+      databaseRef: candidate.databaseRef ?? null,
       builds: candidate.builds,
       flags: candidate.flags ?? {},
       notBefore: candidate.notBefore,
       maxReceiptAgeHours: candidate.maxReceiptAgeHours,
       synthetic: candidate.synthetic === true,
     },
-    provenance: { serverEvidence: provenance.verified ? "verified" : "not_verified", reason: provenance.reason, sessions: provenance.sessions.size },
+    provenance: {
+      serverEvidence: provenance.verified ? "verified" : "not_verified",
+      reason: provenance.reason,
+      sessions: provenance.sessions.size,
+      // True when the export that verified is a test or sample export. It never supports a live pass.
+      syntheticExport: provenance.synthetic,
+    },
     denominator: { journeys: cells.length, expected: EXPECTED_JOURNEYS, complete: cells.length === EXPECTED_JOURNEYS },
     receipts: {
       read: receipts.length,
@@ -1133,7 +1231,8 @@ export function renderJourneyEvidenceMarkdown(report) {
     candidate.synthetic
       ? "**SYNTHETIC CANDIDATE. Nothing in this report is learner, device or release evidence.**"
       : `Candidate \`${candidate.candidateId}\` at commit \`${candidate.commit}\` in \`${candidate.environment}\`.`,
-    `Verified at ${report.verifiedAt}. Server evidence: ${report.provenance.serverEvidence}${report.provenance.reason ? ` (${report.provenance.reason})` : ""}.`,
+    `Verified at ${report.verifiedAt}. Server evidence: ${report.provenance.serverEvidence}${report.provenance.reason ? ` (${report.provenance.reason})` : ""}.` +
+      (report.provenance.syntheticExport ? " The export is a TEST OR SAMPLE export: it supports no live pass." : ""),
     `Denominator: ${report.denominator.journeys} journeys (expected ${report.denominator.expected}).`,
     `Receipts read: ${receipts.read}. Accepted as live evidence: ${receipts.acceptedLive}. Refused as fixture or synthetic: ${receipts.refusedNonLive}. Rejected: ${receipts.rejected}. Passes awarded: ${receipts.passesAwarded}.`,
     ...(report.clientCertificationGate

@@ -151,9 +151,13 @@ export function activityGuidedByDesign(step: Pick<Step, "activity">): boolean {
   return step.activity?.role === "guided";
 }
 
-/** The learner-work surface a studio response on this step is saved on. */
-export function studioSurfaceId(step: Pick<Step, "id" | "activity">): string {
-  return step.activity?.responseBinding.surfaceId ?? `${step.id}:studio`;
+/**
+ * The learner-work surface a studio response on this step is saved on: the
+ * generated activity's own surface, the work surface of a studio practice
+ * try (studio-practice-turn/v1), else `<stepId>:studio`.
+ */
+export function studioSurfaceId(step: Pick<Step, "id" | "activity" | "practiceTurn">): string {
+  return step.activity?.responseBinding.surfaceId ?? step.practiceTurn?.work?.surfaceId ?? `${step.id}:studio`;
 }
 
 /**

@@ -280,10 +280,14 @@ jobs:
       # overlay renders llm_required with the sealed-scorecard mount, refuses
       # to boot without a sealed scorecard, and pauses (never serves
       # authored) under the kill switch. Helm is required here, not skipped.
+      # C20: the same render with the promotion tool's edit applied to a
+      # temporary copy. The committed evidence moves neither pin; a promoted
+      # render boots only with a scorecard sealed for the deployed image; the
+      # kill switch pauses it; staging and production are promoted separately.
       - name: learning-svc lesson-mode rendered-deployment and boot contract
         env:
           AIVO_REQUIRE_HELM_RENDER: "1"
-        run: pnpm --filter @aivo/learning-svc exec tsx --test tests/lesson-mode-rendered-helm.test.ts
+        run: pnpm --filter @aivo/learning-svc exec tsx --test tests/lesson-mode-rendered-helm.test.ts tests/lesson-promotion-rendered-helm.test.ts
 
       # Deployed pods run with a read-only root filesystem. A storage helper
       # that falls back to a directory under the application path therefore
@@ -2074,11 +2078,15 @@ jobs:
   # (the completeness guard below scans services/* only). requirements.txt
   # pins the torch CPU wheel index (house DKT precedent), so this installs
   # CPU torch and the FULL suite runs — including the training-loop tests.
+  # The suite alone takes 16-24 minutes on a hosted runner, so the services'
+  # 25-minute ceiling cancelled green runs during post-job cache save
+  # (run 45290321523: 3781 passed, then cancelled at 25.1m).
   ml-validate:
     uses: ./.github/workflows/reusable-python-validate.yml
     with:
       service: ml
       source-path: ml
+      timeout-minutes: 45
 
   # K-12 curriculum gates (phase K12-0, owner instruction 2026-11-05).
   # Everything "complete" claims about curriculum content is measured here:
@@ -2212,8 +2220,26 @@ jobs:
       # verification, the fixture and synthetic refusals, and the
       # learning-measure denominators. The suite also runs the importer on the
       # committed synthetic sample and compares its report byte for byte.
+      # C21: the pilot outcome report lays the same verifier's measures out per
+      # approved cohort beside coded learner observations. Its suite checks
+      # the denominators at the report level, reproduces the committed
+      # synthetic rehearsal byte for byte, and checks that the report on the
+      # committed evidence shows every measure unavailable and human outcomes
+      # unmeasured.
       - name: K12-7 journey evidence verifier
-        run: node --test scripts/curriculum/__tests__/grade-learner-coverage.test.mjs scripts/curriculum/__tests__/journey-evidence.test.mjs
+        run: node --test scripts/curriculum/__tests__/grade-learner-coverage.test.mjs scripts/curriculum/__tests__/journey-evidence.test.mjs scripts/curriculum/__tests__/pilot-outcome-report.test.mjs
+
+      # Homework Helper held-out evaluation (C4): the case set matches its
+      # generator and stays apart from the C2/C3 fixtures; the scorer, the run
+      # refusals (self-test, stub, unsigned, unbound) and the review sheets;
+      # and the committed results manifest is the no-run manifest. No model
+      # is called here. The manifest check fails once a live run is recorded
+      # with --write, which is the point: that change is made deliberately.
+      - name: Homework Helper held-out evaluation (case set, scorer, manifest)
+        run: |
+          node --test scripts/evals/homework-heldout/__tests__/case-set.test.mjs scripts/evals/homework-heldout/__tests__/manifest.test.mjs
+          node scripts/evals/homework-heldout/case-set.mjs --check
+          node scripts/evals/homework-heldout/manifest.mjs --check
 
       - name: K12-7 sequence fixtures fresh
         run: pnpm k12:fixtures:check

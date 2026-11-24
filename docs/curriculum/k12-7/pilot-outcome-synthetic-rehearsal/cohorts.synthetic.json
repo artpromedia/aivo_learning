@@ -1,0 +1,32 @@
+{
+  "schema": "aivo.pilot-cohorts/1",
+  "synthetic": true,
+  "notice": "SYNTHETIC SAMPLE - invented values, not learner, device or release evidence",
+  "candidateId": "SYNTHETIC-candidate-1",
+  "cohorts": [
+    {
+      "cohortId": "SYNTHETIC-cohort-early-years",
+      "label": "SYNTHETIC early-years cohort",
+      "approval": { "status": "approved", "reference": "SYNTHETIC-approval-1" },
+      "grades": ["Pre-K", "K"],
+      "subjects": ["art", "reading"],
+      "platforms": ["web", "ios"]
+    },
+    {
+      "cohortId": "SYNTHETIC-cohort-upper-grades",
+      "label": "SYNTHETIC upper-grades cohort",
+      "approval": { "status": "approved", "reference": "SYNTHETIC-approval-2" },
+      "grades": ["5", "7"],
+      "subjects": ["math", "science"],
+      "platforms": ["web", "android"]
+    },
+    {
+      "cohortId": "SYNTHETIC-cohort-not-approved",
+      "label": "SYNTHETIC cohort with no approval",
+      "approval": { "status": "not_approved", "reference": null },
+      "grades": ["3"],
+      "subjects": ["math"],
+      "platforms": ["web"]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "audio": {
+    "beat_pair": [
+      {
+        "label": "Play rhythm A",
+        "uri": "/aivo-studios/rhythm-a.wav"
+      },
+      {
+        "label": "Play rhythm B",
+        "uri": "/aivo-studios/rhythm-b.wav"
+      }
+    ]
+  }
+}

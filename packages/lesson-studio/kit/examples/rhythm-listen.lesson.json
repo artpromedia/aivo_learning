@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "aivo.lesson.v1",
+  "title": "Which beat is faster?",
+  "steps": [
+    {
+      "title": "Listen to two beats",
+      "goal": "Listen for the faster beat.",
+      "materials": [
+        "Play both rhythms. You can listen again."
+      ],
+      "tool": "mark",
+      "prompt": "Which beat is faster? Mark A or B.",
+      "options": [
+        "Rhythm A",
+        "Rhythm B"
+      ],
+      "hint": "Listen for the spaces between beats.",
+      "feedback": "Listen to both again. Does your choice still sound faster?",
+      "transfer": "Ask a partner to tap two new sets of four beats, one faster, without telling you which. Point to the first or second set to show which was faster.",
+      "access": "A partner can play each clip and read A or B. You choose the rhythm.",
+      "audioAsset": "beat_pair"
+    }
+  ]
+}

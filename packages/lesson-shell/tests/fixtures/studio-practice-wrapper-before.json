@@ -1,0 +1,269 @@
+{
+  "note": "The compiled studio practice lesson for one manifest row, and the shared frame copy, exactly as the compiler produced them before studio-practice-turn/v1 (C16). Captured from the compiler at commit 813aa7957. Kept so that a session row stored in this shape stays readable and the change to the compiled lesson can be read as a diff.",
+  "capturedFromCommit": "813aa7957",
+  "wrapperVersion": 1,
+  "manifestRows": 128,
+  "entry": {
+    "tutor": "nova",
+    "kind": "area_model",
+    "skillId": "ccss-math.3.MD.C.5",
+    "gradeBand": "3"
+  },
+  "template": {
+    "id": "nova.studio-practice.area_model.v1",
+    "tutorSlug": "nova",
+    "version": 1,
+    "skillCode": "SP.area_model",
+    "graphSkillIds": [
+      "ccss-math.3.MD.C.5"
+    ],
+    "evidenceRole": "practice_only",
+    "difficultyBand": "on_grade",
+    "gradeBand": "3",
+    "studioPractice": {
+      "kind": "area_model",
+      "version": 1
+    },
+    "lesson": {
+      "title": "What area means",
+      "objective": "Tell how much flat space a shape takes up by covering it with same-size squares.",
+      "why": "Nova shows it first, so you always know how to start.",
+      "already": [],
+      "byEnd": "You'll have watched one, tried one together and tried one your own way.",
+      "skillCode": "SP.area_model",
+      "steps": [
+        {
+          "id": "sp-ready",
+          "stage": "ready",
+          "kind": "welcome",
+          "prompt": "",
+          "hints": []
+        },
+        {
+          "id": "sp-checkin",
+          "stage": "ready",
+          "kind": "checkin",
+          "purpose": "entry_check",
+          "prompt": "Before we start, how does this one feel?",
+          "choices": [
+            {
+              "t": "Ready to try",
+              "e": "💪"
+            },
+            {
+              "t": "A little unsure",
+              "e": "🤔"
+            },
+            {
+              "t": "Brand new to me",
+              "e": "🌱"
+            }
+          ],
+          "hints": [],
+          "brainWhy": "Any answer is fine. It helps Nova choose where to start."
+        },
+        {
+          "id": "sp-model",
+          "stage": "learn",
+          "kind": "teach",
+          "purpose": "teaching",
+          "objectiveRole": "target",
+          "title": "What area means",
+          "prompt": "Watch Nova work one through. Then you try one together.",
+          "chunks": [
+            "I can tell how much flat space a shape takes up by covering it with same-size squares.",
+            "First Nova shows one example, a step at a time.",
+            "Then you try one with help, and one more by yourself."
+          ],
+          "hints": [],
+          "brainWhy": "Seeing it done first makes your own try easier."
+        },
+        {
+          "id": "sp-together",
+          "stage": "guided",
+          "kind": "checkin",
+          "purpose": "reflection",
+          "prompt": "You tried one with Nova. How did it go?",
+          "choices": [
+            {
+              "t": "I did it",
+              "e": "✅"
+            },
+            {
+              "t": "I used a hint",
+              "e": "💡"
+            },
+            {
+              "t": "I want to see it again",
+              "e": "🔁"
+            }
+          ],
+          "hints": [],
+          "brainWhy": "This is practice. Nothing here is scored."
+        },
+        {
+          "id": "sp-try",
+          "stage": "practice",
+          "kind": "teach",
+          "purpose": "practice",
+          "objectiveRole": "target",
+          "title": "Your turn, your way",
+          "prompt": "Now try it once more, your own way.",
+          "chunks": [
+            "I can tell how much flat space a shape takes up by covering it with same-size squares.",
+            "You can use paper, objects, your voice or the screen.",
+            "Take your time. Ask for help if you want it."
+          ],
+          "hints": [],
+          "brainWhy": "Trying it your own way is how it starts to stick."
+        },
+        {
+          "id": "sp-show",
+          "stage": "show",
+          "kind": "checkin",
+          "purpose": "reflection",
+          "prompt": "How did your own try go?",
+          "choices": [
+            {
+              "t": "It worked",
+              "e": "🌟"
+            },
+            {
+              "t": "Part of it worked",
+              "e": "🧩"
+            },
+            {
+              "t": "I'd like another go",
+              "e": "🔁"
+            }
+          ],
+          "hints": [],
+          "brainWhy": "This is practice. Nothing here is scored."
+        },
+        {
+          "id": "sp-reflect",
+          "stage": "reflect",
+          "kind": "exit",
+          "purpose": "reflection",
+          "prompt": "What would help most next time?",
+          "choices": [
+            {
+              "t": "Another one like this",
+              "e": "🔁",
+              "correct": true
+            },
+            {
+              "t": "Something a bit harder",
+              "e": "⛰️",
+              "correct": true
+            },
+            {
+              "t": "A slower walk-through",
+              "e": "🐢",
+              "correct": true
+            }
+          ],
+          "hints": [],
+          "masteryDelta": 0,
+          "feedbackRight": "Thanks. Nova will use that to plan what comes next.",
+          "brainWhy": "Nova uses your answer to plan what comes next."
+        }
+      ],
+      "nextUp": "More practice like this, whenever you're ready",
+      "homeworkTie": null
+    }
+  },
+  "frame": {
+    "version": 1,
+    "lesson": {
+      "title": "{title}",
+      "objective": "{description}",
+      "why": "{tutor} shows it first, so you always know how to start.",
+      "byEnd": "You'll have watched one, tried one together and tried one your own way.",
+      "nextUp": "More practice like this, whenever you're ready"
+    },
+    "steps": [
+      {
+        "id": "sp-ready",
+        "stage": "ready",
+        "kind": "welcome",
+        "prompt": ""
+      },
+      {
+        "id": "sp-checkin",
+        "stage": "ready",
+        "kind": "checkin",
+        "prompt": "Before we start, how does this one feel?",
+        "choices": [
+          "Ready to try",
+          "A little unsure",
+          "Brand new to me"
+        ],
+        "why": "Any answer is fine. It helps {tutor} choose where to start."
+      },
+      {
+        "id": "sp-model",
+        "stage": "learn",
+        "kind": "teach",
+        "title": "{title}",
+        "prompt": "Watch {tutor} work one through. Then you try one together.",
+        "chunks": [
+          "{description}",
+          "First {tutor} shows one example, a step at a time.",
+          "Then you try one with help, and one more by yourself."
+        ],
+        "why": "Seeing it done first makes your own try easier."
+      },
+      {
+        "id": "sp-together",
+        "stage": "guided",
+        "kind": "checkin",
+        "prompt": "You tried one with {tutor}. How did it go?",
+        "choices": [
+          "I did it",
+          "I used a hint",
+          "I want to see it again"
+        ],
+        "why": "This is practice. Nothing here is scored."
+      },
+      {
+        "id": "sp-try",
+        "stage": "practice",
+        "kind": "teach",
+        "title": "Your turn, your way",
+        "prompt": "Now try it once more, your own way.",
+        "chunks": [
+          "{description}",
+          "You can use paper, objects, your voice or the screen.",
+          "Take your time. Ask for help if you want it."
+        ],
+        "why": "Trying it your own way is how it starts to stick."
+      },
+      {
+        "id": "sp-show",
+        "stage": "show",
+        "kind": "checkin",
+        "prompt": "How did your own try go?",
+        "choices": [
+          "It worked",
+          "Part of it worked",
+          "I'd like another go"
+        ],
+        "why": "This is practice. Nothing here is scored."
+      },
+      {
+        "id": "sp-reflect",
+        "stage": "reflect",
+        "kind": "exit",
+        "prompt": "What would help most next time?",
+        "choices": [
+          "Another one like this",
+          "Something a bit harder",
+          "A slower walk-through"
+        ],
+        "feedbackRight": "Thanks. {tutor} will use that to plan what comes next.",
+        "why": "{tutor} uses your answer to plan what comes next."
+      }
+    ]
+  }
+}

@@ -31,3 +31,11 @@ ml/evals/**/*.json text eol=lf
 ml/tests/fixtures/** -text
 docs/aivo-model-program/evidence/** -text
 infra/runpod/deployments/** -text
+
+# The studio runtime installed in learning-svc and the vendored authoring kit
+# are pinned by sha256, and the wire example is compared byte for byte with
+# what its generator writes
+# (services/learning-svc/tests/generated-studio-v1-runtime.test.ts).
+services/learning-svc/src/services/generated-studio-v1/** -text
+packages/lesson-studio/kit/** -text
+packages/lesson-studio/fixtures/** -text

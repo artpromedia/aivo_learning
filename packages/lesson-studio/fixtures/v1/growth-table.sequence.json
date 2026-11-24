@@ -1,0 +1,52 @@
+{
+  "contract": "aivo.lesson-sequence.v1",
+  "format": "LESSON_STUDIO_V1",
+  "lessonSchemaVersion": "aivo.lesson.v1",
+  "generationId": "synthetic-generation-table-0001",
+  "contentSha256": "de6c287dafe0f46e3d50635dec3b15670863f2339eb796f6e6554be978e49a65",
+  "assignment": {
+    "assignmentId": "synthetic-assignment-plant-growth",
+    "occurrenceId": "synthetic-occurrence-a"
+  },
+  "sequence": {
+    "title": "Which plant grew more?",
+    "steps": [
+      {
+        "learnerKey": "synthetic-learner-scope-a",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-a-step-1",
+        "profileRevision": "synthetic-profile-revision-a1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "expectedGenerationId": "synthetic-generation-table-0001"
+      },
+      {
+        "learnerKey": "synthetic-learner-scope-a",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-a-step-2",
+        "profileRevision": "synthetic-profile-revision-a1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "expectedGenerationId": "synthetic-generation-table-0001"
+      }
+    ]
+  },
+  "stepSummaries": [
+    {
+      "stepIndex": 0,
+      "occurrenceId": "synthetic-occurrence-a-step-1",
+      "tool": "model",
+      "evidence": "practice"
+    },
+    {
+      "stepIndex": 1,
+      "occurrenceId": "synthetic-occurrence-a-step-2",
+      "tool": "compose",
+      "evidence": "review"
+    }
+  ]
+}
