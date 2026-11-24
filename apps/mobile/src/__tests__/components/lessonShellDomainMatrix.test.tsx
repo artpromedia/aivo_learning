@@ -1,7 +1,9 @@
 import { DOMAIN_TASK_SCHEMAS, domainSurfaceVariant } from "@aivo/lesson-shell";
 import { DOMAIN_TASK_GALLERY_FIXTURES } from "../../../../../packages/content-pack/src/pattern-gallery-fixtures";
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { View } from "react-native";
 import { DomainPresentationContext, DomainTaskPanel } from "../../components/lessonShellDomain";
+import { ScanControls } from "../../components/lessonShellDomainKit";
 import { LocaleProvider } from "@mobile/i18n";
 
 const registers = ["prek2", "g35", "g68", "g912"] as const;
@@ -213,6 +215,20 @@ it("lets single-switch users add stops through the available-stop scan controls"
   fireEvent.press(check);
   await act(async () => {});
   expect(screen.onRespond).toHaveBeenCalledWith({ route: ["b", "a"] });
+});
+
+it("exposes ScanControls Next and Select as separate accessibility buttons", () => {
+  const screen = render(
+    <LocaleProvider initialLocale="en">
+      <ScanControls labels={["A", "B"]} onSelect={jest.fn()} testID="scan-controls" register="g35" />
+    </LocaleProvider>,
+  );
+  const group = screen.UNSAFE_getAllByType(View).find((view) => view.props.accessibilityLabel);
+  expect(group?.props.accessible).not.toBe(true);
+  expect(group?.props.accessibilityRole).toBe("toolbar");
+  expect(screen.getAllByRole("button")).toHaveLength(2);
+  expect(screen.getByTestId("scan-controls-next")).toBeTruthy();
+  expect(screen.getByTestId("scan-controls-select")).toBeTruthy();
 });
 
 it("keeps distinct Atlas directions and text-only fallback on native", () => {
