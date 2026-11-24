@@ -151,7 +151,6 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
     const draft = task.action === "draft";
     const theme = activeTheme;
     const draftKey = activeDraftKey;
-    const seed = activeSeed;
     const draftText = activeDraftText;
     const hasLearnerWork = activeHasLearnerWork;
     const checklist = theme?.checklist ?? task.state.board?.checklist ?? [];
