@@ -527,6 +527,11 @@ export const tutorsHomeworkSessionBySessionIdCompleteSchema = {
   body: {
     type: "object",
     additionalProperties: true,
+    // C1: both counts are the client's SELF-REPORT ("tried" / "marked done").
+    // They are stored as such and change no persisted counter, completion
+    // quality or XP. The 200 body adds `evidence` (verified attempts,
+    // revisions, supported / independent demonstrations, the self-reports)
+    // next to the unchanged `xpEarned`.
     properties: {
       problemsAttempted: { type: "integer", minimum: 0, maximum: 500 },
       problemsCompleted: { type: "integer", minimum: 0, maximum: 500 },

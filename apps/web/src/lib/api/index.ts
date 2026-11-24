@@ -150,7 +150,8 @@ import {
   unreadableFeed as unreadableRoleTaskFeed,
   type RoleTaskFeed as RoleTaskFeedWire,
 } from "@aivo/role-tasks";
-import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell/client";
+import { readHomeworkCompletionEvidence } from "@aivo/lesson-shell/client";
+import type { HomeworkCompletionEvidence, HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell/client";
 import type { HomeworkRung } from "@/lib/contracts/types";
 import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
@@ -1310,12 +1311,21 @@ export function adaptHomeworkReply(w: {
     ...(w.deduplicated === true ? { deduplicated: true } : {}),
   };
 }
-/** Finish a homework session → tutor-svc persists stats and flips the assignment to COMPLETED. */
+/** Finish a homework session → tutor-svc records the completion and flips the assignment to COMPLETED.
+ * C1: `stats` are the device's own counts — a SELF-REPORT the service stores and uses for nothing else.
+ * `xpEarned` and `evidence` (verified attempts, revisions, supported / independent demonstrations) are
+ * counted by the service from the work and review events it recorded. `evidence` is null when the
+ * service sent none (one that predates C1). */
+export interface HomeworkSessionCompletion {
+  status: string;
+  xpEarned?: number;
+  evidence?: HomeworkCompletionEvidence | null;
+}
 export const completeHomeworkSession = (sessionId: ID, stats: { problemsAttempted?: number; problemsCompleted?: number } = {}) =>
-  viaServiceWrite<{ status: string; sessionId: string; xpEarned?: number }, { status: string; xpEarned?: number }>(
+  viaServiceWrite<{ status: string; sessionId: string; xpEarned?: number; evidence?: unknown }, HomeworkSessionCompletion>(
     "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/complete`, { method: "POST", body: stats },
-    (w) => ({ status: w.status, xpEarned: w.xpEarned }),
-    () => unavailable<{ status: string; xpEarned?: number }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+    (w) => ({ status: w.status, xpEarned: w.xpEarned, evidence: readHomeworkCompletionEvidence(w.evidence) }),
+    () => unavailable<HomeworkSessionCompletion>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
 /**
  * Per-item homework journey progress (Aivo redesign W3 §5.9/§5.10) — the
  * web-local half of the planned tutor-svc item-state ledger, served by the

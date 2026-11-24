@@ -22,19 +22,27 @@
  * Without `clientEventId` the event is still applied once per request, but a
  * retry cannot be recognised (`ack.eventId: null`).
  *
+ * C1: "done" is a self-report, never a try. The row returned carries
+ * `checks`, the number of `checked` events recorded for the item in the event
+ * ledger, and `reopened` returns a done row to "tried" only when that count
+ * is above zero (otherwise "seen"). A `checked` event sent without a
+ * `clientEventId` is ledgered under a server-generated id so it is counted
+ * too; it still cannot be recognised on a retry.
+ *
  * Scope: writes are learner-self ONLY — the learner works their own
  * homework. A cross-learner write 404s (F-15: existence stays hidden, as in
  * /api/learner/lesson-runs/:learnerId); a non-learner actor (adults hold
  * learn:participate too) gets an honest 403 rather than recording progress
  * the learner didn't earn.
  */
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { webHomeworkItemEvents, webHomeworkItemProgress } from "@/server/db/schema";
 import {
   HOMEWORK_HINT_STEPS,
@@ -107,13 +115,31 @@ export async function POST(
     );
     const clientEventId = body.clientEventId ?? null;
 
-    const toItem = (row: typeof webHomeworkItemProgress.$inferSelect): HomeworkItemProgress => ({
+    const toItem = (row: typeof webHomeworkItemProgress.$inferSelect, checks: number): HomeworkItemProgress => ({
       itemIndex: row.itemIndex,
       state: isHomeworkItemState(row.state) ? row.state : "not_seen",
       hintStep: row.hintStep,
       updatedAt: row.updatedAt.toISOString(),
       revision: row.revision,
+      checks,
     });
+
+    /** C1: `checked` events on record for this item in the event ledger. */
+    const recordedChecks = async (handle: Pick<typeof db, "select">): Promise<number> => {
+      const [counted] = await handle
+        .select({ n: sql<number>`count(*)::int` })
+        .from(webHomeworkItemEvents)
+        .where(
+          and(
+            eq(webHomeworkItemEvents.tenantId, tenantId),
+            eq(webHomeworkItemEvents.learnerId, body.learnerId),
+            eq(webHomeworkItemEvents.assignmentId, assignmentId),
+            eq(webHomeworkItemEvents.itemIndex, itemIndex),
+            eq(webHomeworkItemEvents.eventType, "checked"),
+          ),
+        );
+      return Number(counted?.n ?? 0);
+    };
 
     /** Answer a retried id from the ledger, never by applying it again. */
     const replay = async (): Promise<NextResponse | null> => {
@@ -140,13 +166,13 @@ export async function POST(
         state: (isHomeworkItemState(prior.resultingState) ? prior.resultingState : "not_seen") as HomeworkItemState,
         replayed: true,
       };
-      return ok({ item: toItem(current), ack });
+      return ok({ item: toItem(current, await recordedChecks(db)), ack });
     };
 
     const replayed = await replay();
     if (replayed) return replayed;
 
-    let applied: { row: typeof webHomeworkItemProgress.$inferSelect; state: HomeworkItemState; hintStep: number };
+    let applied: { row: typeof webHomeworkItemProgress.$inferSelect; state: HomeworkItemState; hintStep: number; checks: number };
     try {
       applied = await db.transaction(async (tx) => {
         // Materialize-then-lock: the row is created only by this real event.
@@ -158,7 +184,9 @@ export async function POST(
 
         // Server-authoritative transition over the locked row.
         const current = isHomeworkItemState(stored.state) ? stored.state : "not_seen";
-        const state = nextItemState(current, body.event);
+        // C1: whether a check is on record decides where "reopened" lands.
+        const priorChecks = await recordedChecks(tx);
+        const state = nextItemState(current, body.event, { hasCheck: priorChecks > 0 || current === "tried" });
         // Monotonic ladder height: a lower (or absent) report never lowers it.
         const hintStep = Math.max(stored.hintStep ?? 0, body.hintStep ?? 0);
         const revision = stored.revision + 1;
@@ -181,6 +209,19 @@ export async function POST(
             .returning({ id: webHomeworkItemEvents.id });
           // Another request recorded this id first: roll back, answer as a replay.
           if (!recorded) throw new EventIdRace();
+        } else if (body.event.type === "checked") {
+          // C1: keep the check on record even when the client sent no id.
+          await tx.insert(webHomeworkItemEvents).values({
+            tenantId,
+            learnerId: body.learnerId,
+            assignmentId,
+            itemIndex,
+            clientEventId: `server:${randomUUID()}`,
+            eventType: body.event.type,
+            hintStep: body.hintStep ?? null,
+            resultingState: state,
+            resultingRevision: revision,
+          });
         }
 
         const [row] = await tx
@@ -188,7 +229,8 @@ export async function POST(
           .set({ state, hintStep, revision, updatedAt: new Date() })
           .where(eq(webHomeworkItemProgress.id, stored.id))
           .returning();
-        return { row, state, hintStep };
+        const checks = priorChecks + (body.event.type === "checked" ? 1 : 0);
+        return { row, state, hintStep, checks };
       });
     } catch (err) {
       if (err instanceof EventIdRace) {
@@ -212,7 +254,7 @@ export async function POST(
       details: { event: body.event.type, state: applied.state, hintStep: applied.hintStep, revision: applied.row.revision, clientEventId },
     });
 
-    const item = toItem(applied.row);
+    const item = toItem(applied.row, applied.checks);
     const ack: HomeworkItemEventAck = { eventId: clientEventId, revision: applied.row.revision, state: item.state, replayed: false };
     return ok({ item, ack });
   });

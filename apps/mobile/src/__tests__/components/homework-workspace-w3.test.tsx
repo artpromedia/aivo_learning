@@ -279,7 +279,9 @@ test("learner decisions are real events; completion posts summarizeItems' honest
   await waitFor(() => expect(api.completeHomeworkSession).toHaveBeenCalledTimes(1), WAIT);
   const [, stats] = api.completeHomeworkSession.mock.calls[0] as [string, { problemsAttempted: number; problemsCompleted: number }];
   expect(stats.problemsCompleted).toBe(1);
-  expect(stats.problemsAttempted).toBe(1);
+  // C1: the done tap is a self-report; nothing was checked, so no try is
+  // posted (this used to assert 1 because done rows were counted as tried).
+  expect(stats.problemsAttempted).toBe(0);
   await waitFor(() => expect(screen.getByTestId("homework-summary")).toBeTruthy(), WAIT);
   expect(screen.getByText("Completed")).toBeTruthy();
   expect(screen.getByText("Saved for later")).toBeTruthy();

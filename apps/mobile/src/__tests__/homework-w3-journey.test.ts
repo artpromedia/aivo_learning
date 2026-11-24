@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import {
   HOMEWORK_HINT_LADDER,
+  applyHomeworkItemEvent,
   ladderForProblem,
   nextItemState,
   summarizeItems,
@@ -53,7 +54,10 @@ test("item states advance only on real events (the reducer the chips mirror)", (
   assert.equal(nextItemState("got_help", { type: "marked_done" }), "done");
   // Learner decisions are reversible; help never regresses a done row.
   assert.equal(nextItemState("done", { type: "help_opened" }), "done");
-  assert.equal(nextItemState("done", { type: "reopened" }), "tried");
+  // C1: un-done returns to "tried" only when a check is on record; a done
+  // tap alone is a self-report (this used to assert "tried" unconditionally).
+  assert.equal(nextItemState("done", { type: "reopened" }, { hasCheck: true }), "tried");
+  assert.equal(nextItemState("done", { type: "reopened" }), "seen");
   assert.equal(nextItemState("saved_for_later", { type: "opened" }), "seen");
 });
 
@@ -65,10 +69,27 @@ test("summarizeItems reports only what really happened", () => {
   ];
   const sum = summarizeItems(rows, 5);
   assert.equal(sum.done, 1);
-  assert.equal(sum.tried, 2); // done + got_help; parked is not a try
+  assert.equal(sum.selfReportedDone, 1);
+  // C1: none of these rows has a check on record, so none is a try. A done
+  // tap is a self-report and opened help is help (this used to assert 2).
+  assert.equal(sum.tried, 0);
   assert.equal(sum.gotHelp, 1);
   assert.equal(sum.savedForLater, 1);
   assert.equal(sum.notSeen, 2);
+  // A row whose check is on record stays a try after it is marked done.
+  const checked = summarizeItems([{ itemIndex: 0, state: "done", hintStep: 0, updatedAt: "t", checks: 1 }], 1);
+  assert.equal(checked.selfReportedDone, 1);
+  assert.equal(checked.tried, 1);
+});
+
+test("five open → mark-done rows are five self-reports and zero tries (C1)", () => {
+  const rows = [0, 1, 2, 3, 4].map((i) => {
+    const opened = applyHomeworkItemEvent(undefined, i, { type: "opened" }, { at: "t" });
+    return applyHomeworkItemEvent(opened, i, { type: "marked_done" }, { at: "t" });
+  });
+  const sum = summarizeItems(rows, 5);
+  assert.equal(sum.selfReportedDone, 5);
+  assert.equal(sum.tried, 0);
 });
 
 test("the en catalog carries copy for every shared ladder rung key", () => {

@@ -18,8 +18,8 @@
  */
 import * as React from "react";
 import {
+  applyHomeworkItemEvent,
   isHomeworkItemState,
-  nextItemState,
   summarizeItems,
   type HomeworkItemEvent,
   type HomeworkItemProgress,
@@ -92,6 +92,10 @@ export function normalizeProgressRows(payload: unknown): HomeworkItemProgress[] 
       state,
       hintStep: typeof r.hintStep === "number" && r.hintStep > 0 ? Math.floor(r.hintStep) : 0,
       updatedAt: typeof r.updatedAt === "string" ? r.updatedAt : "",
+      // C1: the recorded check count, when the store sends one. Without it a
+      // "done" or "got_help" row cannot be told apart from a row that was
+      // really checked, and is not counted as tried.
+      ...(typeof r.checks === "number" && r.checks >= 0 ? { checks: Math.floor(r.checks) } : {}),
     });
   }
   return rows;
@@ -246,14 +250,13 @@ export function useHomeworkItemProgress(
   const send = React.useCallback(
     (itemIndex: number, event: HomeworkItemEvent["type"], hintStep?: number) => {
       setRowsByIndex((prev) => {
-        const current = prev.get(itemIndex);
         const next = new Map(prev);
-        next.set(itemIndex, {
+        // C1: the shared row reducer keeps the check count next to the state,
+        // so a done tap is never mirrored as a try.
+        next.set(
           itemIndex,
-          state: nextItemState(current?.state ?? "not_seen", { type: event } as HomeworkItemEvent),
-          hintStep: Math.max(current?.hintStep ?? 0, hintStep ?? 0),
-          updatedAt: new Date().toISOString(),
-        });
+          applyHomeworkItemEvent(prev.get(itemIndex), itemIndex, { type: event } as HomeworkItemEvent, { hintStep }),
+        );
         return next;
       });
       const clientEventId = nextClientEventId("hw-item");
@@ -271,7 +274,13 @@ export function useHomeworkItemProgress(
           if (row) {
             setRowsByIndex((prev) => {
               const next = new Map(prev);
-              next.set(row.itemIndex, row);
+              // A store that does not send `checks` must not erase the count
+              // this device recorded for its own check events.
+              const localChecks = prev.get(row.itemIndex)?.checks;
+              next.set(
+                row.itemIndex,
+                row.checks === undefined && localChecks !== undefined ? { ...row, checks: localChecks } : row,
+              );
               return next;
             });
           }

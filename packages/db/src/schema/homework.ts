@@ -128,6 +128,11 @@ export const homeworkSessions = pgTable(
     problemsCompleted: integer("problems_completed").default(0),
     hintsUsed: integer("hints_used").default(0),
     durationSeconds: integer("duration_seconds").default(0),
+    // ── C1 (migration 0427): the completion summary the service counted from
+    // its own work/review records, written once in the completion
+    // transaction. NULL = completed before C1 ("legacy self-report": the
+    // counters above are the client's numbers and are left as written).
+    completionEvidence: jsonb("completion_evidence"),
     // ── AIVO-P1-11: revision provenance (migration 0178). See lesson_sessions.
     brainStateId: text("brain_state_id"),
     brainVersion: integer("brain_version"),

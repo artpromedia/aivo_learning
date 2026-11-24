@@ -1,4 +1,11 @@
 {
+  "0427_homework_completion_evidence": [
+    {
+      "table": "homework_sessions",
+      "columns": ["id", "completion_evidence"],
+      "where": "completion_evidence IS NOT NULL"
+    }
+  ],
   "0424_billing_snapshot_plan_version": [
     {
       "table": "billing_price_snapshots",

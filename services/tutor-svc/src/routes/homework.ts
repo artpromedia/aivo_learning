@@ -27,6 +27,14 @@ import { getActiveCurriculumFocus } from "./curriculum.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { emitHomeworkCompletedLmsEvent, tutorSlugForTutorSku } from "../lib/lms-activity-event.js";
 import {
+  classifyHomeworkTurn,
+  foldHomeworkCompletionEvidence,
+  legacyHomeworkCompletionEvidence,
+  storedHomeworkCompletionEvidence,
+  type HomeworkCompletionEvidence,
+  type HomeworkEvidenceItem,
+} from "../lib/homework-completion-evidence.js";
+import {
   completeHomeworkProblemSession,
   problemSessionLedgerEnabled,
   recordHomeworkProblemSession,
@@ -805,8 +813,11 @@ function sendHomeworkReadDenied(reply: FastifyReply, access: HomeworkReadDecisio
 // completion counts (client request fields, zero verified answers) into a
 // gradebook masteryScore of up to 100 under skill `homework_<subject>`. That
 // writeback is removed: a homework session's completion is participation
-// evidence only, recorded on the session row (problemsAttempted/Completed,
-// completionQuality as the self-report ratio) and in the audit event. Skill
+// evidence only, recorded on the session row and in the audit event. (C1:
+// problemsAttempted/Completed and completionQuality are now counted from the
+// service's own work/review records; the client's counts are kept only as a
+// self-report inside completion_evidence. Rows completed before C1 still
+// hold the client's numbers.) Skill
 // mastery requires verified rubric/task evidence through the canonical
 // evidence paths. Historical gradebook rows written under
 // `homework_<subject>` with sessionType "homework" predate this change and
@@ -2924,6 +2935,21 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         problemText: currentItem?.text ?? null,
         choices: currentItem?.choices ?? null,
       });
+      // C1: record what this turn is — the learner's own work, a request for
+      // help, or a request for the answer — so completion counts verified
+      // attempts from the service's records, not from the client's counts.
+      // The stamp holds no learner text.
+      const savedDrafts =
+        runtimeState.drafts && typeof runtimeState.drafts === "object"
+          ? (runtimeState.drafts as Record<string, unknown>)
+          : {};
+      userTurn.workCheck = classifyHomeworkTurn(trimmedMessage, {
+        analysis: (userTurn.analysis as any) ?? null,
+        expectedAnswer: currentItem?.expectedAnswer ?? null,
+        problemText: currentItem?.text ?? null,
+        choices: currentItem?.choices ?? null,
+        draft: currentProblemNumber == null ? undefined : savedDrafts[currentProblemNumber],
+      });
       let rung = deriveRung({ hintCount, learnerSubmittedAnswer: submittedAnswer });
       const withholdingProblemText =
         currentItem?.text || normalizedProblems[0]?.text || trimmedMessage;
@@ -3325,6 +3351,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
       const { sessionId } = request.params as any;
+      // C1: these two numbers are the client's own counts ("tried", "marked
+      // done"). They are stored as a self-report and decide nothing: the
+      // persisted summary, completionQuality and XP are all counted from the
+      // work and review events this service recorded
+      // (../lib/homework-completion-evidence.ts).
       const { problemsAttempted, problemsCompleted } = (request.body ?? {}) as any;
 
       const [session] = await db
@@ -3348,9 +3379,29 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const persistedProblemSessionId =
         typeof sessionRuntimeState.problemSessionId === "string" ? sessionRuntimeState.problemSessionId : null;
 
-      // Replay-safe completion: if already ended, reconcile the problem-session
-      // ledger without re-stamping endedAt or mutating session counters.
-      if (session.endedAt) {
+      const [assignment] = await db
+        .select()
+        .from(homeworkAssignments)
+        .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
+
+      const problemPool: unknown[] =
+        Array.isArray(assignment?.adaptedProblems) && (assignment.adaptedProblems as unknown[]).length > 0
+          ? (assignment.adaptedProblems as unknown[])
+          : Array.isArray(assignment?.extractedProblems)
+            ? (assignment.extractedProblems as unknown[])
+            : [];
+      const evidenceItems: HomeworkEvidenceItem[] = problemPool
+        .map((p, i) => resolveCurrentHomeworkProblem(problemPool, normalizeHomeworkProblem(p, i + 1).itemNumber))
+        .filter((item): item is NonNullable<typeof item> => item !== null);
+
+      // Replay-safe completion: an already-ended session is answered from
+      // what its completion recorded. Nothing is re-stamped, no counter is
+      // rewritten and the posted counts are not read, so a replay returns
+      // the XP the completion earned whatever it posts. A session completed
+      // before C1 has no recorded evidence: its counters are the client's
+      // numbers, reported as a legacy self-report with the XP it was given
+      // then (no retroactive change in either direction).
+      const replayOf = async (ended: Record<string, unknown>) => {
         if (hwCompleteTenant?.tenantId) {
           await completeHomeworkProblemSession({
             tenantId: hwCompleteTenant.tenantId,
@@ -3359,49 +3410,86 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             problemSessionId: persistedProblemSessionId,
           });
         }
-        const existingDuration = Number(session.durationSeconds ?? 0);
-        const existingCompleted = Number(session.problemsCompleted ?? 0);
+        const evidence =
+          storedHomeworkCompletionEvidence(ended.completionEvidence) ??
+          legacyHomeworkCompletionEvidence({
+            problemsAttempted: ended.problemsAttempted,
+            problemsCompleted: ended.problemsCompleted,
+            totalItems: problemPool.length,
+          });
         return {
           status: "completed",
           sessionId,
-          durationSeconds: existingDuration,
-          xpEarned: Math.min(existingCompleted * 10, 50),
+          durationSeconds: Number(ended.durationSeconds ?? 0),
+          xpEarned: evidence.xpEarned,
+          evidence,
           replayed: true,
         };
-      }
-
-      const [assignment] = await db
-        .select()
-        .from(homeworkAssignments)
-        .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
-
-      const messages = (session.messages as any[]) || [];
-      const completedAt = new Date();
-      const durationSeconds = Math.max(
-        0,
-        Math.floor((completedAt.getTime() - new Date(session.startedAt).getTime()) / 1000),
-      );
-      const attempted = problemsAttempted ?? ((assignment?.extractedProblems as any[])?.length || 0);
-      const completed = problemsCompleted ?? 0;
-      const quality =
-        attempted > 0 ? Math.min(1.0, completed / attempted) : Math.min(1.0, messages.length / 10);
-      const completionQuality = String(quality);
+      };
+      if (session.endedAt) return replayOf(session);
 
       const tutorSlug =
         tutorSlugForTutorSku(session.tutorSku) ??
         tutorSlugForTutorSku(resolveHomeworkTutorSku(assignment?.detectedSubject, assignment?.subject));
 
-      let lmsEvent: Awaited<ReturnType<typeof emitHomeworkCompletedLmsEvent>>;
+      type CompletionOutcome =
+        | { kind: "replay"; row: Record<string, unknown> }
+        | {
+            kind: "completed";
+            lmsEvent: Awaited<ReturnType<typeof emitHomeworkCompletedLmsEvent>>;
+            evidence: HomeworkCompletionEvidence;
+            durationSeconds: number;
+            completionQuality: string;
+            problemsAttempted: number;
+            problemsCompleted: number;
+          };
+      let outcome: CompletionOutcome;
       try {
-        lmsEvent = await db.transaction(async (tx: any) => {
+        outcome = await db.transaction(async (tx: any): Promise<CompletionOutcome> => {
+          // Concurrent finish: take the row lock, then look again. The first
+          // request to hold it completes the session; any other is answered
+          // as a replay of that completion, so the completion time, the
+          // counters and the XP are written exactly once. The same lock
+          // orders this against a chat turn being appended, so the evidence
+          // is counted over a transcript that can no longer change.
+          const [locked] = await tx
+            .select()
+            .from(homeworkSessions)
+            .where(eq(homeworkSessions.id, sessionId))
+            .for("update");
+          const current = (locked ?? session) as Record<string, unknown>;
+          if (current.endedAt) return { kind: "replay", row: current };
+
+          const messages = Array.isArray(current.messages) ? (current.messages as any[]) : [];
+          const currentRuntime = (current.runtimeState ?? {}) as Record<string, unknown>;
+          const completedAt = new Date();
+          const durationSeconds = Math.max(
+            0,
+            Math.floor((completedAt.getTime() - new Date(session.startedAt).getTime()) / 1000),
+          );
+          const folded = foldHomeworkCompletionEvidence({
+            messages,
+            items: evidenceItems,
+            drafts: currentRuntime.drafts,
+            selfReported: { done: problemsCompleted, attempted: problemsAttempted },
+          });
+          const evidence = folded.evidence;
+          // The persisted summary is the evidence, not the posted counts:
+          // attempted = items with a verified attempt, completed = items the
+          // service verified as demonstrated (supported or independent).
+          const attempted = evidence.verifiedAttempts ?? 0;
+          const completed = (evidence.supportedDemonstrations ?? 0) + (evidence.independentDemonstrations ?? 0);
+          const completionQuality = String(folded.completionQuality);
+
           await tx
             .update(homeworkSessions)
             .set({
               problemsAttempted: attempted,
               problemsCompleted: completed,
-              hintsUsed: messages.filter((m: any) => m.role === "assistant").length,
+              hintsUsed: messages.filter((m: any) => m?.role === "assistant").length,
               durationSeconds,
               completionQuality,
+              completionEvidence: evidence,
               endedAt: completedAt,
             })
             .where(eq(homeworkSessions.id, sessionId));
@@ -3409,7 +3497,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             .update(homeworkAssignments)
             .set({ status: "COMPLETED" })
             .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
-          return emitHomeworkCompletedLmsEvent(tx, {
+          const lmsEvent = await emitHomeworkCompletedLmsEvent(tx, {
             sessionId: session.id,
             tenantId: hwCompleteTenant?.tenantId ?? null,
             learnerId: session.learnerId,
@@ -3417,6 +3505,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             tutorSlug,
             occurredAt: completedAt,
           });
+          return {
+            kind: "completed",
+            lmsEvent,
+            evidence,
+            durationSeconds,
+            completionQuality,
+            problemsAttempted: attempted,
+            problemsCompleted: completed,
+          };
         });
       } catch (err) {
         logger.error("homework session completion failed; nothing committed", { err: String(err), sessionId });
@@ -3426,6 +3523,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           retryable: true,
         });
       }
+      if (outcome.kind === "replay") return replayOf(outcome.row);
+      const { lmsEvent, evidence, durationSeconds, completionQuality } = outcome;
       if (!lmsEvent.payload) {
         logger.warn("homework LMS activity event not enqueued: session not attributable", { sessionId });
       }
@@ -3466,7 +3565,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       }
 
       // HW-04: no mastery writeback — homework session completion is
-      // participation evidence only, never canonical mastery.
+      // participation evidence only, never canonical mastery. C1: the audit
+      // row carries the evidence counts (numbers only, no learner text).
       await emitTutorAudit({
         db,
         request,
@@ -3477,17 +3577,21 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         details: {
           assignmentId: session.homeworkAssignmentId,
           durationSeconds,
-          problemsAttempted: attempted,
-          problemsCompleted: completed,
+          problemsAttempted: outcome.problemsAttempted,
+          problemsCompleted: outcome.problemsCompleted,
           completionQuality,
+          evidence,
         },
       });
 
+      // `xpEarned` keeps its name and place for existing clients; it is the
+      // evidence XP (ten per item with a verified attempt, capped at fifty).
       return {
         status: "completed",
         sessionId,
         durationSeconds,
-        xpEarned: Math.min(completed * 10, 50),
+        xpEarned: evidence.xpEarned,
+        evidence,
         ...(helperAtCompletion ? { homeworkHelper: helperAtCompletion } : {}),
       };
     },

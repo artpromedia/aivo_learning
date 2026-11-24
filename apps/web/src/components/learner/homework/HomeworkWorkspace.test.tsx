@@ -458,18 +458,72 @@ describe("HomeworkWorkspace", () => {
     await click(host.querySelector('[data-testid="homework-all-done"]') as HTMLElement);
 
     expect(completeMock).toHaveBeenCalledTimes(1);
-    // summarizeItems over what really happened: tried counts done rows too.
-    expect(completeMock.mock.calls[0][1]).toEqual({ problemsAttempted: 1, problemsCompleted: 1 });
+    // C1: a done tap is a self-report, not a try. The row was opened and
+    // marked done with no check, so it posts and shows 1 done / 0 tried
+    // (this used to assert problemsAttempted: 1 and "1 tried").
+    expect(completeMock.mock.calls[0][1]).toEqual({ problemsAttempted: 0, problemsCompleted: 1 });
 
     const summary = host.querySelector('[data-testid="homework-summary"]');
     expect(summary).toBeTruthy();
     expect(summary!.textContent).toContain("Honest count, only what really happened");
     expect(summary!.textContent).toContain("Completed");
     expect(summary!.textContent).toContain("1 done");
-    expect(summary!.textContent).toContain("1 tried");
+    expect(summary!.textContent).toContain("0 tried");
     expect(summary!.textContent).toContain("0 saved for later");
     // XP only from the real response.
     expect(summary!.textContent).toContain("+12 XP");
+  });
+
+  it("C1: every row opened and marked done with no work posts self-reports only, and shows no XP the service did not grant", async () => {
+    // What tutor-svc answers for done taps with no recorded work.
+    completeMock.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        status: "completed",
+        xpEarned: 0,
+        evidence: {
+          version: "homework-completion-evidence/1",
+          basis: "server_events",
+          totalItems: problems.length,
+          selfReportedDone: problems.length,
+          selfReportedAttempted: 0,
+          verifiedAttempts: 0,
+          verifiedAttemptEvents: 0,
+          revisions: 0,
+          revisionEvents: 0,
+          supportedDemonstrations: 0,
+          independentDemonstrations: 0,
+          itemsWithHelp: 0,
+          draftOnlyItems: 0,
+          answerRequests: 0,
+          xpEarned: 0,
+        },
+      },
+    } as Awaited<ReturnType<typeof api.completeHomeworkSession>>);
+    await render();
+    for (let i = 0; i < problems.length; i += 1) {
+      await click(host.querySelector('[data-testid="homework-mark-done"]') as HTMLElement);
+    }
+    await click(host.querySelector('[data-testid="homework-all-done"]') as HTMLElement);
+
+    expect(completeMock.mock.calls[0][1]).toEqual({ problemsAttempted: 0, problemsCompleted: problems.length });
+    const summary = host.querySelector('[data-testid="homework-summary"]');
+    expect(summary!.textContent).toContain(`${problems.length} done`);
+    expect(summary!.textContent).toContain("0 tried");
+    expect(summary!.textContent).not.toContain("XP");
+  });
+
+  it("C1: a real check stays a try after the row is marked done", async () => {
+    await render();
+    await click(button("They ate the same amount"));
+    await click(host.querySelector('[data-testid="homework-check"]') as HTMLElement);
+    await click(host.querySelector('[data-testid="homework-mark-done"]') as HTMLElement);
+    await click(host.querySelector('[data-testid="homework-all-done"]') as HTMLElement);
+
+    expect(completeMock.mock.calls[0][1]).toEqual({ problemsAttempted: 1, problemsCompleted: 1 });
+    const summary = host.querySelector('[data-testid="homework-summary"]');
+    expect(summary!.textContent).toContain("1 done");
+    expect(summary!.textContent).toContain("1 tried");
   });
 
   it("a failed progress read degrades to fresh all-not_seen chips (no fabricated resume)", async () => {

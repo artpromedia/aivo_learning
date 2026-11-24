@@ -400,8 +400,17 @@ describe("IX04 tutor-svc homework complete → homework.session.completed (compl
     assert.equal(row.values.learnerId, LEARNER);
     assert.deepEqual(payload.activity, { homeworkAssignmentId: ASSIGNMENT, tutorSlug: "nova" });
     assertCompletionOnly(payload);
-    // The self-reported counts still land on the session row (AIVO-internal).
-    assert.equal(sessionCompletions(committed)[0]!.values.problemsCompleted, 3);
+    // C1: the posted counts land on the session row only as a self-report
+    // inside completion_evidence (clamped to the assignment's one problem);
+    // the counters are counted from the service's own records, which hold no
+    // submitted work here. (This used to assert problemsCompleted === 3.)
+    const completion = sessionCompletions(committed)[0]!.values;
+    assert.equal(completion.problemsCompleted, 0);
+    assert.equal(completion.problemsAttempted, 0);
+    assert.equal(completion.completionEvidence.basis, "server_events");
+    assert.equal(completion.completionEvidence.selfReportedDone, 1);
+    assert.equal(completion.completionEvidence.verifiedAttempts, 0);
+    assert.equal(res.json().xpEarned, 0);
     await app.close();
   });
 

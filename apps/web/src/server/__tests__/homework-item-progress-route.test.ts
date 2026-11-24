@@ -31,7 +31,7 @@ async function json(res: Response) {
   return res.json() as Promise<{ status: string; data?: unknown; error?: { code: string } }>;
 }
 
-type ItemWire = { itemIndex: number; state: string; hintStep: number; updatedAt: string };
+type ItemWire = { itemIndex: number; state: string; hintStep: number; updatedAt: string; checks?: number };
 
 async function getItems(assignmentId: string, learnerId: string) {
   const { GET } = await import("../../app/api/homework/assignments/[assignmentId]/items/route");
@@ -217,6 +217,46 @@ describe("homework item progress — scope (F-15)", () => {
   });
 });
 
+describe("C1 — done is a self-report, never a try", () => {
+  const A3 = "hw-assign-c1";
+
+  it("five open → mark-done rows: five self-reports, zero tries, and reopening one gives seen", async () => {
+    currentCookie = asLea;
+    const { summarizeItems } = await import("@aivo/lesson-shell");
+    for (let i = 0; i < 5; i += 1) {
+      await sendOk(A3, i, "hw-lea", { type: "opened" });
+      const done = await sendOk(A3, i, "hw-lea", { type: "marked_done" });
+      expect(done).toMatchObject({ state: "done", checks: 0 });
+    }
+    const list = (await json(await getItems(A3, "hw-lea"))).data as { items: ItemWire[] };
+    expect(list.items.map((i) => i.checks)).toEqual([0, 0, 0, 0, 0]);
+    expect(summarizeItems(list.items as never, 5)).toMatchObject({ selfReportedDone: 5, done: 5, tried: 0 });
+    // Un-doing a row that was never checked does not turn it into a try.
+    expect(await sendOk(A3, 0, "hw-lea", { type: "reopened" })).toMatchObject({ state: "seen", checks: 0 });
+  });
+
+  it("a recorded check stays on record through done and reopen, with or without an event id", async () => {
+    currentCookie = asLea;
+    const { summarizeItems } = await import("@aivo/lesson-shell");
+    // Item 5: checked without a client event id (sendOk sends none).
+    await sendOk(A3, 5, "hw-lea", { type: "checked" });
+    expect(await sendOk(A3, 5, "hw-lea", { type: "marked_done" })).toMatchObject({ state: "done", checks: 1 });
+    // Item 6: checked with one, retried — the retry is not a second check.
+    const body = { learnerId: "hw-lea", event: { type: "checked" }, clientEventId: "evt-c1-check-01" };
+    await postEvent(A3, 6, body);
+    const retried = (await json(await postEvent(A3, 6, body))).data as { item: ItemWire; ack: { replayed: boolean } };
+    expect(retried.ack.replayed).toBe(true);
+    expect(retried.item.checks).toBe(1);
+    await sendOk(A3, 6, "hw-lea", { type: "marked_done" });
+
+    const list = (await json(await getItems(A3, "hw-lea"))).data as { items: ItemWire[] };
+    const rows = list.items.filter((i) => i.itemIndex >= 5);
+    expect(rows.map((i) => [i.state, i.checks])).toEqual([["done", 1], ["done", 1]]);
+    expect(summarizeItems(rows as never, 2)).toMatchObject({ selfReportedDone: 2, tried: 2 });
+    expect((await sendOk(A3, 5, "hw-lea", { type: "reopened" })).state).toBe("tried");
+  });
+});
+
 describe("B07 — event acknowledgements, replay and revisions", () => {
   const A2 = "hw-assign-b07";
   type Ack = { eventId: string | null; revision: number; state: string; replayed: boolean };
@@ -237,14 +277,18 @@ describe("B07 — event acknowledgements, replay and revisions", () => {
 
   it("a retried event id is answered from the ledger and never applied twice", async () => {
     currentCookie = asLea;
+    // C1: a done row returns to "tried" only when a check is on record, so the
+    // row is checked first (this setup used to be marked_done alone, and the
+    // revisions below were 2).
+    await send(1, { event: { type: "checked" }, clientEventId: "evt-b07-0100" });
     await send(1, { event: { type: "marked_done" }, clientEventId: "evt-b07-0101" });
     // `reopened` is not idempotent: done → tried, and a second apply would give seen.
     const first = await send(1, { event: { type: "reopened" }, clientEventId: "evt-b07-0102" });
     const retry = await send(1, { event: { type: "reopened" }, clientEventId: "evt-b07-0102" });
     expect((first.body.data as { item: ItemWire }).item.state).toBe("tried");
     expect(retry.status).toBe(200);
-    expect((retry.body.data as { ack: Ack }).ack).toEqual({ eventId: "evt-b07-0102", revision: 2, state: "tried", replayed: true });
-    expect((retry.body.data as { item: ItemWire & { revision: number } }).item).toMatchObject({ state: "tried", revision: 2 });
+    expect((retry.body.data as { ack: Ack }).ack).toEqual({ eventId: "evt-b07-0102", revision: 3, state: "tried", replayed: true });
+    expect((retry.body.data as { item: ItemWire & { revision: number } }).item).toMatchObject({ state: "tried", revision: 3 });
   });
 
   it("an older replay reports its own revision while the row shows newer work", async () => {
