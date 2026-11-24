@@ -52,6 +52,7 @@
     "@aivo/serving-coverage": "workspace:*",
     "@aivo/stage-engine": "workspace:*",
     "@aivo/stage-runtime": "workspace:*",
+    "@aivo/studio-slices": "workspace:*",
     "@aivo/state-contract": "workspace:*",
     "@aivo/tutor-surface-protocol": "workspace:*",
     "@aivo/ui-state-contracts": "workspace:*",
