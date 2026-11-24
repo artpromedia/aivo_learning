@@ -566,7 +566,7 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
           ))}
         </ul>
         <h3 id="atlas-itinerary">{t("atlas.itinerary")}</h3>
-        {route.length === 0 ? <p>No stops yet. Add stops in the order you&apos;d travel.</p> : (
+        {route.length === 0 ? <p>{t("atlas.emptyItinerary")}</p> : (
           <ol aria-label={t("atlas.itinerary")}>
             {route.map((id, index) => {
               const stop = nodes.find((node) => node.id === id);

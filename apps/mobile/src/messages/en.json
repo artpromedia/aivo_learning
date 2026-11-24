@@ -3248,6 +3248,7 @@
     },
     "atlas": {
       "textAlt": "Text steps (no map needed)",
+      "emptyItinerary": "No stops yet. Add stops in the order you'd travel.",
       "availableStops": "Available stops",
       "itinerary": "Itinerary",
       "add": "Add",

@@ -3167,6 +3167,7 @@
     },
     "atlas": {
       "textAlt": "Textschritte (ohne Karte)",
+      "emptyItinerary": "Noch keine Stationen. Füge sie in der Reihenfolge deiner Reise hinzu.",
       "availableStops": "Verfügbare Orte",
       "itinerary": "Route",
       "add": "Hinzufügen",

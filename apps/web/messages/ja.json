@@ -31922,6 +31922,7 @@
     },
     "atlas": {
       "textAlt": "テキストのてじゅん（ちずなし）",
+      "emptyItinerary": "立ち寄り先はまだありません。旅の順に追加します。",
       "availableStops": "利用できる場所",
       "itinerary": "ルート",
       "add": "追加",

@@ -31922,6 +31922,7 @@
     },
     "atlas": {
       "textAlt": "Étapes en texte (sans carte)",
+      "emptyItinerary": "Pas encore d’étapes. Ajoute-les dans l’ordre du trajet.",
       "availableStops": "Étapes disponibles",
       "itinerary": "Itinéraire",
       "add": "Ajouter",

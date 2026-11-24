@@ -3167,6 +3167,7 @@
     },
     "atlas": {
       "textAlt": "글 단계 (지도 없이)",
+      "emptyItinerary": "아직 경유지가 없습니다. 이동할 순서대로 추가하세요.",
       "availableStops": "이용 가능한 장소",
       "itinerary": "경로",
       "add": "추가",

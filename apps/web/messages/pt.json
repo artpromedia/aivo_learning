@@ -31922,6 +31922,7 @@
     },
     "atlas": {
       "textAlt": "Passos em texto (sem mapa)",
+      "emptyItinerary": "Ainda não há paradas. Adicione-as na ordem da viagem.",
       "availableStops": "Paradas disponíveis",
       "itinerary": "Itinerário",
       "add": "Adicionar",

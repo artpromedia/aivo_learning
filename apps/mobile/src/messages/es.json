@@ -3167,6 +3167,7 @@
     },
     "atlas": {
       "textAlt": "Pasos en texto (sin mapa)",
+      "emptyItinerary": "Aún no hay paradas. Añádelas en el orden del viaje.",
       "availableStops": "Paradas disponibles",
       "itinerary": "Itinerario",
       "add": "Añadir",

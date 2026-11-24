@@ -368,7 +368,7 @@ export function AtlasMapSurface({ step, onRespond, submissionPending, t, variant
         </View>
       ))}
       <Text style={s.label}>{t("domain.atlas.itinerary")}</Text>
-      {order.length === 0 ? <Text style={s.note}>No stops yet. Add stops in the order you&apos;d travel.</Text> : order.map((id, index) => {
+      {order.length === 0 ? <Text style={s.note}>{t("domain.atlas.emptyItinerary")}</Text> : order.map((id, index) => {
         const stop = nodes.find((node) => node.id === id);
         return stop ? <View key={id} style={s.rowWrap}>
           <Text style={s.seqTxt}>{stop.label}</Text>

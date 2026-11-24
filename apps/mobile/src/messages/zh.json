@@ -3167,6 +3167,7 @@
     },
     "atlas": {
       "textAlt": "文字步骤（不需要地图）",
+      "emptyItinerary": "还没有停靠点。请按旅行顺序添加。",
       "availableStops": "可用地点",
       "itinerary": "路线",
       "add": "添加",
