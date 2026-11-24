@@ -1296,6 +1296,10 @@
           "minCases": 10
         },
         {
+          "file": "tests/learner-work-routes.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "tests/lesson-shell-answer-receipts.test.ts",
           "minCases": 8
         },
@@ -2353,6 +2357,7 @@
         { "file": "tests/ix03-answer-requests.test.ts", "minCases": 13 },
         { "file": "tests/ix03-contract-answer-withholding.test.ts", "minCases": 5 },
         { "file": "tests/k-lessons-route.test.ts", "minCases": 15 },
+        { "file": "tests/c1-homework-completion-evidence.test.ts", "minCases": 11 },
         { "file": "tests/k12-7-agent-plan-paths.test.ts", "minCases": 6 },
         { "file": "tests/k12-7-k-lessons-objective.test.ts", "minCases": 8 },
         { "file": "tests/kt3-chat-response-language.test.ts", "minCases": 2 },
