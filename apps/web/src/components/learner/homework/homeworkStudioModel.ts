@@ -107,7 +107,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Math Example (Practice Numbers)",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Identify the units or denominators so both parts speak the same unit.",
         "Rewrite equivalent parts, perform the operation, and check if your result makes sense.",
@@ -136,7 +136,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Reading Example",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Underline the action or clue words in the passage.",
         "Combine what the text says with what makes sense to explain why.",
@@ -165,7 +165,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Writing Frame",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Open with a direct response to the prompt in your own words.",
         "Support it with specific details and read it aloud to test flow.",
@@ -194,7 +194,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Science CER Model",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Name the observable change (what happened).",
         "Connect the data to the underlying scientific mechanism (why it happened).",
@@ -223,7 +223,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Historical Analysis",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Place the event or source in time and identify its purpose.",
         "Link specific evidence from the source to broader historical cause and effect.",
@@ -252,7 +252,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Geography Model",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Observe physical features (water, elevation, latitude, resources).",
         "Explain how those features affect movement, settlement, or culture.",
@@ -281,7 +281,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Dry-Run Trace (Safe Static Walk)",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Write starting variable values before the loop or branch.",
         "Update one line at a time on a tiny input — no code execution needed.",
@@ -310,7 +310,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Engineering Tradeoff Model",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "List measurable success criteria and hard constraints.",
         "Justify how your structure or mechanism meets both.",
@@ -339,7 +339,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Art Critique Lens",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Describe concrete visual elements (color, line, shape, space).",
         "Explain how their arrangement guides attention or feeling.",
@@ -368,7 +368,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Rhythm & Theory Model",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Check the time signature or key signature first.",
         "Add beat values or scale steps systematically.",
@@ -397,7 +397,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Speaking Cue Card",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Keep each phrase short and mark natural breathing pauses.",
         "Use text or spoken rehearsal — no pronunciation score is ever fabricated.",
@@ -426,7 +426,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Language Pattern",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Use context and cognates to unlock meaning before guessing.",
         "Align subject, verb ending, and gender/number agreement.",
@@ -455,7 +455,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Reflection Walkthrough",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Pause and name emotions without judgment.",
         "Choose a response that is respectful, clear, and constructive.",
@@ -484,7 +484,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Wellness & Movement Model",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Check safety, space, and body signals first.",
         "Explain how the habit supports strength, focus, or recovery.",
@@ -513,7 +513,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Everyday Task Sequence",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Gather what you need before starting Step 1.",
         "Walk through each step in order and finish with a quick check.",
@@ -542,7 +542,7 @@ export const HOMEWORK_DOMAIN_CATALOG: ReadonlyArray<HomeworkStudioDomainSpec> = 
     ],
     parallelModel: {
       badge: "Parallel Task-Chunking Plan",
-      parallelPrompt: "",
+      parallelPrompt: "Practice this skill with a different example and details from the assigned problem.",
       steps: [
         "Define what finished looks like in one short sentence.",
         "Shrink Step 1 until it feels easy to start right now.",
