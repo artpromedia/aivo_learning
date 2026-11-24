@@ -24,7 +24,7 @@ production or a device.
 | R3 practice runner | Not built | none yet | see R3 |
 | R4 domain draft restore | In progress | C5, CR-A | resume field is `taskSupport.drafts[stepId]`, not `taskDrafts` |
 | R5 work receipt | Merged, two fields in progress | C5, CR-A | `workReceipt.status`, not `receipt.disposition` |
-| R6 kindergarten artifacts | In progress | C13 | reference object from `learner-work/v1` |
+| R6 kindergarten artifacts | Merged; no photo upload path | C13 | `artifactRef` is a `learner-work/v1` reference; see R6 |
 | R7 homework confirmation | Merged | C18 | confirm is `POST …/homework/:assignmentId/confirmation`; see R7 |
 | R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
@@ -348,6 +348,77 @@ and no `sourceRef` field (`source.artifactId` identifies the page); the confirm
 body has no `questionText`, `subject` or `correctionsVersion`; and
 `uncertainSpans` is empty for the reason above.
 
+### R6. Kindergarten drawing, voice and photo (C13)
+
+Routes are under `/api/tutor/k-lessons/:sessionId/steps/:stepId/` and are on
+the web BFF allow-list. Schemas and types are in `@aivo/lesson-shell/client`:
+`kAnswerWorkSchema`, `kDraftWorkSchema`, `kStepWorkReceiptSchema`,
+`KStepWorkReceipt`, `KResponseMode`, `kEvidenceKind`. The full as-built contract
+with sample receipts is the "As built — C13" section of
+`docs/backend-prek12-adaptive-2026-11-08/contracts-k1-k6.md`.
+
+The original answer body still works and now also returns `receipt`. A body
+that names `responseMode` is the extended form:
+
+```
+{ taskId, taskVersion, attemptKey, responseMode, … }
+responseMode: "choice" | "placements" | "touch" | "symbol" | "ink" | "voice"
+            | "photo" | "observation" | "defer" | "capture_denied"
+```
+
+- `attemptKey` is required (`^[A-Za-z0-9_.~-]{1,128}$`). Use a fresh key per
+  attempt and resend the same key on a transport retry.
+- The body is strict. Never send strokes, SVG, audio or image bytes; any key
+  outside the contract is 400 `invalid_work`.
+- The response is `{ result, nextStepId, receipt, replayed }`. `result` can now
+  also be `"recorded"` (kept, unscored) or `"skipped"`.
+
+Which modes a step accepts is returned as `work.responseModes` on open and on
+steps. A mode that does not fit the step is 422 `work_modality_unsupported`.
+
+| Mode | Call first | Answer body adds | Receipt |
+| --- | --- | --- | --- |
+| `ink` (draw steps) | learning-svc scratch-pad: create a session with `lessonSessionId` set to the K session id, autosave, submit; submit returns `{ artifactId, artifactRevision }` | `artifactRef: { kind: "ink", scratchPadSessionId, artifactId, artifactRevision }`, `interpretation: { status: "confirmed", text: null }` | `unassessed` / `not_scored`, `review: "available"` |
+| `voice` (voice steps) | `POST /api/learner/stage/speech-attempts`; returns `receipt: { attemptId, digest }` | `artifactRef: { kind: "voice", attemptId, digest }`, `interpretation` as above | same as ink |
+| `photo` (draw steps) | none exists for kindergarten | `artifactRef: { kind: "photo", artifactId }` | same as ink |
+| `symbol` on a choice step | none | `choiceId` | scored like `choice` |
+| `symbol` on a voice or draw step | none | `symbolIds` (up to 16) | `unassessed` / `not_scored` |
+| `observation` (adult token only) | none | `observation: { level: "independent" \| "prompted" \| "partner_assisted" \| "not_observed" }` | `supported` / `assisted_observation`, never counted |
+| `defer` | none | nothing | `skipped` / `learner_skipped`, `retryAvailable: true`; moves on |
+| `capture_denied` | none | `captureDenied: { mode, reason }` | `unassessed` / `capture_denied`; stays on the step |
+
+Limits to design around:
+
+- **Photo has no upload path for kindergarten.** The only writer of the photo
+  store is the homework upload, which needs the Homework Helper entitlement and
+  creates an assignment. Treat photo as unavailable in the kindergarten UI.
+- **Voice depends on deployment settings** that could not be inspected: the
+  speech relay needs the tenant flag, guardian consent and an approved capture
+  build. When it refuses, send `capture_denied`.
+- **A learner token cannot send `observation`** (403 `adult_observer_required`).
+- **No adult review is queued for a drawing or a recording.** The receipt says
+  `review: "available"`, not `"pending"`.
+- The ink and voice reference checks were tested against real rows and a
+  stubbed speech lookup. The scratch-pad and speech routes were not run end to
+  end from a kindergarten client.
+
+Drafts and resume: `PUT …/draft` takes the same fields with `baseRevision` in
+place of `attemptKey` and returns `{ saved, replayed, revision, savedAt,
+receipt }`; `POST …/draft/withdraw` removes a draft. Handing in an unconfirmed
+capture is 409 `work_interpretation_unconfirmed`. Open and `GET …/steps` return
+`work: { resumeStepId, responseModes, drafts, receipts }`.
+
+Telling the three kinds apart, with `kEvidenceKind(receipt)` or directly:
+
+- confirmed independent evidence: `work.status === "independent"` and
+  `work.countsTowardMastery === true`;
+- supported work: `work.status === "supported"`;
+- reviewable work: `review !== "none"` (`"available"` for kept work with no
+  verdict, `"pending"` for a summative answer queued for adult review).
+
+No mastery is awarded for a drawing, a stroke count, recognition confidence, a
+deferral, an access failure or an observation.
+
 ## Contracts in progress
 
 ### R1. Listening stimulus (CR-A)
@@ -369,22 +440,6 @@ As merged, `PUT …/task-draft` with a plain `draft` returns 409
 `not_a_task_support_step` for a step that has no task-support schema; it saves
 when the body carries a `work` envelope (`learner-work/v1`). CR-A is extending
 plain `draft` save and restore to every banked domain schema.
-
-### R6. Kindergarten drawing, voice and photo (C13)
-
-The answer body will take a `learner-work/v1` artifact reference, never raw
-SVG, strokes or audio:
-
-```
-{ kind: "ink", scratchPadSessionId, artifactId, artifactRevision, recognitionId? }
-{ kind: "voice", attemptId, digest }
-{ kind: "photo", artifactId, assignmentId?, assignmentVersion? }
-```
-
-with a `responseMode` covering ink, voice, photo, symbol, observation and
-defer. Which endpoint mints each reference for a kindergarten session, and the
-exact body and receipt, will be stated when C13 merges. No mastery is awarded
-for strokes, recognition confidence, a deferral or an observation.
 
 ### R10. Today resume target (CR-C)
 
