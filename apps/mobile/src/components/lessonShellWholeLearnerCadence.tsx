@@ -74,7 +74,7 @@ function Beat({ submitLabel }: { submitLabel: string }) {
     <Button testID="whole-haptic" accessibilityRole="checkbox" accessibilityState={{ checked: haptic }} disabled={!canHaptic} onPress={() => setHaptic(v => !v)}>{t("enableHaptics")}</Button>
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: size.gap }}>{Array.from({ length: beats }, (_, i) => <Text key={i} testID={`whole-beat-${i}`} accessibilityLabel={t("beatPosition", { n: i + 1 })} accessibilityState={{ selected: i === taps.length - 1 }} style={{ minWidth: size.target, minHeight: size.target, borderWidth: i === taps.length - 1 ? 2 : 1, borderColor: theme.ink, borderRadius: variant.register === "g912" ? size.gap : size.target, backgroundColor: i < taps.length ? theme.panelStrong : theme.card }}>{i + 1}</Text>)}</View>
     <Button testID="cadence-tap" disabled={ctx.submissionPending || taps.length >= beats} onPress={() => { if (taps.length >= beats) return; setTaps(v => [...v, Date.now()]); if (haptic && canHaptic) { try { Vibration.vibrate(30); } catch { /* Visual steps remain available. */ } } }}>{tr("tap")}</Button>
-    <Describe>{tr("tapCount", { done: taps.length, total: beats })}</Describe><Save label={submitLabel} disabled={!taps.length} value={{ tapOffsetsMs: taps.map(n => n - taps[0]) }} />
+    <Describe>{tr("tapCount", { done: taps.length, total: beats })}</Describe><Save label={submitLabel} disabled={!taps.length} value={{ tapOffsetsMs: taps.map(n => n - taps[0]), latencyMs: null }} />
   </>;
 }
 export function WholeLearnerBeatSurface(ctx: WholeCtx & { t: (key: string, values?: Record<string, string | number>) => string }) {

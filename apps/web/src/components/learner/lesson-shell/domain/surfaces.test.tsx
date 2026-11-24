@@ -18,9 +18,14 @@ function step(schema: string, payload: unknown, scored = true): ClientStep {
   } as unknown as ClientStep;
 }
 
-async function panel(schema: string, payload: unknown, scored = true) {
+async function panel(
+  schema: string,
+  payload: unknown,
+  scored = true,
+  readAloud?: (text: string, opts?: { scope?: string }) => void,
+) {
   const onRespond = vi.fn();
-  const r = await renderWithIntl(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} />);
+  const r = await renderWithIntl(<DomainTaskPanel step={step(schema, payload, scored)} onRespond={onRespond} readAloud={readAloud} />);
   return { ...r, onRespond };
 }
 
@@ -142,20 +147,26 @@ await click(    [...container.querySelectorAll("button")].at(-1)!);
     expect(onRespond).toHaveBeenCalledWith({ route: ["school", "home"] });
   });
 
-  it("CadenceBeat: tap N times then submit", async () => {
+  it("CadenceBeat sends scorer-shaped taps and nullable latency", async () => {
     const { container, onRespond } = await panel("CAD-BEAT@v1", { beats: 2 });
     const tap = q(container, "cadence-tap");
     await keyEnter(tap);
     await keyEnter(tap);
 await click(    [...container.querySelectorAll("button")].at(-1)!);
-    expect(onRespond.mock.calls[0][0].tapOffsetsMs).toHaveLength(2);
+    expect(onRespond.mock.calls[0][0]).toMatchObject({ tapOffsetsMs: expect.any(Array), latencyMs: null });
+    const scorer = domainScorerFor("CAD-BEAT@v1");
+    expect(scorer).not.toBeNull();
+    expect(scorer!(onRespond.mock.calls[0][0], {})).not.toBe("malformed");
   });
 
-  it("CadenceNote: multi-pick notes", async () => {
+  it("CadenceNote sends one scorer-shaped note id", async () => {
     const { container, onRespond } = await panel("CAD-NOTE@v1", { notes: ["C", "E", "G"] });
 await click(    q(container, "cadence-note").querySelector("button")!);
 await click(    [...container.querySelectorAll("button")].at(-1)!);
-    expect(onRespond).toHaveBeenCalledWith({ notes: ["C"] });
+    expect(onRespond).toHaveBeenCalledWith({ noteId: "C" });
+    const scorer = domainScorerFor("CAD-NOTE@v1");
+    expect(scorer).not.toBeNull();
+    expect(scorer!(onRespond.mock.calls[0][0], { noteId: "C" })).toBe("correct");
   });
 
   it("VigorHealth: scenario + unscored participation", async () => {
@@ -194,6 +205,36 @@ await click(    q(container, "harmony-share"));
     expect(push).toHaveBeenCalledWith("/learner/calm?from=harmony");
 await click(    [...harm.querySelectorAll("[role=group] button")][0]);
 await click(    [...container.querySelectorAll("button")].at(-1)!);
-    expect(onRespond).toHaveBeenCalledWith({ selected: ["f1"] });
+    expect(onRespond).toHaveBeenCalledWith({ ids: ["f1"] });
+    const scorer = domainScorerFor("HAR-ID@v1");
+    expect(scorer).not.toBeNull();
+    expect(scorer!(onRespond.mock.calls[0][0], { ids: ["f1"] })).toBe("correct");
+  });
+
+  it("EchoComm comprehension single-selects and sends a scorer-accepted choice id", async () => {
+    const { container, onRespond } = await panel("ECHO-COMM@v1", {
+      mode: "comprehension",
+      choices: ["hello", "goodbye"],
+    });
+    const choice = q(container, "echo-comprehension-choice-1");
+    expect(choice).toBeTruthy();
+    await click(choice);
+    await click([...container.querySelectorAll("button")].at(-1)!);
+    expect(onRespond).toHaveBeenCalledWith({ choiceId: "goodbye" });
+    const scorer = domainScorerFor("ECHO-COMM@v1");
+    expect(scorer).not.toBeNull();
+    expect(scorer!(onRespond.mock.calls[0][0], { mode: "comprehension", choiceId: "goodbye" })).toBe("correct");
+  });
+
+  it("EchoComm comprehension plays its prompt aloud", async () => {
+    const readAloud = vi.fn();
+    const { container } = await panel("ECHO-COMM@v1", {
+      mode: "comprehension",
+      prompt: "Listen to this message.",
+      choices: ["hello", "goodbye"],
+    }, true, readAloud);
+    expect(q(container, "echo-hear-prompt")).toBeTruthy();
+    await click(q(container, "echo-hear-prompt"));
+    expect(readAloud).toHaveBeenCalledWith("Listen to this message.", { scope: "stimulus" });
   });
 });

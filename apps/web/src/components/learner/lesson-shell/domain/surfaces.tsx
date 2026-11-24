@@ -267,9 +267,10 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
   const td = useTranslations("learningPatterns.domain");
   const td02 = useTranslations("redteamD02");
   const variant = useDomainVariant(ctx);
-  const p = ctx.step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
+  const p = ctx.step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[]; mode?: string };
   const symbols = p.aacBoard ?? p.choices ?? [];
   const [picked, setPicked] = React.useState<string[]>([]);
+  const [choiceId, setChoiceId] = React.useState("");
   const [typedMessage, setTypedMessage] = React.useState("");
   const typedField = (
     <DomainTextField
@@ -283,37 +284,61 @@ export function EchoCommSurface(ctx: DomainTaskCtx) {
   return (
     <DomainFrame variant={variant} title={t("echo.boardAria")} prompt={p.prompt ?? ctx.step.prompt} testId="echo-comm">
       <div style={panelStyle}>
-        <ChoiceTiles
-          variant={variant}
-          legend={t("echo.boardAria")}
-          visuallyHiddenLegend
-          options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
-          value={[]}
-          multiple
-          testIdPrefix="echo-symbol"
-          onChange={(next) => setPicked((current) => [...current, ...(Array.isArray(next) ? next : [next])])}
-        />
-        <p data-testid="echo-message-strip" aria-live="polite" role="status" style={{ minHeight: "var(--register-" + variant.register + "-target)", padding: "var(--space-2)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-row)" }}>
-          {picked.join(" ")}
-        </p>
-        <HearButton
-          readAloud={ctx.readAloud}
-          text={picked.join(" ") || p.prompt || ctx.step.prompt || ""}
-          label={td("hearMessage")}
-          register={variant.register}
-          testId="echo-hear-message"
-        />
-        {variant.typingDefault === "behindToggle"
-          ? <TypeInstead defaultShown={false} register={variant.register}>{typedField}</TypeInstead>
-          : typedField}
-        {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
-        <SubmitButton
-          register={variant.register}
-          disabled={!picked.length && !typedMessage.trim()}
-          onClick={() => ctx.onRespond({ message: typedMessage.trim() ? typedMessage : picked.join(" ") })}
-        >
-          {t("send")}
-        </SubmitButton>
+        {p.mode === "comprehension" ? (
+          <>
+            <ChoiceTiles
+              variant={variant}
+              legend={t("echo.boardAria")}
+              options={(p.choices ?? []).map((choice) => ({ value: choice, label: choice }))}
+              value={choiceId}
+              testIdPrefix="echo-comprehension-choice"
+              onHear={ctx.readAloud}
+              onChange={(value) => { if (typeof value === "string") setChoiceId(value); }}
+            />
+            <HearButton
+              readAloud={ctx.readAloud}
+              text={p.prompt ?? ctx.step.prompt ?? ""}
+              label={td("hearMessage")}
+              register={variant.register}
+              testId="echo-hear-prompt"
+            />
+            <SubmitButton register={variant.register} disabled={!choiceId} onClick={() => ctx.onRespond({ choiceId })}>{t("check")}</SubmitButton>
+          </>
+        ) : (
+          <>
+            <ChoiceTiles
+              variant={variant}
+              legend={t("echo.boardAria")}
+              visuallyHiddenLegend
+              options={symbols.map((symbol) => ({ value: symbol, label: symbol }))}
+              value={[]}
+              multiple
+              testIdPrefix="echo-symbol"
+              onChange={(next) => setPicked((current) => [...current, ...(Array.isArray(next) ? next : [next])])}
+            />
+            <p data-testid="echo-message-strip" aria-live="polite" role="status" style={{ minHeight: "var(--register-" + variant.register + "-target)", padding: "var(--space-2)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-row)" }}>
+              {picked.join(" ")}
+            </p>
+            <HearButton
+              readAloud={ctx.readAloud}
+              text={picked.join(" ") || p.prompt || ctx.step.prompt || ""}
+              label={td("hearMessage")}
+              register={variant.register}
+              testId="echo-hear-message"
+            />
+            {variant.typingDefault === "behindToggle"
+              ? <TypeInstead defaultShown={false} register={variant.register}>{typedField}</TypeInstead>
+              : typedField}
+            {!ctx.step.domainTask!.scored ? <UnscoredNote /> : null}
+            <SubmitButton
+              register={variant.register}
+              disabled={!picked.length && !typedMessage.trim()}
+              onClick={() => ctx.onRespond({ message: typedMessage.trim() ? typedMessage : picked.join(" ") })}
+            >
+              {t("send")}
+            </SubmitButton>
+          </>
+        )}
       </div>
     </DomainFrame>
   );
@@ -715,7 +740,7 @@ export function CadenceBeatSurface(ctx: DomainTaskCtx) {
         <SubmitButton
           register={variant.register}
           disabled={taps.length < beats}
-          onClick={() => ctx.onRespond({ tapOffsetsMs: taps.map((time, index) => (index === 0 ? 0 : time - taps[0])) })}
+          onClick={() => ctx.onRespond({ tapOffsetsMs: taps.map((time, index) => (index === 0 ? 0 : time - taps[0])), latencyMs: null })}
         >
           {t("check")}
         </SubmitButton>
@@ -728,7 +753,8 @@ export function CadenceNoteSurface(ctx: DomainTaskCtx) {
   const t = useTranslations("domain");
   const variant = useDomainVariant(ctx);
   const { notes } = ctx.step.domainTask!.payload as { notes: string[] };
-  const [picked, setPicked] = React.useState<string[]>([]);
+  const [picked, setPicked] = React.useState("");
+  const selectNote = (value: string | string[]) => setPicked(Array.isArray(value) ? value[0] ?? "" : value);
   return (
     <DomainFrame variant={variant} title={t("cadence.notePrompt")} prompt={ctx.step.prompt} testId="cadence-note">
       <div style={panelStyle}>
@@ -737,12 +763,11 @@ export function CadenceNoteSurface(ctx: DomainTaskCtx) {
           legend={t("cadence.noteAria")}
           options={notes.map((note) => ({ value: note, label: note }))}
           value={picked}
-          multiple
           testIdPrefix="cadence-note-choice"
           onHear={ctx.readAloud ? (note) => ctx.readAloud?.(note) : undefined}
-          onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+          onChange={selectNote}
         />
-        <SubmitButton register={variant.register} disabled={!picked.length} onClick={() => ctx.onRespond({ notes: picked })}>
+        <SubmitButton register={variant.register} disabled={!picked} onClick={() => ctx.onRespond({ noteId: picked })}>
           {t("check")}
         </SubmitButton>
       </div>
@@ -919,7 +944,7 @@ export function HarmonyFeelingsSurface(ctx: DomainTaskCtx) {
           >
             {t("harmony.share")}
           </button>
-          <SubmitButton register={variant.register} disabled={!picked.length} onClick={() => ctx.onRespond({ selected: picked })}>
+          <SubmitButton register={variant.register} disabled={!picked.length} onClick={() => ctx.onRespond({ ids: picked })}>
             {t("check")}
           </SubmitButton>
         </div>
