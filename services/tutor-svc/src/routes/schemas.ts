@@ -707,6 +707,51 @@ export const tutorsHomeworkSessionBySessionIdWorkRebindSchema = {
   },
 } as const;
 
+// ---- CR-F: the authorized solution reveal (routes/homework-solution.ts) ----
+
+export const tutorsHomeworkSessionBySessionIdSolutionRevealSchema = {
+  tags: ["Tutor"],
+  operationId: "tutorsHomeworkSessionBySessionIdSolutionReveal",
+  summary: "POST /api/tutors/homework/session/:sessionId/solution-reveal",
+  params: homeworkSessionParams,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      // The item whose worked solution is asked for.
+      itemNumber: homeworkItemNumber,
+      // The question the client is showing (both optional). A stale one is a
+      // 409 `stale_question_revision`.
+      questionRevision: { type: "integer", minimum: 1, maximum: 10000 },
+      questionId: { type: "string", maxLength: 200 },
+      locale: { type: "string", maxLength: 32 },
+    },
+  },
+  response: {
+    // `solutionReveal.revealed`: the stored solution, how far it was checked
+    // (`verification`, `basis`, `statement`) and `replayed`.
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    // `homework_helper_exhausted`, as on the message route.
+    402: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    // `solution_reveal_not_eligible`, `unconfirmed_question`,
+    // `stale_question_revision`, `session_already_completed`,
+    // `assignment_cancelled`, `solution_reveal_in_progress` (retryable),
+    // `solution_reveal_verification_required` (an operator restriction;
+    // retryable), `profile_authority_withdrawn`.
+    409: errorResponse,
+    // `invalid_problem_number`; `solution_reveal_blocked` (a safety or
+    // privacy policy refused the content).
+    422: errorResponse,
+    // `solution_reveal_unavailable` (retryable: the model could not make a
+    // solution right now; nothing was recorded), the meter and audit 503s.
+    503: errorResponse,
+  },
+} as const;
+
 export const speechBuddySessionsSchema = {
   tags: ["Tutor"],
   operationId: "speechBuddySessions",

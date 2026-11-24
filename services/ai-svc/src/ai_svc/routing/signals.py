@@ -209,6 +209,48 @@ def for_homework_chat(
     return ctx
 
 
+def for_homework_solution(
+    *,
+    tutor_sku: str,
+    brain_context: dict[str, Any],
+    functioning_level: str,
+    locale: str | None,
+    learner_id: str | None,
+    delivery_level: str,
+    response_schema: dict[str, Any],
+    response_validator: Any,
+) -> RoutingContext:
+    """CR-F: the routing context of an authorized solution reveal.
+
+    A worked solution is a ``multi_step_reasoning`` task, not a ``hint``: the
+    hint task's ``answer_leakage`` stage exists to keep the final answer OUT
+    of a reply, and this action exists to show it. So no key is handed to the
+    routed pipeline here (``expected_answer`` stays None), while every other
+    stage — schema, reading level, age appropriateness, policy, safety
+    escalation, PII and exact arithmetic — runs as for any learner-facing
+    answer. The caller owns the reply contract (the solution schema)."""
+    ctx = for_tutor_chat(
+        tutor_sku=tutor_sku,
+        brain_context=brain_context,
+        messages=[],
+        functioning_level=functioning_level,
+        locale=locale,
+        attempts_on_current_topic=0,
+        mastery_trend=None,
+        current_mastery=None,
+        learner_id=learner_id,
+        delivery_level=delivery_level,
+    )
+    ctx.signals = ctx.signals.model_copy(
+        update={"task_type": "multi_step_reasoning", "structured_output": True}
+    )
+    ctx.expected_answer = None
+    ctx.use_family_contract = False
+    ctx.response_schema = response_schema
+    ctx.response_validator = response_validator
+    return ctx
+
+
 # Keys the routed answer_leakage stage (a whole-word substring match with no
 # choice mapping and no assertion check) cannot judge: an innocent hint
 # contains them anyway ("a good first step", "Step 1", "yes, let's look").

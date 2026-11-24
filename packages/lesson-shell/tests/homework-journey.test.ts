@@ -224,4 +224,12 @@ describe("homework completion evidence contract (C1)", () => {
     // A malformed count is dropped to null, never guessed.
     expect(readHomeworkCompletionEvidence({ ...fiveDoneTaps, verifiedAttempts: -1 })?.verifiedAttempts).toBeNull();
   });
+
+  it("reads the count of revealed solutions when the service sends it, and adds nothing to an older object (CR-F)", () => {
+    expect(readHomeworkCompletionEvidence({ ...fiveDoneTaps, solutionsRevealed: 2 })?.solutionsRevealed).toBe(2);
+    expect(readHomeworkCompletionEvidence({ ...fiveDoneTaps, solutionsRevealed: 0 })?.solutionsRevealed).toBe(0);
+    expect(readHomeworkCompletionEvidence({ ...fiveDoneTaps, solutionsRevealed: -3 })?.solutionsRevealed).toBeNull();
+    // An evidence object from before the field existed reads back exactly as it was written.
+    expect("solutionsRevealed" in (readHomeworkCompletionEvidence(fiveDoneTaps) ?? {})).toBe(false);
+  });
 });

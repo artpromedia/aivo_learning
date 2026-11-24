@@ -216,6 +216,13 @@ export function releaseHomeworkText(
     locale?: string | null;
     channel?: ReleaseChannel;
     pairedExample?: { id: string; text: string } | null;
+    /**
+     * CR-F: a solution reveal on record for one item (the separate reveal
+     * action). The decision treats disclosure as authorized only when this
+     * id IS the item's (`item.itemId`), and only for the helper text: a
+     * paired example is judged as an example, as before.
+     */
+    authorizedDisclosure?: { itemId: string } | null;
     /** Off on read paths, so a replay is not counted again. */
     record?: boolean;
   },
@@ -250,6 +257,7 @@ export function releaseHomeworkText(
     rung,
     locale,
     channel,
+    authorizedDisclosure: input.authorizedDisclosure ?? null,
   });
   if (input.record !== false) recordReleaseOutcome(channel, out.decision.verdict);
   return {

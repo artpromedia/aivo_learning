@@ -1,7 +1,7 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createHash } from "node:crypto";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, inArray, sql } from "drizzle-orm";
 import {
   homeworkArtifacts,
   homeworkAssignments,
@@ -93,6 +93,18 @@ import {
   requestsConfirmationContract,
 } from "../lib/homework-work.js";
 import { registerHomeworkWorkRoutes } from "./homework-work.js";
+import {
+  SOLUTION_REVEAL_CONTRACT,
+  authorizedSolutionFor,
+  revealedItemNumbers,
+  solutionRevealBlock,
+  solutionRevealItemStatus,
+  solutionRevealSummary,
+  withoutSolutionRevealLedger,
+  withoutSolutionRevealTurns,
+  type SolutionRevealSessionRow,
+} from "../lib/homework-solution-reveal.js";
+import { loadSolutionRevealRows, registerHomeworkSolutionRoutes } from "./homework-solution.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
 import {
   brainIdentityFrom,
@@ -236,6 +248,8 @@ interface MathRecognizerSummary {
   misconceptions: Array<{ id: string; label: string }>;
   feedbackHint?: string;
   correctness?: boolean;
+  /** How `correctness` was decided; only "deterministic-equivalence" is the verifier's own verdict. */
+  correctnessBasis?: string;
   confidence: number;
 }
 
@@ -244,6 +258,8 @@ async function callMathRecognizer(input: {
   problemSessionId?: string;
   prompt?: string;
   finalAnswer?: string | number;
+  /** CR-F: the server-held answer `finalAnswer` is compared with (the verifier's equivalence check). */
+  expectedAnswer?: string | number;
   typedWork?: string;
   skillCode?: string;
 }): Promise<MathRecognizerSummary | undefined> {
@@ -321,6 +337,12 @@ async function evaluateResponsibleAiHomework(input: {
   learnerId: string;
   inputSummary: string;
   output: unknown;
+  /**
+   * CR-F: "homework" (the default) runs the homework-integrity evaluator,
+   * which keeps an answer out of a reply. A solution reveal is evaluated as
+   * "homework_solution": every other policy runs, that one does not.
+   */
+  contextType?: string;
 }): Promise<ResponsibleAiOutcome> {
   if (!responsibleAiGuardrailsEnabled()) return { outcome: "not_applicable" };
   try {
@@ -332,7 +354,7 @@ async function evaluateResponsibleAiHomework(input: {
       headers: internalServiceHeaders(),
       body: JSON.stringify({
         learnerId: input.learnerId,
-        contextType: "homework",
+        contextType: input.contextType ?? "homework",
         inputSummary: input.inputSummary,
         output: input.output,
         // Red-team HW-06: a mandatory-policy denial is ENFORCED by the
@@ -635,12 +657,36 @@ async function homeworkSessionReleaseView(
     sessionId: string;
     learnerId: string;
     messages: unknown;
+    /** C18: the recognition state the caller already loaded (CR-F reads the reveal state against it). */
+    recognition?: Awaited<ReturnType<typeof loadHomeworkRecognition>> | null;
+    runtimeState?: unknown;
   },
-): Promise<{ messages: unknown[]; exampleCards: ReturnType<typeof homeworkExampleCardRelease> }> {
+): Promise<{
+  messages: unknown[];
+  exampleCards: ReturnType<typeof homeworkExampleCardRelease>;
+  solutionReveal: ReturnType<typeof solutionRevealBlock>;
+}> {
   const locale = await loadInstructionLanguage(db, input.learnerId);
   const { items, resolveItem } = homeworkReleaseItems(input.assignment);
   const assignmentId = input.assignment?.id ?? null;
-  const transcript = releaseTranscriptView(input.messages, {
+  // CR-F: the reveal state of every item, from the stored rows of every
+  // session this learner has on the assignment. Rows that cannot be read
+  // offer nothing: every item reads "keep_going".
+  const revealRows: SolutionRevealSessionRow[] = assignmentId
+    ? await loadSolutionRevealRows(db, assignmentId, input.learnerId).catch(() => [])
+    : [];
+  const solutionReveal = solutionRevealBlock({
+    rows: revealRows.some((row) => row.id === input.sessionId)
+      ? revealRows
+      : [...revealRows, { id: input.sessionId, messages: input.messages, runtimeState: input.runtimeState ?? {} }],
+    recognition: input.recognition ?? null,
+    items,
+    now: new Date(),
+  });
+  // A stored solution is not a chat turn: a client reads it from
+  // `solutionReveal`, never from `messages`.
+  const chatTurns = withoutSolutionRevealTurns(Array.isArray(input.messages) ? input.messages : []);
+  const transcript = releaseTranscriptView(chatTurns, {
     assignmentId,
     sessionId: input.sessionId,
     resolveItem,
@@ -657,6 +703,7 @@ async function homeworkSessionReleaseView(
   return {
     messages: transcript.messages,
     exampleCards: homeworkExampleCardRelease(items, { assignmentId, sessionId: input.sessionId, locale }),
+    solutionReveal,
   };
 }
 
@@ -888,6 +935,32 @@ async function authorizeHomeworkLearnerRead(
 }
 
 /**
+ * CR-F: the solution reveals made on each of a learner's assignments, for the
+ * adult-facing reads (the parent list, the learner list, one assignment).
+ * Ids, times and codes only: which question (its id and revision when the
+ * solution was shown), when, by whom and how far the solution was checked.
+ * The caller has already decided access to the learner.
+ */
+async function homeworkSolutionRevealSummaries(
+  db: any,
+  learnerId: string,
+  assignmentIds: string[],
+): Promise<Record<string, Array<Omit<ReturnType<typeof solutionRevealSummary>[number], "currentQuestion">>>> {
+  const out: Record<string, Array<Omit<ReturnType<typeof solutionRevealSummary>[number], "currentQuestion">>> = {};
+  if (assignmentIds.length === 0) return out;
+  const rows: Array<{ id: string; homeworkAssignmentId: string; runtimeState: unknown }> = await db
+    .select({ id: homeworkSessions.id, homeworkAssignmentId: homeworkSessions.homeworkAssignmentId, runtimeState: homeworkSessions.runtimeState })
+    .from(homeworkSessions)
+    .where(and(eq(homeworkSessions.learnerId, learnerId), inArray(homeworkSessions.homeworkAssignmentId, assignmentIds)));
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const entries = solutionRevealSummary([{ id: row.id, messages: [], runtimeState: row.runtimeState }], null);
+    if (entries.length === 0) continue;
+    (out[row.homeworkAssignmentId] ??= []).push(...entries.map(({ currentQuestion: _unknownHere, ...entry }) => entry));
+  }
+  return out;
+}
+
+/**
  * The one denial body every homework READ sends: the existing error string
  * (clients show it), the stable `learner_access_denied` code, and the policy
  * reason when the canonical policy decided.
@@ -1056,7 +1129,8 @@ function sanitizeClientRuntimeState(raw: unknown): Record<string, unknown> {
   // C18: the raw work ledger stays server-side; a client reads the projected
   // `work` beside `runtimeState` (lib/homework-work.ts homeworkWorkView).
   const { problemSessionId: _internalPsId, work: _workLedger, ...rest } = src;
-  return rest;
+  // CR-F: the reveal ledger stays server-side too; a client reads `solutionReveal`.
+  return withoutSolutionRevealLedger(rest);
 }
 
 /**
@@ -2249,6 +2323,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .where(eq(homeworkAssignments.learnerId, learnerId))
         .orderBy(desc(homeworkAssignments.createdAt))
         .limit(20);
+      const reveals = await homeworkSolutionRevealSummaries(db, learnerId, assignments.map((a: any) => a.id));
 
       return {
         assignments: assignments.map((a: any) => ({
@@ -2262,6 +2337,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           problemCount: (a.extractedProblems as any[])?.length || 0,
           adaptedCount: (a.adaptedProblems as any[])?.length || 0,
           createdAt: a.createdAt,
+          // CR-F: the solution reveals made on this assignment.
+          solutionReveals: reveals[a.id] ?? [],
         })),
       };
     },
@@ -2291,6 +2368,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         ...assignment,
         extractedProblems: stripAnswerKeys(assignment.extractedProblems),
         adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
+        // CR-F: every solution reveal on this assignment (question, time, how far it was checked).
+        solutionReveals: (await homeworkSolutionRevealSummaries(db, assignment.learnerId, [assignment.id]))[assignment.id] ?? [],
       };
     },
   );
@@ -2450,6 +2529,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               sessionId: openMatch.id,
               learnerId,
               messages: openMatch.messages,
+              recognition: startRecognition,
+              runtimeState: openMatch.runtimeState,
             });
             const resumedRuntime = { ...((openMatch.runtimeState ?? {}) as Record<string, unknown>) };
             if (resumedRuntime.assignmentVersion != null && resumedRuntime.assignmentVersion !== currentAssignmentVersion) {
@@ -2478,6 +2559,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               messages: resumedRelease.messages,
               // C3: which client example cards are cleared for each item.
               exampleCards: resumedRelease.exampleCards,
+              // CR-F: per item, whether the solution reveal is available, and a reveal already made.
+              solutionReveal: resumedRelease.solutionReveal,
               runtimeState: sanitizeClientRuntimeState(resumedRuntime),
               recognition: clientRecognition(startRecognition),
               work: homeworkWorkView({
@@ -2662,6 +2745,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           details: { assignmentId, assignmentVersion: currentAssignmentVersion, tutorSku, subject: assignment.subject },
         });
 
+        const startRelease = await homeworkSessionReleaseView(db, {
+          assignment,
+          sessionId: session.id,
+          learnerId,
+          messages: [],
+          recognition: startRecognition,
+          runtimeState: initialRuntimeState,
+        });
         const startResult = {
           sessionId: session.id,
           assignmentId,
@@ -2677,9 +2768,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // C3: which client example cards (worked example, guided prompts,
           // suggested replies) are cleared for each item. A card that is
           // not listed for an item is not shown, spoken or labelled for it.
-          exampleCards: (
-            await homeworkSessionReleaseView(db, { assignment, sessionId: session.id, learnerId, messages: [] })
-          ).exampleCards,
+          exampleCards: startRelease.exampleCards,
+          // CR-F: a reveal made in an earlier session on this assignment is
+          // still a reveal here; otherwise every item reads "keep_going".
+          solutionReveal: startRelease.solutionReveal,
           runtimeState: sanitizeClientRuntimeState(initialRuntimeState),
           recognition: clientRecognition(startRecognition),
           work: homeworkWorkView({
@@ -2745,6 +2837,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         sessionId: session.id,
         learnerId: session.learnerId,
         messages: session.messages,
+        recognition: stateRecognition,
+        runtimeState: (session as { runtimeState?: unknown }).runtimeState,
       });
 
       return {
@@ -2760,6 +2854,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         adaptedProblems: stripAnswerKeys(assignment?.adaptedProblems),
         messages: stateRelease.messages,
         exampleCards: stateRelease.exampleCards,
+        // CR-F: whether a solution reveal is available per item, and every
+        // reveal already made (question, time, how far it was checked, the
+        // solution). The same readers as the rest of this state: the learner
+        // and the adults who may read the session.
+        solutionReveal: stateRelease.solutionReveal,
         runtimeState: sanitizeClientRuntimeState((session as { runtimeState?: unknown }).runtimeState),
         // C18: the confirmed question each item is on, and the attempt's saved work.
         recognition: stateRecognition ? clientRecognition(stateRecognition) : null,
@@ -3418,6 +3517,20 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         itemNumber: currentProblemNumber,
       });
 
+      // CR-F: a solution reveal on record for THIS item's current question
+      // (made through the separate reveal action, never through this route)
+      // authorizes disclosure for this item only. Rows that cannot be read
+      // authorize nothing. A message that asks for the answer changes
+      // nothing here: with no reveal on record the turn is coached and
+      // guarded exactly as before.
+      const revealRows: SolutionRevealSessionRow[] = assignment
+        ? await loadSolutionRevealRows(db, assignment.id, session.learnerId).catch(() => [])
+        : [];
+      const revealNow = new Date();
+      const authorizedSolution = authorizedSolutionFor(revealRows, recognition, currentProblemNumber, revealNow);
+      const authorizedDisclosure =
+        authorizedSolution && authorizedSolution.itemId === coachingContext.item_id ? { itemId: authorizedSolution.itemId } : null;
+
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
@@ -3438,7 +3551,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                     ? { current_problem_number: currentProblemNumber }
                     : {}),
                   ...(typeof studioPhase === "string" && studioPhase ? { studio_phase: studioPhase } : {}),
-                  current_expected_answer: currentItem?.expectedAnswer ?? null,
+                  // CR-F: with disclosure authorized for this item there is no key to keep out of the reply.
+                  current_expected_answer: authorizedDisclosure ? null : (currentItem?.expectedAnswer ?? null),
                   current_choices: currentItem?.choices ?? null,
                   rung,
                   hint_count: hintCount,
@@ -3460,9 +3574,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                     })),
                   }
                 : {}),
+              // CR-F: the solution the server already showed for THIS item,
+              // so the helper can refer to it. Absent for every other item.
+              ...(authorizedDisclosure && authorizedSolution
+                ? { authorized_solution: { steps: authorizedSolution.steps, final_answer: authorizedSolution.finalAnswer } }
+                : {}),
             },
+            // A stored solution is never part of the chat history sent to the model.
             messages: coachingTurns.flatMap((m: any, i: number) =>
-              m
+              m && m.role !== "solution_reveal"
                 ? [
                     {
                       role: m.role,
@@ -3524,6 +3644,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           learnerId: session.learnerId,
           inputSummary: trimmedMessage,
           output: responseText,
+          // CR-F: on an item whose solution the server already showed, the
+          // homework-integrity evaluator (which keeps an answer out of a
+          // reply) does not apply; every other policy does.
+          ...(authorizedDisclosure ? { contextType: "homework_solution" } : {}),
         });
         const policyOutcome = rai.outcome;
         if (rai.outcome === "deny") {
@@ -3547,7 +3671,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           learnerText: trimmedMessage,
           locale: typeof locale === "string" && locale ? locale : null,
         });
-        if (guard.outcome === "block") {
+        // CR-F: a reply that refers to a solution the server already showed
+        // for this item is not a leak of it.
+        if (guard.outcome === "block" && !authorizedDisclosure) {
           logger.warn("answer-withholding replaced the homework reply with the ladder step", {
             sessionId,
             policy: LOCAL_INTEGRITY_POLICY_VERSION,
@@ -3583,6 +3709,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           rung,
           locale: releaseLocale,
           pairedExample,
+          authorizedDisclosure,
         });
         if (released.served === "candidate" && released.example && servedAction) {
           coaching = clientCoaching(coachingContext, {
@@ -3605,7 +3732,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
         const answerWithholding: ClientAnswerWithholding = clientAnswerWithholding(
           data.answer_withholding,
-          guard,
+          authorizedDisclosure ? { outcome: "pass" } : guard,
         );
         recordCoachingOutcome(coaching.outcome, coaching.source);
 
@@ -3669,6 +3796,23 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           logger.error("Homework usage heartbeat failed (non-blocking)", { err: String(err) });
         }
 
+        // CR-F: whether the solution reveal is available for this item now,
+        // counted over the stored turns including this one. Data only: the
+        // reply above is the same Socratic reply either way.
+        const revealStatus =
+          currentProblemNumber === null
+            ? null
+            : solutionRevealItemStatus({
+                rows: [
+                  ...revealRows.filter((row) => row.id !== sessionId),
+                  { id: sessionId, messages: finalMessages, runtimeState: revealRows.find((row) => row.id === sessionId)?.runtimeState ?? runtimeState },
+                ],
+                recognition,
+                itemNumber: currentProblemNumber,
+                item: currentItem,
+                now: revealNow,
+              });
+
         return {
           response: responseText,
           model: integrityGated ? "deterministic" : data.model,
@@ -3684,6 +3828,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // an accessible label is this text (`release.textDigest`), on the
           // channels `release.channels` names — nothing else is cleared.
           release: released.release,
+          // CR-F: `keep_going`, `available` or `revealed` for this item. Never
+          // which condition is missing, and nothing about the answer.
+          ...(revealStatus?.client ? { solutionReveal: { contract: SOLUTION_REVEAL_CONTRACT, ...revealStatus.client } } : {}),
           rung,
           profileState,
           learnerContext: homeworkLearnerContextView(learnerContext),
@@ -3854,11 +4001,18 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             0,
             Math.floor((completedAt.getTime() - new Date(session.startedAt).getTime()) / 1000),
           );
+          // CR-F: items whose worked solution was revealed for the question
+          // as it reads now, in any session this learner has on the
+          // assignment. Read from stored rows inside this transaction.
+          const revealRows: SolutionRevealSessionRow[] = assignment
+            ? await loadSolutionRevealRows(tx, session.homeworkAssignmentId, session.learnerId)
+            : [];
           const folded = foldHomeworkCompletionEvidence({
             messages,
             items: evidenceItems,
             drafts: draftsWithConfirmedWork(currentRuntime, completionRecognition),
             selfReported: { done: problemsCompleted, attempted: problemsAttempted },
+            revealedItems: revealedItemNumbers(revealRows, completionRecognition),
           });
           const evidence = folded.evidence;
           // The persisted summary is the evidence, not the posted counts:
@@ -4123,6 +4277,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           .where(eq(homeworkAssignments.learnerId, child.id))
           .orderBy(desc(homeworkAssignments.createdAt))
           .limit(10);
+        // CR-F: a solution reveal is a recorded action a parent can see: for
+        // which question, when, and how far the solution was checked.
+        const reveals = await homeworkSolutionRevealSummaries(db, child.id, assignments.map((a: any) => a.id));
 
         results.push({
           learnerId: child.id,
@@ -4138,6 +4295,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             problemCount: (a.extractedProblems as any[])?.length || 0,
             adaptedCount: (a.adaptedProblems as any[])?.length || 0,
             createdAt: a.createdAt,
+            solutionReveals: reveals[a.id] ?? [],
           })),
         });
       }
@@ -4145,6 +4303,45 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       return { children: results };
     },
   );
+
+  // ---- CR-F: the authorized solution reveal (./homework-solution.ts) ----------
+  registerHomeworkSolutionRoutes(app, db, {
+    extractAuth,
+    verifyLearnerOwnership,
+    sendAuditUnavailable,
+    aiSvcUrl: AI_SVC_URL,
+    internalAiToken: INTERNAL_AI_TOKEN,
+    generalPersonaSku: HOMEWORK_GENERAL_PERSONA_SKU,
+    resolveItem: (assignment, itemNumber) => {
+      const item = homeworkReleaseItems(assignment).resolveItem(itemNumber == null ? null : String(itemNumber));
+      if (!item) return null;
+      // Where the stored key came from, when the row says (nothing writes it
+      // today; see AUTHORITATIVE_KEY_SOURCES in lib/homework-solution-reveal.ts).
+      const rows: unknown[] =
+        Array.isArray(assignment?.adaptedProblems) && assignment.adaptedProblems.length > 0
+          ? assignment.adaptedProblems
+          : Array.isArray(assignment?.extractedProblems)
+            ? assignment.extractedProblems
+            : [];
+      const row = rows.find((candidate, i) => normalizeHomeworkProblem(candidate, i + 1).itemNumber === item.itemNumber);
+      const source = row && typeof row === "object" ? (row as Record<string, unknown>).expected_answer_source : null;
+      return { ...item, expectedAnswerSource: typeof source === "string" ? source : null };
+    },
+    validItemNumbers: (assignment) => homeworkReleaseItems(assignment).items.map((item) => item.itemNumber),
+    focusSubject: (assignment) =>
+      HOMEWORK_SUBJECT_TO_FOCUS[normalizeSubjectKey(assignment?.detectedSubject || "OTHER")] ||
+      String(assignment?.subject || "other").toLowerCase(),
+    loadInstructionLanguage,
+    evaluateResponsibleAi: evaluateResponsibleAiHomework,
+    verifyMathAnswer: async (input) => {
+      const summary = await callMathRecognizer(input);
+      // Only the deterministic verifier's own verdict counts; anything else is "cannot tell".
+      return summary?.correctnessBasis === "deterministic-equivalence" && typeof summary.correctness === "boolean"
+        ? summary.correctness
+        : undefined;
+    },
+    safetyLine: HOMEWORK_INTEGRITY_FALLBACK,
+  });
 
   // ---- C18: the confirmed question and the learner's work (./homework-work.ts)
   registerHomeworkWorkRoutes(app, db, {

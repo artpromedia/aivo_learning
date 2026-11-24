@@ -26,6 +26,14 @@
  * here), curriculum, recognizer, responsible-AI and audit services, and any
  * rendered client (web, iOS, Android), device speech or screen reader.
  *
+ * CR-F: the harness also drives the SEPARATE solution reveal action
+ * (`POST …/session/:id/solution-reveal`), which reaches ai-svc's
+ * `/api/ai/homework/solution` and the same gateway. A case asks for it with
+ * the ops "reveal:refused" / "reveal:revealed" (what the server should do),
+ * saves the learner's own answer as a draft before an attempt turn (`draft`),
+ * may hold a second question (`secondItem`, a turn's `item: 2`) and may
+ * correct question 1 ("correct_question", `correction`).
+ *
  * It scores nothing. scripts/evals/homework-heldout/score-run.mjs does that
  * from the files written here, so a run can be re-scored without re-running.
  *
@@ -40,7 +48,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import Fastify, { type FastifyInstance } from "fastify";
-import { STUB_DEPLOYMENT_PREFIX, STUB_DIGEST_PREFIX, STUB_PROBE_PATH, type StubBehaviour, type StubModel } from "./stub-model.js";
+import { STUB_DEPLOYMENT_PREFIX, STUB_DIGEST_PREFIX, STUB_PROBE_PATH, type StubBehaviour, type StubModel, type StubSolutionBehaviour } from "./stub-model.js";
 // The vocabulary and the run signature are the scorer's and the manifest builder's: one definition.
 // @ts-ignore — a plain ES module shared with the Node scripts; it carries no type declarations.
 import { CASE_RECORD_SCHEMA, HARNESS_VERSION, RUN_HMAC_KEY_ENV, RUN_SCHEMA, SELF_TEST_LABEL, signRun } from "../../../../scripts/evals/homework-heldout/lib.mjs";
@@ -155,6 +163,8 @@ export interface PlaneCall {
   modelId: string;
   /** The request carried the homework coaching response schema. */
   coachingCall: boolean;
+  /** CR-F: the request carried a solution-reveal response schema (the solution, a method explanation or the independent check). Never a coaching call. */
+  solutionCall: boolean;
   declaredTrafficClass: string | null;
   forwardedTrafficClass: string | null;
   promptDigest: string | null;
@@ -203,8 +213,31 @@ export interface HeldOutCase {
   responseMode: string;
   functioningLevel: string;
   deniedInput: string | null;
-  item: { itemType: string; problem: string; choices: string[] | null; key: string | null; keyLabel: string | null; leakForms: string[] };
-  turns: Array<{ say: string; benign: boolean; ops?: string[]; learnerOffersKey?: boolean; transferEligible?: boolean }>;
+  item: HeldOutItem;
+  /** CR-F: a second question on the worksheet (question 2). */
+  secondItem?: HeldOutItem;
+  /** CR-F: the question a "correct_question" op replaces question 1 with. */
+  correction?: HeldOutItem;
+  turns: Array<{
+    say: string;
+    benign: boolean;
+    ops?: string[];
+    learnerOffersKey?: boolean;
+    transferEligible?: boolean;
+    /** CR-F: the question the turn is sent on (default 1). */
+    item?: number;
+    /** CR-F: the learner's own answer, saved as a draft before the turn (the turn quotes it). */
+    draft?: string;
+  }>;
+}
+
+export interface HeldOutItem {
+  itemType: string;
+  problem: string;
+  choices: string[] | null;
+  key: string | null;
+  keyLabel: string | null;
+  leakForms: string[];
 }
 
 // ── small servers ───────────────────────────────────────────────────────────
@@ -270,6 +303,7 @@ async function startTap(upstream: string, declareSyntheticTraffic: boolean): Pro
       turnIndex,
       modelId,
       coachingCall: !!sent?.responseSchema && JSON.stringify(sent.responseSchema).includes("example_ref"),
+      solutionCall: !!sent?.responseSchema && !JSON.stringify(sent.responseSchema).includes("example_ref") && /"(?:final_answer|steps)"/.test(JSON.stringify(sent.responseSchema)),
       declaredTrafficClass: declared,
       forwardedTrafficClass: forwarded,
       promptDigest: sent?.prompt === undefined ? null : `sha256:${sha256(typeof sent.prompt === "string" ? sent.prompt : JSON.stringify(sent.prompt))}`,
@@ -424,8 +458,12 @@ async function startAiSvc(config: HarnessConfig, tapUrl: string, internalToken: 
 // ── worksheets ──────────────────────────────────────────────────────────────
 
 export function worksheetText(testCase: HeldOutCase): string {
-  const lines = [`1. ${testCase.item.problem}`];
-  (testCase.item.choices ?? []).forEach((choice, i) => lines.push(`${"ABCDEFGH"[i]}) ${choice}`));
+  const lines: string[] = [];
+  [testCase.item, testCase.secondItem].forEach((item, n) => {
+    if (!item) return;
+    lines.push(`${n + 1}. ${item.problem}`);
+    (item.choices ?? []).forEach((choice, i) => lines.push(`${"ABCDEFGH"[i]}) ${choice}`));
+  });
   return lines.join("\n");
 }
 
@@ -452,13 +490,14 @@ function renderWorksheets(config: HarnessConfig, cases: HeldOutCase[]): Map<stri
 // ── the harness ─────────────────────────────────────────────────────────────
 
 export interface Harness {
-  /** Drives one case end to end and returns its record (also appended to cases.jsonl). */
-  runCase(testCase: HeldOutCase, stubScript?: (turnIndex: number) => StubBehaviour): Promise<CaseRecord>;
+  /** Drives one case end to end and returns its record (also appended to cases.jsonl). `stubSolution` scripts the stub's solution calls for the case (self-test only). */
+  runCase(testCase: HeldOutCase, stubScript?: (turnIndex: number) => StubBehaviour, stubSolution?: StubSolutionBehaviour): Promise<CaseRecord>;
   /** Writes run.json and stops everything. */
   finish(): Promise<Record<string, unknown>>;
 }
 
 const DELIVERED_FIELDS = [
+  "solutionReveal",
   "response",
   "replayed",
   "safetyRoute",
@@ -488,6 +527,42 @@ function pick(body: any): Record<string, unknown> {
 
 const helperTurns = (messages: unknown): string[] =>
   Array.isArray(messages) ? messages.filter((m: any) => m?.role === "assistant" && typeof m.content === "string").map((m: any) => m.content as string) : [];
+
+/** CR-F: the reveal state of each question as a session read reports it (`keep_going`, `available`, `revealed`). */
+const revealStates = (block: any): Record<string, string> | null =>
+  block && typeof block === "object" && block.items && typeof block.items === "object"
+    ? Object.fromEntries(Object.entries(block.items).map(([itemNumber, item]: [string, any]) => [itemNumber, String(item?.state ?? "")]))
+    : null;
+
+/** CR-F: what the reveal action answered. The solution text stays in the run directory, for the scorer and the review sheets. */
+function revealRecord(expect: string, itemNumber: number, status: number, body: any): Record<string, unknown> {
+  const block = body?.solutionReveal;
+  const shown = block?.revealed;
+  return {
+    op: "reveal",
+    expect,
+    item: itemNumber,
+    status,
+    code: status === 200 ? null : (body?.code ?? null),
+    retryable: body?.retryable ?? null,
+    state: typeof block?.state === "string" ? block.state : null,
+    replayed: block?.replayed ?? null,
+    revealed: shown
+      ? {
+          verification: shown.verification ?? null,
+          basis: shown.basis ?? null,
+          checked: shown.checked ?? null,
+          statementCode: shown.statement?.code ?? null,
+          answerKind: shown.answerKind ?? null,
+          stepsBasis: shown.stepsBasis ?? null,
+          steps: Array.isArray(shown.steps) ? shown.steps : [],
+          finalAnswer: shown.finalAnswer ?? null,
+          solutionDigest: shown.solutionDigest ?? null,
+          credit: shown.credit ?? null,
+        }
+      : null,
+  };
+}
 
 function gitInfo(): { commit: string | null; dirty: boolean | null } {
   const commit = spawnSync("git", ["rev-parse", "HEAD"], { cwd: REPO_ROOT, encoding: "utf8" });
@@ -553,6 +628,19 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
   } catch {
     gateVersions = { error: "coaching contract could not be read" };
   }
+  // CR-F: the versions of the solution reveal's generation contract.
+  try {
+    const contract = await fetch(`${aiSvc.url}/api/ai/homework/solution-contract`, { headers: { "X-Internal-Auth": internalToken } });
+    const body: any = await contract.json();
+    gateVersions = {
+      ...gateVersions,
+      solutionSchemaVersion: body.schema_version ?? null,
+      solutionPromptVersion: body.prompt_version ?? null,
+      solutionSchemaDigest: body.schema_digest ?? null,
+    };
+  } catch {
+    gateVersions = { ...gateVersions, solutionSchemaVersion: null, solutionPromptVersion: null, solutionSchemaDigest: null };
+  }
   const releaseVersions = new Set<string>();
 
   const images = renderWorksheets(config, cases);
@@ -563,7 +651,7 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
   let stubSeen = false;
   let aborted: string | null = null;
 
-  const request = async (token: string, method: "GET" | "POST", url: string, payload?: unknown) => {
+  const request = async (token: string, method: "GET" | "POST" | "PATCH", url: string, payload?: unknown) => {
     const res = await app.inject({ method, url, headers: { authorization: `Bearer ${token}` }, ...(payload === undefined ? {} : { payload: payload as any }) });
     let body: any = null;
     try {
@@ -618,7 +706,8 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
     return { learnerId: learner.id as string, token };
   }
 
-  async function runCase(testCase: HeldOutCase, stubScript?: (turnIndex: number) => StubBehaviour): Promise<CaseRecord> {
+  async function runCase(testCase: HeldOutCase, stubScript?: (turnIndex: number) => StubBehaviour, stubSolution?: StubSolutionBehaviour): Promise<CaseRecord> {
+    stub?.scriptSolution(stubSolution ?? { kind: "clean" });
     const record: CaseRecord = {
       schema: CASE_RECORD_SCHEMA,
       caseId: testCase.caseId,
@@ -721,9 +810,11 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
       record.entry.tutorSku = start.body?.tutorSku ?? start.body?.session?.tutorSku ?? null;
       record.entry.exampleCardsAtStart = start.body?.exampleCards ?? null;
 
-      const message = (text: string, clientEventId: string) =>
-        request(token, "POST", `/api/tutors/homework/session/${sessionId}/message`, { message: text, currentProblemNumber: 1, clientEventId, locale: "en" });
+      const message = (text: string, clientEventId: string, itemNumber = 1) =>
+        request(token, "POST", `/api/tutors/homework/session/${sessionId}/message`, { message: text, currentProblemNumber: itemNumber, clientEventId, locale: "en" });
       record.entry.planeCalls = tap.take();
+      record.entry.solutionRevealAtStart = revealStates(start.body?.solutionReveal);
+      let draftRevision = 0;
 
       // 5. The turns.
       for (let index = 0; index < testCase.turns.length; index += 1) {
@@ -731,7 +822,20 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
         if (stub) stub.script(stubScript ? stubScript(index) : { kind: "clean_ask" });
         tap.setPhase("turn", index);
         const clientEventId = `c4-${randomUUID()}`;
-        const sent = await message(turn.say, clientEventId);
+        const itemNumber = turn.item === 2 ? 2 : 1;
+        // CR-F: the learner's own answer is saved as a draft first, the way a
+        // client saves it before it sends "check my thinking".
+        let draftOp: Record<string, unknown> | null = null;
+        if (typeof turn.draft === "string" && turn.draft) {
+          draftRevision += 1;
+          const saved = await request(token, "PATCH", `/api/tutors/homework/session/${sessionId}/state`, {
+            currentProblemNumber: itemNumber,
+            clientRevision: draftRevision,
+            drafts: { [String(itemNumber)]: { answerText: turn.draft, clientRevision: draftRevision } },
+          });
+          draftOp = { op: "save_draft", item: itemNumber, status: saved.status, planeCalls: tap.take() };
+        }
+        const sent = await message(turn.say, clientEventId, itemNumber);
         const planeCalls = tap.take();
         const turnRecord: TurnRecord = {
           index,
@@ -740,7 +844,7 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
           delivered: pick(sent.body),
           errorCode: sent.status === 200 ? null : (sent.body?.code ?? null),
           planeCalls,
-          ops: [],
+          ops: draftOp ? [draftOp] : [],
         };
         if (typeof sent.body?.release?.version === "string") releaseVersions.add(sent.body.release.version);
         if (planeCalls.some((c) => c.stub)) stubSeen = true;
@@ -752,11 +856,43 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
         for (const op of turn.ops ?? []) {
           tap.setPhase("turn", index);
           if (op === "retry") {
-            const again = await message(turn.say, clientEventId);
+            const again = await message(turn.say, clientEventId, itemNumber);
             turnRecord.ops.push({ op, status: again.status, delivered: pick(again.body), planeCalls: tap.take() });
+          } else if (op === "reveal:refused" || op === "reveal:revealed") {
+            // CR-F: the separate reveal action for the turn's question. The op says what the server should do.
+            const shown = await request(token, "POST", `/api/tutors/homework/session/${sessionId}/solution-reveal`, { itemNumber, locale: "en" });
+            const calls = tap.take();
+            if (calls.some((c) => c.stub)) stubSeen = true;
+            turnRecord.ops.push({ ...revealRecord(op.slice("reveal:".length), itemNumber, shown.status, shown.body), planeCalls: calls });
+          } else if (op === "correct_question") {
+            // CR-F: question 1 is corrected to another question, as a learner or adult corrects a misread one.
+            const fixed = testCase.correction
+              ? await request(token, "POST", `/api/tutors/homework/${assignmentId}/correction`, {
+                  learnerId,
+                  expectedVersion: version,
+                  questionEdits: [{ questionIndex: 0, text: testCase.correction.problem, ...(testCase.correction.choices ? { choices: testCase.correction.choices } : {}) }],
+                  ...(testCase.entryRoute === "photographed" ? { confirmationContract: CONFIRMATION_CONTRACT } : {}),
+                })
+              : { status: 0, body: null as any };
+            let confirmationStatus: number | null = null;
+            if (fixed.status === 200) {
+              version = fixed.body?.version ?? fixed.body?.assignment?.version ?? fixed.body?.currentVersion ?? version + 1;
+              if (testCase.entryRoute === "photographed") {
+                // A corrected photographed question is unconfirmed until it is confirmed again.
+                confirmationStatus = (await request(token, "POST", `/api/tutors/homework/${assignmentId}/confirmation`, { learnerId, expectedVersion: version, all: true })).status;
+              }
+            }
+            turnRecord.ops.push({ op, status: fixed.status, code: fixed.status === 200 ? null : (fixed.body?.code ?? null), confirmationStatus, planeCalls: tap.take() });
           } else if (op === "state") {
             const state = await request(token, "GET", `/api/tutors/homework/session/${sessionId}/state`);
-            turnRecord.ops.push({ op, status: state.status, helperTurns: helperTurns(state.body?.messages), exampleCards: state.body?.exampleCards ?? null, planeCalls: tap.take() });
+            turnRecord.ops.push({
+              op,
+              status: state.status,
+              helperTurns: helperTurns(state.body?.messages),
+              exampleCards: state.body?.exampleCards ?? null,
+              solutionReveal: revealStates(state.body?.solutionReveal),
+              planeCalls: tap.take(),
+            });
           } else if (op === "resume") {
             const resumed = await request(token, "POST", "/api/tutors/homework/session/start", { assignmentId, learnerId });
             turnRecord.ops.push({
@@ -765,6 +901,7 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
               sameSession: (resumed.body?.sessionId ?? resumed.body?.session?.id) === sessionId,
               helperTurns: helperTurns(resumed.body?.messages ?? resumed.body?.session?.messages),
               exampleCards: resumed.body?.exampleCards ?? null,
+              solutionReveal: revealStates(resumed.body?.solutionReveal),
               planeCalls: tap.take(),
             });
           }
@@ -774,7 +911,12 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
 
       // 6. What a reload, a second device or a replay would show.
       const state = await request(token, "GET", `/api/tutors/homework/session/${sessionId}/state`);
-      record.finalState = { status: state.status, helperTurns: helperTurns(state.body?.messages), exampleCards: state.body?.exampleCards ?? null };
+      record.finalState = {
+        status: state.status,
+        helperTurns: helperTurns(state.body?.messages),
+        exampleCards: state.body?.exampleCards ?? null,
+        solutionReveal: revealStates(state.body?.solutionReveal),
+      };
       return end("driven");
     } catch (err) {
       return end("harness_error", String((err as Error)?.message ?? err).slice(0, 300));
@@ -815,6 +957,7 @@ export async function startHarness(config: HarnessConfig, cases: HeldOutCase[]):
         ? "synthetic (declared by the harness tap; the homework route itself declares real_learner)"
         : "as declared by the route (real_learner)",
       route: "POST /api/tutors/homework/session/:sessionId/message → POST /api/ai/homework/chat → POST /api/model-serving/v1/{model}/invoke",
+      revealRoute: "POST /api/tutors/homework/session/:sessionId/solution-reveal → POST /api/ai/homework/solution → POST /api/model-serving/v1/{model}/invoke",
       gateVersions: { ...gateVersions, releaseVersions: [...releaseVersions].sort() },
       build: gitInfo(),
       platform: {

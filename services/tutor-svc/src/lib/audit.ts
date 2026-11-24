@@ -28,6 +28,9 @@ export type TutorAuditEventType =
   | "TUTOR_HOMEWORK_SESSION_STARTED"
   | "TUTOR_HOMEWORK_SESSION_COMPLETED"
   | "TUTOR_HOMEWORK_HINT_REQUESTED"
+  // CR-F: the worked solution of one homework question was shown (a separate,
+  // recorded action). Details carry ids, revisions, versions and codes only.
+  | "TUTOR_HOMEWORK_SOLUTION_REVEALED"
   // Learner safety route served (deterministic safe line; escalation is the caller's).
   | "TUTOR_SAFETY_ROUTE_SERVED"
   | "TUTOR_SAFETY_INTERVENTION"

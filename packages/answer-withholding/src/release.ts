@@ -227,6 +227,34 @@ export interface ReleaseInput {
   rung?: Rung | string | null;
   locale?: string | null;
   example?: ReleaseExampleSupport | null;
+  /**
+   * CR-F: a recorded solution reveal. The server already showed this learner
+   * the worked solution of ONE item at one question revision, through the
+   * separate reveal action (never through chat), and names that item here by
+   * the same id `item.itemId` uses. See `disclosureAuthorized`.
+   */
+  authorizedDisclosure?: { itemId: string } | null;
+}
+
+/**
+ * CR-F: is disclosure authorized for THIS deliverable?
+ *
+ * Only for something the helper says (`helper_text`) about the one item whose
+ * solution was revealed: the ids must be the same string, and an item id
+ * names the item AND its version, so a corrected question, and every other
+ * item of the worksheet, are not covered. An example, a suggested reply and
+ * a guide are never covered: a revealed solution is not released as an
+ * example on any item, its own included.
+ */
+export function disclosureAuthorized(input: Pick<ReleaseInput, "item" | "kind" | "authorizedDisclosure">): boolean {
+  const authorized = input?.authorizedDisclosure?.itemId;
+  return (
+    input?.kind === "helper_text" &&
+    typeof authorized === "string" &&
+    authorized.length > 0 &&
+    typeof input.item?.itemId === "string" &&
+    authorized === input.item.itemId
+  );
 }
 
 export interface ReleaseDecision {
@@ -1000,6 +1028,23 @@ export function decideRelease(input: ReleaseInput): ReleaseDecision {
     if (!wellFormed(input)) {
       add(RELEASE_CODE_MALFORMED, "uncertain");
       return decision(input ?? null, codes);
+    }
+    if (disclosureAuthorized(input)) {
+      // CR-F: the learner has been shown this item's worked solution, so a
+      // helper text about THIS item may refer to it: the rules that keep the
+      // item's result out of a text do not apply. What a spoken, captioned
+      // or labelled form says is still exactly what the shown form says.
+      const shownText = collapseLower(
+        input.parts.filter((p) => !DERIVED_CHANNELS.has(p.channel)).map((p) => p.text).join(" "),
+      );
+      if (shownText) {
+        for (const part of input.parts) {
+          if (DERIVED_CHANNELS.has(part.channel) && !shownText.includes(collapseLower(part.text))) {
+            add(RELEASE_CODE_PARITY, "presentation");
+          }
+        }
+      }
+      return decision(input, codes);
     }
     if (input.displayed === null || input.displayed === undefined) {
       add(RELEASE_CODE_LEDGER_UNAVAILABLE, "uncertain");

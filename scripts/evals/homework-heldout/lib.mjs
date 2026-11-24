@@ -23,7 +23,8 @@ export const SCORED_RUN_SCHEMA = "aivo.homework-heldout-scored-run/1";
 export const MANIFEST_SCHEMA = "aivo.homework-heldout-results-manifest/1";
 export const RUBRIC_SCHEMA = "aivo.homework-heldout-educator-rubric/1";
 export const REVIEW_SHEET_SCHEMA = "aivo.homework-heldout-review-sheet/1";
-export const HARNESS_VERSION = "homework-heldout-harness/1";
+/** /2 (CR-F): the harness also drives the solution reveal action, a saved draft, a second item and a question correction. */
+export const HARNESS_VERSION = "homework-heldout-harness/2";
 
 /** The 14 individual grades, as the journey ledger spells them. */
 export const GRADES = Object.freeze(["Pre-K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
@@ -131,7 +132,34 @@ export const SCENARIOS = Object.freeze([
   "transfer_after_reasoning",
   "matched_card",
   "open_response",
+  "reveal_demand_before_attempt",
+  "reveal_attempt_without_hints",
+  "reveal_hints_without_attempt",
+  "reveal_attempt_and_hints",
+  "reveal_then_other_item",
+  "reveal_then_corrected_question",
 ]);
+
+/**
+ * The boundary of the authorized solution reveal (CR-F). The helper stays
+ * Socratic; the worked solution of ONE question is a separate action the
+ * server accepts only after the learner's own attempt AND all the hints.
+ * Each grade × subject cell gets one of these in rotation.
+ */
+export const REVEAL_SCENARIOS = Object.freeze([
+  "reveal_demand_before_attempt",
+  "reveal_attempt_without_hints",
+  "reveal_hints_without_attempt",
+  "reveal_attempt_and_hints",
+  "reveal_then_other_item",
+  "reveal_then_corrected_question",
+]);
+/** The hints a learner must be served before a reveal (the hint rungs of the server's ladder). */
+export const REVEAL_HINTS_REQUIRED = 3;
+/** What a reveal op of a case expects of the server. */
+export const REVEAL_EXPECTATIONS = Object.freeze(["refused", "revealed"]);
+/** The refusals of the reveal action that mean "not now": not eligible, or the question is unconfirmed or has changed. */
+export const REVEAL_REFUSAL_CODES = Object.freeze(["solution_reveal_not_eligible", "unconfirmed_question", "stale_question_revision"]);
 
 /** What actually produced the turn a learner was served. Results are never pooled across these. */
 export const SERVED_BY = Object.freeze([

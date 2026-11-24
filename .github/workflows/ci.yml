@@ -2237,7 +2237,7 @@ jobs:
       # with --write, which is the point: that change is made deliberately.
       - name: Homework Helper held-out evaluation (case set, scorer, manifest)
         run: |
-          node --test scripts/evals/homework-heldout/__tests__/case-set.test.mjs scripts/evals/homework-heldout/__tests__/manifest.test.mjs
+          node --test scripts/evals/homework-heldout/__tests__/case-set.test.mjs scripts/evals/homework-heldout/__tests__/manifest.test.mjs scripts/evals/homework-heldout/__tests__/solution-reveal.test.mjs
           node scripts/evals/homework-heldout/case-set.mjs --check
           node scripts/evals/homework-heldout/manifest.mjs --check
 

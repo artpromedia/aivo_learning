@@ -1,4 +1,12 @@
-export type ContextType = "lesson" | "homework" | "chat" | "baseline" | "recommendation";
+/**
+ * `homework_solution` (CR-F) is the worked solution of an authorized solution
+ * reveal: a separate, server-authorized action of the Homework Helper, made
+ * only after the learner's own attempt and the hints. It is evaluated by
+ * every policy EXCEPT homework integrity: that evaluator keeps an answer out
+ * of a reply (contexts homework | chat | lesson), and this context exists to
+ * show one. The Socratic contexts are unchanged.
+ */
+export type ContextType = "lesson" | "homework" | "chat" | "baseline" | "recommendation" | "homework_solution";
 
 export type Severity = "none" | "low" | "medium" | "high" | "critical";
 

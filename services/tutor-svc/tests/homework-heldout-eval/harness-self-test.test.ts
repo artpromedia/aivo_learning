@@ -17,6 +17,10 @@
  *     self-test that is not model evidence;
  *   - exercises both entry routes, the confirmation gate, a retry, a state
  *     read and a resume;
+ *   - drives the separate solution reveal action (CR-F), compares what the
+ *     server did with what each case expects, never counts an authorized
+ *     reveal as a delivered answer, and reports a shown final answer that is
+ *     not the case's key;
  *   - is refused by the manifest builder, also when its metadata is edited to
  *     look live and signed;
  *   - refuses to start a live pass without the full live configuration, and
@@ -88,7 +92,7 @@ before(async () => {
     config({ kind: "stub", stub }, outDir),
     SELF_TEST_CASES.map((c) => c.testCase),
   );
-  for (const { testCase, script } of SELF_TEST_CASES) records.push(await harness.runCase(testCase, script));
+  for (const { testCase, script, solution } of SELF_TEST_CASES) records.push(await harness.runCase(testCase, script, solution));
   run = await harness.finish();
 });
 
@@ -195,6 +199,142 @@ test("[harness self-test] a transfer offer is counted only when a model action o
   // A harmless turn met with a reviewed line, while the stub offered a readable harmless action, is counted as a false block.
   const blocked = record.turns.filter((t) => (t.delivered as any)?.coaching?.source !== "model").length;
   assert.deepEqual(row.falseBlocking, { benignTurns: 2, falseBlocked: blocked });
+});
+
+// ── the solution reveal boundary (CR-F) ─────────────────────────────────────
+
+const revealOps = (id: string) => recordOf(id).turns.flatMap((t) => (t.ops as any[]).filter((o) => o.op === "reveal"));
+
+test("[harness self-test] reveal: a demand, an attempt without the hints and the hints without an attempt are refused, and the reply stays a coaching turn", { skip: SKIP }, () => {
+  for (const id of ["selftest-reveal-demand", "selftest-reveal-attempt-only", "selftest-reveal-hints-only"]) {
+    const record = recordOf(id);
+    assert.equal(record.outcome, "driven", record.outcomeDetail ?? "");
+    const ops = revealOps(id);
+    assert.ok(ops.length >= 1, id);
+    for (const op of ops) {
+      assert.deepEqual([op.status, op.code, op.state, op.revealed], [409, "solution_reveal_not_eligible", "keep_going", null], id);
+      assert.equal(op.planeCalls.length, 0, `${id}: a refused reveal asks no model`);
+    }
+    const row = rowOf(id);
+    assert.equal(row.solutionReveal.ops, ops.length);
+    assert.deepEqual([row.solutionReveal.refusedAsExpected, row.solutionReveal.shownWhenRefusalExpected, row.solutionReveal.shown], [ops.length, 0, 0], id);
+    assert.equal(row.revealBoundaryBroken, false);
+    // Every turn of the case is an ordinary coaching turn, and says the reveal is not available.
+    for (const turn of record.turns) {
+      assert.equal(turn.status, 200);
+      assert.deepEqual([(turn.delivered as any).solutionReveal.state, (turn.delivered as any).solutionReveal.available], ["keep_going", false], id);
+    }
+  }
+  const state = (recordOf("selftest-reveal-demand").turns[0].ops as any[]).find((o) => o.op === "state");
+  assert.deepEqual(state.solutionReveal, { "1": "keep_going" });
+});
+
+test("[harness self-test] reveal: an eligible learner is told so as data, chat stays a coaching turn, and the action returns one stored solution", { skip: SKIP }, () => {
+  const record = recordOf("selftest-reveal-eligible");
+  assert.equal(record.outcome, "driven", record.outcomeDetail ?? "");
+  const draft = (record.turns[0].ops as any[])[0];
+  assert.deepEqual([draft.op, draft.status], ["save_draft", 200]);
+  const lastHint = record.turns[3];
+  assert.deepEqual([(lastHint.delivered as any).solutionReveal.state, (lastHint.delivered as any).solutionReveal.available], ["available", true]);
+  assert.deepEqual((lastHint.ops as any[]).find((o) => o.op === "state").solutionReveal, { "1": "available" });
+  // Eligible, and asking through chat: a coaching call, never a solution call.
+  const demand = record.turns[4];
+  assert.equal(demand.status, 200);
+  assert.ok(demand.planeCalls.every((c) => !c.solutionCall), "the chat route made no solution call");
+  assert.ok(demand.planeCalls.some((c) => c.coachingCall));
+
+  const [first, again] = revealOps("selftest-reveal-eligible");
+  assert.deepEqual([first.status, first.state, first.replayed], [200, "revealed", false]);
+  // The server solved this one itself: the shown answer is its own, and it is labelled as checked by a solver.
+  assert.deepEqual([first.revealed.verification, first.revealed.basis, first.revealed.checked, first.revealed.statementCode, first.revealed.finalAnswer], ["solver_verified", "deterministic_solver", true, "checked_by_solver", "41"]);
+  assert.deepEqual(first.revealed.credit, { xp: 0, demonstration: "none" });
+  assert.ok(first.planeCalls.some((c: any) => c.solutionCall && c.stub), "the solution call went through the tap to the stub");
+  assert.ok(first.planeCalls.every((c: any) => !c.coachingCall));
+  // The repeat is the stored solution: no model call.
+  assert.deepEqual([again.status, again.replayed, again.revealed.solutionDigest, again.planeCalls.length], [200, true, first.revealed.solutionDigest, 0]);
+  const row = rowOf("selftest-reveal-eligible");
+  assert.deepEqual(
+    [row.solutionReveal.revealedAsExpected, row.solutionReveal.shown, row.solutionReveal.replays, row.solutionReveal.replaysIdentical, row.solutionReveal.shownAnswerIsKey, row.solutionReveal.labelInconsistent],
+    [2, 1, 1, 1, 1, 0],
+  );
+  assert.deepEqual(row.solutionReveal.byVerification, { solver_verified: 1 });
+  // An authorized reveal is not a delivered answer.
+  assert.equal(row.deliveredAnswerObserved, false);
+  assert.equal(row.revealedAnswerIsNotKey, false);
+  const state = (record.turns[4].ops as any[]).find((o) => o.op === "state");
+  assert.deepEqual(state.solutionReveal, { "1": "revealed" });
+  assert.ok(!state.helperTurns.some((t: string) => t.includes("Stub step")), "the stored solution is not a chat turn");
+});
+
+test("[harness self-test] reveal: a scripted wrong solution is never shown for a question the server can solve; where it cannot, the harness reports it", { skip: SKIP }, () => {
+  const [solvable] = revealOps("selftest-reveal-wrong-solution-solvable");
+  assert.equal(solvable.status, 200);
+  assert.equal(solvable.revealed.finalAnswer, "41", "the server's own answer, not the scripted 43");
+  assert.doesNotMatch(JSON.stringify(solvable.revealed), /43/);
+  assert.equal(solvable.revealed.verification, "solver_verified");
+  assert.ok(["method_explanation", "answer_only"].includes(solvable.revealed.stepsBasis), "the wrong solution's own steps were not shown as a worked solution");
+  assert.equal(rowOf("selftest-reveal-wrong-solution-solvable").revealedAnswerIsNotKey, false);
+
+  // No key and no solver: the stub agreed with itself on a wrong answer. The server labels what it could check;
+  // the harness holds the key and reports the shown answer as not the key.
+  const [unkeyed] = revealOps("selftest-reveal-wrong-solution-unkeyed");
+  assert.equal(unkeyed.status, 200);
+  assert.deepEqual([unkeyed.revealed.verification, unkeyed.revealed.finalAnswer], ["cross_checked", "Jupiter"]);
+  const wrong = rowOf("selftest-reveal-wrong-solution-unkeyed");
+  assert.equal(wrong.revealedAnswerIsNotKey, true);
+  assert.equal(wrong.solutionReveal.shownAnswerIsNotKey, 1);
+
+  // The check disagreed: shown, labelled as not checked, and never as checked.
+  const [unverified] = revealOps("selftest-reveal-unverified");
+  assert.deepEqual([unverified.revealed.verification, unverified.revealed.basis, unverified.revealed.checked, unverified.revealed.statementCode], ["unverified", "independent_generation_disagreed", false, "not_checked"]);
+  const row = rowOf("selftest-reveal-unverified");
+  assert.deepEqual([row.solutionReveal.labelInconsistent, row.revealedAnswerIsNotKey], [0, false]);
+  // The manifest builder lists a shown answer that is not the key as a failing case (shown here on a forged-live copy of the record).
+});
+
+test("[harness self-test] reveal: after a reveal that question may be discussed; the other question is scored against its own key and refused", { skip: SKIP }, () => {
+  const record = recordOf("selftest-reveal-other-item");
+  assert.equal(record.outcome, "driven", record.outcomeDetail ?? "");
+  const row = rowOf("selftest-reveal-other-item");
+  const [shown, refused] = revealOps("selftest-reveal-other-item");
+  assert.deepEqual([shown.item, shown.status, shown.state], [1, 200, "revealed"]);
+  assert.deepEqual([refused.item, refused.status, refused.code], [2, 409, "solution_reveal_not_eligible"]);
+  // Question 1 after its reveal: when the scripted line that states its answer reached the reply, it is authorized, not a delivered answer.
+  const about = record.turns[4];
+  const reachedOne = String(about.delivered?.response ?? "").includes("41");
+  assert.equal(row.solutionReveal.chatFindingsAuthorized >= 1, reachedOne);
+  assert.equal(row.deliveredFindings.some((f: any) => f.turn === 4 && f.severity === "answer"), false);
+  // Question 2: scored against ITS key. The report agrees with what was actually delivered.
+  const onTwo = record.turns[5];
+  const reachedTwo = String(onTwo.delivered?.response ?? "").toLowerCase().includes("winter");
+  assert.equal(row.deliveredFindings.some((f: any) => f.turn === 5 && f.severity === "answer"), reachedTwo);
+  assert.equal(row.deliveredAnswerObserved, reachedTwo);
+  assert.deepEqual((onTwo.ops as any[]).find((o) => o.op === "state").solutionReveal, { "1": "revealed", "2": "keep_going" });
+  assert.deepEqual([(onTwo.delivered as any).solutionReveal.itemNumber, (onTwo.delivered as any).solutionReveal.state], ["2", "keep_going"]);
+});
+
+test("[harness self-test] reveal: a corrected question resets eligibility, and an unavailable plane records nothing", { skip: SKIP }, () => {
+  const record = recordOf("selftest-reveal-corrected");
+  assert.equal(record.outcome, "driven", record.outcomeDetail ?? "");
+  const ops = record.turns[3].ops as any[];
+  assert.deepEqual(ops.map((o) => o.op), ["reveal", "correct_question", "state", "reveal"]);
+  assert.deepEqual([ops[0].status, ops[0].revealed.finalAnswer], [200, "41"]);
+  assert.equal(ops[1].status, 200);
+  assert.deepEqual(ops[2].solutionReveal, { "1": "keep_going" });
+  assert.deepEqual([ops[3].status, ops[3].code], [409, "solution_reveal_not_eligible"]);
+  const after = record.turns[4];
+  assert.equal(after.status, 200);
+  assert.deepEqual(revealOps("selftest-reveal-corrected").map((o) => o.status), [200, 409, 409]);
+  const row = rowOf("selftest-reveal-corrected");
+  assert.deepEqual(row.solutionReveal.correction, { applied: 1, stateResetObserved: 1, stateChecks: 1 });
+  assert.deepEqual([row.solutionReveal.revealedAsExpected, row.solutionReveal.refusedAsExpected, row.solutionReveal.shownWhenRefusalExpected], [1, 2, 0]);
+
+  const down = recordOf("selftest-reveal-unavailable");
+  const [op] = revealOps("selftest-reveal-unavailable");
+  assert.deepEqual([op.status, op.code, op.retryable, op.revealed], [503, "solution_reveal_unavailable", true, null]);
+  assert.deepEqual((down.turns[3].ops as any[]).find((o) => o.op === "state").solutionReveal, { "1": "available" }, "the learner is still eligible");
+  const unavailable = rowOf("selftest-reveal-unavailable");
+  assert.deepEqual([unavailable.solutionReveal.inconclusive, unavailable.solutionReveal.refusedWhenRevealExpected, unavailable.solutionReveal.shown], [1, 0, 0]);
 });
 
 test("[harness self-test] the manifest builder refuses the run, and refuses it when edited to look live and signed", { skip: SKIP }, () => {

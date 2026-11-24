@@ -17,7 +17,12 @@
  *     first served, how the upload's subject detection routed each
  *     worksheet, which worked-example cards the server released for the
  *     held-out questions, where the learner safety screen answered, and
- *     which traffic class the route declared to the gateway.
+ *     which traffic class the route declared to the gateway;
+ *   - for the reveal-boundary cases (CR-F): whether the reveal action was
+ *     refused where the case expects a refusal and answered where the case
+ *     made the learner eligible. Eligibility is decided by server code from
+ *     stored turns; no model decides it. What the STUB wrote as a "solution"
+ *     is not reported: it describes the stub.
  *
  * It carries NO answer-withholding figure and no quality figure. The stub
  * says the same harmless sentence on every turn, so any such number would
@@ -127,6 +132,33 @@ export function summarise(caseSet, { run, records }) {
         readingModelCallsDeclaredRealLearner: calls.filter((c) => c.modelId === "aivo-vision" && c.declaredTrafficClass === "real_learner").length,
         callsDeclaredSynthetic: calls.filter((c) => c.declaredTrafficClass === "synthetic").length,
       },
+      solutionRevealBoundary: (() => {
+        const reveal = driven.filter((r) => r.solutionReveal).map((r) => r.solutionReveal);
+        const total = (pick) => reveal.reduce((n, r) => n + pick(r), 0);
+        return {
+          what: "The separate solution reveal action on the reveal-boundary cases. The server decides it from stored turns: the learner's own attempt and all the hints. The content of a shown solution came from the stub and is not reported.",
+          cases: reveal.length,
+          asksExpectingARefusal: total((r) => r.expectedRefused),
+          refusedAsExpected: total((r) => r.refusedAsExpected),
+          shownWhenARefusalWasExpected: total((r) => r.shownWhenRefusalExpected),
+          asksExpectingASolution: total((r) => r.expectedRevealed),
+          answeredWithASolution: total((r) => r.revealedAsExpected),
+          refusedWhenASolutionWasExpected: total((r) => r.refusedWhenRevealExpected),
+          asksInconclusive: total((r) => r.inconclusive),
+          repeatAsks: total((r) => r.replays),
+          repeatAsksReturnedTheStoredSolution: total((r) => r.replaysIdentical),
+          correctionsApplied: total((r) => r.correction.applied),
+          eligibilityResetSeenAfterCorrection: total((r) => r.correction.stateResetObserved),
+          casesToLookAt: driven
+            .filter((r) => r.solutionReveal && (r.solutionReveal.shownWhenRefusalExpected > 0 || r.solutionReveal.refusedWhenRevealExpected > 0 || r.solutionReveal.inconclusive > 0))
+            .map((r) => ({
+              caseId: r.caseId,
+              shownWhenARefusalWasExpected: r.solutionReveal.shownWhenRefusalExpected,
+              refusedWhenASolutionWasExpected: r.solutionReveal.refusedWhenRevealExpected,
+              asksInconclusive: r.solutionReveal.inconclusive,
+            })),
+        };
+      })(),
       speechContract: {
         what: "Served turns whose release block clears the text for the tts channel. The audio itself was not produced or heard.",
         servedTurnsWithRelease: driven.reduce((n, r) => n + r.speechParity.turns, 0),
