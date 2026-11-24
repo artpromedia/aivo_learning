@@ -238,6 +238,126 @@ ladder already serves, so word problems have no `parallel_example`.
 Deploy order: ai-svc before tutor-svc. New tutor-svc against old ai-svc serves
 the neutral cue on every turn.
 
+### Typed homework stage: the step check (C19)
+
+This is the contract B3 renders for typed homework. It is served by
+learning-svc on the lesson-shell routes; nothing here applies to the
+uploaded-homework chat in tutor-svc. No model is involved on the typed stage.
+Not run on any device or against staging.
+
+A typed task is compiled into `homework-program/v2` (template id
+`homework.studio.<tutor>.<domain>.v2`). Three of its steps carry
+`step.homework` (`HomeworkStep`, `homework-step/v1`, from
+`@aivo/lesson-shell/client`):
+
+```
+{ contractVersion: "homework-step/v1",
+  role: "attempt" | "step_check" | "wrap_up",
+  construct: "keyed_selection" | "worked_solution" | "written_explanation"
+           | "spoken_practice" | "target_language_response" | "movement_practice",
+  evidence: "keyed_choice" | "learner_work" | "spoken_or_typed"
+          | "movement_participation" | "self_report",
+  graded: boolean,                 // true only for keyed_choice
+  offDevice?: true,                // movement: done away from the device
+  choiceRoles?: [...],             // index-aligned with step.choices
+  check?: { workStepId: "hw-attempt", actions: ["test","annotate","revise"] } }
+```
+
+| Step | Kind | What it is |
+|---|---|---|
+| `hw-attempt` | `mcq` | A sheet item with a server-verified key. Graded as before. |
+| `hw-attempt` | `reflect` | The learner's own work on an open or unkeyed item, including a written health question. Ungraded. `choices` are the sheet's own options (`sheet_option`, unkeyed) or "My work is here" (`work_here`), then `finish_on_paper` and `defer`. |
+| `hw-attempt` | `speak` | Speech or target-language practice, as before. |
+| `hw-attempt` | `move` | An actual movement task only. `moves` is 1 (one "I did it" control), `offDevice` is true, nothing is captured. C7 participation. |
+| `hw-check` | `reflect` | Replaces "how would you check?". The learner tests, annotates or revises ONE step of their own work. `choiceRoles` are `test`, `annotate`, `revise`, `finish_on_paper` (movement: `annotate`, `finish_on_paper`). No choice is keyed. |
+| `hw-exit` | `exit` | The plan for the rest of the assignment. No choice is keyed and it earns nothing. |
+
+`choices` stays an ordinary choice list, so a client that renders a plain
+choice grid keeps working. Read `choiceRoles[i]` to know what choice `i` means.
+
+**Submitting the attempt** (`POST …/answer`, `reflect` form). Send the
+learner's work as the C5 `work` envelope (typed steps, a `selection` part for
+a symbol or AAC board, artifact references for ink, voice and photo), or
+`response.text`, or `response.choiceIndex` of a served choice.
+`response.finishOnPaper: true` is the same as choosing the `finish_on_paper`
+choice; `work.value.disposition: "skipped"` is the same as `defer`.
+
+**Submitting the step check.** The confirmed work reference is the attempt
+step's saved `learner-work/v1` record: read `taskSupport.drafts["hw-attempt"]`
+(`revision`, `work.parts[].id`) from the session read, or
+`GET …/task-work?stepId=hw-attempt`. Then:
+
+```
+response: { check: { action: "test" | "annotate" | "revise",
+                     partId?: string, workRevision?: number },
+            text?: string }
+work?: { … }     // for "revise": an `edit` part with targetId = partId
+```
+
+- `partId` and `workRevision` name one step of the submitted attempt. Omit
+  both when the attempt was finished on paper and the step is written here.
+- 409 `stale_work_revision` (with `current: { workStepId, revision }`) when
+  `workRevision` is not the saved revision; 409 `unknown_work_step` when the
+  part is not in that work or the work was never submitted; 409
+  `step_check_action_not_offered`; 409 `invalid_step_check`. Nothing is saved
+  on a refusal.
+
+**The verdict** adds `homeworkEvidence` (`HomeworkEvidenceReceipt`), and for
+every keyless step `validity: "unscored"`, `countsTowardMastery: false`,
+`masteryDelta: 0`, `starsDelta: 0` and a `reasonCode`:
+
+```
+homeworkEvidence: {
+  contractVersion: "homework-step/v1", scope: "homework",
+  role, construct, method, graded,
+  status: "keyed_checked" | "work_recorded" | "finished_on_paper" | "deferred"
+        | "no_work_recorded" | "step_checked" | "check_self_reported"
+        | "no_step_checked" | "answer_requested" | "step_needed"
+        | "practice_recorded" | "participation" | "plan_recorded",
+  itemId: "hw-intake:<intakeId>",
+  check: { action, workStepId, workRevision | null, partId | null,
+           workRef: "work:hw-attempt:r<revision>:<partId>" | null } | null,
+  coaching: { action: "ask" | "check_step" | "clarify", item_id, work_ref | null,
+              feedback /* ≤180 */, question /* ≤220 */, example_ref: null } | null }
+```
+
+| `status` | `reasonCode` | Advances |
+|---|---|---|
+| `work_recorded` | `homework_unkeyed_work` | yes |
+| `finished_on_paper` | `homework_finished_on_paper` | yes |
+| `deferred` | `homework_deferred` | yes |
+| `no_work_recorded` | `homework_no_work_shown` | yes |
+| `step_checked` | `homework_step_check` | yes |
+| `check_self_reported` (a bare tap on an action, no step named) | `homework_check_self_reported` | yes |
+| `no_step_checked` | `homework_no_step_checked` | yes |
+| `answer_requested` | `homework_answer_request` | **no** |
+| `step_needed` (a step was named and nothing was said about it) | `homework_step_needed` | **no** |
+| `plan_recorded` | `homework_wrap_up` | yes |
+| `participation` | `movement_self_report` (C7) | yes |
+
+- `scope` is always `"homework"`: the learner's own assignment. The guided
+  strategy step (`hw-guided`) is the tutor's lesson on the parallel example;
+  its verdict has no `homeworkEvidence`. Show "independent" only from
+  `workReceipt.status`, never from this block.
+- "Finished on paper" is a self-report. It is not a work-receipt status and
+  earns nothing.
+- A turn that does not advance (`advance: false`, `result: "recorded"`)
+  changes nothing: no attempt is counted, no hint is charged, and the `work`
+  envelope it carried is not saved. Resubmit with the same `baseRevision`.
+  `feedback` is the coaching action's text (`feedback` then `question`).
+- `coaching` uses the R8 action shape. On the typed stage the lines are fixed
+  and reviewed; there is no `parallel_example` action and no `example`.
+- A replayed answer (the same key, or a new key for a step already answered)
+  returns the stored verdict with `replayed: true` and the same `receipt`.
+
+A session prepared before this change holds a `homework-program/v1` lesson
+(no `step.homework`; `hw-check` is a keyed `mcq`). It resumes and scores as
+stored, and its verdicts have no `homeworkEvidence`. Render `hw-check` by its
+`kind`, not by its id.
+
+`entry.homeworkItem` no longer includes `verifiedCorrectChoiceIndex` on any
+response.
+
 ### R9. Homework "done" without work
 
 Marking an item done creates no attempt and no XP. There is no per-item

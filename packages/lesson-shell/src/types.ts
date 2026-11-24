@@ -24,6 +24,7 @@ import type { BankedResponseReceipt } from "./banked-domain-response.js";
 import type { TeachingCursor, TeachingShellLedger, TeachingStepAssistance, TeachingVariantSelection } from "./teaching-runtime.js";
 import { answerPinsSchema } from "./support-wire.js";
 import { learnerWorkSubmissionSchema, type LearnerWorkReceipt } from "./learner-work.js";
+import { homeworkStepSchema, type HomeworkEvidenceReceipt } from "./homework-step.js";
 import {
   domainTaskSupportBindingSchema,
   taskBindingSchema,
@@ -399,6 +400,15 @@ export const stepSchema = z.object({
       taskSupport: domainTaskSupportBindingSchema.optional(),
     })
     .optional(),
+  /**
+   * homework-program/v2 (homework-step/v1): what this step is in a compiled
+   * typed-homework program and how the learner gives evidence on it: the
+   * task's construct, the evidence method chosen from it, what each served
+   * choice means, and, on the step check, whose work is checked. Set by the
+   * compiler only. Absent on every authored lesson and on a program compiled
+   * before v2, which keeps its stored shape and scoring. Carries no key.
+   */
+  homework: homeworkStepSchema.optional(),
   /**
    * task-support@v1 cross-subject task understanding: server-computed
    * anchors (offsets into THIS step's prompt) for the relation language the
@@ -1599,6 +1609,17 @@ export interface AnswerResponse {
    * verdicts persisted before the field existed.
    */
   workReceipt?: LearnerWorkReceipt | null;
+  /**
+   * homework-step/v1: what a step of a compiled typed-homework program
+   * (homework-program/v2) recorded: its role, the status of the submission
+   * (work recorded, finished on paper, one step checked, an answer request
+   * and so on), the confirmed work reference a step check named, and the
+   * one reviewed coaching action served with it. Always homework evidence,
+   * never lesson evidence. Snapshotted on the verdict row, so a replay
+   * carries it verbatim. Absent on every other step and on a program
+   * compiled before v2.
+   */
+  homeworkEvidence?: HomeworkEvidenceReceipt | null;
 }
 
 export const WHOLE_LEARNER_EVIDENCE_CLASSIFICATIONS = [

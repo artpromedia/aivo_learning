@@ -55,6 +55,8 @@ export * from "./answer-receipt.js";
 export * from "./learner-work.js";
 // k-lesson/1 learner work: the kindergarten answer, draft and receipt extension.
 export * from "./k-lesson-work.js";
+// homework-step/v1: the typed-homework step contract and its evidence receipt.
+export * from "./homework-step.js";
 // task-support@v1: word problems, sentence construction, tense/time and
 // cross-subject task-understanding support with per-dimension evidence.
 export * from "./task-support/index.js";

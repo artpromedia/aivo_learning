@@ -1322,6 +1322,10 @@
           "minCases": 14
         },
         {
+          "file": "tests/c19-typed-homework-routes.test.ts",
+          "minCases": 9
+        },
+        {
           "file": "tests/lesson-shell-answer-receipts.test.ts",
           "minCases": 8
         },

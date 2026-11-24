@@ -207,6 +207,8 @@ import { matchesInternalServiceToken } from "@aivo/security";
 import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
 import { BANKED_REPAIR_FEEDBACK, bankedPassReason, bankedResponseReceiptFor, bankedStepDeferral, type BankedResponseReceipt } from "../services/banked-domain-response.js";
 import { RELEASE_VERSION, isCompiledHomeworkProgram, releaseHomeworkProgram } from "../services/homework-program-release.js";
+import { RELEASE_VERSION as HOMEWORK_STEP_RELEASE_VERSION, homeworkEntryForClient, homeworkStageTaskOf, resolveHomeworkStep } from "../services/homework-step-evidence.js";
+import type { HomeworkEvidenceReceipt } from "@aivo/lesson-shell";
 import { defaultCodeRunnerClient } from "../services/code-run-client.js";
 import { handlePracticeRun } from "../services/practice-run.js";
 import { defaultSpeechEvalClient, scoreSpeechAttempt, typedFallbackOutcome, verifySpeechReceipt, type SpeechOutcome } from "../services/speech-response.js";
@@ -2009,7 +2011,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // The saved studio cursor is returned only while it still belongs
           // to the studio on its step (teachingWireForLesson).
           ...teachingWireForStored(replaySession.shell),
-          entry: replaySession.shell.entry ?? null,
+          entry: homeworkEntryForClient(replaySession.shell.entry ?? null),
           progress: progressFor(replaySession.shell),
           stepIndex: replaySession.shell.state.stepIndex ?? 0,
           agentic: await agenticProbe,
@@ -5812,7 +5814,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         : null,
       // D05: entry provenance + progress rows (warm-up / assignment n of m;
       // target-role steps only — bridge work never increments it).
-      entry: assignmentEntry,
+      entry: homeworkEntryForClient(assignmentEntry),
       prerequisiteState,
       progress: progressFor(sessionData.lessonShell),
       // WS8 E: learner-safe goal + warm-up chip (null when no plan was built).
@@ -6056,6 +6058,49 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             pins: body.pins ?? null,
             barrierKeys,
             work: workCommit ? { commit: workCommit, locked } : null,
+          });
+        }
+
+        // 3b. C19 (homework-step/v1): a step of a compiled typed-homework
+        // program (homework-program/v2) records HOMEWORK evidence: what the
+        // learner did on their own assignment. A keyless step is read here,
+        // from the server's own ledger, before anything is scored: the
+        // learner's work, the finish-on-paper action, a pass, or a check of
+        // ONE learner-authored step named by a confirmed work reference (the
+        // attempt step's saved revision and one of its part ids). A check
+        // that names a stale revision or a step that is not in that work is
+        // refused with nothing saved. A request to be handed the answer is
+        // never work: the learner stays on the step with one bounded
+        // question (reviewed copy, cleared by the release decision against
+        // the task). A step with no `homework` field — every authored
+        // lesson, and a program compiled under v1 — resolves to null and is
+        // scored exactly as before. Codes only are logged.
+        const homeworkStep = resolveHomeworkStep({
+          step,
+          state: prior,
+          sessionId,
+          intakeId: current.entry?.intakeId ?? null,
+          task: homeworkStageTaskOf(current),
+          response: body.response,
+          work: body.work?.value ?? null,
+        });
+        if (homeworkStep?.kind === "refused") throw new AnswerReject(homeworkStep.status, { ...homeworkStep.body, attemptKey });
+        const homeworkRecorded = homeworkStep?.kind === "recorded" ? homeworkStep : null;
+        if (homeworkRecorded) {
+          learningRouteLog.logger.info(
+            { event: "lesson_shell.homework_step", sessionId, stepId: step.id, templateId: current.templateId, releaseVersion: HOMEWORK_STEP_RELEASE_VERSION, ...homeworkRecorded.log },
+            "typed homework step read (codes only, no learner text)",
+          );
+        }
+        if (homeworkRecorded?.stay) {
+          return recordHomeworkCoachingTurn(tx, scope, current, step, attemptKey, inputDigest, {
+            inputMode: body.inputMode,
+            hintsUsed: body.hintsUsed,
+            clientMs: body.clientMs ?? null,
+            pins: body.pins ?? null,
+            evidence: homeworkRecorded.evidence,
+            reasonCode: homeworkRecorded.stamp?.reasonCode ?? "homework_step_needed",
+            feedback: homeworkRecorded.feedback ?? "",
           });
         }
 
@@ -6649,6 +6694,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // B10: the speak step's response-mode record and validity ride the
           // verdict so a replay says exactly how the response was given.
           ...(speechEvidence ? { speechEvidence, ...(speechValidity ?? {}) } : {}),
+          // C19: a keyless step of a compiled typed-homework program is
+          // homework evidence: unscored, with the stable reason for what was
+          // recorded (work kept, finished on paper, one step checked, …),
+          // never toward mastery. A keyed choice, speech and movement keep
+          // the validity their own paths gave (no stamp).
+          ...(homeworkRecorded?.stamp && !withheld && !taskAttempt && !domainUnscored ? homeworkRecorded.stamp : {}),
+          ...(homeworkRecorded ? { homeworkEvidence: homeworkRecorded.evidence } : {}),
           // C7: a movement counter's participation label, snapshotted so a
           // replay reports the same unscored, self-reported record.
           ...(movementParticipation ?? {}),
@@ -9226,7 +9278,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ((row as any).curriculumProvenance as Record<string, unknown> | null) ?? null,
       ),
       whyLesson,
-      entry: shellData.entry ?? null,
+      entry: homeworkEntryForClient(shellData.entry ?? null),
       progress: progressFor(shellData),
       // A06/R4 + task-support@v1: the plan version clients bind task work to,
       // and the saved partial work / served supports to restore on resume.
@@ -9632,6 +9684,7 @@ type VerdictSnapshot = Pick<
   | "wholeLearnerEvidence"
   | "bankedResponse"
   | "workReceipt"
+  | "homeworkEvidence"
 >;
 
 interface AnswerCommit {
@@ -9882,6 +9935,15 @@ async function replayCommittedAttempt(
       // keeps the step current.
       ...(snap?.reasonCode === CAPTURE_DENIED_REASON && snap.advance === false
         ? { advance: false, nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex) }
+        : {}),
+      // C19: a typed-homework step's evidence record exactly as committed
+      // (the confirmed work reference and the coaching action included). A
+      // coaching turn never advanced; its replay keeps the step current.
+      ...(snap?.homeworkEvidence
+        ? {
+            homeworkEvidence: snap.homeworkEvidence,
+            ...(snap.advance === false ? { advance: false, nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex) } : {}),
+          }
         : {}),
     },
   };
@@ -10331,6 +10393,102 @@ function heldAttemptWorkReceipt(
     },
     new Date(),
   );
+}
+
+/**
+ * C19 (homework-step/v1): record a turn on a keyless typed-homework step
+ * that is not work and does not move on — a request to be handed the answer,
+ * or a step check that names a step and says nothing about it. The attempt
+ * and its verdict rows are written under the attempt key, so a retry replays
+ * verbatim and never mints a second record. The shell state is NOT changed:
+ * nothing is scored, no attempt is counted, no hint rung is charged, the
+ * step's saved work is left exactly as it was (the envelope a request rode
+ * in is not saved as work), and the step stays current. The verdict carries
+ * one coaching action: a short acknowledgement and one bounded question.
+ * Same shape as a denied-capture attempt.
+ */
+async function recordHomeworkCoachingTurn(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string,
+  args: {
+    inputMode: string;
+    hintsUsed: number;
+    clientMs: number | null;
+    pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
+    evidence: HomeworkEvidenceReceipt;
+    reasonCode: string;
+    feedback: string;
+  },
+): Promise<AnswerCommit> {
+  const state = current.state;
+  await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_submitted",
+    stepId: step.id,
+    clientEventId: attemptKey,
+    payload: {
+      result: "recorded",
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      clientMs: args.clientMs,
+      inputDigest,
+      homework: { role: args.evidence.role, status: args.evidence.status },
+      ...attemptPinsPayload(current, args.pins),
+    },
+  });
+  await answerFaultPoint("after_attempt_event");
+  const snapshot: VerdictSnapshot = {
+    result: "recorded",
+    feedback: args.feedback,
+    revealHint: null,
+    revealAnotherWay: null,
+    masteryDelta: 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: false,
+    nextStepIndex: state.stepIndex,
+    completed: Boolean(state.completedAt),
+    practice: null,
+    validity: "unscored",
+    reasonCode: args.reasonCode,
+    countsTowardMastery: false,
+    homeworkEvidence: args.evidence,
+    // CR-A: every answer carries a work receipt. This turn saved no work
+    // (the envelope a request rode in is not kept), so the receipt names
+    // none and is never assessed.
+    workReceipt: heldAttemptWorkReceipt(scope, current, step, attemptKey, null, {
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      validity: "unscored",
+      reasonCode: args.reasonCode,
+    }),
+  };
+  const verdictRow = await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_recorded",
+    stepId: step.id,
+    clientEventId: verdictClientEventId(attemptKey),
+    payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot },
+  });
+  await answerFaultPoint("after_verdict_event");
+  await answerFaultPoint("before_commit");
+  return {
+    fresh: false,
+    state: null,
+    response: {
+      ...snapshot,
+      reveal: null,
+      replacementSteps: null,
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: false,
+    },
+  } satisfies AnswerCommit;
 }
 
 /** BH-02: the neutral line a `not_yet` attempt is answered with (never a verdict). */

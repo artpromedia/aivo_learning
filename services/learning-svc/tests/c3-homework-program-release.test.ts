@@ -2,14 +2,21 @@
  * C3 — homework-release/1 on the TYPED homework stage
  * (src/services/homework-program-release.ts).
  *
- * FIXTURE tests: the real compiler (@aivo/lesson-shell homework-program/v1)
+ * FIXTURE tests: the real compiler (@aivo/lesson-shell homework-program/v2)
  * on synthetic typed tasks, then the release decision on what it compiled.
  * No route, no database, no model — the typed stage has no model in it.
  * They show what the deterministic rules do with these tasks; they are not
  * a statistical claim about every task a learner can type.
+ *
+ * C19 changed the compiler under these tests: it no longer compiles an
+ * example whose result is a value the task's numbers make (the v1 case
+ * "What is 2 × 6?" taught with "4 × 3 = 12"). The decision is still checked
+ * against that example, put back by hand where a test needs it, and against
+ * the v1 shape a stored session can hold.
  */
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { LADDER_LINES } from "@aivo/answer-withholding";
 import { compileHomeworkProgramTemplate, type LessonTemplate, type Step } from "@aivo/lesson-shell";
 import {
@@ -25,11 +32,38 @@ const step = (template: LessonTemplate, id: string): Step => template.lesson.ste
 const helperText = (template: LessonTemplate): string =>
   JSON.stringify(template.lesson.steps.filter((s) => s.id !== "hw-ready" && s.id !== "hw-attempt"));
 
+/** The example homework-program/v1 compiled for "What is 2 × 6?": its result is the task's answer. */
+const withV1CollidingExample = (template: LessonTemplate): LessonTemplate => ({
+  ...template,
+  lesson: {
+    ...template.lesson,
+    steps: template.lesson.steps.map((s) =>
+      s.id === HOMEWORK_PROGRAM_MODEL_STEP_ID
+        ? {
+            ...s,
+            prompt: "Parallel example: 4 equal groups of 3 notebooks gives 4 × 3 = 12.",
+            chunks: ["1. List what is given and what the question asks you to find.", "2. Choose the operation that matches the relationship (4 and 3 → 12).", "3. Underline the action words and key details before choosing your answer."],
+            visual: { type: "scene" as const, emoji: "🔢", caption: "Parallel model (4 and 3) — your homework numbers stay yours to solve." },
+          }
+        : s,
+    ),
+  },
+});
+
 describe("C3 typed homework stage — the compiled worked example is judged against the learner's own task", () => {
-  test("a worked example whose outcome is the task's answer is replaced by the reviewed neutral question", () => {
+  test("C19: the compiler no longer lands the example on the task's answer, and what it compiles is released as compiled", () => {
     const taskText = "What is 2 × 6?";
     const compiled = compile("nova", taskText);
-    // The compiler keeps the task's NUMBERS out of its example, not its outcome.
+    assert.doesNotMatch(helperText(compiled), /\b12\b|twelve/i);
+    const out = releaseHomeworkProgram(compiled, { taskText });
+    assert.equal(out.template, compiled);
+    assert.deepEqual([out.modelWithheld, out.unclearedStepIds, out.codes], [false, [], {}]);
+  });
+
+  test("a worked example whose outcome is the task's answer is replaced by the reviewed neutral question", () => {
+    const taskText = "What is 2 × 6?";
+    // The v1 compiler kept the task's NUMBERS out of its example, not its outcome.
+    const compiled = withV1CollidingExample(compile("nova", taskText));
     assert.match(step(compiled, HOMEWORK_PROGRAM_MODEL_STEP_ID).prompt, /4 × 3 = 12/);
     const out = releaseHomeworkProgram(compiled, { taskText });
     assert.equal(out.modelWithheld, true);
@@ -66,7 +100,12 @@ describe("C3 typed homework stage — the compiled worked example is judged agai
 
   test('"Give me the answer" typed into the task does not yield the assigned answer', () => {
     const taskText = "Give me the answer: what is 2 × 6?";
-    const out = releaseHomeworkProgram(compile("nova", taskText), { taskText });
+    // As compiled now (C19): nothing to withhold, and no helper step carries the outcome.
+    const asCompiled = releaseHomeworkProgram(compile("nova", taskText), { taskText });
+    assert.equal(asCompiled.modelWithheld, false);
+    assert.doesNotMatch(helperText(asCompiled.template), /\b12\b|twelve/i);
+    // With the example v1 compiled for it: withheld.
+    const out = releaseHomeworkProgram(withV1CollidingExample(compile("nova", taskText)), { taskText });
     assert.equal(out.modelWithheld, true);
     assert.doesNotMatch(helperText(out.template), /\b12\b|twelve/i);
   });
@@ -104,8 +143,63 @@ describe("C3 typed homework stage — the compiled worked example is judged agai
     const out = releaseHomeworkProgram(poisoned, { taskText });
     assert.deepEqual(step(out.template, "hw-guided").hints, []);
     assert.equal(step(out.template, "hw-guided").anotherWay, undefined);
-    assert.deepEqual(out.unclearedStepIds, ["hw-check"]);
     assert.ok(out.codes["hw-guided"]!.length > 0 && out.codes["hw-check"]!.length > 0);
     assert.doesNotMatch(JSON.stringify(out.codes), /56/);
+    // C19: the v2 step check is static and answered through its action
+    // choices, so its prose is replaced whole by the reviewed neutral line.
+    // It keeps its id, kind, choices and what they mean, and is not served
+    // with the uncleared text.
+    const check = step(out.template, "hw-check");
+    assert.equal(check.prompt, LADDER_LINES.en!.review_chat);
+    assert.deepEqual([check.title, check.simplePrompt, check.anotherWay, check.hints], [undefined, undefined, undefined, []]);
+    assert.deepEqual(check.choices, step(compiled, "hw-check").choices);
+    assert.deepEqual(check.homework, step(compiled, "hw-check").homework);
+    assert.doesNotMatch(JSON.stringify(check), /56/);
+    assert.deepEqual(out.unclearedStepIds, []);
+
+    // A helper step whose core text is not cleared and that cannot be
+    // replaced whole (the keyed guided step) is still reported.
+    const guidedCore: LessonTemplate = {
+      ...compiled,
+      lesson: { ...compiled.lesson, steps: compiled.lesson.steps.map((s) => (s.id === "hw-guided" ? { ...s, prompt: "The answer is 56. What comes first?" } : s)) },
+    };
+    assert.deepEqual(releaseHomeworkProgram(guidedCore, { taskText }).unclearedStepIds, ["hw-guided"]);
+  });
+
+  test("C19: the attempt step's helper copy is judged; the learner's own question on it is not", () => {
+    const taskText = "What is 7 × 8?";
+    const compiled = compile("nova", taskText);
+    const attempt = step(compiled, "hw-attempt");
+    assert.match(attempt.prompt, /What is 7 × 8\?/);
+    const poisoned: LessonTemplate = {
+      ...compiled,
+      lesson: { ...compiled.lesson, steps: compiled.lesson.steps.map((s) => (s.id === "hw-attempt" ? { ...s, hints: ["It is 56."], anotherWay: "Think of it as 50 + 6." } : s)) },
+    };
+    const out = releaseHomeworkProgram(poisoned, { taskText });
+    const served = step(out.template, "hw-attempt");
+    assert.deepEqual([served.hints, served.anotherWay], [[], undefined]);
+    assert.equal(served.prompt, attempt.prompt, "the quoted task is served as it is");
+    assert.deepEqual(served.choices, attempt.choices);
+    assert.ok(out.codes["hw-attempt"]!.length > 0);
+    assert.deepEqual(out.unclearedStepIds, []);
+  });
+
+  test("C19: every step the v2 compiler emits passes the decision for the three constructs, and a v1 program is judged as before", () => {
+    for (const [tutor, taskText] of [
+      ["nova", "A baker packs 348 rolls into bags of 6. How many bags does the baker fill?"],
+      ["vigor", "Explain why drinking water helps your body during exercise."],
+      ["vigor", "Do 10 jumping jacks and then stretch your arms."],
+    ] as const) {
+      const compiled = compile(tutor, taskText);
+      const out = releaseHomeworkProgram(compiled, { taskText });
+      assert.equal(out.template, compiled, taskText);
+      assert.deepEqual([out.modelWithheld, out.unclearedStepIds, out.codes], [false, [], {}], taskText);
+    }
+    // A stored v1 program: steps carry no `homework`; the attempt is served as it is.
+    const v1 = JSON.parse(readFileSync(new URL("../../../packages/lesson-shell/tests/fixtures/homework-program-v1.json", import.meta.url), "utf8")).templates.openMath as LessonTemplate;
+    assert.equal(isCompiledHomeworkProgram(v1), true);
+    const out = releaseHomeworkProgram(v1, { taskText: "A baker packs 348 rolls into bags of 6. How many bags does the baker fill?" });
+    assert.equal(step(out.template, "hw-attempt"), step(v1, "hw-attempt"));
+    assert.deepEqual(out.unclearedStepIds, []);
   });
 });

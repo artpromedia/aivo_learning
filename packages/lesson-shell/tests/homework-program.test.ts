@@ -104,7 +104,11 @@ describe("16-domain homework routing & Homework Teaching Studio compiler", () =>
     });
     const unkeyedAttempt = unkeyed.lesson.steps.find((s) => s.id === "hw-attempt")!;
     expect(unkeyedAttempt.kind).toBe("reflect");
-    expect(unkeyedAttempt.choices).toBeUndefined();
+    // C19: the sheet's own options are selectable (an accessible response), each
+    // one unkeyed, followed by the finish-on-paper action and a pass.
+    expect(unkeyedAttempt.choices?.map((c) => c.t).slice(0, 4)).toEqual(fourChoices);
+    expect(unkeyedAttempt.choices?.some((c) => c.correct !== undefined)).toBe(false);
+    expect(unkeyedAttempt.homework?.choiceRoles).toEqual(["sheet_option", "sheet_option", "sheet_option", "sheet_option", "finish_on_paper", "defer"]);
     expect((unkeyedAttempt.chunks ?? []).join("\n")).toContain("A. 3/8");
     expect((unkeyedAttempt.chunks ?? []).join("\n")).toContain("D. 1/2");
 

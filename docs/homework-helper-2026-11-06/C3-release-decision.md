@@ -280,6 +280,13 @@ Stated plainly, because fixture tests of pattern rules cannot close these.
    logged (`unclearedStepIds`); its core text is still served. This needs a
    key that happens to be one of that copy's own words; it has not been seen
    with the compiler's current copy.
+   *Changed by C19 (homework-program/v2):* the compiler no longer builds an
+   example whose result is a value the task's numbers make, so the
+   `2 × 6` / `4 × 3 = 12` case is not compiled any more (the decision still
+   withholds it when it is given one). The attempt step's helper copy is now
+   judged too. The step check and the wrap-up, when not cleared, are served
+   with the reviewed neutral line in place of their prose. The keyed guided
+   step and the warm-up are still only stripped of hints and reported.
 10. **What a verdict itself tells.** Whether a card is cleared for an item
     depends on the item and its key. A learner who notices that a relevant
     card is missing learns that it collides with their item in some way

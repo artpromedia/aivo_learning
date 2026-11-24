@@ -1,5 +1,5 @@
 /**
- * Deterministic Homework Teaching Studio Program Compiler (`homework-program/v1`).
+ * Deterministic Homework Teaching Studio Program Compiler (`homework-program/v2`).
  *
  * Compiles a learner's confirmed homework task (`taskText`, optional `choices`,
  * `visualSupports`, `prerequisiteBridge`, and permitted `interestTheme`) into a
@@ -10,17 +10,41 @@
  *      the learner's placement/mastery indicates missing prior-grade foundations
  *      (never claims prior Aivo lessons unless `hasPriorTutorEvidence === true`).
  *   3. `learn` (`teach`): Concept explanation + worked model on a DISTINCT
- *      parallel example (never solves the learner's exact operands/question;
- *      applies permitted learner interest only to the parallel model).
+ *      parallel example (never the learner's operands, and never an example
+ *      whose result is a value the learner's own numbers produce; applies
+ *      permitted learner interest only to the parallel model).
  *   4. `guided` (`guided`): Strategy handover connecting the parallel model to
  *      the structure of the learner's homework question.
  *   5. `practice` (`mcq` | `speak` | `move` | `reflect`): Learner's own attempt
- *      on their verbatim homework question. Preserves all choices; never
- *      fabricates a teacher answer key when unverified.
- *   6. `show` (`mcq`): Domain-authentic self-check / show-your-work verification.
- *   7. `reflect` (`exit`): Actionable plan for remaining assignment items.
+ *      on their verbatim homework question. The evidence method comes from the
+ *      task's CONSTRUCT (`classifyHomeworkTask`), not from the tutor: only an
+ *      actual movement task is a `move` step; a written health question is a
+ *      written or selected explanation with no repetition control. Preserves
+ *      all choices; never fabricates a teacher answer key when unverified.
+ *   6. `show` (`reflect`): The learner tests, annotates or revises ONE step of
+ *      their own work, named by a confirmed work reference. Ungraded.
+ *   7. `reflect` (`exit`): Plan for the rest of the assignment. Unkeyed.
+ *
+ * Every step of the learner's own homework carries `step.homework`
+ * (homework-step/v1). The keyless written attempt and the step check each
+ * serve an explicit finish-on-paper action.
+ *
+ * Versions. v1 closed with a keyed strategy choice ("how would you check?")
+ * and a keyed exit, and sent every PE & Health task to a four-repetition
+ * movement counter. A session prepared under v1 holds its compiled lesson and
+ * keeps resuming and scoring from it exactly as stored: nothing here
+ * recompiles a stored program. `homeworkProgramShapeOf` reads either shape.
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
+import {
+  HOMEWORK_PROGRAM_STEP_IDS,
+  HOMEWORK_STEP_CONTRACT_VERSION,
+  type HomeworkCheckAction,
+  type HomeworkChoiceRole,
+  type HomeworkEvidenceMethod,
+  type HomeworkStep,
+  type HomeworkTaskConstruct,
+} from "./homework-step.js";
 import {
   detectHomeworkTutor,
   HOMEWORK_DOMAIN_DESCRIPTORS,
@@ -29,7 +53,51 @@ import {
 } from "./registry.js";
 import type { Choice, DifficultyBand, LessonTemplate, Step, StepVisual } from "./types.js";
 
-export const HOMEWORK_PROGRAM_VERSION = 1 as const;
+/** The version this compiler emits. */
+export const HOMEWORK_PROGRAM_VERSION = 2 as const;
+/** Every version a stored session may hold. Older ones are read, never recompiled. */
+export const HOMEWORK_PROGRAM_VERSIONS = [1, 2] as const;
+export type HomeworkProgramVersion = (typeof HOMEWORK_PROGRAM_VERSIONS)[number];
+
+const HOMEWORK_PROGRAM_ID = /^homework\.studio\.[a-z]+\.[a-z_]+\.v(\d+)$/;
+
+/** The program version a template id names, or null when it is not a compiled homework program. */
+export function homeworkProgramVersionOf(templateId: string | null | undefined): HomeworkProgramVersion | null {
+  const match = typeof templateId === "string" ? HOMEWORK_PROGRAM_ID.exec(templateId) : null;
+  const version = match ? Number(match[1]) : null;
+  return version !== null && (HOMEWORK_PROGRAM_VERSIONS as readonly number[]).includes(version) ? (version as HomeworkProgramVersion) : null;
+}
+
+/** What a compiled program's closing steps are, read from the steps themselves. */
+export interface HomeworkProgramShape {
+  version: HomeworkProgramVersion;
+  attemptStepId: string | null;
+  checkStepId: string | null;
+  /** v1: a keyed strategy choice. v2: one learner-authored step, ungraded. */
+  check: "strategy_choice" | "learner_step" | null;
+  /** v1 keyed every exit choice (any tap earned credit); v2 keys none. */
+  exitKeyed: boolean;
+}
+
+/**
+ * Read a stored compiled program in either shape. The steps decide, not the
+ * template id: a v2 step carries `homework`, a v1 step never does. Null for a
+ * lesson that is not a compiled homework program.
+ */
+export function homeworkProgramShapeOf(lesson: { steps: readonly Pick<Step, "id" | "kind" | "choices" | "homework">[] }): HomeworkProgramShape | null {
+  const byId = (id: string) => lesson.steps.find((step) => step.id === id) ?? null;
+  const attempt = byId(HOMEWORK_PROGRAM_STEP_IDS.attempt);
+  const check = byId(HOMEWORK_PROGRAM_STEP_IDS.check);
+  const exit = byId(HOMEWORK_PROGRAM_STEP_IDS.exit);
+  if (!attempt || !byId(HOMEWORK_PROGRAM_STEP_IDS.ready)) return null;
+  return {
+    version: lesson.steps.some((step) => step.homework !== undefined) ? 2 : 1,
+    attemptStepId: attempt.id,
+    checkStepId: check?.id ?? null,
+    check: !check ? null : check.homework?.role === "step_check" ? "learner_step" : "strategy_choice",
+    exitKeyed: (exit?.choices ?? []).some((choice) => choice.correct === true),
+  };
+}
 
 export interface HomeworkPrerequisiteBridgeItem {
   skillId: string;
@@ -102,6 +170,136 @@ function pickSafeNumber(preferred: readonly number[], forbidden: ReadonlySet<num
   return current;
 }
 
+/**
+ * The task's own numbers plus every value two of them make with one
+ * operation (sum, difference, product, exact quotient). A parallel example
+ * that avoids only the operands can still land on the task's result ("What
+ * is 2 × 6?" taught with 4 × 3 = 12): none of its numbers, and none of its
+ * results, may be in this set. Bounded to the first eight numbers.
+ */
+function numbersAndOutcomes(taskNumbers: ReadonlySet<number>): Set<number> {
+  const values = [...taskNumbers].slice(0, 8);
+  const out = new Set<number>(taskNumbers);
+  for (const a of values) {
+    for (const b of values) {
+      out.add(a + b);
+      out.add(Math.abs(a - b));
+      out.add(a * b);
+      if (b !== 0 && a % b === 0) out.add(a / b);
+    }
+  }
+  return out;
+}
+
+/**
+ * Two example numbers whose every shown value (each number, their product
+ * and their sum) is clear of `forbidden`. Deterministic: the first pair in
+ * candidate order, then a bounded search upward.
+ */
+function pickSafePair(first: readonly number[], second: readonly number[], forbidden: ReadonlySet<number>): [number, number] {
+  const clear = (a: number, b: number): boolean => a !== b && ![a, b, a * b, a + b].some((n) => forbidden.has(n));
+  for (const a of first) for (const b of second) if (clear(a, b)) return [a, b];
+  for (let a = 13; a < 60; a += 1) for (let b = 14; b < 60; b += 1) if (clear(a, b)) return [a, b];
+  return [first[0]!, second[0]!];
+}
+
+/* ----------------------- Construct classification ------------------------ */
+
+/** Why a task was read as its construct. A code for logs and tests, never the task. */
+export type HomeworkConstructBasis =
+  | "verified_key"
+  | "speech_domain"
+  | "world_language_domain"
+  | "movement_directive"
+  | "movement_named"
+  | "sheet_choices"
+  | "written_cue"
+  | "calculation_cue"
+  | "domain_default";
+
+export interface HomeworkTaskClassification {
+  domainKey: HomeworkDomainKey;
+  construct: HomeworkTaskConstruct;
+  evidence: HomeworkEvidenceMethod;
+  basis: HomeworkConstructBasis;
+}
+
+const MOVEMENT_NOUN = String.raw`(?:jumping jacks?|star jumps?|push[- ]?ups?|press[- ]?ups?|sit[- ]?ups?|curl[- ]?ups?|squats?|lunges?|planks?|burpees?|stretch(?:es|ing)?|laps?|jog(?:s|ging)?|sprints?|skips?|skipping|hops?|hopping|gallops?|jump rope|rope jumps?|jumps?|toe touches|arm circles|high knees|wall sits?|balanc(?:e|es|ing)|dribbl(?:e|es|ing)|throws?|throwing|catch(?:es|ing)?|kicks?|kicking|yoga|poses?|danc(?:e|es|ing)|warm[- ]?ups?|cool[- ]?downs?|reps?|repetitions?|walk(?:s|ing)?|run(?:s|ning)?|bike ride|swim(?:s|ming)?|workout)`;
+const MOVEMENT_VERB = String.raw`(?:run|jog|walk|skip|hop|jump|stretch|balance|dribble|throw|catch|kick|dance|swim|warm up|cool down)`;
+/** The task opens by telling the learner to do something physical. */
+const LEADING_MOVEMENT_VERB = new RegExp(String.raw`^\W*(?:please\s+)?${MOVEMENT_VERB}\b(?!\s+(?:through|over|into)\b)`, "i");
+const LEADING_DO_VERB = /^\W*(?:please\s+)?(?:do|perform|complete|practice|practise|try|hold|repeat|go for)\b/i;
+const NAMED_MOVEMENT = new RegExp(String.raw`\b${MOVEMENT_NOUN}\b`, "i");
+/** The task asks for words: a question, or a verb that names writing or explaining. */
+const WRITTEN_CUE =
+  /\b(?:why|explain|describe|list|name|define|identify|compare|write|label|match|circle|what (?:is|are|does|do|happens|would|should|can)|which|how (?:does|do|can|should|many|much|often|long)|true or false|give (?:one|two|three|an?|\d+) (?:reasons?|examples?))\b|\?\s*$/i;
+/** The task asks for a calculation or another result worked in steps. */
+const CALCULATION_CUE =
+  /\d\s*[+\-*/=÷×]\s*\d|\b(?:solve|calculate|compute|simplify|evaluate|find the (?:value|sum|total|difference|product|quotient|area|perimeter|volume|mean|median|slope|rate|missing)|trace|what is the output)\b/i;
+
+/** The first clause of a task: what it tells the learner to do first. */
+function firstClause(text: string): string {
+  return text.split(/[.;!?]|,|\bthen\b|\band then\b/i)[0] ?? text;
+}
+
+/**
+ * A PE & Health task is a movement task only when it asks the learner to
+ * move: it opens with a physical directive, or it names a movement and asks
+ * for no words. A health QUESTION that mentions exercise ("Explain why
+ * stretching helps…") is a written explanation, and so is anything that
+ * names no movement at all: the device never assigns repetitions the task
+ * did not.
+ */
+function movementBasis(taskText: string, hasChoices: boolean): "movement_directive" | "movement_named" | null {
+  if (hasChoices) return null;
+  const lead = firstClause(taskText);
+  if (LEADING_MOVEMENT_VERB.test(taskText)) return "movement_directive";
+  if (LEADING_DO_VERB.test(taskText) && NAMED_MOVEMENT.test(lead)) return "movement_directive";
+  if (WRITTEN_CUE.test(taskText)) return null;
+  return NAMED_MOVEMENT.test(taskText) ? "movement_named" : null;
+}
+
+/**
+ * Read a confirmed task's construct and choose its evidence method from it.
+ * Deterministic patterns on the task text, the domain and whether the server
+ * holds a verified key; no model. The tutor a task was routed to never
+ * decides the method by itself.
+ */
+export function classifyHomeworkTask(
+  input: Pick<HomeworkProgramInput, "tutorSlug" | "domainKey" | "taskText" | "choices" | "verifiedCorrectChoiceIndex">,
+): HomeworkTaskClassification {
+  const taskText = sanitizeUntrustedText(input.taskText, 4000);
+  const domainKey = inferDomainForTutor(input.tutorSlug, input.domainKey ?? null, taskText);
+  const choiceCount = (input.choices ?? []).filter((c) => String(c).trim().length > 0).length;
+  const key = input.verifiedCorrectChoiceIndex;
+  const as = (construct: HomeworkTaskConstruct, evidence: HomeworkEvidenceMethod, basis: HomeworkConstructBasis): HomeworkTaskClassification => ({
+    domainKey,
+    construct,
+    evidence,
+    basis,
+  });
+  if (choiceCount >= 2 && typeof key === "number" && Number.isInteger(key) && key >= 0 && key < choiceCount) {
+    return as("keyed_selection", "keyed_choice", "verified_key");
+  }
+  if (domainKey === "SPEECH" || input.tutorSlug === "echo") return as("spoken_practice", "spoken_or_typed", "speech_domain");
+  if (domainKey === "WORLD_LANGUAGES" || input.tutorSlug === "lingua") return as("target_language_response", "spoken_or_typed", "world_language_domain");
+  if (domainKey === "PHYSICAL_EDUCATION" || input.tutorSlug === "vigor") {
+    const movement = movementBasis(taskText, choiceCount > 0);
+    if (movement) return as("movement_practice", "movement_participation", movement);
+    return as("written_explanation", "learner_work", choiceCount > 0 ? "sheet_choices" : WRITTEN_CUE.test(taskText) ? "written_cue" : "domain_default");
+  }
+  // A task that opens by asking for an explanation is one, whatever numbers it quotes.
+  if (/^\W*(?:explain|describe|why)\b/i.test(taskText)) return as("written_explanation", "learner_work", "written_cue");
+  // "How many" asks for a calculation only when the task gives numbers to work with.
+  if (CALCULATION_CUE.test(taskText) || (/\bhow (?:many|much)\b/i.test(taskText) && /\d/.test(taskText))) {
+    return as("worked_solution", "learner_work", "calculation_cue");
+  }
+  if (domainKey === "MATH" || domainKey === "CODING") {
+    return /\b(?:explain|describe|why)\b/i.test(taskText) ? as("written_explanation", "learner_work", "written_cue") : as("worked_solution", "learner_work", "domain_default");
+  }
+  return as("written_explanation", "learner_work", WRITTEN_CUE.test(taskText) ? "written_cue" : "domain_default");
+}
+
 function inferDomainForTutor(tutorSlug: TutorKey, domainKey: HomeworkDomainKey | null | undefined, taskText: string): HomeworkDomainKey {
   if (domainKey && HOMEWORK_DOMAIN_DESCRIPTORS[domainKey]?.tutorSlug === tutorSlug) {
     return domainKey;
@@ -155,8 +353,7 @@ interface DomainStudioBlueprint {
   guidedChoices: Choice[];
   guidedHints: string[];
   guidedAnotherWay: string;
-  checkPrompt: string;
-  checkChoices: Choice[];
+  /** Cues for the step check: how a learner can test one step of their own work in this domain. */
   checkHints: string[];
   checkAnotherWay: string;
 }
@@ -165,9 +362,11 @@ function buildDomainBlueprint(
   domainKey: HomeworkDomainKey,
   taskText: string,
   interestNoun: string | null,
+  construct: HomeworkTaskConstruct,
 ): DomainStudioBlueprint {
-  const descriptor = HOMEWORK_DOMAIN_DESCRIPTORS[domainKey];
-  const forbidden = extractNumbers(taskText);
+  // The task's numbers AND what they make: an example must not land on the
+  // learner's result any more than on their operands.
+  const forbidden = numbersAndOutcomes(extractNumbers(taskText));
   const themePhrase = interestNoun ? ` (${interestNoun} example)` : "";
   const hasNegation = /\b(not|never|except|least|false|incorrect)\b/i.test(taskText);
   const negationCue = hasNegation
@@ -208,18 +407,11 @@ function buildDomainBlueprint(
           ],
           guidedHints: ["Look at what each number represents (parts vs. size of parts).", "Keep the same whole before comparing or combining."],
           guidedAnotherWay: "Sketch two equal bars side by side and label each part before deciding.",
-          checkPrompt: "How can you check and show your math work clearly on your assignment?",
-          checkChoices: [
-            { t: "Show a labeled bar/diagram or step-by-step calculation and re-read the question", correct: true },
-            { t: "Write a number with no steps or units" },
-            { t: "Skip checking whether the answer fits the question" },
-          ],
           checkHints: ["Teachers look for the step or model that proves your answer."],
           checkAnotherWay: "Plug your answer back into the question and verify the units and comparison sign.",
         };
       }
-      const a = pickSafeNumber([4, 6, 7, 9, 11], forbidden, 13);
-      const b = pickSafeNumber([3, 5, 8, 12], new Set([...forbidden, a]), 14);
+      const [a, b] = pickSafePair([4, 6, 7, 9, 11], [3, 5, 8, 12], forbidden);
       const itemLabel = interestNoun ?? "notebook";
       const total = a * b;
       return {
@@ -251,12 +443,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Circle the quantities and underline the question phrase.", "Check whether you are combining, comparing, or finding a missing part."],
         guidedAnotherWay: "Write a Given → Asked → Operation mini-plan on your scratchpad.",
-        checkPrompt: "How can you verify your math answer before writing it on your homework?",
-        checkChoices: [
-          { t: "Use the inverse operation and check that units and signs make sense", correct: true },
-          { t: "Stop as soon as you get any number" },
-          { t: "Erase your steps so only the final number shows" },
-        ],
         checkHints: ["An inverse check (like addition for subtraction) catches arithmetic slips fast."],
         checkAnotherWay: "Estimate first, then confirm your exact answer is close to your estimate.",
       };
@@ -290,12 +476,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Ask: 'Where in the text can I put my finger on the clue?'"],
         guidedAnotherWay: "Underline the key phrase in your passage before choosing or writing.",
-        checkPrompt: "Before finalizing your reading response, what quick check makes it strong?",
-        checkChoices: [
-          { t: "Re-read the question and confirm my text clue directly answers it", correct: true },
-          { t: "Guess from memory without checking the passage" },
-          { t: "Ignore words like NOT, BEST, or MAINLY" },
-        ],
         checkHints: ["Every strong reading answer connects back to a detail in the text."],
         checkAnotherWay: "Say 'I know this because the text says…' and check if it matches.",
       };
@@ -326,12 +506,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Check what the prompt asks you to explain, tell, or argue."],
         guidedAnotherWay: "Jot 3 quick bullets: Opening idea → Detail/example → Wrap-up.",
-        checkPrompt: "Read your draft aloud (or use read-aloud). What should you check before turning it in?",
-        checkChoices: [
-          { t: "Does it answer every part of the prompt with complete, punctuated sentences?", correct: true },
-          { t: "Did I use the longest words possible even if they don't fit?" },
-          { t: "Can I turn in rough notes without checking?" },
-        ],
         checkHints: ["Reading your sentence out loud helps you hear missing words right away."],
         checkAnotherWay: "Point to your main idea sentence and at least one supporting detail.",
       };
@@ -362,12 +536,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Check any table, diagram, or cause-and-effect clue in the prompt."],
         guidedAnotherWay: "Use 'When [cause] happens, [effect] follows because…' to test your reasoning.",
-        checkPrompt: "How do you double-check a science homework answer?",
-        checkChoices: [
-          { t: "Verify units, labels/diagrams, and that the evidence supports the claim", correct: true },
-          { t: "Leave off units and ignore the diagram" },
-          { t: "Pick an answer that contradicts the observation" },
-        ],
         checkHints: ["Diagrams and units carry half the clues in science questions."],
         checkAnotherWay: "Check each part of the diagram or data row against your answer.",
       };
@@ -397,12 +565,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Look at dates, titles, and cause-and-effect words like 'because' or 'led to'."],
         guidedAnotherWay: "Trace Before → Event → After on your scratchpad.",
-        checkPrompt: "What final check strengthens your social studies work?",
-        checkChoices: [
-          { t: "Confirm my answer matches the historical period and answers the exact question asked", correct: true },
-          { t: "Leave out the reason or evidence when asked 'why'" },
-          { t: "Ignore source labels or captions" },
-        ],
         checkHints: ["Check whether the prompt asks WHO, WHEN, WHY, or WHAT CHANGED."],
         checkAnotherWay: "Point to the clue in the source or timeline that backs your choice.",
       };
@@ -432,12 +594,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Never trust 'up' without checking the compass rose or coordinates."],
         guidedAnotherWay: "Put your finger on the starting place, then trace the direction asked.",
-        checkPrompt: "How can you verify your geography answer?",
-        checkChoices: [
-          { t: "Re-trace the direction, legend symbol, or region boundary against the prompt", correct: true },
-          { t: "Swap East and West without checking" },
-          { t: "Skip reading the map title" },
-        ],
         checkHints: ["Remember Never Eat Soggy Waffles (N → E → S → W clockwise)."],
         checkAnotherWay: "Confirm both the feature name and direction match the question.",
       };
@@ -468,12 +624,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Computers do exactly what each line says in sequence — no skipping!"],
         guidedAnotherWay: "Make a tiny trace table on the scratchpad: Step # | Value / Output.",
-        checkPrompt: "How do you debug-check your coding answer before submitting?",
-        checkChoices: [
-          { t: "Dry-run with a test input (including edge cases like 0 or the last loop step)", correct: true },
-          { t: "Assume the loop ran one extra time without counting" },
-          { t: "Ignore syntax or indentation rules" },
-        ],
         checkHints: ["Off-by-one counts in loops are the #1 bug — recount the loop turns!"],
         checkAnotherWay: "Trace your answer with one concrete input from start to finish.",
       };
@@ -504,12 +654,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Ask: 'Does this meet the goal AND stay inside the rules/limits?'"],
         guidedAnotherWay: "Split your notes into two boxes: Must Do (Criteria) | Must Stay Within (Constraints).",
-        checkPrompt: "How do you check your engineering response before turning it in?",
-        checkChoices: [
-          { t: "Confirm my design/answer names the criterion met, respects constraints, and explains why", correct: true },
-          { t: "Say 'it works better' without naming what changed or why" },
-          { t: "Break one of the stated constraints" },
-        ],
         checkHints: ["Engineers explain HOW a shape, material, or change solves the failure point."],
         checkAnotherWay: "Check every constraint number in the prompt against your solution.",
       };
@@ -540,12 +684,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Name at least two visual details (like color, shading, or foreground/background)."],
         guidedAnotherWay: "Try a quick thumbnail sketch on the scratchpad to test composition first.",
-        checkPrompt: "Before finishing your art assignment, what gentle self-check helps?",
-        checkChoices: [
-          { t: "Check that I included all requested elements/parts and can describe my artistic choice", correct: true },
-          { t: "Skip part of the prompt instructions" },
-          { t: "Throw away my work instead of adding a finishing touch" },
-        ],
         checkHints: ["Check the prompt checklist: materials, subject, and any written reflection."],
         checkAnotherWay: "Point to your favorite part of your work and name why it works.",
       };
@@ -575,12 +713,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Rests take up real beats too — count silent beats just like played notes!"],
         guidedAnotherWay: "Tap a steady pulse on your desk (or count 1-2-3-4 visually) as you read each symbol.",
-        checkPrompt: "How can you check your music homework answer?",
-        checkChoices: [
-          { t: "Add up the beats or re-read staff lines/spaces to confirm everything matches", correct: true },
-          { t: "Skip checking rests or clef signs" },
-          { t: "Guess without counting" },
-        ],
         checkHints: ["Check treble vs. bass clef and total beats per measure."],
         checkAnotherWay: "Clap or tap through your answer once from start to finish.",
       };
@@ -610,12 +742,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Slow and comfortable always beats fast."],
         guidedAnotherWay: "Clap the syllables first, then blend them smoothly (or tap/type your response).",
-        checkPrompt: "After practicing your speech homework item, how can you reflect on your turn?",
-        checkChoices: [
-          { t: "Check that I practiced each target word/sentence calmly (aloud, with a partner, or by tap)", correct: true },
-          { t: "Rush without checking the target words" },
-          { t: "Skip the item completely" },
-        ],
         checkHints: ["Every calm rep builds muscle memory and confidence."],
         checkAnotherWay: "Try one smooth repeat for a family member or on your own.",
       };
@@ -645,12 +771,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Look at the subject (I, you, we, they) and match the verb ending or phrase."],
         guidedAnotherWay: "Circle the words you already know first, then use context for the rest.",
-        checkPrompt: "How do you check your world-language response before finishing?",
-        checkChoices: [
-          { t: "Read the whole phrase back to confirm meaning, spelling/endings, and prompt instructions", correct: true },
-          { t: "Leave half the prompt unanswered" },
-          { t: "Ignore whether the prompt asked for target language or English" },
-        ],
         checkHints: ["Double-check which language the teacher asked you to write or speak in!"],
         checkAnotherWay: "Say or read your completed sentence once to hear if it flows naturally.",
       };
@@ -680,25 +800,52 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["All feelings are okay; our goal is choosing a helpful action next."],
         guidedAnotherWay: "Ask: 'What would feel fair and respectful if I were in both shoes?'",
-        checkPrompt: "Before wrapping up your reflection, what gentle check makes it complete?",
-        checkChoices: [
-          { t: "I named the feeling/situation honestly and shared a respectful tool or next step", correct: true },
-          { t: "I left the prompt blank without reflecting" },
-          { t: "I skipped part of the question" },
-        ],
         checkHints: ["Honest reflection in your own words is always welcome here."],
         checkAnotherWay: "Share one sentence naming the feeling and one sentence naming the helpful choice.",
       };
     }
 
     case "PHYSICAL_EDUCATION": {
+      if (construct !== "movement_practice") {
+        // A health or PE QUESTION: model an explanation, on a habit the
+        // learner's own question is not about. No movement, no repetitions.
+        const aboutSleep = /\b(sleep|bedtime|rest|nap|tired)\b/i.test(taskText);
+        const habit = aboutSleep ? "washing your hands before you eat" : "going to bed at the same time each night";
+        const effect = aboutSleep ? "It keeps germs on your hands from getting into your body." : "It gives your body and brain steady time to rest and repair.";
+        return {
+          parallelTitle: `Worked example${themePhrase}: explain a healthy habit`,
+          parallelPrompt: `Vigor models a health explanation on a different habit first: ${habit}.`,
+          parallelChunks: [
+            `1. Name the habit: ${habit}.`,
+            `2. Say what it does for the body. ${effect}`,
+            "3. Link it to how you feel or what you can do afterwards.",
+          ],
+          parallelVisual: {
+            type: "scene",
+            emoji: "🍎",
+            caption: "Name the habit → What it does in the body → How you feel",
+          },
+          teachingSkillHint: "PE.S1.E1",
+          guidedPrompt: "Before you answer your health question, what makes an explanation strong?",
+          guidedSimplePrompt: "What makes a health answer strong?",
+          guidedChoices: [
+            { t: "Name the habit or body part and say what it does for the body", correct: true },
+            { t: "Write one word and stop" },
+            { t: "Skip reading the question" },
+          ],
+          guidedHints: ["Think about what changes inside the body."],
+          guidedAnotherWay: "Say your answer out loud first. Then write it or choose it.",
+          checkHints: ["A strong health answer says what happens in the body, not only that something is good."],
+          checkAnotherWay: "Read your answer to someone, or to yourself, and listen for the reason.",
+        };
+      }
       return {
-        parallelTitle: `Worked example${themePhrase}: safe space, steady form, healthy habits`,
+        parallelTitle: `Worked example${themePhrase}: safe space, steady form`,
         parallelPrompt: "Vigor models a gentle warm-up check: clear arm's-length space, steady breathing, and listening to your body (adapt any move seated or standing!).",
         parallelChunks: [
           "1. Safety first: check clear space and comfortable posture (seated or standing).",
           "2. Focus on smooth form and steady breathing — never a race.",
-          "3. Connect movement, water, rest, and nutrition to how your body feels.",
+          "3. Notice how your body feels, and rest or change the move when you need to.",
         ],
         parallelVisual: {
           type: "scene",
@@ -706,23 +853,17 @@ function buildDomainBlueprint(
           caption: "Safe space → Comfortable form (seated or standing) → Steady breath",
         },
         teachingSkillHint: "PE.S1.E1",
-        guidedPrompt: "Whether your PE/Health homework is an activity log or a health question, what comes first?",
-        guidedSimplePrompt: "What comes first in PE & Health?",
+        guidedPrompt: "Before you start your movement homework, what comes first?",
+        guidedSimplePrompt: "What comes first before you move?",
         guidedChoices: [
-          { t: "Check safety/adaptations and connect the habit or movement to how the body works", correct: true },
+          { t: "Check for a safe, clear space and choose a way to move that is comfortable for my body", correct: true },
           { t: "Hold your breath and rush without checking space" },
-          { t: "Skip reading the health or movement instructions" },
+          { t: "Skip reading the movement instructions" },
         ],
         guidedHints: ["Every movement can be adapted to your body's comfort and motor plan."],
-        guidedAnotherWay: "Count steady reps at your own pace, or describe the healthy habit step by step.",
-        checkPrompt: "How do you wrap up and log your PE & Health homework?",
-        checkChoices: [
-          { t: "Record what I did or learned accurately and check every question on the log", correct: true },
-          { t: "Leave the activity log or reflection unfinished" },
-          { t: "Skip hydration or cool-down instructions" },
-        ],
+        guidedAnotherWay: "Go at your own pace, seated or standing, and rest whenever you need to.",
         checkHints: ["Honest logs help you and your teacher celebrate steady progress."],
-        checkAnotherWay: "Take one slow cool-down breath and double-check your log entries.",
+        checkAnotherWay: "Take one slow cool-down breath, then think about what you did and how your body felt.",
       };
     }
 
@@ -750,12 +891,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Ask: 'What must be ready BEFORE the next step can happen?'"],
         guidedAnotherWay: "Number the steps 1, 2, 3 on your scratchpad before answering.",
-        checkPrompt: "How do you verify your life-skills assignment response?",
-        checkChoices: [
-          { t: "Walk through my answer from start to finish to be sure every practical step works", correct: true },
-          { t: "Leave out key safety or money/time details" },
-          { t: "Guess without reading the scenario" },
-        ],
         checkHints: ["Picture doing the steps in real life — did anything get skipped?"],
         checkAnotherWay: "Check off each requirement in the prompt one by one.",
       };
@@ -785,12 +920,6 @@ function buildDomainBlueprint(
         ],
         guidedHints: ["Big assignments are just small steps lined up in a row."],
         guidedAnotherWay: "Write 'First → Next → Done check' on your scratchpad.",
-        checkPrompt: "Before packing up your assignment, what is Compass's finish-line check?",
-        checkChoices: [
-          { t: "Every part of the directions is answered, checked, and ready to submit", correct: true },
-          { t: "Close the notebook without checking if a back page or part B exists" },
-          { t: "Leave my name or work steps off the page" },
-        ],
         checkHints: ["Always check for two-part questions ('Answer AND explain why')!"],
         checkAnotherWay: "Count how many parts the prompt asked for and match each to your work.",
       };
@@ -808,9 +937,27 @@ function detectTargetLanguageTag(taskText: string, explicitTag?: string | null):
   return "es-ES";
 }
 
+/** The explicit finish-on-paper action and the explicit pass, as served on every keyless written step. */
+const PAPER_CHOICE: Choice = { t: "I'll finish this one on paper", e: "📄" };
+const DEFER_CHOICE: Choice = { t: "I'll come back to this one", e: "⏭️" };
+
+function homeworkMeta(
+  role: HomeworkStep["role"],
+  classification: HomeworkTaskClassification,
+  extra: Partial<Pick<HomeworkStep, "evidence" | "graded" | "offDevice" | "choiceRoles" | "check">> = {},
+): HomeworkStep {
+  return {
+    contractVersion: HOMEWORK_STEP_CONTRACT_VERSION,
+    role,
+    construct: classification.construct,
+    evidence: classification.evidence,
+    graded: false,
+    ...extra,
+  };
+}
+
 function buildLearnerAttemptStep(args: {
-  domainKey: HomeworkDomainKey;
-  tutorSlug: TutorKey;
+  classification: HomeworkTaskClassification;
   taskText: string;
   choices: string[];
   verifiedCorrectChoiceIndex: number | null;
@@ -818,15 +965,7 @@ function buildLearnerAttemptStep(args: {
   accommodationNotes: string[];
   targetLanguage?: string | null;
 }): Step {
-  const {
-    domainKey,
-    tutorSlug,
-    taskText,
-    choices,
-    verifiedCorrectChoiceIndex,
-    visualSupports,
-    accommodationNotes,
-  } = args;
+  const { classification, taskText, choices, verifiedCorrectChoiceIndex, visualSupports, accommodationNotes } = args;
 
   const supportChunks: string[] = [
     ...(visualSupports.length > 0 ? visualSupports.map((note) => `Diagram / visual note: ${note}`) : []),
@@ -836,15 +975,9 @@ function buildLearnerAttemptStep(args: {
   // 1. Multiple-choice with a SERVER-VERIFIED answer key: preserve ALL choices
   //    verbatim (never slice to 2!) and attach `correct: true` ONLY on the
   //    server-verified index (stripped on wire; withheld until support reveal).
-  if (
-    choices.length >= 2 &&
-    typeof verifiedCorrectChoiceIndex === "number" &&
-    Number.isInteger(verifiedCorrectChoiceIndex) &&
-    verifiedCorrectChoiceIndex >= 0 &&
-    verifiedCorrectChoiceIndex < choices.length
-  ) {
+  if (classification.construct === "keyed_selection" && verifiedCorrectChoiceIndex !== null) {
     return {
-      id: "hw-attempt",
+      id: HOMEWORK_PROGRAM_STEP_IDS.attempt,
       stage: "practice",
       kind: "mcq",
       purpose: "practice",
@@ -863,13 +996,14 @@ function buildLearnerAttemptStep(args: {
       anotherWay: "Open your scratchpad or re-check our parallel model, then test your choice against the prompt.",
       feedbackRight: "You worked that out yourself — great job applying the strategy to your homework!",
       brainWhy: "You solve your real assignment item yourself using the strategy we practiced.",
+      homework: homeworkMeta("attempt", classification, { graded: true, choiceRoles: choices.map(() => "sheet_option" as const) }),
     };
   }
 
   // 2. Speech & Language (Echo): gentle speak step with mouth cue + tap/type support.
-  if (domainKey === "SPEECH" || tutorSlug === "echo") {
+  if (classification.construct === "spoken_practice") {
     return {
-      id: "hw-attempt",
+      id: HOMEWORK_PROGRAM_STEP_IDS.attempt,
       stage: "practice",
       kind: "speak",
       purpose: "practice",
@@ -889,14 +1023,15 @@ function buildLearnerAttemptStep(args: {
       anotherWay: "Listen to Read Aloud first, then echo it back or type/tap your response.",
       feedbackRight: "Calm, steady practice — nicely done!",
       brainWhy: "Speech practice is never timed, and tap or type is always accepted.",
+      homework: homeworkMeta("attempt", classification),
     };
   }
 
   // 3. World Languages (Lingua): target-language speak step with BCP-47 speechTarget + tap/type fallback.
-  if (domainKey === "WORLD_LANGUAGES" || tutorSlug === "lingua") {
+  if (classification.construct === "target_language_response") {
     const lang = detectTargetLanguageTag(taskText, args.targetLanguage);
     return {
-      id: "hw-attempt",
+      id: HOMEWORK_PROGRAM_STEP_IDS.attempt,
       stage: "practice",
       kind: "speak",
       purpose: "practice",
@@ -919,62 +1054,155 @@ function buildLearnerAttemptStep(args: {
       anotherWay: "Say it slowly in chunks, or switch to typing/tapping your answer.",
       feedbackRight: "¡Muy bien! Strong effort on your language item.",
       brainWhy: "Audio uses the target language voice, and tap/type is always open.",
+      homework: homeworkMeta("attempt", classification),
     };
   }
 
-  // 4. Physical Education & Health (Vigor): learner-paced movement/habit step (never timed, never failed).
-  if (domainKey === "PHYSICAL_EDUCATION" || tutorSlug === "vigor") {
+  // 4. An ACTUAL movement task (PE): the learner does it away from the
+  //    device and says so. Participation only (C7): never timed, never
+  //    failed, never mastery, and nothing is filmed or sensed. The device
+  //    adds no repetitions of its own: the count is whatever the task says,
+  //    and the one control here is "I did it".
+  if (classification.construct === "movement_practice") {
     return {
-      id: "hw-attempt",
+      id: HOMEWORK_PROGRAM_STEP_IDS.attempt,
       stage: "practice",
       kind: "move",
       purpose: "practice",
       objectiveRole: "target",
-      title: "Try or log your PE & Health homework step",
-      prompt: `Your homework task: "${taskText}" — count 4 calm, comfortable reps (seated or standing) or tap through each part of your health check.`,
-      simplePrompt: `Do 4 comfortable reps or checks for: "${taskText}"`,
-      ...(choices.length > 0 || supportChunks.length > 0
-        ? {
-            chunks: [
-              ...(choices.length > 0 ? [`Options on your sheet: ${choices.join(" · ")}`] : []),
-              ...supportChunks,
-            ],
-          }
-        : {}),
-      moves: 4,
+      title: "Do your movement homework",
+      prompt: `Your homework task: "${taskText}" Do it away from the screen, in a way that is safe and comfortable for your body. Then tap to say you are done.`,
+      simplePrompt: `Do this away from the screen: "${taskText}" Tap when you are done.`,
+      ...(supportChunks.length > 0 ? { chunks: supportChunks } : {}),
+      moves: 1,
       hints: ["Adapt any movement to feel safe and comfortable for your body — seated or standing both count!"],
-      anotherWay: "Tap each step at your own pace while breathing steadily.",
-      feedbackRight: "Way to move and check in at your own pace!",
+      anotherWay: "Do one part at a time and rest whenever you need to.",
+      feedbackRight: "Way to move at your own pace!",
       brainWhy: "Movement is adapted to your comfort and never timed.",
+      homework: homeworkMeta("attempt", classification, { offDevice: true }),
     };
   }
 
-  // 5. Open-ended or unkeyed homework question (including unkeyed multiple-choice):
-  //    NEVER fabricate a teacher answer key! Present the verbatim prompt + all
-  //    original choices/visual notes in `chunks` so nothing is truncated or hidden,
-  //    and record the learner's own reasoning/attempt honestly via `reflect`.
+  // 5. The learner's own work on an open or unkeyed question (including
+  //    unkeyed multiple-choice and a written health question): NEVER
+  //    fabricate a teacher answer key. The verbatim prompt and all original
+  //    choices / visual notes are in `chunks` so nothing is truncated or
+  //    hidden. The response is the learner's work (learner-work/v1: typed
+  //    steps, a selection, ink, voice or a photo by reference) or one of the
+  //    served choices, none of which is keyed: the sheet's own options, "my
+  //    work is here", the explicit finish-on-paper action, or a pass.
+  const worked = classification.construct === "worked_solution";
   const attemptChunks = [
     ...(choices.length > 0
       ? ["Choices on your assignment (all preserved):", ...choices.map((c, idx) => `${String.fromCharCode(65 + idx)}. ${c}`)]
       : []),
     ...supportChunks,
   ];
+  const served: Array<{ choice: Choice; role: HomeworkChoiceRole }> = [
+    ...(choices.length > 0
+      ? choices.map((label) => ({ choice: { t: label } as Choice, role: "sheet_option" as const }))
+      : [{ choice: { t: worked ? "My work is here" : "My answer is here", e: "✏️" } as Choice, role: "work_here" as const }]),
+    { choice: PAPER_CHOICE, role: "finish_on_paper" },
+    { choice: DEFER_CHOICE, role: "defer" },
+  ];
   return {
-    id: "hw-attempt",
+    id: HOMEWORK_PROGRAM_STEP_IDS.attempt,
     stage: "practice",
     kind: "reflect",
     purpose: "practice",
     objectiveRole: "target",
-    title: "Draft your own answer for your homework",
-    prompt: `Now work out your homework question in your own words: "${taskText}"`,
-    simplePrompt: `Write or share your answer for: "${taskText}"`,
+    title: worked ? "Show your steps for your homework question" : "Answer your homework question in your own words",
+    prompt: worked
+      ? `Now work out your homework question, one step at a time: "${taskText}"`
+      : `Now answer your homework question in your own words: "${taskText}"`,
+    simplePrompt: worked ? `Show your steps for: "${taskText}"` : `Write, say or choose your answer for: "${taskText}"`,
     ...(attemptChunks.length > 0 ? { chunks: attemptChunks } : {}),
+    choices: served.map((entry) => entry.choice),
     hints: [
-      "Use the same step-by-step method from our parallel example, but with your homework's exact details.",
+      worked
+        ? "Use the same step-by-step method from our parallel example, but with your homework's exact details."
+        : "Start by saying what the question is asking, in your own words.",
     ],
-    anotherWay: "Start with one short sentence or equation showing your first step, then finish your answer.",
-    feedbackRight: "Saved! You put your own thinking on paper — next let's double-check it.",
-    brainWhy: "Open and unkeyed homework items record your real work without guessing a fake grade.",
+    anotherWay: worked
+      ? "Start with one short sentence or equation showing your first step, then finish your answer."
+      : "Say your answer out loud first. Then write it, choose it, or tell it to someone who can write it down.",
+    feedbackRight: "Okay. Next, look again at one part of your own work.",
+    brainWhy: "Your own work is kept the way you made it. Nothing here is marked right or wrong.",
+    homework: homeworkMeta("attempt", classification, { choiceRoles: served.map((entry) => entry.role) }),
+  };
+}
+
+/**
+ * The step check: the learner tests, annotates or revises ONE step of their
+ * own work. It names that step by a confirmed work reference (the attempt
+ * step's saved learner-work revision and one of its part ids) or, when the
+ * attempt was finished on paper, writes the step here. There is no key and
+ * nothing is graded; the served choices are actions, and one of them is the
+ * explicit finish-on-paper action. The hint ladder holds bounded questions
+ * and one domain cue. None of this copy holds anything of the task.
+ */
+function buildStepCheckStep(classification: HomeworkTaskClassification, blueprint: DomainStudioBlueprint): Step {
+  const base = {
+    id: HOMEWORK_PROGRAM_STEP_IDS.check,
+    stage: "show",
+    kind: "reflect",
+    purpose: "practice",
+    objectiveRole: "target",
+    brainWhy: "You look again at your own work. Nothing here is marked right or wrong.",
+  } as const;
+  const check = (actions: HomeworkCheckAction[]) => ({ workStepId: HOMEWORK_PROGRAM_STEP_IDS.attempt, actions });
+
+  if (classification.construct === "movement_practice") {
+    // Movement has no written steps to test or revise: the check is one
+    // note for the activity log, or the log on paper.
+    return {
+      ...base,
+      title: "Add one note about your practice",
+      prompt: "Add one note about your practice: what you did, or how your body felt.",
+      simplePrompt: "Add one note about what you did.",
+      choices: [{ t: "I added a note about my practice", e: "📝" }, { t: "I'll write my log on paper", e: "📄" }],
+      hints: ["Which part felt easy, and which part felt hard?", ...blueprint.checkHints.slice(0, 1)],
+      anotherWay: blueprint.checkAnotherWay,
+      feedbackRight: "Thanks for thinking back over your practice.",
+      homework: homeworkMeta("step_check", classification, {
+        evidence: "learner_work",
+        choiceRoles: ["annotate", "finish_on_paper"],
+        check: check(["annotate"]),
+      }),
+    };
+  }
+
+  const unit =
+    classification.construct === "worked_solution" || classification.construct === "keyed_selection"
+      ? "step"
+      : classification.construct === "written_explanation"
+        ? "sentence"
+        : "part";
+  const plural = `${unit}s`;
+  const questions: Record<typeof unit, [string, string]> = {
+    step: ["Which step are you least sure about?", "What could you do to test that one step?"],
+    sentence: ["Which sentence carries your main reason?", "What in your notes or your book backs up that sentence?"],
+    part: ["Which part was hardest?", "What could you try again, or change, in that one part?"],
+  };
+  return {
+    ...base,
+    title: `Look again at one of your own ${plural}`,
+    prompt: `Pick one ${unit} from your own work. Test it, add a note to it, or change it.`,
+    simplePrompt: `Pick one of your ${plural}. Test it, add a note, or change it.`,
+    choices: [
+      { t: `I tested one of my ${plural}`, e: "🔍" },
+      { t: `I added a note to one of my ${plural}`, e: "📝" },
+      { t: `I changed one of my ${plural}`, e: "✏️" },
+      { t: "I'll finish checking on paper", e: "📄" },
+    ],
+    hints: [questions[unit][0], questions[unit][1], ...blueprint.checkHints.slice(0, 1)],
+    anotherWay: blueprint.checkAnotherWay,
+    feedbackRight: "Thanks for looking at your own work again.",
+    homework: homeworkMeta("step_check", classification, {
+      evidence: "learner_work",
+      choiceRoles: ["test", "annotate", "revise", "finish_on_paper"],
+      check: check(["test", "annotate", "revise"]),
+    }),
   };
 }
 
@@ -984,15 +1212,24 @@ function buildLearnerAttemptStep(args: {
  */
 export function compileHomeworkProgramTemplate(input: HomeworkProgramInput): LessonTemplate {
   const cleanTaskText = sanitizeUntrustedText(input.taskText, 4000) || "Tonight's homework question";
-  const domainKey = inferDomainForTutor(input.tutorSlug, input.domainKey ?? null, cleanTaskText);
-  const descriptor = HOMEWORK_DOMAIN_DESCRIPTORS[domainKey];
-  const shell = TUTOR_SHELLS[input.tutorSlug];
-  const interestNoun = sanitizeShortLabel(input.interestTheme, 40);
-  const blueprint = buildDomainBlueprint(domainKey, cleanTaskText, interestNoun);
-
   const cleanChoices = (input.choices ?? [])
     .map((c) => sanitizeUntrustedText(String(c), 500))
     .filter((c) => c.length > 0);
+  const classification = classifyHomeworkTask({
+    tutorSlug: input.tutorSlug,
+    domainKey: input.domainKey ?? null,
+    taskText: cleanTaskText,
+    choices: cleanChoices,
+    // A key is only a key for the list it indexes: it is dropped when
+    // cleaning the choices changed their positions.
+    verifiedCorrectChoiceIndex: cleanChoices.length === (input.choices ?? []).length ? (input.verifiedCorrectChoiceIndex ?? null) : null,
+  });
+  const domainKey = classification.domainKey;
+  const descriptor = HOMEWORK_DOMAIN_DESCRIPTORS[domainKey];
+  const shell = TUTOR_SHELLS[input.tutorSlug];
+  const interestNoun = sanitizeShortLabel(input.interestTheme, 40);
+  const blueprint = buildDomainBlueprint(domainKey, cleanTaskText, interestNoun, classification.construct);
+
   const cleanVisuals = (input.visualSupports ?? [])
     .map((v) => sanitizeUntrustedText(String(v), 500))
     .filter((v) => v.length > 0);
@@ -1010,7 +1247,7 @@ export function compileHomeworkProgramTemplate(input: HomeworkProgramInput): Les
   const bridgeStep: Step | null =
     bridges.length > 0
       ? {
-          id: "hw-bridge",
+          id: HOMEWORK_PROGRAM_STEP_IDS.bridge,
           stage: "ready",
           kind: "teach",
           purpose: "teaching",
@@ -1033,7 +1270,7 @@ export function compileHomeworkProgramTemplate(input: HomeworkProgramInput): Les
       : null;
 
   const modelStep: Step = {
-    id: "hw-model",
+    id: HOMEWORK_PROGRAM_STEP_IDS.model,
     stage: "learn",
     kind: "teach",
     purpose: "teaching",
@@ -1049,7 +1286,7 @@ export function compileHomeworkProgramTemplate(input: HomeworkProgramInput): Les
   };
 
   const guidedStep: Step = {
-    id: "hw-guided",
+    id: HOMEWORK_PROGRAM_STEP_IDS.guided,
     stage: "guided",
     kind: "guided",
     purpose: "practice",
@@ -1066,52 +1303,40 @@ export function compileHomeworkProgramTemplate(input: HomeworkProgramInput): Les
   };
 
   const attemptStep = buildLearnerAttemptStep({
-    domainKey,
-    tutorSlug: input.tutorSlug,
+    classification,
     taskText: cleanTaskText,
     choices: cleanChoices,
-    verifiedCorrectChoiceIndex: input.verifiedCorrectChoiceIndex ?? null,
+    verifiedCorrectChoiceIndex: classification.construct === "keyed_selection" ? (input.verifiedCorrectChoiceIndex ?? null) : null,
     visualSupports: cleanVisuals,
     accommodationNotes: cleanAccommodations,
     targetLanguage: input.targetLanguage ?? null,
   });
 
-  const checkStep: Step = {
-    id: "hw-check",
-    stage: "show",
-    kind: "mcq",
-    purpose: "practice",
-    objectiveRole: "target",
-    title: "Check & show your work",
-    prompt: blueprint.checkPrompt,
-    simplePrompt: "How can you check your homework work?",
-    choices: blueprint.checkChoices,
-    reduced: [0, 1],
-    hints: blueprint.checkHints,
-    anotherWay: blueprint.checkAnotherWay,
-    feedbackRight: "Strong check — showing clear reasoning helps your teacher see everything you know.",
-    brainWhy: "Checking your work turns a good try into confident homework.",
-  };
+  const checkStep = buildStepCheckStep(classification, blueprint);
 
+  // The wrap-up is a plan, never evidence: no choice is keyed and it moves
+  // nothing. (v1 keyed both choices, so any tap earned credit.)
   const exitStep: Step = {
-    id: "hw-exit",
+    id: HOMEWORK_PROGRAM_STEP_IDS.exit,
     stage: "reflect",
     kind: "exit",
     purpose: "reflection",
     title: "Homework studio wrap-up",
     prompt: "Nice work tackling your question! What is your plan for the rest of your assignment?",
     choices: [
-      { t: "I'm ready to write my work and try the next question", e: "💪", correct: true },
-      { t: "I'd like to review one more question with coaching", e: "🤝", correct: true },
+      { t: "I'm ready to write my work and try the next question", e: "💪" },
+      { t: "I'd like to review one more question with coaching", e: "🤝" },
     ],
     hints: [],
+    masteryDelta: 0,
     feedbackRight: `You've got a plan — ${shell.name} is right here whenever another question comes up.`,
     brainWhy: "Ending with a clear next step helps you finish your assignment calmly.",
+    homework: homeworkMeta("wrap_up", classification, { evidence: "self_report", choiceRoles: ["next_question", "more_coaching"] }),
   };
 
   const steps: Step[] = [
     {
-      id: "hw-ready",
+      id: HOMEWORK_PROGRAM_STEP_IDS.ready,
       stage: "ready",
       kind: "welcome",
       purpose: "entry_check",
@@ -1144,12 +1369,12 @@ export function compileHomeworkProgramTemplate(input: HomeworkProgramInput): Les
     gradeBand: input.gradeBand ?? "K-12",
     lesson: {
       title: shortTitle,
-      objective: `Understand the ${descriptor.label.toLowerCase()} strategy on a parallel example, then solve and check your own homework question.`,
+      objective: `Understand the ${descriptor.label.toLowerCase()} strategy on a parallel example, then work on your own homework question and look again at one part of your work.`,
       why: `${shell.name} won't do your homework for you — we model a parallel example so YOU own the solution.`,
       already: bridges.length > 0
         ? bridges.map((b) => `Foundation warm-up: ${b.title}`)
         : [`${descriptor.label} step-by-step problem solving`],
-      byEnd: "By the end you'll understand the method, complete your own attempt, and know how to show your proof.",
+      byEnd: "By the end you'll understand the method, make your own attempt, and look again at one part of your own work.",
       skillCode: `HW.${domainKey}`,
       steps,
       nextUp: `Apply ${shell.name}'s steps to your remaining ${descriptor.label.toLowerCase()} questions`,

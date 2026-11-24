@@ -1,0 +1,332 @@
+{
+  "note": "homework-program/v1 output, captured from the v1 compiler before homework-program/v2 replaced it (work order C19). This is the shape a session prepared under v1 still holds. Synthetic tasks. Do not regenerate: the v1 compiler no longer exists.",
+  "programVersion": 1,
+  "templates": {
+    "openMath": {
+      "id": "homework.studio.nova.math.v1",
+      "tutorSlug": "nova",
+      "version": 1,
+      "skillCode": "HW.MATH",
+      "teachingSkillHint": "3.OA.A.1",
+      "graphSkillIds": [],
+      "evidenceRole": "practice_only",
+      "difficultyBand": "on_grade",
+      "gradeBand": "K-12",
+      "lesson": {
+        "title": "Math homework studio",
+        "objective": "Understand the math strategy on a parallel example, then solve and check your own homework question.",
+        "why": "Nova won't do your homework for you — we model a parallel example so YOU own the solution.",
+        "already": [
+          "Math step-by-step problem solving"
+        ],
+        "byEnd": "By the end you'll understand the method, complete your own attempt, and know how to show your proof.",
+        "skillCode": "HW.MATH",
+        "steps": [
+          {
+            "id": "hw-ready",
+            "stage": "ready",
+            "kind": "welcome",
+            "purpose": "entry_check",
+            "title": "Math Homework Studio",
+            "prompt": "We'll learn the method on a separate example first, then you'll work through your math question yourself.",
+            "chunks": [
+              "Your homework question: \"A baker packs 348 rolls into bags of 6. How many bags does the baker fill?\""
+            ],
+            "hints": [],
+            "brainWhy": "Nova coaches you step by step and keeps your original homework question intact."
+          },
+          {
+            "id": "hw-model",
+            "stage": "learn",
+            "kind": "teach",
+            "purpose": "teaching",
+            "objectiveRole": "target",
+            "title": "Worked example: step-by-step math model",
+            "prompt": "Parallel example: 4 equal groups of 3 notebooks gives 4 × 3 = 12.",
+            "chunks": [
+              "1. List what is given and what the question asks you to find.",
+              "2. Choose the operation that matches the relationship (4 and 3 → 12).",
+              "3. Underline the action words and key details before choosing your answer."
+            ],
+            "visual": {
+              "type": "scene",
+              "emoji": "🔢",
+              "caption": "Parallel model (4 and 3) — your homework numbers stay yours to solve."
+            },
+            "hints": [],
+            "brainWhy": "Modeled on a separate example so you learn the method without losing the chance to solve yours."
+          },
+          {
+            "id": "hw-guided",
+            "stage": "guided",
+            "kind": "guided",
+            "purpose": "practice",
+            "objectiveRole": "target",
+            "title": "Try the strategy together",
+            "prompt": "Now look back at your homework question. What should you line up before calculating?",
+            "simplePrompt": "What do you check first?",
+            "choices": [
+              {
+                "t": "Identify the given quantities, the operation/relationship, and what is asked",
+                "correct": true
+              },
+              {
+                "t": "Combine the first two numbers without reading the rest"
+              },
+              {
+                "t": "Skip units and qualifiers in the prompt"
+              }
+            ],
+            "reduced": [
+              0,
+              1
+            ],
+            "hints": [
+              "Circle the quantities and underline the question phrase.",
+              "Check whether you are combining, comparing, or finding a missing part."
+            ],
+            "anotherWay": "Write a Given → Asked → Operation mini-plan on your scratchpad.",
+            "feedbackRight": "Spot on — that's Nova's strategy in action.",
+            "brainWhy": "We check the strategy step together before you try your own homework item."
+          },
+          {
+            "id": "hw-attempt",
+            "stage": "practice",
+            "kind": "reflect",
+            "purpose": "practice",
+            "objectiveRole": "target",
+            "title": "Draft your own answer for your homework",
+            "prompt": "Now work out your homework question in your own words: \"A baker packs 348 rolls into bags of 6. How many bags does the baker fill?\"",
+            "simplePrompt": "Write or share your answer for: \"A baker packs 348 rolls into bags of 6. How many bags does the baker fill?\"",
+            "hints": [
+              "Use the same step-by-step method from our parallel example, but with your homework's exact details."
+            ],
+            "anotherWay": "Start with one short sentence or equation showing your first step, then finish your answer.",
+            "feedbackRight": "Saved! You put your own thinking on paper — next let's double-check it.",
+            "brainWhy": "Open and unkeyed homework items record your real work without guessing a fake grade."
+          },
+          {
+            "id": "hw-check",
+            "stage": "show",
+            "kind": "mcq",
+            "purpose": "practice",
+            "objectiveRole": "target",
+            "title": "Check & show your work",
+            "prompt": "How can you verify your math answer before writing it on your homework?",
+            "simplePrompt": "How can you check your homework work?",
+            "choices": [
+              {
+                "t": "Use the inverse operation and check that units and signs make sense",
+                "correct": true
+              },
+              {
+                "t": "Stop as soon as you get any number"
+              },
+              {
+                "t": "Erase your steps so only the final number shows"
+              }
+            ],
+            "reduced": [
+              0,
+              1
+            ],
+            "hints": [
+              "An inverse check (like addition for subtraction) catches arithmetic slips fast."
+            ],
+            "anotherWay": "Estimate first, then confirm your exact answer is close to your estimate.",
+            "feedbackRight": "Strong check — showing clear reasoning helps your teacher see everything you know.",
+            "brainWhy": "Checking your work turns a good try into confident homework."
+          },
+          {
+            "id": "hw-exit",
+            "stage": "reflect",
+            "kind": "exit",
+            "purpose": "reflection",
+            "title": "Homework studio wrap-up",
+            "prompt": "Nice work tackling your question! What is your plan for the rest of your assignment?",
+            "choices": [
+              {
+                "t": "I'm ready to write my work and try the next question",
+                "e": "💪",
+                "correct": true
+              },
+              {
+                "t": "I'd like to review one more question with coaching",
+                "e": "🤝",
+                "correct": true
+              }
+            ],
+            "hints": [],
+            "feedbackRight": "You've got a plan — Nova is right here whenever another question comes up.",
+            "brainWhy": "Ending with a clear next step helps you finish your assignment calmly."
+          }
+        ],
+        "nextUp": "Apply Nova's steps to your remaining math questions",
+        "homeworkTie": "A baker packs 348 rolls into bags of 6. How many bags does the baker fill?"
+      }
+    },
+    "writtenHealth": {
+      "id": "homework.studio.vigor.physical_education.v1",
+      "tutorSlug": "vigor",
+      "version": 1,
+      "skillCode": "HW.PHYSICAL_EDUCATION",
+      "teachingSkillHint": "PE.S1.E1",
+      "graphSkillIds": [],
+      "evidenceRole": "practice_only",
+      "difficultyBand": "on_grade",
+      "gradeBand": "K-12",
+      "lesson": {
+        "title": "PE & Health homework studio",
+        "objective": "Understand the pe & health strategy on a parallel example, then solve and check your own homework question.",
+        "why": "Vigor won't do your homework for you — we model a parallel example so YOU own the solution.",
+        "already": [
+          "PE & Health step-by-step problem solving"
+        ],
+        "byEnd": "By the end you'll understand the method, complete your own attempt, and know how to show your proof.",
+        "skillCode": "HW.PHYSICAL_EDUCATION",
+        "steps": [
+          {
+            "id": "hw-ready",
+            "stage": "ready",
+            "kind": "welcome",
+            "purpose": "entry_check",
+            "title": "PE & Health Homework Studio",
+            "prompt": "We'll learn the method on a separate example first, then you'll work through your pe & health question yourself.",
+            "chunks": [
+              "Your homework question: \"Explain why drinking water helps your body during exercise.\""
+            ],
+            "hints": [],
+            "brainWhy": "Vigor coaches you step by step and keeps your original homework question intact."
+          },
+          {
+            "id": "hw-model",
+            "stage": "learn",
+            "kind": "teach",
+            "purpose": "teaching",
+            "objectiveRole": "target",
+            "title": "Worked example: safe space, steady form, healthy habits",
+            "prompt": "Vigor models a gentle warm-up check: clear arm's-length space, steady breathing, and listening to your body (adapt any move seated or standing!).",
+            "chunks": [
+              "1. Safety first: check clear space and comfortable posture (seated or standing).",
+              "2. Focus on smooth form and steady breathing — never a race.",
+              "3. Connect movement, water, rest, and nutrition to how your body feels."
+            ],
+            "visual": {
+              "type": "scene",
+              "emoji": "🏃",
+              "caption": "Safe space → Comfortable form (seated or standing) → Steady breath"
+            },
+            "hints": [],
+            "brainWhy": "Modeled on a separate example so you learn the method without losing the chance to solve yours."
+          },
+          {
+            "id": "hw-guided",
+            "stage": "guided",
+            "kind": "guided",
+            "purpose": "practice",
+            "objectiveRole": "target",
+            "title": "Try the strategy together",
+            "prompt": "Whether your PE/Health homework is an activity log or a health question, what comes first?",
+            "simplePrompt": "What comes first in PE & Health?",
+            "choices": [
+              {
+                "t": "Check safety/adaptations and connect the habit or movement to how the body works",
+                "correct": true
+              },
+              {
+                "t": "Hold your breath and rush without checking space"
+              },
+              {
+                "t": "Skip reading the health or movement instructions"
+              }
+            ],
+            "reduced": [
+              0,
+              1
+            ],
+            "hints": [
+              "Every movement can be adapted to your body's comfort and motor plan."
+            ],
+            "anotherWay": "Count steady reps at your own pace, or describe the healthy habit step by step.",
+            "feedbackRight": "Spot on — that's Vigor's strategy in action.",
+            "brainWhy": "We check the strategy step together before you try your own homework item."
+          },
+          {
+            "id": "hw-attempt",
+            "stage": "practice",
+            "kind": "move",
+            "purpose": "practice",
+            "objectiveRole": "target",
+            "title": "Try or log your PE & Health homework step",
+            "prompt": "Your homework task: \"Explain why drinking water helps your body during exercise.\" — count 4 calm, comfortable reps (seated or standing) or tap through each part of your health check.",
+            "simplePrompt": "Do 4 comfortable reps or checks for: \"Explain why drinking water helps your body during exercise.\"",
+            "moves": 4,
+            "hints": [
+              "Adapt any movement to feel safe and comfortable for your body — seated or standing both count!"
+            ],
+            "anotherWay": "Tap each step at your own pace while breathing steadily.",
+            "feedbackRight": "Way to move and check in at your own pace!",
+            "brainWhy": "Movement is adapted to your comfort and never timed."
+          },
+          {
+            "id": "hw-check",
+            "stage": "show",
+            "kind": "mcq",
+            "purpose": "practice",
+            "objectiveRole": "target",
+            "title": "Check & show your work",
+            "prompt": "How do you wrap up and log your PE & Health homework?",
+            "simplePrompt": "How can you check your homework work?",
+            "choices": [
+              {
+                "t": "Record what I did or learned accurately and check every question on the log",
+                "correct": true
+              },
+              {
+                "t": "Leave the activity log or reflection unfinished"
+              },
+              {
+                "t": "Skip hydration or cool-down instructions"
+              }
+            ],
+            "reduced": [
+              0,
+              1
+            ],
+            "hints": [
+              "Honest logs help you and your teacher celebrate steady progress."
+            ],
+            "anotherWay": "Take one slow cool-down breath and double-check your log entries.",
+            "feedbackRight": "Strong check — showing clear reasoning helps your teacher see everything you know.",
+            "brainWhy": "Checking your work turns a good try into confident homework."
+          },
+          {
+            "id": "hw-exit",
+            "stage": "reflect",
+            "kind": "exit",
+            "purpose": "reflection",
+            "title": "Homework studio wrap-up",
+            "prompt": "Nice work tackling your question! What is your plan for the rest of your assignment?",
+            "choices": [
+              {
+                "t": "I'm ready to write my work and try the next question",
+                "e": "💪",
+                "correct": true
+              },
+              {
+                "t": "I'd like to review one more question with coaching",
+                "e": "🤝",
+                "correct": true
+              }
+            ],
+            "hints": [],
+            "feedbackRight": "You've got a plan — Vigor is right here whenever another question comes up.",
+            "brainWhy": "Ending with a clear next step helps you finish your assignment calmly."
+          }
+        ],
+        "nextUp": "Apply Vigor's steps to your remaining pe & health questions",
+        "homeworkTie": "Explain why drinking water helps your body during exercise."
+      }
+    }
+  }
+}

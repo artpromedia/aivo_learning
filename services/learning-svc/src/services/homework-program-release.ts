@@ -2,7 +2,7 @@
  * C3 — homework-release/1 on the TYPED homework stage.
  *
  * A typed homework task is compiled into a lesson template
- * (@aivo/lesson-shell homework-program/v1). Its "model" step is a worked
+ * (@aivo/lesson-shell homework-program). Its "model" step is a worked
  * example the compiler builds from the task's domain, with numbers it keeps
  * away from the task's own — but it never looks at the OUTCOME ("What is
  * 2 × 6?" can be taught with "4 equal groups of 3 … = 12"), and a static
@@ -23,8 +23,23 @@
  *     rare (the task's key happens to be one of their words); when it
  *     happens their optional hint fields are removed and the step is
  *     reported as not cleared (see `unclearedStepIds`) — the caller logs it;
- *   - `hw-ready` and `hw-attempt` are NOT judged: they carry the learner's
- *     own confirmed question and its choices, shown as they are.
+ *   - `hw-ready` and `hw-attempt` carry the learner's own confirmed question
+ *     and its choices, shown as they are. That text is never judged.
+ *
+ * C19 (homework-program/v2). The compiler now keeps the example's numbers
+ * and results away from every value the task's own numbers make, so the
+ * case above is no longer compiled; the decision here stays as the check
+ * behind it. Every step the v2 compiler emits is judged:
+ *   - the attempt step's HELPER-authored copy (its title, hints, another
+ *     way, feedback and action labels: everything except the quoted task,
+ *     its choices and its notes) is judged as helper text. When it does not
+ *     clear, the hint fields are removed;
+ *   - the step check and the wrap-up hold only static copy. One that does
+ *     not clear even without its hint fields is served in a neutral form:
+ *     the reviewed neutral question in place of its prose, with its action
+ *     choices kept so the learner can still answer. It is reported only
+ *     when the choices themselves do not clear.
+ * A program compiled under v1 is judged exactly as before.
  *
  * The key is the task's verified choice when the server proved one, else
  * whatever answer-withholding/1 can derive from the task text. It is read
@@ -65,7 +80,7 @@ export interface HomeworkProgramRelease {
   codes: Record<string, ReleaseCode[]>;
 }
 
-/** True for a template compiled by homework-program/v1 from a learner's typed task. */
+/** True for a template compiled by homework-program (v1 or v2) from a learner's typed task. */
 export function isCompiledHomeworkProgram(template: LessonTemplate | null | undefined): boolean {
   return (
     !!template &&
@@ -115,6 +130,33 @@ function neutralModelStep(step: Step): Step {
   return { ...kept, prompt: LADDER_LINES.en!.reread, chunks: [LADDER_LINES.en!.prompt], hints: [] };
 }
 
+/**
+ * C19: a v2 step check or wrap-up whose static prose was not cleared. The
+ * reviewed neutral question stands in for the prose; the step keeps its id,
+ * stage, kind, its action choices and what they mean, so it is still
+ * answerable the same way.
+ */
+function neutralHomeworkStep(step: Step): Step {
+  const { title: _title, simplePrompt: _simple, chunks: _chunks, brainWhy: _brainWhy, feedbackRight: _feedback, anotherWay: _another, visual: _visual, ...kept } = step;
+  return { ...kept, prompt: LADDER_LINES.en!.review_chat, hints: [] };
+}
+
+/**
+ * C19: the HELPER-authored copy of a step that carries the learner's own
+ * question (the v2 attempt). The quoted task (`prompt`, `simplePrompt`,
+ * `micSeed`), the sheet's choices and the notes in `chunks` are the
+ * learner's and are left out.
+ */
+function learnerStepHelperParts(step: Step, withHints: boolean): ReleasePart[] {
+  const roles = step.homework?.choiceRoles ?? [];
+  const actionLabels = (step.choices ?? []).flatMap((choice, index) => (roles[index] && roles[index] !== "sheet_option" ? [choice.t] : []));
+  const card = [step.title, ...actionLabels, step.feedbackRight, step.brainWhy, step.micLabel, step.mouthCue?.tip];
+  const hints = withHints ? [...(step.hints ?? []), step.anotherWay] : [];
+  const text = (channel: ReleasePart["channel"]) => (value: unknown): ReleasePart[] =>
+    typeof value === "string" && value.trim() ? [{ channel, text: value }] : [];
+  return [...card.flatMap(text("card_static")), ...hints.flatMap(text("hint"))];
+}
+
 function itemOf(task: HomeworkProgramTask, templateId: string): ReleaseItem {
   const choices = (task.choices ?? []).map((c) => String(c)).filter((c) => c.trim());
   const index = task.verifiedCorrectChoiceIndex;
@@ -135,8 +177,8 @@ export function releaseHomeworkProgram(template: LessonTemplate, task: HomeworkP
   const unclearedStepIds: string[] = [];
   let modelWithheld = false;
   let changed = false;
-  const decide = (step: Step, kind: "example" | "helper_text", withHints: boolean): ReleaseDecision => {
-    const parts = stepParts(step, withHints);
+  const decide = (step: Step, kind: "example" | "helper_text", withHints: boolean, partsOf: typeof stepParts = stepParts): ReleaseDecision => {
+    const parts = partsOf(step, withHints);
     if (parts.length === 0) {
       return { version: RELEASE_VERSION, verdict: "release", codes: [], basis: [], itemId: item.itemId, channels: [] };
     }
@@ -150,7 +192,20 @@ export function releaseHomeworkProgram(template: LessonTemplate, task: HomeworkP
     });
   };
   const steps = template.lesson.steps.map((step): Step => {
-    if (LEARNER_OWNED_STEP_IDS.has(step.id)) return step;
+    if (LEARNER_OWNED_STEP_IDS.has(step.id)) {
+      // C19: a v2 attempt also holds helper copy (hints, feedback, action
+      // labels). That copy is judged; the learner's question is not. A v1
+      // step, and the welcome step, are served as they are.
+      if (!step.homework) return step;
+      const helper = decide(step, "helper_text", true, learnerStepHelperParts);
+      if (helper.verdict === "release") return step;
+      codes[step.id] = helper.codes;
+      changed = true;
+      const { anotherWay: _anotherWay, ...core } = step;
+      const stripped: Step = { ...core, hints: [] };
+      if (decide(stripped, "helper_text", false, learnerStepHelperParts).verdict !== "release") unclearedStepIds.push(step.id);
+      return stripped;
+    }
     if (step.id === HOMEWORK_PROGRAM_MODEL_STEP_ID) {
       const verdict = decide(step, "example", true);
       if (verdict.verdict === "release") return step;
@@ -165,7 +220,15 @@ export function releaseHomeworkProgram(template: LessonTemplate, task: HomeworkP
     changed = true;
     const { anotherWay: _anotherWay, ...core } = step;
     const stripped: Step = { ...core, hints: [] };
-    if (decide(stripped, "helper_text", false).verdict !== "release") unclearedStepIds.push(step.id);
+    if (decide(stripped, "helper_text", false).verdict === "release") return stripped;
+    // C19: the step check and the wrap-up are static, ungraded and answered
+    // through their action choices, so their prose can be replaced whole.
+    if (step.homework?.role === "step_check" || step.homework?.role === "wrap_up") {
+      const neutral = neutralHomeworkStep(step);
+      if (decide(neutral, "helper_text", false).verdict !== "release") unclearedStepIds.push(step.id);
+      return neutral;
+    }
+    unclearedStepIds.push(step.id);
     return stripped;
   });
   return {
