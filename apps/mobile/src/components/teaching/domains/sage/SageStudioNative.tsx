@@ -11,6 +11,7 @@ import { SageSceneViewNative } from "./SageSceneViewNative";
 
 type Stage = "model" | "guided" | "misconception" | "reteach" | "fresh" | "done";
 interface Cursor { stage: Stage; beat: number; segmentId: string; theme: string; drafts: Record<string, string> }
+const normalizeDraft = (s: string) => s.replace(/\s+/g, " ").trim();
 const CURSORS = new Map<string, Cursor>();
 
 export function SageStudioNative({ segment, tutorName, tutorColor, large, awaitingNext, cursorKey, interestSlug, initialCursor, onCursorChange, onDone }: {
@@ -122,7 +123,7 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
     const draftKey = `${task.id}:${theme?.interest ?? "plain"}`;
     const seed = theme?.seed ?? task.draftSeed ?? "";
     const draftText = cursor.drafts[draftKey] ?? seed;
-    const hasLearnerWork = draftText.trim() !== "" && draftText !== seed;
+    const hasLearnerWork = normalizeDraft(draftText) !== "" && normalizeDraft(draftText) !== normalizeDraft(seed);
     const checklist = theme?.checklist ?? task.state.board?.checklist ?? [];
     const hint = fails > 0 ? task.hints[Math.min(fails - 1, task.hints.length - 1)] : undefined;
     return <View style={s.wrap} testID={`teaching-studio-${cursor.stage}-${task.id}`}>

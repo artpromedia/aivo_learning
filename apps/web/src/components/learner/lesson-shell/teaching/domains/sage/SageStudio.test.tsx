@@ -115,7 +115,7 @@ it.each(cases.slice(-4))("saves and restores empty and authored %s practice draf
   api.click("teaching-guided-next"); api.click("teaching-done"); expect(api.props.onDone).toHaveBeenCalledTimes(1);
 });
 
-it("requires changed learner text, accepts punctuation, and undoes to an empty draft", () => {
+it("ignores whitespace-only edits and requires a normalized change, then undoes", () => {
   const api = draftSetup("revision_lab", "WRITE-12", "edit_conventions");
   api.fresh();
   const next = () => host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement;
@@ -123,9 +123,15 @@ it("requires changed learner text, accepts punctuation, and undoes to an empty d
   expect(api.input().value).toBe(seed);
   expect(next().disabled).toBe(true);
   expect(host.querySelector('[data-testid="teaching-draft-needs-change"]')).not.toBeNull();
+  api.edit(`${seed}\n`);
+  expect(next().disabled).toBe(true);
+  api.edit(`${seed}   `);
+  expect(next().disabled).toBe(true);
+  api.edit(`${seed} with new words`);
+  expect(next().disabled).toBe(false);
   api.edit("");
   expect(next().disabled).toBe(true);
-  api.edit(`${seed}.`);
+  api.edit(`${seed} with another change`);
   expect(next().disabled).toBe(false);
   api.click("teaching-draft-undo");
   expect(api.input().value).toBe("");

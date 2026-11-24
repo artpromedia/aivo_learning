@@ -117,7 +117,7 @@ it.each(cases.slice(-4))("restores empty and authored %s drafts from the session
   expect(onDone).not.toHaveBeenCalled(); press("teaching-guided-next"); press("teaching-done"); expect(onDone).toHaveBeenCalledTimes(1);
 });
 
-it("requires changed learner text, accepts punctuation, and undoes to an empty draft", () => {
+it("ignores whitespace-only edits and requires a normalized change, then undoes", () => {
   const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "edit_conventions" }, { segmentId: "draft-undo" })!;
   const model = sageModel(segment);
   const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage: "fresh", beat: 0 }} onDone={() => {}} />);
@@ -127,9 +127,15 @@ it("requires changed learner text, accepts punctuation, and undoes to an empty d
   expect(input().props.value).toBe(seed);
   expect(next().props.accessibilityState.disabled).toBe(true);
   expect(api.getByTestId("teaching-draft-needs-change")).toBeTruthy();
+  fireEvent.changeText(input(), `${seed}\n`);
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  fireEvent.changeText(input(), `${seed}   `);
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  fireEvent.changeText(input(), `${seed} with new words`);
+  expect(next().props.accessibilityState.disabled).toBe(false);
   fireEvent.changeText(input(), "");
   expect(next().props.accessibilityState.disabled).toBe(true);
-  fireEvent.changeText(input(), `${seed}.`);
+  fireEvent.changeText(input(), `${seed} with another change`);
   expect(next().props.accessibilityState.disabled).toBe(false);
   fireEvent.press(api.getByTestId("teaching-draft-undo"));
   expect(input().props.value).toBe("");
