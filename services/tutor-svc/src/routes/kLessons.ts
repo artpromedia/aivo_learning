@@ -6,6 +6,8 @@
  *   POST /api/tutor/k-lessons/open                                    — open a `k_lesson` session + plan, serve the steps
  *   GET  /api/tutor/k-lessons/:sessionId/steps                        — resume (same projection)
  *   POST /api/tutor/k-lessons/:sessionId/steps/:stepId/answer         — server-scored answer, routed next step
+ *   PUT  /api/tutor/k-lessons/:sessionId/steps/:stepId/draft          — save the step's unsubmitted work (never scored)
+ *   POST /api/tutor/k-lessons/:sessionId/steps/:stepId/draft/withdraw — take the saved draft back
  *   POST /api/tutor/k-lessons/:sessionId/steps/:stepId/skip           — unanswered, never incorrect
  *   POST /api/tutor/k-lessons/:sessionId/complete                     — outcome record (shared PF06 boundary) + close
  *   GET  /api/tutor/k-lessons/:sessionId/receipt                      — outcomes + outbox delivery state
@@ -21,6 +23,15 @@
  * `expectedAnswer`. Nothing here moves mastery: the completion writes the
  * session's outcome record through the same boundary as `POST …/outcome`,
  * and a summative answer is handed to learning-svc's adult rubric review.
+ *
+ * The answer body is `k-lesson/1`. The original shape (`choiceId`,
+ * `placements`, `touchTrace`) is accepted unchanged. A body that names a
+ * `responseMode` is the extended shape (`@aivo/lesson-shell`
+ * `k-lesson-work.ts`, runtime in lib/k-learner-work.ts): ink, voice or photo
+ * work by authorized learner-work/v1 artifact reference, an adult
+ * observation, a deferral or an access failure, bound to one attempt key.
+ * None of those is scored and none is evidence: the row is stored with no
+ * verdict and the receipt says what it is.
  */
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
@@ -76,6 +87,7 @@ import {
   titleSettingPart,
   type KAnswerBody,
   type KFunctioningLevel,
+  type KInteraction,
   type KProjection,
   type KServedStep,
   type KStep,
@@ -84,6 +96,39 @@ import {
 import { buildKSummativeReviewPayload, enqueueKSummativeReview, packSubjectKey } from "../lib/k-summative-intake.js";
 import { tutorOutboxDeliveryFreshness, type TutorOutboxDeliveryFreshness } from "../lib/outbox-drain.js";
 import { tutorRouteLog } from "../lib/route-log.js";
+import {
+  LEARNER_WORK_CONTRACT_VERSION,
+  kAnswerWorkSchema,
+  kDispositionOf,
+  kDraftWorkSchema,
+  kLearnerWorkValue,
+  type KAnswerWork,
+  type KDraftWork,
+  type KResponseMode,
+  type LearnerWorkCaptureMode,
+} from "@aivo/lesson-shell/client";
+import {
+  authorizeKArtifactRef,
+  decideKDraftSave,
+  draftView,
+  httpKSpeechEvalClient,
+  kAttemptReceipt,
+  kDraftReceipt,
+  kLinkTo,
+  kPriorMisses,
+  kReceiptOfRow,
+  kRowIsUnscored,
+  kStoredWorkOf,
+  kWorkDigest,
+  kWorkLedgerOf,
+  kWorkLogFields,
+  withKWorkLedger,
+  type KSavedWork,
+  type KSpeechEvalClient,
+  type KStoredWork,
+  type KWorkContext,
+  type KWorkRefusal,
+} from "../lib/k-learner-work.js";
 
 export const K_LESSON_CONTRACT = "k-lesson/1" as const;
 export const K_LESSON_SESSION_TYPE = "k_lesson" as const;
@@ -115,6 +160,12 @@ export interface KLessonRouteDeps {
    * readiness check, lib/k-lesson-shell-gates.ts).
    */
   lessonShellGate?: (input: { tenantId: string; learnerId: string; tutorKey: string }) => Promise<KLessonShellGate>;
+  /**
+   * C13: the read a voice artifact reference is verified with (injected by
+   * tests; the production default calls speech-eval-svc's internal attempt
+   * lookup, lib/k-learner-work.ts).
+   */
+  speechEvalClient?: KSpeechEvalClient;
 }
 
 interface KOutcome {
@@ -318,7 +369,7 @@ async function loadAnswers(db: any, sessionId: string): Promise<AnswerRow[]> {
 
 function outcomesOf(rows: AnswerRow[]): KOutcome[] {
   return rows
-    .filter((r) => r.result !== "skipped" && !NON_EVIDENCE_INTERACTIONS.has(r.interaction))
+    .filter((r) => r.result !== "skipped" && !NON_EVIDENCE_INTERACTIONS.has(r.interaction) && !kRowIsUnscored(r))
     .map((r) => ({ stepId: r.stepId, phase: r.phase, result: r.result as KStoredResult, supported: r.supported }));
 }
 
@@ -361,11 +412,24 @@ function kSupportProfile(required: readonly string[]) {
 
 /* --------------------------- body parsing ---------------------------- */
 
-type ParsedAnswer =
-  | { ok: true; taskId: string; taskVersion: number; body: KAnswerBody }
-  | { ok: false; error: string };
+type ParsedStepBody<W> =
+  | { ok: true; taskId: string; taskVersion: number; body: KAnswerBody; work: W | null }
+  | { ok: false; error: string; issues?: Array<{ path: string; message: string }> };
 
-function parseAnswerBody(raw: unknown): ParsedAnswer {
+/** The keys the extended body adds (`k-lesson-work.ts`). */
+const K_WORK_KEYS = ["responseMode", "attemptKey", "artifactRef", "interpretation", "symbolIds", "observation", "captureDenied", "baseRevision"] as const;
+const K_BODY_KEYS: ReadonlySet<string> = new Set(["stepId", "taskId", "taskVersion", "choiceId", "placements", "touchTrace", ...K_WORK_KEYS]);
+
+/**
+ * The step body: the original fields, and the extended fields when the body
+ * names any of them. The original shape is parsed exactly as before. An
+ * extended body is strict: a key outside the contract is refused, so raw
+ * strokes, an SVG, audio or an image never ride along unnoticed.
+ */
+function parseStepBody<W>(
+  raw: unknown,
+  schema: { safeParse(input: unknown): { success: true; data: W } | { success: false; error: { issues: Array<{ path: Array<string | number>; message: string }> } } },
+): ParsedStepBody<W> {
   const b = (raw ?? {}) as Record<string, unknown>;
   const taskId = typeof b.taskId === "string" ? b.taskId : "";
   const taskVersion = typeof b.taskVersion === "number" && Number.isInteger(b.taskVersion) ? b.taskVersion : NaN;
@@ -399,7 +463,106 @@ function parseAnswerBody(raw: unknown): ParsedAnswer {
     }
     body.touchTrace = trace;
   }
-  return { ok: true, taskId, taskVersion, body };
+  const extended: Record<string, unknown> = {};
+  for (const key of K_WORK_KEYS) if (b[key] !== undefined) extended[key] = b[key];
+  if (Object.keys(extended).length === 0) return { ok: true, taskId, taskVersion, body, work: null };
+  const unknownKeys = Object.keys(b).filter((key) => !K_BODY_KEYS.has(key));
+  if (unknownKeys.length > 0) {
+    return { ok: false, error: "invalid_work", issues: unknownKeys.slice(0, 8).map((key) => ({ path: key.slice(0, 60), message: "not a field of the k-lesson/1 body" })) };
+  }
+  const parsed = schema.safeParse(extended);
+  if (!parsed.success) {
+    return { ok: false, error: "invalid_work", issues: parsed.error.issues.slice(0, 8).map((i) => ({ path: i.path.join("."), message: i.message })) };
+  }
+  return { ok: true, taskId, taskVersion, body, work: parsed.data };
+}
+
+const parseAnswerBody = (raw: unknown): ParsedStepBody<KAnswerWork> => parseStepBody<KAnswerWork>(raw, kAnswerWorkSchema);
+const parseDraftBody = (raw: unknown): ParsedStepBody<KDraftWork> => parseStepBody<KDraftWork>(raw, kDraftWorkSchema);
+
+/* ---------------------- extended response modes ---------------------- */
+
+/**
+ * The response modes each interaction accepts. A choice or a sort is
+ * answered as before; a step the service cannot score (`voice`, `draw`) is
+ * answered with work by reference, a symbol selection, an adult
+ * observation, a deferral or an access failure. Narration asks for no
+ * response and takes the original empty body only.
+ */
+export const K_MODES_BY_INTERACTION: Record<KInteraction, readonly KResponseMode[]> = {
+  narration: [],
+  multiple_choice: ["choice", "touch", "symbol", "defer"],
+  tap: ["choice", "touch", "symbol", "defer"],
+  drag_drop: ["placements", "defer"],
+  voice: ["voice", "symbol", "observation", "defer", "capture_denied"],
+  draw: ["ink", "photo", "symbol", "observation", "defer", "capture_denied"],
+};
+
+/** The captures a step can report as unavailable. */
+const K_CAPTURES_BY_INTERACTION: Partial<Record<KInteraction, readonly LearnerWorkCaptureMode[]>> = {
+  voice: ["voice"],
+  draw: ["ink", "photo"],
+};
+
+/** Is this mode a response the server scores on this step? */
+function isScoredMode(served: KServedStep, mode: KResponseMode): boolean {
+  if (mode === "choice" || mode === "touch" || mode === "placements") return true;
+  return mode === "symbol" && (served.step.interaction === "multiple_choice" || served.step.interaction === "tap");
+}
+
+type KWorkFields = Pick<KAnswerWork, "responseMode" | "artifactRef" | "interpretation" | "symbolIds" | "observation" | "captureDenied">;
+
+/** Does this mode fit this step, and does the body carry the fields the mode needs and no others? */
+function workGate(served: KServedStep, body: KAnswerBody, work: KWorkFields, options: { draft: boolean }): KWorkRefusal | null {
+  const interaction = served.step.interaction;
+  const supportedModes = K_MODES_BY_INTERACTION[interaction] ?? [];
+  const unsupported = (): KWorkRefusal => ({
+    status: 422,
+    body: { error: "work_modality_unsupported", retryable: false, interaction, responseMode: work.responseMode, supportedModes },
+  });
+  const invalid = (path: string, message: string): KWorkRefusal => ({ status: 400, body: { error: "invalid_work", issues: [{ path, message }] } });
+  if (!supportedModes.includes(work.responseMode)) return unsupported();
+  if (work.captureDenied && !(K_CAPTURES_BY_INTERACTION[interaction] ?? []).includes(work.captureDenied.mode)) return unsupported();
+  if (isScoredMode(served, work.responseMode)) {
+    if (work.symbolIds) return invalid("symbolIds", "this step has choices: a symbol selection is a choiceId");
+    return null;
+  }
+  if (body.choiceId !== undefined || body.placements !== undefined || body.touchTrace !== undefined) {
+    return invalid(body.choiceId !== undefined ? "choiceId" : body.placements !== undefined ? "placements" : "touchTrace", `not accepted with ${work.responseMode}`);
+  }
+  if (work.responseMode === "symbol" && !work.symbolIds && !options.draft) return invalid("symbolIds", "symbol needs symbolIds on a step without choices");
+  return null;
+}
+
+/** The work as it is stored: the body's own fields, and who observed when an adult did. */
+function savedWorkOf(body: KAnswerBody, work: KWorkFields, observerRole: string): KSavedWork {
+  return {
+    responseMode: work.responseMode,
+    ...(body.choiceId !== undefined ? { choiceId: body.choiceId } : {}),
+    ...(body.placements ? { placements: body.placements } : {}),
+    ...(body.touchTrace ? { touchTrace: body.touchTrace } : {}),
+    ...(work.symbolIds ? { symbolIds: work.symbolIds } : {}),
+    ...(work.artifactRef ? { artifactRef: work.artifactRef, interpretation: work.interpretation ?? { status: "unconfirmed" as const, text: null } } : {}),
+    ...(work.observation ? { observation: { level: work.observation.level, observedByRole: observerRole } } : {}),
+    ...(work.captureDenied ? { captureDenied: work.captureDenied } : {}),
+  };
+}
+
+function callerRole(request: FastifyRequest): string {
+  const role = (request as { auth?: { role?: unknown } }).auth?.role;
+  return typeof role === "string" && role.length > 0 ? role.slice(0, 32) : "unknown";
+}
+
+/** A recorded attempt with this key, or a key already used for other work. */
+type KAttemptReplay = { kind: "replay"; row: AnswerRow; stored: KStoredWork } | { kind: "key_reused" };
+
+function replayOf(rows: AnswerRow[], stepId: string, attemptKey: string, digest: string): KAttemptReplay | null {
+  for (const row of rows) {
+    const stored = kStoredWorkOf(row);
+    if (!stored || stored.attemptKey !== attemptKey) continue;
+    return row.stepId === stepId && row.responseDigest === digest ? { kind: "replay", row, stored } : { kind: "key_reused" };
+  }
+  return null;
 }
 
 /* ------------------------------ writes ------------------------------- */
@@ -412,6 +575,49 @@ interface PersistAttemptInput {
   body: KAnswerBody;
   isCorrect: boolean | null;
   correlationId?: string;
+}
+
+const isUniqueViolation = (err: unknown): boolean => {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "23505" || e?.cause?.code === "23505";
+};
+
+/**
+ * The session row, locked for the rest of the transaction. Every K write
+ * (an attempt, a skip, a draft) takes it first, so attempt numbers, attempt
+ * keys and draft revisions are decided one writer at a time.
+ */
+async function lockKSession(tx: any, sessionId: string): Promise<{ completedAt: Date | string | null; agentState: unknown } | null> {
+  const [row] = await tx
+    .select({ completedAt: tutorSessions.completedAt, agentState: tutorSessions.agentState })
+    .from(tutorSessions)
+    .where(eq(tutorSessions.id, sessionId))
+    .for("update");
+  return row ?? null;
+}
+
+/** The K3 intake row for a scored summative answer, on the answer's transaction. */
+async function enqueueSummative(
+  tx: any,
+  input: { loaded: LoadedKLesson; served: KServedStep; body: KAnswerBody; isCorrect: boolean; answeredAt: Date; attemptNo: number; correlationId?: string },
+): Promise<boolean> {
+  const { loaded, served } = input;
+  const payload = buildKSummativeReviewPayload({
+    tenantId: loaded.session.tenantId,
+    learnerId: loaded.session.learnerId,
+    sessionId: loaded.session.id,
+    stepId: served.step.stepId,
+    taskVersion: loaded.plan.planVersion,
+    pack: loaded.pack,
+    activity: served.activity,
+    prompt: served.step.prompt,
+    response: input.body,
+    isCorrect: input.isCorrect,
+    answeredAt: input.answeredAt,
+    attemptNo: input.attemptNo,
+  });
+  const enqueued = await enqueueKSummativeReview(tx, payload, input.correlationId);
+  return enqueued.enqueued;
 }
 
 /**
@@ -427,13 +633,14 @@ async function persistAttempt(db: any, input: PersistAttemptInput): Promise<{ ro
   };
   const digest = responseDigestOf(body);
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const [{ count }] = (await db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(tutorKStepAnswers)
-      .where(and(eq(tutorKStepAnswers.sessionId, loaded.session.id), eq(tutorKStepAnswers.stepId, served.step.stepId)))) as Array<{ count: number }>;
-    const attemptNo = Number(count ?? 0) + 1;
     try {
       return await db.transaction(async (tx: any) => {
+        await lockKSession(tx, loaded.session.id);
+        const [{ count }] = (await tx
+          .select({ count: sql<number>`count(*)::int` })
+          .from(tutorKStepAnswers)
+          .where(and(eq(tutorKStepAnswers.sessionId, loaded.session.id), eq(tutorKStepAnswers.stepId, served.step.stepId)))) as Array<{ count: number }>;
+        const attemptNo = Number(count ?? 0) + 1;
         const [row] = (await tx
           .insert(tutorKStepAnswers)
           .values({
@@ -458,28 +665,187 @@ async function persistAttempt(db: any, input: PersistAttemptInput): Promise<{ ro
           .returning()) as AnswerRow[];
         let summativeEnqueued = false;
         if (served.step.phase === "summative" && input.isCorrect !== null && input.result !== "skipped") {
-          const payload = buildKSummativeReviewPayload({
-            tenantId: loaded.session.tenantId,
-            learnerId: loaded.session.learnerId,
-            sessionId: loaded.session.id,
-            stepId: served.step.stepId,
-            taskVersion: loaded.plan.planVersion,
-            pack: loaded.pack,
-            activity: served.activity,
-            prompt: served.step.prompt,
-            response: body,
+          summativeEnqueued = await enqueueSummative(tx, {
+            loaded,
+            served,
+            body,
             isCorrect: input.isCorrect,
             answeredAt: new Date(row!.answeredAt),
             attemptNo,
+            correlationId: input.correlationId,
           });
-          const enqueued = await enqueueKSummativeReview(tx, payload, input.correlationId);
-          summativeEnqueued = enqueued.enqueued;
         }
         return { row: row!, summativeEnqueued };
       });
     } catch (err) {
-      const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
-      if (e?.code === "23505" || e?.cause?.code === "23505") continue; // a concurrent attempt took this number
+      if (isUniqueViolation(err)) continue; // a concurrent attempt took this number
+      throw err;
+    }
+  }
+  throw new Error("k lesson: could not allocate an attempt number");
+}
+
+interface PersistExtendedInput {
+  loaded: LoadedKLesson;
+  served: KServedStep;
+  ctx: KWorkContext;
+  body: KAnswerBody;
+  work: KAnswerWork;
+  saved: KSavedWork;
+  digest: string;
+  /** The server verdict of a scored mode; null for every mode the service does not score. */
+  isCorrect: boolean | null;
+  correlationId?: string;
+}
+
+type PersistExtendedResult =
+  | { kind: "recorded"; row: AnswerRow; stored: KStoredWork; rows: AnswerRow[]; summativeEnqueued: boolean }
+  | KAttemptReplay
+  | { kind: "closed" }
+  | { kind: "refused"; refusal: KWorkRefusal };
+
+/**
+ * One extended attempt, decided under the session row lock:
+ *   - the attempt key already names a row: the same work replays it, other
+ *     work is `key_reused`. Nothing is written twice;
+ *   - `baseRevision`, when given, must be the step's saved draft revision;
+ *   - a scored mode is stored with its verdict exactly as the original body
+ *     is. Every other mode is stored with `result = 'skipped'` (no verdict)
+ *     and `response.work.scored = false`;
+ *   - a handed-in response closes the step's draft. A deferral or an access
+ *     failure keeps it, so the learner finds the work again on the retry.
+ * The receipt is recorded with the row.
+ */
+async function persistExtendedAttempt(db: any, input: PersistExtendedInput): Promise<PersistExtendedResult> {
+  const { loaded, served, ctx, body, work, saved, digest } = input;
+  const mode = work.responseMode;
+  const scored = input.isCorrect !== null;
+  const disposition = kDispositionOf(mode);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await db.transaction(async (tx: any): Promise<PersistExtendedResult> => {
+        const locked = await lockKSession(tx, ctx.sessionId);
+        if (!locked || locked.completedAt) return { kind: "closed" };
+        const rows = await loadAnswers(tx, ctx.sessionId);
+        const replay = replayOf(rows, ctx.stepId, work.attemptKey, digest);
+        if (replay) return replay;
+        const ledger = kWorkLedgerOf(locked.agentState);
+        const draft = ledger.drafts[ctx.stepId];
+        const stepRows = rows.filter((r) => r.stepId === ctx.stepId).sort((a, b) => a.attemptNo - b.attemptNo);
+        const revisedFrom = kLinkTo(stepRows[stepRows.length - 1]);
+        if (work.baseRevision !== undefined && work.baseRevision !== (draft?.revision ?? 0)) {
+          const reason = work.baseRevision < (draft?.revision ?? 0) ? "newer_revision_saved" : "unknown_base_revision";
+          return {
+            kind: "refused",
+            refusal: {
+              status: 409,
+              body: {
+                error: "draft_conflict",
+                retryable: false,
+                reasonCode: reason,
+                current: draft ? draftView(draft) : null,
+                receipt: draft?.work ? kDraftReceipt(ctx, draft, "conflict", reason, revisedFrom) : null,
+              },
+            },
+          };
+        }
+        const attemptNo = stepRows.reduce((max, r) => Math.max(max, r.attemptNo), 0) + 1;
+        const result: KStoredResult = scored ? resultFor(served.step.phase, input.isCorrect === true, served.step.interaction) : "skipped";
+        const supported = mode === "observation" ? true : supportedFor(served, rows);
+        // An access failure is never a miss and never moves on: the learner stays on the step and answers another way.
+        const nextStepId =
+          mode === "capture_denied"
+            ? ctx.stepId
+            : nextStepAfter(loaded.projection, served, result, historyOf([...rows, { stepId: ctx.stepId } as AnswerRow], loaded.projection));
+        const now = new Date();
+        const receipt = kAttemptReceipt({
+          ctx,
+          attemptKey: work.attemptKey,
+          attemptNo,
+          digest,
+          draftRevision: work.baseRevision ?? 0,
+          revisedFrom,
+          responseMode: mode,
+          facts: {
+            phase: served.step.phase,
+            interaction: served.step.interaction,
+            result,
+            supported,
+            priorMisses: kPriorMisses(rows, ctx.stepId),
+            disposition,
+            keptUnscored: !scored && disposition === "response" && mode !== "observation",
+            observation: saved.observation?.level ?? null,
+            reviewQueued: scored && served.step.phase === "summative",
+          },
+          work: saved,
+          recordedAt: now,
+        });
+        const stored: KStoredWork = {
+          contractVersion: LEARNER_WORK_CONTRACT_VERSION,
+          attemptKey: work.attemptKey,
+          responseMode: mode,
+          scored,
+          draftRevision: work.baseRevision ?? 0,
+          value: kLearnerWorkValue(saved),
+          observation: saved.observation ?? null,
+          wireResult: scored ? result : disposition === "response" ? "recorded" : "skipped",
+          nextStepId,
+          receipt,
+        };
+        const [row] = (await tx
+          .insert(tutorKStepAnswers)
+          .values({
+            tenantId: loaded.session.tenantId,
+            learnerId: loaded.session.learnerId,
+            sessionId: ctx.sessionId,
+            planId: loaded.plan.planId,
+            planVersion: loaded.plan.planVersion,
+            stepId: ctx.stepId,
+            activityId: served.activity.id,
+            contentPackId: loaded.pack.id,
+            contentPackVersion: loaded.pack.version,
+            skillId: served.skillId,
+            phase: served.step.phase,
+            interaction: served.step.interaction,
+            attemptNo,
+            result,
+            supported,
+            response: {
+              choiceId: body.choiceId ?? null,
+              ...(body.placements ? { placements: body.placements } : {}),
+              ...(body.touchTrace ? { touchTrace: body.touchTrace } : {}),
+              work: stored,
+            },
+            responseDigest: digest,
+            answeredAt: now,
+          })
+          .returning()) as AnswerRow[];
+        let summativeEnqueued = false;
+        if (scored && served.step.phase === "summative") {
+          summativeEnqueued = await enqueueSummative(tx, {
+            loaded,
+            served,
+            body,
+            isCorrect: input.isCorrect === true,
+            answeredAt: now,
+            attemptNo,
+            correlationId: input.correlationId,
+          });
+        }
+        if (disposition === "response" && draft?.work) {
+          ledger.drafts[ctx.stepId] = {
+            revision: draft.revision,
+            savedAt: now.toISOString(),
+            taskId: draft.taskId,
+            taskVersion: draft.taskVersion,
+            closed: { reason: "submitted", at: now.toISOString() },
+          };
+          await tx.update(tutorSessions).set({ agentState: withKWorkLedger(locked.agentState, ledger) }).where(eq(tutorSessions.id, ctx.sessionId));
+        }
+        return { kind: "recorded", row: row!, stored, rows: [...rows, row!], summativeEnqueued };
+      });
+    } catch (err) {
+      if (isUniqueViolation(err)) continue; // a concurrent attempt took this number
       throw err;
     }
   }
@@ -502,12 +868,78 @@ function supportedFor(served: KServedStep, rows: AnswerRow[]): boolean {
   return rows.some((r) => r.skillId === served.skillId && r.phase === "reteach");
 }
 
+/* --------------------------- saved work (resume) --------------------------- */
+
+/**
+ * The step a resumed session continues at: the server's own routing after
+ * the last recorded row (an extended row keeps the step it routed to).
+ * Null once the last step was answered; the first step when nothing was.
+ */
+function resumeStepOf(loaded: LoadedKLesson, rows: AnswerRow[]): string | null {
+  const first = loaded.projection.sequence[0]?.step.stepId ?? null;
+  const last = rows[rows.length - 1];
+  if (!last) return first;
+  const stored = kStoredWorkOf(last);
+  if (stored) return stored.nextStepId;
+  const served = loaded.projection.byId.get(last.stepId);
+  if (!served) return first;
+  return nextStepAfter(loaded.projection, served, last.result as KStoredResult, historyOf(rows, loaded.projection));
+}
+
+/** The latest attempt row of each step. */
+function latestByStep(rows: AnswerRow[]): Map<string, AnswerRow> {
+  const latest = new Map<string, AnswerRow>();
+  for (const row of rows) {
+    const seen = latest.get(row.stepId);
+    if (!seen || row.attemptNo > seen.attemptNo) latest.set(row.stepId, row);
+  }
+  return latest;
+}
+
+/**
+ * The `work` block of the step projection, for an exact resume on any
+ * device: where to continue, each step's saved draft with its receipt
+ * (`draft`, or `conflict` when it was saved against another task version;
+ * a conflicting draft is returned, never applied silently) and the receipt
+ * of each step's latest attempt. Read from the session row and the attempt
+ * rows; nothing is re-scored.
+ */
+function workView(loaded: LoadedKLesson, rows: AnswerRow[]) {
+  const ledger = kWorkLedgerOf(loaded.session.agentState);
+  const latest = latestByStep(rows);
+  const receipts: Record<string, unknown> = {};
+  for (const [stepId, row] of latest) receipts[stepId] = kReceiptOfRow(row, rows);
+  const drafts: Record<string, unknown> = {};
+  for (const [stepId, record] of Object.entries(ledger.drafts)) {
+    const served = loaded.projection.byId.get(stepId);
+    const stale = !served || record.taskId !== served.activity.id || record.taskVersion !== loaded.plan.planVersion;
+    drafts[stepId] = {
+      ...draftView(record),
+      receipt: record.work
+        ? kDraftReceipt({ sessionId: loaded.session.id, stepId }, record, stale ? "conflict" : "draft", stale ? "stale_task_binding" : null, kLinkTo(latest.get(stepId)))
+        : null,
+    };
+  }
+  return {
+    contractVersion: LEARNER_WORK_CONTRACT_VERSION,
+    resumeStepId: resumeStepOf(loaded, rows),
+    responseModes: K_MODES_BY_INTERACTION,
+    drafts,
+    receipts,
+  };
+}
+
+/** Every attempt's receipt, oldest first (the completion and receipt reads). */
+function workReceipts(rows: AnswerRow[]) {
+  return { contractVersion: LEARNER_WORK_CONTRACT_VERSION, receipts: rows.map((row) => kReceiptOfRow(row, rows)) };
+}
+
 /* -------------------------- observations (complete) -------------------------- */
 
 function observationsOf(loaded: LoadedKLesson, rows: AnswerRow[]): SegmentObservationInput[] {
   const out: SegmentObservationInput[] = [];
   for (const row of rows) {
-    if (row.result === "skipped" || NON_EVIDENCE_INTERACTIONS.has(row.interaction)) continue;
+    if (row.result === "skipped" || NON_EVIDENCE_INTERACTIONS.has(row.interaction) || kRowIsUnscored(row)) continue;
     const served = loaded.projection.byId.get(row.stepId);
     if (!served) continue;
     const mode = served.responseMode ? RESPONSE_MODE_METHOD[served.responseMode] : undefined;
@@ -591,6 +1023,7 @@ export async function loadCompletedKSkills(
       skillId: tutorKStepAnswers.skillId,
       result: tutorKStepAnswers.result,
       interaction: tutorKStepAnswers.interaction,
+      response: tutorKStepAnswers.response,
     })
     .from(tutorKStepAnswers)
     .where(and(eq(tutorKStepAnswers.tenantId, scope.tenantId), eq(tutorKStepAnswers.learnerId, scope.learnerId)))) as Array<{
@@ -598,9 +1031,10 @@ export async function loadCompletedKSkills(
     skillId: string;
     result: string;
     interaction: string;
+    response: unknown;
   }>;
   for (const row of answers) {
-    if (row.result === "skipped" || NON_EVIDENCE_INTERACTIONS.has(row.interaction)) continue;
+    if (row.result === "skipped" || NON_EVIDENCE_INTERACTIONS.has(row.interaction) || kRowIsUnscored(row)) continue;
     const at = completedBySession.get(row.sessionId);
     if (at === undefined || !objectiveBySession.get(row.sessionId)?.has(row.skillId)) continue;
     if ((out.get(row.skillId) ?? -Infinity) < at) out.set(row.skillId, at);
@@ -613,6 +1047,7 @@ export async function loadCompletedKSkills(
 export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLessonRouteDeps = {}): void {
   const fetchBrain = deps.fetchBrainContext ?? ((learnerId: string) => fetchBrainContextDetailedShared(learnerId));
   const lessonShellGate = deps.lessonShellGate ?? ((input: { tenantId: string; learnerId: string; tutorKey: string }) => readKLessonShellGate(db, input));
+  const speechEvalClient = deps.speechEvalClient ?? httpKSpeechEvalClient();
 
   /**
    * The band resolution the agent open performs (canonical context →
@@ -962,7 +1397,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
         ...(ignoredOverrides.length > 0 ? { ignoredClientOverrides: ignoredOverrides } : {}),
       },
     });
-    return stepsResponse(loaded, { supportProfile: kSupportProfile(resolved.requiredAccommodations) });
+    return stepsResponse(loaded, { supportProfile: kSupportProfile(resolved.requiredAccommodations), work: workView(loaded, []) });
   });
 
   async function closeUnplannedSession(sessionId: string): Promise<void> {
@@ -1005,7 +1440,10 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const lookup = await lookupGoverningProfile(db, { tenantId: loaded.session.tenantId, learnerId: loaded.session.learnerId });
     const refusal = refusalForLookup(lookup);
     if (refusal) return reply.code(refusal.status).send(refusal.body);
-    return stepsResponse(loaded, { supportProfile: kSupportProfile(lookup.status === "approved" ? lookup.requiredAccommodations : []) });
+    return stepsResponse(loaded, {
+      supportProfile: kSupportProfile(lookup.status === "approved" ? lookup.requiredAccommodations : []),
+      work: workView(loaded, await loadAnswers(db, sessionId)),
+    });
   });
 
   app.post<{
@@ -1054,7 +1492,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
   app.post("/api/tutor/k-lessons/:sessionId/steps/:stepId/answer", async (request, reply) => {
     const { sessionId, stepId } = request.params as { sessionId: string; stepId: string };
     const parsed = parseAnswerBody(request.body);
-    if (!parsed.ok) return reply.code(400).send({ error: parsed.error });
+    if (!parsed.ok) return reply.code(400).send({ error: parsed.error, ...(parsed.issues ? { issues: parsed.issues } : {}) });
     const loaded = await openLesson(request, reply, sessionId);
     if (!loaded) return;
     const served = loaded.projection.byId.get(stepId);
@@ -1065,6 +1503,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
         current: { taskId: served.activity.id, taskVersion: loaded.plan.planVersion },
       });
     }
+    if (parsed.work) return answerExtended(request, reply, loaded, served, parsed.body, parsed.work);
     const score = scoreKAnswer(served, parsed.body);
     if (!score.ok) {
       return reply.code(score.code === "answer_required" ? 400 : 422).send({ error: score.code, detail: score.detail });
@@ -1101,8 +1540,186 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
         summativeReviewEnqueued: persisted.summativeEnqueued,
       },
     });
-    return { result, nextStepId };
+    return { result, nextStepId, receipt: kReceiptOfRow(persisted.row, [...rows, persisted.row]) };
   });
+
+  /** The session, step and task version an extended record is bound to. */
+  function workContext(loaded: LoadedKLesson, served: KServedStep): KWorkContext {
+    return {
+      sessionId: loaded.session.id,
+      tenantId: loaded.session.tenantId,
+      learnerId: loaded.session.learnerId,
+      stepId: served.step.stepId,
+      taskId: served.activity.id,
+      taskVersion: loaded.plan.planVersion,
+    };
+  }
+
+  /**
+   * An adult's observation is recorded for an adult caller only, the rule
+   * the K facilitator observation route already applies: a child never
+   * reports their own ladder level.
+   */
+  function observerRefusal(request: FastifyRequest, work: KWorkFields): KWorkRefusal | null {
+    if (work.responseMode !== "observation" || !isLearnerCaller(request)) return null;
+    return { status: 403, body: { error: "adult_observer_required", retryable: false } };
+  }
+
+  /**
+   * The extended answer: a response mode, work by artifact reference, an
+   * adult observation, a deferral or an access failure, bound to one
+   * attempt key. A scored mode is scored exactly as the original body is.
+   * Everything else is recorded with no verdict.
+   */
+  async function answerExtended(request: FastifyRequest, reply: FastifyReply, loaded: LoadedKLesson, served: KServedStep, body: KAnswerBody, work: KAnswerWork) {
+    const ctx = workContext(loaded, served);
+    const refusal = workGate(served, body, work, { draft: false }) ?? observerRefusal(request, work);
+    if (refusal) return reply.code(refusal.status).send(refusal.body);
+    let isCorrect: boolean | null = null;
+    if (isScoredMode(served, work.responseMode)) {
+      const score = scoreKAnswer(served, body);
+      if (!score.ok) {
+        return reply.code(score.code === "answer_required" ? 400 : 422).send({ error: score.code, detail: score.detail });
+      }
+      isCorrect = score.isCorrect;
+    }
+    const saved = savedWorkOf(body, work, callerRole(request));
+    const digest = kWorkDigest(saved);
+    const sendReplay = (replay: KAttemptReplay, rows: AnswerRow[]) => {
+      if (replay.kind === "key_reused") return reply.code(409).send({ error: "attempt_key_reused", retryable: false });
+      return reply.send({ result: replay.stored.wireResult, nextStepId: replay.stored.nextStepId, receipt: kReceiptOfRow(replay.row, rows), replayed: true });
+    };
+    // A retry of a recorded attempt replays it before anything is looked up again.
+    const before = await loadAnswers(db, ctx.sessionId);
+    const early = replayOf(before, ctx.stepId, work.attemptKey, digest);
+    if (early) return sendReplay(early, before);
+    if (saved.artifactRef) {
+      // An unconfirmed capture is a draft. It is never handed in as the learner's response.
+      if (saved.interpretation?.status !== "confirmed") {
+        return reply.code(409).send({ error: "work_interpretation_unconfirmed", retryable: false, stepId: ctx.stepId });
+      }
+      const denied = await authorizeKArtifactRef(db, ctx, saved.artifactRef, { confirmed: true, speechClient: speechEvalClient });
+      if (denied) return reply.code(denied.status).send(denied.body);
+    }
+    const outcome = await persistExtendedAttempt(db, { loaded, served, ctx, body, work, saved, digest, isCorrect, correlationId: String(request.id ?? "") });
+    if (outcome.kind === "closed") return reply.code(409).send({ error: "session_closed" });
+    if (outcome.kind === "refused") return reply.code(outcome.refusal.status).send(outcome.refusal.body);
+    if (outcome.kind !== "recorded") return sendReplay(outcome, await loadAnswers(db, ctx.sessionId));
+    const { row, stored } = outcome;
+    tutorRouteLog.logger.info(kWorkLogFields(ctx, saved, stored.receipt.work.status), "k lesson: learner work recorded");
+    await emitTutorAudit({
+      db,
+      request,
+      eventType: "TUTOR_K_STEP_ANSWERED",
+      tenantId: ctx.tenantId,
+      learnerId: ctx.learnerId,
+      sessionId: ctx.sessionId,
+      details: {
+        stepId: ctx.stepId,
+        activityId: served.activity.id,
+        phase: served.step.phase,
+        interaction: served.step.interaction,
+        attemptNo: row.attemptNo,
+        result: row.result,
+        supported: row.supported,
+        nextStepId: stored.nextStepId,
+        summativeReviewEnqueued: outcome.summativeEnqueued,
+        // Modes and statuses only: no artifact id, no digest, no learner content.
+        responseMode: stored.responseMode,
+        disposition: stored.receipt.disposition,
+        workStatus: stored.receipt.work.status,
+        countsTowardMastery: stored.receipt.work.countsTowardMastery,
+        artifactKind: stored.receipt.artifact?.kind ?? null,
+        review: stored.receipt.review,
+      },
+    });
+    return reply.send({ result: stored.wireResult, nextStepId: stored.nextStepId, receipt: stored.receipt, replayed: false });
+  }
+
+  // ── PUT /api/tutor/k-lessons/:sessionId/steps/:stepId/draft ──────────
+  //
+  // Saves the step's unsubmitted work (the latest capture by reference, its
+  // confirmation status, a half-made choice) for an exact resume. A draft is
+  // never scored, never routes and never counts; its receipt is `draft`.
+  app.put("/api/tutor/k-lessons/:sessionId/steps/:stepId/draft", async (request, reply) => {
+    const { sessionId, stepId } = request.params as { sessionId: string; stepId: string };
+    const parsed = parseDraftBody(request.body);
+    if (!parsed.ok) return reply.code(400).send({ error: parsed.error, ...(parsed.issues ? { issues: parsed.issues } : {}) });
+    if (!parsed.work) return reply.code(400).send({ error: "invalid_work", issues: [{ path: "responseMode", message: "responseMode and baseRevision are required" }] });
+    const work = parsed.work;
+    const loaded = await openLesson(request, reply, sessionId);
+    if (!loaded) return;
+    const served = loaded.projection.byId.get(stepId);
+    if (!served) return reply.code(404).send({ error: "step not found in this lesson" });
+    if (parsed.taskVersion !== loaded.plan.planVersion || parsed.taskId !== served.activity.id) {
+      return reply.code(409).send({
+        error: "SURFACE_TASK_CHANGED",
+        current: { taskId: served.activity.id, taskVersion: loaded.plan.planVersion },
+      });
+    }
+    const ctx = workContext(loaded, served);
+    const refusal = workGate(served, parsed.body, work, { draft: true }) ?? observerRefusal(request, work);
+    if (refusal) return reply.code(refusal.status).send(refusal.body);
+    const saved = savedWorkOf(parsed.body, work, callerRole(request));
+    if (saved.artifactRef) {
+      const denied = await authorizeKArtifactRef(db, ctx, saved.artifactRef, { confirmed: saved.interpretation?.status === "confirmed", speechClient: speechEvalClient });
+      if (denied) return reply.code(denied.status).send(denied.body);
+    }
+    const result = await saveDraft(ctx, work.baseRevision, saved);
+    if (result === "closed") return reply.code(409).send({ error: "session_closed" });
+    if (result.record) tutorRouteLog.logger.info({ ...kWorkLogFields(ctx, saved, "draft"), revision: result.record.revision }, "k lesson: draft saved");
+    return reply.code(result.status).send(result.body);
+  });
+
+  // ── POST /api/tutor/k-lessons/:sessionId/steps/:stepId/draft/withdraw ─
+  //
+  // The learner takes the saved draft back. The record keeps its revision
+  // and nothing else; attempts already handed in are untouched.
+  app.post("/api/tutor/k-lessons/:sessionId/steps/:stepId/draft/withdraw", async (request, reply) => {
+    const { sessionId, stepId } = request.params as { sessionId: string; stepId: string };
+    const b = (request.body ?? {}) as Record<string, unknown>;
+    const baseRevision = typeof b.baseRevision === "number" && Number.isInteger(b.baseRevision) && b.baseRevision >= 0 ? b.baseRevision : null;
+    if (typeof b.taskId !== "string" || typeof b.taskVersion !== "number" || baseRevision === null) {
+      return reply.code(400).send({ error: "taskId, taskVersion and baseRevision are required" });
+    }
+    const loaded = await openLesson(request, reply, sessionId);
+    if (!loaded) return;
+    const served = loaded.projection.byId.get(stepId);
+    if (!served) return reply.code(404).send({ error: "step not found in this lesson" });
+    if (b.taskVersion !== loaded.plan.planVersion || b.taskId !== served.activity.id) {
+      return reply.code(409).send({
+        error: "SURFACE_TASK_CHANGED",
+        current: { taskId: served.activity.id, taskVersion: loaded.plan.planVersion },
+      });
+    }
+    const ctx = workContext(loaded, served);
+    const result = await saveDraft(ctx, baseRevision, null);
+    if (result === "closed") return reply.code(409).send({ error: "session_closed" });
+    if (result.record) tutorRouteLog.logger.info({ sessionId: ctx.sessionId, stepId: ctx.stepId, revision: result.record.revision }, "k lesson: draft withdrawn");
+    return reply.code(result.status).send(result.status === 200 ? { ...result.body, withdrawn: true } : result.body);
+  });
+
+  /** One draft save (or a withdrawal, `work: null`) under the session row lock. */
+  async function saveDraft(ctx: KWorkContext, baseRevision: number, work: KSavedWork | null) {
+    return db.transaction(async (tx: any) => {
+      const locked = await lockKSession(tx, ctx.sessionId);
+      if (!locked || locked.completedAt) return "closed" as const;
+      const ledger = kWorkLedgerOf(locked.agentState);
+      const rows = await loadAnswers(tx, ctx.sessionId);
+      const result = decideKDraftSave(ctx, {
+        stored: ledger.drafts[ctx.stepId],
+        baseRevision,
+        work,
+        revisedFrom: kLinkTo(latestByStep(rows).get(ctx.stepId)),
+        now: new Date(),
+      });
+      if (result.record) {
+        ledger.drafts[ctx.stepId] = result.record;
+        await tx.update(tutorSessions).set({ agentState: withKWorkLedger(locked.agentState, ledger) }).where(eq(tutorSessions.id, ctx.sessionId));
+      }
+      return result;
+    });
+  }
 
   // ── POST /api/tutor/k-lessons/:sessionId/steps/:stepId/skip ──────────
   app.post("/api/tutor/k-lessons/:sessionId/steps/:stepId/skip", async (request, reply) => {
@@ -1151,11 +1768,16 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       audit: { receiptBackedObservations: observations.length, adultObservations: 0 },
     });
     if (!recorded.ok) return reply.code(recorded.status).send(recorded.body);
-    if (!loaded.session.completedAt) {
-      await db
-        .update(tutorSessions)
-        .set({ completedAt: new Date(), durationSeconds: Math.max(0, Math.round((Date.now() - new Date(loaded.session.startedAt).getTime()) / 1000)) })
-        .where(and(eq(tutorSessions.id, sessionId), sql`${tutorSessions.completedAt} IS NULL`));
+    // The close is decided by the row: of two completions that race, one
+    // closes the session and writes the completion audit row.
+    const closed = loaded.session.completedAt
+      ? []
+      : ((await db
+          .update(tutorSessions)
+          .set({ completedAt: new Date(), durationSeconds: Math.max(0, Math.round((Date.now() - new Date(loaded.session.startedAt).getTime()) / 1000)) })
+          .where(and(eq(tutorSessions.id, sessionId), sql`${tutorSessions.completedAt} IS NULL`))
+          .returning({ id: tutorSessions.id })) as Array<{ id: string }>);
+    if (closed.length > 0) {
       await emitTutorAudit({
         db,
         request,
@@ -1177,6 +1799,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       outcomes: outcomesOf(rows),
       delivery: deliveryView(delivery),
       outcomeRecordId: recorded.body.outcomeRecordId ?? null,
+      work: workReceipts(rows),
     };
   });
 
@@ -1194,6 +1817,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       status: session.completedAt ? "completed" : "open",
       outcomes: outcomesOf(rows),
       delivery: deliveryView(delivery),
+      work: workReceipts(rows),
     };
   });
 
@@ -1334,7 +1958,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       }
       entry.sessions.add(row.sessionId);
       if (row.phase === "transfer") entry.transferServed = true;
-      if (row.result === "skipped") continue;
+      if (row.result === "skipped" || kRowIsUnscored(row)) continue;
       entry.attempts += 1;
       const at = new Date(row.answeredAt).toISOString();
       if (!entry.lastAnsweredAt || at > entry.lastAnsweredAt) entry.lastAnsweredAt = at;

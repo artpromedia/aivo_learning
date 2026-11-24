@@ -52,11 +52,23 @@ export const tutorKStepAnswers = pgTable(
     /** Served interaction (multiple_choice | tap | drag_drop | narration | voice | draw). */
     interaction: varchar("interaction", { length: 32 }).notNull(),
     attemptNo: integer("attempt_no").notNull(),
-    /** correct | incorrect | support | skipped — the server's verdict. */
+    /**
+     * correct | incorrect | support | skipped — the server's verdict.
+     * `skipped` is also what a record WITHOUT a verdict carries: work kept by
+     * reference (a drawing, a recording), an adult observation, a deferral,
+     * an access failure. `response.work` says which it is; no reader counts
+     * a `skipped` row as an answer.
+     */
     result: varchar("result", { length: 16 }).notNull(),
     /** Guided phase, or a reteach already served for the skill in this session. */
     supported: boolean("supported").notNull().default(false),
-    /** `{ choiceId, placements, touchTrace }` — the learner's own work only. */
+    /**
+     * `{ choiceId, placements, touchTrace }` — the learner's own work only.
+     * An extended answer (`k-lesson/1` with a `responseMode`) adds `work`:
+     * the attempt key, the mode, the learner-work/v1 envelope (artifact
+     * REFERENCES only, never media), `scored`, and the receipt recorded with
+     * the row (tutor-svc lib/k-learner-work.ts `KStoredWork`).
+     */
     response: jsonb("response").notNull().default({}),
     /** SHA-256 of the canonical response JSON. */
     responseDigest: varchar("response_digest", { length: 64 }).notNull(),

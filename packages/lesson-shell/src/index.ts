@@ -53,6 +53,8 @@ export * from "./progress-evidence.js";
 export * from "./answer-receipt.js";
 // learner-work/v1: the saved / submitted work envelope and its receipt.
 export * from "./learner-work.js";
+// k-lesson/1 learner work: the kindergarten answer, draft and receipt extension.
+export * from "./k-lesson-work.js";
 // task-support@v1: word problems, sentence construction, tense/time and
 // cross-subject task-understanding support with per-dimension evidence.
 export * from "./task-support/index.js";

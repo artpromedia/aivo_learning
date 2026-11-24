@@ -708,3 +708,64 @@ the receipt until `delivered`. No new i18n keys: the stage reuses `learner.kinde
   is not in this worktree; the integrator reconciles it with S1's full client.
 - *Audit events* `TUTOR_K_LESSON_OPENED`, `TUTOR_K_STEP_ANSWERED`, `TUTOR_K_STEP_SKIPPED`, `TUTOR_K_LESSON_COMPLETED`,
   `TUTOR_K_TRY_AT_HOME_ACK` were added to `TutorAuditEventType`.
+
+### As built — C13 (K2 extension: learner work with truthful evidence status)
+
+The audit found that the K clients unlock submission on one stroke but serialize only `choiceId`, `placements` or
+`touchTrace`, so a drawing was never transmitted, and that a voice-only step could only be skipped. K2's answer contract
+stays `k-lesson/1` and gains an extended body; the original body is accepted and stored exactly as before.
+
+**Contract** (`packages/lesson-shell/src/k-lesson-work.ts`, exported from `@aivo/lesson-shell` and
+`@aivo/lesson-shell/client`; runtime `services/tutor-svc/src/lib/k-learner-work.ts`). The reference types, the
+interpretation status, the dispositions, the capture-denied reasons and the receipt are learner-work/v1's own
+(`learner-work.ts`); nothing is redefined.
+
+- `POST …/:sessionId/steps/:stepId/answer` — `{ taskId, taskVersion, choiceId?, placements?, touchTrace? }` plus, when
+  `responseMode` is named: `attemptKey` (required, `^[A-Za-z0-9_.~-]{1,128}$`), `responseMode`
+  (`choice | placements | touch | symbol | ink | voice | photo | observation | defer | capture_denied`),
+  `artifactRef` + `interpretation: { status, text: null }` (ink / voice / photo), `symbolIds` (symbol on a step
+  without choices), `observation: { level }` (the K6 ladder; adult callers only), `captureDenied: { mode, reason }`,
+  `baseRevision?`. An extended body is strict: an unknown key is `400 invalid_work`, so strokes, an SVG, audio or an
+  image cannot ride along. Answers `{ result, nextStepId, receipt, replayed }`; `result` is the scored verdict for
+  `choice` / `placements` / `touch` / a `symbol` choice, `"recorded"` for kept unscored work and observations,
+  `"skipped"` for `defer` and `capture_denied`. The original body now also returns `receipt`.
+- `PUT …/steps/:stepId/draft` — the same fields with `baseRevision` (required) instead of `attemptKey`; saves the
+  step's unsubmitted work on the session row (`tutor_sessions.agent_state.kWork.drafts[stepId]`). Never scored.
+  `{ saved, replayed, revision, savedAt, receipt }`; a stale writer gets `409 draft_conflict` with the stored draft.
+- `POST …/steps/:stepId/draft/withdraw` — `{ taskId, taskVersion, baseRevision }`; the draft's work is removed and
+  only its revision is kept.
+- `GET …/steps` and `POST …/open` gain `work: { contractVersion, resumeStepId, responseModes, drafts, receipts }`;
+  `POST …/complete` and `GET …/receipt` gain `work: { contractVersion, receipts[] }` (one per attempt).
+
+**Modes per interaction**: `multiple_choice` / `tap` → `choice`, `touch`, `symbol`, `defer`; `drag_drop` →
+`placements`, `defer`; `voice` → `voice`, `symbol`, `observation`, `defer`, `capture_denied`; `draw` → `ink`, `photo`,
+`symbol`, `observation`, `defer`, `capture_denied`; `narration` → the original empty body only. Anything else is
+`422 work_modality_unsupported` with `supportedModes`.
+
+**Rules**
+
+- Every artifact reference is authorized against the store that owns it on every save and submission (scratch-pad
+  session + artifact revision for ink, speech-eval-svc's internal attempt lookup for voice, the homework artifact
+  owner for photo): `403 work_artifact_not_authorized` for an artifact that does not exist, is another learner's or
+  tenant's, or whose scratch-pad session was deleted; `409 work_artifact_{revision,session,step,digest,version}_mismatch`;
+  `503 work_artifact_verification_unavailable` (retryable) when speech-eval-svc cannot be read.
+- An unconfirmed capture is a draft: handing it in is `409 work_interpretation_unconfirmed`.
+- One attempt key is one row. The session row is locked for every K write; a retry with the same key and work
+  replays the stored result and receipt (`replayed: true`), the key with other work is `409 attempt_key_reused`.
+- A scored mode is scored and stored exactly as the original body. Every other mode is stored with
+  `result = 'skipped'` and `response.work.scored = false`: no verdict, no reteach routing, no K3 row, no outcome
+  observation, no receipt claim, no progress-feed attempt. `capture_denied` keeps the learner on the step.
+- A handed-in response closes the step's draft; a deferral or an access failure keeps it for the retry.
+- Receipt status (`classifyLearnerWork`): `independent` only for a first-try correct answer on an unsupported
+  `independent_practice` / `transfer` step; `supported` for a guided or post-reteach correct answer, a correct retry
+  after a miss, and an adult observation; `submitted` + `adult_review_pending` for a scored summative (the receipt
+  never says whether it was right); `unassessed` for kept unscored work (`review: "available"`), narration, checks and
+  access failures; `skipped` for a deferral. A row written with the original body has no stored receipt; its receipt
+  is derived from the row's columns.
+
+**Not built here**: no K3 review row is queued for a drawing or a recording (K3's intake needs a binary
+`serverVerdict` and its reviewer screen cannot open an artifact yet), and no endpoint mints a photo reference for a
+K lesson.
+
+Tests: `packages/lesson-shell/tests/k-lesson-work.test.ts`, `services/tutor-svc/tests/c13-k-learner-work.test.ts`
+(real Postgres through the routes). No migration.

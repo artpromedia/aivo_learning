@@ -55,6 +55,8 @@ export * from "./progress-evidence.js";
 export * from "./answer-receipt.js";
 // learner-work/v1: the saved / submitted work envelope and its receipt.
 export * from "./learner-work.js";
+// k-lesson/1 learner work: the kindergarten answer, draft and receipt extension.
+export * from "./k-lesson-work.js";
 export * from "./task-support/index.js";
 // C03: the scene client/server contract, from the client-safe content-pack
 // subpaths (never the content-pack root).
