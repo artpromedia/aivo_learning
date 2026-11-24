@@ -119,6 +119,9 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
     const draft = task.action === "draft";
     const theme = cursor.stage === "fresh" ? model.themes?.find((item) => item.interest === cursor.theme) ?? model.themes?.find((item) => item.interest === "plain") : undefined;
     const draftKey = `${task.id}:${theme?.interest ?? "plain"}`;
+    const seed = theme?.seed ?? task.draftSeed ?? "";
+    const draftText = cursor.drafts[draftKey] ?? seed;
+    const hasLearnerWork = draftText.trim() !== "" && draftText !== seed;
     const checklist = theme?.checklist ?? task.state.board?.checklist ?? [];
     const hint = fails > 0 ? task.hints[Math.min(fails - 1, task.hints.length - 1)] : undefined;
     return <View style={s.wrap} testID={`teaching-studio-${cursor.stage}-${task.id}`}>
@@ -128,7 +131,7 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
       {task.state ? <SageSceneViewNative kind={model.kind} state={theme?.state ?? task.state} large={large} /> : null}
       {draft ? <View style={s.card} testID="teaching-draft-panel">
         <Text style={[s.body, large && s.largeBody]}>{sage("draftLabel")}</Text>
-        <TextInput multiline textAlignVertical="top" accessibilityLabel={sage("draftLabel")} testID="teaching-draft-input" style={[s.draft, large && s.largeBody]} maxLength={4000} value={cursor.drafts[draftKey] ?? theme?.seed ?? task.draftSeed ?? ""} onChangeText={(text) => setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: text } }))} />
+        <TextInput multiline textAlignVertical="top" accessibilityLabel={sage("draftLabel")} testID="teaching-draft-input" style={[s.draft, large && s.largeBody]} maxLength={4000} value={draftText} onChangeText={(text) => setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: text } }))} />
         <Text style={s.meta}>{sage("localDraftNote")}</Text>
         <Text style={s.body} accessibilityRole="header">{sage("draftChecklist")}</Text>
         <View style={s.card} testID="teaching-draft-checklist">{checklist.map((item, i) => <Text key={i} style={[s.body, large && s.largeBody]}>{item}</Text>)}</View>
@@ -143,7 +146,7 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
       </Pressable>)}
       {!draft && choice !== null ? <Text style={s.right} accessibilityLiveRegion="polite" testID="teaching-guided-right">{task.right} {t("practiceNote")}</Text> : !draft && hint ? <Text style={s.hint} accessibilityLiveRegion="polite" testID="teaching-hint">{hint}</Text> : null}
       <View style={s.row}>
-        <Button primary label={t("next")} disabled={!draft && choice === null} onPress={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")} testID="teaching-guided-next" />
+        <Button primary label={t("next")} disabled={draft ? !hasLearnerWork : choice === null} onPress={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")} testID="teaching-guided-next" />
         <Button label={t("skipTogether")} onPress={() => setStage("done")} />
       </View>
     </View>;

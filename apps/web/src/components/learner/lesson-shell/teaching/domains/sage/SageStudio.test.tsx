@@ -22,8 +22,9 @@ it("does not evaluate a fresh practice draft", () => {
     Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!.call(input, "");
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  act(() => (host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement).click());
-  expect(host.querySelector('[data-testid="teaching-studio"]')?.getAttribute("data-stage")).toBe("done");
+  const next = host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement;
+  expect(next.disabled).toBe(true);
+  expect(host.querySelector('[data-testid="teaching-studio"]')?.getAttribute("data-stage")).toBe("fresh");
   expect(onTeachingEvent).not.toHaveBeenCalled();
 });
 
@@ -73,8 +74,13 @@ it.each(cases)("renders %s %s through guided, repair and fresh without scoring",
   click("teaching-claim-no");
   click("teaching-reteach");
   click("teaching-your-turn");
-  if (model.misconception.fresh.action === "draft") expect(host.querySelector('[data-testid="teaching-draft-input"]')).not.toBeNull();
-  else click(`teaching-choice-${model.misconception.fresh.correct}`);
+  if (model.misconception.fresh.action === "draft") {
+    const input = host.querySelector('[data-testid="teaching-draft-input"]') as HTMLTextAreaElement;
+    act(() => {
+      Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!.call(input, "A learner-authored idea.");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  } else click(`teaching-choice-${model.misconception.fresh.correct}`);
   click("teaching-guided-next");
   expect(props.onDone).not.toHaveBeenCalled();
   click("teaching-done");

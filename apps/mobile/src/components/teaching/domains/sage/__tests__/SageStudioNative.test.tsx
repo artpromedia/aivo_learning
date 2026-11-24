@@ -38,7 +38,8 @@ it("does not evaluate a fresh practice draft", () => {
   </TeachingTelemetryProvider>);
   fireEvent.changeText(api.getByTestId("teaching-draft-input"), "");
   fireEvent.press(api.getByTestId("teaching-guided-next"));
-  expect(api.getByTestId("teaching-studio-done")).toBeTruthy();
+  expect(api.getByTestId("teaching-guided-next").props.accessibilityState.disabled).toBe(true);
+  expect(api.queryByTestId(/teaching-studio-done/)).toBeNull();
   expect(onTeachingEvent).not.toHaveBeenCalled();
 });
 
@@ -90,7 +91,7 @@ it.each(cases)("%s %s models, guides, repairs and continues only on Done", (kind
   fireEvent.press(api.getByTestId("teaching-claim-no"));
   fireEvent.press(api.getByTestId("teaching-reteach"));
   fireEvent.press(api.getByTestId("teaching-your-turn"));
-  if (model.misconception.fresh.action === "draft") expect(api.getByTestId("teaching-draft-input")).toBeTruthy();
+  if (model.misconception.fresh.action === "draft") fireEvent.changeText(api.getByTestId("teaching-draft-input"), "A learner-authored idea.");
   else fireEvent.press(api.getByTestId(`teaching-choice-${model.misconception.fresh.correct}`));
   fireEvent.press(api.getByTestId("teaching-guided-next"));
   expect(onDone).not.toHaveBeenCalled();
