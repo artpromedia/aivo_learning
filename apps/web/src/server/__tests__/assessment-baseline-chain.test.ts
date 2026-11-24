@@ -15,7 +15,8 @@ import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
 import * as s from "../db/schema";
 import { EVENTS, type AssessmentBaselineCompletedPayload, type AivoEvent } from "../events/types";
-import { dispatchLocal, _resetSubscribers } from "../events/bus";
+import { bridgeFromTransport, dispatchLocal, _resetSubscribers } from "../events/bus";
+import { createInMemoryTransport, subjectFor } from "../events/transport";
 import {
   publishBaselineCompleted,
   registerBaselineCompletedConsumer,
@@ -152,6 +153,48 @@ describe("assessment.baseline.completed chain", () => {
       .from(s.eventConsumerOffsets)
       .where(eq(s.eventConsumerOffsets.consumerId, "assessment-baseline-readiness"));
     expect(offsets).toHaveLength(1);
+  });
+
+  it("the server-scored finalize's spine frame (assessment-svc) reaches the consumer through the transport bridge exactly once", async () => {
+    // The production producer since the client-scored route was retired:
+    // assessment-svc's outbox drain publishes this frame (its
+    // services/durable-events.ts durableEventFrame) on
+    // aivo.events.assessment.baseline.completed. The id is its outbox row id.
+    registerBaselineCompletedConsumer();
+    const transport = createInMemoryTransport({ contract: "jetstream" });
+    await bridgeFromTransport(db, transport);
+    const frame = {
+      id: "0b8f7a9e-2c51-4d1e-9a51-6f0b6c1d2e3f",
+      type: EVENTS.ASSESSMENT_BASELINE_COMPLETED,
+      tenantId: T,
+      learnerId: LEARNER,
+      subjectId: LEARNER,
+      source: "assessment-svc",
+      payload: {
+        learnerId: LEARNER,
+        baselineId: "7c1d3e5f-0000-4000-8000-000000000001",
+        score: 7,
+        total: 12,
+        domainScores: { reading: 3, math: 4 },
+        functioningLevel: "STANDARD",
+      },
+      idempotencyKey: "assessment_baseline_completed:7c1d3e5f-0000-4000-8000-000000000001",
+      correlationId: null,
+      occurredAt: "2026-11-24T00:00:00.000Z",
+      at: "2026-11-24T00:00:00.000Z",
+    };
+    const data = new TextEncoder().encode(JSON.stringify(frame));
+    // A broker redelivery of the same frame is a no-op.
+    await transport.publish(subjectFor(EVENTS.ASSESSMENT_BASELINE_COMPLETED), data);
+    await transport.publish(subjectFor(EVENTS.ASSESSMENT_BASELINE_COMPLETED), data);
+
+    const audits = await baselineAudits();
+    expect(audits).toHaveLength(1);
+    expect((audits[0].details as { baselineId?: string }).baselineId).toBe(frame.payload.baselineId);
+    const traces = await readinessTraces();
+    expect(traces).toHaveLength(1);
+    expect(traces[0].sourceEventIds).toEqual([frame.id]);
+    expect((traces[0].signal as { detail?: string }).detail).toBe("7/12 (58%)");
   });
 });
 

@@ -1,5 +1,6 @@
 import { preparationStart } from "./prelearner-store.js";
 import { scopePreparationPolicy } from "./prelearner-policy.js";
+import { baselineCompletedPayload, enqueueBaselineCompleted } from "./baseline-completed-event.js";
 /**
  * Idempotent adaptive-baseline finalization — ONE implementation with two
  * callers: the authenticated POST /api/baseline/:learnerId/finalize route
@@ -1219,6 +1220,27 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         audience: "brain-svc",
         targetPath: BRAIN_READINESS_RECHECK_PATH,
         idempotencyKey: `baseline_finalized:${row.id}`,
+      });
+      // 7b') assessment.baseline.completed on the web event spine — atomic
+      // with finalization and idempotent on the session id (a finalize that
+      // lost the race replays above and never reaches here). The retired web
+      // POST /api/learners/:id/baseline was its only publisher; the
+      // server-scored completion is now the one source. Scored from the same
+      // LOCKED answers the placement was computed from.
+      await enqueueBaselineCompleted(tx, {
+        tenantId: learner.tenantId ?? null,
+        payload: baselineCompletedPayload({
+          learnerId: learner.id,
+          sessionId: row.id,
+          answers: session.run?.state?.administered ?? [],
+          itemFor: (itemId) => {
+            const bankItem = resolveSnapshotItem(snapshot, itemId);
+            return bankItem
+              ? { subjectId: bankItem.baseline.subjectId ?? null, role: bankItem.role ?? null }
+              : undefined;
+          },
+          functioningLevel: learner.functioningLevel,
+        }),
       });
 
       // 7c) Audit event (rides in the txn so it's atomic with completion).

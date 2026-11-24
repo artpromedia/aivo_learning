@@ -16,6 +16,12 @@
  */
 import type { OutboxDeliveryRow, OutboxDeliveryResult } from "@aivo/db";
 import { callInternalService } from "@aivo/security";
+import {
+  SPINE_SUBJECT_PREFIX,
+  durableEventFrame,
+  publishDurableEvent,
+  type DurableEventConnect,
+} from "./durable-events.js";
 
 /**
  * IX04: integration-svc's LMS activity intake base URL, read per delivery.
@@ -30,7 +36,26 @@ export function integrationSvcBaseUrl(): string | null {
 
 export async function deliverAssessmentOutboxRow(
   row: OutboxDeliveryRow,
+  opts: { connect?: DurableEventConnect } = {},
 ): Promise<OutboxDeliveryResult> {
+  // Web event-spine rows (audience "jetstream:aivo.events.<type>", e.g.
+  // assessment.baseline.completed from the baseline finalize): the spine's
+  // own envelope, published with a persisted JetStream PubAck so the web
+  // BFF's durable consumers receive it. No broker, stream or ack → retryable;
+  // the outbox backoff owns the retry and nothing is dropped.
+  if (row.audience.startsWith(`jetstream:${SPINE_SUBJECT_PREFIX}`)) {
+    const subject = row.audience.slice("jetstream:".length);
+    try {
+      await publishDurableEvent(subject, durableEventFrame(row), row.idempotencyKey, opts.connect);
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        retryable: true,
+      };
+    }
+  }
   // Bus-only rows (audience "jetstream:<subject>" — the mandatory
   // assessment.item.source_served provenance events, ADR 0014 Decision 5):
   // publish the payload to the realtime bus instead of an HTTP service call.

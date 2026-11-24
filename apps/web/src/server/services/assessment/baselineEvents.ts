@@ -5,8 +5,13 @@
  * pre-build evidence for the Brain Clone (services/brain/readiness.ts treats a complete learner baseline
  * as one of the gating inputs). This module:
  *
- *   • publishBaselineCompleted — emits the typed ASSESSMENT_BASELINE_COMPLETED signal on the spine at the
- *     baseline-completion seam (the /api/learners/:id/baseline route), persisting it to event_log.
+ *   • publishBaselineCompleted — emits the typed ASSESSMENT_BASELINE_COMPLETED signal on the spine,
+ *     persisting it to event_log. Its production caller, the client-scored POST
+ *     /api/learners/:id/baseline, is retired (410 BASELINE_ROUTE_RETIRED); the production producer is
+ *     now assessment-svc's server-scored finalize (services/assessment-svc/src/services/
+ *     baseline-completed-event.ts), which publishes the same payload on the spine subject
+ *     aivo.events.assessment.baseline.completed in this spine's envelope through its transactional
+ *     outbox. bridgeFromTransport hands it to the consumer below unchanged.
  *   • registerBaselineCompletedConsumer — a DURABLE, idempotent consumer ("assessment-baseline-readiness")
  *     that, on completion, (1) writes a FERPA audit entry and (2) advances the learner toward Brain-clone
  *     readiness by recording a unified decision trace (the real existing readiness/decision seam — see

@@ -36,6 +36,7 @@
  */
 import {preparationStart,type PreparedStart} from "./prelearner-store.js";
 import {assertConsentForCollection} from "./baseline-run-state.js";
+import { baselineCompletedPayload, enqueueBaselineCompleted } from "./baseline-completed-event.js";
 import { and, eq, sql } from "drizzle-orm";
 import { adaptiveBaselineSessions, learners, enqueueAdaptiveEvent } from "@aivo/db";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
@@ -251,6 +252,19 @@ export async function completePrekObservationalBaseline(
           idempotencyKey: `${eventType}:${session.id}`,
         });
       }
+      // The completed (observational) baseline on the web event spine, atomic
+      // with the completion: nothing was scored, so score/total are 0 — the
+      // honest PreK interim, never a measured result.
+      await enqueueBaselineCompleted(tx, {
+        tenantId: learner.tenantId ?? null,
+        payload: baselineCompletedPayload({
+          learnerId: learner.id,
+          sessionId: session.id,
+          answers: [],
+          itemFor: () => undefined,
+          functioningLevel: learner.functioningLevel,
+        }),
+      });
       return { sessionId: session.id, prekObservation: summary, resumed:false };
     },
   );

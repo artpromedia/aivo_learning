@@ -2014,7 +2014,8 @@
       "acceptance": {
         "baseline-transactional-finalize-and-idempotency": [
           "test/baseline-finalize-e2e.test.ts",
-          "test/baseline-measurement-persistence.test.ts"
+          "test/baseline-measurement-persistence.test.ts",
+          "test/baseline-completed-event.test.ts"
         ],
         "one-in-progress-discovery-bundle": [
           "test/baseline-one-in-progress.test.ts"
@@ -2105,6 +2106,10 @@
         {
           "file": "test/baseline-bank-insufficient.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "test/baseline-completed-event.test.ts",
+          "minCases": 9
         },
         {
           "file": "test/baseline-finalization-state.test.ts",

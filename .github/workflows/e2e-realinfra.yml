@@ -88,10 +88,22 @@ jobs:
         working-directory: e2e
         run: npm install --no-audit --no-fund
 
+      # The event chain starts where a baseline really completes: the spec
+      # boots the REAL assessment-svc (+ family, data-governance and comms,
+      # e2e/utils/baseline-stack; no Python brain-svc) against the compose
+      # Postgres and drives a server-scored start → respond → finalize. The
+      # launcher migrates the database and imports the bank itself;
+      # data-governance-svc resolves @aivo/audit-svc through its dist even
+      # under tsx, and a fresh checkout has none (same step as
+      # e2e/baseline-readiness/scripts/run.sh).
+      - name: Build the runtime dist the baseline stack imports
+        run: pnpm --filter "@aivo/audit-svc..." build
+
       # Memory (7.9 GB, 2-core runner). Playwright's webServer here is
       # e2e/playwright.config.ts's default, `next dev --turbopack` with a
-      # 6144 MB heap, beside the Postgres and NATS containers. No peak was
-      # recorded for it. The step prints memory before and after, the peak of
+      # 6144 MB heap, beside the Postgres and NATS containers and the
+      # spec's baseline-stack process (four Fastify apps under tsx). No peak
+      # was recorded for it. The step prints memory before and after, the peak of
       # its largest process (the dev server is Playwright's child) and a
       # sample every 15 s, so a runner lost mid-step still leaves its last
       # numbers in the log; the same telemetry as ci.yml infra-integration's
@@ -101,6 +113,9 @@ jobs:
         env:
           CI: "1"
           E2E_REALINFRA: "1"
+          # The baseline stack's own database on the compose Postgres
+          # (auto-created and migrated by the launcher).
+          E2E_BASELINE_DATABASE_URL: postgresql://aivo:aivo@127.0.0.1:55433/aivo_e2e_event_chain
         run: |
           set -uo pipefail
           free -m

@@ -240,8 +240,15 @@ async function main() {
 
   // brain-svc (real Python app, its own venv): S27/S28 run against the
   // production internal-recheck route + clone gates.
-  const brainChild = await startBrainSvc();
-  console.log(`[baseline-stack] brain-svc listening on ${BRAIN_PORT}`);
+  // E2E_SKIP_BRAIN_SVC=1 (the real-infra event-chain spec, which needs only
+  // assessment-svc's finalize + outbox drain): no Python venv is required and
+  // brain-svc rows simply stay queued (BRAIN_SVC_URL answers nothing).
+  const brainChild = process.env.E2E_SKIP_BRAIN_SVC === "1" ? null : await startBrainSvc();
+  console.log(
+    brainChild
+      ? `[baseline-stack] brain-svc listening on ${BRAIN_PORT}`
+      : "[baseline-stack] brain-svc not started (E2E_SKIP_BRAIN_SVC=1)",
+  );
 
   // IX02: the ai-svc double must exist (and AI_SVC_URL point at it) BEFORE
   // learning-svc loads — its content-generator reads the URL at module load.
@@ -597,7 +604,7 @@ async function main() {
     try {
       sidecar.close();
       aiStub?.close();
-      brainChild.kill("SIGTERM");
+      brainChild?.kill("SIGTERM");
       await Promise.allSettled([
         assessmentApp.close(),
         familyApp.close(),

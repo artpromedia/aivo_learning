@@ -241,10 +241,14 @@ async function start() {
   // and dead-letter — fleet-safe via the shared advisory-lock scheduler
   // (same pattern as learning-svc). Started when EITHER downstream is
   // configured; rows for an unconfigured audience stay durably queued.
-  // IX04: INTEGRATION_SVC_URL (LMS activity events) also starts it.
+  // IX04: INTEGRATION_SVC_URL (LMS activity events) also starts it, and so
+  // does NATS_URL (event-spine rows such as assessment.baseline.completed).
   if (
     process.env.NODE_ENV !== "test" &&
-    (process.env.BRAIN_SVC_URL || process.env.COMMS_SVC_URL || process.env.INTEGRATION_SVC_URL)
+    (process.env.BRAIN_SVC_URL ||
+      process.env.COMMS_SVC_URL ||
+      process.env.INTEGRATION_SVC_URL ||
+      process.env.NATS_URL)
   ) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const dbAny = db as any;

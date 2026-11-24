@@ -99,6 +99,14 @@ export interface StartBaselineStackOptions {
   aiStub?: boolean;
   /** Extra env for the launcher (deterministic scenario knobs). */
   extraEnv?: Record<string, string>;
+  /** Boot the Python brain-svc (default true; it needs services/brain-svc/.venv). */
+  brain?: boolean;
+  /**
+   * A REAL broker for assessment-svc's outbox drain (the real-infra
+   * event-chain spec): event-spine rows publish to it with a JetStream
+   * PubAck. Unset, NATS_URL is cleared and those rows stay queued.
+   */
+  natsUrl?: string;
 }
 
 export async function startBaselineStack(
@@ -167,6 +175,8 @@ export async function startBaselineStack(
   // launcher sets its OWN loopback AI_SVC_URL after this is cleared.
   delete env.AI_SVC_URL;
   delete env.NATS_URL;
+  if (options.natsUrl) env.NATS_URL = options.natsUrl;
+  if (options.brain === false) env.E2E_SKIP_BRAIN_SVC = "1";
 
   const logs: string[] = [];
   const child: ChildProcess = spawn(tsxBin, [launcher], {
