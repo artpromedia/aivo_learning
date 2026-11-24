@@ -49,6 +49,7 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
   });
   const [playing, setPlaying] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
+  const [draftUndo, setDraftUndo] = React.useState<Record<string, string>>({});
   const [choice, setChoice] = React.useState<number | null>(null);
   const [fails, setFails] = React.useState(0);
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
@@ -137,7 +138,11 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
       {draft && model.themes && <div className="flex flex-wrap gap-2">{model.themes.filter((item) => item.interest === "plain" || item.interest === interestSlug).map((item) => <button key={item.interest} type="button" className={button} style={buttonStyle} data-testid={`teaching-theme-${item.interest}`} aria-pressed={theme?.interest === item.interest} onClick={() => setCursor((current) => ({ ...current, theme: item.interest }))}>{item.interest === "plain" ? t("usePlain") : `${t("fromInterests")}: ${item.topic}`}</button>)}</div>}
       {task.state && <SageSceneView kind={model.kind} state={theme?.state ?? task.state} reducedMotion={reducedMotion} largeText={largeText} />}
       {draft ? <div className="space-y-3" data-testid="teaching-draft-panel">
-        <label className="block space-y-2 font-bold">{sage("draftLabel")}<textarea data-testid="teaching-draft-input" aria-label={sage("draftLabel")} className={cn("min-h-44 w-full rounded-lg border-2 border-current bg-card p-3 font-body text-ink", FOCUS_RING)} maxLength={4000} value={draftText} onChange={(event) => { const text = event.target.value; setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: text } })); }} /></label>
+        <label className="block space-y-2 font-bold">{sage("draftLabel")}<textarea data-testid="teaching-draft-input" aria-label={sage("draftLabel")} className={cn("min-h-44 w-full rounded-lg border-2 border-current bg-card p-3 font-body text-ink", FOCUS_RING)} maxLength={4000} value={draftText} onChange={(event) => { const text = event.target.value; setDraftUndo((current) => ({ ...current, [draftKey]: draftText })); setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: text } })); }} /></label>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={button} style={buttonStyle} data-testid="teaching-draft-undo" disabled={draftUndo[draftKey] === undefined} onClick={() => { const previous = draftUndo[draftKey]; setDraftUndo((current) => { const next = { ...current }; delete next[draftKey]; return next; }); setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: previous } })); }}>{sage("undoDraft")}</button>
+        </div>
+        {!hasLearnerWork ? <p role="status" data-testid="teaching-draft-needs-change">{sage("draftNeedsChange")}</p> : null}
         <p className="text-sm">{sage("localDraftNote")}</p>
         <h3 className="font-bold">{sage("draftChecklist")}</h3>
         <ul className="list-disc space-y-2 pl-5" data-testid="teaching-draft-checklist">{checklist.map((item, i) => <li key={i}>{item}</li>)}</ul>
@@ -156,7 +161,12 @@ export function SageStudio({ segment, tutor, largeText, reducedMotion: reducedPr
       {!draft && choice === null && fails > 0 && task.hints[fails - 1] && <p role="status" className="rounded-lg bg-teaching-hint-bg px-4 py-3 font-bold text-teaching-hint-fg" data-testid="teaching-hint">{task.hints[fails - 1]}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={cn("min-h-[52px] rounded-lg px-7 font-heading text-base font-bold text-action-fg", FOCUS_RING)} style={PRIMARY_CTA_STYLE} disabled={draft ? !hasLearnerWork : choice === null} data-testid="teaching-guided-next" onClick={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")}>{t("next")}</button>
-        <button type="button" className={button} style={buttonStyle} onClick={() => setStage("done")}>{t("skipTogether")}</button>
+        {draft ? (
+          <>
+            <button type="button" className={button} style={buttonStyle} data-testid="teaching-skip-draft" onClick={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage }); setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done"); }}>{sage("skipDraft")}</button>
+            <button type="button" className={button} style={buttonStyle} data-testid="teaching-paper-draft" onClick={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage }); setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done"); }}>{sage("paperDraft")}</button>
+          </>
+        ) : <button type="button" className={button} style={buttonStyle} onClick={() => setStage("done")}>{t("skipTogether")}</button>}
       </div>
     </section>;
   }

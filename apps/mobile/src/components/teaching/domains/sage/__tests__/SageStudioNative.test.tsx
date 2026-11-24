@@ -39,6 +39,7 @@ it("does not evaluate a fresh practice draft", () => {
   fireEvent.changeText(api.getByTestId("teaching-draft-input"), "");
   fireEvent.press(api.getByTestId("teaching-guided-next"));
   expect(api.getByTestId("teaching-guided-next").props.accessibilityState.disabled).toBe(true);
+  expect(api.getByTestId("teaching-draft-needs-change")).toBeTruthy();
   expect(api.queryByTestId(/teaching-studio-done/)).toBeNull();
   expect(onTeachingEvent).not.toHaveBeenCalled();
 });
@@ -114,6 +115,36 @@ it.each(cases.slice(-4))("restores empty and authored %s drafts from the session
   fireEvent.changeText(api.getByTestId("teaching-draft-input"), "My words stay in my draft."); api.unmount(); api = render(<SageStudioNative {...props} />);
   expect(api.getByTestId("teaching-draft-input").props.value).toBe("My words stay in my draft.");
   expect(onDone).not.toHaveBeenCalled(); press("teaching-guided-next"); press("teaching-done"); expect(onDone).toHaveBeenCalledTimes(1);
+});
+
+it("requires changed learner text, accepts punctuation, and undoes to an empty draft", () => {
+  const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "edit_conventions" }, { segmentId: "draft-undo" })!;
+  const model = sageModel(segment);
+  const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage: "fresh", beat: 0 }} onDone={() => {}} />);
+  const input = () => api.getByTestId("teaching-draft-input");
+  const next = () => api.getByTestId("teaching-guided-next");
+  const seed = model.misconception.fresh.draftSeed;
+  expect(input().props.value).toBe(seed);
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  expect(api.getByTestId("teaching-draft-needs-change")).toBeTruthy();
+  fireEvent.changeText(input(), "");
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  fireEvent.changeText(input(), `${seed}.`);
+  expect(next().props.accessibilityState.disabled).toBe(false);
+  fireEvent.press(api.getByTestId("teaching-draft-undo"));
+  expect(input().props.value).toBe("");
+  expect(next().props.accessibilityState.disabled).toBe(true);
+  fireEvent.changeText(input(), "x");
+  expect(next().props.accessibilityState.disabled).toBe(false);
+});
+
+it.each(["teaching-skip-draft", "teaching-paper-draft"])("%s explicitly skips a draft", (testID) => {
+  const segment = generateSageSegment({ kind: "revision_lab", family: "WRITE-12", mode: "edit_conventions" }, { segmentId: testID })!;
+  const onDone = jest.fn();
+  const api = render(<SageStudioNative segment={segment} tutorName="Sage" tutorColor="purple" large={false} awaitingNext={false} initialCursor={{ stage: "fresh", beat: 0 }} onDone={onDone} />);
+  fireEvent.press(api.getByTestId(testID));
+  expect(api.getByTestId("teaching-studio-done")).toBeTruthy();
+  expect(onDone).not.toHaveBeenCalled();
 });
 
 it("changes only the fresh topic and restores each plain or interest draft independently", () => {

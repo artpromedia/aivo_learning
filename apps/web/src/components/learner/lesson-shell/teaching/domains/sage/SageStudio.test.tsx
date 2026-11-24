@@ -24,6 +24,7 @@ it("does not evaluate a fresh practice draft", () => {
   });
   const next = host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement;
   expect(next.disabled).toBe(true);
+  expect(host.querySelector('[data-testid="teaching-draft-needs-change"]')).not.toBeNull();
   expect(host.querySelector('[data-testid="teaching-studio"]')?.getAttribute("data-stage")).toBe("fresh");
   expect(onTeachingEvent).not.toHaveBeenCalled();
 });
@@ -112,6 +113,32 @@ it.each(cases.slice(-4))("saves and restores empty and authored %s practice draf
   api.edit("My own draft keeps my words."); api.remount(); expect(api.input().value).toBe("My own draft keeps my words.");
   expect(api.props.onDone).not.toHaveBeenCalled();
   api.click("teaching-guided-next"); api.click("teaching-done"); expect(api.props.onDone).toHaveBeenCalledTimes(1);
+});
+
+it("requires changed learner text, accepts punctuation, and undoes to an empty draft", () => {
+  const api = draftSetup("revision_lab", "WRITE-12", "edit_conventions");
+  api.fresh();
+  const next = () => host.querySelector('[data-testid="teaching-guided-next"]') as HTMLButtonElement;
+  const seed = api.model.misconception.fresh.draftSeed;
+  expect(api.input().value).toBe(seed);
+  expect(next().disabled).toBe(true);
+  expect(host.querySelector('[data-testid="teaching-draft-needs-change"]')).not.toBeNull();
+  api.edit("");
+  expect(next().disabled).toBe(true);
+  api.edit(`${seed}.`);
+  expect(next().disabled).toBe(false);
+  api.click("teaching-draft-undo");
+  expect(api.input().value).toBe("");
+  expect(next().disabled).toBe(true);
+  api.edit("x");
+  expect(next().disabled).toBe(false);
+});
+
+it.each(["teaching-skip-draft", "teaching-paper-draft"])("%s records an explicit skip rather than learner work", (testId) => {
+  const api = draftSetup("revision_lab", "WRITE-12", "edit_conventions");
+  api.fresh();
+  api.click(testId);
+  expect(api.props.onDone).not.toHaveBeenCalled();
 });
 
 it("switches only the fresh writing topic and retains a separate draft for plain and interest themes", () => {

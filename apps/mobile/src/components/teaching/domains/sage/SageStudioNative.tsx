@@ -50,6 +50,7 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
   const [fails, setFails] = React.useState(0);
   const [claim, setClaim] = React.useState<"yes" | "no" | null>(null);
   const [showAll, setShowAll] = React.useState(false);
+  const [draftUndo, setDraftUndo] = React.useState<Record<string, string>>({});
   const doneCalled = React.useRef(false);
   const setStage = (stage: Stage, beat = 0) => {
     setChoice(null); setFails(0); setClaim(null);
@@ -131,7 +132,11 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
       {task.state ? <SageSceneViewNative kind={model.kind} state={theme?.state ?? task.state} large={large} /> : null}
       {draft ? <View style={s.card} testID="teaching-draft-panel">
         <Text style={[s.body, large && s.largeBody]}>{sage("draftLabel")}</Text>
-        <TextInput multiline textAlignVertical="top" accessibilityLabel={sage("draftLabel")} testID="teaching-draft-input" style={[s.draft, large && s.largeBody]} maxLength={4000} value={draftText} onChangeText={(text) => setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: text } }))} />
+        <TextInput multiline textAlignVertical="top" accessibilityLabel={sage("draftLabel")} testID="teaching-draft-input" style={[s.draft, large && s.largeBody]} maxLength={4000} value={draftText} onChangeText={(text) => { setDraftUndo((current) => ({ ...current, [draftKey]: draftText })); setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: text } })); }} />
+        <View style={s.row}>
+          <Button label={sage("undoDraft")} testID="teaching-draft-undo" disabled={draftUndo[draftKey] === undefined} onPress={() => { const previous = draftUndo[draftKey]; setDraftUndo((current) => { const next = { ...current }; delete next[draftKey]; return next; }); setCursor((current) => ({ ...current, drafts: { ...current.drafts, [draftKey]: previous } })); }} />
+        </View>
+        {!hasLearnerWork ? <Text accessibilityLiveRegion="polite" testID="teaching-draft-needs-change" style={s.meta}>{sage("draftNeedsChange")}</Text> : null}
         <Text style={s.meta}>{sage("localDraftNote")}</Text>
         <Text style={s.body} accessibilityRole="header">{sage("draftChecklist")}</Text>
         <View style={s.card} testID="teaching-draft-checklist">{checklist.map((item, i) => <Text key={i} style={[s.body, large && s.largeBody]}>{item}</Text>)}</View>
@@ -147,7 +152,12 @@ export function SageStudioNative({ segment, tutorName, tutorColor, large, awaiti
       {!draft && choice !== null ? <Text style={s.right} accessibilityLiveRegion="polite" testID="teaching-guided-right">{task.right} {t("practiceNote")}</Text> : !draft && hint ? <Text style={s.hint} accessibilityLiveRegion="polite" testID="teaching-hint">{hint}</Text> : null}
       <View style={s.row}>
         <Button primary label={t("next")} disabled={draft ? !hasLearnerWork : choice === null} onPress={() => setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done")} testID="teaching-guided-next" />
-        <Button label={t("skipTogether")} onPress={() => setStage("done")} />
+        {draft ? (
+          <>
+            <Button label={sage("skipDraft")} testID="teaching-skip-draft" onPress={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage }); setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done"); }} />
+            <Button label={sage("paperDraft")} testID="teaching-paper-draft" onPress={() => { telemetry.skipped({ segmentId: segment.segmentId, stage: cursor.stage }); setStage(cursor.stage === "guided" && model.misconception ? "misconception" : "done"); }} />
+          </>
+        ) : <Button label={t("skipTogether")} onPress={() => setStage("done")} />}
       </View>
     </View>;
   }
