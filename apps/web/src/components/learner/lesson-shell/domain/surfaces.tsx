@@ -314,11 +314,13 @@ export function PixelCodeSurface(ctx: DomainTaskCtx) {
     goal?: string;
     execution?: { status?: "ok" | "error" | "timeout"; stdout?: string; error?: string };
   };
-  const [code, setCode] = React.useState(p.program ?? "");
-  const output = p.execution?.stdout || p.execution?.error || "";
-  const runState = p.execution?.status === "ok" ? "pixel.itRan"
-    : p.execution?.status === "error" ? "pixel.itError"
-      : p.execution?.status === "timeout" ? "pixel.itStopped" : null;
+  const program = p.program ?? "";
+  const [code, setCode] = React.useState(program);
+  const execution = typeof p.program === "string" ? p.execution : undefined;
+  const output = execution?.stdout || execution?.error || "";
+  const runState = execution?.status === "ok" ? "pixel.itRan"
+    : execution?.status === "error" ? "pixel.itError"
+      : execution?.status === "timeout" ? "pixel.itStopped" : null;
   return (
     <DomainFrame variant={variant} title={t("pixel.codeAria")} prompt={p.goal ?? ctx.step.prompt} testId="pixel-code">
       <div style={panelStyle}>
@@ -343,16 +345,19 @@ export function PixelCodeSurface(ctx: DomainTaskCtx) {
             }}
           />
         </label>
-        {p.execution ? (
+        {execution ? (
           <>
+            <p>{t("pixel.exampleRun")}</p>
+            <pre data-testid="pixel-example-program" style={{ whiteSpace: "pre-wrap" }}>{program}</pre>
+            {code !== program ? <p role="status" data-testid="pixel-run-stale">{t("pixel.outputStale")}</p> : null}
             {runState ? <p role="status" data-testid="pixel-run-state">{td02(runState)}</p> : null}
             <output
               data-testid="pixel-run-result"
               style={{
                 display: "block",
                 padding: "var(--space-3)",
-                color: p.execution.status === "error" ? "var(--status-watch-fg)" : p.execution.status === "timeout" ? "var(--status-warn-fg)" : "var(--status-ok-fg)",
-                background: p.execution.status === "error" ? "var(--status-watch-bg)" : p.execution.status === "timeout" ? "var(--status-warn-bg)" : "var(--status-ok-bg)",
+                color: execution.status === "error" ? "var(--status-watch-fg)" : execution.status === "timeout" ? "var(--status-warn-fg)" : "var(--status-ok-fg)",
+                background: execution.status === "error" ? "var(--status-watch-bg)" : execution.status === "timeout" ? "var(--status-warn-bg)" : "var(--status-ok-bg)",
                 borderRadius: "var(--radius-row)",
                 fontFamily: "var(--font-mono)",
                 whiteSpace: "pre-wrap",

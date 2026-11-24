@@ -31903,7 +31903,9 @@
     },
     "pixel": {
       "codeAria": "Editor de código",
-      "runUnavailable": "Executar não está disponível aqui — o seu código fica guardado na mesma."
+      "runUnavailable": "Executar não está disponível aqui — o seu código fica guardado na mesma.",
+      "exampleRun": "Execução de exemplo do programa fornecido",
+      "outputStale": "Esta saída é de uma versão anterior do programa."
     },
     "muse": {
       "workLabel": "Descreva ou crie a sua peça",

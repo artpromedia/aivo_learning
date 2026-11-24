@@ -31903,7 +31903,9 @@
     },
     "pixel": {
       "codeAria": "코드 편집기",
-      "runUnavailable": "여기서는 실행할 수 없어 — 코드는 그래도 저장돼."
+      "runUnavailable": "여기서는 실행할 수 없어 — 코드는 그래도 저장돼.",
+      "exampleRun": "제공된 프로그램의 예시 실행",
+      "outputStale": "이 출력은 프로그램의 이전 버전에서 나온 결과입니다."
     },
     "muse": {
       "workLabel": "작품을 설명하거나 만들어 봐",

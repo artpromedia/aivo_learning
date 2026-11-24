@@ -3229,7 +3229,9 @@
     },
     "pixel": {
       "codeAria": "Code editor",
-      "runUnavailable": "Run isn't available here — your code is still saved."
+      "runUnavailable": "Run isn't available here — your code is still saved.",
+      "exampleRun": "Example run for the served program",
+      "outputStale": "This output is from the earlier version of the program."
     },
     "muse": {
       "workLabel": "Describe or make your piece",
