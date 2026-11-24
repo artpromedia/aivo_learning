@@ -237,7 +237,7 @@ describe("P8 native whole-learner surfaces", () => {
       fireEvent.press(r.getByTestId("cadence-tap"));
       expect(vibrate).toHaveBeenCalledTimes(2);
       await act(async () => fireEvent.press(r.getByTestId("whole-save")));
-      expect(r.onRespond).toHaveBeenCalledWith({ tapOffsetsMs: [0, expect.any(Number), expect.any(Number), expect.any(Number)] });
+      expect(r.onRespond).toHaveBeenCalledWith({ tapOffsetsMs: [0, expect.any(Number), expect.any(Number), expect.any(Number)], latencyMs: null });
     } finally { Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS }); }
   });
 
