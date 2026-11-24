@@ -115,6 +115,10 @@
           "minCases": 7
         },
         {
+          "file": "test/adult-journey-authority.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/badge-counters.test.ts",
           "minCases": 2
         },
