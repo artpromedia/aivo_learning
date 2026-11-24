@@ -32,8 +32,10 @@ import ai_svc.routes.generate as generate_mod
 import ai_svc.routes.homework as homework_mod
 from ai_svc.routing import orchestrator as routing_orchestrator
 from ai_svc.services import llm_gateway, self_hosted_route
+from ai_svc.services.homework_coaching import COACHING_ACTION_SCHEMA
 from ai_svc.services.plane_limits import PLANE_MAX_OUTPUT_TOKENS, clamp_output_tokens
 
+from .homework_coaching_stub import as_action, prompt_of_payload
 from .test_term_syllabus_plane_admission import plane_controls, plane_refusal
 
 HEADERS = {"X-Internal-Auth": "dev-tutor-svc-internal"}
@@ -131,7 +133,13 @@ def _admitting_plane(monkeypatch) -> list[tuple[str, dict, list[str]]]:
         seen.append((model_id, payload, reasons))
         if reasons:
             return None
-        return {"output": {"text": CLEAN}, "deploymentId": "dep", "stage": "production"}
+        # C2: a homework chat payload carries the coaching action schema as
+        # its responseSchema (admitted like any other field), and the model
+        # answers with that action; tutor chat still answers prose.
+        text = (
+            as_action(CLEAN, prompt_of_payload(payload)) if "responseSchema" in payload else CLEAN
+        )
+        return {"output": {"text": text}, "deploymentId": "dep", "stage": "production"}
 
     monkeypatch.setattr(llm_gateway, "try_self_hosted", seam)
     monkeypatch.setattr(routing_orchestrator, "try_self_hosted", seam)
@@ -239,6 +247,10 @@ def test_homework_chat_is_admitted_and_served_by_an_aivo_model(monkeypatch, extr
     assert body["answer_withholding"]["outcome"] == "pass"
     _assert_admitted_and_capped(seen)
     assert seen[0][1]["maxNewTokens"] == PLANE_MAX_OUTPUT_TOKENS
+    # C2: the plane admitted the request WITH the coaching action schema as
+    # its responseSchema (plane_refusal runs the plane's own schema checks).
+    assert seen[0][1]["responseSchema"] == COACHING_ACTION_SCHEMA
+    assert body["coaching"]["outcome"] == "pass"
 
 
 def test_control_an_unadmitted_chat_is_the_typed_503(monkeypatch):

@@ -968,6 +968,55 @@ export interface AnswerWithholdingPayload {
   version: typeof ANSWER_WITHHOLDING_VERSION;
 }
 
+/**
+ * The structured coaching action behind a homework reply (work order C2,
+ * tutor-svc lib/homework-coaching.ts). `response` stays what a client
+ * renders — it is the validated text projection of `coaching.action`. A
+ * client gets the versions, what was served and, only when a model action
+ * was served, that action's six checked fields: never violation codes,
+ * never the key.
+ */
+export const HOMEWORK_COACHING_SCHEMA_VERSION = "homework-coaching-action/1" as const;
+export const HOMEWORK_COACHING_ADAPTER_VERSION = "homework-coaching-adapter/1" as const;
+
+export const HOMEWORK_COACHING_ACTIONS = ["clarify", "ask", "cue", "parallel_example", "check_step", "transfer"] as const;
+export type HomeworkCoachingActionKind = (typeof HOMEWORK_COACHING_ACTIONS)[number];
+
+/**
+ * pass: the model's first action · rewrite: its one regenerated action ·
+ * neutral_cue: no model action — a reviewed line was served instead ·
+ * unavailable: only on the 503 homework_chat_unavailable body.
+ */
+export const HOMEWORK_COACHING_OUTCOMES = ["pass", "rewrite", "neutral_cue", "unavailable"] as const;
+export type HomeworkCoachingOutcome = (typeof HOMEWORK_COACHING_OUTCOMES)[number];
+
+export const HOMEWORK_COACHING_SOURCES = ["model", "reviewed_cue", "safety_line"] as const;
+export type HomeworkCoachingSource = (typeof HOMEWORK_COACHING_SOURCES)[number];
+
+/** Exactly the six fields of the homework-coaching-action/1 JSON Schema. */
+export interface HomeworkCoachingActionPayload {
+  action: HomeworkCoachingActionKind;
+  item_id: string;
+  work_ref: string | null;
+  /** At most 180 characters; may be empty. */
+  feedback: string;
+  /** 1–220 characters: the one thing the learner is asked to do next. */
+  question: string;
+  /** Set only for `parallel_example`: the id of a server-approved example. */
+  example_ref: string | null;
+}
+
+export interface HomeworkCoachingPayload {
+  schemaVersion: typeof HOMEWORK_COACHING_SCHEMA_VERSION;
+  adapterVersion: typeof HOMEWORK_COACHING_ADAPTER_VERSION;
+  outcome: HomeworkCoachingOutcome;
+  source: HomeworkCoachingSource;
+  /** The server's id of the current item and its version. */
+  itemId: string;
+  /** null unless `source` is "model". */
+  action: HomeworkCoachingActionPayload | null;
+}
+
 /** Metered (Free) sessions only. */
 export interface TutorUsagePayload {
   remainingSeconds: number | null;
@@ -1010,6 +1059,8 @@ export interface HomeworkHelpReplyPayload {
   /** "answer-withholding/1" | "responsible-ai-svc" — never rendered. */
   policyEnforcedBy?: string;
   answerWithholding: AnswerWithholdingPayload;
+  /** C2: the structured action `response` is the text projection of. */
+  coaching: HomeworkCoachingPayload;
   rung: HelpLadderRung;
   profileState: HomeworkLearnerContextPayload["profileState"];
   learnerContext: HomeworkLearnerContextPayload;
@@ -1051,7 +1102,11 @@ export interface TutorChatReplyPayload {
   usage?: TutorUsagePayload;
 }
 
-/** Frozen by IX03 — a homework reply that was withheld: the scaffold rung's parallel example. */
+/**
+ * Frozen by IX03 — a homework reply that was withheld: the scaffold rung's
+ * parallel example. C2 added `coaching`: this reply is a reviewed line, so
+ * it carries no model action.
+ */
 export const FIXTURE_HOMEWORK_HELP_REPLY: HomeworkHelpReplyPayload = {
   response: "Here's one like it: 6 × 8 = 48. Now try yours the same way — what's your first step?",
   model: "deterministic",
@@ -1060,6 +1115,14 @@ export const FIXTURE_HOMEWORK_HELP_REPLY: HomeworkHelpReplyPayload = {
   policyOutcome: "unavailable",
   policyEnforcedBy: "answer-withholding/1",
   answerWithholding: { outcome: "block", version: "answer-withholding/1" },
+  coaching: {
+    schemaVersion: "homework-coaching-action/1",
+    adapterVersion: "homework-coaching-adapter/1",
+    outcome: "neutral_cue",
+    source: "reviewed_cue",
+    itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+    action: null,
+  },
   rung: "scaffold",
   profileState: "unavailable",
   learnerContext: {
@@ -1216,6 +1279,7 @@ export const FIXTURE_HOMEWORK_HELP_REPLY_POLICY_DENIED: HomeworkHelpReplyWithKin
   policyOutcome: "deny",
   policyEnforcedBy: "responsible-ai-svc",
   answerWithholding: { outcome: "block", version: "answer-withholding/1" },
+  coaching: { ...FIXTURE_HOMEWORK_HELP_REPLY.coaching, source: "safety_line" },
   rung: "reread",
   scaffoldingKind: null,
 };

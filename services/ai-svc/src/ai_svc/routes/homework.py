@@ -5,12 +5,14 @@ from __future__ import annotations
 import hmac
 import json
 import logging
-from typing import Any, Literal
+from dataclasses import dataclass
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from ..internal_secret import internal_sender_secret
+from ..prompts.versions import prompt_version
 from ..routing import signals as routing_signals
 from ..routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
 from ..services.answer_withholding import (
@@ -32,6 +34,31 @@ from ..services.budget_caps import (
     tenant_budget_required_envelope,
 )
 from ..services.chat_safety import injection_redirect, safe_chat_fallback
+from ..services.homework_coaching import (
+    ACTIONS_BY_RUNG,
+    COACHING_ACTION_SCHEMA,
+    COACHING_ADAPTER_VERSION,
+    COACHING_SCHEMA_DIGEST,
+    COACHING_SCHEMA_VERSION,
+    COACHING_SYSTEM_INSTRUCTION,
+    CODE_PLANE_REFUSAL,
+    CODE_SCHEMA,
+    MAX_APPROVED_EXAMPLES,
+    MAX_EXAMPLE_CHARS,
+    MAX_PERMITTED_WORK_IDS,
+    OUTCOME_NEUTRAL_CUE,
+    REF_PATTERN,
+    SOURCE_MODEL,
+    SOURCE_REVIEWED_CUE,
+    SOURCE_SAFETY_LINE,
+    ActionVerdict,
+    coaching_correction,
+    coaching_receipt,
+    record_coaching_outcome,
+    render_coaching_block,
+    resolve_coaching_context,
+    validate_action,
+)
 from ..services.homework_presentation import (
     check_step_contract,
     correction_block,
@@ -232,13 +259,65 @@ def _current_problem_text(homework_context: dict[str, Any], adaptation_stale: bo
     return text or None
 
 
+def _current_item_number(homework_context: dict[str, Any]) -> str | None:
+    """The current item's number as the prompt renders it (``current_problem_number``,
+    else the row a legacy ``current`` flag marks) — C2 derives the item id of
+    a caller that sent no trusted coaching block from it."""
+    wanted = homework_context.get("current_problem_number")
+    if wanted is not None and str(wanted).strip() != "":
+        return str(wanted).strip()
+    current = routing_signals.current_homework_problem(homework_context)
+    if current is None:
+        return None
+    position, row = current
+    if isinstance(row, dict):
+        return str(row.get("problem_number", row.get("number", position)))
+    return str(position)
+
+
 def _failed_gates(quality: dict[str, Any]) -> set[str]:
     if quality.get("passed"):
         return set()
     return {str(g.get("gate")) for g in quality.get("gates", []) if not g.get("passed")}
 
 
-def _render_history_block(messages: list[dict[str, Any]]) -> str:
+@dataclass(frozen=True)
+class _Candidate:
+    """One generation of a turn, judged (C2): the coaching verdict on what the
+    model returned, the text every later check reads (the validated text
+    projection — or the raw output when there is none, which is then never
+    served), and the quality gate on that text."""
+
+    result: dict[str, Any]
+    verdict: ActionVerdict
+    codes: tuple[str, ...]
+    text: str
+    quality: dict[str, Any]
+    failed: frozenset[str]
+
+
+def _structured_refusal(gen_result: dict[str, Any]) -> bool:
+    """True when the serving plane refused a generation because its own
+    structured-output check found the answer malformed (``structured.*``) —
+    as opposed to a privacy / policy / grounding guardrail refusal."""
+    return any(
+        str(code).startswith("structured.")
+        for code in gen_result.get("refusal_reason_codes") or []
+    )
+
+
+def _work_tag(message: dict[str, Any], permitted_work_ids: tuple[str, ...]) -> str:
+    """The work-id label of a learner turn the server lists as this attempt's
+    work (C2), else "" — the only ids the model may return in ``work_ref``."""
+    work_id = message.get("work_id")
+    if isinstance(work_id, str) and work_id in permitted_work_ids:
+        return f" [work {work_id}]"
+    return ""
+
+
+def _render_history_block(
+    messages: list[dict[str, Any]], permitted_work_ids: tuple[str, ...] = ()
+) -> str:
     """Bounded prior-dialogue window for the model (red-team HW-03).
 
     The provider call previously carried ONLY the latest learner message —
@@ -259,7 +338,7 @@ def _render_history_block(messages: list[dict[str, Any]]) -> str:
         if detect_prompt_injection(content):
             logger.warning("homework_chat: dropped injected history line")
             continue
-        speaker = "Student" if role == "user" else "Tutor"
+        speaker = f"Student{_work_tag(m, permitted_work_ids)}" if role == "user" else "Tutor"
         line = f"{speaker}: {content[:_HISTORY_MESSAGE_CHARS]}"
         if total + len(line) > _HISTORY_TOTAL_CHARS:
             break
@@ -354,6 +433,33 @@ class AdaptRequest(BaseModel):
     functioning_level: str | None = None
 
 
+#: A trusted id (item, work, example): short, printable, no whitespace.
+_Ref = Annotated[str, StringConstraints(pattern=REF_PATTERN)]
+
+
+class CoachingExampleIn(BaseModel):
+    """One server-approved parallel example the model may refer to by id."""
+
+    id: _Ref
+    text: str = Field(min_length=1, max_length=MAX_EXAMPLE_CHARS)
+
+
+class CoachingContextIn(BaseModel):
+    """C2 — the trusted turn context of homework-coaching-action/1, resolved
+    by tutor-svc from stored rows (never from a client body): the current
+    item's id (ownership + version), the work ids of this attempt, the hint
+    ceiling, the response mode and the approved example ids. A caller that
+    sends none gets a context derived from ``homework_context``."""
+
+    item_id: _Ref
+    permitted_work_ids: list[_Ref] = Field(default_factory=list, max_length=MAX_PERMITTED_WORK_IDS)
+    hint_ceiling: Literal["reread", "prompt", "scaffold", "review_chat"] | None = None
+    response_mode: str | None = Field(default=None, max_length=32)
+    approved_examples: list[CoachingExampleIn] = Field(
+        default_factory=list, max_length=MAX_APPROVED_EXAMPLES
+    )
+
+
 class HomeworkChatRequest(BaseModel):
     tutor_sku: str
     learner_id: str
@@ -380,6 +486,9 @@ class HomeworkChatRequest(BaseModel):
     instructional_context: dict | None = None
     # HW-1 step 2: "approved" | "stale" | "unavailable" — see _PROFILE_NOTICE.
     profile_state: ProfileState | None = None
+    # C2: the trusted turn context of the structured coaching action. The
+    # contract is enforced with or without it (see CoachingContextIn).
+    coaching: CoachingContextIn | None = None
 
     @model_validator(mode="after")
     def _response_language_is_the_explicit_locale(self) -> HomeworkChatRequest:
@@ -492,6 +601,28 @@ async def adapt_homework_route(body: AdaptRequest):
         raise HTTPException(status_code=500, detail=f"Homework adaptation failed: {e!s}") from e
 
 
+@router.get("/coaching-contract")
+async def homework_coaching_contract():
+    """C2: the published coaching contract — the schema and adapter versions,
+    the prompt version, the exact system instruction and the exact response
+    schema every homework chat action is validated against before release."""
+    return {
+        "schema_version": COACHING_SCHEMA_VERSION,
+        "adapter_version": COACHING_ADAPTER_VERSION,
+        "prompt_version": prompt_version("homework_coaching"),
+        "schema_digest": COACHING_SCHEMA_DIGEST,
+        "schema": COACHING_ACTION_SCHEMA,
+        "system_instruction": COACHING_SYSTEM_INSTRUCTION,
+        "actions_by_hint_level": {rung: list(actions) for rung, actions in ACTIONS_BY_RUNG.items()},
+        "answer_withholding_version": VALIDATOR_VERSION,
+        "recovery": {
+            "max_regenerations": 1,
+            "then": "reviewed_neutral_cue",
+            "unavailable_model": "http_503_self_hosted_unavailable",
+        },
+    }
+
+
 @router.post("/chat")
 async def homework_chat(body: HomeworkChatRequest):
     # HW-1 step 2: never below SUPPORTED without an approved profile.
@@ -548,6 +679,40 @@ async def homework_chat(body: HomeworkChatRequest):
     # no flag dependency; flagged problem lines are dropped from the prompt.
     resolved_locale = _effective_locale(body.locale, body.brain_context)
     learner_message = body.messages[-1]["content"] if body.messages else ""
+
+    # When the adaptation is stale (the assignment's instructional-context
+    # fingerprint no longer matches the learner's governing revision), the
+    # ORIGINAL problem text is used, never the outdated higher-demand adaptation
+    # (four-area Discovery P04).
+    adaptation_stale = bool(body.homework_context.get("adaptation_stale"))
+
+    # BX07: the server-tracked rung + hint count drive the worked-example rule
+    # (data, not "after 2-3 hints" vibes). C2: the caller's trusted coaching
+    # block names the same server-assigned hint level as the ceiling.
+    rung, hint_count = _resolve_rung(body.homework_context)
+    if body.coaching is not None and body.coaching.hint_ceiling is not None:
+        rung = body.coaching.hint_ceiling
+
+    # C2: the trusted turn context of the structured coaching action. The key
+    # is server-held and only ever reaches validators.
+    expected_answer = routing_signals.homework_expected_answer(body.homework_context)
+    current_problem_text = _current_problem_text(body.homework_context, adaptation_stale)
+    current_choices = _current_choices(body.homework_context)
+    coaching_ctx, dropped_examples = resolve_coaching_context(
+        body.coaching.model_dump() if body.coaching is not None else None,
+        rung=rung,
+        step_contract=step_contract,
+        current_problem_number=_current_item_number(body.homework_context),
+        problem_text=current_problem_text,
+        expected_answer=expected_answer,
+        choices=current_choices,
+    )
+    if dropped_examples:
+        logger.warning(
+            "homework_chat: approved example(s) dropped — not a parallel of this item (ids=%s)",
+            ",".join(dropped_examples),
+        )
+
     injected = detect_prompt_injection(learner_message)
     if injected:
         logger.warning(
@@ -556,6 +721,7 @@ async def homework_chat(body: HomeworkChatRequest):
             body.learner_id,
         )
         redirect = injection_redirect(resolved_locale)
+        record_coaching_outcome(OUTCOME_NEUTRAL_CUE, SOURCE_SAFETY_LINE)
         return {
             "response": redirect,
             "model": "deterministic",
@@ -566,22 +732,23 @@ async def homework_chat(body: HomeworkChatRequest):
             # receipt; the deterministic redirect is judged like any reply.
             "answer_withholding": check_reply(
                 redirect,
-                expected_answer=routing_signals.homework_expected_answer(body.homework_context),
-                choices=_current_choices(body.homework_context),
+                expected_answer=expected_answer,
+                choices=current_choices,
             ).receipt_view(),
+            # C2: no model action — the reviewed redirect line was served.
+            "coaching": coaching_receipt(
+                coaching_ctx,
+                outcome=OUTCOME_NEUTRAL_CUE,
+                source=SOURCE_SAFETY_LINE,
+                action=None,
+            ),
         }
 
-    # When the adaptation is stale (the assignment's instructional-context
-    # fingerprint no longer matches the learner's governing revision), the
-    # ORIGINAL problem text is used, never the outdated higher-demand adaptation
-    # (four-area Discovery P04).
-    #
     # Red-team HW-03: the summary previously kept at most 10 problems, each
     # clipped at 200 characters — question 11+ and any condition past char 200
     # silently vanished from the model's view. The bounds are now a generous
     # per-problem/overall character budget, the cut is REPORTED to the model
     # (never silent), and the item the learner is working on now is marked.
-    adaptation_stale = bool(body.homework_context.get("adaptation_stale"))
     current_problem = body.homework_context.get("current_problem_number")
     homework_summary = ""
     if body.homework_context:
@@ -654,10 +821,8 @@ async def homework_chat(body: HomeworkChatRequest):
                 f"deterministic checker — weigh it, do not repeat it verbatim): {analysis_json}\n"
             )
 
-    # BX07: the server-tracked rung + hint count drive the worked-example rule
-    # (data, not "after 2-3 hints" vibes). The server-held key
+    # The rung block (resolved above). The server-held key
     # (current_expected_answer) is NEVER rendered — only the validator sees it.
-    rung, hint_count = _resolve_rung(body.homework_context)
     system_prompt = _HOMEWORK_AGENT_SYSTEM_PROMPT.format(
         tutor_context=(
             "## Learner Persona and Profile (complete — follow every accommodation, "
@@ -680,6 +845,12 @@ async def homework_chat(body: HomeworkChatRequest):
     if gate_ctx.ctx:
         system_prompt += "\n" + render_prompt_block(gate_ctx.ctx)
 
+    # C2: the coaching contract — the exact system instruction, this turn's
+    # trusted values and the exact response schema — is added to the trusted
+    # profile / rung context above. It comes after them so it is the rule the
+    # model reads last before the response language.
+    system_prompt += "\n\n" + render_coaching_block(coaching_ctx)
+
     # Re-append the language directive AFTER the homework wrapper so the
     # final instruction the model sees is "respond in {language}". The
     # wrapper above is hard-coded English and would otherwise pull the
@@ -691,13 +862,20 @@ async def homework_chat(body: HomeworkChatRequest):
 
     # Red-team HW-03: ground the turn in the prior dialogue, not only the
     # latest message. The history block is bounded + injection-screened.
-    history_block = _render_history_block(body.messages)
+    history_block = _render_history_block(body.messages, coaching_ctx.permitted_work_ids)
     turn_prompt = learner_message or "I need help with my homework!"
+    # C2: a learner turn the server lists as this attempt's work carries its
+    # work id, so a ``work_ref`` can only point at work the model was shown.
+    new_work_tag = (
+        _work_tag(body.messages[-1], coaching_ctx.permitted_work_ids) if body.messages else ""
+    )
     if history_block:
         turn_prompt = (
             f"Conversation so far (oldest first):\n{history_block}\n\n"
-            f"Student's new message: {turn_prompt}"
+            f"Student's new message{new_work_tag}: {turn_prompt}"
         )
+    elif new_work_tag:
+        turn_prompt = f"Student's new message{new_work_tag}: {turn_prompt}"
 
     # Model policy: ONE named self-hosted chain, hosted_allowed=False; the
     # regeneration below reuses exactly these kwargs.
@@ -719,6 +897,11 @@ async def homework_chat(body: HomeworkChatRequest):
         ),
         "model_chain": HOMEWORK_CHAT_MODEL_CHAIN,
         "hosted_allowed": False,
+        # C2: the action schema is the plane's responseSchema (the routed
+        # pools get the same schema through the routing context above), and
+        # the receipt names the coaching prompt version.
+        "response_format": COACHING_ACTION_SCHEMA,
+        "prompt_version": prompt_version("homework_coaching"),
     }
 
     try:
@@ -756,32 +939,79 @@ async def homework_chat(body: HomeworkChatRequest):
     # BX07 answer-withholding inputs. The key is server-held: it is used ONLY
     # by the validator — never rendered into a prompt, a log line or the response.
     withholding_inputs: dict[str, Any] = {
-        "expected_answer": routing_signals.homework_expected_answer(body.homework_context),
-        "problem_text": _current_problem_text(body.homework_context, adaptation_stale),
+        "expected_answer": expected_answer,
+        "problem_text": current_problem_text,
         "rung": rung,
-        "choices": _current_choices(body.homework_context),
+        "choices": current_choices,
         "learner_text": learner_message or None,
     }
 
-    quality = gate(result["content"])
-    failed = _failed_gates(quality)
+    def assess(gen_result: dict[str, Any]) -> _Candidate:
+        """C2: judge one generation as a coaching action BEFORE anything else
+        reads it. Every later check (quality gate, answer-withholding, step
+        contract, responsible-AI) reads the validated text projection — never
+        the raw output. An output with no projection is never served."""
+        verdict = validate_action(
+            gen_result.get("content"),
+            coaching_ctx,
+            expected_answer=expected_answer,
+            problem_text=current_problem_text,
+            choices=current_choices,
+            learner_text=learner_message or None,
+        )
+        codes = verdict.codes
+        if gen_result.get("refused"):
+            # The plane refused: its own structured-output check found the
+            # answer malformed (a schema violation, one regeneration), or a
+            # guardrail refused the request (its own finding, not re-rolled).
+            codes = (CODE_SCHEMA,) if _structured_refusal(gen_result) else (CODE_PLANE_REFUSAL,)
+        text = (
+            verdict.projection
+            if verdict.projection is not None
+            else str(gen_result.get("content") or "")
+        )
+        quality = gate(text)
+        failed_gates = _failed_gates(quality)
+        if verdict.projection is None:
+            # Unreadable-as-an-action output has no reading level to correct.
+            failed_gates.discard("readability")
+        return _Candidate(gen_result, verdict, codes, text, quality, frozenset(failed_gates))
+
+    first = assess(result)
+    failed = first.failed
     gated = False
-    # (result, quality) of every generation this turn, for the receipts.
-    generations: list[tuple[dict[str, Any], dict[str, Any]]] = [(result, quality)]
-    retry_state: dict[str, Any] = {"used": False, "served": None, "failed_gates": set()}
+    # Every generation this turn, for the receipts.
+    generations: list[_Candidate] = [first]
+    retry_state: dict[str, Any] = {
+        "used": False,
+        "served": None,
+        "failed_gates": frozenset(),
+        "codes": None,
+    }
+    # A guardrail refusal other than a malformed structured answer is the
+    # plane's authoritative answer for this request: it is not re-rolled.
+    no_reroll = bool(result.get("refused")) and not _structured_refusal(result)
 
     async def regenerate(correction: str | None) -> str | None:
-        """The ONE regeneration of this turn (shared by answer-withholding and
-        the readability gate): same self-hosted chain and kwargs, correction
-        block(s) appended to the system prompt. Returns None — the caller then
-        serves the deterministic ladder — when the retry cannot be made
-        (budget, availability) or fails a hard gate (safety, PII, readability)."""
-        if retry_state["used"]:
+        """The ONE regeneration of this turn (shared by the coaching contract,
+        answer-withholding, the step contract and the readability gate): same
+        self-hosted chain and kwargs, correction block(s) appended to the
+        system prompt. Returns the retry's validated text projection, or None
+        — the caller then serves the deterministic ladder step — when the
+        retry cannot be made (budget, availability), fails a hard gate
+        (safety, PII, readability) or breaks the coaching contract again.
+        Every caller passes what is returned through answer-withholding
+        before serving it."""
+        if retry_state["used"] or no_reroll:
             return None
         retry_state["used"] = True
         blocks = [
             b
-            for b in (correction, _READABILITY_CORRECTION if "readability" in failed else None)
+            for b in (
+                coaching_correction(first.codes, coaching_ctx) if first.codes else None,
+                correction,
+                _READABILITY_CORRECTION if "readability" in failed else None,
+            )
             if b
         ]
         try:
@@ -798,19 +1028,37 @@ async def homework_chat(body: HomeworkChatRequest):
                 "homework_chat: regeneration failed (%s) — ladder served", type(exc).__name__
             )
             return None
-        retry_quality = gate(retry["content"])
-        generations.append((retry, retry_quality))
-        retry_failed = _failed_gates(retry_quality)
-        retry_state["failed_gates"] = retry_failed
-        if retry_failed & (_HARD_GATES | {"readability"}):
+        candidate = assess(retry)
+        generations.append(candidate)
+        retry_state["failed_gates"] = candidate.failed
+        retry_state["codes"] = candidate.codes
+        if candidate.failed & (_HARD_GATES | {"readability"}):
             logger.warning(
                 "homework_chat: regenerated reply failed the quality gate (gates=%s) — ladder served",
-                sorted(retry_failed),
+                sorted(candidate.failed),
             )
             return None
-        retry_state["served"] = retry
-        return str(retry["content"])
+        if candidate.codes:
+            logger.warning(
+                "homework_chat: regenerated reply broke the coaching contract (codes=%s) — "
+                "neutral cue served",
+                ",".join(candidate.codes),
+            )
+            # It is never served. When it ALSO fails answer-withholding the
+            # validator is still handed it, so the withholding receipt names
+            # the retry's violation; a text that fails it cannot be served.
+            if not check_reply(candidate.text, **withholding_inputs).ok:
+                return candidate.text
+            return None
+        retry_state["served"] = candidate
+        return candidate.text
 
+    first_withheld = check_reply(first.text, **withholding_inputs).ok
+    step_violations = (
+        check_step_contract(first.text, step_contract)
+        if enforce_contract and first.verdict.projection is not None
+        else []
+    )
     presentation_state: dict[str, Any] = {"violations": []}
     enforced: EnforcedReply
     if failed & _HARD_GATES:
@@ -825,16 +1073,29 @@ async def homework_chat(body: HomeworkChatRequest):
             locale=resolved_locale,
             **withholding_inputs,
         )
-    elif "readability" in failed and check_reply(result["content"], **withholding_inputs).ok:
-        # Readability is a HARD gate (BX07 task d): one retry, then the ladder.
+    elif (first.codes or "readability" in failed) and first_withheld:
+        # C2: the candidate broke the coaching contract (not one JSON object,
+        # a forged or stale reference, an action above the hint level, …) —
+        # or, as before (BX07 task d), it read above the reading ceiling.
+        # ONE regeneration, then the reviewed neutral cue (the ladder step).
         # The retried reply is still held to answer-withholding (no further retry).
-        logger.warning("homework_chat: reading level above the ceiling — one regeneration")
-        retried = await regenerate(None)
+        if first.codes:
+            logger.warning(
+                "homework_chat: coaching contract broken (codes=%s) — one regeneration",
+                ",".join(first.codes),
+            )
+        else:
+            logger.warning("homework_chat: reading level above the ceiling — one regeneration")
+        presentation_state["violations"] = step_violations
+        retried = await regenerate(
+            correction_block(step_contract, step_violations) if step_violations else None
+        )
         if retried is None:
-            # The ladder is served for READING LEVEL, not for a withholding
-            # violation: the validator's verdict on what it judged (the first
-            # reply) stays pass, and that is what is counted and receipted.
-            # The ladder shows up via readability_outcome="block" and gated.
+            # The ladder is served for the CONTRACT or the READING LEVEL, not
+            # for a withholding violation: the validator's verdict on what it
+            # judged (the first candidate) stays pass, and that is what is
+            # counted and receipted. The ladder shows up via the coaching
+            # receipt (neutral_cue), readability_outcome="block" and gated.
             gated = True
             enforced = EnforcedReply(
                 ladder_step(
@@ -843,37 +1104,38 @@ async def homework_chat(body: HomeworkChatRequest):
                     locale=resolved_locale,
                 ),
                 OUTCOME_PASS,
-                check_reply(result["content"], **withholding_inputs),
+                check_reply(first.text, **withholding_inputs),
             )
             record_outcome(_SURFACE, OUTCOME_PASS)
         else:
             enforced = await enforce_answer_withholding(
                 retried, None, surface=_SURFACE, locale=resolved_locale, **withholding_inputs
             )
-    elif (
-        enforce_contract
-        and check_step_contract(str(result["content"]), step_contract)
-        and check_reply(result["content"], **withholding_inputs).ok
-    ):
-        # HW-3: the reply broke the learner's step contract (too big a step,
-        # wrong number of choices for an AAC/partner learner). ONE
+    elif step_violations and first_withheld:
+        # HW-3: the reply broke the learner's step contract (wrong number of
+        # choices for an AAC/partner learner, too many sentences). ONE
         # regeneration with a correction; the retry is still held to
-        # answer-withholding. If it cannot be made, the first reply is served
-        # and the violation is reported (presentation_outcome).
-        violations = check_step_contract(str(result["content"]), step_contract)
-        presentation_state["violations"] = violations
-        logger.warning("homework_chat: step contract broken (%s) — one regeneration", violations)
-        retried = await regenerate(correction_block(step_contract, violations))
-        candidate = retried if retried is not None else str(result["content"])
+        # answer-withholding. If it cannot be made, the first reply — a valid
+        # coaching action — is served and the violation is reported
+        # (presentation_outcome).
+        presentation_state["violations"] = step_violations
+        logger.warning(
+            "homework_chat: step contract broken (%s) — one regeneration", step_violations
+        )
+        retried = await regenerate(correction_block(step_contract, step_violations))
+        candidate_text = retried if retried is not None else first.text
         enforced = await enforce_answer_withholding(
-            candidate, None, surface=_SURFACE, locale=resolved_locale, **withholding_inputs
+            candidate_text, None, surface=_SURFACE, locale=resolved_locale, **withholding_inputs
         )
     else:
         if failed:
             # Remaining soft failures (compliance) are served but logged.
             logger.warning("homework_chat: soft quality-gate failure (gates=%s)", sorted(failed))
+        # Reached with a contract-breaking candidate only when it ALSO failed
+        # answer-withholding: it is then never served (rewrite → the shared
+        # regeneration, block → the ladder).
         enforced = await enforce_answer_withholding(
-            result["content"],
+            first.text,
             regenerate,
             surface=_SURFACE,
             locale=resolved_locale,
@@ -881,9 +1143,17 @@ async def homework_chat(body: HomeworkChatRequest):
         )
 
     served_text = enforced.text
-    retry_result = retry_state["served"]
-    retry_served = retry_result is not None and served_text == str(retry_result["content"])
-    served_result = retry_result if retry_served else result
+    retry_candidate: _Candidate | None = retry_state["served"]
+    retry_served = retry_candidate is not None and served_text == retry_candidate.text
+    # The model action a client may see: the candidate whose projection is
+    # exactly what is served. Anything else served is a reviewed line.
+    served_candidate: _Candidate | None = None
+    if retry_served:
+        served_candidate = retry_candidate
+    elif first.verdict.ok and served_text == first.text and not (failed & _HARD_GATES):
+        served_candidate = first
+    served_result = served_candidate.result if served_candidate is not None else result
+    coaching_source = SOURCE_SAFETY_LINE if failed & _HARD_GATES else SOURCE_REVIEWED_CUE
     # Readability (hard gate): pass | rewrite (the one retry fixed it) | block
     # (the model reply was not served at that level — ladder or safe line).
     if "readability" in failed:
@@ -903,7 +1173,10 @@ async def homework_chat(body: HomeworkChatRequest):
             ",".join(withholding_codes),
             enforced.first.key_source,
         )
-    if enforced.outcome == OUTCOME_BLOCK:
+    elif first.codes:
+        # The coaching contract kept the first candidate from the learner.
+        policy_enforced_by = COACHING_SCHEMA_VERSION
+    if enforced.outcome == OUTCOME_BLOCK or served_candidate is None:
         # A deterministic line (ladder step / safe line) is served, not the model's.
         gated = True
 
@@ -945,6 +1218,7 @@ async def homework_chat(body: HomeworkChatRequest):
         served_text = safe_chat_fallback(resolved_locale)
         policy_enforced_by = "responsible-ai-unavailable"
         gated = True
+        served_candidate, coaching_source = None, SOURCE_SAFETY_LINE
     elif rai_result.get("allowed") is not True:
         policy_outcome = "deny"
         policy_enforced_by = "responsible-ai-svc"
@@ -954,39 +1228,64 @@ async def homework_chat(body: HomeworkChatRequest):
         )
         served_text = safe_chat_fallback(resolved_locale)
         gated = True
+        served_candidate, coaching_source = None, SOURCE_SAFETY_LINE
     else:
         policy_outcome = "pass"
     # Four-area Discovery P04: complete each routing receipt with its gate
-    # verdict — plus the answer-withholding verdict (names + verdicts only,
-    # never content or the key) — and the instructional-context provenance.
-    for gen_result, gen_quality in generations:
-        withheld = check_reply(str(gen_result.get("content") or ""), **withholding_inputs).ok
+    # verdict — plus the answer-withholding and coaching-contract verdicts
+    # (names + verdicts only, never content or the key) — and the
+    # instructional-context provenance.
+    for candidate in generations:
+        withheld = check_reply(candidate.text, **withholding_inputs).ok
         gates_view = {
-            **gen_quality,
+            **candidate.quality,
             "gates": [
-                *gen_quality.get("gates", []),
+                *candidate.quality.get("gates", []),
                 {"gate": "answer_withholding", "passed": withheld},
+                {"gate": "coaching_contract", "passed": not candidate.codes},
             ],
         }
-        attach_gate_outcome(gen_result.get("receipt_id"), gates_view)
+        attach_gate_outcome(candidate.result.get("receipt_id"), gates_view)
         attach_instructional_context(
-            gen_result.get("receipt_id"),
+            candidate.result.get("receipt_id"),
             state=gate_ctx.state,
             view=receipt_view(gate_ctx.ctx) if gate_ctx.ctx else None,
             ignored_top_level_delivery_level=gate_ctx.ignored_top_level_delivery_level,
         )
 
+    # C2: what happened to the model's action this turn. pass — the first
+    # candidate is served; rewrite — the regenerated one is; neutral_cue — no
+    # model action is served (a reviewed ladder step or safe line is).
+    if served_candidate is None:
+        coaching_outcome = OUTCOME_NEUTRAL_CUE
+    elif served_candidate is first:
+        coaching_outcome, coaching_source = OUTCOME_PASS, SOURCE_MODEL
+    else:
+        coaching_outcome, coaching_source = OUTCOME_REWRITE, SOURCE_MODEL
+    record_coaching_outcome(coaching_outcome, coaching_source)
+
     return {
         "response": served_text,
         "model": served_result.get("model"),
-        "prompt_tokens": sum(int(g.get("prompt_tokens") or 0) for g, _q in generations),
-        "completion_tokens": sum(int(g.get("completion_tokens") or 0) for g, _q in generations),
+        "prompt_tokens": sum(int(c.result.get("prompt_tokens") or 0) for c in generations),
+        "completion_tokens": sum(int(c.result.get("completion_tokens") or 0) for c in generations),
         "gated": gated,
         # G06: the explicit required-policy outcome and what enforced it.
         "policy_outcome": policy_outcome,
         **({"policy_enforced_by": policy_enforced_by} if policy_enforced_by else {}),
         # BX07 contract item 2: the answer-withholding receipt (no key, no content).
         "answer_withholding": enforced.receipt_view(),
+        # C2: the structured coaching action this text is the projection of
+        # (checked fields only), with the schema and adapter versions.
+        "coaching": coaching_receipt(
+            coaching_ctx,
+            outcome=coaching_outcome,
+            source=coaching_source,
+            action=served_candidate.verdict.action if served_candidate is not None else None,
+            codes=first.codes,
+            retry_codes=retry_state["codes"],
+            retried=retry_state["used"],
+        ),
         # BX07 task d: the readability gate's outcome this turn.
         "readability_outcome": readability_outcome,
         # HW-3: the step contract this reply was held to, and whether it held.

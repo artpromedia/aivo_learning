@@ -19,6 +19,7 @@ import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { homeworkAssignments, homeworkSessions, learners } from "@aivo/db";
 import { applyQuestionCorrectionsToProblems, registerHomeworkRoutes } from "../src/routes/homework.js";
+import { aiCoachingReply } from "./helpers/coaching-reply.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const PARENT = "44444444-4444-4444-8444-444444444444";
@@ -233,12 +234,17 @@ describe("Homework Teaching Studio lifecycle (BH02 / BH04 / BH07)", () => {
 
   test("BH04 / BH07 / HW13 / HW16 / HW17: PATCH state enforces monotonic revisions; message rejects invalid problem number (422), dedupes clientEventId, and refuses ended session (409)", async () => {
     aiChatCalls = 0;
-    globalThis.fetch = (async (input: string | URL) => {
+    globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.includes("/api/ai/homework/chat")) {
         aiChatCalls += 1;
         return new Response(
-          JSON.stringify({ response: "Let's find a common denominator for thirds and fourths first." }),
+          JSON.stringify(
+            aiCoachingReply(
+              JSON.parse(String(init?.body ?? "{}")),
+              "Let's find a common denominator for thirds and fourths first.",
+            ),
+          ),
           { status: 200, headers: { "content-type": "application/json" } },
         );
       }

@@ -26,6 +26,8 @@ from ai_svc.routing import flags, orchestrator
 from ai_svc.services import llm_gateway, routing_receipts, self_hosted_route
 from ai_svc.services.routing_receipts import emit_routing_receipt, sha256_hex
 
+from .homework_coaching_stub import action_json, item_id_from_prompt, prompt_of_payload
+
 HEADERS = {"X-Internal-Auth": "dev-tutor-svc-internal"}
 DIGEST = "sha256:" + ("d" * 64)
 
@@ -65,7 +67,15 @@ def _record_plane_and_hosted(monkeypatch: pytest.MonkeyPatch):
     async def fake_try(model: str, payload: dict, tenant_id: str | None = None):
         plane_calls.append((model, payload, tenant_id))
         props = (payload.get("responseSchema") or {}).get("properties") or {}
-        if "hint" in props:
+        if "item_id" in props:
+            # C2: homework chat asks for a homework-coaching-action/1 object.
+            body = json.loads(
+                action_json(
+                    item_id_from_prompt(prompt_of_payload(payload)),
+                    "Should never be reached when safety blocks",
+                )
+            )
+        elif "hint" in props:
             body = {
                 "hint": "Should never be reached when safety blocks",
                 "hint_level": 1,

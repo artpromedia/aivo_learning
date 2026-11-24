@@ -20,6 +20,8 @@ from fastapi.testclient import TestClient
 import ai_svc.routes.homework as homework_mod
 from ai_svc.services.chat_safety import safe_chat_fallback
 
+from .homework_coaching_stub import as_action
+
 
 def _hw_client(
     monkeypatch,
@@ -34,7 +36,9 @@ def _hw_client(
         captured["user_prompt"] = user_prompt
         captured["kwargs"] = kwargs
         return {
-            "content": reply,
+            # C2: the stub model answers with a coaching action whose text
+            # projection is exactly ``reply``.
+            "content": as_action(reply, system_prompt),
             "model": "fake-model",
             "prompt_tokens": 10,
             "completion_tokens": 5,

@@ -40,6 +40,11 @@ PROMPT_VERSIONS: dict[str, str] = {
     # BASELINE_PRESENTATION_PROMPT_VERSION in services/prompt_builder.py
     # (pinned by tests/test_baseline_presentation.py).
     "baseline_presentation": "baseline-present/1.0.0",
+    # services/homework_coaching.py — the homework chat coaching contract block
+    # (the fixed system instruction, the trusted turn context and the
+    # homework-coaching-action/1 response schema). Bump when that block's
+    # wording changes; the schema and the adapter carry their own versions.
+    "homework_coaching": "homework-coaching/2026-11-23.1",
     # services/iep_drafter.py — decision-support IEP draft
     "iep_draft": "iep-draft/2026-07-04.1",
     # prompts/iep_agent_turn.py — stateless IEP Agent model turn

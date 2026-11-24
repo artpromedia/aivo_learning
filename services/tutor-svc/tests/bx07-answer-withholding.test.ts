@@ -31,6 +31,7 @@ import {
 import { FAMILY_OFFER_2026_11_VERSION } from "@aivo/billing-entitlements";
 import { exportMetrics } from "@aivo/observability";
 import { LADDER_LINES } from "@aivo/answer-withholding";
+import { aiCoachingReply } from "./helpers/coaching-reply.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const ASSIGNMENT = "22222222-2222-4222-8222-222222222222";
@@ -144,7 +145,9 @@ function installFetch() {
     calls.push({ url, headers: headersOf(init), body });
     const json = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status });
     if (url.endsWith("/api/ai/homework/chat") || url.endsWith("/api/ai/tutor/chat")) {
-      return json({ response: aiReply, model: "aivo-tutor", answer_withholding: aiWithholding });
+      // C2: ai-svc reports the coaching action its reply text is the
+      // projection of (tutor chat ignores the extra field).
+      return json(aiCoachingReply(body, aiReply, { answer_withholding: aiWithholding }));
     }
     if (url.endsWith("/api/ai/homework/ocr")) {
       return json({ problems: [{ number: 1, text: "What is 6 × 7?" }], detected_subject: { subject: "MATH", confidence: 0.9 }, raw_text: "What is 6 × 7?" });

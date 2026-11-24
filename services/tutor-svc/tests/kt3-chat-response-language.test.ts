@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
+import { aiCoachingReply } from "./helpers/coaching-reply.js";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
@@ -36,8 +37,9 @@ before(async () => {
   globalThis.fetch = (async (input: any, init?: any) => {
     const url = String(input?.url ?? input);
     if (url.endsWith("/api/ai/homework/chat") || url.endsWith("/api/ai/tutor/chat")) {
-      aiBodies.push({ url, body: JSON.parse(String(init?.body ?? "{}")) });
-      const body = { response: "Was weißt du schon über sechs Gruppen von sieben? Zähl mit mir.", model: "aivo-tutor", answer_withholding: { version: "answer-withholding/1", outcome: "pass", codes: [] } };
+      const sent = JSON.parse(String(init?.body ?? "{}"));
+      aiBodies.push({ url, body: sent });
+      const body = aiCoachingReply(sent, "Was weißt du schon über sechs Gruppen von sieben? Zähl mit mir.", { answer_withholding: { version: "answer-withholding/1", outcome: "pass", codes: [] } });
       return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
     }
     throw new Error(`unreachable in test: ${url}`);

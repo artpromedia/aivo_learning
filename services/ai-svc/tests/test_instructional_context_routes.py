@@ -17,6 +17,8 @@ from fastapi.testclient import TestClient
 import ai_svc.routes.generate as generate_mod
 import ai_svc.routes.homework as homework_mod
 
+from .homework_coaching_stub import as_action
+
 GOLDEN = json.loads(
     (
         Path(__file__).resolve().parents[3]
@@ -64,8 +66,8 @@ def _homework_client(monkeypatch, reply: str = "What is the first step?"):
         captured["system"] = system_prompt
         routing = kwargs.get("routing")
         captured["routing_level"] = getattr(routing, "delivery_level", None)
-        return {"content": reply, "model": "fake-model", "prompt_tokens": 10, "completion_tokens": 5,
-                "receipt_id": None}
+        return {"content": as_action(reply, system_prompt), "model": "fake-model",
+                "prompt_tokens": 10, "completion_tokens": 5, "receipt_id": None}
 
     real_gate = homework_mod.run_quality_gate
 

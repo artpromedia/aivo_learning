@@ -19,6 +19,8 @@ from ai_svc.main import assert_no_mock_provider_in_production
 from ai_svc.services.chat_safety import injection_redirect, safe_chat_fallback
 from ai_svc.services.injection_guard import detect_prompt_injection
 
+from .homework_coaching_stub import as_action
+
 
 def _chat_client(monkeypatch, replies: list[str]):
     """TestClient whose gateway serves `replies` in order (last one repeats)."""
@@ -105,7 +107,7 @@ def _homework_client(monkeypatch):
     async def fake_generate(**kwargs):
         calls["n"] += 1
         return {
-            "content": "What do you think the first step is?",
+            "content": as_action("What do you think the first step is?", kwargs["system_prompt"]),
             "model": "fake-model",
             "prompt_tokens": 10,
             "completion_tokens": 5,
@@ -167,7 +169,7 @@ def test_injected_problem_text_is_dropped_from_the_prompt(monkeypatch):
     async def fake_generate(system_prompt, user_prompt, **kwargs):
         captured["system"] = system_prompt
         return {
-            "content": "Let's look at problem 1 together.",
+            "content": as_action("Let's look at problem 1 together.", system_prompt),
             "model": "fake-model",
             "prompt_tokens": 10,
             "completion_tokens": 5,

@@ -198,6 +198,14 @@ def for_homework_chat(
     )
     ctx.signals = ctx.signals.model_copy(update={"task_type": "hint"})
     ctx.expected_answer = routed_leakage_key(homework_context)
+    # C2: homework chat owns its reply contract — the coaching action schema,
+    # not the generic hint family's. The routed schema stage checks the same
+    # schema the route validates again against the trusted turn context.
+    from ..services.homework_coaching import COACHING_ACTION_SCHEMA, schema_stage_validator
+
+    ctx.use_family_contract = False
+    ctx.response_schema = COACHING_ACTION_SCHEMA
+    ctx.response_validator = schema_stage_validator()
     return ctx
 
 

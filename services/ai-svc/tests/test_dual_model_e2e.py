@@ -27,6 +27,9 @@ from ai_svc.routes import generate as generate_mod, homework as homework_mod
 from ai_svc.routing import flags, orchestrator
 from ai_svc.routing.taxonomy import assert_client_safe
 from ai_svc.services import llm_gateway, self_hosted_route
+from ai_svc.services.homework_coaching import COACHING_ACTION_SCHEMA
+
+from .homework_coaching_stub import as_action, prompt_of_payload
 
 HEADERS = {"X-Internal-Auth": "dev-tutor-svc-internal"}
 DIGEST = "sha256:" + "c" * 64
@@ -36,10 +39,6 @@ TUTOR_OK = json.dumps(
         "next_step": None,
         "check_for_understanding": None,
     }
-)
-HINT_LEAK = json.dumps({"hint": "The answer is 42.", "hint_level": 3, "question_back": None})
-HINT_OK = json.dumps(
-    {"hint": "Try counting by sixes, seven times.", "hint_level": 1, "question_back": None}
 )
 
 
@@ -143,7 +142,30 @@ def test_tutor_chat_is_served_by_the_default_pool_and_exposes_no_internals(monke
 
 
 def test_homework_hint_escalates_when_the_default_pool_leaks_the_answer(monkeypatch):
-    plane = _stub_plane(monkeypatch, {"aivo-tutor": [HINT_LEAK], "aivo-reasoner": [HINT_OK]})
+    # C2: homework chat owns its reply contract — each pool answers with a
+    # homework-coaching-action/1 object, not the generic hint family's reply.
+    plane = []
+    replies = {
+        "aivo-tutor": "The answer is 42.",
+        "aivo-reasoner": "Try counting by sixes, seven times.",
+    }
+
+    async def fake_try(model, payload, tenant_id=None):
+        plane.append((model, payload, tenant_id))
+        return {
+            "modelId": model,
+            "deploymentId": f"dep-{model}",
+            "modelVersion": "1.0.0",
+            "artifactDigest": DIGEST,
+            "stage": "production",
+            "latencyMs": 2,
+            "output": {
+                "text": as_action(replies[model], prompt_of_payload(payload)),
+                "usage": {"inputTokens": 5, "outputTokens": 9},
+            },
+        }
+
+    monkeypatch.setattr(orchestrator, "try_self_hosted", fake_try)
     _stub_hosted(monkeypatch)
     client = _client(homework_mod.router)
     res = client.post(
@@ -171,6 +193,16 @@ def test_homework_hint_escalates_when_the_default_pool_leaks_the_answer(monkeypa
     assert "42" not in body["response"] and "counting by sixes" in body["response"]
     assert [m for m, _, _ in plane] == ["aivo-tutor", "aivo-reasoner"]
     assert assert_client_safe(body) == []
+    # The routed pools were asked for the coaching action — its schema as the
+    # responseSchema, its contract block in the system turn, and no generic
+    # hint-family contract beside it.
+    for _model, payload, _tenant in plane:
+        assert payload["responseSchema"] == COACHING_ACTION_SCHEMA
+        system = payload["messages"][0]["content"]
+        assert "Coaching contract (homework-coaching-action/1)" in system
+        assert "Response contract (hint" not in system
+    assert body["coaching"]["outcome"] == "pass"
+    assert body["coaching"]["action"]["question"] == "Try counting by sixes, seven times."
 
 
 def test_ocr_upload_is_refused_before_any_model_sees_it(monkeypatch):

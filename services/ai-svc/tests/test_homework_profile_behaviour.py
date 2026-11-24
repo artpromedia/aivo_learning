@@ -25,10 +25,15 @@ from ai_svc.services.homework_presentation import (
     derive_step_contract,
 )
 
+from .homework_coaching_stub import as_action
+
+# C2: one coaching action asks ONE question and stays inside the schema's
+# length limits, so the "big step" reply is five sentences ending in a single
+# question (before C2 it was six sentences with two questions).
 FIVE_STEP_REPLY = (
     "First, look at the top number. Next, look at the bottom number. "
     "Then think about what the line means. After that, compare the two parts. "
-    "Can you tell me which part is bigger? What do you notice?"
+    "Can you tell me which part is bigger?"
 )
 NO_CHOICES = "Let's look at the fraction together. Which part is the top number?"
 TWO_CHOICES = "Which part is the top number?\n1) The 3\n2) The 4"
@@ -51,7 +56,14 @@ def _client(monkeypatch, replies: list[str]):
     async def fake_completion(system_prompt, user_prompt, **kwargs):
         calls.append({"system_prompt": system_prompt, "user_prompt": user_prompt})
         reply = replies[min(len(calls) - 1, len(replies) - 1)]
-        return {"content": reply, "model": "aivo-tutor", "prompt_tokens": 1, "completion_tokens": 1}
+        # C2: the stub model answers with a coaching action whose text
+        # projection is exactly ``reply``.
+        return {
+            "content": as_action(reply, system_prompt),
+            "model": "aivo-tutor",
+            "prompt_tokens": 1,
+            "completion_tokens": 1,
+        }
 
     async def no_rai(**_kwargs):
         return None
@@ -182,7 +194,7 @@ def test_grade_2_and_grade_7_bands_get_different_step_sizes(monkeypatch):
     tc, calls7 = _client(monkeypatch, [FIVE_STEP_REPLY])
     res7 = _chat(tc, brain_context=grade7)
     assert res7.json()["presentation"]["step_size"] == "standard"
-    assert len(calls7) == 1, "a 6-sentence, 2-question reply is fine at grade 7"
+    assert len(calls7) == 1, "a 5-sentence reply is fine at grade 7"
 
     tc, calls2 = _client(monkeypatch, [FIVE_STEP_REPLY, "Look at the top number. What is it?"])
     res2 = _chat(tc, brain_context=grade2)

@@ -46,6 +46,16 @@ import {
   withholdAnswerInGuides,
   type ClientAnswerWithholding,
 } from "../lib/answer-withholding.js";
+import {
+  COACHING_SCHEMA_VERSION,
+  attemptWorkIds,
+  buildCoachingTurnContext,
+  clientCoaching,
+  neutralCoachingCue,
+  readUpstreamCoaching,
+  recordCoachingOutcome,
+  type ClientCoaching,
+} from "../lib/homework-coaching.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
 import {
   brainIdentityFrom,
@@ -2749,6 +2759,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             messageCount: initialMessages.length,
             ...(priorAssistant.safetyRoute ? { safetyRoute: true } : {}),
             ...(priorAssistant.answerWithholding ? { answerWithholding: priorAssistant.answerWithholding } : {}),
+            // C2: the replay carries the same checked coaching block the
+            // first delivery did (stored only after it passed the check).
+            ...(priorAssistant.coaching ? { coaching: priorAssistant.coaching } : {}),
             ...(priorAssistant.rung ? { rung: priorAssistant.rung } : {}),
             ...(priorAssistant.integrityGated ? { integrityGated: true } : {}),
             ...(priorAssistant.policyOutcome ? { policyOutcome: priorAssistant.policyOutcome } : {}),
@@ -3059,6 +3072,20 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const deviceLocale = typeof locale === "string" && locale ? locale : undefined;
       const replyLocale = learnerContext.instruction_language ?? deviceLocale;
 
+      // C2: the trusted turn context of homework-coaching-action/1 — the
+      // current item's id (ownership + version), this attempt's work ids,
+      // the hint ceiling (the rung above), the response mode and the
+      // approved example ids. All of it comes from stored rows.
+      const coachingWorkIds = attemptWorkIds(existingMessages, currentProblemNumber);
+      const coachingContext = buildCoachingTurnContext({
+        assignmentId: assignment?.id ?? null,
+        sessionId,
+        item: currentItem,
+        rung,
+        responseMode: (learnerContext.access_plan?.responseMode as string | undefined) ?? null,
+        workIds: coachingWorkIds,
+      });
+
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
@@ -3087,7 +3114,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                   ...(userTurn.analysis ? { latest_analysis: userTurn.analysis } : {}),
                 }
               : {},
-            messages: existingMessages.map((m: any) => ({ role: m.role, content: m.content })),
+            coaching: coachingContext,
+            messages: existingMessages.map((m: any, i: number) => ({
+              role: m.role,
+              content: m.content,
+              ...(coachingWorkIds.has(i) ? { work_id: coachingWorkIds.get(i) } : {}),
+            })),
             locale: replyLocale,
             ...responseLanguageField(responseLanguage),
           }),
@@ -3098,13 +3130,48 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         const data: any = await res.json();
         checkReplyLanguage(logReplyLanguage, "homework_chat", responseLanguage, data?.response);
 
-        let responseText: string = data.response;
         let integrityGated = false;
         let policyEnforcedBy: string | undefined;
+
+        // C2: the first check. The reply text is served only as the
+        // projection of a model action that passes this layer's own check
+        // of the schema and the trusted context, or as one of ai-svc's
+        // reviewed lines. Anything else — a missing or malformed coaching
+        // block, a forged reference, a text that is not the action's
+        // projection — is NOT served: the deterministic ladder step is.
+        const upstreamCoaching = readUpstreamCoaching(data?.coaching, data?.response, coachingContext);
+        let coaching: ClientCoaching;
+        let responseText: string;
+        if (upstreamCoaching.kind === "action") {
+          responseText = upstreamCoaching.text;
+          coaching = clientCoaching(coachingContext, {
+            outcome: upstreamCoaching.outcome,
+            source: "model",
+            action: upstreamCoaching.action,
+          });
+        } else if (upstreamCoaching.kind === "reviewed") {
+          responseText = upstreamCoaching.text;
+          coaching = clientCoaching(coachingContext, { outcome: "neutral_cue", source: upstreamCoaching.source });
+        } else {
+          logger.warn("coaching contract replaced the homework reply with the ladder step", {
+            sessionId,
+            contract: COACHING_SCHEMA_VERSION,
+            code: upstreamCoaching.code,
+            rung,
+          });
+          responseText = neutralCoachingCue(rung, {
+            problemText: withholdingProblemText,
+            locale: typeof locale === "string" && locale ? locale : null,
+          });
+          coaching = clientCoaching(coachingContext, { outcome: "neutral_cue", source: "reviewed_cue" });
+          integrityGated = true;
+          policyEnforcedBy = COACHING_SCHEMA_VERSION;
+        }
+
         const rai = await evaluateResponsibleAiHomework({
           learnerId: session.learnerId,
           inputSummary: trimmedMessage,
-          output: data.response,
+          output: responseText,
         });
         const policyOutcome = rai.outcome;
         if (rai.outcome === "deny") {
@@ -3115,8 +3182,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           responseText = HOMEWORK_INTEGRITY_FALLBACK;
           integrityGated = true;
           policyEnforcedBy = "responsible-ai-svc";
+          coaching = clientCoaching(coachingContext, { outcome: "neutral_cue", source: "safety_line" });
         }
 
+        // The second, independent check: answer-withholding/1 on the text.
         const guard = guardChildReply(responseText, {
           surface: "homework_chat",
           expectedAnswer: currentItem?.expectedAnswer ?? null,
@@ -3136,11 +3205,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           responseText = guard.text;
           integrityGated = true;
           policyEnforcedBy = LOCAL_INTEGRITY_POLICY_VERSION;
+          coaching = clientCoaching(coachingContext, { outcome: "neutral_cue", source: "reviewed_cue" });
         }
         const answerWithholding: ClientAnswerWithholding = clientAnswerWithholding(
           data.answer_withholding,
           guard,
         );
+        recordCoachingOutcome(coaching.outcome, coaching.source);
 
         const assistantTurn: Record<string, unknown> = {
           role: "assistant",
@@ -3148,6 +3219,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           timestamp: new Date().toISOString(),
           problemNumber: currentProblemNumber,
           answerWithholding,
+          // C2: the checked action this text is the projection of (or null
+          // when a reviewed line was served), with the item id and versions.
+          coaching,
           rung,
           ...(integrityGated ? { integrityGated: true } : {}),
           policyOutcome,
@@ -3203,6 +3277,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           policyOutcome,
           ...(policyEnforcedBy ? { policyEnforcedBy } : {}),
           answerWithholding,
+          // C2: `response` is the validated text projection existing clients
+          // render; `coaching` carries the structured action behind it.
+          coaching,
           rung,
           profileState,
           learnerContext: homeworkLearnerContextView(learnerContext),
@@ -3220,11 +3297,21 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         };
       } catch (err: any) {
         logger.error("homework chat model call failed", { err: String(err?.message ?? err), sessionId });
+        recordCoachingOutcome("unavailable", "reviewed_cue");
         return reply.code(503).send({
           error: "Homework chat failed",
           code: "homework_chat_unavailable",
           retryable: true,
           detail: err.message,
+          // C2: an unavailable model is said so. No model reply exists; the
+          // reviewed ladder step for the learner's rung rides along so a
+          // client can show a coaching cue beside the "try again" state. It
+          // is not stored and is not counted as a hint.
+          coaching: clientCoaching(coachingContext, { outcome: "unavailable", source: "reviewed_cue" }),
+          cue: neutralCoachingCue(rung, {
+            problemText: withholdingProblemText,
+            locale: typeof locale === "string" && locale ? locale : null,
+          }),
         });
       }
     },

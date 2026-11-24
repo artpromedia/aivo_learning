@@ -68,6 +68,11 @@ import {
   FIXTURE_TUTOR_CHAT_REPLY,
   HELP_LADDER_RUNGS,
   HOLIDAY_LEARNING_VALUES,
+  HOMEWORK_COACHING_ACTIONS,
+  HOMEWORK_COACHING_ADAPTER_VERSION,
+  HOMEWORK_COACHING_OUTCOMES,
+  HOMEWORK_COACHING_SCHEMA_VERSION,
+  HOMEWORK_COACHING_SOURCES,
   HOMEWORK_POLICY_OUTCOMES,
   MAPPING_TYPED_REFUSAL_STATUS,
   NEXT_TERM_SOURCES,
@@ -381,8 +386,18 @@ test("replies (10–11): answerWithholding is {outcome, version} only; rung on h
   assert.deepEqual([...HELP_LADDER_RUNGS], ["reread", "prompt", "scaffold", "review_chat"]);
   assert.deepEqual(
     Object.keys(FIXTURE_HOMEWORK_HELP_REPLY).sort(),
-    ["adaptationStale", "answerWithholding", "breakPrompt", "integrityGated", "learnerContext", "messageCount", "model", "policyEnforcedBy", "policyOutcome", "profileState", "response", "rung"],
+    ["adaptationStale", "answerWithholding", "breakPrompt", "coaching", "integrityGated", "learnerContext", "messageCount", "model", "policyEnforcedBy", "policyOutcome", "profileState", "response", "rung"],
   );
+  // C2: the coaching block is versions + what was served + the checked action
+  // (null for a reviewed line) — no codes, no key.
+  const coaching = FIXTURE_HOMEWORK_HELP_REPLY.coaching;
+  assert.deepEqual(Object.keys(coaching).sort(), ["action", "adapterVersion", "itemId", "outcome", "schemaVersion", "source"]);
+  assert.equal(coaching.schemaVersion, HOMEWORK_COACHING_SCHEMA_VERSION);
+  assert.equal(coaching.adapterVersion, HOMEWORK_COACHING_ADAPTER_VERSION);
+  assert.ok((HOMEWORK_COACHING_OUTCOMES as readonly string[]).includes(coaching.outcome));
+  assert.ok((HOMEWORK_COACHING_SOURCES as readonly string[]).includes(coaching.source));
+  assert.equal(coaching.action === null, coaching.source !== "model");
+  assert.deepEqual([...HOMEWORK_COACHING_ACTIONS], ["clarify", "ask", "cue", "parallel_example", "check_step", "transfer"]);
   assert.deepEqual(Object.keys(FIXTURE_TUTOR_CHAT_REPLY).sort(), ["answerWithholding", "messageCount", "model", "response"]);
   for (const reply of [FIXTURE_HOMEWORK_HELP_REPLY, FIXTURE_TUTOR_CHAT_REPLY]) {
     assert.deepEqual(Object.keys(reply.answerWithholding).sort(), ["outcome", "version"]);

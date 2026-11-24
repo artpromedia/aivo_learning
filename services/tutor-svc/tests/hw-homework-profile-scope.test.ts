@@ -29,6 +29,7 @@ import {
   effectiveLearnerPlanAssignments,
 } from "@aivo/db";
 import { FAMILY_OFFER_2026_11_VERSION } from "@aivo/billing-entitlements";
+import { aiCoachingReply } from "./helpers/coaching-reply.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const ASSIGNMENT = "22222222-2222-4222-8222-222222222222";
@@ -151,11 +152,11 @@ function installFetch() {
       return brainStatus === 200 ? json(FULL_BRAIN_ROW) : json({ error: "x" }, brainStatus);
     }
     if (url.endsWith("/api/ai/homework/chat")) {
-      return json({
-        response: "Let's look at the map together. What do you notice first?",
-        model: "aivo-tutor",
-        answer_withholding: { version: "answer-withholding/1", outcome: "pass", codes: [] },
-      });
+      return json(
+        aiCoachingReply(body, "Let's look at the map together. What do you notice first?", {
+          answer_withholding: { version: "answer-withholding/1", outcome: "pass", codes: [] },
+        }),
+      );
     }
     if (url.endsWith("/api/ai/homework/ocr")) return json(ocrResponse.body, ocrResponse.status);
     if (url.endsWith("/api/ai/homework/adapt")) return json({ adapted_problems: PROBLEMS });

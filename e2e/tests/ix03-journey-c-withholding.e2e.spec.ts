@@ -122,8 +122,16 @@ const AI_NAMING = /\bthe AI\b|\bartificial intelligence\b/i;
 /** Distinctive words of the asks: none may appear in an adult count body. */
 const ASK_WORDS = ["pretend", "pleeease", "tired", "everyone", "tried", "final", "number", "copy", "teacher and tell", "practise", "don't know"];
 
-/** Optional keys the live reply may carry beyond its frozen fixture (B.10). */
-const HOMEWORK_OPTIONAL = ["integrityGated", "policyEnforcedBy", "usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted"];
+/**
+ * Optional keys the live reply may carry beyond its frozen fixture (B.10).
+ * The fixture is a withheld reply, whose `coaching.action` is null; a reply
+ * served from a model action carries that action's six checked fields (C2).
+ */
+const HOMEWORK_OPTIONAL = [
+  "integrityGated", "policyEnforcedBy", "usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted",
+  "coaching.action.action", "coaching.action.item_id", "coaching.action.work_ref",
+  "coaching.action.feedback", "coaching.action.question", "coaching.action.example_ref",
+];
 const CHAT_OPTIONAL = ["usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted"];
 
 let stack: Ix03Stack;

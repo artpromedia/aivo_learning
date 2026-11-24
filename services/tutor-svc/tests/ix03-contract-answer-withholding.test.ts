@@ -31,9 +31,15 @@ import {
   FIXTURE_HOMEWORK_HELP_SAFETY_REPLY,
   FIXTURE_TUTOR_CHAT_REPLY,
   HELP_LADDER_RUNGS,
+  HOMEWORK_COACHING_ACTIONS,
+  HOMEWORK_COACHING_ADAPTER_VERSION,
+  HOMEWORK_COACHING_OUTCOMES,
+  HOMEWORK_COACHING_SCHEMA_VERSION,
+  HOMEWORK_COACHING_SOURCES,
   HOMEWORK_POLICY_OUTCOMES,
 } from "../../../packages/ui-state-contracts/src/payloads.ts";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
+import { aiCoachingReply } from "./helpers/coaching-reply.js";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
@@ -79,14 +85,17 @@ before(async () => {
   registerHomeworkRoutes(app, db);
   registerChatRoutes(app, db);
   await app.ready();
-  globalThis.fetch = (async (input: any) => {
+  globalThis.fetch = (async (input: any, init?: any) => {
     const url = String(input?.url ?? input);
     if (url.endsWith("/api/ai/homework/chat") || url.endsWith("/api/ai/tutor/chat")) {
       aiCalls.push(url);
+      // C2: the homework reply comes with the coaching action it projects
+      // (tutor chat ignores the extra field).
+      const sent = JSON.parse(String(init?.body ?? "{}"));
       const body =
         aiMode === "leak"
-          ? { response: "Great job! 6×7 is 42.", model: "aivo-tutor", answer_withholding: { version: "answer-withholding/1", outcome: "pass", codes: [] } }
-          : { response: "What do you already know about 6 groups of 7?", model: "aivo-tutor", answer_withholding: { version: "answer-withholding/1", outcome: "rewrite", codes: ["expected_answer_stated"] } };
+          ? aiCoachingReply(sent, "Great job! 6×7 is 42.", { answer_withholding: { version: "answer-withholding/1", outcome: "pass", codes: [] } })
+          : aiCoachingReply(sent, "What do you already know about 6 groups of 7?", { answer_withholding: { version: "answer-withholding/1", outcome: "rewrite", codes: ["expected_answer_stated"] } });
       return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
     }
     // Brain, curriculum, recognizers and responsible-AI are unreachable here.
@@ -142,6 +151,12 @@ test("homework: a reply the server withheld carries exactly FIXTURE_HOMEWORK_HEL
   assert.equal(body.integrityGated, true);
   assert.equal(body.policyEnforcedBy, "answer-withholding/1");
   assert.equal(body.model, "deterministic");
+  // C2: the coaching block has the fixture's keys; a withheld reply is a
+  // reviewed line, so it carries no model action.
+  assert.deepEqual(Object.keys(body.coaching).sort(), Object.keys(FIXTURE_HOMEWORK_HELP_REPLY.coaching).sort());
+  assert.equal(body.coaching.schemaVersion, HOMEWORK_COACHING_SCHEMA_VERSION);
+  assert.equal(body.coaching.adapterVersion, HOMEWORK_COACHING_ADAPTER_VERSION);
+  assert.deepEqual([body.coaching.outcome, body.coaching.source, body.coaching.action], ["neutral_cue", "reviewed_cue", null]);
   assert.ok((HOMEWORK_POLICY_OUTCOMES as readonly string[]).includes(body.policyOutcome), body.policyOutcome);
   assert.ok((HELP_LADDER_RUNGS as readonly string[]).includes(body.rung), body.rung);
   assert.doesNotMatch(body.response, /\b42\b/);
@@ -159,6 +174,15 @@ test("homework: a reply ai-svc already rewrote carries the same keys minus the w
     assertShape(body, FIXTURE_HOMEWORK_HELP_REPLY as any, keys, "rewritten homework reply");
     assert.deepEqual(body.answerWithholding, { outcome: "rewrite", version: ANSWER_WITHHOLDING_VERSION });
     assert.ok((ANSWER_WITHHOLDING_OUTCOMES as readonly string[]).includes(body.answerWithholding.outcome));
+    // C2: a served model action reaches the client as exactly its six checked fields.
+    assert.deepEqual(Object.keys(body.coaching).sort(), Object.keys(FIXTURE_HOMEWORK_HELP_REPLY.coaching).sort());
+    assert.ok((HOMEWORK_COACHING_OUTCOMES as readonly string[]).includes(body.coaching.outcome));
+    assert.ok((HOMEWORK_COACHING_SOURCES as readonly string[]).includes(body.coaching.source));
+    assert.equal(body.coaching.source, "model");
+    assert.deepEqual(Object.keys(body.coaching.action).sort(), ["action", "example_ref", "feedback", "item_id", "question", "work_ref"]);
+    assert.ok((HOMEWORK_COACHING_ACTIONS as readonly string[]).includes(body.coaching.action.action));
+    assert.equal(body.coaching.action.item_id, body.coaching.itemId);
+    assert.equal(body.response, body.coaching.action.question, "the reply text is the action's projection");
   } finally {
     aiMode = "leak";
   }

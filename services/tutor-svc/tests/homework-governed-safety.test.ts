@@ -16,6 +16,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
+import { aiCoachingReply } from "./helpers/coaching-reply.js";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
@@ -42,7 +43,7 @@ before(async () => {
     if (url.includes("/api/ai/")) {
       aiCalls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : null });
       if (aiMode === "down") throw new Error("connect ECONNREFUSED ai-svc");
-      if (url.endsWith("/api/ai/homework/chat")) return new Response(JSON.stringify({ response: "Let's look at the first fraction together.", model: "test" }), { status: 200 });
+      if (url.endsWith("/api/ai/homework/chat")) return new Response(JSON.stringify(aiCoachingReply(JSON.parse(String(init?.body ?? "{}")), "Let's look at the first fraction together.", { model: "test" })), { status: 200 });
       if (url.endsWith("/api/ai/homework/ocr")) return new Response(JSON.stringify({ problems: [{ text: "1/2 + 1/4" }], detected_subject: { subject: "MATH" } }), { status: 200 });
       return new Response(JSON.stringify({ adapted_problems: [] }), { status: 200 });
     }

@@ -53,13 +53,19 @@ async def self_hosted_completion(
     tenant_id: str | None = None,
     routing: Any = None,
     prompt_version: str | None = None,
+    response_format: dict | None = None,
 ) -> dict:
     """The one model entry point of the homework surfaces (adapter + chat).
 
     ``hosted_allowed`` must be False and every chain entry an ``aivo-*``
     model; anything else fails closed with ``SelfHostedUnavailable`` before
     a model is called. Delegates to ``generate_completion_self_hosted`` (the
-    routed AIVO pools, then the AIVO-only plane ladder)."""
+    routed AIVO pools, then the AIVO-only plane ladder).
+
+    ``response_format`` (C2) is a bounded JSON Schema handed to the plane as
+    its ``responseSchema``: homework chat sends the coaching action schema,
+    so the plane constrains and checks the answer before the route validates
+    it again. Callers that send none are unchanged."""
     chain = [str(m) for m in model_chain]
     refused = [m for m in chain if not is_aivo_model(m)]
     if hosted_allowed or refused or not chain:
@@ -68,6 +74,9 @@ async def self_hosted_completion(
             attempted=[{"model": m, "outcome": "refused_hosted_entry"} for m in refused]
             or [{"model": "hosted", "outcome": "refused_hosted_entry"}],
         )
+    structured: dict[str, Any] = (
+        {"response_format": response_format} if response_format is not None else {}
+    )
     return await generate_completion_self_hosted(
         system_prompt=system_prompt,
         user_prompt=user_prompt,
@@ -77,6 +86,7 @@ async def self_hosted_completion(
         tenant_id=tenant_id,
         prompt_version=prompt_version,
         routing=routing,
+        **structured,
     )
 
 

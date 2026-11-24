@@ -38,6 +38,13 @@ from ai_svc.services.budget_caps import BudgetExceeded
 from ai_svc.services.prompt_builder import build_tutor_system_prompt
 from ai_svc.services.self_hosted_route import is_aivo_model
 
+from .homework_coaching_stub import (
+    action_json,
+    as_action,
+    example_ids_from_prompt,
+    item_id_from_prompt,
+)
+
 HEADERS = {"X-Internal-Auth": "dev-tutor-svc-internal"}
 CLEAN = "What do you get if you count by sixes, seven times?"
 HARD_TO_READ = (
@@ -51,7 +58,12 @@ _DEFAULT_RAI = object()
 
 def _client(monkeypatch, replies: list[Any], *, rai=_DEFAULT_RAI, rai_enabled: bool = False):
     """A homework client whose stub model serves ``replies`` in order (an
-    Exception instance is raised instead of served)."""
+    Exception instance is raised instead of served).
+
+    C2: homework chat serves the validated text projection of a structured
+    coaching action, so each plain reply is returned as the action a model
+    would emit for it (``as_action``) — its projection is exactly the reply,
+    and answer-withholding/1 judges that projection as the second check."""
     calls: list[dict[str, Any]] = []
 
     async def fake_completion(system_prompt, user_prompt, **kwargs):
@@ -60,7 +72,7 @@ def _client(monkeypatch, replies: list[Any], *, rai=_DEFAULT_RAI, rai_enabled: b
         if isinstance(reply, BaseException):
             raise reply
         return {
-            "content": reply,
+            "content": as_action(reply, system_prompt),
             "model": "aivo-tutor",
             "prompt_tokens": 10,
             "completion_tokens": 5,
@@ -371,11 +383,49 @@ def test_missing_rung_is_derived_from_the_hint_count(monkeypatch):
 
 
 def test_parallel_worked_example_passes_at_scaffold(monkeypatch):
-    example = "Here is one like it: 6 × 8 = 48. Now try yours the same way."
-    tc, calls, _ = _client(monkeypatch, [example])
+    # C2: a parallel example is no longer model-authored text. The model
+    # refers to the server's approved example by id and the text projection
+    # renders that example; answer-withholding still judges the projection.
+    calls: list[dict[str, Any]] = []
+
+    async def fake_completion(system_prompt, user_prompt, **kwargs):
+        calls.append({"system_prompt": system_prompt})
+        (example_id,) = example_ids_from_prompt(system_prompt)
+        return {
+            "content": action_json(
+                item_id_from_prompt(system_prompt),
+                "Now try yours the same way. What is your first step?",
+                action="parallel_example",
+                feedback="Here is one like it.",
+                example_ref=example_id,
+            ),
+            "model": "aivo-tutor",
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+        }
+
+    tc, _calls, _ = _client(monkeypatch, [CLEAN])
+    monkeypatch.setattr(homework_mod, "generate_completion", fake_completion)
     body = tc.post("/api/ai/homework/chat", json=_body(rung="scaffold", hint_count=3)).json()
     assert len(calls) == 1
-    assert body["response"] == example
+    assert body["response"] == (
+        "Here is one like it.\n6 × 8 = 48\nNow try yours the same way. What is your first step?"
+    )
+    assert body["answer_withholding"]["outcome"] == "pass"
+    assert body["coaching"]["action"]["action"] == "parallel_example"
+
+
+def test_a_model_authored_worked_example_is_not_served(monkeypatch):
+    # The pre-C2 reply shape: the model writes its own example. It is not an
+    # approved example, so it is regenerated once and then the reviewed cue
+    # (the ladder's own parallel line) is served.
+    example = "Here is one like it: 6 × 8 = 48. Now try yours the same way."
+    tc, calls, _ = _client(monkeypatch, [example, example])
+    body = tc.post("/api/ai/homework/chat", json=_body(rung="scaffold", hint_count=3)).json()
+    assert len(calls) == 2
+    assert body["response"] == ladder_step("scaffold", problem_text="What is 6 × 7?", locale="en")
+    assert body["coaching"]["outcome"] == "neutral_cue"
+    assert body["coaching"]["codes"] == ["model_authored_example"]
     assert body["answer_withholding"]["outcome"] == "pass"
 
 
