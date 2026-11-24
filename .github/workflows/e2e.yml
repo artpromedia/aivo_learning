@@ -114,8 +114,13 @@ jobs:
       # The specs are transpiled by Playwright at run time, so a type error only
       # surfaces as a failing (or silently skipped) journey. Typecheck them as a
       # gate of their own, with the DOM lib the page.evaluate bodies rely on.
+      # The specs import web and service sources, so the program (~3,000 files)
+      # peaks near 2.8 GB, past Node's default ~2 GB old-space on this runner,
+      # and tsc aborts with a heap OOM. Same ceiling as the mobile typecheck.
       - name: Typecheck E2E specs
         working-directory: e2e
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: npm run typecheck
 
       # Load-time guard for the STAGING lanes, which no hermetic job here runs.
