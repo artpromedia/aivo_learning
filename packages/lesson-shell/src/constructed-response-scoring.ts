@@ -44,6 +44,7 @@ import {
   type EvidenceFormResponse,
 } from "./constructed-response.js";
 import { DEBUG_TEST_TABLE_DEFINITIONS } from "./constructed-response-debug-test-table.js";
+import { REPLAN_DEFINITIONS } from "./constructed-response-replan.js";
 import { RubricPatternError, compilePattern, matchesAny } from "./task-support/rubric.js";
 
 export const CONSTRUCTED_RESPONSE_SCORER_VERSION = "constructed-response-scorer/1" as const;
@@ -538,6 +539,8 @@ export function createConstructedResponseRegistry(definitions: readonly Construc
 export const CONSTRUCTED_RESPONSE_DEFINITIONS: readonly ConstructedResponseDefinition[] = [
   // C22: Grade 8 debugging test table (`csta.2-AP-17`).
   ...DEBUG_TEST_TABLE_DEFINITIONS,
+  // C23: Grade 10 revised project plan (`aivo.executive-function.10.replan-on-constraint`).
+  ...REPLAN_DEFINITIONS,
 ];
 
 /**
@@ -551,6 +554,8 @@ export const CONSTRUCTED_RESPONSE_DEFINITIONS: readonly ConstructedResponseDefin
 export const CONSTRUCTED_RESPONSE_DEFINITIONS_BY_OBJECTIVE: Readonly<Record<string, readonly string[]>> = {
   // C22
   "csta.2-AP-17": DEBUG_TEST_TABLE_DEFINITIONS.map(evidenceFormTag),
+  // C23
+  "aivo.executive-function.10.replan-on-constraint": REPLAN_DEFINITIONS.map(evidenceFormTag),
 };
 
 /** The definition tags registered for an objective (empty when none is). */

@@ -248,7 +248,7 @@
         "result": "incorrect",
         "advance": false,
         "masteryDelta": 0,
-        "feedback": "Good try \u2014 let's look again.",
+        "feedback": "Good try — let's look again.",
         "validity": "valid",
         "reasonCode": "criterion_not_met",
         "countsTowardMastery": false,
@@ -565,13 +565,572 @@
         }
       }
     },
+    "c23-check-dependency-day-cue": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try — let's look again.",
+        "validity": "valid",
+        "reasonCode": "criterion_not_met",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "rc-plan-river",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "criterion_not_met",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "compass.replan-schedule",
+              "version": 1
+            },
+            "rubricId": "compass.replan-schedule@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "rc-plan-river:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "compass.replan-schedule@1",
+          "criteria": [
+            {
+              "id": "goal",
+              "outcome": "met"
+            },
+            {
+              "id": "affected",
+              "outcome": "met"
+            },
+            {
+              "id": "tasks-kept",
+              "outcome": "met"
+            },
+            {
+              "id": "lost-source-unused",
+              "outcome": "met"
+            },
+            {
+              "id": "dependencies",
+              "outcome": "not_met"
+            },
+            {
+              "id": "deadline",
+              "outcome": "met"
+            },
+            {
+              "id": "tradeoff",
+              "outcome": "met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "dependencies",
+            "target": {
+              "kind": "field",
+              "id": "schedule"
+            },
+            "cue": "Look at Day 4. Is every task it needs finished on an earlier day?"
+          }
+        }
+      }
+    },
+    "c23-check-feasible-a-independent": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your plan keeps the goal, works around the change, and is honest about what it gives up.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "rc-plan-river",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "compass.replan-schedule",
+              "version": 1
+            },
+            "rubricId": "compass.replan-schedule@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "rc-plan-river:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "compass.replan-schedule@1",
+          "criteria": [
+            {
+              "id": "goal",
+              "outcome": "met"
+            },
+            {
+              "id": "affected",
+              "outcome": "met"
+            },
+            {
+              "id": "tasks-kept",
+              "outcome": "met"
+            },
+            {
+              "id": "lost-source-unused",
+              "outcome": "met"
+            },
+            {
+              "id": "dependencies",
+              "outcome": "met"
+            },
+            {
+              "id": "deadline",
+              "outcome": "met"
+            },
+            {
+              "id": "tradeoff",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c23-check-feasible-b-independent": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your plan keeps the goal, works around the change, and is honest about what it gives up.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "rc-plan-river",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "compass.replan-schedule",
+              "version": 1
+            },
+            "rubricId": "compass.replan-schedule@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "rc-plan-river:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "compass.replan-schedule@1",
+          "criteria": [
+            {
+              "id": "goal",
+              "outcome": "met"
+            },
+            {
+              "id": "affected",
+              "outcome": "met"
+            },
+            {
+              "id": "tasks-kept",
+              "outcome": "met"
+            },
+            {
+              "id": "lost-source-unused",
+              "outcome": "met"
+            },
+            {
+              "id": "dependencies",
+              "outcome": "met"
+            },
+            {
+              "id": "deadline",
+              "outcome": "met"
+            },
+            {
+              "id": "tradeoff",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c23-check-lost-source-not-yet": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try — let's look again.",
+        "validity": "valid",
+        "reasonCode": "criterion_not_met",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "rc-plan-river",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "criterion_not_met",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "compass.replan-schedule",
+              "version": 1
+            },
+            "rubricId": "compass.replan-schedule@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "rc-plan-river:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "compass.replan-schedule@1",
+          "criteria": [
+            {
+              "id": "goal",
+              "outcome": "met"
+            },
+            {
+              "id": "affected",
+              "outcome": "met"
+            },
+            {
+              "id": "tasks-kept",
+              "outcome": "met"
+            },
+            {
+              "id": "lost-source-unused",
+              "outcome": "not_met"
+            },
+            {
+              "id": "dependencies",
+              "outcome": "met"
+            },
+            {
+              "id": "deadline",
+              "outcome": "met"
+            },
+            {
+              "id": "tradeoff",
+              "outcome": "met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "lost-source-unused",
+            "target": {
+              "kind": "field",
+              "id": "schedule"
+            },
+            "cue": "Your plan still has a task that needs the school kit. Plan around it."
+          }
+        }
+      }
+    },
+    "c23-check-new-source-review": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your response is saved. We can check the idea another way.",
+        "validity": "unscored",
+        "reasonCode": "outside_rubric_review",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "rc-plan-river",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "outside_rubric_review",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "compass.replan-schedule",
+              "version": 1
+            },
+            "rubricId": "compass.replan-schedule@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "rc-plan-river:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "outside_rubric_review",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "outside_rubric_review",
+          "rubricId": "compass.replan-schedule@1",
+          "criteria": [
+            {
+              "id": "goal",
+              "outcome": "met"
+            },
+            {
+              "id": "affected",
+              "outcome": "met"
+            },
+            {
+              "id": "tasks-kept",
+              "outcome": "outside_rubric"
+            },
+            {
+              "id": "lost-source-unused",
+              "outcome": "met"
+            },
+            {
+              "id": "dependencies",
+              "outcome": "outside_rubric"
+            },
+            {
+              "id": "deadline",
+              "outcome": "met"
+            },
+            {
+              "id": "tradeoff",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "c23-transfer-met-independent": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Your plan keeps the goal, works around the change, and is honest about what it gives up.",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "rc-plan-video",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "compass.replan-schedule.transfer",
+              "version": 1
+            },
+            "rubricId": "compass.replan-schedule.transfer@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "rc-plan-video:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "compass.replan-schedule.transfer@1",
+          "criteria": [
+            {
+              "id": "goal",
+              "outcome": "met"
+            },
+            {
+              "id": "affected",
+              "outcome": "met"
+            },
+            {
+              "id": "tasks-kept",
+              "outcome": "met"
+            },
+            {
+              "id": "dependencies",
+              "outcome": "met"
+            },
+            {
+              "id": "deadline",
+              "outcome": "met"
+            },
+            {
+              "id": "tradeoff",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "replay-v1-compass-check": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Strong plan — you preserved unaffected evidence, substituted a feasible primary source, and weighed the source trade-off.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "rc-check-exhibit",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap"
+        }
+      }
+    },
     "replay-v1-pixel-check": {
       "status": 200,
       "body": {
         "result": "correct",
         "advance": true,
         "masteryDelta": 12,
-        "feedback": "Clean repair \u2014 updating the condition to `age <= 12` and re-running 9, 12, and 13 confirms all three cases.",
+        "feedback": "Clean repair — updating the condition to `age <= 12` and re-running 9, 12, and 13 confirms all three cases.",
         "validity": null,
         "reasonCode": null,
         "countsTowardMastery": null,

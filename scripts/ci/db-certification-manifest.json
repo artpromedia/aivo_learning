@@ -1668,7 +1668,7 @@
         },
         {
           "file": "tests/c22-c23-constructed-response.integration.test.ts",
-          "minCases": 11
+          "minCases": 16
         },
         {
           "file": "tests/c17-studio-practice-try.integration.test.ts",

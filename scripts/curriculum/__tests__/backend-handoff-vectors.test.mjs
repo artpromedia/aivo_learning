@@ -156,7 +156,7 @@ describe("Backend handoff deterministic test vectors (14/14)", () => {
   it("V08: Client wire projection strips keys, misconceptions, feedbackRight, and reserve IDs for all 6 scored lessons", () => {
     const v = vec("V08-wire-projection-strips-keys-and-reserves");
     const active = getScoredLessons();
-    // C22 registers a version 2 of one of these lessons beside version 1: the keys are the same six.
+    // C22 and C23 register a version 2 of two of these lessons beside version 1: the keys are the same six.
     assert.deepEqual([...new Set(active.map((d) => d.key))].sort(), [...v.scoredLessonKeys].sort());
     for (const d of active) {
       const wire = JSON.stringify(projectLessonForClient(d.template.lesson));

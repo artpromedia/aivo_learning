@@ -1,12 +1,12 @@
 /**
- * C22 (Grade 8 debugging test table) through the REAL prepare and answer
- * routes on migrated Postgres. DB-gated
+ * C22 (Grade 8 debugging test table) and C23 (Grade 10 revised plan)
+ * through the REAL prepare and answer routes on migrated Postgres. DB-gated
  * like every learning-svc route suite (skips without DATABASE_URL, REQUIRED
  * under AIVO_REQUIRE_DB_CERTIFICATION=1).
  *
- * The lesson is reached the normal way: a pinned objective
- * (`objectiveGraphSkillId`) with the scored-lesson gate on. Version 2
- * serves evidence forms on its independent check and transfer item;
+ * Both lessons are reached the normal way: a pinned objective
+ * (`objectiveGraphSkillId`) with the scored-lesson gate on. Version 2 of
+ * each serves evidence forms on its independent check and transfer item;
  * version 1 (selections) stays registered.
  *
  * Cases the orders name, by test:
@@ -17,13 +17,15 @@
  *   outside the rubric kept for review ...... "kept for review"
  *   empty, singleton and ordinary cases ..... the C22 tests
  *   identifying the line alone .............. "the repair alone"
+ *   remove a source, two resequencings,
+ *     a plan using the lost source .......... the C23 tests
  *   replay of a session pinned to version 1 . "replay of a session"
  * Plus: no learner text reaches a log line; nothing server-held is on the
  * wire; an unreviewed version 2 is practice only and still keeps
  * outside-rubric work for review.
  *
  * The reviewers here are synthetic test fixtures in a disposable database.
- * They are not a review of the lesson. Synthetic identities and work only.
+ * They are not a review of either lesson. Synthetic identities and work only.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -63,7 +65,11 @@ interface Slice {
   v1Check: string;
 }
 const DEBUG: Slice = { key: "pixel.debug-boundary-error", tutor: "pixel", grade: "8", skillId: "csta.2-AP-17", subjectKey: "coding", check: "db-table-heights", transfer: "db-table-loans", v1Check: "db-check-ticket" };
-const SLICES = [DEBUG];
+const PLAN: Slice = {
+  key: "compass.replan-on-constraint", tutor: "compass", grade: "10", skillId: "aivo.executive-function.10.replan-on-constraint", subjectKey: "executive_function",
+  check: "rc-plan-river", transfer: "rc-plan-video", v1Check: "rc-check-exhibit",
+};
+const SLICES = [DEBUG, PLAN];
 
 type Values = Record<string, EvidenceFormValue>;
 const text = (value: string): EvidenceFormValue => ({ kind: "text", value });
@@ -86,6 +92,20 @@ const HEIGHTS_ALTERNATIVE: Values = {
 /** Wrong but plausible: the observed column copies the rule in row 2. */
 const HEIGHTS_COPIED_RULE: Values = { tests: table(["[]", "True", "True"], ["[4]", "True", "True"], ["[2, 5, 9]", "True", "error"]), repair: text("while i < len(heights) - 1:") };
 const LOANS_MET: Values = { tests: table(["[]", "False", "False"], ["[20]", "True", "False"], ["[3, 30]", "True", "True"]), repair: text("i = 0") };
+
+/* C23 responses: the lab kit is lost. */
+const RIVER_BASE = { goal: text("Tell the town council whether the river is safe for the summer swim program."), affected: text("K, M"), tradeoff: text(SECRET.tradeoff) };
+const RIVER_PLAN_A: Values = { ...RIVER_BASE, schedule: table(["Q", ""], ["R", "I"], ["M", ""], ["B", ""], ["P", ""], NONE) };
+const RIVER_PLAN_B: Values = { ...RIVER_BASE, affected: text("k and m and b"), schedule: table(["", "Q"], ["R", ""], ["I", "M"], ["B", ""], ["", "P"], NONE) };
+const RIVER_LOST_SOURCE: Values = { ...RIVER_BASE, schedule: table(["Q", ""], ["K", "R"], ["M", "I"], ["B", ""], ["P", ""], NONE) };
+const RIVER_SAME_DAY: Values = { ...RIVER_BASE, schedule: table(["Q", ""], ["R", ""], ["M", ""], ["B", "I"], ["P", ""], NONE) };
+const RIVER_NEW_SOURCE: Values = { ...RIVER_BASE, schedule: table(["Q", ""], ["R", "Borrow the river club's test strips"], ["M", "I"], ["B", ""], ["P", ""], NONE) };
+const VIDEO_MET: Values = {
+  goal: text("Make a video asking students to bring cans to the food drive."),
+  affected: text("T"),
+  schedule: table(["G", ""], ["S", "B"], ["F", "M"], ["E", ""], NONE),
+  tradeoff: text("We skip the test group, so we get no feedback before it is shown."),
+};
 
 let c: C17Harness;
 let reviewLock: ContentReviewLockHandle | undefined;
@@ -329,8 +349,65 @@ test("C22 kept for review: a next diagnostic step in words is submitted for revi
   assert.equal(kept.body.workEvidence.feedback, null);
 });
 
+test("C23 remove one source: two different feasible resequencings that meet the deadline are both independent", { skip: SKIP }, async () => {
+  for (const [name, plan] of [["a", RIVER_PLAN_A], ["b", RIVER_PLAN_B]] as const) {
+    const { fam, sessionId, step } = await atCheck(PLAN, `c23-feasible-${name}`);
+    const r = await submit(fam, sessionId, step, plan);
+    assert.equal(r.body.result, "correct", name);
+    assert.deepEqual(receiptOf(r), { status: "independent", reasonCode: null });
+    assert.equal(r.body.workEvidence.rubricId, "compass.replan-schedule@1");
+    sample(`c23-check-feasible-${name}-independent`, r);
+  }
+});
+
+test("C23 a plan that still uses the lost source is not yet, pointed at the schedule; the hinted revision is supported", { skip: SKIP }, async () => {
+  const { fam, sessionId, step } = await atCheck(PLAN, "c23-lost-source");
+  const miss = await submit(fam, sessionId, step, RIVER_LOST_SOURCE);
+  assert.equal(miss.body.result, "incorrect");
+  assert.deepEqual(receiptOf(miss), { status: "submitted", reasonCode: "criterion_not_met" });
+  assert.equal(miss.body.workEvidence.feedback.criterionId, "lost-source-unused");
+  assert.deepEqual(miss.body.workEvidence.feedback.target, { kind: "field", id: "schedule" });
+  sample("c23-check-lost-source-not-yet", miss);
+  const revised = await submit(fam, sessionId, step, RIVER_PLAN_A);
+  assert.equal(revised.body.result, "correct");
+  assert.deepEqual(receiptOf(revised), { status: "supported", reasonCode: "hint_used" });
+});
+
+test("C23 wrong but plausible: a task on the same day as one it needs is pointed at that day", { skip: SKIP }, async () => {
+  const { fam, sessionId, step } = await atCheck(PLAN, "c23-same-day");
+  const miss = await submit(fam, sessionId, step, RIVER_SAME_DAY);
+  assert.equal(miss.body.result, "incorrect");
+  assert.equal(miss.body.workEvidence.feedback.criterionId, "dependencies");
+  assert.match(miss.body.workEvidence.feedback.cue, /Day 4/);
+  sample("c23-check-dependency-day-cue", miss);
+});
+
+test("C23 kept for review: an uncertain but possibly valid alternative (a new source, a trade-off in other words)", { skip: SKIP }, async () => {
+  const { fam, sessionId, step } = await atCheck(PLAN, "c23-review");
+  const kept = await submit(fam, sessionId, step, RIVER_NEW_SOURCE);
+  assert.equal(kept.body.result, "recorded");
+  assert.deepEqual(receiptOf(kept), { status: "submitted", reasonCode: "outside_rubric_review" });
+  sample("c23-check-new-source-review", kept);
+  const transfer = (await current(sessionId)).step;
+  assert.equal(transfer.id, PLAN.transfer);
+  const other = await submit(fam, sessionId, transfer, { ...VIDEO_MET, tradeoff: text(SECRET.otherTradeoff) });
+  assert.deepEqual(receiptOf(other), { status: "submitted", reasonCode: "outside_rubric_review" });
+});
+
+test("C23 the fresh transfer has a different constraint (an earlier deadline); fresh unaided work there is independent", { skip: SKIP }, async () => {
+  const { fam, sessionId, step } = await atCheck(PLAN, "c23-transfer");
+  await submit(fam, sessionId, step, RIVER_PLAN_A);
+  const transfer = (await current(sessionId)).step;
+  assert.equal(transfer.id, PLAN.transfer);
+  const fresh = await submit(fam, sessionId, transfer, VIDEO_MET);
+  assert.equal(fresh.body.result, "correct");
+  assert.deepEqual(receiptOf(fresh), { status: "independent", reasonCode: null });
+  assert.equal(fresh.body.workEvidence.rubricId, "compass.replan-schedule.transfer@1");
+  sample("c23-transfer-met-independent", fresh);
+});
+
 test("a choice or a tap alone never answers a form (an old client resumed onto version 2)", { skip: SKIP }, async () => {
-  const { fam, sessionId, step } = await atCheck(DEBUG, "c22-tap");
+  const { fam, sessionId, step } = await atCheck(PLAN, "c23-tap");
   const tap = await answer(c.h, fam.learnerToken, sessionId, step, { response: { choiceIndex: 0 } });
   assert.equal(tap.status, 200, tap.raw.slice(0, 300));
   assert.equal(tap.body.result, "recorded");

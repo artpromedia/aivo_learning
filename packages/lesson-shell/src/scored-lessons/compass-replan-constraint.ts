@@ -10,6 +10,19 @@
  * Authored content (draft_pending_review). Requires educator and access
  * specialist review before serving as graph evidence.
  */
+import { projectEvidenceForm, type ConstructedResponseDefinition } from "../constructed-response-scoring.js";
+import {
+  CLUB_YEARBOOK,
+  COMPASS_REPLAN_SCHEDULE,
+  COMPASS_REPLAN_SCHEDULE_DELAYED,
+  COMPASS_REPLAN_SCHEDULE_RECHECK,
+  COMPASS_REPLAN_SCHEDULE_TRANSFER,
+  FOOD_DRIVE_VIDEO,
+  GARDEN_BOARD,
+  RIVER_BRIEFING,
+  replanStimulus,
+  type ReplanProject,
+} from "../constructed-response-replan.js";
 import type { Step } from "../types.js";
 import type { ScoredForm, ScoredLessonDefinition } from "./forms.js";
 
@@ -599,4 +612,159 @@ export const COMPASS_REPLAN_CONSTRAINT: ScoredLessonDefinition = {
     ],
   },
   replacesStudioPractice: null,
+};
+
+/* ------------------------------------------------------------------------ */
+/* Version 2 (C23): the checks are the learner's own revised plan.           */
+/* ------------------------------------------------------------------------ */
+
+/**
+ * Version 2 keeps the worked model, the guided item, its reteach and the
+ * dependency practice of version 1, adds a worked model of a schedule built
+ * from what each task needs, and replaces the four selections (the
+ * independent check, the transfer item and the two reserve forms) with
+ * evidence forms (constructed-response/v1). Each form asks for the goal in
+ * the learner's words, the tasks the change reaches, a schedule the learner
+ * builds and the trade-off they accept. They are scored only by the
+ * registered definitions in `constructed-response-replan.ts`; the step
+ * holds no key, and any feasible schedule is accepted.
+ *
+ * Version 1 stays registered beside it: a session prepared on
+ * `compass.replan-on-constraint.v1` resolves it by template id and is
+ * served and scored as it was, and a client that has not declared it can
+ * render an evidence form is still selected version 1.
+ */
+const VERSION_2 = 2;
+
+const SCHEDULE_MODEL: Step = {
+  id: "rc-model-schedule",
+  stage: "learn",
+  kind: "teach",
+  purpose: "teaching",
+  objectiveRole: "target",
+  constructId: TARGET,
+  title: "Build the new schedule from what each task needs",
+  prompt: "Watch how a planner rebuilds a schedule so every task starts after the tasks it needs.",
+  vocab: ["dependency — a task that has to be finished before another task can start"],
+  chunks: [
+    "A class is making a recipe card for a bake sale. Tasks: W choose the recipe, S buy the flour from the corner shop, O order flour online, T test-bake, C write the card. T needs flour; C needs T.",
+    "The corner shop closes for the week, so S cannot happen. First find what it reaches: S, and T because T needed that flour. W and C do not use the shop.",
+    "Swap the lost route for one that still works: use O instead of S. Then place each task on a day after everything it needs: W on Day 1, O on Day 2, T on Day 3, C on Day 4. Check the last day against the deadline.",
+    "Name the trade-off: online flour costs a little more and the team cannot pick the bag themselves, but the recipe card is still ready on time. More than one order can work, as long as every task waits for what it needs.",
+  ],
+  visual: { type: "scene", emoji: "🗓️", caption: "Bake sale plan: the shop route is lost, online flour takes its place, every task waits for what it needs." },
+  readAloud:
+    "When a route is lost, find which tasks it reaches, swap in a route that still works, then place every task on a day after the tasks it needs and check the deadline. Say what the new plan gives up. More than one order can work.",
+  hints: [],
+  brainWhy: "A schedule built from dependencies shows whether a new plan really works before you start it.",
+};
+
+/** A step that serves a planning evidence form. It holds no key, no hint and no alternative explanation. */
+function replanStep(id: string, purpose: "independent_check" | "transfer" | "retention", project: ReplanProject, definition: ConstructedResponseDefinition): Step {
+  return {
+    id,
+    stage: "show",
+    kind: "mcq",
+    purpose,
+    ...(purpose === "transfer" ? {} : { isCheck: true, noHintPenalty: true }),
+    prompt: "Revise this plan yourself. Keep the goal, name the tasks the change reaches, build a new schedule that works, and say what your plan gives up. Take as long as you need.",
+    simplePrompt: "Make a new plan that still reaches the goal, and say what it gives up.",
+    visual: { type: "passage", sentences: replanStimulus(project) },
+    hints: [],
+    feedbackRight: "Your plan keeps the goal, works around the change, and is honest about what it gives up.",
+    masteryDelta: 12,
+    objectiveRole: "target",
+    constructId: TARGET,
+    evidenceForm: projectEvidenceForm(definition),
+  };
+}
+
+const PLAN_CHECK = replanStep("rc-plan-river", "independent_check", RIVER_BRIEFING, COMPASS_REPLAN_SCHEDULE);
+const PLAN_TRANSFER = replanStep("rc-plan-video", "transfer", FOOD_DRIVE_VIDEO, COMPASS_REPLAN_SCHEDULE_TRANSFER);
+const PLAN_RECHECK = replanStep("rc-plan-yearbook", "independent_check", CLUB_YEARBOOK, COMPASS_REPLAN_SCHEDULE_RECHECK);
+const PLAN_DELAYED = replanStep("rc-plan-garden", "retention", GARDEN_BOARD, COMPASS_REPLAN_SCHEDULE_DELAYED);
+
+const planForm = (formId: string, role: ScoredForm["role"], family: string, project: ReplanProject, context: string, fingerprint: string, disclosure: string[][]): ScoredForm => ({
+  formId,
+  role,
+  construct: TARGET,
+  evidenceStatement: 0,
+  family,
+  parameters: { projectFormId: project.formId, constraintType: project.lostSource.length > 0 ? "lost_source" : "earlier_deadline", tasks: project.tasks.length, people: project.people, deadlineDay: project.deadlineDay },
+  context,
+  stimulusFingerprint: fingerprint,
+  scoring: {
+    rule: "constructed_response",
+    description: `Scored only from the learner's own goal statement, affected tasks, schedule and trade-off, by the registered definition ${project.formId}@1. Any schedule that keeps every needed task, respects every dependency and the deadline${project.lostSource.length > 0 ? " and leaves out the lost source" : ""} is accepted; speed and the way the learner answers are not graded.`,
+    acceptableVariants: [
+      "Any feasible schedule: tasks may sit with either person and in any order the dependencies allow.",
+      "A trade-off or a goal in words the keyword reading does not cover, or a box with a task the list does not have, is kept for educator review.",
+    ],
+  },
+  disclosure,
+});
+
+const FORMS_V2: ScoredForm[] = [
+  ...FORMS.filter((form) => form.role === "guided" || form.role === "guided_reteach" || form.role === "practice"),
+  planForm("rc-plan-river", "independent", "ef.replan-schedule-lost-source", RIVER_BRIEFING, "river safety briefing missing the testing kit", "aivo.ef.10.replan:river-briefing:kit-lost", [["Day 2", "R and I"], ["without K"]]),
+  planForm("rc-plan-video", "transfer", "ef.replan-schedule-deadline", FOOD_DRIVE_VIDEO, "food drive video with an earlier deadline", "aivo.ef.10.replan:food-video:deadline-earlier", [["without T"], ["drop T"]]),
+  planForm("rc-plan-yearbook", "recheck", "ef.replan-schedule-lost-source", CLUB_YEARBOOK, "robotics yearbook pages missing the memory card", "aivo.ef.10.replan:yearbook:card-lost", [["Day 2", "A and W"], ["without C"]]),
+  planForm("rc-plan-garden", "delayed", "ef.replan-schedule-lost-source", GARDEN_BOARD, "community garden board missing the notebook", "aivo.ef.10.replan:garden-board:notebook-lost", [["Day 2", "G and V"], ["without N"]]),
+];
+
+const V1_STEPS = COMPASS_REPLAN_CONSTRAINT.template.lesson.steps;
+const v1Step = (id: string): Step => V1_STEPS.find((step) => step.id === id)!;
+
+export const COMPASS_REPLAN_CONSTRAINT_V2: ScoredLessonDefinition = {
+  ...COMPASS_REPLAN_CONSTRAINT,
+  version: VERSION_2,
+  representations: {
+    model: "Dependency check on a science poster losing color-printer access two days before due date, then a day-by-day schedule rebuilt from task dependencies for a bake-sale recipe card",
+    reteach: COMPASS_REPLAN_CONSTRAINT.representations.reteach,
+  },
+  template: {
+    ...COMPASS_REPLAN_CONSTRAINT.template,
+    id: `${KEY}.v${VERSION_2}`,
+    version: VERSION_2,
+    scoredLesson: { key: KEY, version: VERSION_2 },
+    lesson: {
+      ...COMPASS_REPLAN_CONSTRAINT.template.lesson,
+      objective: "Name the tasks a change reaches, build a revised schedule that keeps the goal, and explain its trade-off.",
+      byEnd: "You will revise a project plan yourself: keep the goal, name the affected tasks, build a schedule that works, and explain its trade-off.",
+      steps: [
+        v1Step("rc-welcome"),
+        v1Step("rc-checkin"),
+        v1Step("rc-model"),
+        SCHEDULE_MODEL,
+        GUIDED,
+        IMPACT_PRACTICE,
+        PLAN_CHECK,
+        PLAN_TRANSFER,
+        v1Step("rc-reflect"),
+      ],
+    },
+  },
+  forms: FORMS_V2,
+  reserve: { recheck: [PLAN_RECHECK], delayed: [PLAN_DELAYED] },
+  aids: {
+    preserveIndependence: [
+      ...COMPASS_REPLAN_CONSTRAINT.aids.preserveIndependence,
+      { aid: "Typed, dictated, AAC or switch entry of the goal, the task letters, the schedule boxes and the trade-off", effect: "Every route fills the same form and is read the same way; task letters are read in any case and with any separator." },
+    ],
+    changeEvidence: [
+      { aid: "An adult placing tasks in the schedule or naming the affected tasks", effect: "The plan is no longer the learner's own; a fresh project is needed for independent evidence." },
+      ...COMPASS_REPLAN_CONSTRAINT.aids.changeEvidence,
+    ],
+  },
+  responseMethods: {
+    supported: [
+      "Touch, keyboard, or switch selection on the guided and practice items",
+      "Typed, dictated or AAC entry of the goal, task letters, schedule boxes and trade-off",
+      "Screen-reader accessible task lists and a structured schedule table with labelled days and people",
+    ],
+    notSupported: [
+      ...COMPASS_REPLAN_CONSTRAINT.responseMethods.notSupported,
+      { method: "Selecting a prewritten plan in place of building one", reason: "A supplied plan does not show the learner's own revised schedule or trade-off; the evidence form reads the learner's plan." },
+    ],
+  },
 };

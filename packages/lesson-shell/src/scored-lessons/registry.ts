@@ -14,7 +14,7 @@ import type { TutorKey } from "@aivo/billing-entitlements";
 import { rootItemId } from "../adaptive-insertion.js";
 import type { LessonTemplate, PracticeGuidedReason, Step } from "../types.js";
 import type { ScoredForm, ScoredLessonDefinition } from "./forms.js";
-import { COMPASS_REPLAN_CONSTRAINT } from "./compass-replan-constraint.js";
+import { COMPASS_REPLAN_CONSTRAINT, COMPASS_REPLAN_CONSTRAINT_V2 } from "./compass-replan-constraint.js";
 import { NOVA_DERIVATIVE_LIMIT } from "./nova-derivative-limit.js";
 import { NOVA_EQUIVALENT_FRACTIONS } from "./nova-equivalent-fractions.js";
 import { NOVA_TWO_SAMPLE_INFERENCE } from "./nova-two-sample-inference.js";
@@ -36,6 +36,8 @@ export const SCORED_LESSON_DEFINITIONS: readonly ScoredLessonDefinition[] = [
   // C22: the checks are the learner's own test table and repair (constructed-response/v1).
   PIXEL_DEBUG_BOUNDARY_V2,
   COMPASS_REPLAN_CONSTRAINT,
+  // C23: the checks are the learner's own revised plan (constructed-response/v1).
+  COMPASS_REPLAN_CONSTRAINT_V2,
   NOVA_DERIVATIVE_LIMIT,
   NOVA_TWO_SAMPLE_INFERENCE,
 ];

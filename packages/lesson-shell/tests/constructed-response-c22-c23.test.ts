@@ -1,7 +1,8 @@
 /**
- * C22 on the constructed-response/v1 contract: the Grade 8 debugging test
- * table, read by its registered definitions, and the scored lesson that
- * serves it as version 2 beside the version 1 selections it replaces.
+ * C22 and C23 on the constructed-response/v1 contract: the Grade 8
+ * debugging test table and the Grade 10 revised project plan, read by their
+ * registered definitions, and the scored lessons that serve them as version
+ * 2 beside the version 1 selections they replace.
  *
  * Synthetic responses only. No model is consulted anywhere.
  */
@@ -28,6 +29,15 @@ import {
   readListCell,
   readResultCell,
 } from "../src/constructed-response-debug-test-table.js";
+import {
+  CLUB_YEARBOOK,
+  COMPASS_REPLAN_SCHEDULE,
+  COMPASS_REPLAN_SCHEDULE_TRANSFER,
+  REPLAN_DEFINITIONS,
+  listedLetters,
+  readTaskCell,
+  replanStimulus,
+} from "../src/constructed-response-replan.js";
 import {
   SCORED_LESSON_DEFINITIONS,
   getScoredLessonByKey,
@@ -148,15 +158,109 @@ describe("C22: the debugging test table definition", () => {
   });
 });
 
+/* ------------------------------ C23 planning ------------------------------ */
+
+const PLAN_KEY = "compass.replan-on-constraint";
+const NONE = ["", ""];
+const RIVER = {
+  goal: text("Tell the town council whether the river is safe for the summer swim program."),
+  affected: text("K, M"),
+  tradeoff: text("We will not have our own samples, so we rely on the county's measurements, but the briefing still has data and an expert."),
+};
+
+describe("C23: the revised plan definition", () => {
+  it("removes one source and accepts two different feasible resequencings that meet the deadline", () => {
+    const first = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, schedule: table(["Q", ""], ["R", "I"], ["M", ""], ["B", ""], ["P", ""], NONE) });
+    expect(first.outcome).toBe("met");
+    expect(outcomes(first)).toEqual({ goal: "met", affected: "met", "tasks-kept": "met", "lost-source-unused": "met", dependencies: "met", deadline: "met", tradeoff: "met" });
+    const second = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, affected: text("k and m and b"), schedule: table(["", "Q"], ["R", ""], ["I", "M"], ["B", ""], ["", "P"], NONE) });
+    expect(second.outcome).toBe("met");
+  });
+
+  it("rejects a plan that still uses the lost source", () => {
+    const result = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, schedule: table(["Q", ""], ["K", "R"], ["M", "I"], ["B", ""], ["P", ""], NONE) });
+    expect(result).toMatchObject({ outcome: "not_yet", feedback: { criterionId: "lost-source-unused", fieldIds: ["schedule"] } });
+    expect(result.feedback?.cue).toMatch(/the school kit/);
+  });
+
+  it("wrong but plausible: a dependency on the same day, pointed at that day; a plan past the deadline", () => {
+    const sameDay = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, schedule: table(["Q", ""], ["R", ""], ["M", ""], ["B", "I"], ["P", ""], NONE) });
+    expect(sameDay).toMatchObject({ outcome: "not_yet", feedback: { criterionId: "dependencies", detail: "day_4" } });
+    expect(sameDay.feedback?.cue).toBe("Look at Day 4. Is every task it needs finished on an earlier day?");
+    const late = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, schedule: table(["Q", ""], ["R", ""], ["M", ""], ["I", ""], ["B", ""], ["P", ""]) });
+    expect(late).toMatchObject({ outcome: "not_yet", feedback: { criterionId: "deadline" } });
+    const dropped = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, schedule: table(["Q", ""], ["R", ""], ["M", ""], ["B", ""], ["P", ""], NONE) });
+    expect(dropped).toMatchObject({ outcome: "not_yet", feedback: { criterionId: "tasks-kept", detail: "task_missing" } });
+  });
+
+  it("an unaffected task named as affected, or a missed one, is not yet with its own cue", () => {
+    expect(score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, affected: text("K, M, R"), schedule: table(["Q", ""], ["R", "I"], ["M", ""], ["B", ""], ["P", ""], NONE) })).toMatchObject({ outcome: "not_yet", feedback: { criterionId: "affected", detail: "unaffected_listed" } });
+    expect(score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, affected: text("K"), schedule: table(["Q", ""], ["R", "I"], ["M", ""], ["B", ""], ["P", ""], NONE) })).toMatchObject({ outcome: "not_yet", feedback: { criterionId: "affected", detail: "affected_missing" } });
+  });
+
+  it("returns an uncertain but possibly valid alternative for review: a task the list does not have, a split task, a trade-off in other words", () => {
+    const newSource = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, schedule: table(["Q", ""], ["R", "Borrow the river club's test strips"], ["M", "I"], ["B", ""], ["P", ""], NONE) });
+    expect(newSource.outcome).toBe("outside_rubric");
+    const split = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, schedule: table(["Q", ""], ["R", "I"], ["M", "M"], ["B", ""], ["P", ""], NONE) });
+    expect(split.outcome).toBe("outside_rubric");
+    const otherWords = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, tradeoff: text("The chart will look plainer, but it is ready on time."), schedule: table(["Q", ""], ["R", "I"], ["M", ""], ["B", ""], ["P", ""], NONE) });
+    expect(otherWords.outcome).toBe("outside_rubric");
+    expect(otherWords.criteria.find((c) => c.id === "tradeoff")?.outcome).toBe("outside_rubric");
+    // "No trade-off" is readable and not a cost.
+    expect(score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, tradeoff: text("Nothing."), schedule: table(["Q", ""], ["R", "I"], ["M", ""], ["B", ""], ["P", ""], NONE) })).toMatchObject({ outcome: "not_yet", feedback: { criterionId: "tradeoff" } });
+  });
+
+  it("is graded independently of speed and communication mode: the same plan in other spellings reads the same", () => {
+    const typed = score(COMPASS_REPLAN_SCHEDULE, { ...RIVER, schedule: table(["Q", ""], ["R", "I"], ["M", ""], ["B", ""], ["P", ""], NONE) });
+    const spoken = score(COMPASS_REPLAN_SCHEDULE, {
+      goal: text("tell the council if the river is safe to swim"),
+      affected: text("task k and task m"),
+      schedule: table(["task q", ""], ["r", "Task I"], ["M - make the chart", ""], ["b.", ""], ["p", ""], NONE),
+      tradeoff: text("we dont have our own samples"),
+    });
+    expect(spoken.outcome).toBe(typed.outcome);
+    expect(outcomes(spoken)).toEqual(outcomes(typed));
+    expect(listedLetters("K & M", new Set(["K", "M"]))).toEqual(["K", "M"]);
+    expect(readTaskCell("A new photo shoot", CLUB_YEARBOOK)).toEqual({ status: "unlisted" });
+    expect(readTaskCell("R, I", { tasks: [{ id: "R", label: "r", needs: [] }, { id: "I", label: "i", needs: [] }] })).toEqual({ status: "several" });
+  });
+
+  it("the fresh transfer item has a different constraint (an earlier deadline), and the river plan's answer does not carry over", () => {
+    expect(COMPASS_REPLAN_SCHEDULE_TRANSFER.criteria.map((c) => c.id)).not.toContain("lost-source-unused");
+    const met = score(COMPASS_REPLAN_SCHEDULE_TRANSFER, {
+      goal: text("Make a video asking students to bring cans to the food drive."),
+      affected: text("T"),
+      schedule: table(["G", ""], ["S", "B"], ["F", "M"], ["E", ""], NONE),
+      tradeoff: text("We skip the test group, so we get no feedback before it is shown."),
+    });
+    expect(met.outcome).toBe("met");
+    const kept = score(COMPASS_REPLAN_SCHEDULE_TRANSFER, {
+      goal: text("Make a video asking students to bring cans to the food drive."),
+      affected: text("T"),
+      schedule: table(["G", ""], ["S", "B"], ["F", "M"], ["E", ""], ["T", ""]),
+      tradeoff: text("We skip the test group, so we get no feedback before it is shown."),
+    });
+    expect(kept).toMatchObject({ outcome: "not_yet", feedback: { criterionId: "deadline" } });
+  });
+
+  it("the stimulus fits a passage and names every task, its needs, the old plan and the deadline", () => {
+    const lines = replanStimulus(CLUB_YEARBOOK);
+    expect(lines.length).toBeLessThanOrEqual(8);
+    for (const task of CLUB_YEARBOOK.tasks) expect(lines.join(" ")).toContain(`${task.id}: ${task.label}`);
+    expect(lines.join(" ")).toContain("end of Day 5");
+  });
+});
+
 /* ------------------------------- Registration ------------------------------ */
 
-describe("C22: registered and versioned", () => {
+describe("C22 and C23: registered and versioned", () => {
   it("every definition is registered, has no problems, and is mapped from its objective", () => {
-    for (const definition of DEBUG_TEST_TABLE_DEFINITIONS) {
+    for (const definition of [...DEBUG_TEST_TABLE_DEFINITIONS, ...REPLAN_DEFINITIONS]) {
       expect(constructedResponseProblems(definition), definition.formId).toEqual([]);
       expect(constructedResponseRegistry().get(definition.formId, definition.version)).toBe(definition);
     }
     expect(constructedResponseDefinitionsForObjective("csta.2-AP-17")).toEqual(DEBUG_TEST_TABLE_DEFINITIONS.map(evidenceFormTag));
+    expect(constructedResponseDefinitionsForObjective("aivo.executive-function.10.replan-on-constraint")).toEqual(REPLAN_DEFINITIONS.map(evidenceFormTag));
     expect(constructedResponseDefinitionsForObjective("nobody.unknown")).toEqual([]);
     // Every tag the map names is registered.
     const registered = new Set(CONSTRUCTED_RESPONSE_DEFINITIONS.map(evidenceFormTag));
@@ -167,7 +271,7 @@ describe("C22: registered and versioned", () => {
   const allSteps = (d: ScoredLessonDefinition): Step[] => [...d.template.lesson.steps, ...d.reserve.recheck, ...d.reserve.delayed];
 
   it("version 2 passes the completeness gate; version 1 stays registered and resolves by template id", () => {
-    for (const key of [DEBUG_KEY]) {
+    for (const key of [DEBUG_KEY, PLAN_KEY]) {
       expect(validateScoredLesson(v(key, 2)).issues).toEqual([]);
       expect(getTemplateById(`${key}.v1`)?.scoredLesson).toEqual({ key, version: 1 });
       expect(getTemplateById(`${key}.v2`)?.scoredLesson).toEqual({ key, version: 2 });
@@ -178,7 +282,7 @@ describe("C22: registered and versioned", () => {
   });
 
   it("the independent check, the transfer and both reserve forms serve the projection of their definition and hold no key", () => {
-    for (const key of [DEBUG_KEY]) {
+    for (const key of [DEBUG_KEY, PLAN_KEY]) {
       const d = v(key, 2);
       const forms = d.forms.filter((f) => f.scoring.rule === "constructed_response");
       expect(forms.map((f) => f.role).sort()).toEqual(["delayed", "independent", "recheck", "transfer"]);
@@ -214,11 +318,11 @@ describe("C22: registered and versioned", () => {
   });
 
   it("nothing server-held reaches the client projection of version 2", () => {
-    for (const key of [DEBUG_KEY]) {
+    for (const key of [DEBUG_KEY, PLAN_KEY]) {
       const d = v(key, 2);
       const wire = JSON.stringify(projectLessonForClient(d.template.lesson));
       for (const held of ['"criteria"', '"accept"', '"reject"', '"statement"', '"reviewerNote"', '"feedbackRight"', '"correct":true']) expect(wire, held).not.toContain(held);
-      for (const definition of DEBUG_TEST_TABLE_DEFINITIONS) {
+      for (const definition of [...DEBUG_TEST_TABLE_DEFINITIONS, ...REPLAN_DEFINITIONS]) {
         for (const criterion of definition.criteria) expect(wire).not.toContain(criterion.statement.slice(0, 40));
       }
       expect(wire).toContain("\"evidenceForm\"");
@@ -226,10 +330,10 @@ describe("C22: registered and versioned", () => {
   });
 
   it("the review copy of version 2 carries every criterion; version 1's review copy is unchanged in shape", () => {
-    for (const key of [DEBUG_KEY]) {
+    for (const key of [DEBUG_KEY, PLAN_KEY]) {
       const copy = scoredLessonReviewCopy(v(key, 2)) as any;
       expect(copy.constructedResponses.map((c: any) => c.tag).sort()).toEqual(
-        DEBUG_TEST_TABLE_DEFINITIONS.map(evidenceFormTag).sort(),
+        (key === DEBUG_KEY ? DEBUG_TEST_TABLE_DEFINITIONS : REPLAN_DEFINITIONS).map(evidenceFormTag).sort(),
       );
       for (const entry of copy.constructedResponses) expect(entry.criteria.every((c: any) => c.statement && c.cue)).toBe(true);
       expect("constructedResponses" in scoredLessonReviewCopy(v(key, 1))).toBe(false);
@@ -239,7 +343,7 @@ describe("C22: registered and versioned", () => {
 
 /* -------------------------------- Selection -------------------------------- */
 
-describe("C22: selection by renderer support", () => {
+describe("C22 and C23: selection by renderer support", () => {
   const input = (tutorSlug: "pixel" | "compass", skillId: string, grade: string, extra: Partial<SelectInput> = {}): SelectInput => ({
     tutorSlug,
     adaptation: { subject: tutorSlug === "pixel" ? "coding" : "executive_function", difficultyBand: "on_grade", masteryBySkill: {} } as SelectInput["adaptation"],
@@ -251,6 +355,7 @@ describe("C22: selection by renderer support", () => {
   });
   const cases = [
     { tutor: "pixel" as const, skill: "csta.2-AP-17", grade: "8", key: DEBUG_KEY },
+    { tutor: "compass" as const, skill: "aivo.executive-function.10.replan-on-constraint", grade: "10", key: PLAN_KEY },
   ];
 
   it("a client that declares evidence forms is selected version 2; a client without the capability is selected version 1", () => {

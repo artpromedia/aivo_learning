@@ -29,7 +29,7 @@ production or a device.
 | R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
 | R10 Today resume target | Merged, opt-in per request | CR-C | `target.resume` and `target.rewards`; see R10 |
-| R11 secondary evidence forms | Contract and scorer merged; Grade 8 debugging (C22) serves forms to clients that declare `evidence_form` | C17, then C8, C22–C24 | `step.evidenceForm`; the response rides in `work`; see R11 |
+| R11 secondary evidence forms | Contract and scorer merged; Grade 8 debugging (C22) and Grade 10 planning (C23) serve forms to clients that declare `evidence_form` | C17, then C8, C22–C24 | `step.evidenceForm`; the response rides in `work`; see R11 |
 | R12 unscored skip or defer | Merged | C6, CR-A | on `POST …/answer`, not a new route |
 | R13 generated studio task | Merged for four of the seven actions | C9 | `studioTask`, contract `aivo.studio-task.v1`; see R13 |
 | R14 studio response, review, resume | Merged | C16, C17 | a `studio` field on `PUT …/task-draft` and `POST …/answer`, not new routes; see R14 |
@@ -1289,11 +1289,11 @@ from `Work` to it (`studioResponseFromWork`).
   storage and the speech relay configured, which is not available in the
   backend environment. It belongs in the release matrix (C12).
 
-### R11. Secondary evidence forms (C17 and C22 merged; C8, C23 and C24 not started)
+### R11. Secondary evidence forms (C17, C22 and C23 merged; C8 and C24 not started)
 
-The contract and the scorer are merged. The Grade 8 debugging lesson serves
-forms (see "Lessons that serve a form" below); the planning, calculus and
-statistics definitions are separate orders.
+The contract and the scorer are merged. The Grade 8 debugging and Grade 10
+planning lessons serve forms (see "Lessons that serve a form" below); the
+calculus and statistics definitions are separate orders.
 
 A step that asks for the learner's own work on a fresh independent check
 carries:
@@ -1340,9 +1340,9 @@ of them the step closes unscored. A response an accessible route gives
 (`inputMode: "aac"`, `"switch"`, `"partner"`) earns what the same response
 earns typed.
 
-#### Lessons that serve a form (C22)
+#### Lessons that serve a form (C22, C23)
 
-One scored lesson now has a version 2 whose independent check, transfer
+Two scored lessons now have a version 2 whose independent check, transfer
 item and reserve forms are evidence forms. Version 1 (selections) stays
 registered and is what every client gets unless it declares the renderer:
 
@@ -1362,12 +1362,16 @@ marked wrong.
 | Lesson | Version 2 template | Forms (`formId@version`) |
 | --- | --- | --- |
 | Pixel, Grade 8, `csta.2-AP-17` | `pixel.debug-boundary-error.v2` | `pixel.debug-test-table@1` (check), `.transfer@1`, `.recheck@1`, `.delayed@1` |
+| Compass, Grade 10, `aivo.executive-function.10.replan-on-constraint` | `compass.replan-on-constraint.v2` | `compass.replan-schedule@1` (check), `.transfer@1`, `.recheck@1`, `.delayed@1` |
 
 Debugging form fields: `tests` (table, 5 rows by 3 columns: input list,
 expected result, what the program does) and `repair` (text). The program
-and its rule are printed in the step's `visual.passage`.
-`workEvidence.feedback.cue` may name a row ("Trace row 2 again…"); its
-`target` is the field.
+and its rule are printed in the step's `visual.passage`. Planning form
+fields: `goal` (text), `affected` (text, task letters), `schedule` (table,
+one row per day with `rowLabels` "Day 1"…, one column per person) and
+`tradeoff` (text). The tasks, the old plan and the deadline are printed in
+`visual.passage`. `workEvidence.feedback.cue` may name a row or a day ("Trace
+row 2 again…", "Look at Day 4…"); its `target` is the field.
 
 ## Related merged behaviour the client will notice
 

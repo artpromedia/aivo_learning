@@ -54,7 +54,7 @@ describe("the packet is the source of the digest a reviewer signs", () => {
     for (const key of ["nova.equivalent-fractions", "sage.self-correct-with-context"]) assert.ok(items.has(key), key);
     for (const [key, item] of items) {
       assert.ok(Number.isInteger(item.number) && item.number > 0);
-      // A later version of a lesson (C22) is its own item, keyed by its template id `<key>.v<version>`.
+      // A later version of a lesson (C22, C23) is its own item, keyed by its template id `<key>.v<version>`.
       assert.equal(item.version, Number(/\.v(\d+)$/.exec(key)?.[1] ?? 1), key);
       assert.match(item.digest, /^[0-9a-f]{64}$/);
     }

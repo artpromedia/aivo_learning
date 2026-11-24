@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 50 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 51 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -66,16 +66,17 @@ Until every listed group has approved an item, the product keeps showing it as *
 38. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for CSTA 2-AP-17 (csta.2-AP-17), grade 8 Computer Science: Catching boundary bugs on purpose** (`pixel.debug-boundary-error` v1)
 39. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for CSTA 2-AP-17 (csta.2-AP-17), grade 8 Computer Science: Catching boundary bugs on purpose** (`pixel.debug-boundary-error.v2` v2)
 40. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route** (`compass.replan-on-constraint` v1)
-41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit` v1)
-42. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups** (`nova.two-sample-inference` v1)
-43. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
-44. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
-45. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
-46. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
-47. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
-48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
-49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
-50. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
+41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route** (`compass.replan-on-constraint.v2` v2)
+42. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input** (`nova.derivative-as-limit` v1)
+43. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups** (`nova.two-sample-inference` v1)
+44. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
+45. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
+46. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
+47. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
+48. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
+49. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
+50. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
+51. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
 
 ---
 
@@ -4616,7 +4617,288 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input
+## 41. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-EF.10.FLEX.1 (aivo.executive-function.10.replan-on-constraint), grade 10 Executive Function: Keep the goal while changing the route
+
+`scored_lesson_forms` · key `compass.replan-on-constraint.v2` · version 2 · fingerprint `b72153ae23928140a60c333529d154bf5894f4ccbad91275e385bae94a7d80e9`
+
+**Where it is used:** Shown to learners whose objective is aivo.executive-function.10.replan-on-constraint. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence. The independent check, the transfer item and the reserve forms are evidence forms: the learner's own work is read by the registered constructed-response definitions listed in the content, and work they cannot read is kept for educator review. Served only to a client that declares it renders evidence forms; other clients are served version 1.
+
+### Content
+
+**Skill:** `aivo.executive-function.10.replan-on-constraint` (AIVO-EF.10.FLEX.1), written for grade 10 Executive Function, language en.
+
+**Learner's goal:** "I can rebuild the affected part of a project when a requirement or resource changes."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Given a lost source or changed requirement, identify which steps are affected, revise the plan while retaining the agreed goal, and explain a new tradeoff; planning quality, not rapid replanning, is assessed.
+
+**How the idea is shown.** Worked model: Dependency check on a science poster losing color-printer access two days before due date, then a day-by-day schedule rebuilt from task dependencies for a bake-sale recipe card. Reteach: Three-bucket Keep / Swap / Trade-off visual isolating blocked dependencies from completed work.
+
+**Lesson card.** Title: "Keep the goal while changing the route" · Goal: "Name the tasks a change reaches, build a revised schedule that keeps the goal, and explain its trade-off." · Why: "Real projects hit snags. Good planners protect finished work and adjust the route instead of giving up or restarting." · By the end: "You will revise a project plan yourself: keep the goal, name the affected tasks, build a schedule that works, and explain its trade-off." · Next: "Draft and defend an original open-ended revision plan for one of your own upcoming multi-week tasks."
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "When a tool or plan falls through right before a deadline, what is your first reaction?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Check what still works |
+| Feel stuck and restart |
+| Rush and skip steps |
+
+**Step 2 (learn). Worked model.** Protect the goal, swap the snag.
+
+Directions: "Watch how a planner handles a missing resource without throwing away finished work."
+
+Read aloud: "When a color printer runs out of ink two days before a poster is due, keep your finished data and conclusions, swap only the printing step for black-and-white panels with marker highlights, and budget twenty extra minutes as your trade-off."
+
+- Picture described as: "Biology poster: keep data and sketch, swap color print for monochrome + markers, note 20-minute trade-off."
+
+Words explained: "constraint — a fixed limit such as a due date or unavailable tool" · "trade-off — what a backup route gives up so the main goal still succeeds"
+
+What the tutor says, one idea at a time:
+
+1. Suppose a biology poster is due in 2 days. Your data table, conclusions, and sketch are finished, but the school color printer runs out of ink.
+2. Step 1 — Check dependencies: your data, conclusions, and layout sketch do NOT need the color printer. Keep them.
+3. Step 2 — Swap only the blocked piece: print crisp black-and-white panels and highlight key bars with colored markers (or present a clean monochrome legend with patterns).
+4. Step 3 — Name the trade-off: hand-shading takes 20 extra minutes and looks less glossy, yet the science evidence and due date stay fully protected. Notice more than one backup plan can work well.
+
+**Step 3 (learn). Worked model.** Build the new schedule from what each task needs.
+
+Directions: "Watch how a planner rebuilds a schedule so every task starts after the tasks it needs."
+
+Read aloud: "When a route is lost, find which tasks it reaches, swap in a route that still works, then place every task on a day after the tasks it needs and check the deadline. Say what the new plan gives up. More than one order can work."
+
+- Picture described as: "Bake sale plan: the shop route is lost, online flour takes its place, every task waits for what it needs."
+
+Words explained: "dependency — a task that has to be finished before another task can start"
+
+What the tutor says, one idea at a time:
+
+1. A class is making a recipe card for a bake sale. Tasks: W choose the recipe, S buy the flour from the corner shop, O order flour online, T test-bake, C write the card. T needs flour; C needs T.
+2. The corner shop closes for the week, so S cannot happen. First find what it reaches: S, and T because T needed that flour. W and C do not use the shop.
+3. Swap the lost route for one that still works: use O instead of S. Then place each task on a day after everything it needs: W on Day 1, O on Day 2, T on Day 3, C on Day 4. Check the last day against the deadline.
+4. Name the trade-off: online flour costs a little more and the team cannot pick the bag themselves, but the recipe card is still ready on time. More than one order can work, as long as every task waits for what it needs.
+
+**Step 4 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together: you are preparing a 5-minute slide presentation for civics due tomorrow. Your three evidence slides and speaker notes are done, but the shared projector adapter stops working. Which replan preserves your goal and names a real trade-off?"
+
+- Picture described as: "Civics talk: slides and notes finished, projector adapter unavailable."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Keep your argument and speaker notes; export the three key charts as a one-page handout or shared class link; accept the trade-off of less slide animation so everyone still sees the evidence | **yes** |  |  |
+| Skip the presentation and turn in no evidence | no | `abandoned_core_goal` | Only the display adapter stopped working — your civics argument and evidence are ready. Look for an alternate way to share them. |
+| Choose a brand-new civics topic tonight so you do not need charts | no | `rebuilt_unaffected_steps` | Your topic, notes, and evidence are already finished. Keep them and swap only how the visuals are displayed. |
+
+Hints, in order: "Ask which parts of your talk are already done and unaffected by the adapter." → "Pick a realistic way to share the existing charts and notice what changes."
+
+Another way to explain it: "Sharing the existing charts via handout or digital link keeps your argument intact while trading away slide animations."
+
+After a right answer: "Nice work — you kept the finished research and notes, replaced only the display channel, and named the trade-off."
+
+If the learner does not get this on the first try, the lesson reteaches (`rebuilt_unaffected_steps`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Sort steps into Keep, Swap, and Trade-off.
+>
+> Directions: "Let's map the project into three buckets instead of restarting from scratch."
+>
+> Read aloud: "Sort your project into three buckets: Keep the steps that do not need the missing resource, Swap only the blocked step for a feasible alternative that preserves your goal, and name one clear trade-off so nothing surprises you."
+>
+> - Picture: same-size bars: "Keep (unaffected)" (3 of 4 equal parts shaded); "Swap (blocked step)" (1 of 4 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. Bucket 1 — Keep: list the parts that do not rely on the missing resource. Your research, outline, and finished draft stay intact.
+> 2. Bucket 2 — Swap: circle ONLY the blocked step and pick a feasible substitute that still fulfills the original goal.
+> 3. Bucket 3 — Trade-off: name one real cost of the swap (such as using plain visuals or booking a shorter review window) so you plan for it ahead of time.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. You have 3 days left to finish a 4-minute community-interview audio piece. Your script and guest confirmation are ready, but the school recording booth closes for repairs. Which plan uses Keep-Swap-Trade-off cleanly?"
+>
+> - Picture described as: "Audio interview: script ready, booth unavailable, 3 days left."
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | Keep the script and guest; swap to a quiet empty classroom with a phone voice memo; note the trade-off of spending 15 minutes trimming background hum | **yes** |  |  |
+> | Drop the interview and write a short opinion paragraph instead | no | `abandoned_core_goal` | Switching to an opinion paragraph drops the community-interview goal. Look for a route that keeps the guest interview. |
+> | Rewrite all interview questions and invite a new guest from scratch | no | `rebuilt_unaffected_steps` | Your questions and guest are unaffected by the booth closure. Keep what already works and swap only the recording space. |
+>
+> Hints, in order: "Which steps do NOT depend on the recording booth?" → "Keep the guest and script, swap the recording tool, and name the trade-off."
+>
+> Another way to explain it: "Only the recording location changed, so keeping the script and guest while recording in a quiet room preserves the goal."
+>
+> After a right answer: "Exactly — you protected the finished script and guest, swapped only the blocked step, and planned for the audio trade-off."
+>
+
+**Step 5 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "A documentary group has four tasks: (1) finalize citations, (2) edit voiceover, (3) film a lab tour, (4) check caption accuracy. The lab closes for maintenance this week. Which task set is directly blocked, and which stays ready to finish now?"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| All four tasks must freeze until the lab reopens | no | `rebuilt_unaffected_steps` | Citations, voiceover editing, and caption checks do not require entering the lab room. Separate blocked work from unaffected work. |
+| Only task 3 (film lab tour) is blocked; tasks 1, 2, and 4 continue while you swap task 3 for still photos or a teacher-approved diagram | **yes** |  |  |
+| None of the tasks are affected; keep the exact schedule unchanged | no | `ignored_constraint_or_tradeoff` | Task 3 physically requires access to the closed lab, so keeping the original filming step ignores the constraint. |
+
+Hints, in order: "Check each numbered task one by one: does it physically require entering the closed lab?"
+
+Another way to explain it: "Only filming inside the lab depends on room access; citations, voiceover, and captions stay unblocked."
+
+After a right answer: "Spot on — isolating task 3 lets three-quarters of the project keep moving without wasted effort."
+
+**Step 6 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "Revise this plan yourself. Keep the goal, name the tasks the change reaches, build a new schedule that works, and say what your plan gives up. Take as long as you need."
+
+After a right answer: "Your plan keeps the goal, works around the change, and is honest about what it gives up."
+
+**Step 7 (show). Transfer item (same skill, new setting).**
+
+Directions: "Revise this plan yourself. Keep the goal, name the tasks the change reaches, build a new schedule that works, and say what your plan gives up. Take as long as you need."
+
+After a right answer: "Your plan keeps the goal, works around the change, and is honest about what it gives up."
+
+**Step 8 (reflect). Reflection (not scored).**
+
+Directions: "Which part of replanning feels most useful for your own projects?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Spotting steps I can keep |
+| Picking a realistic backup |
+| Naming the trade-off upfront |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "Revise this plan yourself. Keep the goal, name the tasks the change reaches, build a new schedule that works, and say what your plan gives up. Take as long as you need."
+
+After a right answer: "Your plan keeps the goal, works around the change, and is honest about what it gives up."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "Revise this plan yourself. Keep the goal, name the tasks the change reaches, build a new schedule that works, and say what your plan gives up. Take as long as you need."
+
+After a right answer: "Your plan keeps the goal, works around the change, and is honest about what it gives up."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `rc-guided` | guided | 0 | `ef.replan-constraint` | constraintType: hardware_failure; leadTime: 1_day; domain: civics_presentation | civics presentation missing projector adapter | Keyed choice preserves completed argument/notes, substitutes chart sharing, and states the trade-off. Also accepted: Sharing charts via printed handout, shared tablet screen, or whiteboard sketch are all defensible plans. |
+| `rc-fresh-podcast~reteach-followup` | guided_reteach | 0 | `ef.replan-constraint` | constraintType: space_closure; leadTime: 3_days; domain: community_podcast | community audio interview with closed booth | Keyed choice keeps script/guest, swaps to quiet classroom + phone memo, and budgets hum cleanup. Also accepted: Recording via phone memo, library study room, or remote call are all defensible substitutes. |
+| `rc-impact-sort` | practice | 0 | `ef.dependency-triage` | constraintType: room_maintenance; taskCount: 4; domain: documentary_group | documentary task triage during lab maintenance | Keyed choice isolates only the blocked filming task while continuing unaffected tasks. |
+| `rc-plan-river` | independent | 0 | `ef.replan-schedule-lost-source` | projectFormId: compass.replan-schedule; constraintType: lost_source; tasks: 7; people: 2; deadlineDay: 5 | river safety briefing missing the testing kit | Scored only from the learner's own goal statement, affected tasks, schedule and trade-off, by the registered definition compass.replan-schedule@1. Any schedule that keeps every needed task, respects every dependency and the deadline and leaves out the lost source is accepted; speed and the way the learner answers are not graded. Also accepted: Any feasible schedule: tasks may sit with either person and in any order the dependencies allow.; A trade-off or a goal in words the keyword reading does not cover, or a box with a task the list does not have, is kept for educator review. |
+| `rc-plan-video` | transfer | 0 | `ef.replan-schedule-deadline` | projectFormId: compass.replan-schedule.transfer; constraintType: earlier_deadline; tasks: 7; people: 2; deadlineDay: 4 | food drive video with an earlier deadline | Scored only from the learner's own goal statement, affected tasks, schedule and trade-off, by the registered definition compass.replan-schedule.transfer@1. Any schedule that keeps every needed task, respects every dependency and the deadline is accepted; speed and the way the learner answers are not graded. Also accepted: Any feasible schedule: tasks may sit with either person and in any order the dependencies allow.; A trade-off or a goal in words the keyword reading does not cover, or a box with a task the list does not have, is kept for educator review. |
+| `rc-plan-yearbook` | recheck | 0 | `ef.replan-schedule-lost-source` | projectFormId: compass.replan-schedule.recheck; constraintType: lost_source; tasks: 7; people: 2; deadlineDay: 5 | robotics yearbook pages missing the memory card | Scored only from the learner's own goal statement, affected tasks, schedule and trade-off, by the registered definition compass.replan-schedule.recheck@1. Any schedule that keeps every needed task, respects every dependency and the deadline and leaves out the lost source is accepted; speed and the way the learner answers are not graded. Also accepted: Any feasible schedule: tasks may sit with either person and in any order the dependencies allow.; A trade-off or a goal in words the keyword reading does not cover, or a box with a task the list does not have, is kept for educator review. |
+| `rc-plan-garden` | delayed | 0 | `ef.replan-schedule-lost-source` | projectFormId: compass.replan-schedule.delayed; constraintType: lost_source; tasks: 7; people: 2; deadlineDay: 5 | community garden board missing the notebook | Scored only from the learner's own goal statement, affected tasks, schedule and trade-off, by the registered definition compass.replan-schedule.delayed@1. Any schedule that keeps every needed task, respects every dependency and the deadline and leaves out the lost source is accepted; speed and the way the learner answers are not graded. Also accepted: Any feasible schedule: tasks may sit with either person and in any order the dependencies allow.; A trade-off or a goal in words the keyword reading does not cover, or a box with a task the list does not have, is kept for educator review. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `abandoned_core_goal` | Abandons the agreed project goal or deliverable when a single resource becomes unavailable. | Separate the core goal from the specific tool/channel used to deliver it, then brainstorm two tool substitutes. |
+| `rebuilt_unaffected_steps` | Re-does unaffected completed work or freezes the entire task list instead of isolating the blocked step. | Re-model with the Keep / Swap / Trade-off visual so the learner explicitly marks unaffected work first. |
+| `ignored_constraint_or_tradeoff` | Assumes the constraint will disappear on its own or compresses impossible work without acknowledging costs. | Verify the proposed timeline against the fixed constraint and require naming one concrete trade-off. |
+
+**Aids that leave the response the learner's own:**
+
+- Unlimited processing time and untimed reflection breaks. Evidence statement explicitly assesses planning quality rather than rapid replanning; untimed work preserves the construct.
+- Read-aloud of scenario text, visual checklist layout, and keyboard/AAC selection. Removes reading/motor barriers while keeping dependency analysis and trade-off reasoning with the learner.
+- Typed, dictated, AAC or switch entry of the goal, the task letters, the schedule boxes and the trade-off. Every route fills the same form and is read the same way; task letters are read in any case and with any separator.
+
+**Help that changes the evidence:**
+
+- An adult placing tasks in the schedule or naming the affected tasks. The plan is no longer the learner's own; a fresh project is needed for independent evidence.
+- Adult sorting the tasks into Keep vs Swap for the learner. Performs dependency analysis for the learner; requires a fresh scenario (`rc-recheck-yearbook`) for independent evidence.
+- Showing the Keep/Swap/Trade-off reteach branch. Guided practice only; independent credit requires the unexposed reserve check.
+
+**Ways to answer every scored form:** Touch, keyboard, or switch selection on the guided and practice items; Typed, dictated or AAC entry of the goal, task letters, schedule boxes and trade-off; Screen-reader accessible task lists and a structured schedule table with labelled days and people.
+
+**Not available, or would change what is measured:**
+
+- Timed speed-replanning drill: Speed violates the objective's explicit rule that planning quality, not rapid replanning, is assessed.
+- Selecting a prewritten plan in place of building one: A supplied plan does not show the learner's own revised schedule or trade-off; the evidence form reads the learner's plan.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+- [ ] Each evidence form asks for the learner's own work on the objective, and each criterion (listed under constructedResponses, with what it accepts) credits that work and nothing else.
+- [ ] Work a criterion cannot read is kept for educator review and is never a miss; the review note says what a reviewer judges.
+
+### Sign-off
+
+**Certified Executive Function teacher or curriculum specialist, registered for executive_function, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-compass.replan-on-constraint.v2-v2-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "compass.replan-on-constraint.v2",
+  "contentVersion": 2,
+  "contentDigest": "b72153ae23928140a60c333529d154bf5894f4ccbad91275e385bae94a7d80e9",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 42. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-CALC.11.DERIV.1 (aivo.math.11.derivative-as-limit), grade 11 Mathematics (Calculus): Find a rate at one input
 
 `scored_lesson_forms` · key `nova.derivative-as-limit` · version 1 · fingerprint `814061a637202f357b8aa699f5278acb684e03443a9f55b0fa9b3a243c5c2d9a`
 
@@ -4924,7 +5206,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 42. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups
+## 43. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for AIVO-STAT.12.INF.2 (aivo.math.12.two-sample-inference), grade 12 Mathematics (Statistics): Estimate or test a gap between independent groups
 
 `scored_lesson_forms` · key `nova.two-sample-inference` · version 1 · fingerprint `7d8096c37effe3fdedd24e1c2a23b10d143f72f1ec8fc605246e54387a0ab381`
 
@@ -5232,7 +5514,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 43. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
+## 44. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
 
 `concept_bundle` · key `bundle.science.cells.plant-animal` · version 1 · fingerprint `40167cf3de85385ae4de48efe0177310c77ff77624703425dc02f35572ccd5b6`
 
@@ -5319,7 +5601,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 44. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
+## 45. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
 
 `concept_bundle` · key `bundle.science.ecosystems.matter-energy` · version 1 · fingerprint `850feb9cba6003f8c477139ef0ca545c9be39d69eb8d46f513098434a72bbe10`
 
@@ -5404,7 +5686,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 45. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
+## 46. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.3.NF.A.3a` · version 1 · fingerprint `b033d7d0446ff8649e0502e769099b1abdbb438dcfdc6ccf59713a6b33946e7f`
 
@@ -5485,7 +5767,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 46. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
+## 47. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.1.RF.4c` · version 1 · fingerprint `322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506`
 
@@ -5566,7 +5848,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 47. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
+## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
 
 `objective_teaching_pack` · key `pack.nova.ccss-math.5.NF.A.1` · version 1 · fingerprint `20ffeeb029e7be0b4aca20e82d44b4df695731a685c826c3f81ef18164d29588`
 
@@ -5647,7 +5929,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 48. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
+## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.4.RL.1` · version 1 · fingerprint `d823c29708ac44efc2037c62ecd9fd29806e0d39e3de6166be54e7905a5273ab`
 
@@ -5728,7 +6010,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 49. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
+## 50. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
 
 `objective_teaching_pack` · key `pack.sage.ccss-ela.5.RI.2` · version 1 · fingerprint `6bc610304a28ad7db1635b706c394fc226045ce158548b959b1469803329e4e9`
 
@@ -5809,7 +6091,7 @@ The independent check, the reserve recheck and the delayed form are in one item 
 
 ---
 
-## 50. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
+## 51. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
 
 `objective_teaching_pack` · key `pack.sage.ccss-writing.4.W.1` · version 1 · fingerprint `d563b46ed4d512ea6d24c14a9ea1e2f0dc6a619bf8e8a75c1a7078ceac753b87`
 
