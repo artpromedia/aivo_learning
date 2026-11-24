@@ -165,7 +165,8 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
           teacherRole: teacherAssessments.teacherRole,
         })
         .from(teacherAssessments)
-        .where(eq(teacherAssessments.learnerId, learnerId))
+        .where(and(eq(teacherAssessments.learnerId, learnerId),
+          claims.role === "TEACHER" ? eq(teacherAssessments.submittedBy,claims.sub) : undefined))
         .orderBy(desc(teacherAssessments.createdAt))
         .limit(1);
 

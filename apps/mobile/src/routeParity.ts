@@ -378,27 +378,33 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
     learner: { mobileScreen: "quizzes", component: "Quizzes" },
     teacher: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
   },
+  "adult-workspace": {
+    parent: { mobileScreen: "adult-workspace", component: "AdultJourneyWorkspace", queryKeys: ["screen","learnerId","source","recordId","subview","revision"] },
+    caregiver: { mobileScreen: "adult-workspace", component: "AdultJourneyWorkspace", queryKeys: ["screen","learnerId","source","recordId","subview","revision"] },
+    teacher: { mobileScreen: "adult-workspace", component: "AdultJourneyWorkspace", queryKeys: ["screen","learnerId","source","recordId","subview","revision"] },
+    therapist: { mobileScreen: "adult-workspace", component: "AdultJourneyWorkspace", queryKeys: ["screen","learnerId","source","recordId","subview","revision"] },
+  },
   "accept-invite": {
-    parent: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
-    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
-    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
-    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
+    parent: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation", queryKeys: ["token"] },
+    caregiver: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation", queryKeys: ["token"] },
+    teacher: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation", queryKeys: ["token"] },
+    therapist: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation", queryKeys: ["token"] },
   },
   "welcome/[token]": {
-    parent: { mobileScreen: "accept-invite", component: "AcceptInvite" },
-    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite" },
-    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite" },
-    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    parent: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation" },
+    caregiver: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation" },
+    teacher: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation" },
+    therapist: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation" },
   },
   // Clerk-era invitation links (ADR 0022): /invite/:token carries the token in
   // the PATH. Intercepted pre-router exactly like accept-invite (linking.ts →
   // pendingInviteToken); declared here for the parity audit + signed-in
   // arrivals, landing on the same acceptance surface.
   "invite/[token]": {
-    parent: { mobileScreen: "accept-invite", component: "AcceptInvite" },
-    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite" },
-    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite" },
-    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    parent: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation" },
+    caregiver: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation" },
+    teacher: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation" },
+    therapist: { mobileScreen: "accept-invite", component: "SignedInAdultInvitation" },
   },
   "reset-password": {
     learner: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
@@ -408,6 +414,13 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
     therapist: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
   },
   // Care-team assessment invitation surface (web /assessment/[learnerId]?name=…).
+  "discovery-preparation/[learnerId]": {
+    parent: { mobileScreen: "discovery-preparation", component: "NativePreparation", queryKeys: ["source"] },
+    teacher: { mobileScreen: "discovery-preparation", component: "NativePreparation", queryKeys: ["source"] },
+    learner: { mobileScreen: "discovery-preparation", component: "NativePreparation", queryKeys: ["source"] },
+  },
+  // Request tokens are intercepted by Shell before generic history persistence,
+  // so staff with a request-scoped school role need no global teacher privileges.
   "assessment/[learnerId]": {
     parent: { mobileScreen: "assessment", component: "Assessment" },
     caregiver: { mobileScreen: "assessment", component: "Assessment" },
@@ -655,8 +668,15 @@ export function resolveDeepRoute(
   input: ResolveDeepRouteInput = {},
 ): DeepRouteResolution | null {
   const table = WEB_TO_MOBILE_ROUTE_PARITY[role as AppRole];
-  if (!table) return null;
   const segments = normalizeSegments(rawSegments);
+  if(!table && ["sped_lead","school_admin","district_admin","platform_admin"].includes(role) &&
+    segments.length===1 && segments[0]==="adult-workspace"){
+    // Admission to the school assignment chooser only. The recipient's authenticated /mine
+    // reply must identify a current assignment before any school/learner content can render.
+    const intent=navIntent({role:null,screen:"adult-workspace",canonicalPath:"/adult-workspace",query:input.query});
+    return {status:"match",intent:{...intent,source:input.source??"internal_link",receivedAt:input.receivedAt??intent.receivedAt}};
+  }
+  if (!table) return null;
 
   let rest = segments;
   let addressedRole: AppRole | null = null;

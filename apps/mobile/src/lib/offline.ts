@@ -33,6 +33,7 @@ import * as api from "@/lib/api";
 import { secureKeyValueStore } from "./secureStorage";
 import { purgeEngagementOutbox } from "@/lib/lesson-shell/redteamD03/engagementLifecycle";
 import { chunkedSecureKeyValueStore } from "./chunkedSecureKeyValueStore";
+import { nativeDraftStorage } from "./prelearner/draftStorage";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
 import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
 import { IEP_CREATE_DRAFT_KEY, IepCanonicalCache } from "./iepCanonicalCache";
@@ -68,6 +69,7 @@ export function setDurableAccount(accountId: string | null): void {
   const previousAccountId = durableAccount;
   if (previousAccountId && previousAccountId !== accountId) {
     clearLessonRewards(previousAccountId);
+    void nativeDraftStorage.clearActor(previousAccountId).catch(() => undefined);
   }
   if (previousAccountId && accountId && previousAccountId !== accountId) {
     void purgeNativeStageJournals(previousAccountId).catch(() => undefined);
@@ -259,6 +261,7 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
       iepCanonicalCache.clear(),
       secureKeyValueStore.removeItem(IEP_CREATE_DRAFT_KEY).catch(() => undefined),
       assessmentSubmitOutbox.purgeForSignOut(accountId),
+      accountId ? nativeDraftStorage.clearActor(accountId) : Promise.resolve(),
       brainCorrectionOutbox.purgeForSignOut(accountId),
       // The offline "last synced" projection is learner data — it must not
       // outlive a sign-out. The acknowledgement queue is a promised write, so

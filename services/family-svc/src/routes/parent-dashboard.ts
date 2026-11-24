@@ -13,6 +13,7 @@ import {
   brainStates,
   lessonRuns,
   learnerParents,
+  verifiedParentMemberships,
   holidayLearningPlans,
   holidayLearningProgressEvents,
   auditEvents,
@@ -746,12 +747,46 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       // guardian (web guardian-scope-sync mirrors it limited to the profile).
       let coParentLearners: Array<{ id: string; name: string; relationship: "co_parent"; permissions: string[] }> = [];
       try {
-        parentLearners = await runScoped(db, auth, (tx) =>
+        const directOwners = await runScoped(db, auth, (tx) =>
           tx
             .select({ id: learners.id, name: learners.name })
             .from(learners)
             .where(eq(learners.parentId, parentId)),
         );
+        let verifiedRows: Array<{ id: string; name: string; status: string }> = [];
+        try {
+          verifiedRows = await runScoped(db, auth, (tx) =>
+            tx
+              .select({
+                id: learners.id,
+                name: learners.name,
+                status: verifiedParentMemberships.status,
+              })
+              .from(verifiedParentMemberships)
+              .innerJoin(learners, eq(verifiedParentMemberships.learnerId, learners.id))
+              .where(eq(verifiedParentMemberships.userId, parentId)),
+          );
+        } catch (err: any) {
+          if (err?.code !== "42P01") throw err;
+        }
+        const activeVerified = new Map<string, string>();
+        const anyVerified = new Set<string>();
+        for (const row of verifiedRows) {
+          anyVerified.add(row.id);
+          if (row.status === "active") activeVerified.set(row.id, row.name);
+        }
+        const merged = new Map<string, string>();
+        for (const row of directOwners) {
+          // If explicit verified_parent_memberships records exist for this (parent, learner)
+          // and none are active, the ended product membership revokes direct-owner reads
+          // even when learners.parent_id or a billing relationship remains.
+          if (anyVerified.has(row.id) && !activeVerified.has(row.id)) continue;
+          merged.set(row.id, row.name);
+        }
+        for (const [id, name] of activeVerified) {
+          if (!merged.has(id)) merged.set(id, name);
+        }
+        parentLearners = Array.from(merged, ([id, name]) => ({ id, name }));
         const owned = new Set(parentLearners.map((l) => l.id));
         const seats: Array<{ id: string; name: string; profile: unknown }> = await runScoped(db, auth, (tx) =>
           tx

@@ -41,6 +41,8 @@ module.exports = {
   // broke every suite importing a workspace package).
   moduleNameMapper: {
     ...(expoPreset.moduleNameMapper ?? {}),
+    "^@aivo/prelearner$": "<rootDir>/../../packages/prelearner/src/index",
+    "^@aivo/prelearner/(.*)$": "<rootDir>/../../packages/prelearner/src/$1",
     // Shared web sources (@/ → ../../apps/web/src) are transformed by THIS
     // app's babel config, so their injected @babel/runtime helpers — and react
     // itself — must resolve from THIS app's node_modules. The pnpm-managed
@@ -56,6 +58,7 @@ module.exports = {
     // resolve from the pnpm-managed apps/web tree — force it to THIS app's
     // expo install (same reasoning as the react/react-native pins above).
     "^expo/virtual/env$": "<rootDir>/node_modules/expo/virtual/env.js",
+    "^@aivo/adult-journeys$": "<rootDir>/../../packages/adult-journeys/src/index.ts",
     "^@aivo/brand/tier-themes$": "<rootDir>/../../packages/brand/src/generated/tier-themes.ts",
     "^@aivo/learner-ui/presentation$": "<rootDir>/../../packages/learner-ui/src/presentation/safeUnknown.ts",
     // Workspace packages use ESM-style `./x.js` relative imports in TS

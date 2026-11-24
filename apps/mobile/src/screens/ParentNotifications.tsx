@@ -1,4 +1,5 @@
 import * as React from "react";
+import { PreparationLinkDispatch } from "@mobile/preparation/RequestInbox";
 import { View, Pressable, StyleSheet, AccessibilityInfo, ActivityIndicator } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
@@ -27,6 +28,7 @@ const relative = (iso: string) => {
 
 export function ParentNotifications() {
   const { navigate, role } = useApp();
+  const openRequest = React.useContext(PreparationLinkDispatch);
   const t = useTranslations("mobile.pages.parentNotifications");
   const suggestionsT = useTranslations("mobile.pages.parentSuggestions");
   const parentId = useSessionUserId();
@@ -79,6 +81,7 @@ export function ParentNotifications() {
     (n: Notification) => {
       const routing = resolveNotificationRouting(role, n.destination, "internal_link");
       if (routing.status === "informational" || routing.status === "malformed") return;
+      if (routing.status === "assessment_request") { openRequest?.(routing.path); return; }
       const { intent } = routing;
       const key = routeIntentKey(intent);
       if (lastIntentKey.current === key) return;
@@ -94,7 +97,7 @@ export function ParentNotifications() {
           : undefined,
       });
     },
-    [navigate, role],
+    [navigate, role, openRequest],
   );
 
   const markRowRead = React.useCallback(

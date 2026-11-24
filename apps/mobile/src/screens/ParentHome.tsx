@@ -319,7 +319,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 why={t("baselineWaitingBody")}
                 ctaLabel={t("baselineWaitingCta")}
                 ctaTestID="parent-home-baseline-readiness-cta"
-                onAct={() => navigate("readiness", { detail: activeDetail })}
+                onAct={() => navigate("discovery-preparation", { detail: activeDetail })}
                 reassurance={t("baselineWaitingReassurance", { name })}
               />
               <HomeMobileSection>
@@ -557,7 +557,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 userId={parentId}
                 onOpen={(id: ChecklistItemId) => {
                   if (id === "assessment") navigate("assessment", { detail: activeDetail });
-                  else if (id === "baseline") navigate("readiness", { detail: activeDetail });
+                  else if (id === "baseline") navigate("discovery-preparation", { detail: activeDetail });
                   else if (id === "careTeam" || id === "secondParent") navigate("care-team", { detail: activeDetail });
                   else if (id === "iep") navigate("iep-review", { detail: activeDetail });
                   else if (id === "review") navigate("brain", { detail: activeDetail });

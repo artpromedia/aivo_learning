@@ -57,6 +57,7 @@ export const classroomEnrollments = pgTable(
       .references(() => learners.id)
       .notNull(),
     enrolledAt: timestamp("enrolled_at").defaultNow().notNull(),
+    schoolSupportEpoch: uuid("school_support_epoch").defaultRandom().notNull(),
     removedAt: timestamp("removed_at"),
   },
   (table) => [

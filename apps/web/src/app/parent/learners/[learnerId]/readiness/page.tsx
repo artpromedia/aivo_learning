@@ -70,6 +70,7 @@ export default function ReadinessCenterPage() {
         <p className="mt-2 text-sm leading-relaxed text-muted">{t("subtitle", { learner: name })}</p>
       </header>
 
+      <p className="mb-4"><a className="font-bold text-action underline" href={`/discovery-preparation/${encodeURIComponent(learnerId)}?source=family`}>Prepare discovery</a></p>
       <ReadinessBanner readiness={readiness} learnerName={name} onStartBaseline={() => void startBaseline()} />
 
       {hasGuardianConsentBlocker(readiness) ? <GuardianConsentCard learnerId={learnerId} learnerName={name} /> : null}

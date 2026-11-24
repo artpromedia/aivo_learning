@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { PreparedBaseline } from "./PreparedBaseline";
 import { LearnerBaselineClient } from "./LearnerBaselineClient";
 
 /**
@@ -18,16 +19,21 @@ import { LearnerBaselineClient } from "./LearnerBaselineClient";
 export default async function LearnerBaselinePage({
   searchParams,
 }: {
-  searchParams: Promise<{ learnerId?: string; name?: string }>;
+  searchParams: Promise<{ learnerId?: string; name?: string; preparationSource?: string; preparationCycle?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const { learnerId, name } = await searchParams;
-  if (learnerId !== user.id || !name) {
-    const firstName = user.name.split(" ")[0] || user.name;
-    redirect(
-      `/learner/baseline?learnerId=${encodeURIComponent(user.id)}&name=${encodeURIComponent(firstName)}`,
-    );
+  const { learnerId, name, preparationSource, preparationCycle } = await searchParams;
+  const firstName = user.name.split(" ")[0] || user.name;
+  if ((preparationSource === "family" || preparationSource === "district") && preparationCycle) {
+    return <PreparedBaseline accountId={user.id} firstName={firstName} source={preparationSource}
+      cycleId={preparationCycle} urlLearnerId={learnerId} urlName={name} />;
   }
-  return <LearnerBaselineClient />;
+  if (learnerId !== user.id || !name) {
+    redirect("/learner/baseline?" + new URLSearchParams({ learnerId: user.id, name: firstName }).toString());
+  }
+  return <>
+    <p><a className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/discovery-preparation/${encodeURIComponent(user.id)}`}>My discovery readiness</a></p>
+    <LearnerBaselineClient />
+  </>;
 }

@@ -2,7 +2,6 @@ import styles from "@/components/auth/InnerAuthShell.module.css";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
-import { AcceptInviteView } from "@/components/invite/AcceptInviteView";
 import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
 import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
 import { InnerAuthScreenShell as AuthScreenShell } from "@/components/auth/InnerAuthShell";
@@ -52,13 +51,7 @@ export default async function AcceptInvitePage({
     );
   }
 
-  return (
-    <div className={styles.surface}>
-      {/* Flow row, not an overlay — same rationale as accept-invite's InviteGate. */}
-      <div className="flex justify-end px-4 pt-4">
-        <AuthLanguageControl />
-      </div>
-      <AcceptInviteView token={token} currentEmail={session.email ?? null} />
-    </div>
-  );
+  // Legacy family links use the exact same recipient-scoped guard as query-style
+  // links, including the corrected-roster gate for a school guardian request.
+  redirect("/accept-invite?token=" + encodeURIComponent(token));
 }

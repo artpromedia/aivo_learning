@@ -964,7 +964,12 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
   /** Authn + parent-owner authorization. Returns claims or null (reply sent). */
-  async function requireParentOwner(request: any, reply: any, learnerId: string) {
+  async function requireParentOwner(
+    request: any,
+    reply: any,
+    learnerId: string,
+    purpose: "profile-write" | "read" | "plan-request" = "profile-write",
+  ) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return null;
     if (!isUuid(learnerId)) {
@@ -972,8 +977,11 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       return null;
     }
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-      reply.code(403).send({ error: "Only the primary parent can manage this learner's team", code: "parent_owner_required" });
+    // Platform oversight and the separate subscription request retain their
+    // existing authority. Neither allows changes to child-profile membership.
+    const oversight = purpose !== "profile-write" && claims.role === "PLATFORM_ADMIN";
+    if (!isParent && !oversight) {
+      reply.code(403).send({ error: "A current parent relationship is required to manage this learner's profile.", code: "parent_owner_required" });
       return null;
     }
     return claims;
@@ -988,7 +996,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
     { schema: schema("Per-learner team seat entitlements", learnerParams, false) },
     async (request, reply) => {
       const { learnerId } = request.params as { learnerId: string };
-      const claims = await requireParentOwner(request, reply, learnerId);
+      const claims = await requireParentOwner(request, reply, learnerId, "read");
       if (!claims) return;
 
       reply.header("cache-control", "private, no-store");
@@ -1022,7 +1030,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
     { schema: schema("List learner team members", learnerParams, false) },
     async (request, reply) => {
       const { learnerId } = request.params as { learnerId: string };
-      const claims = await requireParentOwner(request, reply, learnerId);
+      const claims = await requireParentOwner(request, reply, learnerId, "read");
       if (!claims) return;
 
       // Member PII + seat state must never be served from a shared/edge cache,
@@ -1559,7 +1567,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
     { schema: schema("Open a relationship-limit upgrade request", learnerParams, true) },
     async (request, reply) => {
       const { learnerId } = request.params as { learnerId: string };
-      const claims = await requireParentOwner(request, reply, learnerId);
+      const claims = await requireParentOwner(request, reply, learnerId, "plan-request");
       if (!claims) return;
       const body = (request.body ?? {}) as Record<string, any>;
       const role = body.role;
@@ -1609,7 +1617,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
     { schema: schema("Preview the impact of a plan downgrade on the team", learnerParams, false) },
     async (request, reply) => {
       const { learnerId } = request.params as { learnerId: string };
-      const claims = await requireParentOwner(request, reply, learnerId);
+      const claims = await requireParentOwner(request, reply, learnerId, "read");
       if (!claims) return;
       const targetPlan = (request.query as { targetPlan?: string })?.targetPlan;
       if (!targetPlan || !["free", "pro", "premium", "enterprise"].includes(targetPlan))

@@ -42,11 +42,14 @@ export const APPLE_TEAM_ID_PLACEHOLDER = "APPLETEAMID";
  */
 export const APP_LINK_PATH_PREFIXES = [
   "/accept-invite",
+  "/adult-workspace",
   "/welcome",
   "/invite",
   "/reset-password",
   "/quiz",
   "/assessment",
+  "/assessment-request",
+  "/discovery-preparation",
   "/profile-review",
   "/learner",
   "/parent",

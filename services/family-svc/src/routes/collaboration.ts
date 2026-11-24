@@ -67,7 +67,6 @@ import { acceptAccessInvitation } from "./access-grants.js";
 import {
   handleSeatDenial,
   isLiveSeatConflict,
-  liveSeatFirst,
   loadTeamLearnerContext,
   removeTeamMember,
   resendTeamInvitation,
@@ -1563,6 +1562,113 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
     },
   );
 
+  // This recipient-only lookup deliberately does not resolve a learner,
+  // classroom, school, teacher, membership, or source of roster evidence.
+  // The opaque token is matched exactly and is never included in a response.
+  app.post(
+    "/api/family/collaboration/guardian-request-status",
+    {
+      onRequest: async (_request, reply) => {
+        reply.header("Cache-Control", "private, no-store");
+      },
+      schema: {
+        body: {
+          type: "object",
+          required: ["token"],
+          additionalProperties: false,
+          properties: { token: { type: "string", minLength: 1, maxLength: 256 } },
+        },
+        response: {
+          200: {
+            type: "object",
+            additionalProperties: false,
+            required: ["requestId", "revision", "requestStatus", "recipientVerified", "roster"],
+            properties: {
+              requestId: { type: "string" },
+              revision: { type: "string" },
+              requestStatus: { type: "string", enum: ["pending", "declined", "withdrawn", "expired", "consumed"] },
+              recipientVerified: { type: "boolean", enum: [true] },
+              roster: { type: "string", enum: ["unavailable"] },
+            },
+          },
+          401: {
+            type: "object",
+            required: ["error"],
+            additionalProperties: true,
+            properties: { error: { type: "string" } },
+          },
+          403: {
+            type: "object",
+            required: ["error"],
+            additionalProperties: true,
+            properties: { error: { type: "string" }, code: { type: "string" } },
+          },
+          404: {
+            type: "object",
+            required: ["error"],
+            additionalProperties: false,
+            properties: { error: { type: "string" } },
+          },
+        },
+      },
+    },
+    async (request, reply) => {
+      const claims = await authenticateRequest(request, reply);
+      if (!claims) return;
+      const notFound = () => reply.code(404).send({ error: "Guardian request unavailable" });
+      const token = (request.body as { token?: unknown } | null)?.token;
+      if (typeof token !== "string" || !token.length || token.length > 256 || !isUuid(claims.sub)) return notFound();
+
+      const [account] = await scoped(claims, (tx) => tx
+        .select({ email: users.email, verified: users.emailVerified })
+        .from(users)
+        .where(eq(users.id, claims.sub))
+        .limit(1));
+      if (!account || account.verified !== true) {
+        return reply.code(403).send({ error: "Verify your email address first.", code: EMAIL_UNVERIFIED_CODE });
+      }
+      const address = account.email?.trim().toLowerCase();
+      if (!address || address !== (claims.email || "").trim().toLowerCase()) return notFound();
+
+      const digest = hashInviteToken(token);
+      // Like the existing recipient invite lookup, this can match a request
+      // sent by a school to a parent whose account belongs to a family tenant.
+      const [record] = await db
+        .select({
+          id: teacherParentInvites.id,
+          status: teacherParentInvites.status,
+          expiresAt: teacherParentInvites.expiresAt,
+          revokedAt: teacherParentInvites.revokedAt,
+          acceptedUserId: teacherParentInvites.acceptedUserId,
+        })
+        .from(teacherParentInvites)
+        .where(and(eq(teacherParentInvites.tokenHash, digest), eq(teacherParentInvites.parentEmail, address)))
+        .limit(1);
+      if (!record || (record.acceptedUserId !== null && record.acceptedUserId !== claims.sub)) return notFound();
+
+      let status: "pending" | "declined" | "withdrawn" | "expired" | "consumed";
+      if (record.status === "ACCEPTED" && record.acceptedUserId !== claims.sub) return notFound();
+      if (record.revokedAt || record.status === "REVOKED" || record.status === "CANCELLED") status = "withdrawn";
+      else if (record.status === "ACCEPTED") status = "consumed";
+      else if (record.status === "DECLINED") status = "declined";
+      else if (record.status === "EXPIRED") status = "expired";
+      else if (record.status === "PENDING" && Number.isFinite(record.expiresAt?.getTime())) {
+        status = record.expiresAt.getTime() <= Date.now() ? "expired" : "pending";
+      } else return notFound();
+
+      const revision = crypto.createHash("sha256")
+        .update(JSON.stringify(["guardian-request-status-v1", record.id, digest, status, record.expiresAt]))
+        .digest("hex");
+      return reply.send({
+        requestId: record.id,
+        revision,
+        requestStatus: status,
+        recipientVerified: true,
+        roster: "unavailable",
+      });
+    },
+  );
+
   app.post(
     "/api/family/collaboration/accept-invite",
     { schema: collaborationAcceptInviteSchema },
@@ -1600,6 +1706,30 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const scopeLearnerId = (acceptBody.learnerId || "").trim();
       const inScope = (role: string, learnerId: string) =>
         (!scopeRole || scopeRole === role) && (!scopeLearnerId || scopeLearnerId === learnerId);
+
+      // A recorded parentId (including one provisioned during enrollment)
+      // does not establish a current verified SIS guardian identity. Until
+      // an authoritative roster matcher can bind this exact parent, this
+      // handler cannot confirm the first guardian or add an inverse teacher
+      // seat. Ordinary team and permission invitations keep their own paths.
+      if (tokenHash || (scopeRole === "teacher_parent" && scopeLearnerId)) {
+        const [contact] = await db
+          .select({ expiresAt: teacherParentInvites.expiresAt })
+          .from(teacherParentInvites)
+          .where(and(
+            eq(teacherParentInvites.parentEmail, userEmail),
+            eq(teacherParentInvites.status, "PENDING"),
+            ...(tokenHash ? [eq(teacherParentInvites.tokenHash, tokenHash)] : []),
+            ...(scopeRole === "teacher_parent" && scopeLearnerId ? [eq(teacherParentInvites.learnerId, scopeLearnerId)] : []),
+          ))
+          .limit(1);
+        if (contact && contact.expiresAt > new Date()) {
+          return reply.header("Cache-Control", "private, no-store").code(409).send({
+            error: "A matching verified district guardian record and personal confirmation are required.",
+            code: "guardian_roster_source_required",
+          });
+        }
+      }
 
       const accepted: { role: string; learnerId: string }[] = [];
       const now = new Date();
@@ -1987,172 +2117,9 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         });
       }
 
-      // Sprint 3 (invite-flows): teacher → parent invites. We only accept
-      // when the signed-in user is actually the parent on the learner row
-      // — the teacher cannot reassign a learner to a different parent.
-      // When the invite matches, we also create the inverse learner_teachers
-      // ACCEPTED row so the teacher's roster picks the learner up. Sprint 4
-      // sets classroom_id when the teacher also runs a classroom the
-      // learner is enrolled in.
-      const pendingTeacherParent = await db
-        .select()
-        .from(teacherParentInvites)
-        .where(
-          and(
-            eq(teacherParentInvites.parentEmail, userEmail),
-            eq(teacherParentInvites.status, "PENDING"),
-            ...(tokenHash ? [eq(teacherParentInvites.tokenHash, tokenHash)] : []),
-          ),
-        );
-      for (const row of pendingTeacherParent) {
-        if (!inScope("teacher_parent", row.learnerId)) continue;
-        if (row.expiresAt && row.expiresAt < now) {
-          await db
-            .update(teacherParentInvites)
-            .set({ status: "EXPIRED" })
-            .where(and(eq(teacherParentInvites.id, row.id), eq(teacherParentInvites.status, "PENDING")));
-          continue;
-        }
-        const [learnerRow] = await scoped(claims, (tx) =>
-          tx
-            .select({
-              id: learners.id,
-              parentId: learners.parentId,
-              tenantId: learners.tenantId,
-            })
-            .from(learners)
-            .where(eq(learners.id, row.learnerId))
-            .limit(1),
-        );
-        if (!learnerRow) {
-          // Sprint 14 (RLS): a learner row that isn't visible here is
-          // indistinguishable from a deleted one, so leave the invite
-          // PENDING (fail-safe) rather than auto-revoking — the learner's
-          // actual parent can still accept it.
-          continue;
-        }
-        if (learnerRow.parentId !== claims.sub) {
-          // Signed-in user is not the learner's parent — skip silently,
-          // leave the invite PENDING so the right parent can still accept.
-          continue;
-        }
-
-        // Sprint 4: if this teacher runs a classroom that has the learner
-        // enrolled, record the classroom on the new learner_teachers row.
-        let classroomId: string | null = row.classroomId ?? null;
-        if (!classroomId) {
-          classroomId = await withoutTenantContext(
-            db,
-            "accept-invite classroom backfill: teacher-tenant read from parent context",
-            async (tx) => {
-              const [match] = await tx
-                .select({ id: classrooms.id })
-                .from(classrooms)
-                .innerJoin(
-                  classroomEnrollments,
-                  and(
-                    eq(classroomEnrollments.classroomId, classrooms.id),
-                    eq(classroomEnrollments.learnerId, row.learnerId),
-                    isNull(classroomEnrollments.removedAt),
-                  ),
-                )
-                .where(eq(classrooms.teacherId, row.teacherUserId))
-                .limit(1);
-              return match?.id ?? null;
-            },
-          );
-        }
-
-        // Look up the teacher's email to seed learner_teachers.
-        const [teacherUser] = await withoutTenantContext(
-          db,
-          "accept-invite teacher email seed: teacher-tenant read from parent context",
-          (tx) =>
-            tx.select({ email: users.email }).from(users).where(eq(users.id, row.teacherUserId)).limit(1),
-        );
-
-        // A teacher who was removed and seated again has an ended row and a
-        // live one for this learner. Take the live one, else the newest:
-        // staging and production allowed one row per learner and account
-        // until migration 0414, so any row used to be the only one, and
-        // setting an ended row ACCEPTED beside a live one is refused by the
-        // live-seat index.
-        const [existingLink] = await db
-          .select({ id: learnerTeachers.id, status: learnerTeachers.status })
-          .from(learnerTeachers)
-          .where(
-            and(
-              eq(learnerTeachers.learnerId, row.learnerId),
-              eq(learnerTeachers.teacherUserId, row.teacherUserId),
-            ),
-          )
-          .orderBy(liveSeatFirst(learnerTeachers.status), desc(learnerTeachers.invitedAt))
-          .limit(1);
-        // Claim the invitation and link the teacher in ONE transaction, the
-        // claim first. The teacher can revoke after the PENDING read above;
-        // then there is nothing to claim and no link is written. The link
-        // used to be written first and the invitation marked ACCEPTED by id
-        // afterwards, over a revoke that had already committed.
-        const claimed = await db.transaction(async (tx) => {
-          const won = await tx
-            .update(teacherParentInvites)
-            .set({ status: "ACCEPTED", acceptedAt: now, acceptedUserId: claims.sub })
-            .where(and(eq(teacherParentInvites.id, row.id), eq(teacherParentInvites.status, "PENDING")))
-            .returning({ id: teacherParentInvites.id });
-          if (won.length === 0) return false;
-          if (existingLink) {
-            await tx
-              .update(learnerTeachers)
-              .set({
-                status: "ACCEPTED",
-                acceptedAt: now,
-                classroomId,
-                // A backfilled classroom means the teacher legitimately has
-                // district scope to this learner too; reflect it on the link.
-                ...(classroomId ? { source: "district" } : {}),
-                updatedAt: now,
-              })
-              .where(eq(learnerTeachers.id, existingLink.id));
-            await mirrorRelationshipLifecycle(tx, {
-              tenantId: learnerRow.tenantId,
-              learnerId: row.learnerId,
-              relationshipId: existingLink.id,
-              role: "teacher",
-              userId: row.teacherUserId,
-              kind: "accepted",
-            });
-          } else {
-            const [link] = await tx
-              .insert(learnerTeachers)
-              .values({
-                tenantId: learnerRow.tenantId,
-                learnerId: row.learnerId,
-                teacherEmail: (teacherUser?.email || "").toLowerCase() || "unknown@aivo.local",
-                teacherUserId: row.teacherUserId,
-                invitedBy: row.teacherUserId,
-                status: "ACCEPTED",
-                classroomId,
-                source: classroomId ? "district" : "parent_invited",
-                acceptedAt: now,
-              } as any)
-              .returning({ id: learnerTeachers.id });
-            await mirrorRelationshipLifecycle(tx, {
-              tenantId: learnerRow.tenantId,
-              learnerId: row.learnerId,
-              relationshipId: link.id,
-              role: "teacher",
-              userId: row.teacherUserId,
-              kind: "accepted",
-            });
-          }
-          return true;
-        });
-        if (!claimed) {
-          noLongerPending("teacher_parent", row.id);
-          continue;
-        }
-        accepted.push({ role: "teacher_parent", learnerId: row.learnerId });
-      }
+      // A school guardian contact request is not an invitation to grant
+      // profile access. Never include it in email-wide bulk acceptance.
+      // The matched-request preflight above is the only pending F2 path here.
 
       // Access-grant invitations (caregiver / therapist permission grants from
       // the parent Team & access screen). The emailed deep link lands on the
@@ -2654,7 +2621,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (!row) return reply.code(404).send({ error: "Invite not found" });
 
         const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, row.learnerId);
-        if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+        if (!isParent) {
           return reply.code(403).send({ error: "Not authorized to resend this invite", code: "parent_owner_required" });
         }
         if (row.status === "ACCEPTED")
@@ -2787,7 +2754,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         const [row] = await db.select().from(table).where(eq(table.id, id)).limit(1);
         if (!row) return reply.code(404).send({ error: "Invite not found" });
         const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, row.learnerId);
-        if (!isParent && claims.role !== "PLATFORM_ADMIN") {
+        if (!isParent) {
           return reply.code(403).send({ error: "Not authorized to revoke this invite", code: "parent_owner_required" });
         }
         if (row.status === "ACCEPTED")

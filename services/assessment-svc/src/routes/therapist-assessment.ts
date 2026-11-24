@@ -158,7 +158,8 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
           therapyDiscipline: therapistAssessments.therapyDiscipline,
         })
         .from(therapistAssessments)
-        .where(eq(therapistAssessments.learnerId, learnerId))
+        .where(and(eq(therapistAssessments.learnerId, learnerId),
+          claims.role === "THERAPIST" ? eq(therapistAssessments.submittedBy,claims.sub) : undefined))
         .orderBy(desc(therapistAssessments.createdAt))
         .limit(1);
 

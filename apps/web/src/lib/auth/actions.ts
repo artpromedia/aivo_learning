@@ -764,7 +764,7 @@ async function safeAuditPinFailure(
   }
 }
 
-export async function signOutAction() {
+async function clearSignedInWebSession(logoutPath: "/api/auth/logout" = "/api/auth/logout") {
   // Best-effort revocation on identity-svc — even if it fails (unconfigured, unreachable) we still
   // delete the local session so the user is signed out client-side. We pass the session's
   // access token through as a bearer so the service can identify the refresh cookie family to burn.
@@ -772,7 +772,7 @@ export async function signOutAction() {
   const session = await getSession();
   if (baseUrl && session?.accessToken) {
     try {
-      await fetch(`${baseUrl.replace(/\/+$/, "")}/api/auth/logout`, {
+      await fetch(`${baseUrl.replace(/\/+$/, "")}${logoutPath}`, {
         method: "POST",
         headers: { authorization: `Bearer ${session.accessToken}` },
       });
@@ -783,16 +783,24 @@ export async function signOutAction() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
   store.delete(IMPERSONATOR_COOKIE);
-  // Clerk-backed sessions (ADR 0022 Phase 6): the AIVO cookies are cleared
-  // above, but the Clerk browser session would silently re-mint one on the
-  // next exchange. Hand off to /signout, whose client screen ends the Clerk
-  // session (useClerk().signOut()) and then returns to /signin. Legacy mode
-  // behaves exactly as before.
-  const { authProviderMode } = await import("./provider-mode");
-  if (session?.provider === "clerk" && authProviderMode() !== "legacy") {
-    redirect("/signout");
-  }
-  redirect("/signin");
+  return session;
+}
+
+/** Ends the current AIVO identity while the calling tab keeps its original invitation in memory. */
+export async function clearAdultSessionForAccountSwitch() {
+  await clearSignedInWebSession("/api/auth/logout");
+}
+
+export async function signOutAction(form?: unknown) {
+  await clearSignedInWebSession("/api/auth/logout");
+  const { privateRequestReturn } = await import("../prelearner/request-link");
+  // Carry only the private, same-origin assessment link through an explicit account switch.
+  const requested = form instanceof FormData ? form.get("preparationReturn") : null;
+  const target = privateRequestReturn(requested);
+  const next = target ? "?returnTo=" + encodeURIComponent(target) : "";
+  // The browser clears account-scoped local drafts before the next user signs in.
+  // The finisher also ends the Clerk session when that identity provider is active.
+  redirect("/signout" + next);
 }
 
 // NOTE (F-16): the ungated impersonateAction/stopImpersonationAction server

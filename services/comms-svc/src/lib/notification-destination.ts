@@ -26,6 +26,7 @@ export type NotificationDestinationKind =
   | "billing"
   | "team"
   | "learner"
+  | "assessment_request"
   | "none";
 
 export type NotificationDestinationReason =
@@ -174,6 +175,23 @@ export function resolveNotificationDestination(row: NotificationRowLike): Notifi
     if (key === "evt") continue;
     query.set(key, value);
     keptQuery.push(pair);
+  }
+
+  // Only server-minted, single-use request paths belong to the assessment intake.
+  // Token ownership and current child access are verified again when the recipient opens it.
+  if (/^\/assessment-request\/[A-Za-z0-9_-]{43}$/.test(pathname) && !fragment && keptQuery.length === 0) {
+    return { v: 1, kind: "assessment_request", path: pathname, learnerId: null, resourceId: null };
+  }
+
+  // Only the two coordinator sources and a learner's own account path are emitted by the
+  // readiness consumer. An invalid scope or extra query parameter is never forwarded.
+  const preparation = /^\/discovery-preparation\/([A-Za-z0-9-]+)$/.exec(pathname);
+  if (preparation && !fragment && keptQuery.length === 1 && /^source=(family|district)$/.test(keptQuery[0]!)) {
+    if (learnerId && preparation[1] !== learnerId) return none("learner_mismatch",learnerId);
+    return { v: 1, kind: "learner", path: pathname+"?"+keptQuery[0], learnerId, resourceId: null };
+  }
+  if (pathname === "/learner/baseline" && !fragment && keptQuery.length === 0) {
+    return { v: 1, kind: "learner", path: pathname, learnerId, resourceId: null };
   }
 
   const segments = normalizeSegments(

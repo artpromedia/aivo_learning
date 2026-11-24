@@ -82,7 +82,12 @@ function withSecurityHeaders(res: NextResponse, canonicalPath = ""): NextRespons
   h.set("Content-Security-Policy", CSP);
   h.set("X-Frame-Options", "DENY");
   h.set("X-Content-Type-Options", "nosniff");
-  h.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  const assessmentLink = /(?:^|\/)assessment-request(?:\/|$)/.test(canonicalPath);
+  h.set("Referrer-Policy", assessmentLink ? "no-referrer" : "strict-origin-when-cross-origin");
+  if (assessmentLink || /(?:^|\/)(?:discovery-preparation|prelearner)(?:\/|$)/.test(canonicalPath)) {
+    h.set("Cache-Control", "private, no-store");
+    h.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
   h.set("Permissions-Policy", speechPermissionsPolicy(canonicalPath));
   h.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   h.set("X-DNS-Prefetch-Control", "off");
@@ -180,6 +185,8 @@ const APP_HOST_SEGMENTS = new Set([
   // School-proctored Discovery runner (/discovery/[learnerId]) for linked
   // teachers and campus-scoped school admins / SPED leads.
   "discovery",
+  "discovery-preparation",
+  "assessment-request",
 ]);
 
 /**
@@ -226,6 +233,10 @@ export function authHostRedirect(req: NextRequest): NextResponse | null {
     // param is "invite" — accept both on the hop, emit only "invite".
     carried.set(key === "invitation" ? "invite" : key, value);
   }
+  if (firstSeg === "discovery-preparation") {
+    const source = searchParams.get("source");
+    if (source === "family" || source === "district") carried.set("source", source);
+  }
   url.search = carried.toString() ? `?${carried.toString()}` : "";
   const res = NextResponse.redirect(url, 308);
   // Testability marker (E2E id auth-host-canonical) + analytics contract 08.
@@ -233,7 +244,7 @@ export function authHostRedirect(req: NextRequest): NextResponse | null {
     "x-auth-host-redirect",
     host === hosts.wwwHost ? "www" : "apex",
   );
-  return withSecurityHeaders(res);
+  return withSecurityHeaders(res, unprefixed);
 }
 
 export function coreMiddleware(req: NextRequest): NextResponse {

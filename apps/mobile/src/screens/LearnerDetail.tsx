@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Button as PreparationButton } from "@mobile/preparation/Parts";
 import { View, ScrollView, Modal, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { C, FONT, TARGET } from "@mobile/theme";
@@ -247,6 +248,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 const main =
                   tab === "overview" ? (
                     <View style={{ gap: 14 }}>
+                      {(role === "parent" || role === "teacher") && id ? <PreparationButton label="Prepare discovery" act={()=>navigate("discovery-preparation",{detail:{kind:"learner",id,title:learner?.firstName??""}})} /> : null}
                       {eng.status === "success" ? (
                         tablet ? <OverviewKpis eng={eng.data} /> :
                           <Overview

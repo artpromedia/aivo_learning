@@ -1699,7 +1699,7 @@ export interface LeaderboardEntry { learnerId: ID; name?: string; totalXp: numbe
  */
 export interface NotificationDestination {
   v: 1;
-  kind: "thread" | "recommendation" | "session" | "iep" | "report" | "billing" | "team" | "learner" | "none";
+  kind: "thread" | "recommendation" | "session" | "iep" | "report" | "billing" | "team" | "learner" | "assessment_request" | "none";
   path: string | null;
   learnerId: ID | null;
   resourceId: string | null;

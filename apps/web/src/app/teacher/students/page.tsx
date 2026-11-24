@@ -1,5 +1,6 @@
 "use client";
 
+import { AdultWorkspaceEntry } from "@/components/adult-workspace/Entry";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { RosterStudent, TeacherRosterEntry } from "@/lib/contracts/types";
@@ -43,6 +44,7 @@ export default function TeacherStudentsPage() {
 
   return (
     <TeacherPage>
+      <AdultWorkspaceEntry route={{ screen: "AC1", subview: "roster" }}>Choose a learner workspace</AdultWorkspaceEntry>
       <TeacherPageHeader
         title={t("title")}
         description={students.status === "success" ? t("subtitle", { count: rows.length }) : students.status === "error" ? t("errorTitle") : tc("states.loading")}
@@ -115,6 +117,10 @@ export default function TeacherStudentsPage() {
       >
         {selected && (
           <div className="space-y-4">
+            {(selectedEnrollment?.source === "classroom" || selectedEnrollment?.source === "both") && <div className="flex flex-wrap gap-2">
+              <AdultWorkspaceEntry route={{ screen: "ST1", source: "district", learnerId: selected.id }}>School support team</AdultWorkspaceEntry>
+              <AdultWorkspaceEntry route={{ screen: "INV1", source: "district", learnerId: selected.id, subview: "guardian-request" }}>Guardian contact request</AdultWorkspaceEntry>
+            </div>}
             <dl className="grid grid-cols-2 gap-4">
               <div>
                 <dt className="mb-1 text-xs font-bold text-ink-2">{t("colIep")}</dt>

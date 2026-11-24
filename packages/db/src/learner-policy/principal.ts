@@ -13,7 +13,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../index.js";
-import { learners } from "../schema/index.js";
+import { learners, verifiedParentMemberships } from "../schema/index.js";
 import { withTenantContext, withoutTenantContext, type TenantTransaction } from "../tenant-context.js";
 
 /**
@@ -55,23 +55,31 @@ export async function verifyParentOwnership(
   userSub: string,
   learnerId: string,
 ): Promise<boolean> {
-  // The parent FK (learners.parent_id) IS the authorization for this read, so we
-  // require a real parent + learner. The tenant claim is best-effort scoping:
-  // when it is a UUID we run the check inside that tenant context; when it is
-  // NOT a UUID (e.g. the web BFF's "tenant-demo" default for sessions whose
-  // identity-svc tenant didn't resolve), ownership by parent_id is still
-  // authoritative — so we fall back to an unscoped parent_id match rather than
-  // 403'ing the parent out of their own learner's dashboard.
+  // The parent FK (learners.parent_id) and explicit verified_parent_memberships
+  // rows are the authorization for this read, so we require a real parent + learner.
   if (!isUuid(userSub) || !isUuid(learnerId)) {
     return false;
   }
-  // Project the id only — authorization keys on (id, parent_id) alone. A
-  // bare select() maps EVERY column the Drizzle schema knows about, which
-  // couples this check (and therefore every learner-scoped endpoint) to the
-  // newest migration: code deployed ahead of the migration throws 42703 here
-  // before authorization even runs. Fail-closed: a lookup error denies
-  // rather than escaping as a 500.
   const checkOwnership = async (tx: TenantTransaction) => {
+    try {
+      const memberships = await tx
+        .select({ status: verifiedParentMemberships.status })
+        .from(verifiedParentMemberships)
+        .where(
+          and(
+            eq(verifiedParentMemberships.learnerId, learnerId),
+            eq(verifiedParentMemberships.userId, userSub),
+          ),
+        );
+      if (memberships.length > 0) {
+        // Explicit verified parent membership overrides legacy learners.parent_id:
+        // active grants equal verified-parent authority; removed-only denies even
+        // when learners.parent_id or a billing account still points at the former parent.
+        return memberships.some((row) => row.status === "active");
+      }
+    } catch (err: any) {
+      if (err?.code !== "42P01") throw err;
+    }
     const result = await tx
       .select({ id: learners.id })
       .from(learners)

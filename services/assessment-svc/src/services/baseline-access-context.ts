@@ -43,6 +43,7 @@ import {
   therapistAssessments,
   selectGoverningRevision,
 } from "@aivo/db";
+import type {Receipt} from "@aivo/prelearner/domain";
 import type { GovernedIepSourceVersion } from "@aivo/db";
 import { loadOfficialEvidenceBundle, type OfficialIepPlane } from "./evidence-bundle-loader.js";
 import { isIepCanonicalCutoverEnabled } from "../lib/iep-cutover.js";
@@ -55,7 +56,8 @@ export type AccessFieldSource =
   | "primary_parent"
   | "teacher"
   | "therapist"
-  | "caregiver";
+  | "caregiver"
+  | "school_support";
 
 export interface BaselineAccessContext {
   /** Adult/official evidence says items should be hearable, not read. */
@@ -554,6 +556,7 @@ export async function loadBaselineAccessContext(
   learnerId: string,
   tenantId: string,
   learnerParentId?: string | null,
+  scopedReceipts?: readonly Receipt[],
 ): Promise<BaselineAccessContext> {
   // Tier 2a — the governing revision (shared tenant-scoped selector): a newer
   // pending synthesis never feeds the baseline an access record no human
@@ -612,7 +615,7 @@ export async function loadBaselineAccessContext(
   const extraTiers: Tier[] = [];
   let primaryParentSignals: Partial<CanonicalAccessSignals> = {};
   let caregiverSignals: Partial<CanonicalAccessSignals> = {};
-  if (learnerParentId !== undefined) {
+  if (learnerParentId !== undefined && scopedReceipts === undefined) {
     const rows = await db
       .select()
       .from(parentAssessments)
@@ -651,7 +654,7 @@ export async function loadBaselineAccessContext(
 
   let teacherSignals: Partial<CanonicalAccessSignals> = {};
   let therapistSignals: Partial<CanonicalAccessSignals> = {};
-  if (learnerParentId !== undefined) {
+  if (learnerParentId !== undefined && scopedReceipts === undefined) {
     const teacherRows = await db
       .select()
       .from(teacherAssessments)
@@ -711,6 +714,24 @@ export async function loadBaselineAccessContext(
     }
   }
 
+  // The collection manifest supplies the complete allowed adult source set.
+  // No historical adult rows or other sponsor's draft enters this projection.
+  for (const r of scopedReceipts ?? []) {
+    const answers = r.answers;
+    const value = (k: string) => typeof answers[k]?.v === "string" ? String(answers[k]?.v) : null;
+    const signals = deriveAccessFromCanonicalRow({
+      responses: answers, communicationMode: value("communicationMode.mode"),
+      deviceInteraction: value("deviceInteraction.mode"), responseMethod: value("responseMethod.method"),
+    });
+    const reported = answers["attention.SEN-01"]?.v;
+    if (Array.isArray(reported)) {
+      signals.sensory.reducedMotion ||= reported.some(x => /reduced motion|reduce motion|less movement/i.test(x));
+      signals.sensory.reducedAudio ||= reported.some(x => /quiet|reduced audio|lower volume/i.test(x));
+    }
+    const source:AccessFieldSource = r.role==="primary"||r.role==="second"?"primary_parent":r.role==="support"?"school_support":r.role;
+    extraTiers.push({source,signals});
+    canonicalIds.push(r.submissionId);
+  }
   const merged = mergeAccessTiers([
     { source: "iep_official", signals: fromIep },
     {
@@ -725,6 +746,7 @@ export async function loadBaselineAccessContext(
     ...extraTiers.filter((t) => t.source === "therapist"),
     { source: "caregiver", signals: caregiverSignals },
     ...extraTiers.filter((t) => t.source === "caregiver"),
+    ...extraTiers.filter((t) => t.source === "school_support"),
   ]);
 
   return {
@@ -818,4 +840,16 @@ export function pickAccessSnapshot(
     };
   }
   return null;
+}
+
+
+/** Public item presentation contains settings only. Evidence identifiers and
+ * respondent attribution remain on the authorized coordinator projection. */
+export function presentationOnly(c:BaselineAccessContext):BaselineAccessContext {
+  return {...EMPTY_ACCESS_CONTEXT, requiresReadAloud:c.requiresReadAloud, requiresAAC:c.requiresAAC,
+    responseMode:c.responseMode, extendedTime:c.extendedTime, breaksPreferred:c.breaksPreferred, sensory:c.sensory};
+}
+export async function scopedStartAccess(db:any,learner:{id:string;tenantId:string},reports:Receipt[]):Promise<StartAccessContextResult>{
+  try{return {ok:true,context:await loadBaselineAccessContext(db,learner.id,learner.tenantId,undefined,reports)};}
+  catch{return {ok:false,reason:"access_sources_unreadable"};}
 }

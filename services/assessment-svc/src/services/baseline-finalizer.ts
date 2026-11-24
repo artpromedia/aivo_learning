@@ -1,3 +1,5 @@
+import { preparationStart } from "./prelearner-store.js";
+import { scopePreparationPolicy } from "./prelearner-policy.js";
 /**
  * Idempotent adaptive-baseline finalization — ONE implementation with two
  * callers: the authenticated POST /api/baseline/:learnerId/finalize route
@@ -715,10 +717,14 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
       // as a resumable pending_resolution 409 with every learner response
       // preserved.
       stage = "readiness_recheck";
-      const finalizeCtx = await loadBaselineReadiness(tx, {
+      let finalizeCtx = await loadBaselineReadiness(tx, {
         learnerId: learner.id,
         requirementSetId: (row as any).requirementSetId ?? undefined,
       });
+      if(lockedState.preparation){
+        const frozen=await preparationStart(tx,learner,lockedState.preparation);
+        finalizeCtx=scopePreparationPolicy(finalizeCtx,frozen.receipts,frozen.scope.source,true);
+      }
       if (!finalizeCtx.readiness.canFinalize) {
         throw new BaselineFinalizeBlockedError(finalizeCtx);
       }

@@ -79,6 +79,7 @@ export interface BaselineProps {
   /** FX01: whose copy the "here is where you start" screen uses. */
   audience?: "learner" | "parent";
   initialPhase?: "guardianConsent";
+  preparation?: { source: "family" | "district"; cycleId: string };
 }
 
 /**
@@ -87,7 +88,7 @@ export interface BaselineProps {
  * is deleted — the other learner's run resumes from the server on its next start.
  */
 export function Baseline(props: BaselineProps) {
-  return <BaselineRunner key={props.learnerId} {...props} />;
+  return <BaselineRunner key={JSON.stringify([props.learnerId,props.preparation?.source,props.preparation?.cycleId])} {...props} />;
 }
 
 function BaselineRunner({
@@ -96,6 +97,7 @@ function BaselineRunner({
   onOutcome,
   audience = "parent",
   initialPhase,
+  preparation,
 }: BaselineProps) {
   const t = useTranslations("mobile.pages.baseline");
   const tm = useTranslations("mobileAccessAndIep");
@@ -276,6 +278,7 @@ function BaselineRunner({
     setPhase("loading");
     setModeNotice(null);
     const r = await startAdaptiveBaseline(learnerId, {
+      ...(preparation ? { preparation } : {}),
       accessPreferences: {
         ...(access.responseMode ? { responseMode: access.responseMode } : {}),
         readAloud: access.readAloud,
@@ -339,7 +342,7 @@ function BaselineRunner({
     } else {
       setPhase("error");
     }
-  }, [learnerId, finish, access, tas, openConsentStep]);
+  }, [learnerId, finish, access, tas, openConsentStep, preparation]);
 
   // Construct guard: a letter-sounds (decoding) item measures reading the
   // print itself, so read-aloud would silently turn it into a listening test.

@@ -10,6 +10,8 @@ module.exports = function babelConfig(api) {
         "module-resolver",
         {
           alias: {
+            "@aivo/adult-journeys": "../../packages/adult-journeys/src/index",
+            "@aivo/prelearner": "../../packages/prelearner/src",
             "@aivo/tutor-surface-protocol": "../../packages/tutor-surface-protocol/src/index",
             "@aivo/stage-runtime/learner/today": "../../packages/stage-runtime/src/learner/today",
             "@aivo/stage-runtime/learner/recognition": "../../packages/stage-runtime/src/learner/recognition",

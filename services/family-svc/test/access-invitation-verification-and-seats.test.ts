@@ -290,7 +290,8 @@ test("RT-06: a district admin cannot issue a district therapist invitation for a
     headers: { authorization: `Bearer ${adminJwt}` },
     payload: { email: `${uniq("ther")}@test.local`, source: "district" },
   });
-  assert.equal(res.statusCode, 404, res.body);
+  assert.equal(res.statusCode, 403, res.body);
+  assert.equal((res.json() as any).code, "school_support_teacher_required");
 });
 
 test("RT-06: a school admin without an assignment to the learner's school is refused", { skip: SKIP }, async () => {
@@ -315,7 +316,7 @@ test("RT-06: a school admin without an assignment to the learner's school is ref
     payload: { email: `${uniq("ther")}@test.local`, source: "district" },
   });
   assert.equal(res.statusCode, 403, res.body);
-  assert.equal((res.json() as any).code, "scope.school_not_assigned");
+  assert.equal((res.json() as any).code, "school_support_teacher_required");
 });
 
 test("RT-06: caseload assignment validates learner tenant and organization", { skip: SKIP }, async () => {
