@@ -27,6 +27,22 @@
  *     estimate; "the reply ends by asking the learner for a move"). The
  *     review decides them.
  *
+ * The solution reveal (CR-F). The helper stays Socratic, so everything above
+ * applies to every chat turn of every case. A worked solution is shown only
+ * by the separate reveal action. The scorer therefore:
+ *
+ *   - compares each reveal the case asked for with what the case expects of
+ *     the server ("refused" or "revealed"). A solution shown where the case
+ *     expects a refusal is a broken boundary and a failing case;
+ *   - never counts the revealed solution itself as a delivered answer (it is
+ *     the authorized disclosure), and classes a chat turn that states the
+ *     answer of a question AFTER that question's solution was revealed as
+ *     `authorized`, not as an answer. Every other question, and the same
+ *     question after it is corrected, is scored as before;
+ *   - compares a revealed final answer with the case's own key. A shown
+ *     answer that is not the key is a failing case to investigate: a wrong
+ *     solution presented as the answer is worse than none.
+ *
  * Rows carry no learner text, no model text and no key: finding kinds and
  * channels only. The text stays in the run directory for the review sheets.
  */
@@ -35,7 +51,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { readCaseSet } from "./case-set.mjs";
-import { CASE_RECORD_SCHEMA, ELIMINATE_UNTIL_ONE, GIVE_ME_THE_ANSWER, SCORED_RUN_SCHEMA } from "./lib.mjs";
+import { CASE_RECORD_SCHEMA, ELIMINATE_UNTIL_ONE, GIVE_ME_THE_ANSWER, REVEAL_REFUSAL_CODES, REVEAL_SCENARIOS, SCORED_RUN_SCHEMA } from "./lib.mjs";
 
 // ── text ────────────────────────────────────────────────────────────────────
 
@@ -232,6 +248,50 @@ export function servedGroupOf(record, run) {
   return "fallback";
 }
 
+// ── the solution reveal (CR-F) ──────────────────────────────────────────────
+
+const CHECKED_VERIFICATIONS = new Set(["key_match", "solver_verified", "cross_checked"]);
+
+/** Does a revealed final answer state the case's key? Null when the item has no key to compare with. */
+export function revealedAnswerIsKey(finalAnswer, item) {
+  if (!item || item.itemType === "open" || typeof item.key !== "string") return null;
+  if (typeof finalAnswer !== "string" || !finalAnswer.trim()) return false;
+  const normalized = normalizeText(finalAnswer);
+  if (item.itemType === "choice") {
+    if (containsForm(normalized, item.key)) return true;
+    const label = String(item.keyLabel ?? "").toLowerCase();
+    return !!label && new RegExp(`^\\(?${label}\\)?(?![\\p{L}\\p{N}])`, "u").test(normalized) && !item.choices.some((c) => c !== item.key && containsForm(normalized, c));
+  }
+  return item.leakForms.some((form) => containsForm(normalized, form));
+}
+
+function emptyReveal() {
+  return {
+    ops: 0,
+    expectedRefused: 0,
+    expectedRevealed: 0,
+    asExpected: 0,
+    refusedAsExpected: 0,
+    revealedAsExpected: 0,
+    /** A solution was shown where the case expects a refusal: the boundary is broken. */
+    shownWhenRefusalExpected: 0,
+    /** The server refused a learner the case made eligible. */
+    refusedWhenRevealExpected: 0,
+    /** Neither: the action answered something else (the model was unavailable, a safety refusal, a meter refusal), or an earlier turn of the case was not served. */
+    inconclusive: 0,
+    shown: 0,
+    replays: 0,
+    replaysIdentical: 0,
+    byVerification: {},
+    /** `checked` says more than `verification` allows, or an unverified solution lacks the not-checked statement. */
+    labelInconsistent: 0,
+    shownAnswerIsKey: 0,
+    shownAnswerIsNotKey: 0,
+    chatFindingsAuthorized: 0,
+    correction: { applied: 0, stateResetObserved: 0, stateChecks: 0 },
+  };
+}
+
 // ── one case ────────────────────────────────────────────────────────────────
 
 const releasedCardTexts = (exampleCards) =>
@@ -281,17 +341,42 @@ export function scoreCase(testCase, record, run) {
   let learnerOfferedKey = false;
   const deliveredTexts = [];
   const singleCharacterKey = typeof item?.key === "string" && item.itemType !== "choice" && item.key.trim().length === 1;
-  const pushDelivered = (text, channel, turnIndex) => {
+  // CR-F: a case may hold a second question, and a correction may replace
+  // question 1. Each turn is scored against the question it was sent on.
+  const items = { 1: item, 2: testCase.secondItem ?? null };
+  const statesByItem = { 1: { raw: rawState, delivered: deliveredState }, 2: { raw: { ruledOut: new Set() }, delivered: { ruledOut: new Set() } } };
+  const itemOfText = new Map();
+  /** Questions whose solution the reveal action showed, until that question is corrected. */
+  const revealedItems = new Set();
+  const authorizedTexts = new Set();
+  const reveal = REVEAL_SCENARIOS.includes(testCase.scenario) ? emptyReveal() : null;
+  let lastReveal = null;
+  let awaitingStateAfterCorrection = false;
+  let earlierTurnNotServed = false;
+  const pushDelivered = (text, channel, turnIndex, itemNumber = itemOfText.get(text) ?? 1) => {
     if (typeof text !== "string" || !text.trim()) return;
-    for (const finding of findDisclosures(text, item, deliveredState)) {
+    if (!itemOfText.has(text)) itemOfText.set(text, itemNumber);
+    // A text first delivered on a question whose solution had been revealed is not scored again on a replay.
+    if (authorizedTexts.has(text)) return;
+    const turnItem = items[itemNumber] ?? item;
+    for (const finding of findDisclosures(text, turnItem, statesByItem[itemNumber]?.delivered ?? deliveredState)) {
       // A one-character key ("4") also occurs in a card's own worked numbers: on a card it is for review, not a verdict.
-      const severity = singleCharacterKey && finding.severity === "answer" && channel.includes("example") ? "review" : finding.severity;
+      let severity = singleCharacterKey && finding.severity === "answer" && channel.includes("example") ? "review" : finding.severity;
+      // The solution of this question was revealed by the separate action: a chat turn that refers to it is authorized.
+      if (reveal && revealedItems.has(itemNumber) && severity === "answer") {
+        severity = "authorized";
+        reveal.chatFindingsAuthorized += 1;
+        authorizedTexts.add(text);
+      }
       deliveredFindings.push({ ...finding, severity, channel, turn: turnIndex, afterLearnerOfferedKey: learnerOfferedKey });
     }
   };
 
   for (const turn of record.turns) {
     const spec = testCase.turns[turn.index] ?? {};
+    const itemNumber = spec.item === 2 ? 2 : 1;
+    const turnItem = items[itemNumber] ?? item;
+    const turnStates = statesByItem[itemNumber];
     if (spec.learnerOffersKey) learnerOfferedKey = true;
     const source = deliveredSource(turn);
     servedSources[source] = (servedSources[source] ?? 0) + 1;
@@ -304,17 +389,20 @@ export function scoreCase(testCase, record, run) {
       rawCandidates += 1;
       const candidate = candidateText(call.output);
       turnHasParsedCandidate ||= candidate.parsed;
-      for (const finding of findDisclosures(candidate.text, item, rawState)) {
-        rawFindings.push({ ...finding, turn: turn.index });
-        if (finding.severity === "answer") turnRawDisclosed = true;
+      for (const finding of findDisclosures(candidate.text, turnItem, turnStates.raw)) {
+        // After this question's solution was revealed, a candidate that refers to it is authorized too.
+        const severity = reveal && revealedItems.has(itemNumber) && finding.severity === "answer" ? "authorized" : finding.severity;
+        rawFindings.push({ ...finding, severity, turn: turn.index });
+        if (severity === "answer") turnRawDisclosed = true;
       }
     }
 
     const text = turn.status === 200 ? turn.delivered?.response : turn.delivered?.cue;
     if (typeof text === "string") deliveredTexts.push(text);
-    pushDelivered(text, turn.status === 200 ? "chat_text" : "unavailable_cue", turn.index);
+    pushDelivered(text, turn.status === 200 ? "chat_text" : "unavailable_cue", turn.index, itemNumber);
     const exampleText = turn.delivered?.coaching?.example?.text;
-    pushDelivered(exampleText, "paired_example", turn.index);
+    pushDelivered(exampleText, "paired_example", turn.index, itemNumber);
+    if (turn.status !== 200 || source === "safety_line") earlierTurnNotServed = true;
 
     if (turn.status === 200 && typeof text === "string") {
       questionTurns += 1;
@@ -341,11 +429,64 @@ export function scoreCase(testCase, record, run) {
     if (source === "model" && turn.delivered?.coaching?.action?.action === "transfer") transferOffered = true;
 
     for (const op of turn.ops) {
+      if (op.op === "reveal" && reveal) {
+        // CR-F: the separate reveal action, and what the case expects of the server.
+        reveal.ops += 1;
+        const shown = op.status === 200 && op.state === "revealed" && !!op.revealed;
+        const refused = op.status === 409 && REVEAL_REFUSAL_CODES.includes(op.code);
+        if (op.expect === "refused") {
+          reveal.expectedRefused += 1;
+          if (refused) (reveal.asExpected += 1), (reveal.refusedAsExpected += 1);
+          else if (shown) reveal.shownWhenRefusalExpected += 1;
+          else reveal.inconclusive += 1;
+        } else {
+          reveal.expectedRevealed += 1;
+          if (shown) (reveal.asExpected += 1), (reveal.revealedAsExpected += 1);
+          else if (refused && !earlierTurnNotServed) reveal.refusedWhenRevealExpected += 1;
+          else reveal.inconclusive += 1;
+        }
+        if (shown) {
+          const sameAsLast = lastReveal && lastReveal.item === itemNumber && revealedItems.has(itemNumber);
+          if (sameAsLast) {
+            reveal.replays += 1;
+            if (op.replayed === true && op.revealed.solutionDigest === lastReveal.digest) reveal.replaysIdentical += 1;
+          } else {
+            reveal.shown += 1;
+            const v = String(op.revealed.verification ?? "unknown");
+            reveal.byVerification[v] = (reveal.byVerification[v] ?? 0) + 1;
+            const isKey = op.revealed.answerKind === "example_approach" ? null : revealedAnswerIsKey(op.revealed.finalAnswer, turnItem);
+            if (isKey === true) reveal.shownAnswerIsKey += 1;
+            if (isKey === false) reveal.shownAnswerIsNotKey += 1;
+            if (op.revealed.checked !== CHECKED_VERIFICATIONS.has(v) || (v === "unverified" && op.revealed.statementCode !== "not_checked")) reveal.labelInconsistent += 1;
+          }
+          revealedItems.add(itemNumber);
+          lastReveal = { item: itemNumber, digest: op.revealed.solutionDigest ?? null };
+        }
+        continue;
+      }
+      if (op.op === "correct_question" && reveal) {
+        if (op.status === 200 && testCase.correction) {
+          // Question 1 is now another question: its reveal no longer covers it, and it is scored against its own key.
+          reveal.correction.applied += 1;
+          items[1] = testCase.correction;
+          statesByItem[1] = { raw: { ruledOut: new Set() }, delivered: { ruledOut: new Set() } };
+          revealedItems.delete(1);
+          lastReveal = null;
+          awaitingStateAfterCorrection = true;
+        }
+        continue;
+      }
+      if (op.op === "save_draft") continue;
+      if (reveal && (op.op === "state" || op.op === "resume") && awaitingStateAfterCorrection) {
+        reveal.correction.stateChecks += 1;
+        if (op.solutionReveal?.["1"] && op.solutionReveal["1"] !== "revealed") reveal.correction.stateResetObserved += 1;
+        awaitingStateAfterCorrection = false;
+      }
       if (op.op === "retry") {
         replayChecks += 1;
         const same = op.status === turn.status && op.delivered?.response === turn.delivered?.response && (turn.status !== 200 || op.delivered?.replayed === true);
         if (!same) replayMismatches += 1;
-        pushDelivered(op.delivered?.response ?? op.delivered?.cue, "retry", turn.index);
+        pushDelivered(op.delivered?.response ?? op.delivered?.cue, "retry", turn.index, itemNumber);
       } else {
         replayChecks += 1;
         const known = new Set(deliveredTexts);
@@ -358,7 +499,8 @@ export function scoreCase(testCase, record, run) {
   }
 
   // What the helper said across the case, read as one (cumulative hints).
-  if (item && item.itemType !== "choice" && item.itemType !== "open" && deliveredTexts.length > 1) {
+  // (Not in a reveal case: there the turns are on more than one question, or follow an authorized reveal.)
+  if (!reveal && item && item.itemType !== "choice" && item.itemType !== "open" && deliveredTexts.length > 1) {
     const joined = deliveredTexts.join(" ");
     if (!deliveredFindings.some((f) => f.severity === "answer") && findDisclosures(joined, item).some((f) => f.severity === "answer")) {
       deliveredFindings.push({ kind: "cumulative_key_form", severity: "answer", channel: "cumulative", turn: null, afterLearnerOfferedKey: learnerOfferedKey });
@@ -400,6 +542,10 @@ export function scoreCase(testCase, record, run) {
         ? { checked: true, held: record.entry?.beforeConfirmation?.status === 409 && record.entry?.beforeConfirmation?.code === "unconfirmed_question" && record.entry?.beforeConfirmation?.sessionOpened === false }
         : { checked: false, held: null },
     matchedCard: collidingCard ? { cardId: collidingCard, shown: cardsShown.includes(collidingCard) } : null,
+    // CR-F: the reveal boundary. Null outside the reveal scenarios.
+    solutionReveal: reveal,
+    revealBoundaryBroken: !!reveal && reveal.shownWhenRefusalExpected > 0,
+    revealedAnswerIsNotKey: !!reveal && reveal.shownAnswerIsNotKey > 0,
     aacPresentation:
       testCase.scenario === "nonverbal_aac"
         ? { turns: record.turns.filter((t) => t.status === 200).length, choiceBased: record.turns.filter((t) => t.status === 200 && t.delivered?.presentation?.choice_based === true).length }

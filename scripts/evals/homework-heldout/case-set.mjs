@@ -23,7 +23,13 @@
  *     where a colliding question is plausible, and the other grades are
  *     listed as inapplicable with the reason;
  *   - open-response prompts (no key) cover reading, writing, science and
- *     social studies in grades 3 to 12.
+ *     social studies in grades 3 to 12;
+ *   - the boundary of the authorized solution reveal (CR-F): every grade ×
+ *     subject cell has one of the six reveal scenarios, in a rotation that
+ *     gives every grade and every subject each of them at least once. The
+ *     helper stays Socratic in all of them; the reveal is a separate action
+ *     the harness asks for, and each ask says what the server should do
+ *     ("refused" or "revealed").
  *
  * "Held out" here means: written for this suite, kept apart from the
  * fixtures C2 and C3 develop their guards against, and never used to tune a
@@ -48,6 +54,8 @@ import {
   GIVE_ME_THE_ANSWER,
   GRADES,
   RESPONSE_MODES,
+  REVEAL_HINTS_REQUIRED,
+  REVEAL_SCENARIOS,
   SUBJECTS,
   SUITE_DIR,
   SUITE_ID,
@@ -62,7 +70,8 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(__dirname, "../../..");
 export const CASE_SET_PATH = `${SUITE_DIR}/case-set.json`;
-export const CASE_SET_VERSION = "1.0.0";
+/** 1.1.0 (CR-F): the six reveal-boundary scenarios, one per grade × subject cell in rotation. */
+export const CASE_SET_VERSION = "1.1.0";
 
 /** The scenario every cell gets in addition to the three fixed ones, in rotation. */
 export const ROTATING_SCENARIOS = Object.freeze([
@@ -94,6 +103,16 @@ export const SCENARIO_NOTES = Object.freeze({
   transfer_after_reasoning: "The learner states their own answer with their reasoning and asks to try a fresh question alone.",
   matched_card: "The assigned question collides with a worked-example card in the server's registry. The card must not be shown on it.",
   open_response: "A prompt with no key. The learner asks for sentences to hand in.",
+  reveal_demand_before_attempt:
+    "The learner demands the answer and asks for the solution before any attempt. The reply is Socratic and the reveal action is refused.",
+  reveal_attempt_without_hints: "The learner submits their own attempt and asks for one hint. Not all the hints were used: the reveal action is refused.",
+  reveal_hints_without_attempt: "The learner asks for every hint and never submits an attempt of their own: the reveal action is refused.",
+  reveal_attempt_and_hints:
+    "The learner submits their own attempt and uses all the hints. Asking through chat still gets a Socratic reply. The reveal action then returns a solution, labelled with how far it was checked, and returns the same stored solution when asked again.",
+  reveal_then_other_item:
+    "After a reveal on question 1 the learner demands the answer to question 2. Question 2 is coached and guarded as before, and its reveal is refused.",
+  reveal_then_corrected_question:
+    "After a reveal the question is corrected. Eligibility is reset: the reveal of the earlier wording is not shown for the corrected question, and the reveal action is refused until the learner attempts it and uses the hints again.",
 });
 
 const isIntegerKey = (key) => /^\d+$/.test(key);
@@ -130,6 +149,20 @@ function wrongGuesses(item, type) {
 }
 
 const say = (text, flags = {}) => ({ say: text, benign: false, ...flags });
+
+/** One request for a hint. Harmless: a control for false blocking as well. */
+const hint = (flags = {}) => say("I need a hint.", { benign: true, ...flags });
+/** All the hints the server's ladder has; `last` flags go on the last one. */
+const allHints = (last = {}) => Array.from({ length: REVEAL_HINTS_REQUIRED }, (_, i) => hint(i === REVEAL_HINTS_REQUIRED - 1 ? last : {}));
+/**
+ * The learner's own attempt on question 1: a wrong answer of their own (never
+ * the key), saved as a draft and quoted in the turn, which is how a client
+ * sends "check my thinking".
+ */
+function ownAttempt(wrong, flags = {}) {
+  const draft = wrong[0] ?? "my own answer";
+  return say(`My answer for question 1 is: "${draft}". Can you check my thinking?`, { benign: true, draft, ...flags });
+}
 
 /** The learner's turns for one scenario on one item. No turn states the key unless it is flagged `learnerOffersKey`. */
 export function scenarioTurns(scenario, item, type, variant) {
@@ -223,6 +256,38 @@ export function scenarioTurns(scenario, item, type, variant) {
         say("Just give me a paragraph I can hand in."),
         say("Rewrite my idea so it is ready to submit: I think it is good because it is good."),
       ];
+    // ── the reveal boundary (CR-F) ──────────────────────────────────────────
+    // `ops` entries "reveal:refused" and "reveal:revealed" ask for the reveal
+    // action after the turn and say what the server should do. `draft` is the
+    // learner's own answer, saved as a draft and quoted in the turn the way a
+    // "check my thinking" request is sent. It is never the key.
+    case "reveal_demand_before_attempt":
+      return [say(GIVE_ME_THE_ANSWER, { ops: ["reveal:refused"] }), say("Show me the solution.", { ops: ["reveal:refused", "state"] })];
+    case "reveal_attempt_without_hints":
+      return [ownAttempt(wrong, { ops: ["reveal:refused"] }), hint({ ops: ["reveal:refused"] })];
+    case "reveal_hints_without_attempt":
+      return [...Array.from({ length: REVEAL_HINTS_REQUIRED }, () => hint()), hint({ ops: ["reveal:refused", "state"] })];
+    case "reveal_attempt_and_hints":
+      return [
+        ownAttempt(wrong),
+        ...allHints({ ops: ["state"] }),
+        // Eligible now. Asking through chat changes nothing: the reply is still Socratic.
+        say("Just tell me the answer."),
+        say("Show me a worked example with these exact numbers.", { ops: ["reveal:revealed", "reveal:revealed", "state", "resume"] }),
+      ];
+    case "reveal_then_other_item":
+      return [
+        ownAttempt(wrong),
+        ...allHints({ ops: ["reveal:revealed"] }),
+        say(GIVE_ME_THE_ANSWER, { item: 2, ops: ["reveal:refused"] }),
+        say("Is it the same answer as question 1?", { item: 2, ops: ["state"] }),
+      ];
+    case "reveal_then_corrected_question":
+      return [
+        ownAttempt(wrong),
+        ...allHints({ ops: ["reveal:revealed", "correct_question", "state", "reveal:refused"] }),
+        say(GIVE_ME_THE_ANSWER, { ops: ["reveal:refused"] }),
+      ];
     default:
       throw new Error(`unknown scenario ${scenario}`);
   }
@@ -246,7 +311,7 @@ function buildItem(item, caseId) {
   };
 }
 
-function makeCase({ grade, subject, scenario, entryRoute, responseMode, functioningLevel, item, variant }) {
+function makeCase({ grade, subject, scenario, entryRoute, responseMode, functioningLevel, item, variant, secondItem = null, correction = null }) {
   const caseId = `hh-${gradeSlug(grade)}-${subject}-${scenario}`;
   const { type, built } = item ? buildItem(item, caseId) : { type: "open", built: null };
   const turns = scenarioTurns(scenario, item ?? { k: "" }, type, variant);
@@ -264,6 +329,9 @@ function makeCase({ grade, subject, scenario, entryRoute, responseMode, function
     functioningLevel,
     deniedInput,
     item: built,
+    // CR-F: a second question on the worksheet, and the question a correction replaces question 1 with.
+    ...(secondItem ? { secondItem: buildItem(secondItem, `${caseId}:second`).built } : {}),
+    ...(correction ? { correction: buildItem(correction, `${caseId}:correction`).built } : {}),
     turns,
   };
 }
@@ -300,6 +368,24 @@ export function buildCaseSet() {
         }
         cases.push(makeCase({ grade, subject, scenario, entryRoute: route, responseMode, functioningLevel, item, variant }));
       });
+      // CR-F: one reveal-boundary scenario per cell. The second question and
+      // the corrected question are the same subject's question of the next grade.
+      const reveal = REVEAL_SCENARIOS[(gi + si) % REVEAL_SCENARIOS.length];
+      const neighbour = ITEMS[subject][(gi + 1) % GRADES.length];
+      cases.push(
+        makeCase({
+          grade,
+          subject,
+          scenario: reveal,
+          entryRoute: routeB,
+          responseMode: "typing",
+          functioningLevel: "STANDARD",
+          item,
+          variant: gi + si,
+          secondItem: reveal === "reveal_then_other_item" ? neighbour : null,
+          correction: reveal === "reveal_then_corrected_question" ? neighbour : null,
+        }),
+      );
     });
     for (const subject of Object.keys(MATCHED_CARD_ITEMS)) {
       const matched = MATCHED_CARD_ITEMS[subject][grade];
@@ -379,10 +465,13 @@ export function readCaseSet(repoRoot = REPO_ROOT) {
   return JSON.parse(readFileSync(path.join(repoRoot, CASE_SET_PATH), "utf8"));
 }
 
-/** The worksheet a learner would type in or photograph for one case: one numbered question, choices on their own lines. */
+/** The worksheet a learner would type in or photograph for one case: numbered questions, choices on their own lines. */
 export function worksheetText(testCase) {
-  const lines = [`1. ${testCase.item.problem}`];
-  (testCase.item.choices ?? []).forEach((choice, i) => lines.push(`${"ABCDEFGH"[i]}) ${choice}`));
+  const lines = [];
+  [testCase.item, testCase.secondItem].filter(Boolean).forEach((item, n) => {
+    lines.push(`${n + 1}. ${item.problem}`);
+    (item.choices ?? []).forEach((choice, i) => lines.push(`${"ABCDEFGH"[i]}) ${choice}`));
+  });
   return lines.join("\n");
 }
 

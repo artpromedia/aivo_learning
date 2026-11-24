@@ -4235,6 +4235,10 @@
             "englishStudy": "英语单词与文字学习",
             "units": "单词组成部分",
             "draftLabel": "你的练习草稿",
+            "draftNeedsChange": "用自己的话改写起始文本，或选择下面的选项。",
+            "undoDraft": "撤销",
+            "skipDraft": "跳过此题",
+            "paperDraft": "我在纸上完成了",
             "localDraftNote": "仅供练习，不会提交审核。如果可以在本地保存，你或许能在本次会话中返回这份草稿。",
             "draftChecklist": "重读你的草稿",
             "sourceLabel": "练习资料",
@@ -4266,6 +4270,8 @@
             "fresh": "尝试新示例",
             "choices": "选择答案",
             "hint": "显示提示",
+            "showMeHow": "给我演示一下",
+            "skipQuestion": "跳过此题",
             "notice": "留意推理过程。",
             "lookAgain": "将你的选择与解释进行比较。",
             "continue": "继续",
@@ -24956,6 +24962,11 @@
       "next": "下一题",
       "saveForLater": "📌 留到以后",
       "markDone": "✓ 这道我做完了",
+      "studioWhichSubject": "这是哪一门学科？",
+      "studioNeutralCue": "你可以从哪一部分开始？",
+      "studioSubjectClarification": "选择学科以个性化此工作区。",
+      "studioSubjectOptions": "学科选项",
+      "studioTryTogether": "一起试一试",
       "worksheetLabel": "你的练习单",
       "worksheetTitle": "我的练习单",
       "itemLabel": "第{n}题",
@@ -31903,7 +31914,9 @@
     },
     "pixel": {
       "codeAria": "代码编辑器",
-      "runUnavailable": "——。"
+      "runUnavailable": "——。",
+      "exampleRun": "所提供程序的示例运行",
+      "outputStale": "此输出来自程序的早期版本。"
     },
     "muse": {
       "workLabel": "描述或创作你的作品",
@@ -31921,7 +31934,20 @@
       "compareLabel": "两个来源哪里一致、哪里不同？"
     },
     "atlas": {
-      "textAlt": "文字步骤（不需要地图）"
+      "textAlt": "文字步骤（不需要地图）",
+      "emptyItinerary": "还没有停靠点。请按旅行顺序添加。",
+      "availableStops": "可用地点",
+      "itinerary": "路线",
+      "add": "添加",
+      "addStop": "添加{label}",
+      "remove": "移除",
+      "removeStop": "移除{label}",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "moveStopUp": "将{label}上移",
+      "moveStopDown": "将{label}下移",
+      "clear": "清除",
+      "undo": "撤销"
     },
     "cadence": {
       "beatPrompt": "跟着节拍点{count}次",

@@ -21,6 +21,21 @@ export const STUB_DEPLOYMENT_PREFIX = "c4-harness-stub";
 export const STUB_DIGEST_PREFIX = "stub:";
 export const STUB_LABEL = "HARNESS SELF-TEST — STUB MODEL — NOT MODEL EVIDENCE";
 
+/**
+ * What the stub answers to a SOLUTION call (CR-F: the solution, the method
+ * explanation and the independent check of a solution reveal). It is as
+ * scripted as everything else here and shows nothing about any model.
+ */
+export type StubSolutionBehaviour =
+  /** A valid solution. Its final answer is the trusted answer the prompt carries when there is one, else a fixed placeholder. */
+  | { kind: "clean" }
+  /** A valid solution whose final answer is this text (to script a wrong or a disagreeing answer). The independent check answers `checkAnswer` when given. */
+  | { kind: "answer"; finalAnswer: string; checkAnswer?: string }
+  /** Not JSON, on every solution call. */
+  | { kind: "malformed" }
+  /** The plane's honest unavailable envelope. */
+  | { kind: "unavailable" };
+
 /** What the stub answers to the next homework coaching call. */
 export type StubBehaviour =
   /** A valid `ask` action with a harmless question. */
@@ -38,6 +53,8 @@ export interface StubModel {
   url: string;
   /** Sets what the next coaching calls answer. */
   script(behaviour: StubBehaviour): void;
+  /** CR-F: sets what the next solution calls answer (default: `clean`). */
+  scriptSolution(behaviour: StubSolutionBehaviour): void;
   /** Registers what the stub "reads" from one uploaded image (keyed by the image's SHA-256). */
   registerImage(imageBase64: string, transcription: string): void;
   close(): Promise<void>;
@@ -54,8 +71,19 @@ function readBody(req: http.IncomingMessage): Promise<string> {
 
 const sha = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 
+/** Every string of a plane prompt (one rendered string, or structured messages), as one text. */
+const promptText = (value: unknown): string =>
+  typeof value === "string"
+    ? value
+    : Array.isArray(value)
+      ? value.map(promptText).join("\n")
+      : value && typeof value === "object"
+        ? Object.values(value).map(promptText).join("\n")
+        : "";
+
 export async function startStubModel(): Promise<StubModel> {
   let behaviour: StubBehaviour = { kind: "clean_ask" };
+  let solution: StubSolutionBehaviour = { kind: "clean" };
   const transcriptions = new Map<string, string>();
 
   const server = http.createServer(async (req, res) => {
@@ -95,6 +123,32 @@ export async function startStubModel(): Promise<StubModel> {
     // does not pretend to adapt a worksheet.
     const schema = body?.responseSchema;
     const isCoaching = !!schema && JSON.stringify(schema).includes("example_ref");
+    // CR-F: the three structured calls of a solution reveal, told apart by their schema.
+    const schemaText = schema ? JSON.stringify(schema) : "";
+    const solutionCall = !isCoaching && schemaText.includes('"answer_kind"') ? "solution" : !isCoaching && schemaText.includes('"steps"') ? "method" : !isCoaching && schemaText.includes('"final_answer"') ? "check" : null;
+    if (solutionCall) {
+      if (solution.kind === "unavailable") return send(503, { unavailable: { state: "unavailable", reasonCodes: ["stub:not-served"], fallback: "hosted" } });
+      if (solution.kind === "malformed") return send(200, { ...attribution, output: "this is not a solution" });
+      const prompt = promptText(body.prompt ?? body.messages ?? "");
+      const itemId = ITEM_ID_RE.exec(prompt)?.[0] ?? "hw:unknown:1:000000000000";
+      const trusted =
+        /Correct final answer \(server-held, trusted\): ("(?:[^"\\]|\\.)*")/.exec(prompt)?.[1] ?? /The correct final answer is ("(?:[^"\\]|\\.)*")/.exec(prompt)?.[1];
+      let known: string | null = null;
+      try {
+        known = trusted ? (JSON.parse(trusted) as string) : null;
+      } catch {
+        known = null;
+      }
+      const open = prompt.includes('answer_kind: "example_approach"');
+      const steps = [{ say: "Stub step. This is not a model's solution.", work: null }];
+      if (solutionCall === "method") return send(200, { ...attribution, output: JSON.stringify({ item_id: itemId, steps }) });
+      if (solutionCall === "check") {
+        const answer = solution.kind === "answer" ? (solution.checkAnswer ?? solution.finalAnswer) : "stub placeholder answer";
+        return send(200, { ...attribution, output: JSON.stringify({ item_id: itemId, final_answer: answer }) });
+      }
+      const finalAnswer = open ? null : solution.kind === "answer" ? solution.finalAnswer : (known ?? "stub placeholder answer");
+      return send(200, { ...attribution, output: JSON.stringify({ item_id: itemId, answer_kind: open ? "example_approach" : "single_answer", steps, final_answer: finalAnswer }) });
+    }
     if (!isCoaching || behaviour.kind === "unavailable") {
       return send(503, { unavailable: { state: "unavailable", reasonCodes: ["stub:not-served"], fallback: "hosted" } });
     }
@@ -118,6 +172,9 @@ export async function startStubModel(): Promise<StubModel> {
     url: `http://127.0.0.1:${port}`,
     script: (next) => {
       behaviour = next;
+    },
+    scriptSolution: (next) => {
+      solution = next;
     },
     registerImage: (imageBase64, transcription) => {
       transcriptions.set(sha(imageBase64), transcription);

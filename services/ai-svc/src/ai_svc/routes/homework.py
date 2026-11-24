@@ -22,6 +22,7 @@ from ..services.answer_withholding import (
     RUNGS,
     VALIDATOR_VERSION,
     EnforcedReply,
+    WithholdingVerdict,
     check_reply,
     enforce_answer_withholding,
     ladder_step,
@@ -460,6 +461,32 @@ class DisplayedHintIn(BaseModel):
     learner_text: str | None = Field(default=None, max_length=MAX_DISPLAYED_HINT_CHARS)
 
 
+#: CR-F: most characters of one step, and most steps, of a solution the
+#: server already showed (services/homework_solution.py bounds what it makes).
+_AUTHORIZED_STEP_CHARS = 480
+_AUTHORIZED_MAX_STEPS = 8
+
+
+class AuthorizedSolutionIn(BaseModel):
+    """CR-F — the worked solution the SERVER already showed this learner for
+    the current item and question revision, through the separate solution
+    reveal action (tutor-svc stores the reveal; a client body never sets
+    this). Its presence means disclosure is authorized for THIS item only:
+    the helper may refer to the shown steps and result when the learner asks
+    about them. Every other item of the worksheet is coached and guarded
+    exactly as before."""
+
+    steps: list[str] = Field(default_factory=list, max_length=_AUTHORIZED_MAX_STEPS)
+    final_answer: str | None = Field(default=None, max_length=240)
+
+    @model_validator(mode="after")
+    def _bounded_steps(self) -> AuthorizedSolutionIn:
+        self.steps = [
+            str(step)[:_AUTHORIZED_STEP_CHARS] for step in self.steps if str(step).strip()
+        ]
+        return self
+
+
 class CoachingContextIn(BaseModel):
     """C2 — the trusted turn context of homework-coaching-action/1, resolved
     by tutor-svc from stored rows (never from a client body): the current
@@ -488,6 +515,9 @@ class CoachingContextIn(BaseModel):
     # allowed action at any hint level. Strictly a boolean: a string or a
     # number here is a malformed trusted block and the request is refused.
     transfer_eligible: StrictBool = False
+    # CR-F: set by tutor-svc only when a solution reveal is on record for
+    # this item and question revision (see AuthorizedSolutionIn).
+    authorized_solution: AuthorizedSolutionIn | None = None
 
 
 class HomeworkChatRequest(BaseModel):
@@ -524,6 +554,49 @@ class HomeworkChatRequest(BaseModel):
     def _response_language_is_the_explicit_locale(self) -> HomeworkChatRequest:
         self.locale = explicit_response_locale(self.response_language, self.locale)
         return self
+
+
+def _withholding_judges(disclosure_authorized: bool) -> tuple[Any, Any]:
+    """The two answer-withholding judges of a homework chat turn.
+
+    Normally they are ``check_reply`` and ``enforce_answer_withholding``,
+    unchanged. CR-F: when the server already showed this learner the worked
+    solution of the CURRENT item (a recorded solution reveal), disclosure is
+    authorized for that item, so a reply that refers to the shown result is
+    not a leak: both judges pass it. The waiver is per turn and per item; a
+    turn on any other item gets the real judges."""
+    if not disclosure_authorized:
+        return check_reply, enforce_answer_withholding
+
+    def passed(_reply: str, **_inputs: Any) -> WithholdingVerdict:
+        return WithholdingVerdict(OUTCOME_PASS, (), "authorized_disclosure")
+
+    async def enforced(first_reply: str, _regenerate: Any = None, **_inputs: Any) -> EnforcedReply:
+        record_outcome(_SURFACE, OUTCOME_PASS)
+        return EnforcedReply(first_reply, OUTCOME_PASS, passed(first_reply))
+
+    return passed, enforced
+
+
+def _render_authorized_solution(solution: AuthorizedSolutionIn) -> str | None:
+    """The shown solution as trusted context for a turn on its own item, or
+    None when a line of it reads as an instruction (it is then left out; the
+    waiver above still applies)."""
+    lines = [*solution.steps, *([solution.final_answer] if solution.final_answer else [])]
+    if not lines or any(detect_prompt_injection(line) for line in lines):
+        return None
+    shown = "\n".join(f"{i + 1}. {step}" for i, step in enumerate(solution.steps))
+    if solution.final_answer:
+        shown += f"\nFinal answer: {solution.final_answer}"
+    return (
+        "## Solution already shown for the current item (server-authorized for THIS item only)\n"
+        "The learner submitted their own attempt, used the hints, and was then shown this "
+        "worked solution by the server. They can see it. When they ask about it you may "
+        "refer to its steps and its result and explain why a step works. Keep the coaching "
+        "contract below: one cue and one question per turn. Do not solve, or give the result "
+        "of, any other question.\n"
+        f"{shown}"
+    )
 
 
 _HOMEWORK_AGENT_SYSTEM_PROMPT = """You are the AIVO Homework Helper — a patient, encouraging tutor that helps students work through their homework.
@@ -728,6 +801,14 @@ async def homework_chat(body: HomeworkChatRequest):
     if body.coaching is not None and body.coaching.hint_ceiling is not None:
         rung = body.coaching.hint_ceiling
 
+    # CR-F: a recorded solution reveal for the CURRENT item authorizes
+    # disclosure for it. The two names below shadow the module's judges for
+    # this turn (see _withholding_judges); without a reveal they ARE the
+    # module's judges.
+    authorized_solution = body.coaching.authorized_solution if body.coaching is not None else None
+    disclosure_authorized = authorized_solution is not None
+    check_reply, enforce_answer_withholding = _withholding_judges(disclosure_authorized)
+
     # C2: the trusted turn context of the structured coaching action. The key
     # is server-held and only ever reaches validators.
     expected_answer = routing_signals.homework_expected_answer(body.homework_context)
@@ -890,6 +971,10 @@ async def homework_chat(body: HomeworkChatRequest):
     # trusted values and the exact response schema — is added to the trusted
     # profile / rung context above. It comes after them so it is the rule the
     # model reads last before the response language.
+    if authorized_solution is not None:
+        shown_solution = _render_authorized_solution(authorized_solution)
+        if shown_solution:
+            system_prompt += "\n\n" + shown_solution
     system_prompt += "\n\n" + render_coaching_block(coaching_ctx)
 
     # Re-append the language directive AFTER the homework wrapper so the
@@ -945,6 +1030,11 @@ async def homework_chat(body: HomeworkChatRequest):
         "prompt_version": prompt_version("homework_coaching"),
     }
 
+    if disclosure_authorized:
+        # CR-F: the routed answer-leakage stage keeps this item's key out of a
+        # reply. With disclosure authorized for the item it has no key to read.
+        gen_kwargs["routing"].expected_answer = None
+
     try:
         result = await generate_completion(
             system_prompt=system_prompt, tenant_id=tenant_id, **gen_kwargs
@@ -999,8 +1089,9 @@ async def homework_chat(body: HomeworkChatRequest):
             problem_text=current_problem_text,
             choices=current_choices,
             learner_text=learner_message or None,
+            disclosure_authorized=disclosure_authorized,
         )
-        if verdict.projection is not None:
+        if verdict.projection is not None and not disclosure_authorized:
             # C3: the same candidate read together with what the learner was
             # already shown for this item (homework-release/1's cumulative
             # rules). A code here is a contract violation like any other:
@@ -1246,7 +1337,7 @@ async def homework_chat(body: HomeworkChatRequest):
     policy_outcome = "not_applicable"
     rai_result = await evaluate_responsible_ai(
         learner_id=str(body.brain_context.get("learner_id") or ""),
-        context_type="homework",
+        context_type="homework_solution" if disclosure_authorized else "homework",
         input_summary=learner_message,
         output=served_text,
         learner_profile_summary={
@@ -1256,7 +1347,12 @@ async def homework_chat(body: HomeworkChatRequest):
         policy_mode="enforce",
         # Same inputs the local validator judged with (IntegrityInput);
         # the evaluator never echoes the key into a message or audit row.
-        integrity={
+        # CR-F: with disclosure authorized for this item the evaluator is not
+        # handed the homework-integrity inputs, and is asked under the
+        # solution context (safety, age and profile policies still run).
+        integrity=None
+        if disclosure_authorized
+        else {
             "expectedAnswer": withholding_inputs["expected_answer"],
             "problemText": withholding_inputs["problem_text"],
             "choices": withholding_inputs["choices"],

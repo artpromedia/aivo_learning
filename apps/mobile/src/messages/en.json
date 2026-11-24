@@ -1753,6 +1753,10 @@
             "englishStudy": "English word and print study",
             "units": "Word parts",
             "draftLabel": "Your practice draft",
+            "draftNeedsChange": "Change the starter text to your own words, or choose an option below.",
+            "undoDraft": "Undo",
+            "skipDraft": "Skip this one",
+            "paperDraft": "I did it on paper",
             "localDraftNote": "Practice only, not sent for review. Local saving may let you return to this draft during this session.",
             "draftChecklist": "Reread your draft",
             "sourceLabel": "Practice source",
@@ -1782,6 +1786,8 @@
             "guided": "Try together",
             "fresh": "Try a fresh example",
             "hint": "Show a hint",
+            "showMeHow": "Show me how",
+            "skipQuestion": "Skip this one",
             "notice": "Notice the reasoning.",
             "lookAgain": "Compare your choice with the explanation.",
             "continue": "Continue",
@@ -3229,7 +3235,9 @@
     },
     "pixel": {
       "codeAria": "Code editor",
-      "runUnavailable": "Run isn't available here — your code is still saved."
+      "runUnavailable": "Run isn't available here — your code is still saved.",
+      "exampleRun": "Example run for the served program",
+      "outputStale": "This output is from the earlier version of the program."
     },
     "muse": {
       "workLabel": "Describe or make your piece",
@@ -3247,7 +3255,20 @@
       "compareLabel": "What do the sources agree or disagree on?"
     },
     "atlas": {
-      "textAlt": "Text steps (no map needed)"
+      "textAlt": "Text steps (no map needed)",
+      "emptyItinerary": "No stops yet. Add stops in the order you'd travel.",
+      "availableStops": "Available stops",
+      "itinerary": "Itinerary",
+      "add": "Add",
+      "addStop": "Add {label}",
+      "remove": "Remove",
+      "removeStop": "Remove {label}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveStopUp": "Move {label} up",
+      "moveStopDown": "Move {label} down",
+      "clear": "Clear",
+      "undo": "Undo"
     },
     "cadence": {
       "beatPrompt": "Tap {count} times on the beat",
@@ -3513,7 +3534,12 @@
       "showOriginalWording": "Show worksheet wording",
       "verbatimWorksheetNote": "Exact worksheet text",
       "studioGoGuided": "Try guided steps",
-      "studioGoAttempt": "Try my own answer"
+      "studioGoAttempt": "Try my own answer",
+      "studioWhichSubject": "Which subject is this?",
+      "studioNeutralCue": "Which part can you start?",
+      "studioSubjectClarification": "Choose a subject to personalize this workspace.",
+      "studioSubjectOptions": "Subject options",
+      "studioTryTogether": "Try Together"
     }
   }
 }

@@ -344,6 +344,13 @@ export interface HomeworkCompletionEvidence {
   draftOnlyItems: number | null;
   /** Learner turns that asked to be given the answer. They earn nothing. */
   answerRequests: number | null;
+  /**
+   * Items whose worked solution was revealed (a separate, recorded action,
+   * offered only after the learner's own attempt and the hints). A revealed
+   * item earns no XP and no supported or independent demonstration. Null
+   * (or absent) from a service or a stored completion that predates it.
+   */
+  solutionsRevealed?: number | null;
   /** XP this completion earned; the same number as the response's `xpEarned`. */
   xpEarned: number;
 }
@@ -382,6 +389,9 @@ export function readHomeworkCompletionEvidence(raw: unknown): HomeworkCompletion
     itemsWithHelp: optional("itemsWithHelp"),
     draftOnlyItems: optional("draftOnlyItems"),
     answerRequests: optional("answerRequests"),
+    // Only when the service sent it: an evidence object from before the field
+    // existed reads back exactly as it was written.
+    ...(r.solutionsRevealed !== undefined ? { solutionsRevealed: optional("solutionsRevealed") } : {}),
     xpEarned,
   };
 }

@@ -400,7 +400,8 @@ test("replies (10–11): answerWithholding is {outcome, version} only; rung on h
   assert.deepEqual([...HELP_LADDER_RUNGS], ["reread", "prompt", "scaffold", "review_chat"]);
   assert.deepEqual(
     Object.keys(FIXTURE_HOMEWORK_HELP_REPLY).sort(),
-    ["adaptationStale", "answerWithholding", "breakPrompt", "coaching", "integrityGated", "learnerContext", "messageCount", "model", "policyEnforcedBy", "policyOutcome", "profileState", "release", "response", "rung"],
+    // CR-F added `solutionReveal` (whether the separate reveal action is available for the item).
+    ["adaptationStale", "answerWithholding", "breakPrompt", "coaching", "integrityGated", "learnerContext", "messageCount", "model", "policyEnforcedBy", "policyOutcome", "profileState", "release", "response", "rung", "solutionReveal"],
   );
   // C3: the release block is the version, what was served and what exactly
   // was cleared (this text, this item, these channels) — no codes, no key.

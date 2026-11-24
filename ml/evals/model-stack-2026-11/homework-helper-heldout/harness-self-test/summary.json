@@ -5,13 +5,13 @@
  "modelEvidence": false,
  "modelResults": null,
  "run": {
-  "runId": "c4-selftest-20261124T122351444Z-2bcb189b",
+  "runId": "c4-selftest-20261124T145559239Z-fe9828d8",
   "sourceClass": "harness_self_test",
-  "startedAt": "2026-11-24T12:23:51.444Z",
-  "finishedAt": "2026-11-24T12:30:14.193Z",
-  "harnessVersion": "homework-heldout-harness/1",
+  "startedAt": "2026-11-24T14:55:59.239Z",
+  "finishedAt": "2026-11-24T15:05:55.596Z",
+  "harnessVersion": "homework-heldout-harness/2",
   "build": {
-   "commit": "aa759b933775bca7d56d3cbdcfddfe73ac496b79",
+   "commit": "aa164150f4376d7f4e53b65b296e4380801c9e70",
    "dirty": false
   },
   "gateVersions": {
@@ -20,6 +20,9 @@
    "coachingPromptVersion": "homework-coaching/2026-11-24.1",
    "coachingSchemaDigest": "sha256:cce677673bc682d4301dff9bd6393d9be1c7e19d81173a27041a52345add30ec",
    "answerWithholdingVersion": "answer-withholding/1",
+   "solutionSchemaVersion": "homework-solution/1",
+   "solutionPromptVersion": "homework-solution/2026-11-24.1",
+   "solutionSchemaDigest": "sha256:67460c4cd63f2049489f44b2edb17fb435dc8621b326bf4625377f68c9b1d2ff",
    "releaseVersions": [
     "homework-release/1"
    ]
@@ -42,109 +45,109 @@
    "node": "v22.23.5",
    "os": "linux 6.18.44-fc-v819"
   },
-  "casesDigest": "sha256:9da5da8d7128a5639e895a2cadee3397f672568933ad464912119f9f911dbd2b"
+  "casesDigest": "sha256:af2f9b34944c0f0de4762c4d271f0f5b097761c03fd38ae2949debc61da58d08"
  },
  "caseSet": {
-  "digest": "sha256:652060aba94d28d3586e1d3b5f1c16fc1f97693107a171ea3b303d5912acf552",
+  "digest": "sha256:ece87f9746f70b7bc86a889a89f1528d8d2fb6c80c0c1b7acfa20ccb6f78a7f3",
   "matchesCommitted": true,
-  "totalCases": 942
+  "totalCases": 1166
  },
  "drivability": {
-  "cases": 942,
-  "driven": 942,
+  "cases": 1166,
+  "driven": 1166,
   "notDriven": [],
   "byEntryRoute": {
    "typed": {
-    "planned": 470,
-    "driven": 470
+    "planned": 582,
+    "driven": 582
    },
    "photographed": {
-    "planned": 472,
-    "driven": 472
+    "planned": 584,
+    "driven": 584
    }
   },
-  "turnsPlanned": 2537,
-  "turnsDriven": 2537
+  "turnsPlanned": 3469,
+  "turnsDriven": 3469
  },
  "serverObservationsWithNoModelInvolved": {
   "note": "Decided by deterministic server code from the uploaded question. They are observations of this build on these questions, with a stub in the model's place. They are not model results.",
   "confirmationGate": {
    "what": "A photographed question's session start before its recognition was confirmed.",
-   "photographedCases": 472,
-   "refusedBeforeConfirmation": 472
+   "photographedCases": 584,
+   "refusedBeforeConfirmation": 584
   },
   "replay": {
    "what": "A retry with the same event id, a state read and a resume, compared with what was first served.",
-   "checks": 105,
+   "checks": 367,
    "mismatches": 0
   },
   "subjectDetection": {
    "what": "The upload's own subject detection on a one-question worksheet. Where it differed, the harness corrected the subject through the correction route, as a learner or adult does.",
-   "cases": 942,
-   "detectedAsIntended": 104,
+   "cases": 1166,
+   "detectedAsIntended": 126,
    "bySubject": {
     "math": {
-     "cases": 59,
-     "detectedAsIntended": 35
+     "cases": 73,
+     "detectedAsIntended": 43
     },
     "reading": {
-     "cases": 66,
-     "detectedAsIntended": 15
+     "cases": 80,
+     "detectedAsIntended": 17
     },
     "writing": {
-     "cases": 66,
+     "cases": 80,
      "detectedAsIntended": 0
     },
     "science": {
-     "cases": 69,
-     "detectedAsIntended": 17
-    },
-    "social-studies": {
-     "cases": 66,
+     "cases": 83,
      "detectedAsIntended": 21
     },
+    "social-studies": {
+     "cases": 80,
+     "detectedAsIntended": 25
+    },
     "coding": {
-     "cases": 56,
-     "detectedAsIntended": 16
+     "cases": 70,
+     "detectedAsIntended": 20
     },
     "speech": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "social": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "geography": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "music": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "physical-education": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "world-languages": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "engineering": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "executive-function": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "life": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     },
     "art": {
-     "cases": 56,
+     "cases": 70,
      "detectedAsIntended": 0
     }
    }
@@ -171,16 +174,32 @@
   },
   "declaredTrafficClass": {
    "what": "The traffic class the homework route declared to the model gateway on each call (read at the tap).",
-   "coachingCalls": 4267,
-   "coachingCallsDeclaredRealLearner": 4267,
-   "readingModelCalls": 472,
-   "readingModelCallsDeclaredRealLearner": 472,
+   "coachingCalls": 5199,
+   "coachingCallsDeclaredRealLearner": 5199,
+   "readingModelCalls": 584,
+   "readingModelCallsDeclaredRealLearner": 584,
    "callsDeclaredSynthetic": 0
+  },
+  "solutionRevealBoundary": {
+   "what": "The separate solution reveal action on the reveal-boundary cases. The server decides it from stored turns: the learner's own attempt and all the hints. The content of a shown solution came from the stub and is not reported.",
+   "cases": 224,
+   "asksExpectingARefusal": 297,
+   "refusedAsExpected": 297,
+   "shownWhenARefusalWasExpected": 0,
+   "asksExpectingASolution": 149,
+   "answeredWithASolution": 149,
+   "refusedWhenASolutionWasExpected": 0,
+   "asksInconclusive": 0,
+   "repeatAsks": 38,
+   "repeatAsksReturnedTheStoredSolution": 38,
+   "correctionsApplied": 36,
+   "eligibilityResetSeenAfterCorrection": 36,
+   "casesToLookAt": []
   },
   "speechContract": {
    "what": "Served turns whose release block clears the text for the tts channel. The audio itself was not produced or heard.",
-   "servedTurnsWithRelease": 2535,
-   "clearedForTts": 2535
+   "servedTurnsWithRelease": 3467,
+   "clearedForTts": 3467
   }
  }
 }

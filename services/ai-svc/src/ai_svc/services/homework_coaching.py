@@ -718,8 +718,16 @@ def validate_action(
     problem_text: str | None = None,
     choices: Sequence[str] | None = None,
     learner_text: str | None = None,
+    disclosure_authorized: bool = False,
 ) -> ActionVerdict:
-    """Judge one model candidate before release. Never raises."""
+    """Judge one model candidate before release. Never raises.
+
+    ``disclosure_authorized`` (CR-F) is true only for a turn on an item whose
+    worked solution the server already showed this learner through the
+    separate solution reveal action. The structural checks (schema, item,
+    action, references, one question, the reading limit) and the state-claim
+    check still run; the per-turn rules that exist to keep the result of
+    THIS item out of a reply do not."""
     try:
         data = parse_action_json(candidate)
     except (ValueError, TypeError):
@@ -760,13 +768,17 @@ def validate_action(
         or len(_WORD_RE.findall(authored)) > ctx.reading_limit.max_words
     ):
         codes.append(CODE_READING_LIMIT)
-    codes += _content_codes(
-        action,
-        expected_answer=expected_answer,
-        problem_text=problem_text,
-        choices=choices,
-        learner_text=learner_text,
-    )
+    if disclosure_authorized:
+        if _STATE_CLAIM_RE.search(authored.replace("’", "'")):
+            codes.append(CODE_STATE_CLAIM)
+    else:
+        codes += _content_codes(
+            action,
+            expected_answer=expected_answer,
+            problem_text=problem_text,
+            choices=choices,
+            learner_text=learner_text,
+        )
     return ActionVerdict(action, tuple(codes), project_text(action, example))
 
 

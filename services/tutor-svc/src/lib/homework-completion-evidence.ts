@@ -67,6 +67,17 @@
  * `homework_completed` policy does weight independent above supported steps,
  * but it prices learning-svc's graded homework mode and is not applied here.)
  *
+ * CR-F — A REVEALED SOLUTION EARNS NOTHING
+ *
+ *   The helper can show the worked solution of one question as a separate,
+ *   recorded action (lib/homework-solution-reveal.ts), after the learner
+ *   submitted their own attempt and used the hints. An item whose solution
+ *   was revealed earns no XP and no supported or independent demonstration,
+ *   whatever was submitted before or after the reveal: after it, the answer
+ *   on the page is no longer evidence of the learner's own work. The
+ *   attempts, revisions and help on that item stay in the counts as what
+ *   happened, and `solutionsRevealed` says how many items it applies to.
+ *
  * No model call, no network I/O, no learner text in the result: counts only.
  */
 import { learnerOfferedKey } from "@aivo/answer-withholding";
@@ -108,6 +119,12 @@ export interface HomeworkCompletionEvidence {
   itemsWithHelp: number | null;
   draftOnlyItems: number | null;
   answerRequests: number | null;
+  /**
+   * CR-F: items whose worked solution was revealed (a separate, recorded
+   * action). They earn no XP and no demonstration. Null on a session
+   * completed before the field existed.
+   */
+  solutionsRevealed: number | null;
   xpEarned: number;
 }
 
@@ -307,7 +324,7 @@ function offeredKey(text: string, item: HomeworkEvidenceItem | undefined): boole
   });
 }
 
-function storedWorkCheck(value: unknown): HomeworkWorkCheck | null {
+export function storedWorkCheck(value: unknown): HomeworkWorkCheck | null {
   if (!value || typeof value !== "object") return null;
   const w = value as Record<string, unknown>;
   if (w.v !== HOMEWORK_WORK_CHECK_VERSION) return null;
@@ -328,6 +345,8 @@ export interface HomeworkItemEvidence {
   answerRequests: number;
   demonstration: "none" | "supported" | "independent";
   hasDraft: boolean;
+  /** CR-F: the item's worked solution was revealed; it earns nothing. */
+  solutionRevealed: boolean;
 }
 
 /** Bucket for turns recorded while the assignment had no numbered problem. */
@@ -345,18 +364,25 @@ function clampCount(value: unknown, max: number): number | null {
  * `runtimeState.drafts`, `items` are the assignment's problems. The two
  * `selfReported` numbers are what the client posted; they are copied into
  * the result (clamped to the number of problems) and used for nothing else.
+ * `revealedItems` (CR-F) are the item numbers whose worked solution was
+ * revealed to this learner for the question as it reads now, in any session
+ * on the assignment: read from the service's own reveal records, never from
+ * a request.
  */
 export function foldHomeworkCompletionEvidence(input: {
   messages: unknown;
   items: readonly HomeworkEvidenceItem[];
   drafts?: unknown;
   selfReported?: { done?: unknown; attempted?: unknown };
+  revealedItems?: Iterable<string> | null;
 }): { evidence: HomeworkCompletionEvidence; items: HomeworkItemEvidence[]; completionQuality: number } {
   const messages = Array.isArray(input.messages) ? input.messages : [];
   const drafts =
     input.drafts && typeof input.drafts === "object" ? (input.drafts as Record<string, unknown>) : {};
   const itemByNumber = new Map<string, HomeworkEvidenceItem>();
   for (const item of input.items) itemByNumber.set(String(item.itemNumber), item);
+  const revealed = new Set<string>();
+  for (const itemNumber of input.revealedItems ?? []) revealed.add(String(itemNumber));
 
   interface ItemState extends HomeworkItemEvidence {
     lastWork: string | null;
@@ -373,6 +399,7 @@ export function foldHomeworkCompletionEvidence(input: {
         answerRequests: 0,
         demonstration: "none",
         hasDraft: false,
+        solutionRevealed: revealed.has(key),
         lastWork: null,
       };
       states.set(key, st);
@@ -443,7 +470,9 @@ export function foldHomeworkCompletionEvidence(input: {
     // key the service holds and the recognizer did not say otherwise.
     const correct =
       analysis?.correctness === true || (analysis?.correctness !== false && offeredKey(row.content, item));
-    if (correct && st.demonstration === "none") {
+    // CR-F: no demonstration on an item whose solution was revealed,
+    // whether the work came before the reveal or after it.
+    if (correct && st.demonstration === "none" && !st.solutionRevealed) {
       st.demonstration = !supportedBefore && row.studioPhase === "attempt" ? "independent" : "supported";
     }
   }
@@ -459,7 +488,10 @@ export function foldHomeworkCompletionEvidence(input: {
   const totalItems = input.items.length;
   const selfMax = totalItems > 0 ? totalItems : 500;
   const verifiedAttempts = count((s) => s.verifiedAttempts > 0);
-  const xpEarned = homeworkEffortXp(verifiedAttempts);
+  // CR-F: effort XP is counted over items with a verified attempt whose
+  // solution was NOT revealed. The attempt itself stays in `verifiedAttempts`.
+  const xpEarned = homeworkEffortXp(count((s) => s.verifiedAttempts > 0 && !s.solutionRevealed));
+  const solutionsRevealed = [...revealed].filter((key) => itemByNumber.has(key)).length;
   const evidence: HomeworkCompletionEvidence = {
     version: HOMEWORK_COMPLETION_EVIDENCE_VERSION,
     basis: "server_events",
@@ -475,6 +507,7 @@ export function foldHomeworkCompletionEvidence(input: {
     itemsWithHelp: count((s) => s.helpReplies > 0 || s.answerRequests > 0),
     draftOnlyItems: count((s) => s.hasDraft && s.verifiedAttempts === 0),
     answerRequests: sum((s) => s.answerRequests),
+    solutionsRevealed,
     xpEarned,
   };
   // Share of the assignment the learner verifiably worked on (0–1, two places).
@@ -512,6 +545,7 @@ export function legacyHomeworkCompletionEvidence(row: {
     itemsWithHelp: null,
     draftOnlyItems: null,
     answerRequests: null,
+    solutionsRevealed: null,
     xpEarned: homeworkEffortXp(selfReportedDone),
   };
 }

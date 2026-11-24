@@ -1128,7 +1128,7 @@ export interface HomeworkReleasePayload {
  * the client was built with. Otherwise the client shows its neutral
  * question (`fallback.text` is the server's reviewed one) — never an example.
  */
-export const HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION = "homework-example-cards/1" as const;
+export const HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION = "homework-example-cards/2" as const;
 
 export interface HomeworkExampleCardReleasePayload {
   version: typeof HOMEWORK_RELEASE_VERSION;
@@ -1186,6 +1186,134 @@ export interface HomeworkLearnerContextPayload {
   instructionLanguage: string | null;
 }
 
+/**
+ * The authorized solution reveal of the Homework Helper (CR-F,
+ * homework-solution-reveal/1; tutor-svc lib/homework-solution-reveal.ts).
+ *
+ * The helper stays Socratic: chat, hints, cards and speech never give the
+ * answer. A reveal is a SEPARATE action a learner takes
+ * (POST /api/tutors/homework/session/:sessionId/solution-reveal), and the
+ * server accepts it only when its own records say the learner submitted their
+ * own attempt on the question and used all the hints for it. A chat message
+ * never triggers it.
+ *
+ * `state` is all a client is told while a reveal is not available:
+ * `keep_going`. Never which condition is missing. A client shows the "show me
+ * the solution" control only when `available` is true, and shows a revealed
+ * solution only from `revealed`.
+ */
+export const HOMEWORK_SOLUTION_REVEAL_CONTRACT = "homework-solution-reveal/1" as const;
+
+export const HOMEWORK_SOLUTION_REVEAL_STATES = ["keep_going", "available", "revealed"] as const;
+export type HomeworkSolutionRevealState = (typeof HOMEWORK_SOLUTION_REVEAL_STATES)[number];
+
+/**
+ * How far the shown answer was checked. A client must be able to tell a
+ * learner which of these applies, and must never present `unverified` or
+ * `not_applicable` as checked.
+ *
+ * key_match: it is an answer key of authoritative origin (a teacher's or an
+ * item bank's; none reaches this path today) · solver_verified: it is a
+ * deterministic solver's result · cross_checked: there was no ground truth,
+ * and an independent answer the solution never saw agrees with it (the
+ * answer stored when the worksheet was adapted, or a second generation) ·
+ * unverified: no ground truth and no agreement · not_applicable: the question
+ * has no single right answer; the payload is one example approach, not the
+ * answer.
+ */
+export const HOMEWORK_SOLUTION_VERIFICATIONS = ["key_match", "solver_verified", "cross_checked", "unverified", "not_applicable"] as const;
+export type HomeworkSolutionVerification = (typeof HOMEWORK_SOLUTION_VERIFICATIONS)[number];
+
+export const HOMEWORK_SOLUTION_BASES = [
+  "server_key",
+  "deterministic_solver",
+  "stored_answer_agreed",
+  "independent_generation_agreed",
+  "independent_generation_disagreed",
+  "independent_check_unavailable",
+  "open_task_example_approach",
+] as const;
+export type HomeworkSolutionBasis = (typeof HOMEWORK_SOLUTION_BASES)[number];
+
+/** worked: steps that arrive at the answer · method_explanation: a short method written for the known answer · answer_only: no steps · outline: an example approach to an open task. */
+export const HOMEWORK_SOLUTION_STEPS_BASES = ["worked", "method_explanation", "answer_only", "outline"] as const;
+export type HomeworkSolutionStepsBasis = (typeof HOMEWORK_SOLUTION_STEPS_BASES)[number];
+
+export const HOMEWORK_SOLUTION_STATEMENT_CODES = ["checked_against_answer_key", "checked_by_solver", "cross_checked", "not_checked", "example_approach"] as const;
+export type HomeworkSolutionStatementCode = (typeof HOMEWORK_SOLUTION_STATEMENT_CODES)[number];
+
+/** A solution that was revealed: what the server stored and shows again on resume. */
+export interface HomeworkRevealedSolutionPayload {
+  revealId: string;
+  /** The homework session the reveal was made in. */
+  sessionId: string;
+  itemNumber: string;
+  /** The question's id when the solution was shown (the `coaching.itemId` of that item). */
+  itemId: string;
+  questionRevision: number;
+  revealedAt: string | null;
+  answerKind: "single_answer" | "example_approach";
+  /** `say` explains the step; `work` is its working, or null. */
+  steps: Array<{ say: string; work: string | null }>;
+  /** Null for `example_approach`. */
+  finalAnswer: string | null;
+  stepsBasis: HomeworkSolutionStepsBasis;
+  verification: HomeworkSolutionVerification;
+  basis: HomeworkSolutionBasis;
+  /** True only for key_match, solver_verified and cross_checked. */
+  checked: boolean;
+  /** `code` is stable; `text` is the English line. A client may word the code itself, never more strongly. */
+  statement: { code: HomeworkSolutionStatementCode; text: string };
+  /** A revealed item earns no XP and no supported or independent demonstration. */
+  credit: { xp: 0; demonstration: "none" };
+  /** The learner's parents and teachers can see that the solution was revealed. */
+  visibleToAdults: true;
+  solutionDigest: string | null;
+}
+
+/** One item's reveal state. On a helper reply, and per item on start, resume and state. */
+export interface HomeworkSolutionRevealItemPayload {
+  itemNumber: string;
+  itemId: string;
+  questionRevision: number;
+  state: HomeworkSolutionRevealState;
+  available: boolean;
+  /** Present only when `state` is "revealed". */
+  revealed?: HomeworkRevealedSolutionPayload;
+}
+
+/** `solutionReveal` on a helper reply: the current item. */
+export interface HomeworkSolutionRevealReplyPayload extends HomeworkSolutionRevealItemPayload {
+  contract: typeof HOMEWORK_SOLUTION_REVEAL_CONTRACT;
+}
+
+/** `solutionReveal` on session start, resume and state: every item, keyed by item number. */
+export interface HomeworkSolutionRevealBlockPayload {
+  contract: typeof HOMEWORK_SOLUTION_REVEAL_CONTRACT;
+  items: Record<string, HomeworkSolutionRevealItemPayload>;
+}
+
+/** The 200 body of the reveal action. `replayed` is true when the stored solution was returned again. */
+export interface HomeworkSolutionRevealResponsePayload {
+  solutionReveal: HomeworkSolutionRevealReplyPayload & { state: "revealed"; available: false; replayed: boolean; revealed: HomeworkRevealedSolutionPayload };
+}
+
+/** The typed refusals of the reveal action (`code` of the error body). */
+export const HOMEWORK_SOLUTION_REVEAL_ERROR_CODES = [
+  "solution_reveal_not_eligible",
+  "unconfirmed_question",
+  "stale_question_revision",
+  "session_already_completed",
+  "assignment_cancelled",
+  "solution_reveal_in_progress",
+  "solution_reveal_verification_required",
+  "solution_reveal_blocked",
+  "solution_reveal_unavailable",
+  "invalid_problem_number",
+  "invalid_solution_reveal_request",
+] as const;
+export type HomeworkSolutionRevealErrorCode = (typeof HOMEWORK_SOLUTION_REVEAL_ERROR_CODES)[number];
+
 export interface HomeworkHelpReplyPayload {
   response: string;
   /** An aivo-* model id, or "deterministic" — never rendered to the child. */
@@ -1200,6 +1328,13 @@ export interface HomeworkHelpReplyPayload {
   coaching: HomeworkCoachingPayload;
   /** C3: what was cleared — `response`, for this item, on these channels. */
   release: HomeworkReleasePayload;
+  /**
+   * CR-F: whether the solution reveal is available for this item now. Data
+   * only: `response` is the same Socratic reply either way. Absent when the
+   * turn is not bound to an item of a stored assignment, on a replayed reply
+   * and on error bodies (read the session state instead).
+   */
+  solutionReveal?: HomeworkSolutionRevealReplyPayload;
   rung: HelpLadderRung;
   profileState: HomeworkLearnerContextPayload["profileState"];
   learnerContext: HomeworkLearnerContextPayload;
@@ -1271,6 +1406,16 @@ export const FIXTURE_HOMEWORK_HELP_REPLY: HomeworkHelpReplyPayload = {
     channels: ["chat_text", "transcript", "caption", "tts", "accessible_label", "replay"],
     textDigest: "sha256:77f48a2b2d1ca0a6",
   },
+  // CR-F: the learner asked for the answer; the reply is the reviewed line
+  // and the reveal is not available. Nothing says which condition is missing.
+  solutionReveal: {
+    contract: "homework-solution-reveal/1",
+    itemNumber: "1",
+    itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+    questionRevision: 1,
+    state: "keep_going",
+    available: false,
+  },
   rung: "scaffold",
   profileState: "unavailable",
   learnerContext: {
@@ -1284,6 +1429,86 @@ export const FIXTURE_HOMEWORK_HELP_REPLY: HomeworkHelpReplyPayload = {
   },
   breakPrompt: { due: false, cadenceMinutes: null },
   adaptationStale: false,
+};
+
+/**
+ * CR-F — the reveal action's 200 body for a question the server can solve
+ * itself: the server's own answer, steps that arrive at it, and how far it
+ * was checked.
+ */
+export const FIXTURE_HOMEWORK_SOLUTION_REVEAL: HomeworkSolutionRevealResponsePayload = {
+  solutionReveal: {
+    contract: "homework-solution-reveal/1",
+    itemNumber: "1",
+    itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+    questionRevision: 1,
+    state: "revealed",
+    available: false,
+    replayed: false,
+    revealed: {
+      revealId: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      sessionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      itemNumber: "1",
+      itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+      questionRevision: 1,
+      revealedAt: "2026-11-24T10:00:05.000Z",
+      answerKind: "single_answer",
+      steps: [
+        { say: "Six groups of seven is the same as adding seven six times.", work: "7 + 7 + 7 + 7 + 7 + 7" },
+        { say: "Add them up.", work: "6 × 7 = 42" },
+      ],
+      finalAnswer: "42",
+      stepsBasis: "worked",
+      // 6 × 7 is one arithmetic expression: the server's own solver computed 42.
+      verification: "solver_verified",
+      basis: "deterministic_solver",
+      checked: true,
+      statement: { code: "checked_by_solver", text: "This answer was checked by working it out again with a calculator." },
+      credit: { xp: 0, demonstration: "none" },
+      visibleToAdults: true,
+      solutionDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    },
+  },
+};
+
+/**
+ * CR-F — a solution with no answer key and no solver whose independent check
+ * did not agree. It is shown, and it is labelled as not checked.
+ */
+export const FIXTURE_HOMEWORK_SOLUTION_REVEAL_UNVERIFIED: HomeworkSolutionRevealResponsePayload = {
+  solutionReveal: {
+    ...FIXTURE_HOMEWORK_SOLUTION_REVEAL.solutionReveal,
+    itemNumber: "4",
+    itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:4:a1b2c3d4e5f6",
+    revealed: {
+      ...FIXTURE_HOMEWORK_SOLUTION_REVEAL.solutionReveal.revealed,
+      itemNumber: "4",
+      itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:4:a1b2c3d4e5f6",
+      steps: [{ say: "Think about how tightly the water is packed when it freezes.", work: null }],
+      finalAnswer: "Ice is less dense than liquid water, so it floats.",
+      verification: "unverified",
+      basis: "independent_generation_disagreed",
+      checked: false,
+      statement: { code: "not_checked", text: "This solution has not been checked. Check it with your teacher or a grown-up." },
+    },
+  },
+};
+
+/** CR-F — `solutionReveal` on session start, resume and state. */
+export const FIXTURE_HOMEWORK_SOLUTION_REVEAL_BLOCK: HomeworkSolutionRevealBlockPayload = {
+  contract: "homework-solution-reveal/1",
+  items: {
+    "1": {
+      itemNumber: "1",
+      itemId: FIXTURE_HOMEWORK_SOLUTION_REVEAL.solutionReveal.itemId,
+      questionRevision: 1,
+      state: "revealed",
+      available: false,
+      revealed: FIXTURE_HOMEWORK_SOLUTION_REVEAL.solutionReveal.revealed,
+    },
+    "2": { itemNumber: "2", itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:2:9a8b7c6d5e4f", questionRevision: 1, state: "available", available: true },
+    "3": { itemNumber: "3", itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:3:1a2b3c4d5e6f", questionRevision: 2, state: "keep_going", available: false },
+  },
 };
 
 /**
@@ -1337,7 +1562,7 @@ export const FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE: HomeworkHelpReplyPayload 
  */
 export const FIXTURE_HOMEWORK_EXAMPLE_CARDS: HomeworkExampleCardReleasePayload = {
   version: "homework-release/1",
-  registry: "homework-example-cards/1",
+  registry: "homework-example-cards/2",
   fallback: { kind: "neutral_question", text: "Let's read the problem again slowly. What is it asking you to find?" },
   items: {
     "1": {

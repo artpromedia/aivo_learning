@@ -99,6 +99,8 @@ const ZERO = {
   itemsWithHelp: 0,
   draftOnlyItems: 0,
   answerRequests: 0,
+  // CR-F: a count of items whose worked solution was revealed (none here).
+  solutionsRevealed: 0,
   xpEarned: 0,
 };
 
@@ -562,6 +564,7 @@ test("the full journey: incorrect attempt, revision, supported success, independ
     itemsWithHelp: 2,
     draftOnlyItems: 1,
     answerRequests: 1,
+    solutionsRevealed: 0,
     xpEarned: 30,
   });
   assert.equal(body.xpEarned, 30, "before C1 this returned 50 for the five done taps");

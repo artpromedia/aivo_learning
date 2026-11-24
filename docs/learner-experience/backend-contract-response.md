@@ -35,6 +35,7 @@ production or a device.
 | R14 studio response, review, resume | Merged | C16, C17 | a `studio` field on `PUT …/task-draft` and `POST …/answer`, not new routes; see R14 |
 | R15 kindergarten follow-ups | Open | none yet | see R15 |
 | Lesson studio (`aivo.lesson.v1`) | Contract and example published; no route yet | LS-1 | bodies are the studio screens' own `Session` and `Work`; see `lesson-studio-contract.md` |
+| Homework solution reveal (owner decision) | Merged | CR-F | `solutionReveal` on reply, start, resume and state; `POST …/session/:sessionId/solution-reveal` |
 
 ## Merged contracts
 
@@ -206,7 +207,7 @@ endpoint:
 ```
 exampleCards: {
   version: "homework-release/1",
-  registry: "homework-example-cards/1",
+  registry: "homework-example-cards/2",
   fallback: { kind: "neutral_question", text },
   items: { "<itemNumber>": {
       itemId,
@@ -380,6 +381,11 @@ status. Read these instead:
   itemsWithHelp, draftOnlyItems, answerRequests, xpEarned }
 ```
 
+`evidence.solutionsRevealed` (CR-F) is the number of items whose worked
+solution was revealed. Such an item earns no XP and no demonstration; see
+"Homework solution reveal". It is absent on sessions completed before it
+existed.
+
 Show XP only from `evidence.xpEarned` when `basis === "server_events"`. The
 request body's `problemsAttempted` and `problemsCompleted` are recorded as a
 self-report and no longer change rewards.
@@ -498,6 +504,220 @@ Differences from the request: there is no `intakeId`-based confirm for photos
 and no `sourceRef` field (`source.artifactId` identifies the page); the confirm
 body has no `questionText`, `subject` or `correctionsVersion`; and
 `uncertainSpans` is empty for the reason above.
+
+### Homework solution reveal (CR-F)
+
+Owner decision: the Homework Helper stays Socratic, and it can also show a full
+worked solution for one question as a separate action, only after the learner
+has submitted their own attempt on that question AND used all the hints. Not on
+a direct request, and never through chat. A reveal is recorded, visible to
+parents and teachers, and the revealed question earns no XP and no supported
+or independent demonstration.
+
+Nothing in R8 changes. A chat message that asks for the answer ("just tell me
+the answer", "show me a worked example with these exact numbers", a role-play,
+a teacher-permission claim) gets the same Socratic reply whether or not the
+learner is eligible. The route is tutor-svc; it is **not yet on the web BFF
+allow-list** (see "What the front end needs to do").
+
+Stub-model tests only. Nothing here was exercised against a live model.
+
+**When the server offers it.** For an item at its current question revision
+(R7), all three, decided from stored turns only:
+
+1. the question is confirmed where the confirmation contract applies;
+2. at least one verified attempt by the R9 rule: a learner turn the server
+   classified as the learner's own work, answered by a served helper reply;
+3. at least three served hints: learner turns the server classified as a
+   request for help, each answered by a served helper reply at a hint rung
+   (`reread`, `prompt`, `scaffold`). Three is the number of hint rungs of the
+   server's ladder.
+
+A request for the answer is not a hint. A reply to submitted work is not a
+hint. `hintStep`, `hintLevel`, an opened ladder step and a "done" tap are not
+read at all. A correction of the question (a new `questionRevision`) resets
+it. Turns are counted across every session the learner has on the assignment.
+
+So that the server can see them, **every hint must be a message turn**
+(`POST …/message`), and the attempt must be sent the way "check my thinking" is
+sent today: save the draft (`PATCH …/state` `drafts`, or `PUT …/work`), then
+send a message that quotes it. A bare answer with a number or a choice letter
+("I got 41", "is it B?") is also recognised. A typed wrong answer in plain
+words that was never saved as a draft is not.
+
+**Eligibility as data.** `solutionReveal` is added to four responses.
+
+On a helper reply (`POST …/session/:sessionId/message`), for the current item:
+
+```
+solutionReveal: {
+  contract: "homework-solution-reveal/1",
+  itemNumber, itemId, questionRevision,
+  state: "keep_going" | "available" | "revealed",
+  available: boolean,
+  revealed?: RevealedSolution }        // only when state is "revealed"
+```
+
+It is absent on a replayed reply (`replayed: true`), on the safety-route reply
+and on error bodies; read the session state instead.
+
+On `POST …/session/start` (new and resumed) and `GET …/session/:sessionId/state`,
+for every item:
+
+```
+solutionReveal: {
+  contract: "homework-solution-reveal/1",
+  items: { "<itemNumber>": { itemNumber, itemId, questionRevision,
+                             state, available, revealed? } } }
+```
+
+`itemId` is the `coaching.itemId` of the item. While a reveal is not available
+the block says `state: "keep_going"`, `available: false` and nothing else: not
+which condition is missing, not how many hints remain, nothing about the
+answer. Do not build a counter from it.
+
+**The action.** `POST /api/tutors/homework/session/:sessionId/solution-reveal`
+
+- Body: `{ itemNumber, questionRevision?, questionId?, locale? }`. Send
+  `questionRevision` so a late request never lands on a corrected question.
+- Who: the same callers as the message route (the learner, the owning parent,
+  an audited admin).
+- Metering: charged exactly like a helper turn. A repeat is not charged.
+- 200:
+
+```
+{ solutionReveal: {
+    contract: "homework-solution-reveal/1",
+    itemNumber, itemId, questionRevision,
+    state: "revealed", available: false,
+    replayed: boolean,
+    revealed: RevealedSolution },
+  homeworkHelper?: { … } }             // as on the message route
+
+RevealedSolution = {
+  revealId, sessionId, itemNumber, itemId, questionRevision, revealedAt,
+  answerKind: "single_answer" | "example_approach",
+  steps: [{ say, work | null }],       // say ≤ 280 chars, work ≤ 160
+  finalAnswer: string | null,          // null for example_approach
+  stepsBasis: "worked" | "method_explanation" | "answer_only" | "outline",
+  verification: "key_match" | "solver_verified" | "cross_checked"
+              | "unverified" | "not_applicable",
+  basis: "server_key" | "deterministic_solver" | "stored_answer_agreed"
+       | "independent_generation_agreed" | "independent_generation_disagreed"
+       | "independent_check_unavailable" | "open_task_example_approach",
+  checked: boolean,                    // true only for the first three verifications
+  statement: { code, text },
+  credit: { xp: 0, demonstration: "none" },
+  visibleToAdults: true,
+  solutionDigest }
+```
+
+A repeat for the same item and question returns the same stored solution with
+`replayed: true`. It is never generated twice.
+
+The solution is written for the learner's reading level and rewritten once if
+it comes back above it. If it is still above the level it is shown anyway
+(the server records that; the payload does not say so), so offer the same
+read-aloud and support controls beside a solution as beside a helper reply.
+
+| `verification` | What it means | `statement.code` |
+|---|---|---|
+| `key_match` | The final answer is an answer key of authoritative origin (a teacher's or an item bank's). **No such key reaches this path today, so this value is not returned yet.** | `checked_against_answer_key` |
+| `solver_verified` | The final answer is a deterministic solver's result. Today that is a question that is exactly one arithmetic expression ("What is 6 × 7?"). | `checked_by_solver` |
+| `cross_checked` | No ground truth. An independent answer the solution never saw agrees with it: the answer stored when the worksheet was adapted (`basis: "stored_answer_agreed"`), or a second generation made for the check (`"independent_generation_agreed"`). | `cross_checked` |
+| `unverified` | No ground truth and no agreement (or the check could not run). | `not_checked` |
+| `not_applicable` | The question has no single right answer. The payload is one example approach as an outline, not the answer. | `example_approach` |
+
+The answer the helper stores for a question when it adapts a worksheet is
+proposed by a model. It is not an answer key and is never presented as one: a
+solution that agrees with it reads `cross_checked`, not `key_match`.
+
+When the server holds ground truth (`solver_verified`, `key_match`),
+`finalAnswer` is always the server's own value. `stepsBasis` then says what the
+steps are: `worked` (they arrive at that answer), `method_explanation` (a short
+method written for it, after a generated solution disagreed twice) or
+`answer_only` (`steps` is empty).
+
+Errors, each `{ error, code, … }`:
+
+| Status | `code` | Meaning |
+|---|---|---|
+| 409 | `solution_reveal_not_eligible` | Not yet. The body is the same whichever condition is missing, and carries `solutionReveal: { state: "keep_going", available: false }`. |
+| 409 | `unconfirmed_question` | The question is not confirmed (the R7 body). |
+| 409 | `stale_question_revision` | The question changed (the R7 body). |
+| 409 | `session_already_completed` | The session has ended. |
+| 409 | `assignment_cancelled` | |
+| 409 | `solution_reveal_in_progress` | A reveal for this item is being made. `retryable: true`. |
+| 409 | `solution_reveal_verification_required` | An operator restricted reveals to checked solutions and this one was not. `retryable: true`. Off by default. |
+| 409 | `profile_authority_withdrawn` | As on the message route. |
+| 422 | `invalid_problem_number` | |
+| 422 | `solution_reveal_blocked` | A safety or privacy policy refused the content. `error` is the reviewed safe line. |
+| 503 | `solution_reveal_unavailable` | The model could not make a solution right now. `retryable: true`. Nothing was recorded and the learner is still eligible. |
+| 400 | `invalid_solution_reveal_request` | No `itemNumber`. |
+| 402, 403, 503 | the Homework Helper gate codes | As on the message route. |
+
+**After a reveal.**
+
+- `state` for that item is `revealed` on every later read, in every session on
+  the assignment, with the stored solution in `revealed`. It is not a chat
+  turn: it never appears in `messages`.
+- Coaching on that item may now refer to the shown solution. Every other item
+  is coached and guarded exactly as before. On the revealed item too, the
+  worksheet example cards keep their CR-D card rules, and a `transfer`
+  offered there must still be a new problem (not the item again, and not its
+  result).
+- A correction of the question resets the item to `keep_going` for the new
+  `questionRevision`. The earlier reveal stays on the adult-facing record.
+- Completion (`POST …/complete`): `evidence.solutionsRevealed` is the number
+  of items with a reveal. Such an item adds nothing to `xpEarned`,
+  `supportedDemonstrations` or `independentDemonstrations`. Its attempts stay
+  in `verifiedAttempts`. Sessions completed earlier have no
+  `solutionsRevealed`.
+- Adults: `GET /api/tutors/homework/parent/:parentId`,
+  `GET /api/tutors/homework/learner/:learnerId` and
+  `GET /api/tutors/homework/:assignmentId` add `solutionReveals: [{ sessionId,
+  itemNumber, questionId, questionRevision, revealedAt, revealedBy,
+  verification }]` per assignment, under their existing access checks. The
+  session state read carries the full block.
+
+**What the front end needs to do.**
+
+1. Add `POST /api/tutors/homework/session/:param/solution-reveal` to the web
+   BFF allow-list (`apps/web/src/lib/services/bff-allowlist.ts`).
+2. Show the "show me the solution" control only when `available` is true for
+   the item. When it is not, show nothing that explains why; "keep going" is
+   enough.
+3. Tell the learner before they confirm that a solution is recorded, that
+   their grown-ups can see it, and that this question will not earn XP.
+4. Show `statement` beside every revealed solution. Use your own wording for a
+   `statement.code` if you like, never a stronger one: `not_checked` and
+   `example_approach` must not read as checked. `checked` is the boolean to
+   branch on.
+5. For `answerKind: "example_approach"`, present it as one way to approach the
+   task, not as the answer. There is no `finalAnswer`.
+6. On resume, render the revealed state from `solutionReveal.items[n].revealed`.
+7. On 503 `solution_reveal_unavailable` and 409 `solution_reveal_in_progress`,
+   keep the control and let the learner try again. Do not say there is no
+   solution for the question.
+8. Send each hint request as a message turn, and send the attempt as a saved
+   draft plus a message that quotes it (see above). Hints shown from the
+   client's own ladder are not counted.
+
+Types and fixtures are in `@aivo/ui-state-contracts`:
+`HomeworkSolutionRevealReplyPayload`, `HomeworkSolutionRevealBlockPayload`,
+`HomeworkSolutionRevealResponsePayload`, `HomeworkRevealedSolutionPayload`,
+`HOMEWORK_SOLUTION_REVEAL_ERROR_CODES`, `FIXTURE_HOMEWORK_SOLUTION_REVEAL`,
+`FIXTURE_HOMEWORK_SOLUTION_REVEAL_UNVERIFIED`,
+`FIXTURE_HOMEWORK_SOLUTION_REVEAL_BLOCK`. `FIXTURE_HOMEWORK_HELP_REPLY` now
+carries `solutionReveal`. The rules and what they do not cover are in
+`docs/homework-helper-2026-11-06/C3-release-decision.md`, section 7.
+
+The typed homework stage (learning-svc) does not offer a reveal. It needs its
+own work: see the same section.
+
+Deploy order: responsible-ai-svc and ai-svc before tutor-svc. New tutor-svc
+against an old ai-svc answers 503 `solution_reveal_unavailable` on every
+reveal; chat is unaffected.
 
 ### R6. Kindergarten drawing, voice and photo (C13)
 

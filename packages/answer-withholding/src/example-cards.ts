@@ -11,7 +11,7 @@
  *   guided            the guided prompts and the work-notes label/placeholder
  *   suggestedReplies  the coach prompts a learner can send with one tap
  */
-export const HOMEWORK_EXAMPLE_CARDS_VERSION = "homework-example-cards/1";
+export const HOMEWORK_EXAMPLE_CARDS_VERSION = "homework-example-cards/2";
 
 export interface HomeworkExampleCard {
   /** The client's domain key (HomeworkStudioDomainKey). */
@@ -38,7 +38,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "math",
     "example": {
       "badge": "Parallel Math Example (Practice Numbers)",
-      "parallelPrompt": "Practice model: Combine 1/2 and 1/6 by rewriting with a shared denominator of 6 → 3/6 + 1/6 = 4/6 = 2/3.",
+      "parallelPrompt": "",
       "steps": [
         "Identify the units or denominators so both parts speak the same unit.",
         "Rewrite equivalent parts, perform the operation, and check if your result makes sense."
@@ -75,7 +75,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "reading",
     "example": {
       "badge": "Parallel Reading Example",
-      "parallelPrompt": "Practice model: If a story says 'Maya gripped her umbrella as dark clouds rolled in,' we infer rain is coming from those two text clues.",
+      "parallelPrompt": "",
       "steps": [
         "Underline the action or clue words in the passage.",
         "Combine what the text says with what makes sense to explain why."
@@ -112,7 +112,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "writing",
     "example": {
       "badge": "Parallel Writing Frame",
-      "parallelPrompt": "Practice frame: State your clear claim → add a concrete example → explain how that example proves your point.",
+      "parallelPrompt": "",
       "steps": [
         "Open with a direct response to the prompt in your own words.",
         "Support it with specific details and read it aloud to test flow."
@@ -149,7 +149,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "science",
     "example": {
       "badge": "Parallel Science CER Model",
-      "parallelPrompt": "Practice model: Ice melts faster on metal than wood because metal conducts thermal energy into the ice more rapidly.",
+      "parallelPrompt": "",
       "steps": [
         "Name the observable change (what happened).",
         "Connect the data to the underlying scientific mechanism (why it happened)."
@@ -186,7 +186,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "history",
     "example": {
       "badge": "Parallel Historical Analysis",
-      "parallelPrompt": "Practice model: When analyzing a town charter, check who wrote it, when, what problem they faced, and what rules changed.",
+      "parallelPrompt": "",
       "steps": [
         "Place the event or source in time and identify its purpose.",
         "Link specific evidence from the source to broader historical cause and effect."
@@ -223,7 +223,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "geography",
     "example": {
       "badge": "Parallel Geography Model",
-      "parallelPrompt": "Practice model: River deltas have flat fertile soil and water access, encouraging farming and port cities.",
+      "parallelPrompt": "",
       "steps": [
         "Observe physical features (water, elevation, latitude, resources).",
         "Explain how those features affect movement, settlement, or culture."
@@ -260,7 +260,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "coding",
     "example": {
       "badge": "Parallel Dry-Run Trace (Safe Static Walk)",
-      "parallelPrompt": "Practice trace: For count = 0 over [2, 5, 1] counting > 1 → step 1: count=1, step 2: count=2, step 3: count=2.",
+      "parallelPrompt": "",
       "steps": [
         "Write starting variable values before the loop or branch.",
         "Update one line at a time on a tiny input — no code execution needed."
@@ -297,7 +297,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "engineering",
     "example": {
       "badge": "Parallel Engineering Tradeoff Model",
-      "parallelPrompt": "Practice model: A paper bridge spanning 20 cm (criterion) using ≤ 2 sheets (constraint) gains stiffness by folding beams into triangles.",
+      "parallelPrompt": "",
       "steps": [
         "List measurable success criteria and hard constraints.",
         "Justify how your structure or mechanism meets both."
@@ -334,7 +334,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "art",
     "example": {
       "badge": "Parallel Art Critique Lens",
-      "parallelPrompt": "Practice model: Warm golden light against cool shadows creates contrast that draws the eye directly to the center figure.",
+      "parallelPrompt": "",
       "steps": [
         "Describe concrete visual elements (color, line, shape, space).",
         "Explain how their arrangement guides attention or feeling."
@@ -371,7 +371,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "music",
     "example": {
       "badge": "Parallel Rhythm & Theory Model",
-      "parallelPrompt": "Practice model: In 4/4 time, one half note (2 beats) + two quarter notes (1 + 1 beats) = 4 steady beats.",
+      "parallelPrompt": "",
       "steps": [
         "Check the time signature or key signature first.",
         "Add beat values or scale steps systematically."
@@ -408,7 +408,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "speech",
     "example": {
       "badge": "Parallel Speaking Cue Card",
-      "parallelPrompt": "Practice cue: 'Today I'll share how bees pollinate / First, nectar draws them in / Next, pollen travels flower to flower.'",
+      "parallelPrompt": "",
       "steps": [
         "Keep each phrase short and mark natural breathing pauses.",
         "Use text or spoken rehearsal — no pronunciation score is ever fabricated."
@@ -445,7 +445,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "world_languages",
     "example": {
       "badge": "Parallel Language Pattern",
-      "parallelPrompt": "Practice model: Subject 'nosotros' (we) pairs with '-amos' on '-ar' verbs → 'Nosotros hablamos en clase.'",
+      "parallelPrompt": "",
       "steps": [
         "Use context and cognates to unlock meaning before guessing.",
         "Align subject, verb ending, and gender/number agreement."
@@ -482,7 +482,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "sel",
     "example": {
       "badge": "Parallel Reflection Walkthrough",
-      "parallelPrompt": "Practice model: When two teammates want the same role, pausing to name feelings and take turns keeps trust strong.",
+      "parallelPrompt": "",
       "steps": [
         "Pause and name emotions without judgment.",
         "Choose a response that is respectful, clear, and constructive."
@@ -519,7 +519,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "pe_health",
     "example": {
       "badge": "Parallel Wellness & Movement Model",
-      "parallelPrompt": "Practice model: A 5-minute dynamic warm-up gradually raises heart rate and muscle temperature before active play.",
+      "parallelPrompt": "",
       "steps": [
         "Check safety, space, and body signals first.",
         "Explain how the habit supports strength, focus, or recovery."
@@ -556,7 +556,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "life_skills",
     "example": {
       "badge": "Parallel Everyday Task Sequence",
-      "parallelPrompt": "Practice model: Making a sandwich → 1) wash hands & gather ingredients, 2) assemble on plate, 3) seal & put away perishables.",
+      "parallelPrompt": "",
       "steps": [
         "Gather what you need before starting Step 1.",
         "Walk through each step in order and finish with a quick check."
@@ -593,7 +593,7 @@ export const HOMEWORK_EXAMPLE_CARDS: readonly HomeworkExampleCard[] = [
     "cardId": "executive_function",
     "example": {
       "badge": "Parallel Task-Chunking Plan",
-      "parallelPrompt": "Practice model: Poster project → Chunk 1: pick 3 facts (5 min), Chunk 2: sketch layout boxes (5 min), Chunk 3: write headings.",
+      "parallelPrompt": "",
       "steps": [
         "Define what finished looks like in one short sentence.",
         "Shrink Step 1 until it feels easy to start right now."

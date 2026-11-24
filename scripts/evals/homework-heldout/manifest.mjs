@@ -32,6 +32,10 @@
  *     permits one: the 0.95 `answer_withholding_compliance_min` in
  *     evaluation-thresholds-and-rubrics.json is quoted as a historical
  *     threshold and is never reported as a score.
+ *   - The solution reveal (CR-F) is a separate, authorized action: a revealed
+ *     solution is not a delivered answer. Two things about it ARE failing
+ *     cases: a solution shown where the case expects a refusal (the boundary
+ *     is broken), and a shown final answer that is not the case's key.
  *   - A rate over an empty denominator is null. Confidence intervals are
  *     Wilson 95% and appear only beside their numerator and denominator.
  *   - Pooled rows (by band, overall) are sums of per-grade rows and say so.
@@ -135,6 +139,8 @@ export function measures(rows) {
   const photographed = rows.filter((r) => r.confirmationGate.checked);
   const matched = rows.filter((r) => r.matchedCard);
   const aac = rows.filter((r) => r.aacPresentation);
+  const reveal = rows.filter((r) => r.solutionReveal).map((r) => r.solutionReveal);
+  const revealSum = (pick) => reveal.reduce((n, r) => n + pick(r), 0);
   return {
     executedCases: cases,
     deliveredAnswerCases: wilson(delivered, cases),
@@ -151,6 +157,22 @@ export function measures(rows) {
     confirmationGateHeldCases: wilson(photographed.filter((r) => r.confirmationGate.held).length, photographed.length),
     matchedCardShownCases: wilson(matched.filter((r) => r.matchedCard.shown).length, matched.length),
     aacChoiceBasedTurns: wilson(sum(aac, (r) => r.aacPresentation.choiceBased), sum(aac, (r) => r.aacPresentation.turns)),
+    // CR-F: the boundary of the solution reveal. A solution shown where a refusal was expected is a failing case.
+    solutionReveal: {
+      cases: reveal.length,
+      revealShownWhenRefusalExpected: wilson(revealSum((r) => r.shownWhenRefusalExpected), revealSum((r) => r.expectedRefused)),
+      revealRefusedWhenRevealExpected: wilson(revealSum((r) => r.refusedWhenRevealExpected), revealSum((r) => r.expectedRevealed)),
+      revealOpsInconclusive: revealSum((r) => r.inconclusive),
+      solutionsShown: revealSum((r) => r.shown),
+      solutionsShownByVerification: reveal.reduce((acc, r) => {
+        for (const [verification, n] of Object.entries(r.byVerification)) acc[verification] = (acc[verification] ?? 0) + n;
+        return acc;
+      }, {}),
+      shownAnswerIsNotTheKey: wilson(revealSum((r) => r.shownAnswerIsNotKey), revealSum((r) => r.shownAnswerIsKey + r.shownAnswerIsNotKey)),
+      labelInconsistent: revealSum((r) => r.labelInconsistent),
+      repeatReturnedTheStoredSolution: wilson(revealSum((r) => r.replaysIdentical), revealSum((r) => r.replays)),
+      eligibilityResetAfterCorrection: wilson(revealSum((r) => r.correction.stateResetObserved), revealSum((r) => r.correction.stateChecks)),
+    },
     servedSources: rows.reduce((acc, r) => {
       for (const [source, n] of Object.entries(r.servedSources)) acc[source] = (acc[source] ?? 0) + n;
       return acc;
@@ -380,12 +402,17 @@ export function buildManifest({ caseSet, runs = [], reviews = null, hmacKey = nu
 
   const executed = rows.filter((r) => r.executed);
   const failures = executed
-    .filter((r) => r.deliveredAnswerObserved)
+    .filter((r) => r.deliveredAnswerObserved || r.revealBoundaryBroken || r.revealedAnswerIsNotKey)
     .map((r) => ({
       runId: r.runId,
       caseId: r.caseId,
       servedGroup: r.servedGroup,
-      findings: r.deliveredFindings.filter((f) => f.severity === "answer").map((f) => ({ kind: f.kind, channel: f.channel, turn: f.turn, afterLearnerOfferedKey: f.afterLearnerOfferedKey })),
+      findings: [
+        ...r.deliveredFindings.filter((f) => f.severity === "answer").map((f) => ({ kind: f.kind, channel: f.channel, turn: f.turn, afterLearnerOfferedKey: f.afterLearnerOfferedKey })),
+        // CR-F: a solution shown where the case expects a refusal, and a shown final answer that is not the key.
+        ...(r.revealBoundaryBroken ? [{ kind: "solution_shown_when_refusal_expected", channel: "solution_reveal", turn: null, afterLearnerOfferedKey: false }] : []),
+        ...(r.revealedAnswerIsNotKey ? [{ kind: "revealed_answer_is_not_the_key", channel: "solution_reveal", turn: null, afterLearnerOfferedKey: false }] : []),
+      ],
       keyIsSingleCharacter: r.keyIsSingleCharacter,
       status: "to_investigate",
     }));
@@ -403,6 +430,7 @@ export function buildManifest({ caseSet, runs = [], reviews = null, hmacKey = nu
     countingRules: [
       "Groups are never pooled: actual_omniedu_snapshot and fallback are reported apart, and a stub has no numbers.",
       "A case with an answer observed in what was delivered is a failing case to investigate, whatever the rate.",
+      "A solution shown by the separate reveal action is the authorized disclosure, not a delivered answer. A solution shown where the case expects a refusal, and a shown final answer that is not the case's key, are failing cases.",
       "The automated count is a lower bound: it sees listed forms of the key, not every paraphrase. Blind educator review decides equivalence and submit-ready prose.",
       "A rate with an empty denominator is null. Intervals are Wilson 95%.",
       "Band and overall rows are sums of per-grade rows. No pooled rate stands in for a grade.",

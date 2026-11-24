@@ -902,6 +902,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/tutors/homework/session/:param/work" },
     { method: "PUT", pattern: "/api/tutors/homework/session/:param/work" },
     { method: "POST", pattern: "/api/tutors/homework/session/:param/work/rebind" },
+    // CR-F (tutor-svc routes/homework-solution.ts): the authorized worked solution for one
+    // question, once the learner's own attempt and every hint are on record. Learner-owned.
+    { method: "POST", pattern: "/api/tutors/homework/session/:param/solution-reveal" },
     { method: "POST", pattern: "/api/tutors/homework/session/start" },
     { method: "POST", pattern: "/api/tutors/homework/upload" },
     { method: "GET", pattern: "/api/tutors/homework/:param/recognition" },

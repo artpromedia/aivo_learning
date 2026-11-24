@@ -2448,6 +2448,7 @@
         { "file": "tests/c1-homework-completion-evidence.test.ts", "minCases": 11 },
         { "file": "tests/c18-homework-work.test.ts", "minCases": 4 },
         { "file": "tests/crd-homework-heldout-gaps.test.ts", "minCases": 8 },
+        { "file": "tests/crf-homework-solution-reveal.test.ts", "minCases": 12 },
         { "file": "tests/c13-k-learner-work.test.ts", "minCases": 14 },
         { "file": "tests/k12-7-agent-plan-paths.test.ts", "minCases": 6 },
         { "file": "tests/k12-7-k-lessons-objective.test.ts", "minCases": 8 },

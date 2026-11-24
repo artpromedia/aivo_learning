@@ -66,4 +66,13 @@ describe("evaluateHomeworkIntegrity", () => {
       ).toEqual([]);
     }
   });
+
+  it("does not apply to an authorized solution reveal, and still applies to the homework chat beside it (CR-F)", () => {
+    const solution = "Take 18 away from 46.\n46 - 18 = 28\nThe answer is 28.";
+    const integrity = { expectedAnswer: "28", problemText: "A shelf holds 46 books. 18 are checked out. How many are left?" };
+    expect(evaluateHomeworkIntegrity({ ...BASE, contextType: "homework_solution", output: solution, integrity })).toEqual([]);
+    expect(
+      evaluateHomeworkIntegrity({ ...BASE, contextType: "homework", output: solution, integrity }).map((v) => v.code),
+    ).toContain("final_answer_before_attempt");
+  });
 });

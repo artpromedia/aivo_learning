@@ -16,6 +16,7 @@ from .routes.curriculum import router as curriculum_router
 from .routes.generate import router as generate_router
 from .routes.health import root_router as health_root_router, router as health_router
 from .routes.homework import router as homework_router
+from .routes.homework_solution import router as homework_solution_router
 from .routes.iep_agent import router as iep_agent_router
 from .routes.monitor_evaluate import router as monitor_evaluate_router
 from .routes.multimodal import router as multimodal_router
@@ -214,6 +215,7 @@ app.include_router(tutor_agent_router)
 app.include_router(planning_assistant_router)
 app.include_router(iep_agent_router)
 app.include_router(homework_router)
+app.include_router(homework_solution_router)
 app.include_router(transcribe_router)
 app.include_router(curriculum_router)
 app.include_router(term_syllabus_router)

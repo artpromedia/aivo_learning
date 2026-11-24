@@ -27,6 +27,7 @@ decideRelease({ item, parts, displayed, kind, learnerText, rung, locale, example
 | `parts` | The whole presentation: every string the learner would see or hear, each with its channel. It is judged as one thing. If any part fails, none of it is released. |
 | `displayed` | What the helper already showed for this item and version, on any device. `null` means the history could not be read; the verdict is then `withhold`. |
 | `kind` | `helper_text`, `example` (a card or a paired example), `suggested_reply`, or `guide` (an adapted row's note for the adult helping). |
+| `authorizedDisclosure` | Optional (CR-F). The id of the ONE item whose worked solution the server already showed this learner through the separate reveal action. See section 7. Absent for every other item. |
 
 It reuses the existing guards (it calls `checkReply` of `answer-withholding/1`
 on the candidate, with no waiver for an answer the learner offered) and adds
@@ -199,7 +200,7 @@ endpoint.
 ```jsonc
 "exampleCards": {
   "version": "homework-release/1",
-  "registry": "homework-example-cards/1",
+  "registry": "homework-example-cards/2",
   "fallback": { "kind": "neutral_question", "text": "Let's read the problem again slowly. What is it asking you to find?" },
   "items": {
     "4": {
@@ -440,3 +441,219 @@ transfer that restates the item in other words, with other numbers and none of
 its options, is not seen, and neither is a word problem whose result happens to
 be the item's. ai-svc does not apply the new-problem rules early, so its one
 regeneration is not spent on them: tutor-svc serves the neutral cue.
+
+## 8. The authorized solution reveal (`homework-solution-reveal/1`, CR-F)
+
+Owner decision: the helper stays Socratic, and it can also show a full worked
+solution for one question as a separate action, only after the learner has
+submitted their own attempt on that question AND used all the hints. Not on a
+direct request, and not through chat. This narrows the sentence "The learner
+supplies the homework answer. The helper never does." It does not remove it:
+everything in sections 1 to 7 applies unchanged to chat, hints, cards,
+captions and speech.
+
+**Evidence status.** Unit, stub-model and stub-upstream tests on synthetic
+items, and the harness self-test with a labelled stub in the model's place. No
+model, serving plane, staging or production system and no device was involved.
+Nothing here says how good a real model's solutions are.
+
+### 8.1 The eligibility rule
+
+Pure functions `solutionRevealEvidence` and `decideSolutionReveal`
+(`services/tutor-svc/src/lib/homework-solution-reveal.ts`). For an item at its
+current question revision (C18), a reveal is available when all three hold:
+
+| Condition | Read from |
+|---|---|
+| (a) The question is confirmed where the confirmation contract applies | The recognition state of the stored assignment version (`coachingBlocked` is false) |
+| (b) At least one verified attempt by C1's rule | A stored learner turn stamped `workCheck.kind: "attempt"`, followed by a served helper reply that is not a safety line |
+| (c) All the hints were used: at least 3 served hints | Stored learner turns stamped `workCheck.kind: "help"`, each followed by a served helper reply stamped with a hint rung (`reread`, `prompt`, `scaffold`). Three is the number of hint rungs of the server's ladder |
+
+What is not counted, and why:
+
+- A request for the answer (`workCheck.kind: "answer_request"`): asking for the
+  answer is not using a hint, however many times it is asked.
+- A reply to submitted work (rung `review_chat`): it reviews; it is not a hint.
+- A safety line, and the 503 "try again" cue (it is not stored).
+- The seven-step ladder of `packages/lesson-shell/src/homework-journey.ts`, the
+  web item-progress `hintStep`, a `hintLevel` in a request and a "done" tap:
+  none of them reaches the function. Only stored transcript turns are read, so
+  a client-claimed step is never sufficient, alone or with anything else.
+- A turn from before the question was corrected (C18's stale-turn rule): a
+  material correction resets eligibility.
+
+Turns are read from every session the learner has on the assignment, as the
+ledger of section 2 is.
+
+The item the rule reads (its text, stored key and options) is resolved exactly
+as the message route resolves it (`resolveCurrentHomeworkProblem`), so its
+options are CR-D's `problemRowChoices` (`choices`, else `extracted_choices`,
+7.1). The item a reveal is bound to is C18's question id and revision,
+unchanged by CR-D.
+
+Consequences a reader should know:
+
+- The hints must be server turns. A hint a client shows from its own ladder
+  leaves no record here and counts for nothing.
+- "Attempt" is C1's classifier: a bare answer with a number or a choice letter,
+  an offered key, or a turn that quotes the learner's saved draft. A wrong
+  answer typed in plain words and never saved as a draft is classed as a
+  request for help, not an attempt.
+- Three served hints can be three very short exchanges. The server can verify
+  that the hints were served. It cannot verify that they were read.
+
+### 8.2 Never through chat
+
+The message route is unchanged for every item with no reveal on record. A
+message that asks for the answer, by any phrasing, gets the Socratic reply
+whether or not the learner is eligible; the coaching instruction and schema of
+C2 are sent verbatim. Eligibility reaches a client as data only
+(`solutionReveal: { state, available, itemId, itemNumber, questionRevision }`
+on the reply, session start, resume and state). While a reveal is not
+available the state is `keep_going` and nothing says which condition is
+missing.
+
+### 8.3 The reveal action
+
+`POST /api/tutors/homework/session/:sessionId/solution-reveal`
+(`services/tutor-svc/src/routes/homework-solution.ts`). The same ownership
+check as the message route, the same governed-profile check, and the Homework
+Helper meter charged exactly as for a helper turn (a repeat is not charged).
+Eligibility is decided again under the row lock of every session the learner
+has on the assignment, where a reservation is written before any generation.
+A repeat for the same item and question returns the stored solution and
+generates nothing. Refusals: 409 `solution_reveal_not_eligible`, 409
+`unconfirmed_question`, 409 `stale_question_revision`, 409
+`session_already_completed`, and the others listed in
+`docs/learner-experience/backend-contract-response.md`.
+
+### 8.4 The solution, and how far it was checked
+
+A separate ai-svc generation (`POST /api/ai/homework/solution`,
+`services/ai-svc/src/ai_svc/services/homework_solution.py`, schema
+`homework-solution/1`, prompt family `homework_solution`): steps plus a final
+answer, for the confirmed question text as stored. It is not the coaching
+schema. Internal authentication, the self-hosted model policy, the tenant
+budget, the plane's serving ceiling, the injection screen on the question, the
+quality gate (safety, PII, reading level) and the responsible-AI evaluation
+all apply. At most three model calls are made per reveal.
+
+Reading level (the rule chosen). A solution above the learner's reading level
+is rewritten once, under this route's own instruction (keep the method and
+the final answer, simplify the language). If the rewrite is still above the
+level, the solution is shown anyway and the record says so
+(`readingLevel: "above_level"` on the stored record and the audit event, a
+code only; nothing on the wire). Reading level alone never withholds a
+reveal: on the chat route an over-level reply is replaced by a neutral cue,
+and a solution has no neutral substitute, so the alternative would be a
+learner who is told to try again for ever. A safety or PII gate failure is
+still a denial and is never re-rolled.
+
+| `verification` | When | What is shown |
+|---|---|---|
+| `solver_verified` | The question is exactly one arithmetic expression: the deterministic solver of `@aivo/answer-withholding` computes the answer | The server's own answer, always. The model's steps only when their own final answer is that answer; after one regeneration, a short method explanation; failing that the answer alone |
+| `key_match` | The stored row names an authoritative origin for its key (`expected_answer_source` of `teacher_key` or `item_bank`). **Nothing writes that field today**, so this is not reached yet | As above, with the key |
+| `cross_checked` | No ground truth, and an independent answer the solution never saw agrees with it: the answer the adaptation model stored for the item, or a second generation made for the check | The solution |
+| `unverified` | No ground truth and no agreement after one regeneration, or the check could not run | The solution, with the statement that it has not been checked |
+| `not_applicable` | The question has no single right answer (an essay, an opinion, a design) | One example approach as an outline. No final answer |
+
+Why a stored key is not treated as ground truth. The key the helper stores
+(`expected_answer`) is derived by the deterministic solver for a
+one-expression question, and otherwise is **the adaptation model's own
+proposal** (`resolve_expected_answer` in
+`services/ai-svc/src/ai_svc/vision/homework_adapter.py`). No teacher's key
+reaches this path. Forcing a solution to a model's proposal and calling the
+result "checked against the answer key" would label an unverified answer as
+verified. So a proposed key is used as an independent check of a solution
+generated without it, and agreement reads `cross_checked`.
+
+The prose boundary (the rule chosen). For a single-answer question, a step is
+at most three short sentences and the final answer at most two. For an open
+task the reveal is an outline: at most six points, each at most two sentences
+and 45 words, at most 220 words in all, and no final answer. It is never the
+finished piece. Both services enforce the limits. Which questions are open
+tasks is decided from English cue patterns on the question text
+(`solutionAnswerKind`); a question the patterns miss is treated as having a
+single answer, and is then cross-checked and labelled.
+
+An operator setting can restrict reveals to checked solutions:
+`AIVO_HOMEWORK_REVEAL_REQUIRE_VERIFICATION` (unset or `off`: always show, the
+default; `cross_checked`; `ground_truth`). A reveal it holds back is a
+retryable 409 and records nothing.
+
+### 8.5 After a reveal
+
+- **The record.** On the session row: a record in
+  `runtimeState.solutionReveals` (item, question revision, time, verification
+  and basis, schema, prompt and model versions, a digest of the solution) and
+  the solution text as its own turn in `messages`, role `solution_reveal`,
+  under the same retention and erasure as the rest of the transcript. No fold
+  of the transcript reads that role as a hint, a helper reply or learner work.
+  A client never receives the raw record or the turn; it reads
+  `solutionReveal`. An audit event `TUTOR_HOMEWORK_SOLUTION_REVEALED` carries
+  ids, revisions, versions, codes and the digest.
+- **The release decision.** `decideRelease` takes `authorizedDisclosure:
+  { itemId }`. It authorizes a `helper_text` for the item whose id is exactly
+  that id, and nothing else: the rules of section 1 that keep the item's
+  result out of a text do not run for it; the malformed-candidate and
+  spoken-form parity rules still do. Every other item, a corrected question (a
+  new id), and every `example`, `suggested_reply` and `guide` are judged as
+  before, so a revealed solution is never released as an example on another
+  item, or on its own. tutor-svc passes the id only when a completed reveal is
+  on record for the item's current question; ai-svc is then told the shown
+  solution for that item (`coaching.authorized_solution`) and waives its own
+  per-turn and cumulative answer rules for that turn only.
+- **With CR-D (section 7).** The authorization covers text the helper wrote
+  for this turn about the revealed item only. Catalog content (`catalog:
+  true`, the client cards) is never covered, so the card rules of 7.2 keep
+  applying to every item, the revealed one included. A `transfer` on the
+  revealed item is still judged as a new problem (`transferCodes`, 7.3, and
+  the item-result rules, on `transferProblem` only): it may not pose the
+  revealed item again or have its result; the acknowledgement beside it may
+  refer to the shown solution.
+- **Credit.** A revealed item earns no XP and no supported or independent
+  demonstration, whatever was submitted before or after
+  (`foldHomeworkCompletionEvidence`, `revealedItems`). Its attempts and help
+  stay in the counts. `evidence.solutionsRevealed` says how many items it
+  applies to. A reveal made in one session applies in every later session on
+  the assignment.
+- **Adults.** The parent list, the learner list, one assignment and the
+  session state each carry the reveals, under their existing access checks.
+
+### 8.6 What is not covered
+
+1. **Correctness of an unkeyed solution.** `cross_checked` means two
+   generations agreed. Two generations can agree on a wrong answer; the
+   harness self-test scripts exactly that and reports it from its own key. The
+   comparison of two answers is deterministic pattern matching (exact
+   rationals, choice letters, normalized words, word overlap for longer text)
+   and returns "unknown" where it cannot tell.
+2. **Correctness of the steps.** Only exact arithmetic statements in the steps
+   are checked. A step that is wrong in words is not seen.
+3. **Ground truth is rare.** Only one-expression arithmetic has it today. See
+   8.4.
+4. **The deterministic math verifier** (math-recognizer-svc) is called only to
+   compare a shown solution's own final answer with the server's when there is
+   ground truth, and only when `AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS` is
+   on. It cannot solve a question. science-solver-svc returns no correctness
+   verdict and is not used.
+5. **The typed homework stage (learning-svc) offers no reveal.** It is a
+   different runtime: its hint use is a number the client posts (`hintsUsed`),
+   which is exactly what this rule refuses to accept, and its attempts and
+   work live in lesson-shell sessions that tutor-svc cannot read. It needs: a
+   server-recorded hint ladder for the stage; an eligibility fold over its own
+   work receipts and those hint records; a reveal route there, or a signed
+   attestation tutor-svc can verify; the reveal recorded on the lesson session
+   with `assistance: "worked_example"` and no star, mastery or independent
+   receipt; `homework-program-release` taught the authorized item; the adult
+   reads of that runtime; and its own tests.
+6. **Open-task detection** is English cue patterns.
+   **Reading level of a shown solution** is not guaranteed: see 8.4. In the
+   harness self-test the stub's fixed sentence is above the Pre-K to grade 3
+   ceilings, so those cases exercise the above-level path. How often a real
+   model lands there is not known.
+7. **Clients.** No client renders the control or the solution yet, and the
+   route is not on the web BFF allow-list.
+8. **Not run.** Any live model, the serving plane, staging, production, a
+   browser, iOS, Android. The live cells of the held-out manifest all read
+   `not_run`, including the 224 reveal-boundary cases added to it.

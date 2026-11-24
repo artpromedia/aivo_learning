@@ -63,6 +63,13 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (2026-11-24: one more trusted-context line, on a turn the caller marks
     # transfer_eligible — a transfer is allowed and must be a new problem.)
     "homework_coaching": "homework-coaching/2026-11-24.1",
+    # services/homework_solution.py — the worked solution of an authorized
+    # solution reveal (CR-F): the solution instruction, the trusted context
+    # and the homework-solution/1 response schema, plus the method-explanation
+    # and independent-check blocks. A separate family from homework_coaching:
+    # the Socratic coaching contract is unchanged. Bump when any of those
+    # blocks' wording changes.
+    "homework_solution": "homework-solution/2026-11-24.1",
     # services/iep_drafter.py — decision-support IEP draft
     "iep_draft": "iep-draft/2026-07-04.1",
     # prompts/iep_agent_turn.py — stateless IEP Agent model turn

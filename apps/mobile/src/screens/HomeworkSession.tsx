@@ -34,8 +34,11 @@ import { type LearnerSupportProfile } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import {
   extractOriginalVsAdaptedProblem,
+  HOMEWORK_DOMAIN_CATALOG,
   HOMEWORK_STUDIO_PHASES,
-  resolveHomeworkStudioDomain,
+  resolveHomeworkStudioDomainStrict,
+  selectHomeworkModelCard,
+  type HomeworkStudioDomainKey,
 } from "@/components/learner/homework/homeworkStudioModel";
 import { useHomeworkItemProgress } from "@/components/learner/homework/useHomeworkItemProgress";
 import {
@@ -273,6 +276,7 @@ function WorkspaceBody({
   const [typed, setTyped] = React.useState<Record<number, string>>({});
   const [workNotes, setWorkNotes] = React.useState<Record<number, string>>({});
   const [studioPhases, setStudioPhases] = React.useState<Record<number, HomeworkStudioPhase>>({});
+  const [studioDomainOverrides, setStudioDomainOverrides] = React.useState<Record<number, HomeworkStudioDomainKey>>({});
   const [showOriginalByIndex, setShowOriginalByIndex] = React.useState<Record<number, boolean>>({});
   const [needAnswerNudge, setNeedAnswerNudge] = React.useState(false);
 
@@ -413,17 +417,19 @@ function WorkspaceBody({
   );
   const questionNumber = index + 1;
   const problemNumberKey = problem ? String(homeworkProblemNumber(problem, questionNumber)) : String(questionNumber);
-  const studioDomain = React.useMemo(
-    () =>
-      resolveHomeworkStudioDomain({
+  const studioDomain = React.useMemo(() => {
+    const override = studioDomainOverrides[index];
+    return override
+      ? HOMEWORK_DOMAIN_CATALOG.find((domain) => domain.domainKey === override) ?? null
+      : resolveHomeworkStudioDomainStrict({
         subject: session?.subject || assignment.subject,
         detectedSubject: assignment.detectedSubject,
         tutorSlug: tutor?.slug ?? null,
         problemText: text,
-      }),
-    [session?.subject, assignment.subject, assignment.detectedSubject, tutor?.slug, text],
-  );
-  const activePhase: HomeworkStudioPhase = studioPhases[index] ?? "model";
+      });
+  }, [studioDomainOverrides, index, session?.subject, assignment.subject, assignment.detectedSubject, tutor?.slug, text]);
+  const modelCard = selectHomeworkModelCard({ domain: studioDomain, problemText: text });
+  const activePhase: HomeworkStudioPhase = studioDomain ? studioPhases[index] ?? "model" : "model";
 
   const buildPatchSnapshot = React.useCallback(
     (overrides?: {
@@ -963,7 +969,7 @@ function WorkspaceBody({
       {/* MHW-08: 3-Phase Tutor-Led Homework Studio (Teach · Guided · Attempt). */}
       {!presym ? (
         <View style={[s.studioCard, s.card]} testID="homework-teaching-studio">
-          <Text style={s.studioHeader}>{studioDomain.studioTitle}</Text>
+          <Text style={s.studioHeader}>{studioDomain?.studioTitle ?? msg("studioWhichSubject", "Which subject is this?")}</Text>
           <View style={s.studioPhaseRow} accessibilityRole="tablist">
             {HOMEWORK_STUDIO_PHASES.map((phaseSpec) => {
               const selected = activePhase === phaseSpec.id;
@@ -977,6 +983,7 @@ function WorkspaceBody({
                   <Pressable
                     onPress={() => setPhaseForCurrent(phaseSpec.id)}
                     accessibilityRole="tab"
+                    disabled={!studioDomain && phaseSpec.id !== "model"}
                     accessibilityState={{ selected }}
                     testID={`homework-studio-phase-${phaseSpec.id}`}
                     style={[
@@ -996,33 +1003,60 @@ function WorkspaceBody({
 
           {activePhase === "model" ? (
             <View style={s.studioSection} testID="homework-parallel-model">
-              <Text style={s.studioBadge}>{studioDomain.parallelModel.badge}</Text>
-              <Text style={s.studioModelPrompt}>{studioDomain.parallelModel.parallelPrompt}</Text>
-              {studioDomain.parallelModel.steps.map((stepText, si) => (
-                <Text key={si} style={s.studioStepItem}>{`• ${stepText}`}</Text>
-              ))}
-              <Text style={s.studioIntegrity}>{studioDomain.parallelModel.integrityNote}</Text>
-              <View style={s.studioOrganizer}>
-                <Text style={s.studioOrganizerTitle}>{studioDomain.representationTitle}</Text>
-                <Text style={s.studioStepItem}>{studioDomain.representationPrompt}</Text>
-                {studioDomain.representationSteps.map((repStep, ri) => (
-                  <Text key={ri} style={s.studioStepItem}>{`${ri + 1}. ${repStep}`}</Text>
-                ))}
-              </View>
-              <Pressable
-                onPress={() => setPhaseForCurrent("guided")}
-                accessibilityRole="button"
-                testID="homework-studio-next-guided"
-                style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
-              >
-                <Text style={[s.softBtnText, { color: C.primaryDeep }]}>
-                  {msg("studioGoGuided", "Next: Try together →")}
-                </Text>
-              </Pressable>
+              <Text style={s.studioModelPrompt} testID="homework-neutral-cue">{msg("studioNeutralCue", "Which part can you start?")}</Text>
+              {studioDomain ? (
+                <>
+                  {modelCard.kind === "example" ? (
+                    <>
+                      <Text style={s.studioBadge}>{modelCard.card.badge}</Text>
+                      <Text style={s.studioModelPrompt}>{modelCard.card.parallelPrompt}</Text>
+                      {modelCard.card.steps.map((stepText, si) => <Text key={si} style={s.studioStepItem}>{`• ${stepText}`}</Text>)}
+                      <Text style={s.studioIntegrity}>{modelCard.card.integrityNote}</Text>
+                    </>
+                  ) : null}
+                  <View style={s.studioOrganizer}>
+                    <Text style={s.studioOrganizerTitle}>{studioDomain.representationTitle}</Text>
+                    <Text style={s.studioStepItem}>{studioDomain.representationPrompt}</Text>
+                    {studioDomain.representationSteps.map((repStep, ri) => <Text key={ri} style={s.studioStepItem}>{`${ri + 1}. ${repStep}`}</Text>)}
+                  </View>
+                  <Pressable
+                    onPress={() => setPhaseForCurrent("guided")}
+                    accessibilityRole="button"
+                    testID="homework-studio-next-guided"
+                    style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
+                  >
+                    <Text style={[s.softBtnText, { color: C.primaryDeep }]}>{msg("studioTryTogether", "Try Together")}</Text>
+                  </Pressable>
+                </>
+              ) : (
+                <>
+                  <Text style={s.studioStepItem}>{msg("studioSubjectClarification", "Choose a subject to personalize this workspace.")}</Text>
+                  <View style={s.coachRow} accessibilityRole="radiogroup" accessibilityLabel={msg("studioSubjectOptions", "Subject options")}>
+                    {HOMEWORK_DOMAIN_CATALOG.map((domain) => (
+                      <ScanTarget
+                        key={domain.domainKey}
+                        asChild
+                        label={domain.label}
+                        onActivate={() => setStudioDomainOverrides((current) => ({ ...current, [index]: domain.domainKey }))}
+                      >
+                        <Pressable
+                          onPress={() => setStudioDomainOverrides((current) => ({ ...current, [index]: domain.domainKey }))}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: studioDomainOverrides[index] === domain.domainKey }}
+                          testID={`homework-subject-${domain.domainKey}`}
+                          style={s.softBtn}
+                        >
+                          <Text style={s.softBtnText}>{domain.label}</Text>
+                        </Pressable>
+                      </ScanTarget>
+                    ))}
+                  </View>
+                </>
+              )}
             </View>
           ) : null}
 
-          {activePhase === "guided" ? (
+          {activePhase === "guided" && studioDomain ? (
             <View style={s.studioSection} testID="homework-studio-guided">
               {studioDomain.guidedPrompts.map((gp, gi) => (
                 <Text key={gi} style={s.studioStepItem}>{`• ${gp}`}</Text>
@@ -1058,7 +1092,7 @@ function WorkspaceBody({
             </View>
           ) : null}
 
-          {activePhase === "attempt" ? (
+          {activePhase === "attempt" && studioDomain ? (
             <View style={s.studioSection} testID="homework-studio-attempt">
               <Text style={s.typedLabel}>{studioDomain.workNotesLabel}</Text>
               <TextInput

@@ -43,7 +43,7 @@ describe("Homework Studio catalog ↔ the server-held example-card registry (C3)
       },
       suggestedReplies: d.coachPrompts,
     }));
-    expect(registry.version).toBe("homework-example-cards/1");
+    expect(registry.version).toBe("homework-example-cards/2");
     expect(rendered).toEqual(registry.cards);
   });
 });

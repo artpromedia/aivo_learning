@@ -207,6 +207,22 @@ test("check my thinking NEVER client-grades: nudge without a draft; real chat se
   expect(screen.queryByText(/Good try/)).toBeNull();
 });
 
+test("unknown-subject choices are exposed as switch-scan targets", async () => {
+  mockAssignments = [{ ...READY, subject: "unknown-subject", detectedSubject: "unknown-subject" }];
+  mockProblems = [{ problem_number: 1, adapted: "Write about a new topic." }];
+  mockSessionExtras = { subject: "unknown-subject" };
+  await renderWorkspace();
+
+  const choices = screen.getAllByTestId(/^homework-subject-/);
+  expect(choices.length).toBeGreaterThan(1);
+  for (const choice of choices) {
+    expect(choice.props.accessibilityRole).toBe("radio");
+    expect(choice.props.accessibilityState).toMatchObject({ checked: false });
+    expect(choice.props.accessibilityActions).toEqual([{ name: "activate" }]);
+    expect(choice.props.onAccessibilityAction).toEqual(expect.any(Function));
+  }
+});
+
 test("HW-06: an integrity-gated reply shows the deterministic fallback with a visible note", async () => {
   api.sendHomeworkMessage.mockImplementationOnce(() =>
     Promise.resolve({ status: "success", data: { response: "Let us go step by step.", integrityGated: true } }),

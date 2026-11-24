@@ -5,7 +5,7 @@
  * everything is Pressable/TextInput (switch + keyboard, no drag-only).
  */
 import * as React from "react";
-import { View, StyleSheet } from "react-native";
+import { AccessibilityInfo, Platform, View, StyleSheet } from "react-native";
 import type { DomainTaskCtx } from "./lessonShellDomain";
 import { C as TC } from "@mobile/theme";
 import {
@@ -17,11 +17,17 @@ import {
   DomainTextField,
   DomainTextInput as TextInput,
   HearButton,
+  ScanControls,
   TypeInstead,
 } from "./lessonShellDomainKit";
 import { DataTableChartNative, LocaleNumberInputNative, SequencerNative } from "./stage/kit";
 import { useLocale } from "@mobile/i18n";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
+import {
+  EMPTY_ATLAS_ITINERARY,
+  reduceAtlasItinerary,
+  sortAtlasStops,
+} from "@/components/learner/lesson-shell/domain/atlasItinerary";
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 
 type T = (k: string, v?: Record<string, string | number>) => string;
@@ -74,8 +80,8 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
   const key = dt.schema === "SAGE-DEC@v1" ? "decoding" : dt.schema === "SAGE-FLU@v1" ? "fluency" : dt.schema === "SAGE-COMP@v1" ? "comprehension" : "writing";
   const [text, setText] = React.useState("");
   const [selectedWord, setSelectedWord] = React.useState("");
-  const [picked, setPicked] = React.useState<Record<number, string>>({});
-  const questions = (p.questions as { q: string; choices?: string[] }[] | undefined) ?? [];
+  const [picked, setPicked] = React.useState<Record<string, string>>({});
+  const questions = (p.questions as { id?: string; q: string; choices?: string[] }[] | undefined) ?? [];
   const words = Array.isArray(p.words) ? p.words as string[] : [];
   const target = typeof p.target === "string" ? p.target : "";
   const audioDecoding = dt.schema === "SAGE-DEC@v1" && activeVariant.audioFirst;
@@ -115,6 +121,7 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
           partLabel={(index) => questions[index]?.q ?? ""}
           renderPart={(index) => {
             const question = questions[index]!;
+            const questionId = question.id || String(index);
             return (
               <View style={s.q}>
                 <Text style={s.qTxt}>{question.q}</Text>
@@ -123,12 +130,12 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
                     variant={variant}
                     legend={question.q}
                     options={question.choices.map((choice) => ({ value: choice, label: choice }))}
-                    value={picked[index] ?? ""}
+                    value={picked[questionId] ?? ""}
                     testIDPrefix={`sage-comp-choice-${index}`}
-                    onChange={(value) => setPicked((current) => ({ ...current, [index]: typeof value === "string" ? value : "" }))}
+                    onChange={(value) => setPicked((current) => ({ ...current, [questionId]: typeof value === "string" ? value : "" }))}
                   />
                 ) : (
-                  <TextInput value={picked[index] ?? ""} onChangeText={(value) => setPicked((current) => ({ ...current, [index]: value }))} accessibilityLabel={question.q} />
+                  <TextInput value={picked[questionId] ?? ""} onChangeText={(value) => setPicked((current) => ({ ...current, [questionId]: value }))} accessibilityLabel={question.q} />
                 )}
               </View>
             );
@@ -155,7 +162,10 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
         <TextInput testID="sage-answer" value={text} onChangeText={setText} accessibilityLabel={t("domain.sage.answerAria")} multiline style={s.ta} />
       )}
       {!dt.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: { ...picked, text: text || selectedWord } })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: dt.schema === "SAGE-COMP@v1" ? Object.fromEntries(questions.map((question, index) => {
+        const id = question.id || String(index);
+        return [id, picked[id] ?? ""];
+      })) : { ...picked, text: text || selectedWord } })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
@@ -163,12 +173,37 @@ export function SageSurface({ step, onRespond, submissionPending, t, variant, re
 }
 
 export function EchoCommSurface({ step, onRespond, submissionPending, t, variant, readAloud }: Props) {
-  const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
+  const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[]; mode?: string };
   const symbols = p.aacBoard ?? p.choices ?? [];
   const [picked, setPicked] = React.useState<string[]>([]);
+  const [choiceId, setChoiceId] = React.useState("");
   const [typedMessage, setTypedMessage] = React.useState("");
   const activeVariant = variant!;
   const submitDisabled = Boolean(submissionPending || (picked.length === 0 && !typedMessage.trim()));
+  if (p.mode === "comprehension") {
+    return (
+      <View testID="echo-comm" style={s.card}>
+        {p.prompt && <Text style={s.prompt}>{p.prompt}</Text>}
+        <ChoiceTiles
+          variant={activeVariant}
+          legend={t("domain.echo.boardAria")}
+          options={(p.choices ?? []).map((choice) => ({ value: choice, label: choice }))}
+          value={choiceId}
+          testIDPrefix="echo-comprehension-choice"
+          onChange={(value) => { if (typeof value === "string") setChoiceId(value); }}
+        />
+        <HearButton
+          readAloud={readAloud}
+          text={p.prompt ?? step.prompt ?? ""}
+          label={t("learningPatterns.domain.hearMessage")}
+          testID="echo-hear-prompt"
+        />
+        <Pressable accessibilityRole="button" disabled={submissionPending || !choiceId} onPress={() => onRespond({ choiceId })} style={[s.btn, (submissionPending || !choiceId) && s.dim]}>
+          <Text style={s.btnTxt}>{t("domain.check")}</Text>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <View testID="echo-comm" style={s.card}>
       {p.prompt && <Text style={s.prompt}>{p.prompt}</Text>}
@@ -202,23 +237,36 @@ export function EchoCommSurface({ step, onRespond, submissionPending, t, variant
 
 export function PixelCodeSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { program?: string; goal?: string; execution?: { status?: string; stdout?: string; error?: string } };
-  const [code, setCode] = React.useState(p.program ?? "");
-  const output = p.execution?.stdout || p.execution?.error || "";
-  const runLabel = p.execution?.status === "ok"
+  const program = p.program ?? "";
+  const [code, setCode] = React.useState(program);
+  const execution = typeof p.program === "string" ? p.execution : undefined;
+  const output = execution?.stdout || execution?.error || "";
+  const stale = Boolean(execution && code !== program);
+  const wasStale = React.useRef(false);
+  React.useEffect(() => {
+    if (stale && !wasStale.current && Platform.OS === "ios") {
+      AccessibilityInfo.announceForAccessibility?.(t("domain.pixel.outputStale"));
+    }
+    wasStale.current = stale;
+  }, [stale, t]);
+  const runLabel = execution?.status === "ok"
     ? t("redteamD02.pixel.itRan")
-    : p.execution?.status === "error"
+    : execution?.status === "error"
       ? t("redteamD02.pixel.itError")
-      : p.execution?.status === "timeout"
+      : execution?.status === "timeout"
         ? t("redteamD02.pixel.itStopped")
         : null;
   return (
     <View testID="pixel-code" style={s.card}>
       {p.goal && <Text style={s.prompt}>{p.goal}</Text>}
       <TextInput testID="pixel-editor" value={code} onChangeText={setCode} accessibilityLabel={t("domain.pixel.codeAria")} multiline style={[s.input, s.ta, s.mono]} />
-      {p.execution ? (
+      {execution ? (
         <View>
+          <Text style={s.note}>{t("domain.pixel.exampleRun")}</Text>
+          <Text testID="pixel-example-program" style={s.mono}>{program}</Text>
+          {stale ? <Text testID="pixel-run-stale" accessibilityLiveRegion="polite" style={s.note}>{t("domain.pixel.outputStale")}</Text> : null}
           {runLabel ? <Text testID="pixel-run-state" accessibilityLiveRegion="polite" style={s.note}>{runLabel}</Text> : null}
-          <View testID="pixel-run-result" style={[s.out, p.execution.status === "error" && s.outErr]}>
+          <View testID="pixel-run-result" style={[s.out, execution.status === "error" && s.outErr]}>
             <Text style={s.mono}>{output.slice(0, 4000)}</Text>
           </View>
           {output.length > 4000 ? (
@@ -341,26 +389,77 @@ export function ChronoSourceSurface({ step, onRespond, submissionPending, t }: P
   );
 }
 
-export function AtlasMapSurface({ step, onRespond, submissionPending, t, variant }: Props) {
+export function AtlasMapSurface({ step, onRespond, submissionPending, t, variant, task }: Props) {
   const p = step.domainTask!.payload as { routeNodes?: { id: string; label: string }[]; textSteps?: string[] };
   const nodes = p.routeNodes ?? [];
-  const [order, setOrder] = React.useState<string[]>(nodes.map((n) => n.id));
+  const savedRoute = task?.resume?.drafts[step.id]?.draft.route;
+  const restoredRoute = Array.isArray(savedRoute)
+    ? Array.from(new Set(savedRoute.filter((id): id is string => typeof id === "string" && nodes.some((node) => node.id === id))))
+    : [];
+  const [itinerary, dispatch] = React.useReducer(reduceAtlasItinerary, { ...EMPTY_ATLAS_ITINERARY, route: restoredRoute });
+  const [scanAnchor, setScanAnchor] = React.useState<number | null>(null);
+  const order = itinerary.route;
+  const sortedNodes = sortAtlasStops(nodes);
+  const availableStops = sortedNodes.filter((node) => !order.includes(node.id));
   return (
     <View testID="atlas-map" style={s.card}>
-      <SequencerNative
-        register={variant?.register ?? registerFallbackForContentBand("k5")}
-        items={nodes.map((node) => ({ id: node.id, label: node.label }))}
-        order={order}
-        onOrderChange={setOrder}
-        singleSwitch={variant?.singleSwitch}
-      />
+      {nodes.length > 0 ? (
+        <>
+          <Text style={s.label}>{t("domain.atlas.availableStops")}</Text>
+          {availableStops.map((node) => (
+            <View key={node.id} style={s.rowWrap}>
+              <Text style={s.seqTxt}>{node.label}</Text>
+              <Pressable testID={`atlas-add-${node.id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.addStop", { label: node.label })} onPress={() => dispatch({ type: "add", id: node.id })}><Text>{t("domain.atlas.add")}</Text></Pressable>
+            </View>
+          ))}
+          {variant?.singleSwitch && availableStops.length ? (
+            <ScanControls
+              register={variant.register}
+              testID="atlas-add-scan"
+              labels={availableStops.map((node) => node.label)}
+              onSelect={(index) => {
+                const stop = availableStops[index];
+                if (stop) dispatch({ type: "add", id: stop.id });
+              }}
+            />
+          ) : null}
+          <Text style={s.label}>{t("domain.atlas.itinerary")}</Text>
+          {order.length === 0 ? <Text style={s.note}>{t("domain.atlas.emptyItinerary")}</Text> : order.map((id, index) => {
+            const stop = nodes.find((node) => node.id === id);
+            return stop ? <View key={id} style={s.rowWrap}>
+              <Text style={s.seqTxt}>{stop.label}</Text>
+              <Pressable testID={`atlas-remove-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.removeStop", { label: stop.label })} onPress={() => dispatch({ type: "remove", id })}><Text>{t("domain.atlas.remove")}</Text></Pressable>
+              <Pressable testID={`atlas-move-up-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.moveStopUp", { label: stop.label })} disabled={index === 0} onPress={() => dispatch({ type: "move", from: index, to: index - 1 })}><Text>{t("domain.atlas.moveUp")}</Text></Pressable>
+              <Pressable testID={`atlas-move-down-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.moveStopDown", { label: stop.label })} disabled={index === order.length - 1} onPress={() => dispatch({ type: "move", from: index, to: index + 1 })}><Text>{t("domain.atlas.moveDown")}</Text></Pressable>
+            </View> : null;
+          })}
+          <View style={s.rowWrap}>
+            <Pressable testID="atlas-clear" accessibilityRole="button" disabled={!order.length} onPress={() => dispatch({ type: "clear" })}><Text>{t("domain.atlas.clear")}</Text></Pressable>
+            <Pressable testID="atlas-undo" accessibilityRole="button" disabled={!itinerary.undoRoute} onPress={() => dispatch({ type: "undo" })}><Text>{t("domain.atlas.undo")}</Text></Pressable>
+          </View>
+          {variant?.singleSwitch && order.length ? (
+            <ScanControls
+              register={variant.register}
+              testID="atlas-map-scan"
+              labels={order.map((id) => nodes.find((node) => node.id === id)?.label ?? id)}
+              onSelect={(index) => {
+                if (scanAnchor === null) setScanAnchor(index);
+                else {
+                  dispatch({ type: "move", from: scanAnchor, to: index });
+                  setScanAnchor(null);
+                }
+              }}
+            />
+          ) : null}
+        </>
+      ) : null}
       {p.textSteps && p.textSteps.length > 0 && (p.textSteps.length !== nodes.length || p.textSteps.some((text, index) => text !== nodes[index]?.label)) && (
         <View testID="atlas-text-steps">
           <Text style={s.note}>{t("domain.atlas.textAlt")}</Text>
           {p.textSteps.map((x, i) => <Text key={x} style={s.seqTxt}>{i + 1}. {x}</Text>)}
         </View>
       )}
-      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ route: order })}>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: submissionPending || (nodes.length > 0 && !order.length) }} disabled={submissionPending || (nodes.length > 0 && !order.length)} style={s.btn} onPress={() => onRespond({ route: order })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
@@ -385,7 +484,7 @@ export function CadenceBeatSurface({ step, onRespond, submissionPending, t, vari
         <Text style={s.tapTxt}>{t("domain.cadence.tap")}</Text>
       </Pressable>
       <Text accessibilityLiveRegion="polite" style={s.note}>{t("domain.cadence.tapCount", { done: taps.length, total: beats })}</Text>
-      <Pressable accessibilityRole="button" disabled={submissionPending || taps.length < beats} onPress={() => onRespond({ tapOffsetsMs: taps.map((t0, i) => (i === 0 ? 0 : t0 - taps[0])) })} style={[s.btn, (submissionPending || taps.length < beats) && s.dim]}>
+      <Pressable accessibilityRole="button" disabled={submissionPending || taps.length < beats} onPress={() => onRespond({ tapOffsetsMs: taps.map((t0, i) => (i === 0 ? 0 : t0 - taps[0])), latencyMs: null })} style={[s.btn, (submissionPending || taps.length < beats) && s.dim]}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
@@ -394,7 +493,8 @@ export function CadenceBeatSurface({ step, onRespond, submissionPending, t, vari
 
 export function CadenceNoteSurface({ step, onRespond, submissionPending, t, variant }: Props) {
   const { notes } = step.domainTask!.payload as { notes: string[] };
-  const [picked, setPicked] = React.useState<string[]>([]);
+  const [picked, setPicked] = React.useState("");
+  const selectNote = (value: string | string[]) => setPicked(Array.isArray(value) ? value[0] ?? "" : value);
   return (
     <View testID="cadence-note" style={s.card}>
       <Text style={s.prompt}>{t("domain.cadence.notePrompt")}</Text>
@@ -403,11 +503,10 @@ export function CadenceNoteSurface({ step, onRespond, submissionPending, t, vari
         legend={t("domain.cadence.noteAria")}
         options={notes.map((note) => ({ value: note, label: note }))}
         value={picked}
-        multiple
         testIDPrefix="cadence-note-choice"
-        onChange={(value) => setPicked(Array.isArray(value) ? value : [value])}
+        onChange={selectNote}
       />
-      <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ notes: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
+      <Pressable accessibilityRole="button" disabled={submissionPending || !picked} onPress={() => onRespond({ noteId: picked })} style={[s.btn, (submissionPending || !picked) && s.dim]}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
@@ -511,7 +610,7 @@ export function HarmonyFeelingsSurface({ step, onRespond, submissionPending, t, 
         <Pressable testID="harmony-share" accessibilityRole="button" disabled={submissionPending} onPress={() => onRespond({ shareRequested: true, selected: picked })} style={s.btnSm}>
           <Text style={s.btnSmTxt}>{t("domain.harmony.share")}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ selected: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
+        <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ ids: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
           <Text style={s.btnTxt}>{t("domain.check")}</Text>
         </Pressable>
       </View>
