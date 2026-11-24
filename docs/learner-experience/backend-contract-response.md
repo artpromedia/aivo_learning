@@ -31,7 +31,7 @@ production or a device.
 | R10 Today resume target | Merged, opt-in per request | CR-C | `target.resume` and `target.rewards`; see R10 |
 | R11 secondary evidence forms | Not started | C17, C8, C22–C24 | waits on C9 |
 | R12 unscored skip or defer | Merged | C6, CR-A | on `POST …/answer`, not a new route |
-| R13 generated studio task | In progress | C9 | `studioTask`, contract `aivo.studio-task.v1` as requested |
+| R13 generated studio task | Merged for four of the seven actions | C9 | `studioTask`, contract `aivo.studio-task.v1`; see R13 |
 | R14 studio response, review, resume | Not started | C16, C17 | stored through the existing draft and answer routes; see R14 |
 | R15 kindergarten follow-ups | Open | none yet | see R15 |
 
@@ -800,29 +800,73 @@ Two limits to design around:
   no input field, so a practice run gets empty stdin and `exampleInput` is
   `null`. A program that reads input returns `status: "error"`.
 
-### R13. Generated studio task (C9)
+### R13. Generated studio task (C9, merged)
 
-The served step will carry `studioTask` with contract `aivo.studio-task.v1`,
-in the shape the frontend's `parseStudioTaskV1` expects. No key, answer, rubric
-or threshold is sent in any field, and the served option order will not be the
-keyed order for `order` and `board`.
+A served step that carries a generated activity has `step.studioTask` with
+contract `aivo.studio-task.v1`. It is stored with the script, re-derived on
+every cache read and sent to the client unchanged. The schema is
+`studioTaskV1Schema` in `@aivo/lesson-shell`. It was written from the interface
+in the request; `parseStudioTaskV1` is not in this repository, so the two have
+not been run against each other.
 
-- `evidence` is a ceiling, not a verdict: `"practice"` never counts,
-  `"observed"` is supported at most, `"review"` is kept for review or scoring.
-- `transfer` names a fresh task with a different id and stimulus.
-- `taskId` and `version` are stable for the served content version, so a saved
-  draft can be restored and a changed version is detectable.
-- A generated activity with no faithful mapping to the seven actions is served
-  without `studioTask`, and the client keeps its existing renderer.
+Which actions are produced:
 
-The mapping from generated template kind to action, and one validated example
-per action, will be added here when C9 merges. Generation is driven by the
-learner's learning profile and, where present, IEP goals.
+| Action | Generated templates |
+| --- | --- |
+| `mark` | `choose-answer`, `work-it-together`, `find-the-evidence`, `read-the-results`, `predict-first`, `look-back` |
+| `order` | `put-in-order` |
+| `compose` | `explain-your-thinking` (options are the sentence frames) |
+| `sketch` | `draw-to-show` |
+| none | `sort-into-groups`, `build-the-model` |
+
+- **No template produces `model`, `board` or `observe` today.**
+- `sort-into-groups` has no `studioTask` because `board` has nowhere to name a
+  group, and `build-the-model` has none because `model` expects numeric
+  quantities while that template matches parts to roles. Those two steps are
+  served with `step.activity` only, on the existing Stage renderer.
+
+Field choices:
+
+- `taskId` is `<template>.<stepId>.<8-hex content hash>` and `version` is the
+  template version. The same content gives the same id.
+- `gradeLabel` comes from the grade target, not the enrolled grade.
+- `mark` options are ordered by a hash of their labels, computed without
+  reading which one is keyed; ids keep the original index (`option:<i>`).
+  `order` options are the served items (`item:<i>`), and a served order equal
+  to the keyed order is rejected at generation.
+- `feedbackCue` is the task in its simplest wording, never the success
+  feedback.
+- `evidence` is `review` for server-keyed tasks, drawings and explanations, and
+  `practice` for predictions and reflections. `observed` is never emitted.
+- `transfer` is set on guided and practice tasks when the independent check has
+  a studio task of its own.
+
+**One deviation from the request: `hints` are sent only on tasks the server
+does not score.** On a scored task a hint changes what a correct answer is
+worth, and hints are served through the existing charged ladder
+(`hint_requested`), so that hinted work is never recorded as independent.
+Scored tasks expose `ClientStep.hintCount` instead.
+
+`step.activity` is also on the wire, without the server-held `rubric` and
+`content`. Its `responseBinding { surfaceId, carrier, partKinds, modes,
+preferredMode, keyboardOperable, scoring, skip }` says where work is submitted
+and whether the step may be passed (`work.disposition: "skipped"` is accepted
+only where `skip` is true). Mount from `step.studioTask` when present,
+otherwise from `step.activity.responseBinding`, otherwise the existing
+renderer.
+
+The prepare response carries `serveState`: `fresh`, `cached` or `authored`;
+a 503 carries `serveState: "withheld"`.
+
+Generation is driven by the learner's profile: response mode, reading load,
+supports, accommodations, an interest theme, and the areas of the learner's IEP
+goals with whether a goal aligns to this lesson's skill. The profile never
+changes the grade band, the independent check or the objective.
 
 Whether learners receive generated tasks at all depends on the serving mode.
 Staging and production are pinned to authored lessons until a generated-lesson
-evaluation is run and its scorecard sealed (see C10). The field will be absent
-on authored lessons.
+evaluation is run and its scorecard sealed (see C10). `studioTask` is absent on
+authored lessons. Nothing here has run against a live model or on a device.
 
 ### R14. Studio response, review and resume (C16, C17)
 
