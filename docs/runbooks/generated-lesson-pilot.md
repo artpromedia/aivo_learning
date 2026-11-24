@@ -1,12 +1,27 @@
 # Generated-lesson pilot: certify, flip, expand, pause, return
 
 Operator runbook for moving learning-svc from the `authored_only` pin to the
-target mode, `llm_required`. Work order C10.
+target mode, `llm_required`. Work orders C10 and CR-E.
 
 **Target state.** Every lesson is generated for the learner from their
 learning profile, and from their IEP goals where they have them. A learner
 gets a generated lesson or an honest typed "not available right now" state.
 An authored template is never served in its place.
+
+**What `llm_required` serves, start by start (CR-E).**
+
+| Start | Under `llm_required` | Under a pause | Under `authored_only` (pending certification) |
+|---|---|---|---|
+| A normal lesson | generated, or `503 lesson_generation_unavailable` | `503 lesson_generation_paused` | authored, as before |
+| A concept request with a concept bundle | **generated** for the concept's target, with the bundle's reviewed content sent as source material and its digests pinned and required; or `503 lesson_generation_unavailable`. The bundle's own lesson is not served | paused | the bundle's own lesson, as before |
+| A lesson start for which no plan can be built (the grade target cannot be resolved) | `200` `status: "empty_curriculum"`, `stateContext.reason: "lesson_plan_unavailable"`, `reasonCode: "grade_target_unresolvable"`. No objective is invented and nothing is generated | paused | a band-selected authored lesson, as before |
+| Homework mode | the homework Socratic stage, unchanged | **not paused**, unchanged | unchanged |
+
+Homework mode is not a lesson. The product owner keeps OmniEdu Homework on
+its dedicated Socratic path: its typed stage is compiled from the learner's
+own confirmed question and is never routed through lesson generation, so the
+lesson serving mode does not govern it. See "Reading the homework stage"
+in section 4.
 
 **Where things stand.** Shared staging and production are pinned to
 `authored_only` because they are **pending certification**: no sealed
@@ -42,6 +57,9 @@ is charged or scored. A saved session still resumes, on the script and
 versions it was served with, and is still graded. The pause is a different
 code from a generation failure, which answers `503`
 `lesson_generation_unavailable`, `state: "preparing"`.
+
+Under `llm_required` the pause covers every lesson-mode start, concept
+requests included. It does not cover homework mode, which generates nothing.
 
 Under the `authored_only` pin the kill switch changes nothing.
 
@@ -140,7 +158,7 @@ Confirm the effective mode from the pod, not from the values file:
 ```bash
 kubectl -n <candidate-namespace> logs deploy/learning-svc | grep -E "lesson-certification|lesson serving"
 # expect: [lesson-certification] verified: mode=llm_required ... image=sha256:<digest>
-#         lesson serving: llm_required — a generated lesson, or a typed 503 ...
+#         lesson serving: llm_required — a generated lesson, or a typed unavailable state ...
 ```
 
 Write the candidate manifest the journey-evidence verifier binds receipts to
@@ -223,10 +241,33 @@ kubectl -n <candidate-namespace> logs deploy/learning-svc \
   | grep -E '"event":"(lesson_serving_refused|lesson_generation_unavailable)"'
 ```
 
-In an `llm_required` environment every row of the first query must be
-`generated` with `generation_mode = llm_required`, except the start types
-generation does not write (homework mode, and a reviewed concept bundle's
-own lesson), which stay `authored`. An `authored_fallback` row is a defect.
+In an `llm_required` environment every LESSON row of the first query must be
+`generated` with `generation_mode = llm_required`. An `authored_fallback`
+row is a defect. So is an `authored` or `authored_variant` row for a lesson:
+a concept request and a start with no plan no longer serve authored content
+(CR-E).
+
+**Reading the homework stage.** A homework-mode session still has
+`content_source = 'authored'`: nothing generated the stage, and the column is
+a closed union that clients and reports share. It is not an authored lesson.
+The serving receipt says what it is, so split the count by stage before
+reading it:
+
+```sql
+select quality_gate_result #>> '{lessonServingDecision,stage,kind}'           as stage,
+       content_source,
+       (quality_gate_result #>> '{lessonServingDecision,stage,authoredLesson}') as authored_lesson,
+       count(*)
+from lesson_sessions
+where started_at > now() - interval '1 hour'
+group by 1, 2, 3;
+```
+
+Expect `lesson | generated | false` and `homework_socratic_stage | authored |
+false`. Any row with `authored_lesson = true` in an `llm_required`
+environment is a defect: stop and pause. (`stage` is absent on receipts
+written before CR-E; read those by `scope.start.mode`.) The prepare response
+carries the same value as `servedStage`.
 
 ## 5. Stage 1 and 2: flip the shared pin
 
@@ -407,7 +448,8 @@ to the next stage until it is explained:
 
 | Condition | How it shows |
 |---|---|
-| **Evidence mismatch** | The server-evidence exporter refuses a session (`session_outside_candidate`, `session_outside_candidate_build`, `session_flag_mismatch`, `database_serves_another_deployment`), `journey-evidence` refuses or rejects a receipt (`candidate_mismatch`, `flags_mismatch`, `build_mismatch`, `provenance_unverifiable`), a session's `lessonServingDecision` does not show `llm_required` for the candidate, an `authored_fallback` or unexpected `authored` row appears, or the boot log does not show `verified` for the deployed digest. |
+| **Evidence mismatch** | The server-evidence exporter refuses a session (`session_outside_candidate`, `session_outside_candidate_build`, `session_flag_mismatch`, `database_serves_another_deployment`), `journey-evidence` refuses or rejects a receipt (`candidate_mismatch`, `flags_mismatch`, `build_mismatch`, `provenance_unverifiable`), a session's `lessonServingDecision` does not show `llm_required` for the candidate, an `authored_fallback` row or any receipt with `stage.authoredLesson = true` appears, or the boot log does not show `verified` for the deployed digest. |
+| **Disclosure** | `lesson_generation_unavailable` with `reason: grounding_gate_failed` whose detail names `learner-context-disclosure` rises: generated lessons are quoting an IEP goal, repeating its criterion or naming a plan, and the gate is refusing them. The refusals are the gate working; a rising rate means the model does not follow the prompt's rule and the eval must be rerun before expanding. |
 | **Lost work** | A saved session fails to resume, resumes on different content than it was served (`content_hash` changed), a `learner-work/v1` receipt is missing or in `conflict`, or a paused `startFresh` abandoned a session. |
 | **Progression regression** | Completion, mastery movement or next-lesson selection for the cohort is worse than the same cells under the incumbent, or a completed generated lesson does not advance the learner where the authored one did. |
 | **Breached service limits** | Existing SLO or serving-ceiling alerts fire: `LessonGenerationOutageUnderLlmRequired`, generation latency, error budget, model traffic or cost ceilings, or weekly-usage limits behaving differently. |
@@ -422,7 +464,68 @@ never bypassed to keep a stage open.
 | Paused, fresh start | 503 | `code: "lesson_generation_paused"`, `state: "paused"`, `reason: "generation_paused"`, `retryable: true`, and `resume: { sessionId, stepIndex, lessonTitle, savedAt }` when a saved session exists |
 | Paused, hub | 200 | `GET /api/learning/lesson-shell/tutors?learnerId=` adds `lessonServing: { state: "paused", code: "lesson_generation_paused", retryable: true }` |
 | Paused, resume | 200 | the saved lesson, unchanged |
-| `llm_required`, generation failed | 503 | `code: "lesson_generation_unavailable"`, `state: "preparing"`, `reason: <typed failure>` |
+| `llm_required`, generation failed (a concept request included) | 503 | `code: "lesson_generation_unavailable"`, `state: "preparing"`, `reason: <typed failure>` |
+| `llm_required`, no plan could be built | 200 | `status: "empty_curriculum"`, `stateContext: { reason: "lesson_plan_unavailable", reasonCode: "grade_target_unresolvable", missing: "grade_target" }`. No session. The log event `lesson_serving_refused` says which grade inputs were present. Fix the learner's grade data; retrying does not help |
+| `llm_required`, hub | 200 | per tutor: `readinessV2.inventory` is `generated_eligible` or `certified` (never `authored`), the state is `ready` or `unavailable` (never `practice_only`), and `nextLessonTitle` is the objective's title |
+| Homework mode, any configuration | 200 | the typed homework stage; `servedStage: "homework_socratic_stage"`, `contentSource: "authored"` (unchanged) |
 
 Both 503s are registered in `packages/ui-state-contracts`
 (`PREPARE_TYPED_REPLY_STATUS`).
+
+## 10. What still stands between this branch and generated lessons
+
+Nothing below is done by merging. Items 1 to 4 block the flip; the rest are
+known limits to carry into the pilot.
+
+1. **No sealed scorecard, and no live eval has run.** The scorecard binds to
+   the image digest, the model policy, the lesson schema and the prompt
+   version, which is now `lesson-shell/2.2.0` (CR-E bumped it twice: 2.1.0
+   for the IEP goal summary, 2.2.0 for reviewed source material on concept
+   requests). The serving gates are `grounding-gates/5`. A scorecard sealed
+   against an earlier prompt version does not certify this build.
+2. **The owned model's default admission limits refuse the lesson request.**
+   model-serving-svc admits 8,192 bytes of input and 1,024 output tokens by
+   default (`TenantLimits`). Measured on the fixture plans, the
+   `LESSON_SHELL` prompt is 8.2 to 9.5 KB with no learner context, 9.5 to
+   10.8 KB with the learner profile block, up to 1.2 KB more with three goal
+   statements of 160 characters, and 1.2 to 1.5 KB more with the source
+   material of the two concept bundles on file; ai-svc asks for 2,000 output
+   tokens. The prompt was over the default bound before CR-E. The limits are
+   operator settings (`AIVO_GATEWAY_MAX_PROMPT_TOKENS`,
+   `AIVO_GATEWAY_MAX_OUTPUT_TOKENS`). The values a live gateway runs with
+   were not inspected. Until a gateway profile raises them, every generation
+   attempt ends in `503 lesson_generation_unavailable`.
+3. **The pins.** Shared staging and production stay `authored_only` until
+   section 5 is carried out. Under that pin a concept request and a no-plan
+   start still serve authored content, by design.
+4. **The eval set has to cover what CR-E added.** Stub generations prove what
+   the pipeline accepts, rejects and records. They do not show what a model
+   does. The live eval needs cells with a goal summary (does the lesson keep
+   the objective and the construct, and does it avoid quoting or revealing
+   the goal) and concept requests grounded in a bundle (does the lesson
+   agree with every essential distinction).
+5. **De-identification is a pattern check.** The learner's own name, titled
+   adults, named schools and dates are removed, and statements with contact
+   details, identifiers, URLs, birth dates, addresses or disability terms are
+   dropped. A nickname, a name the learner record does not hold, a sibling's
+   or classmate's name, an untitled staff name, a place or a rare detail is
+   not caught. The disclosure gate catches a verbatim echo, not a paraphrase.
+   `learners.name` is the only name on the record; there is no preferred-name
+   field.
+6. **A generated concept lesson does not use the bundle's step-level
+   material.** The bundle's alternate representations, misconception map,
+   fresh checks, diagrams, prerequisite bridge lessons and prerequisite
+   teaching steps belong to its own authored lesson. Under `llm_required`
+   they are not served; a known prerequisite gap the generated lesson does
+   not teach is recorded `gap_known_unserved`. Reteaching falls back to the
+   generated lesson's own support ladder.
+7. **A draft concept bundle in production** still answers
+   `concept_content_pending_review` (a typed unavailable state). It is not
+   generated without grounding.
+8. **`aivo.lesson.v1`.** The studio runtime is installed but nothing builds
+   its model context yet. `iepGoalSupportsForLessonStudio` gives the goal
+   summary as `supports` entries for the order that does.
+9. **Clients.** The web source label still maps `contentSource: "authored"`
+   to "Authored lesson", which is what a homework session carries. The
+   prepare response now also carries `servedStage`; a client should read it
+   first. No client was changed in this order.

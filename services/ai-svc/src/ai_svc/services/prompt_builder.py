@@ -775,6 +775,12 @@ _GROUNDING_SOURCE_LABELS = {
 _GROUNDING_TEXT_MAX = 500
 _GROUNDING_CONSTRAINT_MAX = 300
 _GROUNDING_CONSTRAINTS_LIMIT = 8
+#: Reviewed source material forwarded by learning-svc (``sourceMaterials``):
+#: the same caps learning-svc applies (concepts/grounding.ts).
+_GROUNDING_MATERIAL_LIMIT = 12
+_GROUNDING_MATERIAL_MAX = 200
+_GROUNDING_MATERIAL_TOTAL_MAX = 1600
+_GROUNDING_MATERIAL_LABELS = ("essential distinction", "accurate statement", "term")
 _GROUNDING_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f\u2028\u2029]+")
 _GROUNDING_SPACE_RE = re.compile(r"\s{2,}")
 
@@ -861,6 +867,37 @@ def _grounding_skill_line(skill) -> str:
     if band:
         extras.append(f"grade band {band}")
     return line + (f" ({'; '.join(extras)})" if extras else "")
+
+
+def _grounding_source_materials(curriculum_context: dict) -> list[str]:
+    """Reviewed source lines learning-svc forwarded for this lesson, each as
+    ``[label] "text"``. Only lines whose ``sourceId`` is one of the pinned
+    sources are rendered, with a known label, bounded and quoted as inert
+    data; anything the injection guard flags is dropped."""
+    raw = curriculum_context.get("sourceMaterials")
+    if not isinstance(raw, list):
+        return []
+    pinned_ids = {
+        p.get("sourceId")
+        for p in (curriculum_context.get("pinnedSources") or [])
+        if isinstance(p, dict) and isinstance(p.get("sourceId"), str)
+    }
+    out: list[str] = []
+    total = 0
+    for item in raw:
+        if len(out) >= _GROUNDING_MATERIAL_LIMIT:
+            break
+        if not isinstance(item, dict) or item.get("sourceId") not in pinned_ids:
+            continue
+        label = item.get("label")
+        text = _quoted_source_text(item.get("text"), _GROUNDING_MATERIAL_MAX)
+        if label not in _GROUNDING_MATERIAL_LABELS or not text or detect_prompt_injection(text):
+            continue
+        if total + len(text) > _GROUNDING_MATERIAL_TOTAL_MAX:
+            break
+        total += len(text)
+        out.append(f'  - [{label}] "{text}"')
+    return out
 
 
 def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
@@ -997,6 +1034,16 @@ def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
             "facts quoted in this section; never invent a quotation, page or task from the "
             "class source."
         )
+
+    materials = _grounding_source_materials(curriculum_context)
+    if materials:
+        lines.append(
+            "- Reviewed source material for this lesson (quoted from AIVO's reviewed content for "
+            "this concept — every fact, term and distinction in the lesson must agree with it "
+            "and no essential distinction may be dropped or contradicted; write your own "
+            "explanations and tasks, and do not copy these lines out as a list):"
+        )
+        lines.extend(materials)
 
     standards = [str(c) for c in (curriculum_context.get("standards") or []) if c]
     if standards:

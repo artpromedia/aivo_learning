@@ -393,7 +393,7 @@
                 "tests/whole-learner-district-approval.test.ts": 4,
                 "tests/d10-plan-brain-state-seq-pin.test.ts": 2,
                 "tests/generation-current-mastery.integration.test.ts": 1,
-                "tests/c9-generated-activity-route.integration.test.ts": 3,
+                "tests/c9-generated-activity-route.integration.test.ts": 5,
                 "tests/c17-work-evidence.integration.test.ts": 17,
                 "tests/c17-studio-response.integration.test.ts": 14,
                 "tests/c17-studio-practice-try.integration.test.ts": 4,
@@ -521,7 +521,8 @@
                 "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 2,
                 "tests/lesson-serving-mode.test.ts": 12,
                 "tests/lesson-promotion-serving.test.ts": 3,
-                "tests/journey-server-evidence-export.test.ts": 8
+                "tests/journey-server-evidence-export.test.ts": 8,
+                "tests/cre-generated-only-starts.integration.test.ts": 11
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,

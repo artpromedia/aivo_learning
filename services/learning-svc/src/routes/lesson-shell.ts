@@ -410,6 +410,7 @@ import {
 } from "../services/adaptive-teaching-prepare.js";
 import { learnerMayNameClassGoal, learnerSessionProvenance, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
 import { conceptBundleById, conceptCatalogEntry, draftContentDecision, resolveEffectiveConceptBundle } from "../services/concepts/registry.js";
+import { conceptBundleGroundingMaterials } from "../services/concepts/grounding.js";
 import { effectiveReviewStatus } from "../services/content-review/status.js";
 import { findObjectiveTeachingPackBySkill, findObjectiveTeachingPackByTemplateId } from "../services/objective-teaching-packs.js";
 import { readTeacherAlignmentPolicy } from "../services/objective-skill-mapping.js";
@@ -463,6 +464,11 @@ import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesso
 import {
   LESSON_GENERATION_PAUSED_CODE,
   LESSON_GENERATION_PAUSED_REASON,
+  readinessScriptMode,
+  servedStageKind,
+  LESSON_PLAN_MISSING_GRADE_TARGET,
+  LESSON_PLAN_UNAVAILABLE_REASON,
+  NO_GENERATED_LESSON_REASON,
   generationOwnsLessonStart,
   lessonScriptMode,
   lessonServingDecision,
@@ -591,7 +597,7 @@ export interface ShellSessionData {
      * adaptive-action route reads the bundle's representations and
      * prerequisite teaching from it. Null/absent for other lessons.
      */
-    concept?: { conceptId: string; bundleId: string | null; bundleVersion: string | null } | null;
+    concept?: { conceptId: string; bundleId: string | null; bundleVersion: string | null; groundedInBundle?: { bundleId: string; version: string } } | null;
     /** A07: the governing profile revision the plan was built from (resume reconciliation). */
     governingProfileRevisionId?: string | null;
     /**
@@ -1039,7 +1045,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .limit(1);
     if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
     const storedAlignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-    const scriptModeNow = lessonScriptMode();
+    // CR-E: readiness describes what /prepare serves under the CONFIGURED
+    // mode. A pause holds generation off (lessonScriptMode() then reads
+    // authored_only), but a paused llm_required deployment does not serve
+    // authored inventory, so it is not projected as if it did; the
+    // `lessonServing: paused` block below tells the hub lessons are paused.
+    const scriptModeNow = readinessScriptMode();
     // studio-practice/v1: the same tenant verdict /prepare reads, so a grade
     // the serve fills with practice lessons is not listed as unavailable.
     const studioPracticeNow = await studioPracticeLessonsEnabledForTenant(db, access.tenantId);
@@ -1258,10 +1269,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       }),
     );
-    // C10: the per-tutor readiness above is projected from the generation
-    // gate, which a paused deployment holds off. Say so here, so a hub can
-    // show "lessons are paused" instead of offering a lesson /prepare will
-    // refuse with the same code. Absent whenever lessons are being served.
+    // C10: a paused deployment refuses fresh lessons. Say so here, so a hub
+    // can show "lessons are paused" instead of offering a lesson /prepare
+    // will refuse with the same code. Absent whenever lessons are being
+    // served. (CR-E: the per-tutor readiness above is projected under the
+    // configured mode, so a paused llm_required hub shows generated-lesson
+    // readiness, never authored inventory.)
     const tutorsLessonServing = lessonServingDecision();
     return {
       ...base,
@@ -1315,6 +1328,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       hasEvidence: false,
       fingerprint: null,
     };
+    // CR-E: the same configured-mode reading the /tutors projection uses, so
+    // a request made during a pause is judged against generated-lesson
+    // serving, not against authored inventory the deployment does not serve.
+    const preparationScriptMode = readinessScriptMode();
+    const preparationPaused = lessonServingDecision().state === "paused";
     const decision = decideLessonReadiness({
       tutorSlug,
       subject: shellDef.subject,
@@ -1325,7 +1343,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       masteredSkillIds: evidence.masteredSkillIds,
       hasEvidence: evidence.hasEvidence,
       evidenceFingerprint: evidence.fingerprint,
-      scriptMode: lessonScriptMode(),
+      scriptMode: preparationScriptMode,
       servingDecision: null,
       entitlement: "entitled",
       baselineCompleted: true,
@@ -1335,7 +1353,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       now,
     });
     // Nothing will ever fulfil a request this configuration cannot serve:
-    // say so rather than recording a job that cannot finish.
+    // say so rather than recording a job that cannot finish. Under
+    // llm_required that is a cell with nothing to generate FOR (CR-E).
     if (decision.readinessV2.inventory === "none") {
       return reply.code(409).send({
         error: "nothing can prepare this cell in the current configuration",
@@ -1347,7 +1366,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // A cell that is already servable needs no job: the record is created
     // (so "tell me when it's ready" subscribers have an anchor) but born
     // fulfilled.
-    const initialStatus = decision.readinessV2.state === "ready" ? "ready" : "requested";
+    // CR-E: while lessons are paused nothing is servable, so the record is
+    // not born fulfilled; the first serve after the pause fulfils it.
+    const initialStatus = decision.readinessV2.state === "ready" && !preparationPaused ? "ready" : "requested";
     const [row] = await db
       .insert(lessonPreparationRequests)
       .values({
@@ -1387,7 +1408,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             masteredSkillIds: evidence.masteredSkillIds,
             hasEvidence: evidence.hasEvidence,
             evidenceFingerprint: evidence.fingerprint,
-            scriptMode: lessonScriptMode(),
+            scriptMode: preparationScriptMode,
             servingDecision: null,
             entitlement: "entitled",
             baselineCompleted: true,
@@ -2522,10 +2543,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // explicitly configured authored_only deployment is not paused by the
     // switch (there is no generation to stop) and serves as before while it
     // is pending certification.
+    // CR-E: under llm_required a concept request is generated too (the
+    // bundle is grounding, not the lesson), so the pause stops it as well.
+    // Homework mode is the dedicated Socratic stage, not a lesson: never
+    // paused, never generated.
     const lessonServing = lessonServingDecision();
     const freshStartPaused =
       lessonServing.state === "paused" &&
-      generationOwnsLessonStart({ mode, reviewedConceptLesson: conceptBundle !== null });
+      generationOwnsLessonStart({ mode, reviewedConceptLesson: conceptBundle !== null, configuredMode: lessonServing.configuredMode });
 
     // teaching-runtime/v1 (request 5): a requested resume that did not happen.
     let resumeMiss: { requestedSessionId: string; reason: ResumeUnavailableReason } | null = null;
@@ -2963,6 +2988,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
      * generated serve; the normal generation branch below must not run. */
     let emptyCellGenerated = false;
     const scriptMode = lessonScriptMode();
+    /**
+     * CR-E: under llm_required a concept request with a bundle is answered
+     * with a GENERATED lesson for the concept's target, grounded in the
+     * bundle's reviewed content and pinned to its digest. The bundle's own
+     * lesson template, its prerequisite bridge lessons and its prerequisite
+     * teaching steps are not served.
+     */
+    const conceptLessonGenerated = conceptBundle !== null && mode === "lesson" && scriptMode === "llm_required";
     let effectiveSkillCode = "";
     /** BX01: the served template's declared skill-graph ids (evidence keys). */
     let servedGraphSkillIds: string[] = [];
@@ -3256,6 +3289,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             learningRouteLog.logger.warn({ event: "lesson_shell.prior_frontier_read_failed", err }, "persisted prerequisite frontier unreadable; this walk cannot see spent budgets (the write will report a conflict, never overwrite)");
           }
         }
+        // CR-E: a lesson-mode start for which the planner returned NO plan.
+        // That happens in exactly one case: `resolveGradeTargets` could not
+        // resolve a grade target for this subject (the stored alignment's
+        // grade_band is not a grade, and neither is learners.grade_level; a
+        // missing grade altogether returned `grade_unresolvable` above). A
+        // missing profile, an open topic or an empty walk do not remove the
+        // plan. Without a grade target there is no objective to generate
+        // for, and none is invented. Under llm_required the start is
+        // refused with its own typed reason; it used to fall through to a
+        // band-selected authored template. An authored_only deployment
+        // (pending certification) is unchanged, as is llm_preferred, the
+        // development mode whose authored fallback is its definition.
+        if (!adaptivePlan && scriptMode === "llm_required") {
+          const refusal = { code: LESSON_PLAN_UNAVAILABLE_REASON, reason: LESSON_PLAN_MISSING_GRADE_TARGET };
+          recordLessonServingRefusal({ ...refusal, tutorSlug });
+          learningRouteLog.logger.warn(
+            {
+              event: "lesson_serving_refused",
+              learnerId,
+              tutorSlug,
+              mode,
+              // What an operator needs to fix it: which inputs were present. Presence only, never a value.
+              missing: ["grade_target"],
+              alignmentGradeBandPresent: typeof alignment.grade_band === "string" && alignment.grade_band.length > 0,
+              learnerGradeLevelPresent: Boolean(learnerRow.gradeLevel),
+              receipt: buildLessonServingDecisionReceipt({ decision: lessonServing, tenantId, start: { mode, tutorSlug }, refusal }),
+            },
+            "llm_required: no lesson plan could be built (grade target unresolvable); refusing instead of serving an authored template",
+          );
+          return state("empty_curriculum", {
+            stateContext: {
+              reason: LESSON_PLAN_UNAVAILABLE_REASON,
+              reasonCode: LESSON_PLAN_MISSING_GRADE_TARGET,
+              missing: "grade_target",
+              subject: identity.subject,
+            },
+          });
+        }
       } else {
         // A04 + T06: homework traverses the same governed profile → access plan →
         // contract → conformance → plan-row path, and resolves a bounded
@@ -3521,7 +3592,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 // A02/B6: a concept bundle IS authoritative authored
                 // material: its digests are pinned and REQUIRED, so the
                 // served artifact must cite them (a generated or other
-                // template cannot silently stand in for it).
+                // template cannot silently stand in for it). CR-E: under
+                // llm_required the served artifact is a lesson GENERATED
+                // from that material; it cites the digests through its
+                // grounding receipt, and one that does not stays
+                // `required_sources: unresolved`.
                 required: true,
                 pinned: conceptBundle.sources.map((src) => ({ sourceId: src.sourceId, contentHash: src.contentHash })),
                 authorizationScope: "global",
@@ -3671,6 +3746,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // concept request — it is never registered for band selection, so it
       // cannot reach a learner who did not ask for that concept.
       const activeConceptBridgeEntry =
+        // CR-E: a generated concept lesson does not select the bundle's
+        // authored bridge lesson; the bridge skills ride the instruction
+        // contract to the generator instead.
+        !conceptLessonGenerated &&
         conceptBundle?.prerequisiteTemplates &&
         adaptivePlan?.prerequisiteWalk &&
         adaptivePlan.prerequisiteWalk.status !== "clear"
@@ -3710,7 +3789,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 difficultyBand: adaptation.difficultyBand,
                 objectiveBinding: "target" as const,
                 boundSkillId: conceptBundle.targetSkillId,
-                rationale: `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) for concept ${conceptBundle.conceptId}`,
+                // CR-E: under llm_required this entry only carries the
+                // concept's binding into the generation branch below; its
+                // template is replaced by the generated lesson or the start
+                // is refused (never served).
+                rationale: conceptLessonGenerated
+                  ? `generated for concept ${conceptBundle.conceptId}, grounded in concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus})`
+                  : `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) for concept ${conceptBundle.conceptId}`,
                 learnerRationale: `Let's explore ${conceptTarget!.label.toLowerCase()}.`,
               },
             }
@@ -3930,6 +4015,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             now,
           });
           if (
+            // CR-E: under llm_required the planner's own target (checked
+            // above: adaptivePlan.skill) is what there is to generate for.
+            // The projection's walk is not asked a second time, so a
+            // difference between the two walks can never turn a plannable
+            // lesson into an empty state.
+            scriptMode === "llm_required" ||
             cellDecision.readinessV2.inventory === "generated_eligible" ||
             cellDecision.readinessV2.inventory === "certified"
           ) {
@@ -4117,9 +4208,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           contentHash: openTopicServe.contentHash,
         };
       }
-      // A concept bundle's reviewed, source-pinned authored lesson is served
-      // as authored content: generation never replaces it (B6).
-      if (!openTopicServe && !emptyCellGenerated && adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
+      // A concept bundle (B6): under authored_only (pending certification)
+      // and under llm_preferred its reviewed, source-pinned authored lesson
+      // serves as authored content. Under llm_required (CR-E) the lesson is
+      // GENERATED like every other lesson: the bundle's reviewed content is
+      // forwarded as source material and its digests stay pinned and
+      // required, so the generated lesson is grounded in exactly that
+      // review. A failed generation is the typed 503 below, never the
+      // bundle's template.
+      if (!openTopicServe && !emptyCellGenerated && adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && (!conceptBundle || conceptLessonGenerated)) {
         const targets = adaptivePlan.targets;
         const nextSkill = adaptivePlan.skill;
         const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
@@ -4169,6 +4266,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // it, and the skill's own evidence, through the one helper.
             currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: skillCode }),
             learnerContext: await generationLearnerContextFor!({ skillCode, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
+            // CR-E: the concept bundle's reviewed distinctions, corrections
+            // and glossary, as quoted source material under its pinned id.
+            ...(conceptLessonGenerated ? { sourceMaterials: conceptBundleGroundingMaterials(conceptBundle!) } : {}),
         } as const;
         // BX03 selection order: (1) bound authored (llm_preferred), (2) the
         // certified script promoted for THIS image, (3) the live/cached
@@ -4427,6 +4527,36 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // CR-E, the last line of "no authored lesson under llm_required": a
+      // lesson-mode start that reaches this point without a generated lesson
+      // is refused. Every branch above already generates or returns a typed
+      // state; this holds the rule in one place so a branch added later
+      // cannot serve an authored template by omission. Homework mode is the
+      // dedicated Socratic stage, not a lesson, and is not checked here.
+      if (mode === "lesson" && scriptMode === "llm_required" && provenance.contentSource !== "generated") {
+        const refusal = { code: "lesson_generation_unavailable", reason: NO_GENERATED_LESSON_REASON };
+        recordLessonServingRefusal({ ...refusal, tutorSlug });
+        learningRouteLog.logger.warn(
+          {
+            event: "lesson_generation_unavailable",
+            learnerId,
+            tutorSlug,
+            reason: refusal.reason,
+            wouldHaveServed: provenance.contentSource,
+            receipt: buildLessonServingDecisionReceipt({ decision: lessonServing, tenantId, start: { mode, tutorSlug }, refusal }),
+          },
+          "llm_required: content selection ended without a generated lesson; refusing instead of serving an authored template",
+        );
+        return reply.code(503).send({
+          error: "lesson_generation_unavailable",
+          code: "lesson_generation_unavailable",
+          retryable: true,
+          state: "preparing",
+          reason: refusal.reason,
+          serveState: lessonServeState({ contentSource: null }),
+        });
+      }
+
       // The persisted scaffold rung for THIS skill drives how much support
       // the composition serves — and withdraws it as independence is earned.
       const scaffoldLevel =
@@ -4528,7 +4658,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // lesson when the bundle carries them, or truthfully record `gap_known_unserved`.
       const teachFrontier = (adaptivePlan?.prerequisiteWalk?.frontier ?? []).filter((f) => f.action === "teach");
       if (teachFrontier.length > 0) {
-        const prereqTeachingMap = new Map((conceptBundle?.prerequisiteTeaching ?? []).map((p) => [p.skillId, p]));
+        // CR-E: a generated concept lesson is not spliced with the bundle's
+        // authored prerequisite steps. A known gap the generated lesson
+        // does not teach is recorded `gap_known_unserved`, truthfully.
+        const prereqTeachingMap = new Map((conceptLessonGenerated ? [] : conceptBundle?.prerequisiteTeaching ?? []).map((p) => [p.skillId, p]));
         const injectedSteps: Step[] = [];
         const servedSkillIds: string[] = [];
         const unservedSkillIds: string[] = [];
@@ -4706,6 +4839,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         conceptBundle !== null &&
         (composed.templateId === conceptBundle.template.id ||
           Object.values(conceptBundle.prerequisiteTemplates ?? {}).some((t) => t.id === composed.templateId));
+      // CR-E: a lesson GENERATED from the bundle cites the bundle sources
+      // its grounding receipt names: the digests the generation request
+      // pinned (and, on a cache read, the ones the stored script was
+      // generated from). A generated lesson whose receipt names none cites
+      // none, and required_sources stays unresolved.
+      const groundedSourceIds = new Set<string>(
+        conceptLessonGenerated && provenance.contentSource === "generated"
+          ? (((provenance.qualityGateResult as { groundingReceipt?: { sourceChunkIds?: unknown } } | null)?.groundingReceipt?.sourceChunkIds ?? []) as unknown[]).filter((id): id is string => typeof id === "string")
+          : [],
+      );
       const boundContract = instructionContract;
       const conformanceOf = (measuredReadabilityGrade: number | null) =>
         checkLessonConformance(boundContract, {
@@ -4718,7 +4861,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           measuredReadabilityGrade,
           citedSourceIds: servedBundleTemplate
             ? conceptBundle!.sources.filter((src) => src.kind === "authored_bundle").map((src) => src.sourceId)
-            : [],
+            : conceptBundle
+              ? conceptBundle.sources.filter((src) => src.kind === "authored_bundle" && groundedSourceIds.has(src.sourceId)).map((src) => src.sourceId)
+              : [],
           requiredSupport: supportReadiness.check,
         });
       // A01/R6: the per-serve enforcement decision — a qualified cell always
@@ -5349,8 +5494,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         entry: assignmentEntry
           ? { ...assignmentEntry, ...(taskOccurrenceId ? { taskOccurrenceId } : {}) }
           : null,
+        // CR-E: `bundleId` binds the session to the bundle's authored
+        // step-level material (representations, fresh checks, misconception
+        // map), which belongs to the bundle's own lesson. A generated
+        // concept lesson is not that lesson, so it carries no bundle
+        // binding; the bundle it was grounded in is recorded beside it.
         concept: conceptTarget
-          ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
+          ? conceptLessonGenerated
+            ? { conceptId: conceptTarget.conceptId, bundleId: null, bundleVersion: null, groundedInBundle: { bundleId: conceptBundle!.bundleId, version: conceptBundle!.version } }
+            : { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
           : null,
         governingProfileRevisionId: approvedRevision?.id ?? null,
         supportLedger,
@@ -5905,6 +6057,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       generationMode: provenance.generationMode,
       // C9: fresh | cached | authored (a withheld lesson is the 503 above).
       serveState: ((provenance.qualityGateResult as { serveState?: LessonServeState } | null)?.serveState) ?? lessonServeState({ contentSource: provenance.contentSource }),
+      // CR-E: a lesson, or the homework Socratic stage. The homework stage
+      // keeps `contentSource: "authored"` (a closed union); this says it is
+      // not an authored lesson.
+      servedStage: servedStageKind(mode),
       ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
       ...(explainer ? { explainer } : {}),
       // Child-Profile Adaptive Teaching pack: qualification label (adult /
@@ -5919,9 +6075,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? {
             conceptId: conceptTarget.conceptId,
             label: conceptTarget.label,
-            bundleId: conceptBundle?.bundleId ?? null,
-            reviewStatus: conceptBundle?.reviewStatus ?? null,
-            diagrams: conceptBundle?.diagrams ?? [],
+            // CR-E: a generated concept lesson is not the bundle's reviewed
+            // lesson, so it does not present the bundle's id, review status
+            // or diagrams as its own.
+            bundleId: conceptLessonGenerated ? null : (conceptBundle?.bundleId ?? null),
+            reviewStatus: conceptLessonGenerated ? null : (conceptBundle?.reviewStatus ?? null),
+            diagrams: conceptLessonGenerated ? [] : (conceptBundle?.diagrams ?? []),
           }
         : null,
       planVersion: 0,

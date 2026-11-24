@@ -1380,6 +1380,18 @@ export interface PrepareLessonResponse {
    */
   serveState?: "fresh" | "cached" | "authored" | "withheld";
   /**
+   * What KIND of thing was served (order CR-E): a `lesson`, or OmniEdu
+   * Homework's `homework_socratic_stage` (the typed stage compiled from the
+   * learner's own confirmed question, `homework-step/v1`). A homework start
+   * still carries `contentSource: "authored"` and `serveState: "authored"`,
+   * because nothing generated it and those are closed unions; it is not an
+   * authored lesson. A surface that labels the content source should read
+   * this field first and not label the homework stage "Authored lesson".
+   * Present on a served (`ready` / `placement_deferred`) response. Absent
+   * from a server that predates it.
+   */
+  servedStage?: "lesson" | "homework_socratic_stage";
+  /**
    * Optional pre-lesson explainer (ADR 0017; design handoff
    * `design_handoff_lesson_explainer`). Absent = feature off or
    * disabled_by_policy, the ready stage renders byte-identical to a build

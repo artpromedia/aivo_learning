@@ -58,6 +58,7 @@ import {
 import { buildGroundingReceipt, type GroundingReceipt } from "./grounding-receipt.js";
 import { activityPlanDigest, activityPlanForCell, activityPlanSummary, type ActivityPlanSummary } from "./generated-activity.js";
 import { learnerContextKeyPart, type GenerationLearnerContext } from "./generation-learner-context.js";
+import type { GenerationSourceMaterial } from "./concepts/grounding.js";
 
 export { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION };
 
@@ -128,6 +129,15 @@ export interface LeveledCell {
    * grounding-gates.ts `runSourceIntegrityGate`).
    */
   pinnedSources?: PinnedSourceChunk[];
+  /**
+   * CR-E: reviewed source material forwarded to the generator as quoted
+   * data, each line under one of the pinned sources above. Set for a concept
+   * request under `llm_required`, where the concept bundle's reviewed
+   * content grounds a generated lesson instead of being served as the
+   * lesson (concepts/grounding.ts). Reviewed AIVO content, never learner
+   * data. Its digest is part of the cache key.
+   */
+  sourceMaterials?: GenerationSourceMaterial[];
   /**
    * The access plan's reading-demand band for this cell, when known — the
    * readability gate's comparison target. Optional and additive: omitting
@@ -453,7 +463,14 @@ export function scriptGroundingKey(cell: LeveledCell): string {
         },
     access: c ? c.access.accessPolicyFingerprint : cell.accessPlanClass,
     languagePair: c?.language.languagePair ?? `${cell.locale}->none`,
-    sources: { pinned, authorizationScope, tenantScope: authorizationScope === "global" ? null : c?.scope.tenantId ?? null },
+    sources: {
+      pinned,
+      authorizationScope,
+      tenantScope: authorizationScope === "global" ? null : c?.scope.tenantId ?? null,
+      // CR-E: present only when reviewed material is forwarded, so every
+      // other cell keeps its key. A changed line is a different cell.
+      ...(cell.sourceMaterials?.length ? { materials: `sha256:${sha256Hex(stableStringify(cell.sourceMaterials))}` } : {}),
+    },
     // C9: the generated-activity plan the lesson is realized under. A lesson
     // written for one plan (other templates, another access class's
     // carriers, another choice limit) is a different cell and is never read
@@ -573,6 +590,16 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
     targetLanguage: c.language.targetLanguage,
     pinnedSources: (cell.pinnedSources ?? c.sources.pinned).map((p) => ({ sourceId: p.sourceId, contentHash: p.contentHash })),
     sourcesRequired: c.sources.required,
+    // CR-E: the reviewed lines the lesson is grounded in (a concept bundle's
+    // distinctions, corrections and glossary). ai-svc renders them as quoted
+    // data. Only lines whose source is pinned to this request are sent.
+    ...(cell.sourceMaterials?.length
+      ? {
+          sourceMaterials: cell.sourceMaterials
+            .filter((m) => (cell.pinnedSources ?? c.sources.pinned).some((p) => p.sourceId === m.sourceId))
+            .map((m) => ({ sourceId: m.sourceId, label: m.label, text: m.text })),
+        }
+      : {}),
     ...(c.curriculum.objectiveBinding ? { classObjective: classObjectiveBlock(c) } : {}),
     ...classSourceBlock(c),
   };

@@ -1146,3 +1146,32 @@ earns typed.
   when `resume` is present; an older client shows its generic error. No
   deployed environment can be paused today, because none is configured to
   generate.
+- **Generated-only starts (CR-E):** in a deployment configured to generate
+  lessons (`llm_required`), two more starts stop serving authored content.
+  None of this applies to today's deployed environments, which are pinned to
+  authored serving and behave as before.
+  - A concept request that has reviewed concept content is answered with a
+    generated lesson for that concept. `concept` on the response then has
+    `bundleId: null`, `reviewStatus: null` and `diagrams: []`; the lesson is
+    an ordinary generated lesson. If it cannot be generated the reply is the
+    existing `503 lesson_generation_unavailable`. A pause answers the existing
+    `503 lesson_generation_paused`.
+  - A lesson start for which no plan can be built answers `200` with
+    `status: "empty_curriculum"` and `stateContext: { reason:
+    "lesson_plan_unavailable", reasonCode: "grade_target_unresolvable",
+    missing: "grade_target", subject }`. Nothing was started. It is not
+    retryable by the learner: the learner's grade has to be set by an adult.
+    An older client shows its generic empty-curriculum state.
+  - `GET /api/learning/lesson-shell/tutors?learnerId=`: per tutor,
+    `readinessV2.inventory` is `generated_eligible` or `certified` (never
+    `authored`), the state is `ready` or `unavailable` (never
+    `practice_only`), and `nextLessonTitle` is the objective's title.
+- **Homework is labelled as the homework stage (CR-E):** a served prepare
+  response now carries `servedStage: "lesson" | "homework_socratic_stage"`.
+  Homework mode is unchanged in every configuration. Its response still has
+  `contentSource: "authored"` and `serveState: "authored"` (closed unions),
+  but it is the typed stage compiled from the learner's own confirmed
+  question, not an authored lesson. Client work: where a surface labels the
+  content source (the adult "Authored lesson" label), read `servedStage`
+  first and do not show that label for `homework_socratic_stage`. The field
+  is absent from an older server.

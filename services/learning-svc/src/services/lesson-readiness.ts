@@ -15,6 +15,24 @@
  *     condition under which `/prepare` must resolve certified → generated
  *     BEFORE returning `empty_curriculum`.
  *
+ * GENERATED-ONLY SERVING (CR-E). Under `scriptMode: "llm_required"` an
+ * authored template is never what `/prepare` serves: every lesson-mode start
+ * is generated for the learner's next objective, or refused with a typed
+ * state. The projection says the same thing:
+ *
+ *   - `inventory` is `certified` or `generated_eligible`, never `authored`;
+ *     it is `none` when there is nothing to generate FOR (no resolvable
+ *     grade target, or no objective and no lesson in the learner's range);
+ *   - a cell `/prepare` would generate for is `ready` (generation runs at
+ *     the start; a failure there is the typed 503). It is never
+ *     `practice_only`: that state describes an authored lesson that does not
+ *     teach the objective, which this mode does not serve;
+ *   - `nextLessonTitle` is the objective's title, never an authored
+ *     template's.
+ *
+ * Under `authored_only` (pending certification) and `llm_preferred`
+ * (development and tests) the projection is unchanged.
+ *
  * Pure: every input is resolved by the caller (DB reads, env, entitlement),
  * so the decision is unit-testable and the two routes share one truth.
  */
@@ -265,8 +283,20 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
       : null;
 
   const generationOn = input.scriptMode !== "authored_only";
-  const inventory: ReadinessV2["inventory"] =
-    boundTemplate || boundBridgeTemplate
+  // CR-E: under llm_required authored templates are not inventory. What
+  // /prepare can do is generate, and only when there is something to
+  // generate FOR: a resolvable grade target, and either the walk's next
+  // objective or (the walk has nothing new) a lesson in the learner's range
+  // whose skill the generated lesson reinforces.
+  const generatedOnly = input.scriptMode === "llm_required";
+  const generatable = generatedOnly && resolvedBand.ok && (target !== null || inBand.length > 0);
+  const inventory: ReadinessV2["inventory"] = generatedOnly
+    ? input.certifiedAvailable
+      ? "certified"
+      : generatable
+        ? "generated_eligible"
+        : "none"
+    : boundTemplate || boundBridgeTemplate
       ? "authored"
       : input.certifiedAvailable
         ? "certified"
@@ -330,6 +360,17 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
     // now, so the hub may not claim anything less than ready (F02: the hub
     // and the serve can never disagree about the same cell).
     state = "ready";
+  } else if (generatedOnly) {
+    // CR-E: the serve authority generates this cell at the start, or has
+    // nothing to generate for. No authored state (bound template,
+    // practice_only) applies.
+    if (generatable || inventory === "certified") {
+      state = "ready";
+    } else {
+      state = "unavailable";
+      reasons.push("no_inventory");
+      if (input.servingDecision?.cellState === "unsupported") reasons.push("model_unqualified");
+    }
   } else if (boundTemplate || boundBridgeTemplate) {
     state = "ready";
   } else if (inventory === "certified") {
@@ -421,7 +462,11 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
           : "none";
   const nextLessonTitle =
     state === "ready"
-      ? (boundTemplate ?? boundBridgeTemplate)?.lesson.title ?? target?.title ?? null
+      ? generatedOnly
+        ? // CR-E: the lesson will be generated for the objective; an authored
+          // template's title is not the title of what is served.
+          (target?.title ?? null)
+        : ((boundTemplate ?? boundBridgeTemplate)?.lesson.title ?? target?.title ?? null)
       : state === "practice_only"
         ? inBand[0]?.lesson.title ?? (practiceForTarget ?? practiceInGrade[0])?.lesson.title ?? null
         : state === "preparing"

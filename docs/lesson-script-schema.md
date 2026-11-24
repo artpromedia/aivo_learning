@@ -118,7 +118,7 @@ sessions interpretable against the schema they were served under.
 Two optional `Step` fields exist only on GENERATED lessons. Both are additive
 (an authored template never carries them, and `lesson-script/1` is unchanged);
 a generated lesson is held to them by the serving gates (`grounding-gates/5`)
-under prompt contract `lesson-shell/2.1.0`, not by `lessonSchema`.
+under prompt contract `lesson-shell/2.2.0`, not by `lessonSchema`.
 
 | Field | Written by | On the wire | Meaning |
 |---|---|---|---|
@@ -204,8 +204,26 @@ force keep sharing cells as before.
 for the `aivo.lesson.v1` model context (`ModelLessonContext.supports`).
 
 A sealed generated-lesson scorecard binds to the prompt version. This context
-shipped under `lesson-shell/2.1.0`; a scorecard sealed against an earlier
-prompt version does not certify it.
+shipped under `lesson-shell/2.1.0`, and reviewed source material for concept
+requests (below) under `lesson-shell/2.2.0`, the current value. A scorecard
+sealed against an earlier prompt version does not certify this build.
+
+## Reviewed source material for a concept request
+
+Under `llm_required` a concept request that has a concept bundle is answered
+with a GENERATED lesson for the concept's target skill. The bundle's own
+lesson template is not served. Its reviewed content is the lesson's source
+material: the essential distinctions, the accurate statement for each known
+misconception and the glossary are sent in
+`curriculum_context.sourceMaterials` (`[{ sourceId, label, text }]`, at most
+12 lines of 200 characters, 1,600 in all;
+`services/learning-svc/src/services/concepts/grounding.ts`), each under the
+bundle's pinned source id. The bundle's digests stay pinned and REQUIRED, so
+the cache key, the stored generation inputs and the grounding receipt name
+exactly the reviewed content the lesson was generated from, and the
+`required_sources` conformance check passes on that citation. The bundle's
+items, choices, answer keys and fresh checks are never sent. Under
+`authored_only` and `llm_preferred` the bundle's own lesson serves as before.
 
 ## Derived contract: the lesson explainer (`lesson-explainer/1`)
 

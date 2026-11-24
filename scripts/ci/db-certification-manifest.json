@@ -1656,7 +1656,7 @@
         },
         {
           "file": "tests/c9-generated-activity-route.integration.test.ts",
-          "minCases": 3
+          "minCases": 5
         },
         {
           "file": "tests/c17-work-evidence.integration.test.ts",
@@ -1753,6 +1753,10 @@
         {
           "file": "tests/journey-server-evidence-export.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "tests/cre-generated-only-starts.integration.test.ts",
+          "minCases": 11
         }
       ]
     },

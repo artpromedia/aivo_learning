@@ -33,7 +33,13 @@
 // every cell re-keys. NOTE FOR CERTIFICATION: no scorecard was sealed against
 // 2.0.0, and any scorecard must be sealed against THIS value; one sealed
 // against an earlier prompt version does not certify this build.
-export const LESSON_PROMPT_VERSION = "lesson-shell/2.1.0";
+// CR-E bumped 2.1.0 → 2.2.0: the curriculum grounding block may now carry
+// reviewed source material (`curriculum_context.sourceMaterials`): under
+// llm_required a concept request is generated from its concept bundle's
+// reviewed distinctions, corrections and glossary instead of being served
+// the bundle's authored lesson. Same note: seal a scorecard against THIS
+// value.
+export const LESSON_PROMPT_VERSION = "lesson-shell/2.2.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson
