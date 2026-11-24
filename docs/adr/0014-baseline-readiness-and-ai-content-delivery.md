@@ -149,6 +149,21 @@ PII. Generated-lesson enablement is bound to a sealed certification scorecard
 version, reusing the agent-certification machinery); breach of
 safety/correctness SLOs rolls back to `authored_only`.
 
+**Amendment (work order C10, product-owner direction).** The target state for
+every environment is `llm_required`: every lesson is generated for the
+learner, or the learner gets an honest typed unavailable state. `authored_only`
+is the pin only while an environment is pending certification, and is logged
+and gated as such. `llm_preferred` remains for local development and tests;
+staging and production refuse to boot with it and the CI pin gate rejects it.
+The last clause above is superseded for an `llm_required` deployment: a breach
+of safety/correctness SLOs **pauses** generated lessons with the kill switch
+(typed 503 `lesson_generation_paused`, no model call, saved sessions
+resumable) and does not switch learners to authored templates. Returning a
+certified environment to the `authored_only` pin is a separate, approved
+configuration change. Each serve also records a serving-decision receipt
+(scope, flag precedence, source, versions) with its provenance. Procedure:
+`docs/runbooks/generated-lesson-pilot.md`.
+
 ## Decision 7 — Brain Clone consumption
 
 Baseline finalization stamps the queued job with the readiness pin

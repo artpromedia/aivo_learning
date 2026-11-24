@@ -421,7 +421,7 @@ import {
   type LessonGenerationFailureReason,
   type LessonServingReceipt,
 } from "../services/lesson-script-generator.js";
-import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe } from "../lib/metrics.js";
+import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe, recordLessonServingRefusal } from "../lib/metrics.js";
 import {
   ensureExplainerForSession,
   explainerAdultRollupForSession,
@@ -436,7 +436,15 @@ import {
 import { scoredLessonServeFor } from "../services/scored-lesson-serve.js";
 import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
 import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesson-explanations.js";
-import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
+import {
+  LESSON_GENERATION_PAUSED_CODE,
+  LESSON_GENERATION_PAUSED_REASON,
+  generationOwnsLessonStart,
+  lessonScriptMode,
+  lessonServingDecision,
+  type LessonScriptMode,
+} from "../services/lesson-script-mode.js";
+import { buildLessonServingDecisionReceipt } from "../services/lesson-serving-receipt.js";
 import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
   alignmentWithGovernedPlacements,
@@ -1226,10 +1234,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
       }),
     );
+    // C10: the per-tutor readiness above is projected from the generation
+    // gate, which a paused deployment holds off. Say so here, so a hub can
+    // show "lessons are paused" instead of offering a lesson /prepare will
+    // refuse with the same code. Absent whenever lessons are being served.
+    const tutorsLessonServing = lessonServingDecision();
     return {
       ...base,
       learnerId,
       readiness: readinessByTutor,
+      ...(tutorsLessonServing.state === "paused"
+        ? { lessonServing: { state: "paused" as const, code: LESSON_GENERATION_PAUSED_CODE, retryable: true } }
+        : {}),
     };
   });
 
@@ -2473,6 +2489,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return s && s.mode === mode && isResumable(s.state, s.lesson, now);
     });
 
+    // Generated-only serving (C10). In a deployment configured for an llm
+    // mode, the incident kill switch PAUSES the lessons generation writes —
+    // it never switches the learner to an authored template. The decision is
+    // taken here, after the saved-session lookup and before anything is
+    // planned: resume stays exactly as it is (a session is pinned to the
+    // version it was served), and only a FRESH start is refused, below. An
+    // explicitly configured authored_only deployment is not paused by the
+    // switch (there is no generation to stop) and serves as before while it
+    // is pending certification.
+    const lessonServing = lessonServingDecision();
+    const freshStartPaused =
+      lessonServing.state === "paused" &&
+      generationOwnsLessonStart({ mode, reviewedConceptLesson: conceptBundle !== null });
+
     // teaching-runtime/v1 (request 5): a requested resume that did not happen.
     let resumeMiss: { requestedSessionId: string; reason: ResumeUnavailableReason } | null = null;
     if (body.resumeSessionId) {
@@ -2654,7 +2684,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           assignmentVersion: s.entry?.assignmentVersion ?? null,
         },
       });
-    } else if (resumable && body.startFresh && !todayOccurrence) {
+    } else if (resumable && body.startFresh && !todayOccurrence && !freshStartPaused) {
       await db
         .update(lessonSessions)
         .set({ status: "ABANDONED" })
@@ -2662,6 +2692,52 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       await logShellEvent(db, {
         sessionId: resumable.id, tenantId, learnerId, tutorSlug,
         eventType: "lesson_abandoned", payload: { reason: "start_fresh" },
+      });
+    }
+
+    if (freshStartPaused) {
+      // Honest, typed and retryable: its own code, distinct from the
+      // "preparing" 503 a generation failure answers. Nothing has been
+      // planned, generated, charged or scored, and no session row exists. A
+      // saved session was offered or resumed above and is untouched here —
+      // including under startFresh, which is why the abandon branch above
+      // does not run while paused; the pointer below lets the client offer it.
+      const saved = resumable ? shellOf(resumable) : null;
+      const refusal = { code: LESSON_GENERATION_PAUSED_CODE, reason: LESSON_GENERATION_PAUSED_REASON };
+      recordLessonServingRefusal({ ...refusal, tutorSlug });
+      learningRouteLog.logger.warn(
+        {
+          event: "lesson_serving_refused",
+          learnerId,
+          tutorSlug,
+          mode,
+          receipt: buildLessonServingDecisionReceipt({
+            decision: lessonServing,
+            tenantId,
+            start: { mode, tutorSlug },
+            refusal,
+          }),
+        },
+        "lesson generation is paused by the kill switch; returning the typed 503 paused state (no authored substitute)",
+      );
+      return reply.code(503).send({
+        error: LESSON_GENERATION_PAUSED_CODE,
+        code: LESSON_GENERATION_PAUSED_CODE,
+        retryable: true,
+        state: "paused",
+        reason: LESSON_GENERATION_PAUSED_REASON,
+        languageState,
+        ...(resumable && saved
+          ? {
+              resume: {
+                sessionId: resumable.id,
+                stepIndex: saved.state.stepIndex,
+                lessonTitle: saved.lesson.title,
+                savedAt: saved.state.pausedAt ?? saved.state.clockAt,
+                assignmentVersion: saved.entry?.assignmentVersion ?? null,
+              },
+            }
+          : {}),
       });
     }
 
@@ -4125,6 +4201,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // llm_required is a promise: no generated script, no lesson —
           // an honest, retryable "preparing" state instead of a silent
           // authored substitution. No session row is created.
+          recordLessonServingRefusal({ code: "lesson_generation_unavailable", reason: generated.reason, tutorSlug });
           learningRouteLog.logger.warn(
             {
               event: "lesson_generation_unavailable",
@@ -4133,6 +4210,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               skillCode,
               reason: generated.reason,
               detail: generated.detail ?? null,
+              receipt: buildLessonServingDecisionReceipt({
+                decision: lessonServing,
+                tenantId,
+                start: { mode, tutorSlug },
+                refusal: { code: "lesson_generation_unavailable", reason: generated.reason },
+              }),
             },
             "llm_required lesson generation failed; returning explicit 503 preparing state",
           );
@@ -5272,7 +5355,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           modelPolicyVersion: provenance.modelPolicyVersion,
           skillId: effectiveSkillCode,
           accessPlanVersion: adaptivePlan ? accessPlanVersionOf(adaptivePlan.accessPlan) : null,
-          qualityGateResult: provenance.qualityGateResult,
+          // C10: the serving-decision receipt rides with the provenance, so
+          // the session stays attributable to the configuration, precedence
+          // and versions it was served under (identifiers and versions only).
+          qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+            lessonServingDecision: buildLessonServingDecisionReceipt({
+              decision: lessonServing,
+              tenantId,
+              start: { mode, tutorSlug },
+              served: {
+                contentSource: provenance.contentSource,
+                fallbackReason: provenance.fallbackReason,
+                promptVersion: provenance.promptVersion,
+                modelPolicyVersion: provenance.modelPolicyVersion,
+                generatedScriptId: provenance.generatedScriptId,
+                template: { id: composed.templateId, version: composed.lessonVersion },
+              },
+            }),
+          }),
           safetyGateResult: provenance.safetyGateResult,
           fallbackReason: provenance.fallbackReason,
           contentGeneratedAt: provenance.contentGeneratedAt,

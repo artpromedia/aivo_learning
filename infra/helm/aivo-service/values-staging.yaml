@@ -73,13 +73,13 @@ env:
   # canary shows stable placements. Only learning-svc reads this flag —
   # harmless for every other chart consumer.
   AIVO_MASTERY_MODEL_ENABLED: "true"
-  # Generated lesson scripts (ADR 0014): this flag is now ONLY a kill switch —
-  # explicitly false forces authored_only; true enables nothing by itself.
-  # Serving mode comes from AIVO_LESSON_SCRIPT_MODE (authored_only |
-  # llm_preferred | llm_required); llm modes REFUSE TO BOOT in staging/prod
-  # without a sealed generated-lesson certification scorecard
-  # (LESSON_SCORECARD_PATH, see learning-svc src/certification/). Until an
-  # eval run seals one, staging serves authored_only with honest provenance.
+  # Generated lesson scripts (ADR 0014): this flag is ONLY a kill switch — an
+  # explicit false stops generation (under llm_required lessons PAUSE with a
+  # typed 503, never an authored substitute); true enables nothing by itself.
+  # Serving mode is AIVO_LESSON_SCRIPT_MODE: authored_only (PENDING
+  # CERTIFICATION — the pin until a sealed generated-lesson scorecard exists)
+  # or llm_required (the TARGET; refuses to boot without that scorecard).
+  # llm_preferred is not deployable. See values-staging-learning-svc.yaml.
   AIVO_FEATURE_GENERATED_LESSONS: "true"
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
   # K12-7 open item A10 — staging mirrors production's draft and fail-closed

@@ -30,8 +30,13 @@
  * LessonCertificationBootError); dev logs and forces
  * AIVO_LESSON_SCRIPT_MODE=authored_only in-process.
  *
- * authored_only needs no scorecard — it is the default and the rollback
- * target for any SLO breach.
+ * A process that generates nothing needs no scorecard: authored_only (a
+ * deployment PENDING CERTIFICATION — the target is llm_required), and an
+ * llm mode held by the kill switch, which serves no fresh lesson at all
+ * (lessonServingDecision().state === "paused"). Releasing the switch is an
+ * env change and a restart, so this gate runs again before anything is
+ * generated. llm_preferred is refused outright in production/staging by
+ * assertLessonScriptModeBoot (the authored fallback is not deployable).
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -253,8 +258,10 @@ export interface LessonBootVerifyResult {
  * The one boot entry point (wired in src/index.ts):
  *   1. validate AIVO_LESSON_SCRIPT_MODE itself (unknown value: prod/staging
  *      throws, dev warns + authored_only);
- *   2. authored_only (incl. kill-switch-forced) → no scorecard required;
- *   3. llm_required / llm_preferred → the sealed-scorecard contract above.
+ *   2. nothing may be generated (authored_only, or an llm mode paused by
+ *      the kill switch) → no scorecard required;
+ *   3. llm_required (and llm_preferred in dev) → the sealed-scorecard
+ *      contract above.
  *      Violation: production/staging throws LessonCertificationBootError;
  *      dev logs and forces AIVO_LESSON_SCRIPT_MODE=authored_only in-process.
  */

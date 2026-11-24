@@ -1,0 +1,24 @@
+{
+  "schema": "aivo.journey-candidate/1",
+  "synthetic": true,
+  "notice": "SYNTHETIC SAMPLE - invented values, not learner, device or release evidence",
+  "candidateId": "SYNTHETIC-generated-lesson-candidate",
+  "commit": "0000000000000000000000000000000000000000",
+  "environment": "SYNTHETIC-candidate-environment",
+  "tenantRef": "2bdd10882afd3b9cc177c15309f7b3dcea6853217069ab986e4b181af2800664",
+  "builds": {
+    "web": "SYNTHETIC-web-build",
+    "ios": null,
+    "android": null
+  },
+  "flags": {
+    "lessonScriptMode": "llm_required",
+    "lessonServingState": "llm_required",
+    "generatedLessonsKillSwitch": false,
+    "lessonPromptVersion": "lesson-shell/1.1.0",
+    "lessonModelPolicyVersion": "lesson-model-policy/1.0.0",
+    "lessonSchemaVersion": "lesson-script/1"
+  },
+  "notBefore": "2026-11-24T00:00:00Z",
+  "maxReceiptAgeHours": 72
+}

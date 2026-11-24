@@ -85,6 +85,22 @@ spec:
             - name: AGENT_IMAGE_DIGEST
               value: {{ required "agentScorecard.enabled requires image.digest (certification binds to the exact image digest; deploy by digest)" .Values.image.digest | quote }}
             {{- end }}
+            {{- /*
+              Generated-lesson certification (learning-svc): the same contract
+              for AIVO_LESSON_SCRIPT_MODE=llm_required. Point boot verification
+              (services/learning-svc/src/certification/verify-lesson-scorecard.ts)
+              at the mounted sealed scorecard and inject the image's OWN digest;
+              the service refuses to start when it is not the exact image the
+              scorecard certifies. The render fails closed without a digest or
+              a Secret name. Off by default: nothing renders unless a values
+              file enables it.
+            */}}
+            {{- if .Values.lessonScorecard.enabled }}
+            - name: LESSON_SCORECARD_PATH
+              value: {{ printf "%s/%s" .Values.lessonScorecard.mountPath .Values.lessonScorecard.fileName | quote }}
+            - name: LESSON_IMAGE_DIGEST
+              value: {{ required "lessonScorecard.enabled requires image.digest (certification binds to the exact image digest; deploy by digest)" .Values.image.digest | quote }}
+            {{- end }}
           {{- if or .Values.envFrom .Values.externalSecrets.enabled }}
           envFrom:
             {{- if .Values.externalSecrets.enabled }}
@@ -147,7 +163,7 @@ spec:
           {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if or .Values.volumeMounts .Values.agentScorecard.enabled }}
+          {{- if or .Values.volumeMounts .Values.agentScorecard.enabled .Values.lessonScorecard.enabled }}
           volumeMounts:
             {{- with .Values.volumeMounts }}
             {{- toYaml . | nindent 12 }}
@@ -158,11 +174,17 @@ spec:
               mountPath: {{ .Values.agentScorecard.mountPath }}
               readOnly: true
             {{- end }}
+            {{- if .Values.lessonScorecard.enabled }}
+            # Sealed generated-lesson certification scorecard (read-only Secret mount).
+            - name: lesson-scorecard
+              mountPath: {{ .Values.lessonScorecard.mountPath }}
+              readOnly: true
+            {{- end }}
           {{- end }}
         {{- if .Values.sidecars }}
         {{- toYaml .Values.sidecars | nindent 8 }}
         {{- end }}
-      {{- if or .Values.volumes .Values.agentScorecard.enabled }}
+      {{- if or .Values.volumes .Values.agentScorecard.enabled .Values.lessonScorecard.enabled }}
       volumes:
         {{- with .Values.volumes }}
         {{- toYaml . | nindent 8 }}
@@ -176,6 +198,18 @@ spec:
             items:
               - key: {{ .Values.agentScorecard.fileName }}
                 path: {{ .Values.agentScorecard.fileName }}
+        {{- end }}
+        {{- if .Values.lessonScorecard.enabled }}
+        # An operator creates this Secret from the sealed, verified scorecard
+        # of a real generated-lesson eval run
+        # (docs/runbooks/generated-lesson-pilot.md). A missing Secret keeps
+        # the pod from starting; it never starts uncertified.
+        - name: lesson-scorecard
+          secret:
+            secretName: {{ required "lessonScorecard.enabled requires lessonScorecard.secretName (Secret created from the sealed generated-lesson scorecard)" .Values.lessonScorecard.secretName }}
+            items:
+              - key: {{ .Values.lessonScorecard.fileName }}
+                path: {{ .Values.lessonScorecard.fileName }}
         {{- end }}
       {{- end }}
       {{- with .Values.nodeSelector }}

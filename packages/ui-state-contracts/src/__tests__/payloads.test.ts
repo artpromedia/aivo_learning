@@ -19,6 +19,7 @@ import {
   FIXTURE_LESSON_COMPLETE_REWARDS,
   FIXTURE_LESSON_SHELL_TUTORS,
   FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER,
+  FIXTURE_PREPARE_LESSON_GENERATION_PAUSED,
   FIXTURE_PREPARE_LESSON_GENERATION_UNAVAILABLE,
   FIXTURE_PREPARE_LESSON_GOAL,
   FIXTURE_PREPARE_OPEN_TOPIC_DAILY_CAP,
@@ -198,25 +199,31 @@ test("prepare: lessonGoal carries all seven keys; kind/role/support sets are clo
   assert.deepEqual(Object.keys(FIXTURE_PREPARE_PLACEMENT_PROBE).sort(), ["reason", "subjectKey", "tutorSlug"]);
 });
 
-test("prepare: the five typed non-ready replies each carry error === code and their HTTP status", () => {
+test("prepare: the typed non-ready replies each carry error === code and their HTTP status", () => {
   const replies = [
     [FIXTURE_PREPARE_UNKNOWN_GRAPH_SKILL, 422],
     [FIXTURE_PREPARE_OPEN_TOPIC_DISABLED, 403],
     [FIXTURE_PREPARE_OPEN_TOPIC_DAILY_CAP, 429],
     [FIXTURE_PREPARE_OPEN_TOPIC_UNAVAILABLE, 503],
     [FIXTURE_PREPARE_LESSON_GENERATION_UNAVAILABLE, 503],
+    [FIXTURE_PREPARE_LESSON_GENERATION_PAUSED, 503],
   ] as const;
   for (const [reply, status] of replies) {
     assert.equal(reply.error, reply.code, reply.code);
     assert.equal(PREPARE_TYPED_REPLY_STATUS[reply.code], status, reply.code);
   }
-  // CLOSED: exactly the five IX01 codes.
+  // CLOSED: the five IX01 codes plus C10's `lesson_generation_paused`.
   assert.deepEqual(
     Object.keys(PREPARE_TYPED_REPLY_STATUS).sort(),
-    ["lesson_generation_unavailable", "open_topic_daily_cap", "open_topic_disabled", "open_topic_unavailable", "unknown_graph_skill"],
+    ["lesson_generation_paused", "lesson_generation_unavailable", "open_topic_daily_cap", "open_topic_disabled", "open_topic_unavailable", "unknown_graph_skill"],
   );
   // The 503 generation reply is the explicit "preparing" state.
   assert.equal(FIXTURE_PREPARE_LESSON_GENERATION_UNAVAILABLE.state, "preparing");
+  // C10: the pause is its own code and state — never confused with preparing,
+  // and never a lesson.
+  assert.equal(FIXTURE_PREPARE_LESSON_GENERATION_PAUSED.state, "paused");
+  assert.notEqual(FIXTURE_PREPARE_LESSON_GENERATION_PAUSED.code, FIXTURE_PREPARE_LESSON_GENERATION_UNAVAILABLE.code);
+  assert.equal("lesson" in FIXTURE_PREPARE_LESSON_GENERATION_PAUSED, false);
   assert.equal(typeof FIXTURE_PREPARE_OPEN_TOPIC_DAILY_CAP.cap, "number");
 });
 

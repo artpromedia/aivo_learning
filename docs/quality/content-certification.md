@@ -192,9 +192,15 @@ against the new digest and mount the new scorecard.
 
 Certification gates the *entry* into llm modes; rollback needs no scorecard:
 
-* **Lessons** — set `AIVO_LESSON_SCRIPT_MODE=authored_only` (or flip the
-  `AIVO_FEATURE_GENERATED_LESSONS` kill switch). Authored templates serve;
-  any SLO breach of the safety/correctness gates rolls back here first.
+* **Lessons** — the target mode is `llm_required`, and an incident under it
+  is **paused**, not served from authored templates: engage the kill switch
+  (`AIVO_KILL_GENERATED_LESSONS=true`, or `AIVO_FEATURE_GENERATED_LESSONS`
+  falsy). Fresh lessons answer the typed 503 `lesson_generation_paused`, no
+  model traffic is sent, and saved sessions stay resumable. `authored_only`
+  is the pin only while an environment is pending certification; returning a
+  certified environment to it is a separate, approved configuration change
+  (`docs/runbooks/generated-lesson-pilot.md`). `llm_preferred` is not
+  deployable to staging or production.
 * **Baseline** — set `AIVO_BASELINE_ITEM_MODE=reviewed_bank`. The frozen
   reviewed bank's own surface serves deterministically.
 

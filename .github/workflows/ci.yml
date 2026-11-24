@@ -260,17 +260,30 @@ jobs:
           node scripts/ci/check-agent-enabled-tutors-scorecard.mjs --config-only
           node --test scripts/ci/__tests__/check-agent-enabled-tutors-scorecard.test.mjs
 
-      # D11: learning-svc production pods do not mount aivo-enterprise-flags,
-      # so AIVO_LESSON_SCRIPT_MODE must be pinned explicitly in
-      # values-production-learning-svc.yaml — and must be authored_only —
-      # rather than silently resolving to the code default.
-      # K12-7 A5: the same rule for assessment-svc's AIVO_BASELINE_ITEM_MODE.
+      # D11/C10: AIVO_LESSON_SCRIPT_MODE must be pinned explicitly in
+      # values-<env>-learning-svc.yaml for staging AND production, rather
+      # than silently resolving to the code default, and may be exactly
+      # authored_only (the current pin: pending certification, target
+      # llm_required) or llm_required with the sealed-scorecard wiring in the
+      # same file. llm_preferred (authored fallback) is rejected.
+      # K12-7 A5: the pin rule for assessment-svc's AIVO_BASELINE_ITEM_MODE.
       - name: learning-svc lesson-mode and assessment-svc item-mode pin gates
         run: |
           node scripts/ci/check-learning-svc-lesson-mode.mjs
           node --test scripts/ci/__tests__/check-learning-svc-lesson-mode.test.mjs
           node scripts/ci/check-assessment-svc-item-mode.mjs
           node --test scripts/ci/__tests__/check-assessment-svc-item-mode.test.mjs
+
+      # C10: the rendered learning-svc Deployment, run through the service's
+      # own mode and certification resolvers. Shared staging and production
+      # still render authored_only and boot; the generated-lesson candidate
+      # overlay renders llm_required with the sealed-scorecard mount, refuses
+      # to boot without a sealed scorecard, and pauses (never serves
+      # authored) under the kill switch. Helm is required here, not skipped.
+      - name: learning-svc lesson-mode rendered-deployment and boot contract
+        env:
+          AIVO_REQUIRE_HELM_RENDER: "1"
+        run: pnpm --filter @aivo/learning-svc exec tsx --test tests/lesson-mode-rendered-helm.test.ts
 
       # Deployed pods run with a read-only root filesystem. A storage helper
       # that falls back to a directory under the application path therefore

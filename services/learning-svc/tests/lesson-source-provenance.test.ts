@@ -136,18 +136,21 @@ test("boot verifier rejects llm_required without a scorecard in staging", () => 
       }),
     LessonCertificationBootError,
   );
-  // llm_preferred is equally certification-bound.
+  // C10: llm_preferred is not a deployable learner mode at all — staging and
+  // production refuse it before certification is even consulted (it
+  // substitutes an authored template when generation fails). The full
+  // matrix is in lesson-serving-mode.test.ts.
   assert.throws(
     () =>
       verifyLessonScorecardBoot({
         NODE_ENV: "staging",
         [LESSON_SCRIPT_MODE_ENV]: "llm_preferred",
       }),
-    LessonCertificationBootError,
+    LessonScriptModeBootError,
   );
 });
 
-test("authored_only (incl. kill-switch-forced) never requires a scorecard", () => {
+test("a process that generates nothing (authored_only, or an llm mode paused by the kill switch) never requires a scorecard", () => {
   assert.deepEqual(verifyLessonScorecardBoot({ NODE_ENV: "staging" }), {
     mode: "authored_only", certification: "not-required", errors: [],
   });
@@ -180,7 +183,9 @@ test("a sealed, digest-bound scorecard verifies in staging", () => {
 test("scorecard violations are fatal in staging: tamper, gate failure, digest mismatch, uncertified-local", () => {
   const env = {
     NODE_ENV: "staging",
-    [LESSON_SCRIPT_MODE_ENV]: "llm_preferred",
+    // llm_required: the only llm mode staging/production can be configured
+    // with (C10) — this test is about the scorecard, not the mode.
+    [LESSON_SCRIPT_MODE_ENV]: "llm_required",
     LESSON_SCORECARD_PATH: "/mounted/lesson-scorecard.json",
     LESSON_IMAGE_DIGEST: DIGEST,
   };

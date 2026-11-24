@@ -176,6 +176,8 @@ export const PREPARE_TYPED_REPLY_STATUS = {
   open_topic_daily_cap: 429,
   open_topic_unavailable: 503,
   lesson_generation_unavailable: 503,
+  /** C10: a deployment configured to generate lessons, held by the kill switch. */
+  lesson_generation_paused: 503,
 } as const;
 export type PrepareTypedReplyCode = keyof typeof PREPARE_TYPED_REPLY_STATUS;
 
@@ -217,6 +219,30 @@ export const FIXTURE_PREPARE_LESSON_GENERATION_UNAVAILABLE = {
   retryable: true,
   state: "preparing",
   reason: "generation_failed",
+} as const;
+
+/**
+ * 503 — C10: lesson generation is PAUSED (a deployment configured for an llm
+ * mode with the incident kill switch engaged). Distinct from the "preparing"
+ * 503 above: no generation was attempted, no session row exists, nothing was
+ * charged or scored, and no authored lesson is served in its place. Retryable
+ * later, not immediately. `resume` is present only when the learner has a
+ * saved session for this tutor; resuming it still works while paused.
+ * `languageState` (the usual prepare block) is also present on the wire.
+ */
+export const FIXTURE_PREPARE_LESSON_GENERATION_PAUSED = {
+  error: "lesson_generation_paused",
+  code: "lesson_generation_paused",
+  retryable: true,
+  state: "paused",
+  reason: "generation_paused",
+  resume: {
+    sessionId: "22222222-2222-4222-8222-222222222222",
+    stepIndex: 1,
+    lessonTitle: "Put fractions on a number line",
+    savedAt: "2026-11-24T10:00:00.000Z",
+    assignmentVersion: null,
+  },
 } as const;
 
 /* =========================================================================
@@ -376,6 +402,12 @@ export interface LessonShellTutorsForLearnerPayload extends LessonShellTutorsPay
   learnerId: string;
   /** Keyed by tutor slug — one entry per catalog tutor. */
   readiness: Record<string, TutorReadinessEntry>;
+  /**
+   * C10 (additive, optional): present ONLY while lesson generation is paused.
+   * A fresh lesson prepare then answers 503 `lesson_generation_paused`
+   * whatever the per-tutor readiness says; saved sessions still resume.
+   */
+  lessonServing?: { state: "paused"; code: "lesson_generation_paused"; retryable: true };
 }
 
 /** Frozen by IX01 — GET /api/learning/lesson-shell/tutors (no learnerId). */

@@ -1,17 +1,23 @@
 /**
  * Generated Lessons Resilience & Kill-Switch Contract:
- *   1. `AIVO_KILL_GENERATED_LESSONS` (`isKilled("generatedLessons")`) forces
- *      `authored_only` immediately even when `AIVO_LESSON_SCRIPT_MODE` is set
- *      to `llm_preferred` or `llm_required`.
+ *   1. `AIVO_KILL_GENERATED_LESSONS` (`isKilled("generatedLessons")`) closes
+ *      the generation gate (`lessonScriptMode()` = `authored_only`: nothing
+ *      may be generated) immediately even when `AIVO_LESSON_SCRIPT_MODE` is
+ *      set to `llm_preferred` or `llm_required`. What the learner gets then
+ *      is the `paused` serving state, never an authored lesson (item 4).
  *   2. `AbortSignal.timeout(...)` in `content-generator.ts` aborts hung model
  *      calls cleanly and falls back to certified authored content under
  *      `llm_preferred` (`authored_fallback` + `ai_unreachable`).
  *   3. Answer keys (`choices[].correct`, `answerKey`) are withheld from the
  *      client wire payload before learner submission on `prepare`, `GET`, and
  *      `resume`, while server-side `/answer` grades accurately.
- *   4. Flipping `AIVO_KILL_GENERATED_LESSONS=true` mid-session forces new
- *      prepares to `authored_only` while preserving versioned resume & answer
- *      grading of an already-started generated session.
+ *   4. Flipping `AIVO_KILL_GENERATED_LESSONS=true` mid-session PAUSES new
+ *      prepares in a deployment configured for an llm mode (typed 503
+ *      `lesson_generation_paused`, no model call, no session, no authored
+ *      substitute — C10) while preserving versioned resume & answer grading
+ *      of an already-started generated session.
+ *
+ * The model here is a local stub HTTP server, not a live model.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -34,7 +40,7 @@ const SKIP = dbSuiteSkip();
 // 1. Unit tests — AIVO_KILL_GENERATED_LESSONS & AbortSignal.timeout
 // ---------------------------------------------------------------------------
 
-test("AIVO_KILL_GENERATED_LESSONS forces authored_only regardless of AIVO_LESSON_SCRIPT_MODE or AIVO_FEATURE_GENERATED_LESSONS", () => {
+test("AIVO_KILL_GENERATED_LESSONS closes the generation gate regardless of AIVO_LESSON_SCRIPT_MODE or AIVO_FEATURE_GENERATED_LESSONS", () => {
   assert.equal(GENERATED_LESSONS_KILL_ENV, "AIVO_KILL_GENERATED_LESSONS");
   assert.equal(
     generatedLessonsKillSwitchEngaged({
@@ -335,7 +341,7 @@ test("hung model call aborts via AbortSignal.timeout and falls back cleanly to c
   assert.equal(sessionRow.generatedScriptId, null);
 });
 
-test("answer keys are withheld before submission AND mid-session AIVO_KILL_GENERATED_LESSONS preserves versioned resume while forcing new sessions to authored_only", { skip: SKIP }, async () => {
+test("answer keys are withheld before submission AND mid-session AIVO_KILL_GENERATED_LESSONS preserves versioned resume while pausing new sessions (no authored substitute)", { skip: SKIP }, async () => {
   process.env[LESSON_SCRIPT_MODE_ENV] = "llm_preferred";
   delete process.env[GENERATED_LESSONS_KILL_ENV];
   delete process.env.AI_SVC_GENERATE_TIMEOUT_MS;
@@ -446,7 +452,11 @@ test("answer keys are withheld before submission AND mid-session AIVO_KILL_GENER
   assert.equal(rightAnsRes.statusCode, 200);
   assert.equal(rightAnsRes.json().result, "correct");
 
-  // 4. Meanwhile, a NEW session prepared while AIVO_KILL_GENERATED_LESSONS=true serves authored_only immediately
+  // 4. Meanwhile, a NEW session prepared while AIVO_KILL_GENERATED_LESSONS=true
+  // is PAUSED (C10). This used to assert a 200 authored lesson: the kill
+  // switch over an llm mode no longer switches the learner to an authored
+  // template — the deployment is configured to generate, so the honest
+  // answer is the typed paused state.
   const learner2 = await seedLearner();
   const newPrepRes = await app.inject({
     method: "POST",
@@ -454,17 +464,17 @@ test("answer keys are withheld before submission AND mid-session AIVO_KILL_GENER
     headers: { authorization: `Bearer ${learner2.learnerToken}` },
     payload: { learnerId: learner2.learnerId, tutorSlug: "nova" },
   });
-  assert.equal(newPrepRes.statusCode, 200);
+  assert.equal(newPrepRes.statusCode, 503);
   const newPrepBody = newPrepRes.json();
-  assert.equal(newPrepBody.status, "ready");
+  assert.equal(newPrepBody.code, "lesson_generation_paused");
+  assert.equal(newPrepBody.state, "paused");
+  assert.ok(!newPrepBody.lesson, "no authored lesson may be served while paused");
   assert.equal(aiCalls, callsAtKill, "kill switch must prevent any new model call");
 
   const { eq } = await import("drizzle-orm");
-  const [newRow] = await db
+  const newRows = await db
     .select()
     .from(dbmod.lessonSessions)
-    .where(eq(dbmod.lessonSessions.id, newPrepBody.sessionId));
-  assert.equal(newRow.contentSource, "authored");
-  assert.equal(newRow.generationMode, "authored_only");
-  assert.equal(newRow.generatedScriptId, null);
+    .where(eq(dbmod.lessonSessions.learnerId, learner2.learnerId));
+  assert.equal(newRows.length, 0, "a paused prepare creates no session");
 });

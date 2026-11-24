@@ -194,26 +194,48 @@ Both switches are **env-only + boot-verified** — rollback is an env flip and
 a restart, no deploy, no data change. Every serve remains honestly labeled
 in provenance columns and source events regardless of mode.
 
-### `AIVO_LESSON_SCRIPT_MODE` (learning-svc) — `llm_required | llm_preferred | authored_only`
+### `AIVO_LESSON_SCRIPT_MODE` (learning-svc) — target `llm_required`
 
-- **Certification gate:** llm modes require a sealed generated-lesson
+The target for every environment is `llm_required`: a generated lesson, or
+an honest typed unavailable state — never an authored substitute. The full
+operator procedure (eval, seal, wire, flip, expand, pause, return) is
+[generated-lesson-pilot.md](generated-lesson-pilot.md).
+
+- **Deployable values:** `authored_only` and `llm_required`. `authored_only`
+  is the pin while an environment is **pending certification**; the boot log
+  says so on every start (`lesson serving: authored_only — PENDING
+  CERTIFICATION, target llm_required`). `llm_preferred` (authored fallback)
+  is for local development and tests only: staging and production refuse to
+  boot with it, and the CI gate rejects it.
+- **Certification gate:** `llm_required` requires a sealed generated-lesson
   certification scorecard binding model policy + prompt version + schema
   version + runtime image digest + evaluator version
   (`services/learning-svc/src/certification/verify-lesson-scorecard.ts`).
-  Boot validation (`assertLessonScriptModeBoot`) refuses to boot
+  Boot validation (`assertLessonScriptModeBoot`) also refuses to boot
   production/staging on an unknown mode value; dev warns and runs
   `authored_only`.
-- **Kill switch:** `AIVO_FEATURE_GENERATED_LESSONS` set falsy forces
-  `authored_only` regardless of the mode (it can only force generation OFF).
-- **Rollback (safety/correctness SLO breach or generation outage):**
-  1. Set `AIVO_LESSON_SCRIPT_MODE=authored_only` (or flip the kill switch)
-     and restart learning-svc; the boot log records the effective mode.
-  2. Verify on the dashboard: source-mode mix goes 100 % `authored`;
-     `lesson_generation_failure_total` flatlines (only `flag_off` may tick).
-  3. In-flight sessions are unaffected — provenance was stamped at serve.
+- **Kill switch (pause):** `AIVO_KILL_GENERATED_LESSONS` truthy, or
+  `AIVO_FEATURE_GENERATED_LESSONS` falsy, stops all generation. In an
+  `llm_required` deployment that **pauses** lessons: a fresh start answers
+  503 `lesson_generation_paused` (no model call, no session, nothing charged
+  or scored) and saved sessions stay resumable on the version they were
+  served. It does **not** switch learners to authored templates. Under the
+  `authored_only` pin the switch changes nothing.
+- **Incident under `llm_required` (safety/correctness SLO breach or
+  generation outage):**
+  1. Pause: engage the kill switch and restart learning-svc; the boot log
+     records `lesson serving: PAUSED`.
+  2. Verify on the dashboard: `lesson_generation_total{source_mode="generated"}`
+     stops rising, `lesson_serving_refusal_total{code="lesson_generation_paused"}`
+     rises, and no `authored`/`authored_fallback` serve appears in its place.
+  3. In-flight sessions are unaffected — provenance and the serving-decision
+     receipt were stamped at serve.
   4. Optionally retire bad cached scripts without a deploy:
      `UPDATE generated_lesson_scripts SET status='retired', retired_at=now(),
      retirement_reason='<why>' WHERE ...` — retired rows never serve again.
+  5. Release the switch once the cause is fixed; boot verifies the sealed
+     scorecard again. Moving the pin back to `authored_only` is a separate,
+     approved configuration change, described in the pilot runbook.
 
 ### `AIVO_BASELINE_ITEM_MODE` (assessment-svc) — `llm_required | llm_preferred | reviewed_bank`
 

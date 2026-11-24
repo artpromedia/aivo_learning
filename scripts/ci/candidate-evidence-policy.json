@@ -512,7 +512,8 @@
                 "tests/project-media-hardening.test.ts": 4,
                 "tests/teacher-target-preview-coteacher.test.ts": 1,
                 "tests/g4-objective-packs-and-isolation.integration.test.ts": 3,
-                "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 2
+                "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 2,
+                "tests/lesson-serving-mode.test.ts": 12
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,

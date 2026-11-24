@@ -1,0 +1,154 @@
+/**
+ * Lesson serving-decision receipt (C10): for every lesson this process
+ * serves or refuses, one record of
+ *   - the scope the decision applied to,
+ *   - the flag precedence that was in force and which rule decided,
+ *   - the source the learner got (generated / authored…) or, for a refusal,
+ *     its typed code and reason,
+ *   - the prompt, model-policy, lesson-schema, template and scorer versions.
+ *
+ * It carries identifiers, versions, modes and reason codes ONLY — never the
+ * lesson's words, a learner's answer, a name or a raw tenant/learner id. The
+ * tenant appears as `tenantRef` (sha256 of the tenant id), the same reference
+ * the journey-evidence candidate manifest uses (`aivo.journey-candidate/1`,
+ * scripts/curriculum/journey-evidence.mjs), so receipts can be matched to a
+ * candidate without exporting the id.
+ *
+ * Where it is kept:
+ *   - a SERVED lesson: inside `lesson_sessions.quality_gate_result` under
+ *     `lessonServingDecision`, written with the session row, so an in-flight
+ *     session stays attributable to the configuration and versions it was
+ *     served under whatever the deployment does afterwards;
+ *   - a REFUSED start: no session row exists by contract (a blocked prepare
+ *     creates no session), so the receipt is the structured log event
+ *     `lesson_serving_refused` plus the `lesson_serving_refusal_total`
+ *     counter.
+ *
+ * Scope: the serving mode is selected per PROCESS (env), not per tenant or
+ * cohort — `scope.selection` says so. An isolated candidate is therefore a
+ * separate environment; `AIVO_LESSON_CANDIDATE_ID` only labels its receipts.
+ */
+import { createHash } from "node:crypto";
+import { SCORER_VERSION } from "./domain-scorers.js";
+import {
+  LESSON_CANDIDATE_ID_ENV,
+  LESSON_SERVING_PRECEDENCE,
+  type EnvSource,
+  type LessonServingDecision,
+} from "./lesson-script-mode.js";
+import {
+  LESSON_PROMPT_VERSION,
+  LESSON_SCHEMA_VERSION,
+  MODEL_POLICY_VERSION,
+} from "./lesson-script-versions.js";
+
+export const LESSON_SERVING_DECISION_SCHEMA = "aivo.lesson-serving-decision/1";
+
+const CANDIDATE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@/+-]{0,159}$/;
+
+export interface LessonServingDecisionReceipt {
+  schema: typeof LESSON_SERVING_DECISION_SCHEMA;
+  outcome: "served" | "refused";
+  /** The persisted contentSource of a serve; null for a refusal. */
+  source: string | null;
+  /** The typed refusal; null for a serve. `reason` is a closed reason code. */
+  refusal: { code: string; reason: string } | null;
+  /** An authored_fallback serve's typed reason (development/test only); null otherwise. */
+  fallbackReason: string | null;
+  serving: {
+    state: LessonServingDecision["state"];
+    configuredMode: LessonServingDecision["configuredMode"];
+    configuredSource: LessonServingDecision["configuredSource"];
+    generationMode: LessonServingDecision["generationMode"];
+    killSwitch: LessonServingDecision["killSwitch"];
+    decidedBy: LessonServingDecision["decidedBy"];
+    targetMode: LessonServingDecision["targetMode"];
+    pendingCertification: boolean;
+    /** The full resolution order, first applicable rule wins. */
+    precedence: readonly string[];
+  };
+  scope: {
+    /** The mode is chosen per process, never per tenant or cohort. */
+    selection: "environment";
+    environment: string | null;
+    candidateId: string | null;
+    tenantRef: string;
+    start: { mode: "lesson" | "homework"; tutorSlug: string };
+  };
+  versions: {
+    /** This build's generation prompt / model-policy / lesson-schema pins. */
+    buildPromptVersion: string;
+    buildModelPolicyVersion: string;
+    lessonSchemaVersion: string;
+    scorerVersion: string;
+    /** What the SERVED content was produced under (null for authored and for a refusal). */
+    servedPromptVersion: string | null;
+    servedModelPolicyVersion: string | null;
+    generatedScriptId: string | null;
+    template: { id: string; version: number | string } | null;
+  };
+}
+
+/** sha256 of the tenant id — the journey-evidence `tenantRef`. */
+export function tenantRefOf(tenantId: string): string {
+  return createHash("sha256").update(tenantId).digest("hex");
+}
+
+function candidateIdFrom(env: EnvSource): string | null {
+  const raw = env[LESSON_CANDIDATE_ID_ENV]?.trim();
+  return raw && CANDIDATE_ID_RE.test(raw) ? raw : null;
+}
+
+export function buildLessonServingDecisionReceipt(input: {
+  decision: LessonServingDecision;
+  tenantId: string;
+  start: { mode: "lesson" | "homework"; tutorSlug: string };
+  served?: {
+    contentSource: string;
+    fallbackReason: string | null;
+    promptVersion: string | null;
+    modelPolicyVersion: string | null;
+    generatedScriptId: string | null;
+    template: { id: string; version: number | string } | null;
+  };
+  refusal?: { code: string; reason: string };
+  env?: EnvSource;
+}): LessonServingDecisionReceipt {
+  const env = input.env ?? (process.env as EnvSource);
+  const { decision, served } = input;
+  return {
+    schema: LESSON_SERVING_DECISION_SCHEMA,
+    outcome: served ? "served" : "refused",
+    source: served?.contentSource ?? null,
+    refusal: served ? null : (input.refusal ?? null),
+    fallbackReason: served?.fallbackReason ?? null,
+    serving: {
+      state: decision.state,
+      configuredMode: decision.configuredMode,
+      configuredSource: decision.configuredSource,
+      generationMode: decision.generationMode,
+      killSwitch: decision.killSwitch,
+      decidedBy: decision.decidedBy,
+      targetMode: decision.targetMode,
+      pendingCertification: decision.pendingCertification,
+      precedence: LESSON_SERVING_PRECEDENCE,
+    },
+    scope: {
+      selection: "environment",
+      environment: env.ENV ?? env.NODE_ENV ?? null,
+      candidateId: candidateIdFrom(env),
+      tenantRef: tenantRefOf(input.tenantId),
+      start: input.start,
+    },
+    versions: {
+      buildPromptVersion: LESSON_PROMPT_VERSION,
+      buildModelPolicyVersion: MODEL_POLICY_VERSION,
+      lessonSchemaVersion: LESSON_SCHEMA_VERSION,
+      scorerVersion: SCORER_VERSION,
+      servedPromptVersion: served?.promptVersion ?? null,
+      servedModelPolicyVersion: served?.modelPolicyVersion ?? null,
+      generatedScriptId: served?.generatedScriptId ?? null,
+      template: served?.template ?? null,
+    },
+  };
+}

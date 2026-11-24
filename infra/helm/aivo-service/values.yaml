@@ -240,6 +240,24 @@ agentScorecard:
   fileName: agent-eval-scorecard.json
   mountPath: /etc/aivo/agent-certification
 
+# Generated-lesson certification (learning-svc only; ADR 0014 Decision 6).
+# Required by AIVO_LESSON_SCRIPT_MODE=llm_required: when enabled the chart
+# mounts the sealed generated-lesson scorecard Secret read-only and injects
+# LESSON_SCORECARD_PATH plus LESSON_IMAGE_DIGEST (= image.digest), which
+# services/learning-svc/src/certification/verify-lesson-scorecard.ts checks at
+# boot against the scorecard's imageDigest, prompt version, model policy and
+# lesson schema version. Disabled by default: a deployment pinned to
+# authored_only (pending certification) needs none of it. The Secret is
+# created by an operator from a real, verified eval run — never generated,
+# edited or committed by hand (docs/runbooks/generated-lesson-pilot.md).
+lessonScorecard:
+  enabled: false
+  # Name of the Secret holding the sealed scorecard.
+  secretName: ""
+  # Key inside the Secret / filename inside the mount.
+  fileName: generated-lesson-scorecard.json
+  mountPath: /etc/aivo/lesson-certification
+
 # Volume mounts
 volumeMounts:
   - name: tmp

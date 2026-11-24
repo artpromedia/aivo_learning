@@ -24,6 +24,7 @@ import {
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { verifyLessonScorecardBoot } from "./certification/verify-lesson-scorecard.js";
+import { describeLessonServing, lessonServingDecision } from "./services/lesson-script-mode.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
 import { registerSessionCoviewStreamRoutes } from "./routes/session-coview-stream.js";
@@ -378,6 +379,10 @@ async function start() {
   logger.info(
     `lesson script mode: ${lessonBoot.mode} (certification: ${lessonBoot.certification})`,
   );
+  // What a learner gets, stated every boot: authored_only is "pending
+  // certification, target llm_required" and a kill switch over an llm mode
+  // is "paused" — neither is logged as an ordinary steady state.
+  logger.info(describeLessonServing(lessonServingDecision(process.env)));
 
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "learning-svc", app, beforeExit: () => app.close() });

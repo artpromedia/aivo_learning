@@ -57,11 +57,11 @@ metadata:
 #     to the exact running image digests (docs/quality/agent-certification.md).
 #     Remove this key to roll back.
 #   - GENERATED_LESSONS: OFF. Back-compat KILL SWITCH for the lesson
-#     script pipeline: an explicit false forces AIVO_LESSON_SCRIPT_MODE to
-#     authored_only regardless of the mode value (one flip stops all
-#     generation; it never turns an llm mode on by itself). The real
-#     enablement mechanism is AIVO_LESSON_SCRIPT_MODE below, which is
-#     certification-gated at boot.
+#     script pipeline: an explicit false stops all generation (it never
+#     turns an llm mode on by itself). Under a configured llm mode that
+#     PAUSES lessons (typed 503, no authored substitute); under the
+#     authored_only pin it changes nothing. Enablement is
+#     AIVO_LESSON_SCRIPT_MODE below, certification-gated at boot.
 #   - MONITOR_AGENTIC_MODE: OFF. Scorecard-held: the agentic Main Brain
 #     monitor stays off (and shadow-limited even when on) until a passing
 #     production scorecard for monitor-agent@<version> lands in
@@ -95,21 +95,21 @@ data:
   # a kill-switch for the dev/test held-for-calibration pool only, which
   # additionally needs AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL=true.
   AIVO_FEATURE_BASELINE_LLM_PERSONALIZATION: "true"
-  # Back-compat kill switch for LLM lesson scripts: an explicit false forces
-  # AIVO_LESSON_SCRIPT_MODE to authored_only regardless of the mode value.
-  # It never enables generation by itself: AIVO_LESSON_SCRIPT_MODE (below)
-  # is the enablement mechanism, and IT is certification-gated at boot.
+  # Back-compat kill switch for LLM lesson scripts: an explicit false stops
+  # generation. Under llm_required that PAUSES lessons (503
+  # lesson_generation_paused, no authored substitute). It never enables
+  # generation: AIVO_LESSON_SCRIPT_MODE (below) does, certification-gated.
   AIVO_FEATURE_GENERATED_LESSONS: "false"
-  # LLM Lesson Shell source mode (ADR 0014 Decision 6):
-  # authored_only | llm_preferred | llm_required. Cert-gated: learning-svc
-  # REFUSES TO BOOT in production/staging under an llm mode unless a sealed
-  # generated-lesson scorecard (docs/quality/generated-lesson-scorecard.
-  # schema.json) is mounted (LESSON_SCORECARD_PATH) and bound to the exact
-  # running image digest (LESSON_IMAGE_DIGEST), prompt version, and model
-  # policy. NO certified scorecard exists yet, no live generated-lesson
-  # eval has run, so production stays authored_only until a real eval run
-  # seals one (verify with pnpm lesson:eval:verify). Do not flip this by
-  # hand; a breach of safety/correctness SLOs rolls back to authored_only.
+  # LLM Lesson Shell source mode (ADR 0014 Decision 6). TARGET: llm_required
+  # (every lesson generated, or an honest typed unavailable state).
+  # Deployable values: authored_only | llm_required (llm_preferred is dev/test
+  # only). Cert-gated: learning-svc REFUSES TO BOOT in production/staging
+  # under llm_required unless a sealed generated-lesson scorecard is mounted
+  # (LESSON_SCORECARD_PATH) and bound to the running image digest
+  # (LESSON_IMAGE_DIGEST), prompt version and model policy. NO sealed
+  # scorecard exists yet and no live eval has run, so authored_only is the
+  # pin while PENDING CERTIFICATION. Do not flip by hand; an incident under
+  # llm_required is paused with the kill switch above, not served authored.
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
   # LLM baseline item PRESENTATION mode (ADR 0014 Decision 5):
   # reviewed_bank | llm_preferred | llm_required. Cert-gated: assessment-svc

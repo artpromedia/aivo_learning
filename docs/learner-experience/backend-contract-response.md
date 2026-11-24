@@ -704,3 +704,22 @@ them as a requirement.
   post any of them.
 - **Input mode:** both clients send `inputMode: "tap"` for every domain
   response. Send the real mode (aac, switch, type); the receipt echoes it.
+- **Lessons paused (C10):** in a deployment configured to generate lessons,
+  the incident kill switch pauses them instead of serving an authored
+  template. `POST /api/learning/lesson-shell/prepare` for a fresh lesson then
+  answers `503` with `{ error: "lesson_generation_paused", code:
+  "lesson_generation_paused", retryable: true, state: "paused", reason:
+  "generation_paused", languageState }`, plus `resume: { sessionId,
+  stepIndex, lessonTitle, savedAt, assignmentVersion }` when the learner has a
+  saved session for that tutor. Nothing was started, charged or scored.
+  Resuming a saved session (`resumeSessionId`) still returns `200` with the
+  saved lesson. While paused, `GET /api/learning/lesson-shell/tutors?learnerId=`
+  adds `lessonServing: { state: "paused", code: "lesson_generation_paused",
+  retryable: true }`; the field is absent otherwise. This is a different code
+  from the existing `lesson_generation_unavailable` (`state: "preparing"`).
+  Both are in `PREPARE_TYPED_REPLY_STATUS` with fixtures
+  (`FIXTURE_PREPARE_LESSON_GENERATION_PAUSED`). Client work: show a calm
+  "lessons are paused, your saved work is safe" state with the resume action
+  when `resume` is present; an older client shows its generic error. No
+  deployed environment can be paused today, because none is configured to
+  generate.

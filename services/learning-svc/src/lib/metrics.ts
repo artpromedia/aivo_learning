@@ -17,6 +17,7 @@
  *     (flag_off / quality_gate_failed / invalid_json / schema_invalid /
  *     ai_unreachable / cached_invalid);
  *   - every authored_fallback serve, by its typed reason;
+ *   - every start refused with a typed 503 (paused / generation unavailable);
  *   - wall-clock latency of one ai-svc generation attempt (cache hits are
  *     not generation attempts and record nothing).
  *
@@ -87,6 +88,25 @@ const contentVariantRefusalsTotal = createCounter("content_variant_refusals_tota
 
 export function recordContentVariantRefusal(tutorSlug: string): void {
   contentVariantRefusalsTotal.increment(1, { tutor: tutorSlug });
+}
+
+/**
+ * C10 — a lesson start that was refused with a typed 503 instead of being
+ * served: `lesson_generation_paused` (a configured llm mode held by the kill
+ * switch) or `lesson_generation_unavailable` (llm_required and generation
+ * failed). Neither ever serves an authored substitute, so both are
+ * learner-visible unavailability and are counted separately from serves.
+ * `reason` is a closed code (generation_paused, or the typed generation
+ * failure reason).
+ */
+const lessonServingRefusalTotal = createCounter("lesson_serving_refusal_total", [
+  "code",
+  "reason",
+  "tutor",
+]);
+
+export function recordLessonServingRefusal(args: { code: string; reason: string; tutorSlug: string }): void {
+  lessonServingRefusalTotal.increment(1, { code: args.code, reason: args.reason, tutor: args.tutorSlug });
 }
 
 /** Count one typed generation failure (gate = the typed failure reason). */

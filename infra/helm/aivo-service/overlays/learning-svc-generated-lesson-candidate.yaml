@@ -1,0 +1,84 @@
+# =============================================================================
+# learning-svc — GENERATED-LESSON CANDIDATE overlay (C10)
+# =============================================================================
+# CANDIDATE ONLY. This file is NOT referenced by any deploy workflow and
+# matches none of the `values-<env>[-<service>].yaml` names CI or
+# scripts/deploy/deploy-from-manifest.sh read. It never reaches shared staging
+# or production by itself: an authorized operator applies it by hand, to a
+# SEPARATE candidate namespace, following docs/runbooks/generated-lesson-pilot.md.
+#
+# What it is: the target serving state — AIVO_LESSON_SCRIPT_MODE=llm_required
+# (a generated lesson, or an honest typed "not available right now"; never an
+# authored substitute) — for one isolated candidate environment, so the
+# generated path can be exercised and evidenced before the shared pins move.
+#
+# Layering (later files win per key; `env` is a map and deep-merges):
+#   values.yaml → values-staging.yaml → values-staging-learning-svc.yaml
+#     → THIS FILE
+#   helm upgrade --install learning-svc infra/helm/aivo-service \
+#     -n <candidate-namespace> \
+#     -f infra/helm/aivo-service/values-staging.yaml \
+#     -f infra/helm/aivo-service/values-staging-learning-svc.yaml \
+#     -f infra/helm/aivo-service/overlays/learning-svc-generated-lesson-candidate.yaml \
+#     --set serviceName=learning-svc \
+#     --set image.repository=<registry>/aivo-learning-svc \
+#     --set image.digest=sha256:<the digest the scorecard certifies> \
+#     --set env.AIVO_LESSON_CANDIDATE_ID=<candidate id> \
+#     --set env.PROJECT_MEDIA_S3_BUCKET=<candidate bucket> \
+#     --set env.EXPLAINER_MEDIA_S3_BUCKET=<candidate bucket>
+#
+# ISOLATION. learning-svc selects its lesson mode per PROCESS (environment
+# variables). There is no tenant- or cohort-scoped selector for it, so a
+# cohort cannot be carved out of shared staging or production: the candidate
+# is its own namespace, with its own database and credentials
+# (aivo-common-env), its own service URLs (aivo-svc-urls), its own copy of
+# aivo-enterprise-flags, its own media buckets (the two --set lines above —
+# without them the pods would inherit staging's bucket names), and only the
+# fixture tenants signed into it. "Staged expansion" is therefore by
+# environment: this candidate → the shared staging pin → the production pin.
+#
+# THE CERTIFICATION GATE IS NOT RELAXED. The base files set NODE_ENV=staging,
+# so learning-svc refuses to boot here unless the Secret named below holds a
+# sealed scorecard whose imageDigest equals image.digest and whose prompt,
+# model-policy and lesson-schema versions equal this build's
+# (services/learning-svc/src/certification/verify-lesson-scorecard.ts). That
+# scorecard comes only from a real eval run against the real model; it is
+# never written, edited or committed by hand. Until it exists this overlay
+# cannot start a pod — which is the intended state.
+#
+# FLAG PRECEDENCE, stated here rather than inherited (a container `env` entry
+# beats any envFrom copy of the same key; the mounted aivo-enterprise-flags
+# ConfigMap declares AIVO_FEATURE_GENERATED_LESSONS="false", which would
+# otherwise hold this deployment paused):
+#   1. AIVO_KILL_GENERATED_LESSONS truthy          → PAUSED
+#   2. AIVO_FEATURE_GENERATED_LESSONS falsy         → PAUSED
+#   3. AIVO_LESSON_SCRIPT_MODE                      → llm_required
+# PAUSED means: fresh lessons answer 503 `lesson_generation_paused`, no model
+# call, no session, nothing charged or scored, no authored lesson; saved
+# sessions stay resumable on the version they were served.
+#
+# KILL SWITCH (pause), without touching the mode or the scorecard:
+#   helm upgrade ... (same command) --set-string env.AIVO_KILL_GENERATED_LESSONS=true
+# RELEASE: the same command without that flag. Both are a rollout; on release
+# the boot gate verifies the scorecard again.
+# =============================================================================
+
+env:
+  # The target mode. `llm_preferred` (authored fallback) is not deployable:
+  # learning-svc refuses to boot with it in staging/production.
+  AIVO_LESSON_SCRIPT_MODE: "llm_required"
+  # Explicit, so the ConfigMap's "false" cannot silently pause the candidate.
+  AIVO_FEATURE_GENERATED_LESSONS: "true"
+  # The incident switch, stated in its released position. Set "true" to pause.
+  AIVO_KILL_GENERATED_LESSONS: "false"
+  # Label written on every serving receipt of this environment. It selects
+  # nothing. Override per candidate with --set env.AIVO_LESSON_CANDIDATE_ID.
+  AIVO_LESSON_CANDIDATE_ID: "generated-lesson-candidate"
+
+# Sealed generated-lesson scorecard: the chart mounts the Secret read-only and
+# injects LESSON_SCORECARD_PATH and LESSON_IMAGE_DIGEST (= image.digest).
+# The operator creates the Secret from the VERIFIED sealed scorecard
+# (runbook step 3). A missing Secret keeps the pod from starting.
+lessonScorecard:
+  enabled: true
+  secretName: lesson-eval-scorecard

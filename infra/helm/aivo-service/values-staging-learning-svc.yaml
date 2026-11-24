@@ -4,7 +4,7 @@
 # Mirrors values-production-learning-svc.yaml: mounts aivo-enterprise-flags so
 # E1-E5, task-support, teaching-programs, explainers, whole-learner health/SEL,
 # and holiday-plans resolve from the canonical ConfigMap + tenant overrides,
-# keeps AIVO_LESSON_SCRIPT_MODE stated explicitly, and wires durable S3 buckets.
+# states AIVO_LESSON_SCRIPT_MODE (pin notes at END OF FILE), wires S3 buckets.
 # =============================================================================
 
 envFrom:
@@ -45,3 +45,27 @@ resources:
     memory: "1536Mi"
   requests:
     memory: "1280Mi"
+
+# -----------------------------------------------------------------------------
+# AIVO_LESSON_SCRIPT_MODE above is "authored_only" because staging is PENDING
+# CERTIFICATION. It is not the steady state. TARGET: "llm_required" — every
+# lesson generated for the learner (learning profile, and IEP goals where the
+# learner has them), or an honest typed unavailable state; never an authored
+# substitute. Before the pin moves (exact commands:
+# docs/runbooks/generated-lesson-pilot.md):
+#   1. A real generated-lesson eval runs against the real model for the exact
+#      learning-svc image digest being released and seals a scorecard
+#      (pnpm lesson:eval with SEAL=1). No sealed scorecard exists today.
+#   2. pnpm lesson:eval:verify accepts it and the named reviewers sign off.
+#   3. The sealed scorecard is published as a Secret, and THIS file gains
+#        lessonScorecard: { enabled: true, secretName: <that Secret> }
+#      and states AIVO_FEATURE_GENERATED_LESSONS in `env` (the mounted
+#      ConfigMap declares it "false", which would deploy the service paused).
+#   4. The isolated candidate (overlays/learning-svc-generated-lesson-
+#      candidate.yaml) has passed its journey evidence.
+# The pin and that wiring change in ONE edit: the CI gate
+# scripts/ci/check-learning-svc-lesson-mode.mjs rejects llm_required without
+# the wiring (the pods would refuse to boot) and rejects llm_preferred always.
+# Under llm_required an incident is PAUSED with the kill switch
+# (503 lesson_generation_paused, no authored substitute); it is not answered
+# by serving authored templates.

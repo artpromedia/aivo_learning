@@ -134,8 +134,34 @@ spec:
               minutes. Under AIVO_LESSON_SCRIPT_MODE=llm_required learners receive the
               explicit 503 "preparing" state (never a silent authored substitution) — an
               outage here is learner-visible downtime. Check ai-svc health, then decide:
-              ride it out, flip to llm_preferred (labeled authored_fallback serves), or
-              roll back to authored_only per the runbook's mode-rollback procedure.
+              ride it out, or PAUSE with the kill switch
+              (AIVO_KILL_GENERATED_LESSONS=true): fresh lessons then answer the typed 503
+              lesson_generation_paused, no model traffic is sent, and saved sessions stay
+              resumable. An llm_required deployment is NOT switched to authored
+              templates: llm_preferred is not deployable, and moving the pin back to
+              authored_only is a separate, approved configuration change
+              (docs/runbooks/generated-lesson-pilot.md, "Return to the previous state").
+            runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
+
+        - alert: LessonGenerationPaused
+          expr: |
+            sum(rate(lesson_serving_refusal_total{code="lesson_generation_paused"}[5m])) > 0
+          for: 5m
+          labels:
+            severity: ops
+            team: learning-svc
+          annotations:
+            summary: "Lesson generation is paused — fresh lessons are answering 503"
+            description: |
+              learning-svc is configured for llm_required and a kill switch
+              (AIVO_KILL_GENERATED_LESSONS or AIVO_FEATURE_GENERATED_LESSONS=false) is
+              engaged, so every fresh lesson start is refused with the typed 503
+              lesson_generation_paused. This is the intended pause state — no authored
+              substitute, no model call, saved sessions resumable — but it is
+              learner-visible unavailability and must not be left on by accident (the
+              aivo-enterprise-flags ConfigMap declares the flag "false"; an llm_required
+              values file must state it). Confirm the pause is deliberate, and release it
+              per docs/runbooks/generated-lesson-pilot.md once the cause is fixed.
             runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
 
         - alert: ItemGenerationOutageUnderLlmRequired
@@ -189,11 +215,13 @@ spec:
           annotations:
             summary: "More than 20 % of lesson serves are authored fallbacks"
             description: |
-              Under llm_preferred a persistent fallback share this high means generation
-              is quietly degraded (every fallback is labeled + evented, but learners are
-              no longer getting leveled scripts). Break the share down by reason
-              (lesson_authored_fallback_total) — ai_unreachable points at ai-svc,
-              schema_invalid/invalid_json at a prompt or schema drift.
+              authored_fallback serves exist only under llm_preferred, which is a
+              development/test mode: staging and production refuse to boot with it, so
+              in those environments ANY authored_fallback serve is a configuration
+              defect to chase, not a degradation to tolerate. Where the mode is in use,
+              break the share down by reason (lesson_authored_fallback_total) —
+              ai_unreachable points at ai-svc, schema_invalid/invalid_json at a prompt
+              or schema drift.
             runbook_url: "https://docs.aivolms.com/runbooks/baseline-readiness-operations"
 
         - alert: ItemReviewedBankFallbackRateHigh
