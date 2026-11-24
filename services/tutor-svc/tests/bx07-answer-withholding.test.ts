@@ -329,12 +329,27 @@ describe("BX07 homework helper", () => {
     assert.ok(!res.json().response.toLowerCase().includes("whale"));
   });
 
-  test("a learner confirming their own correct answer is not a leak", async () => {
+  test("a learner's own correct answer: answer-withholding/1 passes the confirmation; the release decision does not repeat the result", async () => {
     await boot();
     aiReply = "Yes — 42 is right! How did you figure it out?";
     const res = await send({ message: "I got 42", currentProblemNumber: 1 });
+    // answer-withholding/1 is unchanged: confirming an answer the child
+    // offered is not a leak under it.
     assert.equal(res.json().answerWithholding.outcome, "pass");
-    assert.equal(res.json().response, aiReply);
+    // C3 (homework-release/1) deliberately changes what is SERVED: the
+    // helper does not state the result, including one the learner offered
+    // (the coaching contract: "ask how they can check it"). The review
+    // rung's reviewed line is served instead.
+    assert.equal(res.json().response, LADDER_LINES.en.review_chat);
+    assert.equal(res.json().release.verdict, "neutral_cue");
+    assert.equal(res.json().policyEnforcedBy, "homework-release/1");
+    assert.ok(!res.json().response.includes("42"));
+
+    // A confirmation that does not restate the result is served.
+    aiReply = "Nice work. How could you check it another way?";
+    const kept = await send({ message: "I got 42", currentProblemNumber: 1 });
+    assert.equal(kept.json().response, aiReply);
+    assert.equal(kept.json().release.verdict, "released");
   });
 
   test("expected_answer never appears in upload, assignment GET, session start or session state responses", async () => {
@@ -395,7 +410,10 @@ describe("BX07 homework helper", () => {
         return m ? Number(m[1]) : 0;
       };
       assert.equal(count(after, "block") - count(before, "block"), 3);
-      assert.equal(count(after, "pass") - count(before, "pass"), 1);
+      // C3: the row's own hint line (`scaffolding`, problem 1) is judged too
+      // — it passes and is kept — beside problem 2's teaching guide.
+      assert.equal(count(after, "pass") - count(before, "pass"), 2);
+      assert.equal(stored[0].scaffolding, "Think of 6 groups of 7.");
     } finally {
       adaptProblems = null;
     }

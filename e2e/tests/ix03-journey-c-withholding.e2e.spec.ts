@@ -131,6 +131,9 @@ const HOMEWORK_OPTIONAL = [
   "integrityGated", "policyEnforcedBy", "usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted",
   "coaching.action.action", "coaching.action.item_id", "coaching.action.work_ref",
   "coaching.action.feedback", "coaching.action.question", "coaching.action.example_ref",
+  // C3: a served parallel_example action carries its example only as a
+  // verified payload; every other reply carries no `coaching.example`.
+  "coaching.example", "coaching.example.exampleId", "coaching.example.text", "coaching.example.disclosureVerified",
 ];
 const CHAT_OPTIONAL = ["usage", "usage.remainingSeconds", "usage.warningLevel", "usage.exhausted"];
 

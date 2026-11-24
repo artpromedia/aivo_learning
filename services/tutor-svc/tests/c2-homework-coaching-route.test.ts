@@ -209,7 +209,10 @@ describe("C2 homework coaching contract — route (stubbed ai-svc)", () => {
     const res = await send({ message: "I still don't get it", currentProblemNumber: 1 });
     assert.equal(res.statusCode, 200, res.body);
     const sent = chatBodies[0];
-    assert.deepEqual(Object.keys(sent.coaching).sort(), ["approved_examples", "hint_ceiling", "item_id", "permitted_work_ids", "response_mode"]);
+    // C3 adds `displayed_hints` (the helper's earlier lines on this item,
+    // each with the learner turn it answered) whenever there are any.
+    assert.deepEqual(Object.keys(sent.coaching).sort(), ["approved_examples", "displayed_hints", "hint_ceiling", "item_id", "permitted_work_ids", "response_mode"]);
+    assert.deepEqual(sent.coaching.displayed_hints, [{ text: "What is the problem asking?", learner_text: "help" }]);
     assert.equal(sent.coaching.item_id, ITEM_ID);
     assert.match(sent.coaching.item_id, new RegExp(`^hw:${ASSIGNMENT}:1:[0-9a-f]{12}$`));
     // The hint ceiling IS the server-derived rung (one prior hint → prompt).

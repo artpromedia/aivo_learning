@@ -5,7 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -65,6 +65,12 @@ from ..services.homework_presentation import (
     derive_step_contract,
     homework_access_plan,
     render_step_contract,
+)
+from ..services.homework_release import (
+    MAX_DISPLAYED_HINT_CHARS,
+    MAX_DISPLAYED_HINTS,
+    DisplayedHint,
+    cumulative_codes,
 )
 from ..services.injection_guard import detect_prompt_injection
 from ..services.instructional_context import (
@@ -444,6 +450,14 @@ class CoachingExampleIn(BaseModel):
     text: str = Field(min_length=1, max_length=MAX_EXAMPLE_CHARS)
 
 
+class DisplayedHintIn(BaseModel):
+    """C3 — one helper line already displayed for the current item, and the
+    learner message it answered."""
+
+    text: str = Field(min_length=1, max_length=MAX_DISPLAYED_HINT_CHARS)
+    learner_text: str | None = Field(default=None, max_length=MAX_DISPLAYED_HINT_CHARS)
+
+
 class CoachingContextIn(BaseModel):
     """C2 — the trusted turn context of homework-coaching-action/1, resolved
     by tutor-svc from stored rows (never from a client body): the current
@@ -457,6 +471,14 @@ class CoachingContextIn(BaseModel):
     response_mode: str | None = Field(default=None, max_length=32)
     approved_examples: list[CoachingExampleIn] = Field(
         default_factory=list, max_length=MAX_APPROVED_EXAMPLES
+    )
+    # C3: what the helper already displayed for THIS item and version, in
+    # every session the learner has on the assignment (oldest first). Read by
+    # the cumulative check only — never rendered into a prompt (the dialogue
+    # window already carries this session's turns). A caller that sends none
+    # gets the per-turn rules alone.
+    displayed_hints: list[DisplayedHintIn] = Field(
+        default_factory=list, max_length=MAX_DISPLAYED_HINTS
     )
 
 
@@ -706,6 +728,12 @@ async def homework_chat(body: HomeworkChatRequest):
         problem_text=current_problem_text,
         expected_answer=expected_answer,
         choices=current_choices,
+    )
+    # C3: the hints already displayed for this item (tutor-svc reads them from
+    # the stored turns of every session on the assignment).
+    displayed_hints: tuple[DisplayedHint, ...] = tuple(
+        DisplayedHint(text=h.text, learner_text=h.learner_text)
+        for h in (body.coaching.displayed_hints if body.coaching is not None else [])
     )
     if dropped_examples:
         logger.warning(
@@ -959,6 +987,23 @@ async def homework_chat(body: HomeworkChatRequest):
             choices=current_choices,
             learner_text=learner_message or None,
         )
+        if verdict.projection is not None:
+            # C3: the same candidate read together with what the learner was
+            # already shown for this item (homework-release/1's cumulative
+            # rules). A code here is a contract violation like any other:
+            # one regeneration with it named, then the reviewed neutral cue.
+            cumulative = cumulative_codes(
+                verdict.projection,
+                displayed_hints,
+                expected_answer=expected_answer,
+                problem_text=current_problem_text,
+                choices=current_choices,
+                rung=rung,
+                learner_text=learner_message or None,
+            )
+            extra = tuple(c for c in cumulative if c not in verdict.codes)
+            if extra:
+                verdict = replace(verdict, codes=(*verdict.codes, *extra))
         codes = verdict.codes
         if gen_result.get("refused"):
             # The plane refused: its own structured-output check found the

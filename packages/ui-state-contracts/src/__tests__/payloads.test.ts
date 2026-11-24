@@ -8,6 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import {
   BASELINE_PLACEMENT_STATUSES,
   FIXTURE_BASELINE_PLACEMENTS,
@@ -55,7 +56,9 @@ import {
   FIXTURE_CLASS_OBJECTIVE_COVERAGE,
   FIXTURE_CURRICULUM_VERSION_MAPPINGS,
   FIXTURE_CURRICULUM_VERSION_MAPPINGS_DECIDED,
+  FIXTURE_HOMEWORK_EXAMPLE_CARDS,
   FIXTURE_HOMEWORK_HELP_REPLY,
+  FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE,
   FIXTURE_HOMEWORK_HELP_SAFETY_REPLY,
   FIXTURE_LEARNER_ALIGNMENT_SETTINGS,
   FIXTURE_LESSON_BREAK_PROVENANCE,
@@ -73,7 +76,11 @@ import {
   HOMEWORK_COACHING_OUTCOMES,
   HOMEWORK_COACHING_SCHEMA_VERSION,
   HOMEWORK_COACHING_SOURCES,
+  HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION,
   HOMEWORK_POLICY_OUTCOMES,
+  HOMEWORK_RELEASE_CHANNELS,
+  HOMEWORK_RELEASE_VERDICTS,
+  HOMEWORK_RELEASE_VERSION,
   MAPPING_TYPED_REFUSAL_STATUS,
   NEXT_TERM_SOURCES,
   OBJECTIVE_COVERAGE_SOURCES,
@@ -386,8 +393,54 @@ test("replies (10–11): answerWithholding is {outcome, version} only; rung on h
   assert.deepEqual([...HELP_LADDER_RUNGS], ["reread", "prompt", "scaffold", "review_chat"]);
   assert.deepEqual(
     Object.keys(FIXTURE_HOMEWORK_HELP_REPLY).sort(),
-    ["adaptationStale", "answerWithholding", "breakPrompt", "coaching", "integrityGated", "learnerContext", "messageCount", "model", "policyEnforcedBy", "policyOutcome", "profileState", "response", "rung"],
+    ["adaptationStale", "answerWithholding", "breakPrompt", "coaching", "integrityGated", "learnerContext", "messageCount", "model", "policyEnforcedBy", "policyOutcome", "profileState", "release", "response", "rung"],
   );
+  // C3: the release block is the version, what was served and what exactly
+  // was cleared (this text, this item, these channels) — no codes, no key.
+  const release = FIXTURE_HOMEWORK_HELP_REPLY.release;
+  assert.deepEqual(Object.keys(release).sort(), ["channels", "itemId", "textDigest", "verdict", "version"]);
+  assert.equal(release.version, HOMEWORK_RELEASE_VERSION);
+  assert.ok((HOMEWORK_RELEASE_VERDICTS as readonly string[]).includes(release.verdict));
+  assert.equal(release.itemId, FIXTURE_HOMEWORK_HELP_REPLY.coaching.itemId);
+  for (const channel of release.channels) assert.ok((HOMEWORK_RELEASE_CHANNELS as readonly string[]).includes(channel));
+  assert.equal(
+    release.textDigest,
+    `sha256:${createHash("sha256").update(FIXTURE_HOMEWORK_HELP_REPLY.response, "utf8").digest("hex").slice(0, 16)}`,
+    "the digest is of exactly the text beside it",
+  );
+  // C3: `coaching.example` is OPTIONAL. A reviewed line carries none; a
+  // served parallel_example action carries it only as a verified payload.
+  assert.equal("example" in FIXTURE_HOMEWORK_HELP_REPLY.coaching, false, "a withheld reply carries no example");
+  const withExample = FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE;
+  assert.deepEqual(Object.keys(withExample.coaching).sort(), ["action", "adapterVersion", "example", "itemId", "outcome", "schemaVersion", "source"]);
+  assert.deepEqual(Object.keys(withExample.coaching.example!).sort(), ["disclosureVerified", "exampleId", "text"]);
+  assert.equal(withExample.coaching.example!.disclosureVerified, true);
+  assert.equal(withExample.coaching.action!.action, "parallel_example");
+  assert.equal(withExample.coaching.example!.exampleId, withExample.coaching.action!.example_ref);
+  // The reply text is the action's projection: feedback, the example, the question.
+  assert.equal(
+    withExample.response,
+    [withExample.coaching.action!.feedback, withExample.coaching.example!.text, withExample.coaching.action!.question].join("\n"),
+  );
+  assert.equal(
+    withExample.release.textDigest,
+    `sha256:${createHash("sha256").update(withExample.response, "utf8").digest("hex").slice(0, 16)}`,
+  );
+  assert.equal(withExample.release.verdict, "released");
+  // The worksheet-card decision returns the same verified shape per item.
+  const cards = FIXTURE_HOMEWORK_EXAMPLE_CARDS;
+  assert.deepEqual(Object.keys(cards).sort(), ["fallback", "items", "registry", "version"]);
+  assert.equal(cards.version, HOMEWORK_RELEASE_VERSION);
+  assert.equal(cards.registry, HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION);
+  assert.deepEqual(Object.keys(cards.fallback).sort(), ["kind", "text"]);
+  for (const item of Object.values(cards.items)) {
+    assert.deepEqual(Object.keys(item).sort(), ["examples", "guided", "itemId", "suggestedReplies"]);
+    for (const example of item.examples) {
+      assert.deepEqual(Object.keys(example).sort(), ["disclosureVerified", "exampleId", "text"]);
+      assert.equal(example.disclosureVerified, true);
+    }
+  }
+  assert.deepEqual(cards.items["2"]!.examples, [], "a card that did not clear is simply not listed");
   // C2: the coaching block is versions + what was served + the checked action
   // (null for a reviewed line) — no codes, no key.
   const coaching = FIXTURE_HOMEWORK_HELP_REPLY.coaching;

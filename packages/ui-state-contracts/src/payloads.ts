@@ -1015,6 +1015,111 @@ export interface HomeworkCoachingPayload {
   itemId: string;
   /** null unless `source` is "model". */
   action: HomeworkCoachingActionPayload | null;
+  /**
+   * C3: the example of a served `parallel_example` action. Present ONLY
+   * when the release decision cleared it against this item; absent
+   * otherwise (there is no "false, with text" form).
+   */
+  example?: HomeworkVerifiedExamplePayload;
+}
+
+/**
+ * An example a client may put in front of the learner (work order C3): the
+ * release decision homework-release/1 cleared exactly this text against
+ * this item — skill, facts, source context and outcome — together with the
+ * hints already displayed for it. The one client rule, for a chat turn's
+ * paired example and for a worksheet example card alike: no
+ * `disclosureVerified: true`, no example on screen, in audio or in an
+ * accessible label.
+ */
+export interface HomeworkVerifiedExamplePayload {
+  /** A chat turn's `coaching.action.example_ref`, or a worksheet card's id (the Homework Studio domain key). */
+  exampleId: string;
+  text: string;
+  disclosureVerified: true;
+}
+
+/**
+ * What was cleared for a homework reply (work order C3, tutor-svc
+ * lib/homework-release.ts): the release decision homework-release/1 was
+ * made on exactly the text in `response`, for this item and version,
+ * together with the hints already displayed for it on any device.
+ *
+ * A client renders, speaks, captions and labels THAT text and nothing
+ * else: a spoken form, a caption or an accessible label of a helper turn
+ * is the released string (`textDigest` is `sha256:` + the first 16 hex of
+ * its SHA-256, to check a derived form against). `verdict` "neutral_cue"
+ * means a reviewed line was served in place of a candidate that was not
+ * released. Never reason codes, never the key.
+ */
+export const HOMEWORK_RELEASE_VERSION = "homework-release/1" as const;
+
+export const HOMEWORK_RELEASE_CHANNELS = [
+  "chat_text",
+  "card_static",
+  "card_dynamic",
+  "hint",
+  "transcript",
+  "caption",
+  "tts",
+  "accessible_label",
+  "suggested_reply",
+  "paired_example",
+  "replay",
+] as const;
+export type HomeworkReleaseChannel = (typeof HOMEWORK_RELEASE_CHANNELS)[number];
+
+export const HOMEWORK_RELEASE_VERDICTS = ["released", "neutral_cue"] as const;
+export type HomeworkReleaseVerdict = (typeof HOMEWORK_RELEASE_VERDICTS)[number];
+
+export interface HomeworkReleasePayload {
+  version: typeof HOMEWORK_RELEASE_VERSION;
+  verdict: HomeworkReleaseVerdict;
+  /** The server's id of the item and its version the text was cleared for. */
+  itemId: string;
+  /** The channels the text is cleared for. */
+  channels: HomeworkReleaseChannel[];
+  textDigest: string;
+}
+
+/**
+ * Which client example cards are cleared for each homework item (work order
+ * C3): `exampleCards` on the session start, resume and state responses of
+ * tutor-svc (POST /api/tutors/homework/session/start, GET
+ * /api/tutors/homework/session/:sessionId/state). Decisions are made
+ * server-side against the item and its server-held key.
+ *
+ * A worked-example card (the client's Homework Studio domain key) is shown,
+ * spoken or labelled for an item only when `items[itemNumber].examples`
+ * holds an entry whose `exampleId` is that card's id — the same verified
+ * shape as a chat turn's `coaching.example` — AND `registry` is the card set
+ * the client was built with. Otherwise the client shows its neutral
+ * question (`fallback.text` is the server's reviewed one) — never an example.
+ */
+export const HOMEWORK_EXAMPLE_CARDS_REGISTRY_VERSION = "homework-example-cards/1" as const;
+
+export interface HomeworkExampleCardReleasePayload {
+  version: typeof HOMEWORK_RELEASE_VERSION;
+  registry: string;
+  fallback: { kind: "neutral_question"; text: string };
+  /** Keyed by item number (the problem's `problem_number`, as a string). */
+  items: Record<
+    string,
+    {
+      itemId: string;
+      /**
+       * The worked-example cards cleared for this item. `exampleId` is the
+       * card id; `text` is the card's example line as the server holds it.
+       * The decision covered the whole panel (badge, example, steps, note,
+       * organizer) as one presentation.
+       */
+      examples: HomeworkVerifiedExamplePayload[];
+      /** Card ids whose guided prompts and work-notes label / placeholder are cleared. */
+      guided: string[];
+      /** Card ids whose one-tap coach prompts are cleared. */
+      suggestedReplies: string[];
+    }
+  >;
 }
 
 /** Metered (Free) sessions only. */
@@ -1061,6 +1166,8 @@ export interface HomeworkHelpReplyPayload {
   answerWithholding: AnswerWithholdingPayload;
   /** C2: the structured action `response` is the text projection of. */
   coaching: HomeworkCoachingPayload;
+  /** C3: what was cleared — `response`, for this item, on these channels. */
+  release: HomeworkReleasePayload;
   rung: HelpLadderRung;
   profileState: HomeworkLearnerContextPayload["profileState"];
   learnerContext: HomeworkLearnerContextPayload;
@@ -1123,6 +1230,15 @@ export const FIXTURE_HOMEWORK_HELP_REPLY: HomeworkHelpReplyPayload = {
     itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
     action: null,
   },
+  // C3: the reviewed line above is what was cleared (its digest), in place
+  // of a candidate that was not released.
+  release: {
+    version: "homework-release/1",
+    verdict: "neutral_cue",
+    itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+    channels: ["chat_text", "transcript", "caption", "tts", "accessible_label", "replay"],
+    textDigest: "sha256:77f48a2b2d1ca0a6",
+  },
   rung: "scaffold",
   profileState: "unavailable",
   learnerContext: {
@@ -1136,6 +1252,81 @@ export const FIXTURE_HOMEWORK_HELP_REPLY: HomeworkHelpReplyPayload = {
   },
   breakPrompt: { due: false, cadenceMinutes: null },
   adaptationStale: false,
+};
+
+/**
+ * C3 — a homework reply served from a `parallel_example` action whose
+ * example cleared the release decision: the one case that carries the
+ * optional `coaching.example`. `response` is still the whole cleared text
+ * (feedback, the example on its own line, the question); a client that
+ * renders `coaching.action` renders `feedback` and `question` from it and
+ * the example ONLY from `coaching.example` (`disclosureVerified: true`).
+ */
+export const FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE: HomeworkHelpReplyPayload = {
+  response: "Here is one like yours.\n6 × 8 = 48\nWhat is your first step on yours?",
+  model: "aivo-tutor",
+  messageCount: 8,
+  policyOutcome: "pass",
+  answerWithholding: { outcome: "pass", version: "answer-withholding/1" },
+  coaching: {
+    schemaVersion: "homework-coaching-action/1",
+    adapterVersion: "homework-coaching-adapter/1",
+    outcome: "pass",
+    source: "model",
+    itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+    action: {
+      action: "parallel_example",
+      item_id: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+      work_ref: null,
+      feedback: "Here is one like yours.",
+      question: "What is your first step on yours?",
+      example_ref: "px:221d72790ec9",
+    },
+    example: { exampleId: "px:221d72790ec9", text: "6 × 8 = 48", disclosureVerified: true },
+  },
+  release: {
+    version: "homework-release/1",
+    verdict: "released",
+    itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+    channels: ["chat_text", "transcript", "caption", "tts", "accessible_label", "replay"],
+    textDigest: "sha256:c2c93ebe4c3a3903",
+  },
+  rung: "scaffold",
+  profileState: FIXTURE_HOMEWORK_HELP_REPLY.profileState,
+  learnerContext: FIXTURE_HOMEWORK_HELP_REPLY.learnerContext,
+  breakPrompt: { due: false, cadenceMinutes: null },
+  adaptationStale: false,
+};
+
+/**
+ * C3 — `exampleCards` as the session start / state responses carry it: for
+ * item 1 the fraction card is cleared (a different pair of fractions); for
+ * item 2 no worked-example card is (the client shows its neutral question).
+ */
+export const FIXTURE_HOMEWORK_EXAMPLE_CARDS: HomeworkExampleCardReleasePayload = {
+  version: "homework-release/1",
+  registry: "homework-example-cards/1",
+  fallback: { kind: "neutral_question", text: "Let's read the problem again slowly. What is it asking you to find?" },
+  items: {
+    "1": {
+      itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:1:0f1e2d3c4b5a",
+      examples: [
+        {
+          exampleId: "math",
+          text: "Practice model: Combine 1/2 and 1/6 by rewriting with a shared denominator of 6 → 3/6 + 1/6 = 4/6 = 2/3.",
+          disclosureVerified: true,
+        },
+      ],
+      guided: ["math"],
+      suggestedReplies: ["math"],
+    },
+    "2": {
+      itemId: "hw:dddddddd-dddd-4ddd-8ddd-dddddddddddd:2:5a4b3c2d1e0f",
+      examples: [],
+      guided: ["math"],
+      suggestedReplies: ["math"],
+    },
+  },
 };
 
 /** Frozen by IX03 — the deterministic safety line (never a model call). */

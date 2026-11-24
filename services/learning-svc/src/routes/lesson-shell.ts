@@ -203,6 +203,7 @@ import { requireLearnerAccess } from "../lib/tenant.js";
 import { matchesInternalServiceToken } from "@aivo/security";
 import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreBankedDomainResponse, updateCalibrationStats, type DomainScoreOutcome } from "../services/domain-item-bank.js";
 import { BANKED_REPAIR_FEEDBACK, bankedResponseReceiptFor, type BankedResponseReceipt } from "../services/banked-domain-response.js";
+import { RELEASE_VERSION, isCompiledHomeworkProgram, releaseHomeworkProgram } from "../services/homework-program-release.js";
 import { defaultCodeRunnerClient } from "../services/code-run-client.js";
 import { defaultSpeechEvalClient, scoreSpeechAttempt, typedFallbackOutcome, verifySpeechReceipt, type SpeechOutcome } from "../services/speech-response.js";
 import {
@@ -3652,6 +3653,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : (adaptivePlan?.targets.deliveryLevel ?? null),
         },
       }));
+      // C3 (homework-release/1): the typed homework stage is a deliverable
+      // like any other. Its compiled worked example is judged against the
+      // learner's own task before it is served; one that reuses the task's
+      // numbers, situation or outcome is replaced by a reviewed neutral
+      // question (the learner goes on to their own question either way).
+      // Reason codes and versions only are logged — never the task or a key.
+      if (mode === "homework" && selection && authoredSelectInput?.homeworkTask && isCompiledHomeworkProgram(selection.template)) {
+        const typedRelease = releaseHomeworkProgram(selection.template, authoredSelectInput.homeworkTask);
+        if (typedRelease.template !== selection.template) {
+          learningRouteLog.logger.warn(
+            {
+              event: "lesson_shell.homework_program_release_withheld",
+              learnerId,
+              tutorSlug,
+              templateId: selection.template.id,
+              release: RELEASE_VERSION,
+              modelWithheld: typedRelease.modelWithheld,
+              unclearedStepIds: typedRelease.unclearedStepIds,
+              codes: typedRelease.codes,
+            },
+            "typed homework stage: content not released as compiled",
+          );
+          selection = { ...selection, template: typedRelease.template };
+        }
+      }
       // studio-practice/v1 and task-support@v1 together: a practice lesson
       // takes the place of an authored lesson that does not teach the
       // objective. If that authored lesson would carry an approved bank item

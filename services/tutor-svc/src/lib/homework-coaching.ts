@@ -29,6 +29,7 @@
 import { createHash } from "node:crypto";
 import { checkReply, ladderStep, parallelExample, RUNGS, type Rung } from "@aivo/answer-withholding";
 import { createCounter } from "@aivo/observability";
+import type { VerifiedExample } from "./homework-release.js";
 
 export const COACHING_SCHEMA_VERSION = "homework-coaching-action/1";
 export const COACHING_ADAPTER_VERSION = "homework-coaching-adapter/1";
@@ -353,14 +354,34 @@ export interface ClientCoaching {
   source: CoachingSource;
   itemId: string;
   action: CoachingAction | null;
+  /**
+   * C3: the example of a served `parallel_example` action, present ONLY when
+   * the release decision cleared it against this item (`exampleId` is the
+   * action's `example_ref`). Absent otherwise — never "false, with text".
+   */
+  example?: VerifiedExample;
 }
 
 export function clientCoaching(
   ctx: Pick<CoachingTurnContext, "item_id">,
-  served: { outcome: CoachingOutcome; source: CoachingSource; action?: CoachingAction | null },
+  served: {
+    outcome: CoachingOutcome;
+    source: CoachingSource;
+    action?: CoachingAction | null;
+    example?: VerifiedExample | null;
+  },
 ): ClientCoaching {
   const action = served.source === "model" && served.action ? served.action : null;
+  const example =
+    action?.action === "parallel_example" &&
+    served.example?.disclosureVerified === true &&
+    served.example.exampleId === action.example_ref
+      ? served.example
+      : null;
   return {
+    ...(example
+      ? { example: { exampleId: example.exampleId, text: example.text, disclosureVerified: true as const } }
+      : {}),
     schemaVersion: COACHING_SCHEMA_VERSION,
     adapterVersion: COACHING_ADAPTER_VERSION,
     outcome: served.outcome,

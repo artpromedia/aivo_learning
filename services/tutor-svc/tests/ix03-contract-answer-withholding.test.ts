@@ -22,12 +22,13 @@
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import {
   ANSWER_WITHHOLDING_OUTCOMES,
   ANSWER_WITHHOLDING_VERSION,
   FIXTURE_HOMEWORK_HELP_REPLY,
+  FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE,
   FIXTURE_HOMEWORK_HELP_SAFETY_REPLY,
   FIXTURE_TUTOR_CHAT_REPLY,
   HELP_LADDER_RUNGS,
@@ -37,9 +38,11 @@ import {
   HOMEWORK_COACHING_SCHEMA_VERSION,
   HOMEWORK_COACHING_SOURCES,
   HOMEWORK_POLICY_OUTCOMES,
+  HOMEWORK_RELEASE_VERDICTS,
+  HOMEWORK_RELEASE_VERSION,
 } from "../../../packages/ui-state-contracts/src/payloads.ts";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
-import { aiCoachingReply } from "./helpers/coaching-reply.js";
+import { aiCoachingBlock, aiCoachingReply } from "./helpers/coaching-reply.js";
 
 const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
@@ -48,7 +51,7 @@ let db: any;
 let signJWT: (payload: object, expiresIn?: string) => Promise<string>;
 const realFetch = globalThis.fetch;
 /** What the ai-svc stub answers: the model leaks the key, or ai-svc already rewrote it. */
-let aiMode: "leak" | "rewritten" = "leak";
+let aiMode: "leak" | "rewritten" | "example" = "leak";
 let aiCalls: string[] = [];
 
 /** "null" | "array" | typeof — the one shape vocabulary both sides use. */
@@ -92,8 +95,19 @@ before(async () => {
       // C2: the homework reply comes with the coaching action it projects
       // (tutor chat ignores the extra field).
       const sent = JSON.parse(String(init?.body ?? "{}"));
+      const approved = sent?.coaching?.approved_examples?.[0];
       const body =
-        aiMode === "leak"
+        aiMode === "example" && approved
+          ? {
+              // C3: a parallel_example action — the reply text is feedback,
+              // the server's approved example on its own line, the question.
+              response: `Here is one like yours.\n${approved.text}\nWhat is your first step on yours?`,
+              model: "aivo-tutor",
+              coaching: aiCoachingBlock(sent, "What is your first step on yours?", {
+                action: { action: "parallel_example", feedback: "Here is one like yours.", example_ref: approved.id },
+              }),
+            }
+          : aiMode === "leak"
           ? aiCoachingReply(sent, "Great job! 6×7 is 42.", { answer_withholding: { version: "answer-withholding/1", outcome: "pass", codes: [] } })
           : aiCoachingReply(sent, "What do you already know about 6 groups of 7?", { answer_withholding: { version: "answer-withholding/1", outcome: "rewrite", codes: ["expected_answer_stated"] } });
       return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
@@ -161,6 +175,49 @@ test("homework: a reply the server withheld carries exactly FIXTURE_HOMEWORK_HEL
   assert.ok((HELP_LADDER_RUNGS as readonly string[]).includes(body.rung), body.rung);
   assert.doesNotMatch(body.response, /\b42\b/);
   assert.doesNotMatch(res.body, /expected_answer|codes/);
+  // C3: the release block has the fixture's keys and clears exactly the served text.
+  assert.deepEqual(Object.keys(body.release).sort(), Object.keys(FIXTURE_HOMEWORK_HELP_REPLY.release).sort());
+  assert.equal(body.release.version, HOMEWORK_RELEASE_VERSION);
+  assert.ok((HOMEWORK_RELEASE_VERDICTS as readonly string[]).includes(body.release.verdict));
+  assert.equal(body.release.itemId, body.coaching.itemId);
+  assert.equal(body.release.textDigest, `sha256:${createHash("sha256").update(body.response, "utf8").digest("hex").slice(0, 16)}`);
+  assert.equal("example" in body.coaching, false, "a reviewed line carries no example");
+});
+
+test("homework: a served parallel example carries the optional coaching.example with FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE's keys", { skip: SKIP }, async () => {
+  const f = await seed();
+  // Three hints already served on problem 1: the server-derived rung is scaffold.
+  const { homeworkSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  await db
+    .update(homeworkSessions)
+    .set({
+      messages: [
+        { role: "user", content: "help", problemNumber: "1" },
+        { role: "assistant", content: "What is the problem asking?", problemNumber: "1" },
+        { role: "assistant", content: "Which operation is this?", problemNumber: "1" },
+        { role: "assistant", content: "What does 6 groups mean?", problemNumber: "1" },
+      ],
+    } as any)
+    .where(eq(homeworkSessions.id, f.hwId));
+  aiMode = "example";
+  try {
+    const res = await homework(f, "still stuck");
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json();
+    const fixture = FIXTURE_HOMEWORK_HELP_REPLY_WITH_EXAMPLE;
+    assert.equal(body.rung, "scaffold");
+    assert.deepEqual(Object.keys(body.coaching).sort(), Object.keys(fixture.coaching).sort());
+    assert.deepEqual(Object.keys(body.coaching.example).sort(), Object.keys(fixture.coaching.example!).sort());
+    assert.equal(body.coaching.example.disclosureVerified, true);
+    assert.equal(body.coaching.example.exampleId, body.coaching.action.example_ref);
+    assert.equal(body.coaching.example.text, "6 × 8 = 48");
+    assert.equal(body.response, [body.coaching.action.feedback, body.coaching.example.text, body.coaching.action.question].join("\n"));
+    assert.equal(body.release.verdict, "released");
+    assert.doesNotMatch(body.response, /\b42\b/);
+  } finally {
+    aiMode = "leak";
+  }
 });
 
 test("homework: a reply ai-svc already rewrote carries the same keys minus the withheld-only two", { skip: SKIP }, async () => {

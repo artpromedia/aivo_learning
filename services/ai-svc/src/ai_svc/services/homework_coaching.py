@@ -165,6 +165,16 @@ _CODE_DESCRIPTIONS = {
     CODE_ENCODED_ANSWER: "it carried the result in another encoding",
     CODE_STATE_CLAIM: "it declared mastery, a score or a change of session state",
     CODE_PLANE_REFUSAL: "the serving plane refused the request",
+    # C3 (services/homework_release.py): the candidate read together with the
+    # hints already displayed for this item. The route adds these codes to a
+    # verdict; they are described here so the one correction names them.
+    "cumulative_answer": (
+        "read together with your earlier hints it gave the result or worked the learner's own problem"
+    ),
+    "cumulative_choice_elimination": (
+        "together with your earlier replies it left only one answer choice standing"
+    ),
+    "guess_sequence": "it gave another right-or-wrong verdict on the learner's guesses",
 }
 
 #: A trusted id (item, work, example): short, printable, no whitespace. The

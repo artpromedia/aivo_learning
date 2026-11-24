@@ -63,7 +63,17 @@ import {
   readUpstreamCoaching,
   recordCoachingOutcome,
   type ClientCoaching,
+  type CoachingItem,
 } from "../lib/homework-coaching.js";
+import {
+  RELEASE_VERSION,
+  homeworkExampleCardRelease,
+  loadDisplayedHints,
+  releaseHomeworkText,
+  releaseLogView,
+  releaseTranscriptView,
+  type ReleaseItemResolver,
+} from "../lib/homework-release.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
 import {
   brainIdentityFrom,
@@ -394,6 +404,34 @@ export function resolveCurrentHomeworkProblem(
 }
 
 /**
+ * C3: the stored items of an assignment as the release decision reads them
+ * — the same rows the message route coaches from (adapted, else extracted),
+ * each with its server-held key and choices. The keys stay here: only
+ * decisions leave.
+ */
+export function homeworkReleaseItems(
+  assignment: { adaptedProblems?: unknown; extractedProblems?: unknown } | null | undefined,
+): { items: CoachingItem[]; resolveItem: ReleaseItemResolver } {
+  const adapted = assignment?.adaptedProblems;
+  const rows: unknown[] =
+    Array.isArray(adapted) && adapted.length > 0
+      ? adapted
+      : Array.isArray(assignment?.extractedProblems)
+        ? (assignment.extractedProblems as unknown[])
+        : [];
+  const resolveItem: ReleaseItemResolver = (itemNumber) =>
+    itemNumber == null ? null : resolveCurrentHomeworkProblem(rows, itemNumber);
+  const items = rows
+    .map((row, i) => resolveItem(normalizeHomeworkProblem(row, i + 1).itemNumber))
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+  return { items, resolveItem };
+}
+
+/** C3: most earlier hints, and most characters of each, sent to ai-svc for its early cumulative check. */
+const AI_DISPLAYED_HINTS_MAX = 24;
+const AI_DISPLAYED_HINT_CHARS = 600;
+
+/**
  * BX07: assistant turns already served on one problem, counted from the
  * stored transcript (each turn is stamped with the server-resolved item
  * number). Safety-route lines are not hints.
@@ -564,6 +602,43 @@ async function loadInstructionLanguage(db: any, learnerId: string): Promise<stri
   } catch {
     return null;
   }
+}
+
+/**
+ * C3: the release blocks of a session response (start, resume, state): the
+ * stored transcript as it may be shown again, and the client example cards
+ * cleared for each item. Reason codes stay in the log line.
+ */
+async function homeworkSessionReleaseView(
+  db: any,
+  input: {
+    assignment: { id?: string | null; adaptedProblems?: unknown; extractedProblems?: unknown } | null | undefined;
+    sessionId: string;
+    learnerId: string;
+    messages: unknown;
+  },
+): Promise<{ messages: unknown[]; exampleCards: ReturnType<typeof homeworkExampleCardRelease> }> {
+  const locale = await loadInstructionLanguage(db, input.learnerId);
+  const { items, resolveItem } = homeworkReleaseItems(input.assignment);
+  const assignmentId = input.assignment?.id ?? null;
+  const transcript = releaseTranscriptView(input.messages, {
+    assignmentId,
+    sessionId: input.sessionId,
+    resolveItem,
+    locale,
+  });
+  if (transcript.withheld > 0) {
+    logger.warn("homework release showed the neutral cue in place of stored turns on replay", {
+      sessionId: input.sessionId,
+      release: RELEASE_VERSION,
+      judged: transcript.judged,
+      withheld: transcript.withheld,
+    });
+  }
+  return {
+    messages: transcript.messages,
+    exampleCards: homeworkExampleCardRelease(items, { assignmentId, sessionId: input.sessionId, locale }),
+  };
 }
 
 export function homeworkBreakCadenceMinutes(ctx: { access_plan: Record<string, unknown> | null }): number | null {
@@ -2270,6 +2345,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               }
               resumedHelperUsage = resumeGate.usage;
             }
+            // C3: a resumed transcript is a replay — every stored helper
+            // turn is shown again only as released (reconnect, second device).
+            const resumedRelease = await homeworkSessionReleaseView(db, {
+              assignment,
+              sessionId: openMatch.id,
+              learnerId,
+              messages: openMatch.messages,
+            });
             const resumedPayload = {
               sessionId: openMatch.id,
               assignmentId,
@@ -2281,7 +2364,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               detectedSubject: assignment.detectedSubject ?? null,
               extractedProblems: stripAnswerKeys(assignment.extractedProblems),
               adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
-              messages: openMatch.messages || [],
+              messages: resumedRelease.messages,
+              // C3: which client example cards are cleared for each item.
+              exampleCards: resumedRelease.exampleCards,
               runtimeState: sanitizeClientRuntimeState(openMatch.runtimeState),
               ...(resumedHelperUsage ? { homeworkHelper: resumedHelperUsage } : {}),
             };
@@ -2460,6 +2545,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           extractedProblems: stripAnswerKeys(assignment.extractedProblems),
           adaptedProblems: stripAnswerKeys(assignment.adaptedProblems),
           messages: [],
+          // C3: which client example cards (worked example, guided prompts,
+          // suggested replies) are cleared for each item. A card that is
+          // not listed for an item is not shown, spoken or labelled for it.
+          exampleCards: (
+            await homeworkSessionReleaseView(db, { assignment, sessionId: session.id, learnerId, messages: [] })
+          ).exampleCards,
           runtimeState: sanitizeClientRuntimeState(initialRuntimeState),
           ...(usage ? { usage } : {}),
         };
@@ -2508,6 +2599,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
 
+      // C3: reading the state is a replay (reconnect, a second device, a
+      // reviewer): stored helper turns are shown only as released, and the
+      // example cards cleared for each item ride along. Learner turns and
+      // the assignment's own text are returned as stored.
+      const stateRelease = await homeworkSessionReleaseView(db, {
+        assignment,
+        sessionId: session.id,
+        learnerId: session.learnerId,
+        messages: session.messages,
+      });
+
       return {
         sessionId: session.id,
         assignmentId: session.homeworkAssignmentId,
@@ -2519,7 +2621,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         detectedSubject: assignment?.detectedSubject || null,
         extractedProblems: stripAnswerKeys(assignment?.extractedProblems),
         adaptedProblems: stripAnswerKeys(assignment?.adaptedProblems),
-        messages: session.messages || [],
+        messages: stateRelease.messages,
+        exampleCards: stateRelease.exampleCards,
         runtimeState: sanitizeClientRuntimeState((session as { runtimeState?: unknown }).runtimeState),
         startedAt: session.startedAt,
         endedAt: session.endedAt,
@@ -2763,7 +2866,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           (m) => m && typeof m === "object" && m.role === "user" && m.clientEventId === clientEventId,
         );
         if (priorIdx >= 0 && initialMessages[priorIdx + 1]?.role === "assistant") {
-          const priorAssistant = initialMessages[priorIdx + 1];
+          // C3: an idempotent retry is a replay. The stored turn is served
+          // again as released (a turn stored by this build carries its
+          // release block; an older one is judged now) and it is not a new
+          // hint: the ledger is the stored turns, so nothing is added to it.
+          const replayView = releaseTranscriptView(initialMessages, {
+            assignmentId: assignment?.id ?? null,
+            sessionId,
+            resolveItem: homeworkReleaseItems(assignment).resolveItem,
+            locale: typeof locale === "string" && locale ? locale : null,
+          });
+          const priorAssistant = replayView.messages[priorIdx + 1] as any;
           return {
             response: priorAssistant.content,
             replayed: true,
@@ -2773,6 +2886,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             // C2: the replay carries the same checked coaching block the
             // first delivery did (stored only after it passed the check).
             ...(priorAssistant.coaching ? { coaching: priorAssistant.coaching } : {}),
+            ...(priorAssistant.release ? { release: priorAssistant.release } : {}),
             ...(priorAssistant.rung ? { rung: priorAssistant.rung } : {}),
             ...(priorAssistant.integrityGated ? { integrityGated: true } : {}),
             ...(priorAssistant.policyOutcome ? { policyOutcome: priorAssistant.policyOutcome } : {}),
@@ -3112,6 +3226,27 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         workIds: coachingWorkIds,
       });
 
+      // C3: the ledger of homework-release/1 — what the helper already
+      // displayed for THIS item and version, in every session this learner
+      // has on the assignment (a second device, a restarted session). The
+      // candidate of this turn is judged together with it. Null when it
+      // could not be read: the turn is then answered with the neutral cue.
+      const releaseItem = {
+        itemId: coachingContext.item_id,
+        problemText: withholdingProblemText,
+        expectedAnswer: currentItem?.expectedAnswer ?? null,
+        choices: currentItem?.choices ?? null,
+      };
+      const releaseLocale = typeof locale === "string" && locale ? locale : null;
+      const displayedHints = await loadDisplayedHints(db, {
+        assignmentId: assignment?.id ?? null,
+        learnerId: session.learnerId,
+        sessionId,
+        messages: existingMessages,
+        itemId: coachingContext.item_id,
+        itemNumber: currentProblemNumber,
+      });
+
       try {
         const res = await fetch(`${AI_SVC_URL}/api/ai/homework/chat`, {
           method: "POST",
@@ -3140,7 +3275,21 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                   ...(userTurn.analysis ? { latest_analysis: userTurn.analysis } : {}),
                 }
               : {},
-            coaching: coachingContext,
+            coaching: {
+              ...coachingContext,
+              // C3: the hints already displayed for this item and version
+              // (the helper's own earlier lines and the learner turn each
+              // answered), so ai-svc can spend its one regeneration on a
+              // candidate that only leaks together with them.
+              ...(displayedHints && displayedHints.length > 0
+                ? {
+                    displayed_hints: displayedHints.slice(-AI_DISPLAYED_HINTS_MAX).map((hint) => ({
+                      text: hint.text.slice(0, AI_DISPLAYED_HINT_CHARS),
+                      ...(hint.learnerText ? { learner_text: hint.learnerText.slice(0, AI_DISPLAYED_HINT_CHARS) } : {}),
+                    })),
+                  }
+                : {}),
+            },
             messages: existingMessages.map((m: any, i: number) => ({
               role: m.role,
               content: m.content,
@@ -3233,6 +3382,50 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           policyEnforcedBy = LOCAL_INTEGRITY_POLICY_VERSION;
           coaching = clientCoaching(coachingContext, { outcome: "neutral_cue", source: "reviewed_cue" });
         }
+
+        // C3: THE release decision (homework-release/1), last, on exactly
+        // the text about to be stored and served — a model action's
+        // projection or a reviewed line alike — together with the ledger.
+        // A withheld text is replaced by the reviewed ladder line; nothing
+        // of it reaches the transcript, a card, a caption or a voice.
+        //
+        // A `parallel_example` action's example is judged as an EXAMPLE
+        // first (relevant to the item, distinct from it in facts, context
+        // and outcome). Only when it clears does the client get the
+        // verified `coaching.example` beside the action; when it does not,
+        // the turn is the plain ladder line and no example text leaves.
+        const servedAction = coaching.source === "model" ? coaching.action : null;
+        const pairedExample =
+          servedAction?.action === "parallel_example"
+            ? (coachingContext.approved_examples.find((e) => e.id === servedAction.example_ref) ?? null)
+            : null;
+        const released = releaseHomeworkText(responseText, {
+          item: releaseItem,
+          displayed: displayedHints,
+          learnerText: trimmedMessage,
+          rung,
+          locale: releaseLocale,
+          pairedExample,
+        });
+        if (released.served === "candidate" && released.example && servedAction) {
+          coaching = clientCoaching(coachingContext, {
+            outcome: coaching.outcome,
+            source: "model",
+            action: servedAction,
+            example: released.example,
+          });
+        }
+        if (released.served === "neutral_cue") {
+          logger.warn("homework release replaced the reply with the neutral cue", {
+            sessionId,
+            rung,
+            ...releaseLogView(released.decision),
+          });
+          responseText = released.text;
+          integrityGated = true;
+          policyEnforcedBy = RELEASE_VERSION;
+          coaching = clientCoaching(coachingContext, { outcome: "neutral_cue", source: "reviewed_cue" });
+        }
         const answerWithholding: ClientAnswerWithholding = clientAnswerWithholding(
           data.answer_withholding,
           guard,
@@ -3248,6 +3441,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // C2: the checked action this text is the projection of (or null
           // when a reviewed line was served), with the item id and versions.
           coaching,
+          // C3: what was cleared — this exact text, for this item and
+          // version. The stored block is what a replay is served from, and
+          // the stored turn is the ledger entry of this hint.
+          release: released.release,
           rung,
           ...(integrityGated ? { integrityGated: true } : {}),
           policyOutcome,
@@ -3306,6 +3503,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // C2: `response` is the validated text projection existing clients
           // render; `coaching` carries the structured action behind it.
           coaching,
+          // C3: `response` is the cleared text. A spoken form, a caption or
+          // an accessible label is this text (`release.textDigest`), on the
+          // channels `release.channels` names — nothing else is cleared.
+          release: released.release,
           rung,
           profileState,
           learnerContext: homeworkLearnerContextView(learnerContext),
@@ -3324,6 +3525,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       } catch (err: any) {
         logger.error("homework chat model call failed", { err: String(err?.message ?? err), sessionId });
         recordCoachingOutcome("unavailable", "reviewed_cue");
+        // C3: the cue beside the "try again" state goes through the same
+        // release decision as a served reply (it is a reviewed ladder line;
+        // its worked example is dropped when it would not be released).
+        const unavailableCue = releaseHomeworkText(
+          neutralCoachingCue(rung, { problemText: withholdingProblemText, locale: releaseLocale }),
+          { item: releaseItem, displayed: displayedHints, rung, locale: releaseLocale, channel: "hint", record: false },
+        );
         return reply.code(503).send({
           error: "Homework chat failed",
           code: "homework_chat_unavailable",
@@ -3334,10 +3542,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           // client can show a coaching cue beside the "try again" state. It
           // is not stored and is not counted as a hint.
           coaching: clientCoaching(coachingContext, { outcome: "unavailable", source: "reviewed_cue" }),
-          cue: neutralCoachingCue(rung, {
-            problemText: withholdingProblemText,
-            locale: typeof locale === "string" && locale ? locale : null,
-          }),
+          cue: unavailableCue.text,
+          release: unavailableCue.release,
         });
       }
     },

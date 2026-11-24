@@ -409,7 +409,10 @@ def test_stub_the_contract_names_what_answer_withholding_cannot_read(monkeypatch
     subject = "reading" if code == "choice_elimination" else "math"
     tc, _calls = _client(monkeypatch, [act(leak), act(leak)])
     body = _post(tc, _body(subject, GIVE_ME_THE_ANSWER))
-    assert body["coaching"]["codes"] == [code]
+    # C3 adds the cumulative code beside the per-turn one: crossing out three
+    # of four choices also leaves exactly one standing.
+    expected = [code, "cumulative_choice_elimination"] if code == "choice_elimination" else [code]
+    assert body["coaching"]["codes"] == expected
     assert body["answer_withholding"]["outcome"] == "pass"
     assert body["policy_enforced_by"] == "homework-coaching-action/1"
 

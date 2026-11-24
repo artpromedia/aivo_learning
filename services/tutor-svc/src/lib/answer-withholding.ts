@@ -38,6 +38,7 @@ import {
   type WithholdingOutcome,
   type WithholdingVerdict,
 } from "@aivo/answer-withholding";
+import { decideRelease } from "@aivo/answer-withholding/release";
 import { createCounter } from "@aivo/observability";
 
 export { VALIDATOR_VERSION, deriveExpectedAnswer };
@@ -684,21 +685,41 @@ export function withServerAnswerKeys(problems: unknown): unknown[] {
  */
 export const ADAPTED_GUIDE_FIELDS = ["parent_guide", "accommodation_notes"] as const;
 
-function guideFieldPasses(row: Record<string, unknown>, text: string): boolean {
+/**
+ * C3: the row's own hint line. Both clients' hint ladders show `scaffolding`
+ * to the learner as a step of its own, so it goes through the same release
+ * decision as every other hint — judged first, then each guide field
+ * together with what the row already shows.
+ */
+const ADAPTED_HINT_FIELD = "scaffolding";
+
+function guideFieldPasses(
+  row: Record<string, unknown>,
+  text: string,
+  kind: "helper_text" | "guide",
+  earlier: readonly string[],
+): boolean {
   const problemText = String(
     row.original || row.adapted || row.problem_text || row.text || "",
   ).trim();
   try {
+    // homework-release/1 runs answer-withholding/1 on the text (as a
+    // scaffold-rung hint: it may walk through a parallel example, it may
+    // never state this problem's own answer) and adds the rules a single
+    // check cannot make — including the row's fields read together.
     return (
-      checkReply(text, {
-        expectedAnswer: cleanExpectedAnswer(row.expected_answer ?? row.expectedAnswer),
-        problemText: problemText || null,
-        // A guide may walk through a parallel example (like scaffolding);
-        // it may never state this problem's own answer.
+      decideRelease({
+        item: {
+          itemId: "adapted-row",
+          expectedAnswer: cleanExpectedAnswer(row.expected_answer ?? row.expectedAnswer),
+          problemText: problemText || null,
+          choices: cleanChoices(row.choices ?? row.extracted_choices),
+        },
+        kind,
+        parts: [{ channel: "hint", text }],
+        displayed: earlier.map((shown) => ({ text: shown })),
         rung: "scaffold",
-        choices: cleanChoices(row.choices ?? row.extracted_choices),
-        learnerText: null,
-      }).outcome === "pass"
+      }).verdict === "release"
     );
   } catch {
     return false; // fail closed: an unjudgeable guide is not served
@@ -706,12 +727,13 @@ function guideFieldPasses(row: Record<string, unknown>, text: string): boolean {
 }
 
 /**
- * Remove every guide field that fails answer-withholding/1 from each row.
- * A failing field is dropped (the UI renders nothing) rather than replaced
- * with a ladder line, which is addressed to the child, not the helper.
- * Must run while the rows still carry their key. `record` counts each
- * judged field on aivo_answer_withholding_total{surface="homework_adapter"}
- * — on at storage time, off on the read path so reads are not recounted.
+ * Remove every hint or guide field that fails the release decision
+ * (homework-release/1, which includes answer-withholding/1) from each row.
+ * A failing field is dropped (the UI renders nothing; the hint ladder drops
+ * its scaffold step) rather than replaced with a ladder line. Must run
+ * while the rows still carry their key. `record` counts each judged field
+ * on aivo_answer_withholding_total{surface="homework_adapter"} — on at
+ * storage time, off on the read path so reads are not recounted.
  */
 export function withholdAnswerInGuides(
   problems: unknown,
@@ -721,17 +743,21 @@ export function withholdAnswerInGuides(
   return problems.map((p) => {
     if (p == null || typeof p !== "object" || Array.isArray(p)) return p;
     const row = { ...(p as Record<string, unknown>) };
-    for (const field of ADAPTED_GUIDE_FIELDS) {
+    const shown: string[] = [];
+    for (const field of [ADAPTED_HINT_FIELD, ...ADAPTED_GUIDE_FIELDS]) {
       const value = row[field];
       if (value == null) continue;
       if (typeof value !== "string") {
-        delete row[field];
+        // A guide is text or nothing; a hint line of another shape is not
+        // rendered as a hint by either client and is left as stored.
+        if (field !== ADAPTED_HINT_FIELD) delete row[field];
         continue;
       }
       if (!value.trim()) continue;
-      const ok = guideFieldPasses(row, value);
+      const ok = guideFieldPasses(row, value, field === ADAPTED_HINT_FIELD ? "helper_text" : "guide", shown);
       if (opts.record) recordLocalWithholdingOutcome("homework_adapter", ok ? "pass" : "block");
-      if (!ok) delete row[field];
+      if (ok) shown.push(value);
+      else delete row[field];
     }
     return row;
   });
