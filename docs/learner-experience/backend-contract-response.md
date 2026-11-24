@@ -34,6 +34,7 @@ production or a device.
 | R13 generated studio task | Merged for four of the seven actions | C9 | `studioTask`, contract `aivo.studio-task.v1`; see R13 |
 | R14 studio response, review, resume | Not started | C16, C17 | stored through the existing draft and answer routes; see R14 |
 | R15 kindergarten follow-ups | Open | none yet | see R15 |
+| Lesson studio (`aivo.lesson.v1`) | Contract and example published; no route yet | LS-1 | bodies are the studio screens' own `Session` and `Work`; see `lesson-studio-contract.md` |
 
 ## Merged contracts
 
@@ -897,6 +898,14 @@ Not started; these orders wait on C9. The backend position is:
 
 Until this merges, keep saving to the device and label the work Practice or
 Saved for review.
+
+For the studio screens that play an `aivo.lesson.v1` sequence, the wire bodies
+are settled in `docs/learner-experience/lesson-studio-contract.md`. Those
+screens hand their ports the `Session` and `Work` objects, not this union, so
+`Session` and `Work` are the save and check bodies there. The union above is
+kept as `aivo.studio-response.v1` for the server-side evidence adapter, and
+that document gives the mapping from `Work` to it. The receipt and the four
+outcome mappings in the table above are unchanged.
 
 ### R15. Kindergarten artifact follow-ups
 

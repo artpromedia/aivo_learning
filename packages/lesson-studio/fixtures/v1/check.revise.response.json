@@ -1,0 +1,32 @@
+{
+  "contract": "aivo.lesson-check.v1",
+  "draftKey": "aivo-studio/1/synthetic-learner-scope-a/generated-step-2/synthetic-generation-table-0001/%5B%22served%22%2C%22synthetic-learner-scope-a%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-a-step-2%22%2C%22synthetic-profile-revision-a1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-table-0001%22%5D",
+  "check": {
+    "status": "revise",
+    "message": "Look for two changes with units in your explanation. Could a reader check your decision from those numbers?"
+  },
+  "workReceipt": {
+    "contractVersion": "learner-work/v1",
+    "status": "submitted",
+    "lessonSessionId": "synthetic-lesson-session-a",
+    "stepId": "synthetic-occurrence-a-step-2",
+    "binding": {
+      "itemKey": null,
+      "itemVersion": null,
+      "planVersion": 1
+    },
+    "revision": 1,
+    "workDigest": "sha256:e1d1ebe54b7c38655ccb2df5cef966cf817c24834baf596020708107034e2d5b",
+    "stimulus": null,
+    "attemptKey": "synthetic-attempt-a-step-2-1",
+    "revisedFrom": null,
+    "countsTowardMastery": false,
+    "reasonCode": null,
+    "recordedAt": "2026-11-24T10:08:00.000Z",
+    "assistance": "none",
+    "inputMode": "type"
+  },
+  "transferOffered": false,
+  "replayed": false,
+  "revision": 1
+}

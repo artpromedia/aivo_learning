@@ -1,0 +1,34 @@
+{
+  "contract": "aivo.lesson-journey.v1",
+  "generationId": "synthetic-generation-table-0001",
+  "assignment": {
+    "assignmentId": "synthetic-assignment-plant-growth",
+    "occurrenceId": "synthetic-occurrence-a"
+  },
+  "cursor": {
+    "stepIndex": 1,
+    "complete": false
+  },
+  "currentStep": {
+    "stepIndex": 1,
+    "occurrenceId": "synthetic-occurrence-a-step-2"
+  },
+  "steps": [
+    {
+      "stepIndex": 0,
+      "occurrenceId": "synthetic-occurrence-a-step-1",
+      "state": "submitted",
+      "workRevision": 2,
+      "checkStatus": "review"
+    },
+    {
+      "stepIndex": 1,
+      "occurrenceId": "synthetic-occurrence-a-step-2",
+      "state": "not_started",
+      "workRevision": 0,
+      "checkStatus": null
+    }
+  ],
+  "outcome": "advanced",
+  "updatedAt": "2026-11-24T10:05:00.000Z"
+}

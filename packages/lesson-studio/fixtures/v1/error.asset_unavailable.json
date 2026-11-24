@@ -1,0 +1,9 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "asset_unavailable",
+  "code": "asset_unavailable",
+  "retryable": true,
+  "state": "step_held",
+  "asset": "audio",
+  "occurrenceId": "synthetic-occurrence-a-step-1"
+}

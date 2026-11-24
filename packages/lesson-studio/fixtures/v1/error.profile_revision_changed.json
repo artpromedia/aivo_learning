@@ -1,0 +1,7 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "profile_revision_changed",
+  "code": "profile_revision_changed",
+  "retryable": false,
+  "state": "profile_changed"
+}

@@ -1,0 +1,8 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "lesson_generation_unavailable",
+  "code": "lesson_generation_unavailable",
+  "retryable": true,
+  "state": "preparing",
+  "reason": "provider_unavailable"
+}

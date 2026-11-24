@@ -1,0 +1,8 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "lesson_generation_withheld",
+  "code": "lesson_generation_withheld",
+  "retryable": false,
+  "state": "withheld",
+  "reason": "generation_rejected"
+}

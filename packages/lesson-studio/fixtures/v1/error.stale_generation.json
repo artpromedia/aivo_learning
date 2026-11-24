@@ -1,0 +1,10 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "stale_generation",
+  "code": "stale_generation",
+  "retryable": false,
+  "state": "stale_generation",
+  "current": {
+    "generationId": "synthetic-generation-table-0002"
+  }
+}

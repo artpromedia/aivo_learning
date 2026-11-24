@@ -1,0 +1,30 @@
+{
+  "contract": "aivo.lesson-journey.v1",
+  "sequence": {
+    "title": "Which plant grew more?",
+    "steps": [
+      {
+        "learnerKey": "synthetic-learner-scope-a",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-a-step-1",
+        "profileRevision": "synthetic-profile-revision-a1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "expectedGenerationId": "synthetic-generation-table-0001"
+      },
+      {
+        "learnerKey": "synthetic-learner-scope-a",
+        "assignmentId": "synthetic-assignment-plant-growth",
+        "occurrenceId": "synthetic-occurrence-a-step-2",
+        "profileRevision": "synthetic-profile-revision-a1",
+        "objectiveId": "synthetic-objective-plant-growth",
+        "objectiveVersion": "1",
+        "rubricId": "synthetic-rubric-plant-growth",
+        "rubricVersion": "1",
+        "expectedGenerationId": "synthetic-generation-table-0001"
+      }
+    ]
+  }
+}

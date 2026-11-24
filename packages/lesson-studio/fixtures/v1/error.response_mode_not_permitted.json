@@ -1,0 +1,11 @@
+{
+  "contract": "aivo.lesson-error.v1",
+  "error": "response_mode_not_permitted",
+  "code": "response_mode_not_permitted",
+  "retryable": false,
+  "state": "mode_not_permitted",
+  "permitted": [
+    "manipulate",
+    "type"
+  ]
+}

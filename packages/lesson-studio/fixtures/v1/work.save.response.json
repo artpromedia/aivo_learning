@@ -1,0 +1,28 @@
+{
+  "contract": "aivo.lesson-work.v1",
+  "draftKey": "aivo-studio/1/synthetic-learner-scope-a/generated-step-1/synthetic-generation-table-0001/%5B%22served%22%2C%22synthetic-learner-scope-a%22%2C%22synthetic-assignment-plant-growth%22%2C%22synthetic-occurrence-a-step-1%22%2C%22synthetic-profile-revision-a1%22%2C%22synthetic-objective-plant-growth%22%2C%221%22%2C%22synthetic-rubric-plant-growth%22%2C%221%22%2C%22synthetic-generation-table-0001%22%5D",
+  "saved": true,
+  "replayed": false,
+  "revision": 1,
+  "savedAt": "2026-11-24T10:02:00.000Z",
+  "receipt": {
+    "contractVersion": "learner-work/v1",
+    "status": "draft",
+    "lessonSessionId": "synthetic-lesson-session-a",
+    "stepId": "synthetic-occurrence-a-step-1",
+    "binding": {
+      "itemKey": null,
+      "itemVersion": null,
+      "planVersion": 1
+    },
+    "revision": 1,
+    "workDigest": "sha256:0b12f69bc29eb9acd584fa507a698da8f17fc66543886e98795247a92f3c9fd5",
+    "stimulus": null,
+    "attemptKey": null,
+    "revisedFrom": null,
+    "countsTowardMastery": false,
+    "reasonCode": null,
+    "recordedAt": "2026-11-24T10:02:00.000Z",
+    "inputMode": "tap"
+  }
+}
