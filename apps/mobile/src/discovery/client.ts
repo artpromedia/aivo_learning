@@ -5,8 +5,11 @@ import {
 import { ensureFreshToken } from "@mobile/auth";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 
-/** Use the active native access token and role selected by the app. */
-const request: DiscoveryRequest = async (path, options) => {
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+/** Use the active native access token and role selected by the app. `t` is
+ * bound to the `mobileDiscovery.client` overlay group for the user-visible
+ * unavailable messages. */
+const request = (t: Translate): DiscoveryRequest => async (path, options) => {
   if (!path.startsWith("/api/discovery/"))
     throw new Error("Invalid discovery route");
   const auth = await ensureFreshToken();
@@ -14,7 +17,7 @@ const request: DiscoveryRequest = async (path, options) => {
     return {
       status: "unavailable",
       reason: "permission",
-      message: "Sign in to open discovery.",
+      message: t("signInToOpen"),
       retryable: false,
     };
   if (auth === "stale") throw new Error("Reconnect to confirm your account.");
@@ -40,8 +43,7 @@ const request: DiscoveryRequest = async (path, options) => {
         return {
           status: "unavailable",
           reason: "consent",
-          message:
-            "A parent needs to give permission before discovery can continue.",
+          message: t("consentNeeded"),
           retryable: false,
         };
       if (issue?.status === "unavailable" && issue.reason === "consent")
@@ -49,7 +51,7 @@ const request: DiscoveryRequest = async (path, options) => {
       return {
         status: "unavailable",
         reason: "permission",
-        message: "This account cannot open this discovery record.",
+        message: t("cannotOpenRecord"),
         retryable: false,
       };
     }
@@ -61,5 +63,5 @@ const request: DiscoveryRequest = async (path, options) => {
     clearTimeout(timeout);
   }
 };
-export const nativeDiscoveryClient = (learnerId: string) =>
-  createDiscoveryClient(request, learnerId);
+export const nativeDiscoveryClient = (learnerId: string, t: Translate) =>
+  createDiscoveryClient(request(t), learnerId);

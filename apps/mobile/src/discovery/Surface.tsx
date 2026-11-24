@@ -35,7 +35,7 @@ export function Surface({
         <Image
           source={require("../../assets/preparation/aivo-logo.png")}
           resizeMode="contain"
-          accessibilityLabel="Aivo Learning"
+          accessibilityLabel="AIVO Learning"
           style={s.logo}
         />
         <Text style={s.label}>{section}</Text>

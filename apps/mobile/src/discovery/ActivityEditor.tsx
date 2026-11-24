@@ -11,6 +11,7 @@ import {
   s,
 } from "@mobile/preparation/Parts";
 import { TextInput } from "@mobile/components/ApprovedType";
+import { useTranslations } from "@mobile/i18n";
 import type {
   DiscoveryActivity,
   DiscoveryAnswer,
@@ -31,6 +32,7 @@ function InkPad({
   strokes: DiscoveryPoint[][];
   save: (value: DiscoveryPoint[][]) => void;
 }) {
+  const t = useTranslations("mobileDiscovery.editor");
   const [size, setSize] = React.useState({ width: 1, height: 1 });
   const line = React.useRef<DiscoveryPoint[]>([]);
   const [preview, setPreview] = React.useState<DiscoveryPoint[]>([]);
@@ -105,21 +107,19 @@ function InkPad({
       </View>
       {strokes.length > 0 && (
         <Button
-          label="Undo last stroke"
+          label={t("undoLastStroke")}
           act={() => save(strokes.slice(0, -1))}
         />
       )}
       {(strokes.length >= 128 || count >= 4096) && (
-        <Body>
-          The drawing space is full. You can undo a stroke or describe the rest
-          below.
-        </Body>
+        <Body>{t("drawingFull")}</Body>
       )}
     </View>
   );
 }
 
 export function ActivityEditor({ activity, work, change }: Props) {
+  const t = useTranslations("mobileDiscovery.editor");
   const task = activity.interaction;
   const answer = work.answer;
   const set = (value: DiscoveryAnswer) => change({ answer: value });
@@ -130,10 +130,10 @@ export function ActivityEditor({ activity, work, change }: Props) {
       <View style={styles.stack}>
         <Body>
           {task.kind === "highlight"
-            ? "Select the parts of the passage you want to use."
+            ? t("selectPassageParts")
             : task.maxSelections === 1
-              ? "Choose one response."
-              : `Choose ${task.minSelections} to ${task.maxSelections} responses.`}
+              ? t("chooseOne")
+              : t("chooseRange", { min: task.minSelections, max: task.maxSelections })}
         </Body>
         {items.map((o) => (
           <Option
@@ -177,8 +177,8 @@ export function ActivityEditor({ activity, work, change }: Props) {
     return (
       <View style={styles.stack}>
         <Body>
-          {`From ${task.min} to ${task.max}${unit}.`}
-          {task.kind === "numberLine" ? ` Marks are ${step} apart.` : ""}
+          {t("numberRange", { min: task.min, max: task.max, unit })}
+          {task.kind === "numberLine" ? " " + t("marksApart", { step }) : ""}
         </Body>
         {task.kind === "numberLine" && (
           <View style={styles.track} accessible={false}>
@@ -194,9 +194,9 @@ export function ActivityEditor({ activity, work, change }: Props) {
             )}
           </View>
         )}
-        <Body>Your number{unit}</Body>
+        <Body>{t("yourNumber", { unit })}</Body>
         <TextInput
-          accessibilityLabel={"Your number" + unit}
+          accessibilityLabel={t("yourNumber", { unit })}
           value={work.numberText}
           style={s.input}
           maxLength={40}
@@ -205,8 +205,8 @@ export function ActivityEditor({ activity, work, change }: Props) {
         />
         {task.kind === "numberLine" && (
           <View style={s.row}>
-            <Button label={`Move back ${step}`} act={() => move(-1)} />
-            <Button label={`Move forward ${step}`} act={() => move(1)} />
+            <Button label={t("moveBack", { step })} act={() => move(-1)} />
+            <Button label={t("moveForward", { step })} act={() => move(1)} />
           </View>
         )}
       </View>
@@ -221,10 +221,7 @@ export function ActivityEditor({ activity, work, change }: Props) {
     };
     return (
       <View style={styles.stack}>
-        <Body>
-          Choose each part in the order you mean. You can move or remove any
-          part.
-        </Body>
+        <Body>{t("orderDirections")}</Body>
         {order.map((id, i) => {
           const label = task.items.find((x) => x.id === id)?.label;
           return (
@@ -234,17 +231,17 @@ export function ActivityEditor({ activity, work, change }: Props) {
               </Body>
               <View style={s.row}>
                 <Button
-                  label={`Move ${label} earlier`}
+                  label={t("moveEarlier", { label: label ?? "" })}
                   disabled={i === 0}
                   act={() => move(i, -1)}
                 />
                 <Button
-                  label={`Move ${label} later`}
+                  label={t("moveLater", { label: label ?? "" })}
                   disabled={i === order.length - 1}
                   act={() => move(i, 1)}
                 />
                 <Button
-                  label={`Remove ${label}`}
+                  label={t("removePart", { label: label ?? "" })}
                   act={() =>
                     set({
                       kind: "order",
@@ -261,7 +258,7 @@ export function ActivityEditor({ activity, work, change }: Props) {
           .map((item) => (
             <Button
               key={item.id}
-              label={`Add ${item.label}`}
+              label={t("addPart", { label: item.label })}
               act={() => set({ kind: "order", ordered: [...order, item.id] })}
             />
           ))}
@@ -272,7 +269,7 @@ export function ActivityEditor({ activity, work, change }: Props) {
     const rows = answer?.kind === "group" ? answer.assignments : [];
     return (
       <View style={styles.stack}>
-        <Body>Choose where each part belongs.</Body>
+        <Body>{t("groupDirections")}</Body>
         {task.items.map((item) => (
           <View key={item.id} style={styles.block}>
             <H2>{item.label}</H2>
@@ -303,7 +300,7 @@ export function ActivityEditor({ activity, work, change }: Props) {
   if (task.kind === "text")
     return (
       <Field
-        label="Your response"
+        label={t("yourResponse")}
         multiline
         maxLength={task.maxLength}
         value={answer?.kind === "text" ? answer.text : ""}
@@ -316,7 +313,7 @@ export function ActivityEditor({ activity, work, change }: Props) {
       answer?.kind === "draw" ? answer.description : undefined;
     return (
       <View style={styles.stack}>
-        <Body>Draw in the space or describe your drawing below.</Body>
+        <Body>{t("drawDirections")}</Body>
         <InkPad
           strokes={strokes}
           save={(next) =>
@@ -348,12 +345,9 @@ export function ActivityEditor({ activity, work, change }: Props) {
   return (
     <View style={styles.stack}>
       <Body>{task.alternativePrompt}</Body>
-      <Body small>
-        Type, use your keyboard’s dictation, or enter words from your
-        communication device. Check the words before sending.
-      </Body>
+      <Body small>{t("speechDirections")}</Body>
       <Field
-        label="Your words"
+        label={t("yourWords")}
         multiline
         maxLength={4000}
         value={transcript}
@@ -366,7 +360,7 @@ export function ActivityEditor({ activity, work, change }: Props) {
         }
       />
       <Option
-        label="These are words from my communication device"
+        label={t("wordsFromDevice")}
         checked={mode === "aac"}
         act={() =>
           set({
@@ -377,7 +371,7 @@ export function ActivityEditor({ activity, work, change }: Props) {
         }
       />
       <Option
-        label="I checked my dictated words"
+        label={t("checkedDictated")}
         checked={mode === "confirmed_transcript"}
         act={() =>
           set({

@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { reportText, reportMatches } from "../../discovery/report.ts";
 import { resolveDeepRoute } from "../../routeParity.ts";
@@ -6,6 +7,20 @@ import type {
   DiscoveryEvidenceReport,
   DiscoveryReviewContext,
 } from "@aivo/aivo-intelligence-contracts";
+
+/** Resolve share-document copy exactly as the app does: from the English
+ * overlay's `mobileDiscovery.review` group, with `{arg}` fill-in. A missing
+ * key is a hard failure — the i18n shim throws for one in the real app. */
+const catalog = JSON.parse(
+  readFileSync(new URL("../../messages/en.json", import.meta.url), "utf8"),
+).mobileDiscovery.review as Record<string, string>;
+const translate = (key: string, values: Record<string, string | number> = {}) => {
+  const message = catalog[key];
+  assert.equal(typeof message, "string", "catalog key missing: " + key);
+  return message.replace(/\{(\w+)\}/g, (hole, name) =>
+    name in values ? String(values[name]) : hole,
+  );
+};
 
 const report: DiscoveryEvidenceReport = {
   schemaVersion: "aivo.discovery.results/1",
@@ -44,7 +59,7 @@ const context: DiscoveryReviewContext = {
   ],
 };
 test("report-only export includes every tested strand, Unicode, evidence limits and sources", () => {
-  const text = reportText(report, context);
+  const text = reportText(translate, report, context);
   for (const row of report.rows) assert.ok(text.includes(row.strand + "\n"));
   for (const label of [
     "Zoë 李",

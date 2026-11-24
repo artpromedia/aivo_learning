@@ -11,6 +11,7 @@ import {
   Option,
 } from "@mobile/preparation/Parts";
 import { useApp } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { navIntent } from "@mobile/routeParity";
 import type {
   DiscoveryReviewState,
@@ -44,23 +45,25 @@ export function useOpenReview() {
 export function DiscoveryReviewEntry({ learnerId }: { learnerId: string }) {
   const { role } = useApp(),
     open = useOpenReview();
+  const t = useTranslations("mobileDiscovery.review");
   if (!learnerId || (role !== "parent" && role !== "teacher")) return null;
   return (
     <Button
-      label="View discovery assessment results"
+      label={t("viewResults")}
       act={() => open(learnerId)}
     />
   );
 }
 
+/** Support id → its label key in the mobileDiscovery.review overlay group. */
 const supportLabels: Record<DiscoverySupport, string> = {
-  readDirections: "Read directions aloud",
-  readPassage: "Read passages when permitted",
-  largeText: "Larger text",
-  quietLayout: "Quiet layout",
-  breaks: "Breaks",
-  untimed: "Extra time",
-  aac: "Communication device",
+  readDirections: "supportReadDirections",
+  readPassage: "supportReadPassage",
+  largeText: "supportLargeText",
+  quietLayout: "supportQuietLayout",
+  breaks: "supportBreaks",
+  untimed: "supportUntimed",
+  aac: "supportAac",
 };
 type Edits = { theme?: string; supports?: DiscoverySupport[] };
 function ReportedCorrection({
@@ -72,6 +75,7 @@ function ReportedCorrection({
   busy: boolean;
   save: (patch: Edits) => void;
 }) {
+  const t = useTranslations("mobileDiscovery.review");
   const [open, setOpen] = React.useState(false);
   const [theme, setTheme] = React.useState(context.editable.theme ?? "");
   const [supports, setSupports] = React.useState(context.editable.supports);
@@ -86,19 +90,16 @@ function ReportedCorrection({
   return (
     <Card>
       <Button
-        label="Correct my reported information"
+        label={t("correctReported")}
         disabled={busy}
         expanded={open}
         act={() => setOpen((v) => !v)}
       />
       {open && (
         <>
-          <Body>
-            Change your reported preferences here. Aivo preserves the learner’s
-            measured results and prepares a new version for review.
-          </Body>
+          <Body>{t("correctionBody")}</Body>
           <Field
-            label="My reported interest or setting"
+            label={t("reportedInterest")}
             maxLength={96}
             value={theme}
             onChange={setTheme}
@@ -106,7 +107,7 @@ function ReportedCorrection({
           {(Object.keys(supportLabels) as DiscoverySupport[]).map((k) => (
             <Option
               key={k}
-              label={supportLabels[k]}
+              label={t(supportLabels[k])}
               checked={supports.includes(k)}
               act={() =>
                 setSupports((s) =>
@@ -117,7 +118,7 @@ function ReportedCorrection({
           ))}
           <Button
             primary
-            label="Save my correction"
+            label={t("saveCorrection")}
             disabled={busy || !Object.keys(patch).length}
             act={() => save(patch)}
           />
@@ -133,6 +134,7 @@ export function NativeDiscoveryReview({
   legacy?: React.ReactNode;
 }) {
   const { role, intent, detail, currentUser } = useApp();
+  const t = useTranslations("mobileDiscovery.review");
   const learnerId =
     intent?.learnerContext ||
     intent?.params.learnerId ||
@@ -143,8 +145,8 @@ export function NativeDiscoveryReview({
     !learnerId
   ) {
     return (
-      <Surface section="Discovery results" title="Select an authorized learner">
-        <Body>Open the learner from your family or class roster.</Body>
+      <Surface section={t("sectionResults")} title={t("selectAuthorized")}>
+        <Body>{t("openFromRoster")}</Body>
       </Surface>
     );
   }
@@ -176,9 +178,10 @@ function Reader({
   reportId?: string;
   legacy?: React.ReactNode;
 }) {
+  const tClient = useTranslations("mobileDiscovery.client");
   const api = React.useMemo(
-    () => nativeDiscoveryClient(learnerId),
-    [learnerId],
+    () => nativeDiscoveryClient(learnerId, tClient),
+    [learnerId, tClient],
   );
   const [state, setState] = React.useState<DiscoveryReviewState | null>(null);
   const [notice, setNotice] = React.useState("");
@@ -187,6 +190,7 @@ function Reader({
   const [repeat, setRepeat] = React.useState(false);
   const [run, setRun] = React.useState(false);
   const { role, setScreen } = useApp();
+  const t = useTranslations("mobileDiscovery.review");
   const live = React.useRef(false),
     seq = React.useRef(0),
     locked = React.useRef(false);
@@ -201,7 +205,7 @@ function Reader({
         status: "unavailable",
         reason: "conflict",
         retryable: true,
-        message: "This report changed. Reopen the learner’s current results.",
+        message: t("reportChanged"),
       };
     }
     return next;
@@ -214,7 +218,7 @@ function Reader({
       setState(verify(next));
       setConfirm(false);
     }
-  }, [api, sessionId, learnerId, reportId]);
+  }, [api, sessionId, learnerId, reportId, t]);
   React.useEffect(() => {
     live.current = true;
     void load();
@@ -269,8 +273,7 @@ function Reader({
         if (!live.current || AppState.currentState === "background") return;
         setState(r);
         setConfirm(false);
-        if (r.status === "ready")
-          setNotice("Approval recorded for this profile version.");
+        if (r.status === "ready") setNotice(t("approvalRecorded"));
       } else if (action === "correct") {
         if (
           !patch ||
@@ -292,10 +295,7 @@ function Reader({
         if (!live.current) return;
         setConfirm(false);
         setState(r);
-        if (r.status === "awaiting_review")
-          setNotice(
-            "Your correction is saved. Review the new profile version before approving it.",
-          );
+        if (r.status === "awaiting_review") setNotice(t("correctionSaved"));
       } else if (action === "repeat") {
         if (state.status !== "ready" && state.status !== "needs_evidence")
           return;
@@ -322,13 +322,13 @@ function Reader({
           r.report.id !== original.id ||
           r.report.profileVersion !== original.profileVersion
         ) {
-          setNotice("Reopen the current results before sharing.");
+          setNotice(t("reopenBeforeSharing"));
           return;
         }
         if (action === "share")
           await Share.share({
-            title: "Aivo discovery results",
-            message: reportText(r.report, r.context),
+            title: t("shareTitle"),
+            message: reportText(t, r.report, r.context),
           });
         else {
           const origin = new URL(
@@ -354,10 +354,7 @@ function Reader({
         }
       }
     } catch {
-      if (live.current)
-        setNotice(
-          "We could not finish. Open the current report and try again.",
-        );
+      if (live.current) setNotice(t("couldNotFinish"));
     } finally {
       locked.current = false;
       if (live.current) {
@@ -384,22 +381,22 @@ function Reader({
   const report = state && "report" in state ? state.report : null;
   if (!report || !state)
     return (
-      <Surface section="Learning profile" title="Discovery results">
+      <Surface section={t("sectionProfile")} title={t("resultsTitle")}>
         <Card>
           {!state ? (
-            <Body>Opening the learner’s results…</Body>
+            <Body>{t("openingResults")}</Body>
           ) : state.status === "unavailable" ? (
             <Notice>{state.message}</Notice>
           ) : (
             <Body>
               {state.status === "preparing"
-                ? "Aivo is building the profile and assessment report. You can come back here."
+                ? t("buildingReport")
                 : state.status === "needs_evidence"
-                  ? "This assessment needs more evidence. There is no profile available for approval."
-                  : "There are no completed discovery results to review yet."}
+                  ? t("needsMoreEvidence")
+                  : t("noCompletedResults")}
             </Body>
           )}
-          <Button label="Refresh results" act={() => void load()} />
+          <Button label={t("refreshResults")} act={() => void load()} />
         </Card>
       </Surface>
     );
@@ -408,29 +405,29 @@ function Reader({
   return (
     <Surface
       screenId="FN3"
-      section="Learning profile"
-      title={report.learnerName + "’s discovery results"}
+      section={t("sectionProfile")}
+      title={t("learnerResults", { name: report.learnerName })}
     >
       <Card hero>
         <H2>
           {frozen
-            ? "Archived assessment report"
+            ? t("archivedReport")
             : state.status === "ready"
-              ? "Approved learning profile"
+              ? t("approvedProfile")
               : state.status === "awaiting_review"
-                ? "Review before learning begins"
-                : "Evidence so far"}
+                ? t("reviewBeforeLearning")
+                : t("evidenceSoFar")}
         </H2>
         <Body>
-          Enrolled grade {report.enrolledGrade} ·{" "}
-          {new Date(report.completedAt).toLocaleDateString()}
+          {t("enrolledGrade", {
+            grade: report.enrolledGrade,
+            date: new Date(report.completedAt).toLocaleDateString(),
+          })}
         </Body>
         <Body>
           {report.profileVersion === null
-            ? "More observations are needed before a learning profile can be approved."
-            : "Profile version " +
-              report.profileVersion +
-              ". Levels are reported by skill; each row shows the evidence behind it."}
+            ? t("moreObservationsNeeded")
+            : t("profileVersionBody", { version: report.profileVersion })}
         </Body>
       </Card>
       {report.rows.map((row) => (
@@ -438,38 +435,40 @@ function Reader({
           <Body small>{row.domain}</Body>
           <H2>{row.strand}</H2>
           <Body>
-            {resultStatus[row.status]} · {row.result}
+            {t(resultStatus[row.status])} · {row.result}
           </Body>
-          <Body>Evidence · {row.evidence}</Body>
-          <Body>Confidence · {row.confidence}</Body>
-          <Body>Next step · {row.nextStep}</Body>
+          <Body>{t("evidenceRow", { value: row.evidence })}</Body>
+          <Body>{t("confidenceRow", { value: row.confidence })}</Body>
+          <Body>{t("nextStepRow", { value: row.nextStep })}</Body>
           {row.measurement && (
             <Body small>
-              Measurement scale · {row.measurement.scaleKey}, version{" "}
-              {row.measurement.scaleVersion}
+              {t("measurementScale", {
+                key: row.measurement.scaleKey,
+                version: row.measurement.scaleVersion,
+              })}
             </Body>
           )}
           {!!row.sourceRefs.length && (
-            <Body small>Sources · {row.sourceRefs.join(", ")}</Body>
+            <Body small>{t("sourcesRow", { value: row.sourceRefs.join(", ") })}</Body>
           )}
         </Card>
       ))}
       {context && context.fields.length > 0 && (
         <Card>
-          <H2>Where the profile information came from</H2>
+          <H2>{t("whereFrom")}</H2>
           {context.fields.map((f, i) => (
             <View key={i}>
               <Body>
                 {f.field} · {f.value}
               </Body>
-              <Body small>Source · {f.source}</Body>
+              <Body small>{t("sourceRow", { value: f.source })}</Body>
             </View>
           ))}
         </Card>
       )}
       {context && context.conflicts.length > 0 && (
         <Card>
-          <H2>Different reports</H2>
+          <H2>{t("differentReports")}</H2>
           {context.conflicts.map((f, i) => (
             <View key={i}>
               <H2>{f.field}</H2>
@@ -492,7 +491,7 @@ function Reader({
       )}
       {!!report.supports.length && (
         <Card>
-          <H2>Learning supports</H2>
+          <H2>{t("learningSupports")}</H2>
           {report.supports.map((v, i) => (
             <Body key={i}>{v}</Body>
           ))}
@@ -500,16 +499,13 @@ function Reader({
       )}
       <Card>
         <Button
-          label="Print results in browser"
+          label={t("printResults")}
           disabled={busy}
           act={() => void act("print")}
         />
-        <Body small>
-          The browser opens this learner’s report. Sign in if asked, then choose
-          Print results.
-        </Body>
+        <Body small>{t("printHint")}</Body>
         <Button
-          label="Share full results"
+          label={t("shareResults")}
           disabled={busy}
           act={() => void act("share")}
         />
@@ -518,17 +514,16 @@ function Reader({
           (confirm ? (
             <View style={{ gap: 8 }}>
               <Body>
-                Approve version {report.profileVersion} so this learner can
-                begin personalized lessons?
+                {t("approvePrompt", { version: report.profileVersion ?? "" })}
               </Body>
               <Button
                 primary
-                label={busy ? "Saving approval…" : "Confirm approval"}
+                label={busy ? t("savingApproval") : t("confirmApproval")}
                 disabled={busy}
                 act={() => void act("approve")}
               />
               <Button
-                label="Keep reviewing"
+                label={t("keepReviewing")}
                 disabled={busy}
                 act={() => setConfirm(false)}
               />
@@ -536,7 +531,7 @@ function Reader({
           ) : (
             <Button
               primary
-              label="Approve this learning profile"
+              label={t("approveProfile")}
               disabled={busy}
               act={() => setConfirm(true)}
             />
@@ -545,30 +540,27 @@ function Reader({
           (state.status === "ready" || state.status === "needs_evidence") &&
           (repeat ? (
             <View style={{ gap: 8 }}>
-              <Body>
-                Start a new assessment for this learner? The earlier report
-                stays in the record.
-              </Body>
+              <Body>{t("repeatPrompt")}</Body>
               <Button
-                label="Confirm new assessment"
+                label={t("confirmNewAssessment")}
                 disabled={busy}
                 act={() => void act("repeat")}
               />
               <Button
-                label="Cancel"
+                label={t("cancel")}
                 disabled={busy}
                 act={() => setRepeat(false)}
               />
             </View>
           ) : (
             <Button
-              label="Start a new assessment"
+              label={t("startNewAssessment")}
               disabled={busy}
               act={() => setRepeat(true)}
             />
           ))}
         <Button
-          label="Refresh results"
+          label={t("refreshResults")}
           disabled={busy}
           act={() => void load()}
         />

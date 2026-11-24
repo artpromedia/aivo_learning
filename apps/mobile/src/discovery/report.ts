@@ -4,15 +4,17 @@ import type {
   DiscoveryReviewContext,
 } from "@aivo/aivo-intelligence-contracts";
 type Printable = DiscoveryEvidenceReport | DiscoveryResultsReport;
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+/** Row status → its label key in the mobileDiscovery.review overlay group. */
 export const resultStatus = {
-  measured_point: "Measured level",
-  measured_range: "Measured range",
-  instructional_start: "Instructional starting point",
-  provisional: "Provisional",
-  observed: "Observation",
-  insufficient: "More evidence needed",
-  pending: "Pending",
-  not_assessed: "Not assessed",
+  measured_point: "statusMeasuredPoint",
+  measured_range: "statusMeasuredRange",
+  instructional_start: "statusInstructionalStart",
+  provisional: "statusProvisional",
+  observed: "statusObserved",
+  insufficient: "statusInsufficient",
+  pending: "statusPending",
+  not_assessed: "statusNotAssessed",
 } as const;
 export function reportMatches(
   report: Printable,
@@ -24,42 +26,45 @@ export function reportMatches(
     (!sessionId || report.sessionId === sessionId)
   );
 }
-/** Child-scoped, report-only document. Preserve Unicode, every strand and the evidence limitations. */
+/** Child-scoped, report-only document. Preserve Unicode, every strand and the
+ * evidence limitations. `t` is bound to the `mobileDiscovery.review` group, so
+ * the shared document reads in the viewer's locale. */
 export function reportText(
+  t: Translate,
   report: Printable,
   context?: DiscoveryReviewContext,
 ): string {
   return [
-    "Aivo Learning · Discovery results",
+    t("shareHeader"),
     report.learnerName,
-    "Enrolled grade: " + report.enrolledGrade,
-    "Assessment date: " + report.completedAt,
+    t("shareEnrolledGrade", { grade: report.enrolledGrade }),
+    t("shareAssessmentDate", { date: report.completedAt }),
     report.profileVersion == null
-      ? "Evidence only · awaiting more observations"
-      : "Profile version: " + report.profileVersion,
+      ? t("shareEvidenceOnly")
+      : t("shareProfileVersion", { version: report.profileVersion }),
     ...report.rows.flatMap((row) => [
       "",
       row.domain + " · " + row.strand,
-      resultStatus[row.status] + ": " + row.result,
-      "Evidence: " + row.evidence,
-      "Confidence: " + row.confidence,
-      "Next step: " + row.nextStep,
+      t(resultStatus[row.status]) + ": " + row.result,
+      t("shareEvidence", { value: row.evidence }),
+      t("shareConfidence", { value: row.confidence }),
+      t("shareNextStep", { value: row.nextStep }),
       ...(row.measurement
         ? [
-            "Measurement scale: " +
-              row.measurement.scaleKey +
-              ", version " +
-              row.measurement.scaleVersion,
+            t("shareMeasurementScale", {
+              key: row.measurement.scaleKey,
+              version: row.measurement.scaleVersion,
+            }),
           ]
         : []),
       ...(row.sourceRefs.length
-        ? ["Sources: " + row.sourceRefs.join(", ")]
+        ? [t("shareSources", { value: row.sourceRefs.join(", ") })]
         : []),
     ]),
     ...(context?.fields.length
       ? [
           "",
-          "Reported information",
+          t("shareReportedInformation"),
           ...context.fields.map(
             (row) => row.field + ": " + row.value + " (" + row.source + ")",
           ),
@@ -68,13 +73,15 @@ export function reportText(
     ...(context?.conflicts.length
       ? [
           "",
-          "Different reports",
+          t("differentReports"),
           ...context.conflicts.flatMap((row) => [
             row.field,
             ...row.values.map((pair) => pair.source + ": " + pair.value),
           ]),
         ]
       : []),
-    ...(report.supports.length ? ["", "Supports", ...report.supports] : []),
+    ...(report.supports.length
+      ? ["", t("learningSupports"), ...report.supports]
+      : []),
   ].join("\n");
 }

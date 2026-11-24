@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useApp } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
 import { Baseline } from "@mobile/screens/Baseline";
 import { Body } from "@mobile/preparation/Parts";
 import { Surface } from "./Surface";
@@ -7,6 +8,8 @@ import { Surface } from "./Surface";
 /** Shared web-shaped entry for links from the preparation board or a coordinator. */
 export function LinkedAssessment() {
   const { role, currentUser, intent, setScreen } = useApp();
+  const t = useTranslations("mobileDiscovery");
+  const tp = useTranslations("mobilePreparation");
   const request = intent?.learnerContext;
   const learnerId = role === "learner" ? currentUser?.userId : request;
   if (
@@ -16,11 +19,8 @@ export function LinkedAssessment() {
     (role !== "parent" && role !== "teacher" && role !== "learner")
   ) {
     return (
-      <Surface section="My discovery" title="This assessment cannot open">
-        <Body>
-          Open discovery from your own workspace or an authorized learner’s
-          record.
-        </Body>
+      <Surface section={tp("myDiscovery")} title={t("linked.cannotOpen")}>
+        <Body>{t("linked.openFromWorkspace")}</Body>
       </Surface>
     );
   }
