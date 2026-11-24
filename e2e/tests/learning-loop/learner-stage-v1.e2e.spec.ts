@@ -6,6 +6,7 @@ import path from "node:path";
 import { startBaselineStack, seedTenant, seedUser, seedLearner, seedPremiumPlan, type BaselineStack, INTERNAL_SERVICE_TOKEN } from "../../utils/baseline-stack/client";
 import { mintTokenCookie } from "../../utils/session";
 import { allocatePort } from "../../utils/ports";
+import { createJourneyRecorder, opaqueRef, tokenOrNull, writeJourneyReceipt } from "../../utils/journey-receipt";
 
 const root = path.resolve(__dirname, "../..");
 const output = path.join(root, "learning-loop/output/learner-stage-v1");
@@ -21,6 +22,9 @@ let userId: string;
 let sessionId: string;
 let logs = "";
 let pageErrors: string[] = [];
+// Attempt keys the fixture setup posts through the API. The journey receipt lists them so it accounts
+// for every attempt in the session; the importer refuses a pass that has any attempt no UI action made.
+const apiAttemptKeys: string[] = [];
 
 async function post(url: string, body: unknown, bearer = token, internal = false): Promise<any> {
   const response = await fetch(url, { method: "POST", headers: { ...(internal ? { "x-service-token": INTERNAL_SERVICE_TOKEN } : { authorization: `Bearer ${bearer}` }), "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -111,6 +115,7 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
       if (["mcq", "guided"].includes(current.step.kind) && current.step.choices?.length >= 2 && !current.step.scene && !current.step.teaching && !current.step.domainTask) break;
       expect(current.completedAt).toBeFalsy();
       await post(learning(`/${sessionId}/answer`), { stepId: current.step.id, response: current.answer, hintsUsed: 0, inputMode: "tap", clientEventId: `stage-fixture-${count}` });
+      apiAttemptKeys.push(`stage-fixture-${count}`);
     }
     token = await stack.signJwt({ sub: userId, role: "LEARNER", tenantId, learnerId });
     identity = createServer((request, response) => {
@@ -156,6 +161,27 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
     await signIn(page);
     expect(await (await page.request.get(`${origin}/api/learner/stage-config`)).json()).toMatchObject({ learnerStageV1: true });
     const fixture = await state();
+    // This lane seeds its learner and finishes the lesson through the API against a local model double,
+    // so its receipt is labelled `fixture`: grade-learner-coverage.mjs reads it and awards it nothing.
+    const journey = createJourneyRecorder({
+      receiptId: `fixture-learner-stage-v1-${sessionId}`,
+      sourceClass: "fixture",
+      notice: "learning-loop fixture lane: API-seeded learner, local model double",
+      candidate: {
+        candidateId: "fixture-learning-loop",
+        commit: /^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA ?? "") ? (process.env.GITHUB_SHA as string) : "0".repeat(40),
+        environment: "local-learning-loop",
+        tenantRef: opaqueRef(tenantId),
+      },
+      platform: "web",
+      client: { build: "next-dev", deviceClass: "browser", os: `chromium ${page.context().browser()?.version() ?? "unknown"}` },
+      cellId: "math:5",
+      actor: { signedIn: true, entryPoint: "/learner", learnerRef: opaqueRef(learnerId) },
+      effectiveFlags: { learnerStageV1: true },
+      evidenceLink: "e2e/learning-loop/output/learner-stage-v1/receipts",
+    });
+    journey.session({ sessionId, taskId: sessionId });
+    for (const key of apiAttemptKeys) journey.apiAttempt(key);
     const asOf = new Date().toISOString();
     const todayTasks = { schemaVersion: 1, source: "plan", planId: null, civilDay: asOf.slice(0, 10), civilDayEndsAt: new Date(Date.now() + 86_400_000).toISOString(), timeZone: "UTC", asOf,
       primary: { id: sessionId, title: fixture.lessonTitle, state: "in-progress", target: { kind: "resume", tutorId: "nova", sessionId } }, additional: [], availability: "live" };
@@ -167,6 +193,8 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
     if (process.env.E2E_HOLD_STAGE_CONFIG_MS) await page.route("**/api/learner/stage-config", async (route) => { await new Promise((resolve) => setTimeout(resolve, Number(process.env.E2E_HOLD_STAGE_CONFIG_MS))); await route.continue(); });
     await page.goto(`${origin}/learner`);
     await expect(page.getByTestId("today-tasks")).toBeVisible({ timeout: 120_000 });
+    journey.action("entry", "open_today");
+    journey.reach("entry");
     const prepare = page.waitForResponse((response) => response.request().method() === "POST" && /lesson-shell\/prepare$/.test(new URL(response.url()).pathname));
     await page.getByTestId(`today-start-${sessionId}`).click();
     await expect(page).toHaveURL(new RegExp(`/learner/stage/nova\\?.*resume=${sessionId}`), { timeout: 120_000 });
@@ -176,6 +204,8 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
     expect((prepared.data ?? prepared).sessionId).toBe(sessionId);
     const workspace = page.getByTestId("learner-stage-runtime");
     await continueSavedLesson(page, workspace);
+    journey.action("launch", "start_today_task");
+    journey.reach("delivered");
     const current = await state();
     const correct = current.answer.choiceIndex;
     expect(Number.isInteger(correct)).toBe(true);
@@ -187,6 +217,9 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
     expect(wrongResponse.ok()).toBe(true);
     const wrongResult = await wrongResponse.json();
     expect((wrongResult.data ?? wrongResult).result).toBe("incorrect");
+    // The server keys an attempt by the client event ID the UI sent with it.
+    const wrongAttempt = tokenOrNull(wrongResponse.request().postDataJSON()?.clientEventId);
+    journey.action("work", "submit", wrongAttempt ? { kind: "attempt", id: wrongAttempt } : null);
     await expect(page.getByTestId(`stage-choice-option:${wrong}`)).toHaveAttribute("aria-pressed", "true");
     await workspace.evaluate((element) => { element.setAttribute("data-fixture-mounted", "kept"); });
     const patch = page.waitForResponse((value) => /\/adapt$/.test(new URL(value.url()).pathname) && value.request().method() === "POST");
@@ -198,25 +231,55 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
     expect(scaffold.baseRevision).toBe(patchResponse.request().postDataJSON().basePlanVersion);
     expect(scaffold.revision).toBe(adapted.data?.planVersion ?? adapted.planVersion);
     await expect(page.getByTestId("scaffold-coach")).toBeVisible();
+    journey.action("feedback", "request_help");
+    journey.support("scaffold_coach", "instructional");
     await expect(workspace).toHaveAttribute("data-fixture-mounted", "kept");
     await expect(page.getByTestId(`stage-choice-option:${wrong}`)).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("stage-coach-return").click();
     await page.getByTestId(`stage-choice-option:${correct}`).click();
     const recheck = page.waitForResponse((value) => /\/answer$/.test(new URL(value.url()).pathname) && value.request().method() === "POST");
     await page.getByTestId("stage-submit").click();
-    const rechecked = await (await recheck).json();
+    const recheckResponse = await recheck;
+    const rechecked = await recheckResponse.json();
     expect(rechecked.data ?? rechecked).toMatchObject({ result: "correct", advance: true });
+    const revisionAttempt = tokenOrNull(recheckResponse.request().postDataJSON()?.clientEventId);
+    journey.action("revision", "submit", revisionAttempt ? { kind: "attempt", id: revisionAttempt } : null);
     await expect(workspace).toHaveAttribute("data-phase", "feedback");
     await page.getByTestId("stage-submit").click();
     for (let count = 0; count < 120; count++) {
       const next = await state();
       if (next.completedAt || next.stepIndex >= next.stepCount) break;
       await post(learning(`/${sessionId}/answer`), { stepId: next.step.id, response: next.answer, hintsUsed: 0, inputMode: "tap", clientEventId: `stage-finish-${count}` });
+      journey.apiAttempt(`stage-finish-${count}`);
     }
     const completion = await post(learning(`/${sessionId}/complete`), {});
     expect(completion.status).toBe("COMPLETED");
     expect(completion.learnerRecognition?.receipt?.sessionId).toBe(sessionId);
     expect(completion.learnerRecognition.receipt.completionId).toMatch(/^[0-9a-f-]{36}$/);
     expect(completion.learnerRecognition.grant).toBeDefined();
+
+    // Journey receipt: UI actions linked to the attempt keys and the completion ID the server issued.
+    const recognition = completion.learnerRecognition.receipt;
+    journey.apiCompletion(recognition.completionId);
+    journey.reach("completed");
+    journey.deliver({
+      objectiveId: tokenOrNull(recognition.objectiveId),
+      contentId: tokenOrNull(fixture.templateId),
+      contentVersion: tokenOrNull(recognition.sourceVersion),
+      artifactVersion: tokenOrNull(`plan-v${scaffold.revision}`),
+      rubricVersion: tokenOrNull(recognition.policyVersion),
+      enrolledGrade: "5",
+    });
+    if (wrongAttempt && revisionAttempt) {
+      const independent = current.step.kind === "mcq";
+      journey.observe({ kind: "independent_check", attemptId: wrongAttempt, mode: "tap", eligible: independent, ...(independent ? {} : { ineligibleReason: "practice_only" }), assessable: independent ? true : null, help: "none" });
+      journey.observe({ kind: "first_cue_revision", cueAttemptId: wrongAttempt, revisionAttemptId: revisionAttempt, mode: "tap", corrected: true });
+      journey.observe({ kind: "submission", attemptId: wrongAttempt, mode: "tap", resolved: true, referenceCorrect: false, scoredCorrect: false });
+      journey.observe({ kind: "submission", attemptId: revisionAttempt, mode: "tap", resolved: true, referenceCorrect: true, scoredCorrect: true });
+    }
+    const journeyReceipt = journey.finish({ outcome: "passed", inputMode: "tap" });
+    writeJourneyReceipt(path.join(output, "receipts"), journeyReceipt);
+    expect(journeyReceipt.sourceClass).toBe("fixture");
+    expect(journeyReceipt.serverEvidence.completionId).toBe(recognition.completionId);
   });
 });

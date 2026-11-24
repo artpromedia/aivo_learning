@@ -4,6 +4,7 @@ import { caseLabels, checkKLesson, kInteractionOf, loadWitnessed, registryKeys, 
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { KEY, NOW, makeCandidate, makeJourney, makeRows, signedExport } from "./journey-evidence.fixture.mjs";
 
 const FACTS = { stepKinds: ["mcq", "teach"], bandKinds: ["fracline"], kInteractions: ["drag_drop", "multiple_choice", "narration", "tap"], observerSurface: true };
 const row = (over = {}) => ({
@@ -41,15 +42,32 @@ test("a validated objective is not witnessed without a passed receipt", () => {
   assert.equal(o.platforms.web.witnessed, false);
 });
 
-test("receipts: only a passed, complete receipt marks an objective witnessed on its platform", () => {
+test("receipts: only a passed receipt the journey verifier accepts marks an objective witnessed on its platform", () => {
   const dir = mkdtempSync(join(tmpdir(), "odv-"));
-  writeFileSync(join(dir, "a.json"), JSON.stringify([
-    { schema: "aivo.client-journey-receipt/1", platform: "web", cellId: "math:K", outcome: "passed", deliveredObjective: "u.math.x", taskId: "t", completionReceiptId: "c", environment: "staging", evidenceLink: "e" },
-    { schema: "aivo.client-journey-receipt/1", platform: "ios", cellId: "math:K", outcome: "failed", deliveredObjective: "u.math.x" },
-  ]));
-  const { witnessed, receiptCount } = loadWitnessed(dir);
-  assert.equal(receiptCount, 2);
-  assert.deepEqual([...witnessed.get("u.math.x")], ["web"]);
+  const web = makeJourney({ platform: "web" });
+  const ios = makeJourney({ platform: "ios", outcome: "failed" });
+  const android = makeJourney({ platform: "android" });
+  android.receipt.client.build = "a build that is not the candidate's";
+  // A /1 receipt asserts a pass with no candidate binding or server evidence.
+  const legacy = { schema: "aivo.client-journey-receipt/1", platform: "web", cellId: "reading:K", outcome: "passed", deliveredObjective: "obj.reading.K.a", taskId: "t", completionReceiptId: "c", environment: "staging", evidenceLink: "e" };
+  writeFileSync(join(dir, "a.json"), JSON.stringify([web.receipt, ios.receipt, android.receipt, legacy]));
+  const verification = {
+    platformRows: makeRows(),
+    candidate: makeCandidate(),
+    serverEvidence: signedExport([web.session, ios.session, android.session]),
+    serverEvidenceKey: KEY,
+    now: NOW,
+  };
+  const verified = loadWitnessed(dir, verification);
+  assert.equal(verified.receiptCount, 4);
+  assert.deepEqual([...verified.witnessed].map(([objective, platforms]) => [objective, [...platforms]]), [["obj.math.1.a", ["web"]]]);
+  // Without a signed export the same receipts cannot be verified, and with no candidate at all nothing is checked: neither witnesses anything.
+  assert.equal(loadWitnessed(dir, { ...verification, serverEvidence: null }).witnessed.size, 0);
+  const unverified = loadWitnessed(dir);
+  assert.equal(unverified.receiptCount, 4);
+  assert.equal(unverified.witnessed.size, 0);
+  writeFileSync(join(dir, "b.json"), JSON.stringify({ schema: "aivo.something-else/1", platform: "web" }));
+  assert.throws(() => loadWitnessed(dir), /b\.json: unsupported receipt schema/);
 });
 
 test("source parsers read registries, dispatch cases and unions", () => {

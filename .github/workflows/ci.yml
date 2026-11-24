@@ -2195,6 +2195,13 @@ jobs:
           node --test scripts/curriculum/__tests__/objective-delivery-validation.test.mjs
           node scripts/curriculum/objective-delivery-validation.mjs --check
 
+      # The 672-journey evidence importer: candidate-bound receipt
+      # verification, the fixture and synthetic refusals, and the
+      # learning-measure denominators. The suite also runs the importer on the
+      # committed synthetic sample and compares its report byte for byte.
+      - name: K12-7 journey evidence verifier
+        run: node --test scripts/curriculum/__tests__/grade-learner-coverage.test.mjs scripts/curriculum/__tests__/journey-evidence.test.mjs
+
       - name: K12-7 sequence fixtures fresh
         run: pnpm k12:fixtures:check
 

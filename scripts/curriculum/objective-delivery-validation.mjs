@@ -34,10 +34,15 @@
  *                       plan is `model_required`: it needs a served model and
  *                       a sealed scorecard, so with generation off it has no
  *                       lesson. It is not counted as valid.
- *   witnessed           a passed `aivo.client-journey-receipt/1` naming the
- *                       objective on that platform (--receipts-dir). None are
- *                       committed; the count is honest at zero until a signed-in
- *                       client run records one.
+ *   witnessed           a passed, candidate-bound `aivo.client-journey-receipt/2`
+ *                       naming the objective on that platform, accepted by the
+ *                       journey verifier (journey-evidence.mjs) against the
+ *                       candidate manifest and the signed server-evidence
+ *                       export (--receipts-dir with --candidate and
+ *                       --server-evidence). A receipt that does not verify, or
+ *                       a `/1` receipt, witnesses nothing. None are committed;
+ *                       the count is honest at zero until a signed-in client
+ *                       run records one.
  *
  * iOS and Android share the React Native renderers, so their static results
  * are identical; they differ only in witnessed receipts.
@@ -47,7 +52,8 @@
  * under objective-delivery-validation/, and objective-delivery-validation.md.
  * `--check` regenerates in memory and fails on drift.
  *
- *   node scripts/curriculum/objective-delivery-validation.mjs [--check] [--receipts-dir <dir>]
+ *   node scripts/curriculum/objective-delivery-validation.mjs [--check]
+ *     [--receipts-dir <dir> --candidate <manifest.json> [--server-evidence <file>] [--as-of <ISO time>]]
  *
  * Requires the built packages/lesson-shell (pnpm --filter @aivo/lesson-shell build).
  */
@@ -55,6 +61,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { LEGACY_RECEIPT_SCHEMA, RECEIPT_SCHEMA, SERVER_EVIDENCE_KEY_ENV, verifyJourneyEvidence } from "./journey-evidence.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT_DIR = join(REPO, "docs/curriculum/k12-7");
@@ -255,26 +262,39 @@ const COVERAGE_ADAPTATION = (tutor) => ({
 
 /* ------------------------------ receipts ------------------------------ */
 
-export function loadWitnessed(receiptsDir) {
+/**
+ * Objectives witnessed per platform. A receipt is a claim: it marks an
+ * objective witnessed only when the journey verifier (journey-evidence.mjs)
+ * accepts it for the candidate, against the signed server-evidence export,
+ * and the cell's latest verified attempt passed. `verification` is
+ * `{ platformRows, candidate, serverEvidence, serverEvidenceKey, now }`;
+ * without it every receipt is counted as read and none is witnessed. An
+ * `aivo.client-journey-receipt/1` receipt carries no provenance and never
+ * witnesses anything.
+ */
+export function loadWitnessed(receiptsDir, verification = null) {
   const witnessed = new Map();
   if (!receiptsDir) return { witnessed, receiptCount: 0 };
-  let receiptCount = 0;
+  const receipts = [];
   for (const file of readdirSync(receiptsDir).filter((f) => f.endsWith(".json")).sort()) {
     const parsed = JSON.parse(readFileSync(join(receiptsDir, file), "utf8"));
     for (const r of Array.isArray(parsed) ? parsed : [parsed]) {
-      if (r?.schema !== "aivo.client-journey-receipt/1") throw new Error(`${file}: unsupported receipt schema`);
+      if (r?.schema !== LEGACY_RECEIPT_SCHEMA && r?.schema !== RECEIPT_SCHEMA) throw new Error(`${file}: unsupported receipt schema`);
       if (!PLATFORMS.includes(r.platform)) throw new Error(`${file}: invalid platform`);
-      receiptCount++;
-      if (r.outcome !== "passed" || typeof r.deliveredObjective !== "string") continue;
-      for (const field of ["taskId", "completionReceiptId", "environment", "evidenceLink"]) {
-        if (!r[field]) throw new Error(`${file}: passed receipt missing ${field}`);
-      }
-      const set = witnessed.get(r.deliveredObjective) ?? new Set();
-      set.add(r.platform);
-      witnessed.set(r.deliveredObjective, set);
+      receipts.push(r);
     }
   }
-  return { witnessed, receiptCount };
+  if (verification) {
+    const report = verifyJourneyEvidence({ ...verification, receipts });
+    for (const cell of report.cells) {
+      const objective = cell.status === "passed" ? cell.attempts.at(-1).delivered.objectiveId : null;
+      if (!objective) continue;
+      const set = witnessed.get(objective) ?? new Set();
+      set.add(cell.platform);
+      witnessed.set(objective, set);
+    }
+  }
+  return { witnessed, receiptCount: receipts.length };
 }
 
 /* ------------------------------- build -------------------------------- */
@@ -420,10 +440,28 @@ async function main() {
   const check = args.includes("--check");
   const receiptsIdx = args.indexOf("--receipts-dir");
   const receiptsDir = receiptsIdx >= 0 ? resolve(args[receiptsIdx + 1]) : null;
+  const option = (name) => (args.indexOf(name) >= 0 ? args[args.indexOf(name) + 1] : null);
+  let verification = null;
+  if (receiptsDir) {
+    // Receipts witness an objective only through the journey verifier, bound to a candidate.
+    const candidatePath = option("--candidate");
+    if (!candidatePath) throw new Error("--receipts-dir requires --candidate <manifest.json>; unverified receipts witness nothing");
+    const serverEvidencePath = option("--server-evidence");
+    const asOf = option("--as-of");
+    const now = asOf === null ? Date.now() : Date.parse(asOf);
+    if (!Number.isFinite(now)) throw new Error(`--as-of is not a time: ${asOf}`);
+    verification = {
+      platformRows: JSON.parse(read("docs/curriculum/k12-7/grade-learner-coverage.generated.json")).platformRows,
+      candidate: JSON.parse(readFileSync(resolve(candidatePath), "utf8")),
+      serverEvidence: serverEvidencePath ? JSON.parse(readFileSync(resolve(serverEvidencePath), "utf8")) : null,
+      serverEvidenceKey: process.env[SERVER_EVIDENCE_KEY_ENV] ?? null,
+      now,
+    };
+  }
   const shellPath = join(REPO, "packages/lesson-shell/dist/index.js");
   if (!existsSync(shellPath)) throw new Error("packages/lesson-shell/dist is not built — run `pnpm --filter @aivo/lesson-shell build`");
   const shell = await import(pathToFileURL(shellPath).href);
-  const validation = buildValidation(loadWorkOrder(), loadRendererFacts(), shell, loadWitnessed(receiptsDir));
+  const validation = buildValidation(loadWorkOrder(), loadRendererFacts(), shell, loadWitnessed(receiptsDir, verification));
   const files = render(validation);
   const drift = [];
   for (const [rel, text] of Object.entries(files)) {

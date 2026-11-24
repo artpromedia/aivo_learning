@@ -1,0 +1,70 @@
+{
+  "schema": "aivo.client-journey-receipt/2",
+  "receiptId": "SYNTHETIC-art-PreK-web-1-receipt",
+  "sourceClass": "synthetic",
+  "notice": "SYNTHETIC SAMPLE - invented values, not learner, device or release evidence",
+  "candidate": {
+    "candidateId": "SYNTHETIC-candidate-1",
+    "commit": "0000000000000000000000000000000000000000",
+    "environment": "SYNTHETIC-environment",
+    "tenantRef": "3eee6737a917dca91db5f0e7966010fdc34a57bee90b40930e6518cfd692da6c"
+  },
+  "platform": "web",
+  "client": {
+    "build": "SYNTHETIC-web-build",
+    "deviceClass": "browser",
+    "os": "SYNTHETIC browser",
+    "device": null
+  },
+  "cellId": "art:PreK",
+  "attempt": {
+    "ordinal": 1,
+    "retestOf": null,
+    "startedAt": "2026-11-23T10:20:00Z",
+    "endedAt": "2026-11-23T10:32:00Z"
+  },
+  "actor": {
+    "signedIn": true,
+    "entryPoint": "/learner",
+    "learnerRef": "a41e7c99171d62c9175934556b029f680580c28e555e0ce20d6c456178c649ea"
+  },
+  "delivered": {
+    "objectiveId": null,
+    "contentId": null,
+    "contentVersion": null,
+    "artifactVersion": null,
+    "rubricVersion": null,
+    "enrolledGrade": "Pre-K",
+    "deliveryGrade": "Pre-K"
+  },
+  "effectiveFlags": {
+    "learnerStageV1": true
+  },
+  "inputMode": null,
+  "supportHistory": [],
+  "uiActions": [
+    {
+      "seq": 1,
+      "stage": "entry",
+      "action": "open_today",
+      "at": "2026-11-23T10:21:00Z",
+      "serverRef": null
+    }
+  ],
+  "serverEvidence": {
+    "sessionId": null,
+    "taskId": "SYNTHETIC-art-PreK-web-1-task",
+    "attemptIds": [],
+    "completionId": null
+  },
+  "stagesReached": [
+    "entry"
+  ],
+  "outcome": "unavailable",
+  "blocked": {
+    "stage": "launch",
+    "reasonCode": "no_lesson_offered"
+  },
+  "observations": [],
+  "evidenceLink": "synthetic://journey-evidence-sample/web-art-PreK.synthetic.json"
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "aivo.client-journey-receipt/2",
+  "receiptId": "SYNTHETIC-reading-K-ios-2-receipt",
+  "sourceClass": "synthetic",
+  "notice": "SYNTHETIC SAMPLE - invented values, not learner, device or release evidence",
+  "candidate": {
+    "candidateId": "SYNTHETIC-candidate-1",
+    "commit": "0000000000000000000000000000000000000000",
+    "environment": "SYNTHETIC-environment",
+    "tenantRef": "3eee6737a917dca91db5f0e7966010fdc34a57bee90b40930e6518cfd692da6c"
+  },
+  "platform": "ios",
+  "client": {
+    "build": "SYNTHETIC 0.0.0 (0)",
+    "deviceClass": "simulator",
+    "os": "SYNTHETIC iOS",
+    "device": "SYNTHETIC simulator"
+  },
+  "cellId": "reading:K",
+  "attempt": {
+    "ordinal": 2,
+    "retestOf": "SYNTHETIC-reading-K-ios-1-receipt",
+    "startedAt": "2026-11-23T09:40:00Z",
+    "endedAt": "2026-11-23T09:52:00Z"
+  },
+  "actor": {
+    "signedIn": true,
+    "entryPoint": "LearnerHome",
+    "learnerRef": "a41e7c99171d62c9175934556b029f680580c28e555e0ce20d6c456178c649ea"
+  },
+  "delivered": {
+    "objectiveId": "u.reading.ccss.l-k-4",
+    "contentId": "SYNTHETIC-content",
+    "contentVersion": "SYNTHETIC-content-v1",
+    "artifactVersion": "SYNTHETIC-artifact-v1",
+    "rubricVersion": "SYNTHETIC-rubric-v1",
+    "enrolledGrade": "K",
+    "deliveryGrade": "K"
+  },
+  "effectiveFlags": {
+    "learnerStageV1": true
+  },
+  "inputMode": "tap",
+  "supportHistory": [],
+  "uiActions": [
+    {
+      "seq": 1,
+      "stage": "entry",
+      "action": "open_today",
+      "at": "2026-11-23T09:41:00Z",
+      "serverRef": null
+    },
+    {
+      "seq": 2,
+      "stage": "launch",
+      "action": "start_lesson",
+      "at": "2026-11-23T09:42:00Z",
+      "serverRef": null
+    },
+    {
+      "seq": 3,
+      "stage": "work",
+      "action": "switch_input_mode",
+      "at": "2026-11-23T09:43:00Z",
+      "serverRef": null
+    },
+    {
+      "seq": 4,
+      "stage": "work",
+      "action": "submit",
+      "at": "2026-11-23T09:44:00Z",
+      "serverRef": {
+        "kind": "attempt",
+        "id": "SYNTHETIC-reading-K-ios-2-attempt-1"
+      }
+    },
+    {
+      "seq": 5,
+      "stage": "transfer",
+      "action": "submit",
+      "at": "2026-11-23T09:46:00Z",
+      "serverRef": {
+        "kind": "attempt",
+        "id": "SYNTHETIC-reading-K-ios-2-attempt-2"
+      }
+    },
+    {
+      "seq": 6,
+      "stage": "recap",
+      "action": "complete",
+      "at": "2026-11-23T09:48:00Z",
+      "serverRef": {
+        "kind": "completion",
+        "id": "SYNTHETIC-reading-K-ios-2-completion"
+      }
+    }
+  ],
+  "serverEvidence": {
+    "sessionId": "SYNTHETIC-reading-K-ios-2-session",
+    "taskId": "SYNTHETIC-reading-K-ios-2-task",
+    "attemptIds": [
+      "SYNTHETIC-reading-K-ios-2-attempt-1",
+      "SYNTHETIC-reading-K-ios-2-attempt-2"
+    ],
+    "completionId": "SYNTHETIC-reading-K-ios-2-completion"
+  },
+  "stagesReached": [
+    "entry",
+    "delivered",
+    "completed"
+  ],
+  "outcome": "passed",
+  "blocked": null,
+  "observations": [
+    {
+      "kind": "denied_input",
+      "deniedMode": "voice",
+      "recoveredMode": "tap",
+      "completedAfterRecovery": true
+    },
+    {
+      "kind": "independent_check",
+      "attemptId": "SYNTHETIC-reading-K-ios-2-attempt-1",
+      "mode": "tap",
+      "eligible": true,
+      "assessable": true,
+      "help": "none"
+    },
+    {
+      "kind": "fresh_transfer",
+      "attemptId": "SYNTHETIC-reading-K-ios-2-attempt-2",
+      "mode": "tap",
+      "fresh": true,
+      "help": "none",
+      "successful": false
+    },
+    {
+      "kind": "submission",
+      "attemptId": "SYNTHETIC-reading-K-ios-2-attempt-1",
+      "mode": "tap",
+      "resolved": true,
+      "referenceCorrect": true,
+      "scoredCorrect": true
+    },
+    {
+      "kind": "submission",
+      "attemptId": "SYNTHETIC-reading-K-ios-2-attempt-2",
+      "mode": "tap",
+      "resolved": true,
+      "referenceCorrect": true,
+      "scoredCorrect": false
+    }
+  ],
+  "evidenceLink": "synthetic://journey-evidence-sample/ios-reading-K.attempt-2.synthetic.json"
+}

@@ -1,0 +1,181 @@
+{
+  "schema": "aivo.client-journey-receipt/2",
+  "receiptId": "SYNTHETIC-math-5-web-1-receipt",
+  "sourceClass": "synthetic",
+  "notice": "SYNTHETIC SAMPLE - invented values, not learner, device or release evidence",
+  "candidate": {
+    "candidateId": "SYNTHETIC-candidate-1",
+    "commit": "0000000000000000000000000000000000000000",
+    "environment": "SYNTHETIC-environment",
+    "tenantRef": "3eee6737a917dca91db5f0e7966010fdc34a57bee90b40930e6518cfd692da6c"
+  },
+  "platform": "web",
+  "client": {
+    "build": "SYNTHETIC-web-build",
+    "deviceClass": "browser",
+    "os": "SYNTHETIC browser",
+    "device": null
+  },
+  "cellId": "math:5",
+  "attempt": {
+    "ordinal": 1,
+    "retestOf": null,
+    "startedAt": "2026-11-23T09:00:00Z",
+    "endedAt": "2026-11-23T09:12:00Z"
+  },
+  "actor": {
+    "signedIn": true,
+    "entryPoint": "/learner",
+    "learnerRef": "a41e7c99171d62c9175934556b029f680580c28e555e0ce20d6c456178c649ea"
+  },
+  "delivered": {
+    "objectiveId": "u.math.ccss.5-g-a-1",
+    "contentId": "SYNTHETIC-content",
+    "contentVersion": "SYNTHETIC-content-v1",
+    "artifactVersion": "SYNTHETIC-artifact-v1",
+    "rubricVersion": "SYNTHETIC-rubric-v1",
+    "enrolledGrade": "5",
+    "deliveryGrade": "5"
+  },
+  "effectiveFlags": {
+    "learnerStageV1": true
+  },
+  "inputMode": "tap",
+  "supportHistory": [
+    {
+      "kind": "first_cue",
+      "class": "instructional",
+      "count": 1
+    }
+  ],
+  "uiActions": [
+    {
+      "seq": 1,
+      "stage": "entry",
+      "action": "open_today",
+      "at": "2026-11-23T09:01:00Z",
+      "serverRef": null
+    },
+    {
+      "seq": 2,
+      "stage": "launch",
+      "action": "start_lesson",
+      "at": "2026-11-23T09:02:00Z",
+      "serverRef": null
+    },
+    {
+      "seq": 3,
+      "stage": "work",
+      "action": "submit",
+      "at": "2026-11-23T09:03:00Z",
+      "serverRef": {
+        "kind": "attempt",
+        "id": "SYNTHETIC-math-5-web-1-attempt-1"
+      }
+    },
+    {
+      "seq": 4,
+      "stage": "feedback",
+      "action": "request_cue",
+      "at": "2026-11-23T09:04:00Z",
+      "serverRef": null
+    },
+    {
+      "seq": 5,
+      "stage": "revision",
+      "action": "submit",
+      "at": "2026-11-23T09:05:00Z",
+      "serverRef": {
+        "kind": "attempt",
+        "id": "SYNTHETIC-math-5-web-1-attempt-2"
+      }
+    },
+    {
+      "seq": 6,
+      "stage": "transfer",
+      "action": "submit",
+      "at": "2026-11-23T09:07:00Z",
+      "serverRef": {
+        "kind": "attempt",
+        "id": "SYNTHETIC-math-5-web-1-attempt-3"
+      }
+    },
+    {
+      "seq": 7,
+      "stage": "recap",
+      "action": "complete",
+      "at": "2026-11-23T09:09:00Z",
+      "serverRef": {
+        "kind": "completion",
+        "id": "SYNTHETIC-math-5-web-1-completion"
+      }
+    }
+  ],
+  "serverEvidence": {
+    "sessionId": "SYNTHETIC-math-5-web-1-session",
+    "taskId": "SYNTHETIC-math-5-web-1-task",
+    "attemptIds": [
+      "SYNTHETIC-math-5-web-1-attempt-1",
+      "SYNTHETIC-math-5-web-1-attempt-2",
+      "SYNTHETIC-math-5-web-1-attempt-3"
+    ],
+    "completionId": "SYNTHETIC-math-5-web-1-completion"
+  },
+  "stagesReached": [
+    "entry",
+    "delivered",
+    "completed"
+  ],
+  "outcome": "passed",
+  "blocked": null,
+  "observations": [
+    {
+      "kind": "independent_check",
+      "attemptId": "SYNTHETIC-math-5-web-1-attempt-1",
+      "mode": "tap",
+      "eligible": true,
+      "assessable": true,
+      "help": "none"
+    },
+    {
+      "kind": "first_cue_revision",
+      "cueAttemptId": "SYNTHETIC-math-5-web-1-attempt-1",
+      "revisionAttemptId": "SYNTHETIC-math-5-web-1-attempt-2",
+      "mode": "tap",
+      "corrected": true
+    },
+    {
+      "kind": "fresh_transfer",
+      "attemptId": "SYNTHETIC-math-5-web-1-attempt-3",
+      "mode": "tap",
+      "fresh": true,
+      "help": "none",
+      "successful": true
+    },
+    {
+      "kind": "submission",
+      "attemptId": "SYNTHETIC-math-5-web-1-attempt-1",
+      "mode": "tap",
+      "resolved": true,
+      "referenceCorrect": false,
+      "scoredCorrect": false
+    },
+    {
+      "kind": "submission",
+      "attemptId": "SYNTHETIC-math-5-web-1-attempt-2",
+      "mode": "tap",
+      "resolved": true,
+      "referenceCorrect": true,
+      "scoredCorrect": true
+    },
+    {
+      "kind": "submission",
+      "attemptId": "SYNTHETIC-math-5-web-1-attempt-3",
+      "mode": "tap",
+      "resolved": true,
+      "referenceCorrect": true,
+      "scoredCorrect": true
+    }
+  ],
+  "evidenceLink": "synthetic://journey-evidence-sample/web-math-5.synthetic.json"
+}

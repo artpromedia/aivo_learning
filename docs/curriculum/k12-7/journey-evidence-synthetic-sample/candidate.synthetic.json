@@ -1,0 +1,19 @@
+{
+  "schema": "aivo.journey-candidate/1",
+  "synthetic": true,
+  "notice": "SYNTHETIC SAMPLE - invented values, not learner, device or release evidence",
+  "candidateId": "SYNTHETIC-candidate-1",
+  "commit": "0000000000000000000000000000000000000000",
+  "environment": "SYNTHETIC-environment",
+  "tenantRef": "3eee6737a917dca91db5f0e7966010fdc34a57bee90b40930e6518cfd692da6c",
+  "builds": {
+    "web": "SYNTHETIC-web-build",
+    "ios": "SYNTHETIC 0.0.0 (0)",
+    "android": "SYNTHETIC 0.0.0 (0)"
+  },
+  "flags": {
+    "learnerStageV1": true
+  },
+  "notBefore": "2026-11-23T00:00:00Z",
+  "maxReceiptAgeHours": 72
+}
