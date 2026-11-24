@@ -23,6 +23,7 @@ import type { LessonSupportsWire } from "./support-wire.js";
 import type { BankedResponseReceipt } from "./banked-domain-response.js";
 import type { TeachingCursor, TeachingShellLedger, TeachingStepAssistance, TeachingVariantSelection } from "./teaching-runtime.js";
 import { answerPinsSchema } from "./support-wire.js";
+import { learnerWorkSubmissionSchema, type LearnerWorkReceipt } from "./learner-work.js";
 import {
   domainTaskSupportBindingSchema,
   taskBindingSchema,
@@ -761,6 +762,12 @@ export type PracticeGuidedReason =
 export interface TaskSupportResumeState {
   drafts: Record<string, import("./task-support/schemas.js").TaskDraftRecord>;
   served: Record<string, Array<{ requestId: string; supportId: string; category: string | null; kind: string }>>;
+  /**
+   * learner-work/v1: stepId → the receipt for that step's saved work (the
+   * latest draft, its last submission, or a conflict with the served item).
+   * Absent from a runtime that predates the contract.
+   */
+  work?: Record<string, LearnerWorkReceipt>;
 }
 
 export interface StepTaskEvidence {
@@ -1410,6 +1417,16 @@ export const answerRequestSchema = z.object({
    * lesson session, step, artifact revision, and scoring construct.
    */
   scratchPad: scratchPadAnswerSchema.optional(),
+  /**
+   * learner-work/v1: the learner's work this attempt submits (typed steps,
+   * edits, placements, artifact references, and the confirmed source
+   * stimulus in its own field), with the binding and the saved revision it
+   * was composed from. It is part of the attempt's input: the stored
+   * response names its digests, so a retry replays and a reuse of the key
+   * with different work is refused. `response` / `domainResponse` are still
+   * what is scored; this is what is kept. Absent = unchanged contract.
+   */
+  work: learnerWorkSubmissionSchema.optional(),
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 
@@ -1565,6 +1582,15 @@ export interface AnswerResponse {
    * every other step and on verdicts persisted before the field existed.
    */
   speechEvidence?: SpeechEvidence | null;
+  /**
+   * learner-work/v1: what the work this attempt submitted is (submitted,
+   * supported, independent, skipped or unassessed), with the saved revision
+   * it settled and the earlier submission it revises. Snapshotted on the
+   * verdict row, so a replay carries it verbatim. Identifiers and digests
+   * only. Absent on an attempt that had no saved or submitted work, and on
+   * verdicts persisted before the field existed.
+   */
+  workReceipt?: LearnerWorkReceipt | null;
 }
 
 export const WHOLE_LEARNER_EVIDENCE_CLASSIFICATIONS = [

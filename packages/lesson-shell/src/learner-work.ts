@@ -1,0 +1,398 @@
+/**
+ * learner-work/v1: the learner's actual work on a step, as it is saved,
+ * restored and submitted.
+ *
+ * This extends the two contracts that already exist; it is not a second
+ * store or a second attempt model:
+ *   - the versioned draft (`PUT /lesson-shell/:sessionId/task-draft`,
+ *     `TaskDraftRecord`, optimistic `baseRevision`) gains an optional
+ *     `work` envelope, and is no longer limited to task-support steps;
+ *   - the answer attempt (`answerRequestSchema`, one attempt key = one
+ *     durable verdict) gains an optional `work` submission, and its verdict
+ *     gains a `workReceipt`.
+ *
+ * What the envelope carries:
+ *   - typed steps, edits of a served starter or of earlier work, structured
+ *     placements and symbol selections, as bounded structured values;
+ *   - ink, voice and photo-derived work by ARTIFACT REFERENCE only. The
+ *     schemas are strict: there is no field a stroke list, an audio clip or
+ *     an image can ride in. A runtime authorizes every reference against the
+ *     store that owns the artifact before it stores the reference;
+ *   - the learner's interpretation of an artifact (what the ink or the
+ *     recording says). `unconfirmed` stays editable in a draft and is never
+ *     submitted as a response; `confirmed` is the learner's own statement;
+ *   - a confirmed SOURCE STIMULUS (the worksheet question a photo was read
+ *     into), kept in its own field with its own digest. It is never part of
+ *     the response and is never scored as one.
+ *
+ * The receipt (`LearnerWorkReceipt`) says what a piece of saved or submitted
+ * work is: draft, submitted, supported, independent, skipped, unassessed or
+ * conflict. It carries identifiers, revisions and digests only: no learner
+ * text, no media, no answer.
+ *
+ * Client-safe: zod, the stage protocol's operation schema and the canonical
+ * JSON helper. Hashing is the runtime's job (`canonicalLearnerWorkResponse`
+ * is the text it hashes), so the browser and the servers agree on identity
+ * without a crypto dependency here.
+ */
+import { z } from "zod";
+import { SemanticOperationSchema } from "@aivo/tutor-surface-protocol";
+import { stableStringify } from "./answer-receipt.js";
+
+export const LEARNER_WORK_CONTRACT_VERSION = "learner-work/v1" as const;
+
+/** Bound on one serialized work envelope (same budget as a task draft). */
+export const LEARNER_WORK_MAX_BYTES = 16 * 1024;
+export const LEARNER_WORK_MAX_PARTS = 64;
+
+const workId = z.string().min(1).max(160).regex(/^[A-Za-z0-9_.:~-]+$/);
+const sha256Hex = z.string().regex(/^[0-9a-f]{64}$/);
+
+/* ------------------------------ Artifacts -------------------------------- */
+
+export const LEARNER_WORK_CAPTURE_MODES = ["ink", "voice", "photo"] as const;
+export type LearnerWorkCaptureMode = (typeof LEARNER_WORK_CAPTURE_MODES)[number];
+
+/**
+ * A reference to an artifact another store owns. Never the artifact:
+ *   - `ink`: a scratch-pad artifact revision (and, optionally, the
+ *     recognition record the interpretation came from);
+ *   - `voice`: a speech-eval attempt, by its receipt (`attemptId`, `digest`);
+ *   - `photo`: an uploaded homework page (and, optionally, the assignment
+ *     version that read it).
+ */
+export const learnerWorkArtifactRefSchema = z.discriminatedUnion("kind", [
+  z
+    .object({
+      kind: z.literal("ink"),
+      scratchPadSessionId: z.string().min(1).max(128),
+      artifactId: z.string().min(1).max(128),
+      artifactRevision: z.number().int().min(1).max(10_000),
+      recognitionId: z.string().min(1).max(128).optional(),
+    })
+    .strict(),
+  z.object({ kind: z.literal("voice"), attemptId: z.string().uuid(), digest: sha256Hex }).strict(),
+  z
+    .object({
+      kind: z.literal("photo"),
+      artifactId: z.string().uuid(),
+      assignmentId: z.string().uuid().optional(),
+      assignmentVersion: z.number().int().min(1).max(10_000).optional(),
+    })
+    .strict(),
+]);
+export type LearnerWorkArtifactRef = z.infer<typeof learnerWorkArtifactRefSchema>;
+
+export const LEARNER_WORK_INTERPRETATION_STATUSES = ["unconfirmed", "confirmed"] as const;
+export type LearnerWorkInterpretationStatus = (typeof LEARNER_WORK_INTERPRETATION_STATUSES)[number];
+
+/**
+ * What an artifact says, in the learner's words. `text` is null for work
+ * that has no reading (a drawing). An unconfirmed interpretation is a
+ * recognizer's or a helper's guess: it is saved, shown and editable, and a
+ * runtime refuses to submit it as the learner's response.
+ */
+export const learnerWorkInterpretationSchema = z
+  .object({
+    status: z.enum(LEARNER_WORK_INTERPRETATION_STATUSES),
+    text: z.string().max(2000).nullable(),
+  })
+  .strict();
+export type LearnerWorkInterpretation = z.infer<typeof learnerWorkInterpretationSchema>;
+
+/** Why a capture surface could not be used. Never a miss, never a response. */
+export const LEARNER_WORK_CAPTURE_DENIED_REASONS = ["permission_denied", "no_consent", "policy", "unsupported", "unavailable"] as const;
+export type LearnerWorkCaptureDeniedReason = (typeof LEARNER_WORK_CAPTURE_DENIED_REASONS)[number];
+
+/* -------------------------------- Parts ---------------------------------- */
+
+export const LEARNER_WORK_PART_KINDS = ["typed_step", "edit", "placement", "selection", "artifact", "capture_denied"] as const;
+export type LearnerWorkPartKind = (typeof LEARNER_WORK_PART_KINDS)[number];
+
+export const learnerWorkPartSchema = z.discriminatedUnion("kind", [
+  /** One typed line of working. Order is the order of `parts`. */
+  z.object({ kind: z.literal("typed_step"), id: workId, text: z.string().max(2000) }).strict(),
+  /**
+   * The learner's changed text for `targetId`: a served starter region, or
+   * the id of an earlier part. The original is whatever was served or saved
+   * under that id; it is not repeated here.
+   */
+  z.object({ kind: z.literal("edit"), id: workId, targetId: workId, text: z.string().max(4000) }).strict(),
+  /** Structured placements on a surface (place / remove / order / set-value). */
+  z.object({ kind: z.literal("placement"), id: workId, surfaceId: workId, operations: z.array(SemanticOperationSchema).max(256) }).strict(),
+  /** Chosen ids on a surface (choices, symbols, an AAC board). */
+  z.object({ kind: z.literal("selection"), id: workId, surfaceId: workId, ids: z.array(workId).max(64) }).strict(),
+  /** Ink, voice or photo-derived work: the reference and what it says. */
+  z.object({ kind: z.literal("artifact"), id: workId, ref: learnerWorkArtifactRefSchema, interpretation: learnerWorkInterpretationSchema }).strict(),
+  /** A capture the learner could not or chose not to give. No artifact exists. */
+  z
+    .object({
+      kind: z.literal("capture_denied"),
+      id: workId,
+      mode: z.enum(LEARNER_WORK_CAPTURE_MODES),
+      reason: z.enum(LEARNER_WORK_CAPTURE_DENIED_REASONS),
+    })
+    .strict(),
+]);
+export type LearnerWorkPart = z.infer<typeof learnerWorkPartSchema>;
+
+/* ------------------------------- Stimulus -------------------------------- */
+
+/**
+ * The confirmed source the learner is responding to (a worksheet question
+ * read from a photo, or typed in). It is bound to the same learner, session,
+ * item version and attempt as the response, and it is kept apart from it:
+ * its own field, its own digest, never scored. `revision` only moves
+ * forward; a material correction of the source is a new revision and the
+ * learner's `parts` are kept.
+ */
+export const learnerWorkStimulusSchema = z
+  .object({
+    revision: z.number().int().min(1).max(10_000),
+    /** The source artifact, or null for a source that was typed in. */
+    ref: learnerWorkArtifactRefSchema.nullable(),
+    interpretation: learnerWorkInterpretationSchema,
+  })
+  .strict();
+export type LearnerWorkStimulus = z.infer<typeof learnerWorkStimulusSchema>;
+
+/* ------------------------------- Envelope -------------------------------- */
+
+/**
+ * What a submission of this work is:
+ *   - `response`: the learner's answer (the default);
+ *   - `skipped`: an explicit pass. Recorded, never scored;
+ *   - `capture_denied`: the response needed a capture that was not
+ *     available. Recorded, never scored, never a miss; the learner stays on
+ *     the step and can answer another way.
+ * A draft keeps the value it was saved with; it only takes effect on submit.
+ */
+export const LEARNER_WORK_DISPOSITIONS = ["response", "skipped", "capture_denied"] as const;
+export type LearnerWorkDisposition = (typeof LEARNER_WORK_DISPOSITIONS)[number];
+
+/** How the work is being given (the answer request's input modes). */
+export const LEARNER_WORK_RESPONSE_MODES = ["tap", "type", "pen", "voice", "aac", "switch", "partner", "look", "draw", "ink"] as const;
+export type LearnerWorkResponseMode = (typeof LEARNER_WORK_RESPONSE_MODES)[number];
+
+export const learnerWorkSchema = z
+  .object({
+    contractVersion: z.literal(LEARNER_WORK_CONTRACT_VERSION),
+    disposition: z.enum(LEARNER_WORK_DISPOSITIONS).default("response"),
+    /** View state restored on resume. Not part of the work's identity. */
+    responseMode: z.enum(LEARNER_WORK_RESPONSE_MODES).optional(),
+    /** View state restored on resume: the part to return focus to. */
+    focusPartId: workId.optional(),
+    parts: z.array(learnerWorkPartSchema).max(LEARNER_WORK_MAX_PARTS),
+    stimulus: learnerWorkStimulusSchema.nullable().default(null),
+  })
+  .strict()
+  .superRefine((work, ctx) => {
+    const ids = work.parts.map((part) => part.id);
+    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", path: ["parts"], message: "part ids must be unique" });
+    if (work.focusPartId && !ids.includes(work.focusPartId)) ctx.addIssue({ code: "custom", path: ["focusPartId"], message: "focusPartId must name a part" });
+    if (work.disposition === "capture_denied" && !work.parts.some((part) => part.kind === "capture_denied")) {
+      ctx.addIssue({ code: "custom", path: ["disposition"], message: "capture_denied needs a capture_denied part" });
+    }
+  });
+export type LearnerWork = z.infer<typeof learnerWorkSchema>;
+export type LearnerWorkInput = z.input<typeof learnerWorkSchema>;
+
+/**
+ * What saved or submitted work is bound to. `planVersion` is always
+ * required. `itemKey` + `itemVersion` name the banked item and are required
+ * exactly when the step carries one; a step without a banked item is
+ * identified by the runtime's own digest of the served step
+ * (`TaskDraftRecord.stepDigest`), which a client never supplies.
+ */
+export const learnerWorkBindingSchema = z
+  .object({
+    itemKey: z.string().min(1).max(200).optional(),
+    itemVersion: z.number().int().min(1).optional(),
+    planVersion: z.number().int().min(0),
+  })
+  .strict()
+  .refine((binding) => (binding.itemKey === undefined) === (binding.itemVersion === undefined), {
+    message: "itemKey and itemVersion are given together or not at all",
+  });
+export type LearnerWorkBinding = z.infer<typeof learnerWorkBindingSchema>;
+
+/** `answerRequestSchema.work`: the work one attempt submits. */
+export const learnerWorkSubmissionSchema = z
+  .object({
+    binding: learnerWorkBindingSchema,
+    /** The saved revision this submission was composed from (0 = never saved). */
+    baseRevision: z.number().int().min(0),
+    value: learnerWorkSchema,
+  })
+  .strict();
+export type LearnerWorkSubmission = z.infer<typeof learnerWorkSubmissionSchema>;
+
+/* -------------------------------- Identity ------------------------------- */
+
+/**
+ * The canonical text of the RESPONSE: the parts and the disposition. View
+ * state (`responseMode`, `focusPartId`) and the stimulus are not part of it,
+ * so moving focus or correcting the source does not make the learner's work
+ * a different piece of work.
+ */
+export function canonicalLearnerWorkResponse(work: Pick<LearnerWork, "contractVersion" | "disposition" | "parts">): string {
+  return stableStringify({ contractVersion: work.contractVersion, disposition: work.disposition, parts: work.parts });
+}
+
+/** The canonical text of the stimulus, or null when there is none. */
+export function canonicalLearnerWorkStimulus(work: Pick<LearnerWork, "stimulus">): string | null {
+  return work.stimulus ? stableStringify(work.stimulus) : null;
+}
+
+/** Every artifact reference in the envelope, with where it sits. */
+export function learnerWorkArtifactRefs(work: Pick<LearnerWork, "parts" | "stimulus">): Array<{ where: string; ref: LearnerWorkArtifactRef }> {
+  const refs: Array<{ where: string; ref: LearnerWorkArtifactRef }> = [];
+  for (const part of work.parts) if (part.kind === "artifact") refs.push({ where: part.id, ref: part.ref });
+  if (work.stimulus?.ref) refs.push({ where: "stimulus", ref: work.stimulus.ref });
+  return refs;
+}
+
+/** Where an interpretation is still a guess: part ids, and "stimulus". */
+export function unconfirmedLearnerWork(work: Pick<LearnerWork, "parts" | "stimulus">): string[] {
+  const open = work.parts.flatMap((part) => (part.kind === "artifact" && part.interpretation.status !== "confirmed" ? [part.id] : []));
+  if (work.stimulus && work.stimulus.interpretation.status !== "confirmed") open.push("stimulus");
+  return open;
+}
+
+/**
+ * A description of the envelope that is safe to log: counts and modes. It
+ * has no text, no reference id and no digest of short text.
+ */
+export function learnerWorkShape(work: Pick<LearnerWork, "disposition" | "parts" | "stimulus" | "responseMode">): {
+  disposition: LearnerWorkDisposition;
+  responseMode: LearnerWorkResponseMode | null;
+  partCount: number;
+  partKinds: Partial<Record<LearnerWorkPartKind, number>>;
+  artifactModes: LearnerWorkCaptureMode[];
+  captureDenied: LearnerWorkCaptureMode[];
+  unconfirmed: number;
+  hasStimulus: boolean;
+} {
+  const partKinds: Partial<Record<LearnerWorkPartKind, number>> = {};
+  for (const part of work.parts) partKinds[part.kind] = (partKinds[part.kind] ?? 0) + 1;
+  const modes = (values: LearnerWorkCaptureMode[]) => [...new Set(values)].sort();
+  return {
+    disposition: work.disposition,
+    responseMode: work.responseMode ?? null,
+    partCount: work.parts.length,
+    partKinds,
+    artifactModes: modes(work.parts.flatMap((part) => (part.kind === "artifact" ? [part.ref.kind] : []))),
+    captureDenied: modes(work.parts.flatMap((part) => (part.kind === "capture_denied" ? [part.mode] : []))),
+    unconfirmed: unconfirmedLearnerWork(work).length,
+    hasStimulus: work.stimulus !== null && work.stimulus !== undefined,
+  };
+}
+
+/* -------------------------------- Receipt -------------------------------- */
+
+/**
+ * What a piece of work is, as the runtime recorded it:
+ *   - `draft`: saved, not submitted. Never scored;
+ *   - `submitted`: an accepted submission with a durable verdict that is not
+ *     a success (a miss the learner may revise, or work waiting for review);
+ *   - `supported`: a success reached with help (a hint, a retry after
+ *     feedback, guided practice, a modelled answer, solve-together);
+ *   - `independent`: a counted success with none of that;
+ *   - `skipped`: an explicit pass, or a task that was not attempted;
+ *   - `unassessed`: accepted and kept, with no assessment made (no scorer,
+ *     practice only, inconclusive, an access barrier, a denied capture);
+ *   - `conflict`: the saved work is not what this request or this served
+ *     item is based on. Nothing was overwritten.
+ */
+export const LEARNER_WORK_STATUSES = ["draft", "submitted", "supported", "independent", "skipped", "unassessed", "conflict"] as const;
+export type LearnerWorkStatus = (typeof LEARNER_WORK_STATUSES)[number];
+
+/** Statuses a committed verdict can have. */
+export type LearnerWorkVerdictStatus = Exclude<LearnerWorkStatus, "draft" | "conflict">;
+
+/** A link to earlier submitted work on the same step. Identifiers only. */
+export const learnerWorkLinkSchema = z
+  .object({ attemptKey: z.string().min(1).max(128), revision: z.number().int().min(0), workDigest: z.string().nullable() })
+  .strict();
+export type LearnerWorkLink = z.infer<typeof learnerWorkLinkSchema>;
+
+export const learnerWorkReceiptSchema = z
+  .object({
+    contractVersion: z.literal(LEARNER_WORK_CONTRACT_VERSION),
+    status: z.enum(LEARNER_WORK_STATUSES),
+    lessonSessionId: z.string().min(1),
+    stepId: z.string().min(1),
+    binding: z.object({ itemKey: z.string().nullable(), itemVersion: z.number().int().nullable(), planVersion: z.number().int().min(0) }).strict(),
+    /** The saved revision this receipt is about (0 = the attempt carried no saved work). */
+    revision: z.number().int().min(0),
+    /** `sha256:<hex>` of the response, or null when no envelope was saved. */
+    workDigest: z.string().nullable(),
+    /** The confirmed source, by revision and digest, apart from the response. */
+    stimulus: z.object({ revision: z.number().int().min(1), digest: z.string(), confirmed: z.boolean() }).strict().nullable(),
+    /** The attempt key of the submission; null for a draft or a conflict. */
+    attemptKey: z.string().nullable(),
+    /** The earlier submission this work revises; null for a first submission. */
+    revisedFrom: learnerWorkLinkSchema.nullable(),
+    /** False for every status except a counted `supported` or `independent`. */
+    countsTowardMastery: z.boolean(),
+    /** A stable code. Never free text. */
+    reasonCode: z.string().max(80).nullable(),
+    recordedAt: z.string(),
+  })
+  .strict();
+export type LearnerWorkReceipt = z.infer<typeof learnerWorkReceiptSchema>;
+
+/** The server's own facts about one committed verdict. Nothing here is a client claim. */
+export interface LearnerWorkVerdictFacts {
+  result: "correct" | "incorrect" | "support" | "accepted" | "recorded";
+  masteryDelta: number;
+  practice?: "independent" | "guided" | null;
+  validity?: string | null;
+  reasonCode?: string | null;
+  countsTowardMastery?: boolean;
+  /** Hints the ladder holds for this step at the attempt. */
+  hintsUsed: number;
+  /** Attempts on this step before this one. */
+  priorAttempts: number;
+  /** The exposure ledger says this item's answer was modelled to the learner. */
+  answerExposed: boolean;
+  /** The lesson is practice only: it records no skill evidence. */
+  practiceOnly: boolean;
+  disposition: LearnerWorkDisposition;
+}
+
+/**
+ * The receipt status of a committed verdict. Pure, and shared so every
+ * runtime classifies the same way. It can only narrow a claim: a result is
+ * `independent` when it is correct, counted, unassisted and first-try; any
+ * help makes it `supported`; anything the runtime did not assess is
+ * `unassessed`. A skip, a denied capture, a draft and a conflict never count
+ * toward mastery.
+ */
+export function classifyLearnerWork(facts: LearnerWorkVerdictFacts): {
+  status: LearnerWorkVerdictStatus;
+  countsTowardMastery: boolean;
+  reasonCode: string | null;
+} {
+  const none = (status: LearnerWorkVerdictStatus, reasonCode: string | null) => ({ status, countsTowardMastery: false, reasonCode });
+  const reason = facts.reasonCode ?? null;
+  if (facts.disposition === "capture_denied") return none("unassessed", "capture_denied");
+  if (facts.disposition === "skipped") return none("skipped", "learner_skipped");
+  if (reason === "task_not_attempted") return none("skipped", reason);
+  if (facts.validity === "access_barrier") return none("unassessed", reason ?? "required_support_unavailable");
+  if (facts.validity === "inconclusive") return none("unassessed", reason ?? "inconclusive");
+  if (reason === "adult_review_pending") return none("submitted", reason);
+  if (facts.validity === "unscored" || facts.result === "recorded") return none("unassessed", reason ?? "not_scored");
+  if (facts.result === "accepted") return none("unassessed", reason ?? "ungraded_step");
+  if (facts.result === "incorrect") return none("submitted", reason);
+  if (facts.result === "support") return none("supported", reason ?? "solve_together");
+  if (facts.practiceOnly) return none("unassessed", "practice_only");
+  const counts = facts.countsTowardMastery ?? facts.masteryDelta > 0;
+  const supported = (reasonCode: string) => ({ status: "supported" as const, countsTowardMastery: counts, reasonCode });
+  if (facts.practice === "guided") return supported(reason ?? "guided_practice");
+  if (facts.answerExposed) return supported("answer_exposed_by_support");
+  if (facts.hintsUsed > 0) return supported("hint_used");
+  if (facts.priorAttempts > 0) return supported("revised_after_feedback");
+  if (!counts) return none("unassessed", reason ?? "no_mastery_credit");
+  return { status: "independent", countsTowardMastery: true, reasonCode: null };
+}

@@ -47,6 +47,8 @@ export * from "./answer-key.js";
 export * from "./practice-evidence.js";
 export * from "./progress-evidence.js";
 export * from "./answer-receipt.js";
+// learner-work/v1: the saved / submitted work envelope and its receipt.
+export * from "./learner-work.js";
 // task-support@v1: word problems, sentence construction, tense/time and
 // cross-subject task-understanding support with per-dimension evidence.
 export * from "./task-support/index.js";

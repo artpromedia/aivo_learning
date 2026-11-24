@@ -17,6 +17,7 @@
  *      examples the authoring validator runs. Never serialized to a client.
  */
 import { z } from "zod";
+import { learnerWorkBindingSchema, learnerWorkSchema, type LearnerWork, type LearnerWorkLink } from "../learner-work.js";
 import {
   ASPECTS,
   ASSISTANCE_KINDS,
@@ -467,29 +468,64 @@ export const taskSupportRequestSchema = z
   .strict();
 export type TaskSupportRequest = z.infer<typeof taskSupportRequestSchema>;
 
-/** PUT /lesson-shell/:sessionId/task-draft request. Drafts are never scored. */
+/**
+ * PUT /lesson-shell/:sessionId/task-draft request. Drafts are never scored.
+ *
+ * learner-work/v1 extends it without changing what an existing client
+ * sends: `binding` still takes the item binding (now also valid without an
+ * item, for a step that has none), `draft` still takes the task-support
+ * workspace state, and `work` optionally carries the learner's typed steps,
+ * edits, placements, artifact references and confirmed source stimulus.
+ */
 export const TASK_DRAFT_MAX_BYTES = 16 * 1024;
 export const taskDraftRequestSchema = z
   .object({
     stepId: z.string().min(1),
-    binding: taskBindingSchema,
+    binding: learnerWorkBindingSchema,
     /** Optimistic concurrency: the revision the client last saw (0 = none). */
     baseRevision: z.number().int().min(0),
     /** The current workspace stage the learner is on (word problems), else null. */
     stage: z.enum(WORD_PROBLEM_STAGES).nullable().default(null),
-    draft: z.record(z.unknown()),
+    draft: z.record(z.unknown()).default({}),
+    /** learner-work/v1: the learner's work on this step. Absent = unchanged contract. */
+    work: learnerWorkSchema.optional(),
   })
   .strict();
 export type TaskDraftRequest = z.infer<typeof taskDraftRequestSchema>;
+/** What a client sends: defaults (`stage`, `draft`, the envelope's `disposition` and `stimulus`) may be left out. */
+export type TaskDraftRequestInput = z.input<typeof taskDraftRequestSchema>;
+
+/** Who confirmed an interpretation, stamped by the runtime at the save that confirmed it. */
+export interface LearnerWorkConfirmation {
+  by: "learner" | "adult";
+  at: string;
+  /** `sha256:<hex>` of the confirmed interpretation; a changed text is confirmed again. */
+  digest: string;
+}
 
 export interface TaskDraftRecord {
-  itemKey: string;
-  itemVersion: number;
+  /** The banked item; null on a step that has none (learner-work/v1). */
+  itemKey: string | null;
+  itemVersion: number | null;
   planVersion: number;
   revision: number;
   stage: (typeof WORD_PROBLEM_STAGES)[number] | null;
   draft: Record<string, unknown>;
   savedAt: string;
+  // ---- learner-work/v1. Every field below is absent on a record saved
+  // before the contract existed; such a record restores and saves as before.
+  /** The learner's work: structured values and artifact references, never media. */
+  work?: LearnerWork;
+  /** `sha256:<hex>` of the response (`canonicalLearnerWorkResponse`). */
+  workDigest?: string;
+  /** `sha256:<hex>` of the source stimulus, apart from the response; null when there is none. */
+  stimulusDigest?: string | null;
+  /** The runtime's digest of the served step: the item version of a step with no banked item. */
+  stepDigest?: string;
+  /** Confirmations by part id (and "stimulus"), stamped by the runtime. */
+  confirmations?: Record<string, LearnerWorkConfirmation>;
+  /** The latest submission of this step's work (a link, never content). */
+  submission?: LearnerWorkLink & { at: string };
 }
 
 /** Durable per-step task-support ledger kept in shell state (`state.taskSupport`). */
