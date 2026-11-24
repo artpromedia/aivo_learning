@@ -1684,6 +1684,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       domainKey: resolvedDomainKey,
       assignmentId: confirmed.assignmentId ?? null,
       assignmentVersion: confirmed.assignmentVersion ?? null,
+      // C18: the confirmed question's identity for the stage entry. A typed
+      // intake is confirmed once and never edited (a fix is a reject and a
+      // new intake), so its revision is the learner-work stimulus revision
+      // 1. An intake bound to an uploaded assignment takes the question
+      // identity of that assignment's item from tutor-svc (recognition read
+      // or confirmation), not a second one from here.
+      ...(confirmed.assignmentId ? {} : { questionId: `hw-intake:${confirmed.id}`, questionRevision: 1 }),
     };
   });
 

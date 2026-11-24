@@ -1,0 +1,289 @@
+/**
+ * C18 — the routes of the confirmed question and the learner's work on it.
+ * The rules live in ../lib/homework-work.ts; this file is authorization,
+ * request shape and the transaction around each decision.
+ *
+ *   POST /api/tutors/homework/:assignmentId/confirmation
+ *     The learner (or an adult acting for them) agrees with what the
+ *     selected questions read on the assignment's current version. Needs no
+ *     session, so a question is confirmed during the unmetered review,
+ *     before any helper time is spent.
+ *   GET  /api/tutors/homework/session/:sessionId/work
+ *     The attempt's saved work and the recognition state it is bound to.
+ *     Same readers as the session state.
+ *   PUT  /api/tutors/homework/session/:sessionId/work
+ *     Save the learner's work on one item (a learner-work/v1 envelope) with
+ *     optimistic `baseRevision`. Never scored.
+ *   POST /api/tutors/homework/session/:sessionId/work/rebind
+ *     Bind work that was kept through a material correction to the
+ *     corrected, confirmed question.
+ *
+ * Registered by registerHomeworkRoutes (./homework.ts), which passes its own
+ * authentication and learner-access helpers so every route here decides
+ * access exactly the way the other homework routes do.
+ */
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { eq } from "drizzle-orm";
+import { homeworkAssignments, homeworkSessions, learners } from "@aivo/db";
+import type { JWTPayload } from "@aivo/security";
+import { createLogger } from "@aivo/observability";
+import { LEARNER_WORK_MAX_BYTES, learnerWorkSchema } from "@aivo/lesson-shell/client";
+import { emitTutorAudit } from "../lib/audit.js";
+import {
+  authorizeHomeworkWorkArtifacts,
+  clientRecognition,
+  confirmHomeworkQuestions,
+  decideHomeworkWorkRebind,
+  decideHomeworkWorkSave,
+  homeworkActor,
+  homeworkWorkLogFields,
+  homeworkWorkView,
+  loadHomeworkRecognition,
+  withLockedHomeworkWork,
+  type HomeworkWorkDecision,
+} from "../lib/homework-work.js";
+import {
+  getTutorsHomeworkSessionBySessionIdWorkSchema,
+  putTutorsHomeworkSessionBySessionIdWorkSchema,
+  tutorsHomeworkConfirmationSchema,
+  tutorsHomeworkSessionBySessionIdWorkRebindSchema,
+} from "./schemas.js";
+
+const logger = createLogger("tutor-svc.homework-work");
+
+type ReadDecision = { allow: true } | { allow: false; reason: string | null; auditUnavailable?: true };
+
+/** The homework routes' own helpers, passed in so access is decided in one place. */
+export interface HomeworkWorkRouteDeps {
+  extractAuth(request: FastifyRequest): Promise<JWTPayload | null>;
+  verifyLearnerOwnership(
+    db: any,
+    learnerId: string,
+    authUser: JWTPayload,
+    request: FastifyRequest,
+  ): Promise<"allowed" | "denied" | "audit_unavailable">;
+  authorizeHomeworkLearnerRead(db: any, learnerId: string, authUser: JWTPayload, request: FastifyRequest): Promise<ReadDecision>;
+  sendHomeworkReadDenied(reply: FastifyReply, access: ReadDecision, error: string): unknown;
+  sendAuditUnavailable(reply: FastifyReply): unknown;
+  /** The version row values of an upload that predates version rows (or null). */
+  materializeVersion(tx: any, assignment: any): Promise<Record<string, unknown> | null>;
+}
+
+const isInt = (value: unknown, min: number): value is number => typeof value === "number" && Number.isInteger(value) && value >= min;
+
+export function registerHomeworkWorkRoutes(app: FastifyInstance, db: any, deps: HomeworkWorkRouteDeps) {
+  app.post(
+    "/api/tutors/homework/:assignmentId/confirmation",
+    { schema: tutorsHomeworkConfirmationSchema },
+    async (request, reply) => {
+      const authUser = await deps.extractAuth(request);
+      if (!authUser) return reply.code(401).send({ error: "Authentication required" });
+      const { assignmentId } = request.params as { assignmentId: string };
+      const body = (request.body ?? {}) as {
+        learnerId?: string;
+        expectedVersion?: number;
+        artifactId?: string;
+        itemIndex?: number;
+        itemNumber?: string | number;
+        all?: boolean;
+        items?: Array<{ itemIndex?: number; questionIndex?: number; itemNumber?: string | number }>;
+      };
+      if (!body.learnerId || typeof body.expectedVersion !== "number") {
+        return reply.code(400).send({ error: "learnerId and expectedVersion are required" });
+      }
+
+      const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, assignmentId));
+      if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
+      if (assignment.learnerId !== body.learnerId) {
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
+      }
+      const ownership = await deps.verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return deps.sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
+      }
+
+      const by = homeworkActor(authUser, assignment.learnerId);
+      const outcome = await confirmHomeworkQuestions(db, {
+        assignmentId,
+        expectedVersion: body.expectedVersion,
+        selection: {
+          all: body.all === true,
+          // One question (`itemIndex` or `itemNumber` on the body) or several (`items`).
+          items: [
+            ...(body.itemIndex !== undefined || body.itemNumber !== undefined ? [{ itemIndex: body.itemIndex, itemNumber: body.itemNumber }] : []),
+            ...(Array.isArray(body.items) ? body.items : []),
+          ],
+          artifactId: typeof body.artifactId === "string" ? body.artifactId : null,
+        },
+        by,
+        bySub: typeof authUser.sub === "string" ? authUser.sub : null,
+        now: new Date(),
+        materializeVersion: deps.materializeVersion,
+      });
+      if (!outcome.ok) return reply.code(outcome.status as 409).send(outcome.body);
+
+      const [tenantRow] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, assignment.learnerId));
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_HOMEWORK_QUESTION_CONFIRMED",
+        tenantId: tenantRow?.tenantId ?? null,
+        learnerId: assignment.learnerId,
+        sessionId: null,
+        // Ids and counts only: never the question text.
+        details: { assignmentId, version: outcome.version, items: outcome.confirmedItems, confirmedBy: by },
+      });
+      return outcome.body;
+    },
+  );
+
+  app.get(
+    "/api/tutors/homework/session/:sessionId/work",
+    { schema: getTutorsHomeworkSessionBySessionIdWorkSchema },
+    async (request, reply) => {
+      const authUser = await deps.extractAuth(request);
+      if (!authUser) return reply.code(401).send({ error: "Authentication required" });
+      const { sessionId } = request.params as { sessionId: string };
+      const { itemNumber } = (request.query ?? {}) as { itemNumber?: string };
+      const [session] = await db.select().from(homeworkSessions).where(eq(homeworkSessions.id, sessionId));
+      if (!session) return reply.code(404).send({ error: "Session not found" });
+      const access = await deps.authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
+      if (!access.allow) return deps.sendHomeworkReadDenied(reply as FastifyReply, access, "You do not have access to this session");
+      const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
+      if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
+      const recognition = await loadHomeworkRecognition(db, assignment);
+      const work = homeworkWorkView({ sessionId, assignmentId: assignment.id, runtimeState: session.runtimeState, recognition });
+      const items = work.items as Record<string, unknown>;
+      return {
+        sessionId,
+        assignmentId: assignment.id,
+        assignmentVersion: assignment.currentVersion ?? 1,
+        artifactId: assignment.artifactId ?? null,
+        endedAt: session.endedAt ?? null,
+        recognition: clientRecognition(recognition),
+        work: itemNumber === undefined ? work : { ...work, items: itemNumber in items ? { [itemNumber]: items[itemNumber] } : {} },
+      };
+    },
+  );
+
+  /** The session, its assignment and the caller's WRITE authority, or the reply that ends the request. */
+  async function writableSession(request: FastifyRequest, reply: FastifyReply) {
+    const authUser = await deps.extractAuth(request);
+    if (!authUser) return { done: reply.code(401).send({ error: "Authentication required" }) };
+    const { sessionId } = request.params as { sessionId: string };
+    const [session] = await db.select().from(homeworkSessions).where(eq(homeworkSessions.id, sessionId));
+    if (!session) return { done: reply.code(404).send({ error: "Session not found" }) };
+    const ownership = await deps.verifyLearnerOwnership(db, session.learnerId, authUser, request);
+    if (ownership === "audit_unavailable") return { done: deps.sendAuditUnavailable(reply) };
+    if (ownership !== "allowed") {
+      return { done: reply.code(403).send({ error: "You do not have access to this session", code: "learner_access_denied" }) };
+    }
+    if (session.endedAt) {
+      return { done: reply.code(409).send({ error: "Homework session is already completed", code: "session_already_completed" }) };
+    }
+    const [assignment] = await db.select().from(homeworkAssignments).where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
+    if (!assignment) return { done: reply.code(404).send({ error: "Assignment not found" }) };
+    if (assignment.status === "CANCELLED") {
+      return { done: reply.code(409).send({ error: "Homework assignment was cancelled", code: "assignment_cancelled" }) };
+    }
+    return { authUser, sessionId, session, assignment };
+  }
+
+  const sendDecision = (reply: FastifyReply, sessionId: string, decision: HomeworkWorkDecision, event: string) => {
+    if (decision.kind === "refused") return reply.code(decision.status).send(decision.body);
+    if (decision.kind === "write") {
+      logger.info(event, homeworkWorkLogFields(sessionId, decision.record));
+    }
+    return reply.code(200).send(decision.body);
+  };
+
+  app.put(
+    "/api/tutors/homework/session/:sessionId/work",
+    { schema: putTutorsHomeworkSessionBySessionIdWorkSchema },
+    async (request, reply) => {
+      const ctx = await writableSession(request, reply as FastifyReply);
+      if ("done" in ctx) return ctx.done;
+      const { authUser, sessionId, session, assignment } = ctx;
+      const body = (request.body ?? {}) as {
+        itemNumber?: string | number;
+        questionRevision?: number;
+        questionId?: string;
+        baseRevision?: number;
+        value?: unknown;
+      };
+      if (body.itemNumber === undefined || body.itemNumber === null || !isInt(body.questionRevision, 1) || !isInt(body.baseRevision, 0)) {
+        return reply.code(400).send({ error: "itemNumber, questionRevision and baseRevision are required", code: "invalid_work_request" });
+      }
+      const parsed = learnerWorkSchema.safeParse(body.value);
+      if (!parsed.success) {
+        return reply.code(400).send({ error: "value is not a learner-work/v1 envelope", code: "invalid_work", issues: parsed.error.issues });
+      }
+      if (Buffer.byteLength(JSON.stringify(parsed.data), "utf8") > LEARNER_WORK_MAX_BYTES) {
+        return reply.code(413).send({ error: "That is too much work to save in one piece", code: "work_too_large", maxBytes: LEARNER_WORK_MAX_BYTES });
+      }
+      const itemNumber = String(body.itemNumber);
+      const recognition = await loadHomeworkRecognition(db, assignment);
+      const [tenantRow] = await db.select({ tenantId: learners.tenantId }).from(learners).where(eq(learners.id, session.learnerId));
+      const scope = { sessionId, assignmentId: assignment.id as string };
+
+      const decision = await withLockedHomeworkWork(db, sessionId, itemNumber, async (tx, stored) => {
+        const decided = decideHomeworkWorkSave({
+          scope,
+          stored,
+          request: {
+            itemNumber,
+            questionRevision: body.questionRevision!,
+            ...(typeof body.questionId === "string" ? { questionId: body.questionId } : {}),
+            baseRevision: body.baseRevision!,
+            value: parsed.data,
+          },
+          recognition,
+          by: homeworkActor(authUser, session.learnerId),
+          now: new Date(),
+        });
+        if (decided.kind !== "write") return decided;
+        // Every reference is authorized before the record is written; one refused reference refuses the whole save.
+        const refusal = await authorizeHomeworkWorkArtifacts(
+          tx,
+          { sessionId, tenantId: tenantRow?.tenantId ?? null, learnerId: session.learnerId, stepId: `hw-item:${decided.record.itemNumber}` },
+          parsed.data,
+          stored?.work ?? null,
+        );
+        return refusal ? { kind: "refused", ...refusal } : decided;
+      });
+      return sendDecision(reply as FastifyReply, sessionId, decision, "homework work saved (ids, revisions and shape only)");
+    },
+  );
+
+  app.post(
+    "/api/tutors/homework/session/:sessionId/work/rebind",
+    { schema: tutorsHomeworkSessionBySessionIdWorkRebindSchema },
+    async (request, reply) => {
+      const ctx = await writableSession(request, reply as FastifyReply);
+      if ("done" in ctx) return ctx.done;
+      const { sessionId, assignment } = ctx;
+      const body = (request.body ?? {}) as { itemNumber?: string | number; questionRevision?: number; questionId?: string; baseRevision?: number };
+      if (body.itemNumber === undefined || body.itemNumber === null || !isInt(body.questionRevision, 1) || !isInt(body.baseRevision, 0)) {
+        return reply.code(400).send({ error: "itemNumber, questionRevision and baseRevision are required", code: "invalid_work_request" });
+      }
+      const itemNumber = String(body.itemNumber);
+      const recognition = await loadHomeworkRecognition(db, assignment);
+      const decision = await withLockedHomeworkWork(db, sessionId, itemNumber, async (_tx, stored) =>
+        decideHomeworkWorkRebind({
+          scope: { sessionId, assignmentId: assignment.id as string },
+          stored,
+          request: {
+            itemNumber,
+            questionRevision: body.questionRevision!,
+            ...(typeof body.questionId === "string" ? { questionId: body.questionId } : {}),
+            baseRevision: body.baseRevision!,
+          },
+          recognition,
+          now: new Date(),
+        }),
+      );
+      return sendDecision(reply as FastifyReply, sessionId, decision, "homework work rebound to the corrected question (ids and revisions only)");
+    },
+  );
+}

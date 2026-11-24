@@ -168,7 +168,8 @@ function quotedPassages(text: string): string[] {
 /**
  * The learner's saved draft for one item (`runtimeState.drafts[item]`), as
  * the pieces of work it holds: the typed answer, the text of the picked
- * choice and the working notes. Empty and missing pieces are dropped.
+ * choice, the working notes and (C18) the confirmed work saved through the
+ * durable work contract. Empty and missing pieces are dropped.
  */
 export function savedDraftWork(draft: unknown, choices?: readonly string[] | null): string[] {
   if (!draft || typeof draft !== "object") return [];
@@ -188,6 +189,14 @@ export function savedDraftWork(draft: unknown, choices?: readonly string[] | nul
     const choice = Array.isArray(choices) ? choices[pick] : undefined;
     if (typeof choice === "string" && choice.trim()) out.push(choice.trim());
   }
+  // C18: the learner's confirmed work on the item's current question (typed
+  // steps, edits and confirmed ink / photo readings), supplied by
+  // lib/homework-work.ts. Each piece is work the same way a typed answer is.
+  if (Array.isArray(d.confirmedWork)) {
+    for (const piece of d.confirmedWork) {
+      if (typeof piece === "string" && piece.trim()) out.push(piece.trim());
+    }
+  }
   return out;
 }
 
@@ -197,6 +206,7 @@ export function draftHasWork(draft: unknown): boolean {
   const d = draft as Record<string, unknown>;
   if (typeof d.answerText === "string" && d.answerText.trim()) return true;
   if (typeof d.workNotes === "string" && d.workNotes.trim()) return true;
+  if (Array.isArray(d.confirmedWork) && d.confirmedWork.some((p) => typeof p === "string" && p.trim())) return true;
   const pick = typeof d.selectedChoiceIndex === "number" ? d.selectedChoiceIndex : d.selectedIndex;
   return typeof pick === "number" && Number.isInteger(pick) && pick >= 0;
 }

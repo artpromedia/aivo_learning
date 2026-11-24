@@ -86,6 +86,8 @@ test("typed question is persisted at intake, echoed, and bound by a bare confirm
   const confirmed = await call("POST", `/api/learning/lesson-shell/homework/intake/${intake.body.intakeId}/confirm`, {}, fam.parentToken);
   assert.equal(confirmed.status, 200);
   assert.equal(confirmed.body.objective.objectiveText, TYPED_QUESTION);
+  // C18: a typed intake names its confirmed question (revision 1; never edited in place).
+  assert.deepEqual([confirmed.body.questionId, confirmed.body.questionRevision], [`hw-intake:${intake.body.intakeId}`, 1]);
 });
 
 test("an adult's stated objective still outranks the stored text", { skip: SKIP }, async () => {

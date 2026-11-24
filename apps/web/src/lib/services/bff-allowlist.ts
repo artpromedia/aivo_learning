@@ -883,11 +883,18 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "PATCH", pattern: "/api/tutors/homework/session/:param/state" },
     { method: "POST", pattern: "/api/tutors/homework/session/:param/complete" },
     { method: "POST", pattern: "/api/tutors/homework/session/:param/message" },
+    // C18 (tutor-svc routes/homework-work.ts): the attempt's saved work (learner-work/v1)
+    // and its rebind to a corrected, confirmed question. Learner-owned, like the state routes.
+    { method: "GET", pattern: "/api/tutors/homework/session/:param/work" },
+    { method: "PUT", pattern: "/api/tutors/homework/session/:param/work" },
+    { method: "POST", pattern: "/api/tutors/homework/session/:param/work/rebind" },
     { method: "POST", pattern: "/api/tutors/homework/session/start" },
     { method: "POST", pattern: "/api/tutors/homework/upload" },
     { method: "GET", pattern: "/api/tutors/homework/:param/recognition" },
     { method: "GET", pattern: "/api/tutors/homework/:param/artifact" },
     { method: "POST", pattern: "/api/tutors/homework/:param/cancel" },
+    // C18: the learner (or an adult acting for them) confirms what a recognized question says.
+    { method: "POST", pattern: "/api/tutors/homework/:param/confirmation" },
     { method: "POST", pattern: "/api/tutors/homework/:param/correction" },
     // IX03: "asked for the answer n times; got guidance instead" — adult counts only (FX09 item 4).
     { method: "GET", pattern: "/api/tutors/learners/:param/answer-requests" },

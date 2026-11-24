@@ -1,7 +1,7 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createHash } from "node:crypto";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import {
   homeworkArtifacts,
   homeworkAssignments,
@@ -74,6 +74,25 @@ import {
   releaseTranscriptView,
   type ReleaseItemResolver,
 } from "../lib/homework-release.js";
+import {
+  HOMEWORK_CONFIRMATION_CONTRACT,
+  clientRecognition,
+  clientRecognitionItem,
+  confirmationLedgerOf,
+  currentCoachingTurns,
+  draftWithConfirmedWork,
+  draftsWithConfirmedWork,
+  homeworkActor,
+  homeworkRecognitionState,
+  homeworkSourceQuestions,
+  homeworkStartGate,
+  homeworkTurnGate,
+  homeworkWorkView,
+  loadHomeworkRecognition,
+  nextConfirmationLedger,
+  requestsConfirmationContract,
+} from "../lib/homework-work.js";
+import { registerHomeworkWorkRoutes } from "./homework-work.js";
 import { loadInterestProfileWire } from "../lib/interestLoader.js";
 import {
   brainIdentityFrom,
@@ -1034,7 +1053,9 @@ function homeworkRequestHash(payload: unknown): string {
 function sanitizeClientRuntimeState(raw: unknown): Record<string, unknown> {
   if (!raw || typeof raw !== "object") return {};
   const src = raw as Record<string, unknown>;
-  const { problemSessionId: _internalPsId, ...rest } = src;
+  // C18: the raw work ledger stays server-side; a client reads the projected
+  // `work` beside `runtimeState` (lib/homework-work.ts homeworkWorkView).
+  const { problemSessionId: _internalPsId, work: _workLedger, ...rest } = src;
   return rest;
 }
 
@@ -1358,7 +1379,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const uploadIdemKey = homeworkIdempotencyKey(request);
       const uploadIdemRoute = `homework-upload:${learnerId}`;
-      const uploadRequestHash = homeworkRequestHash({ learnerId, imageBase64: imageBase64 ?? null, textInput: textInput ?? null, mimeType: mimeType ?? null });
+      // C18: a client that speaks the confirmation contract asks for it here;
+      // coaching then waits for a confirmation of each photographed question.
+      const uploadUnderContract = requestsConfirmationContract(request.body);
+      const uploadRequestHash = homeworkRequestHash({
+        learnerId,
+        imageBase64: imageBase64 ?? null,
+        textInput: textInput ?? null,
+        mimeType: mimeType ?? null,
+        ...(uploadUnderContract ? { confirmationContract: HOMEWORK_CONFIRMATION_CONTRACT } : {}),
+      });
       if (uploadIdemKey) {
         const reserved = await homeworkIdempotencyReserve(db, {
           tenantId: uploadTenantId,
@@ -1541,6 +1571,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               capturedBy: authUser.sub,
               capturedAt: new Date().toISOString(),
               mimeType: mimeType || "text/plain",
+              // C18: what the source is (a typed source has no recognition
+              // to confirm) and who captured it.
+              source: imageBase64 ? "photo" : "typed",
+              capturedByRole: homeworkActor(authUser, learnerId),
             },
             recognition: {
               engine: "ai-svc:/api/ai/homework/ocr",
@@ -1551,9 +1585,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               confirmThreshold: ocrData.confirm_threshold ?? null,
               confidence: ocrData.detected_subject?.confidence ?? null,
             },
+            ...(uploadUnderContract ? { confirmation: { contract: HOMEWORK_CONFIRMATION_CONTRACT } } : {}),
           },
           createdBy: authUser.sub,
         });
+        const uploadRecognition = await loadHomeworkRecognition(db, assignment).catch(() => null);
 
         const [learnerTenantRow] = await db
           .select({ tenantId: learners.tenantId })
@@ -1590,6 +1626,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             needsConfirmationCount: Number(ocrData.needs_confirmation_count ?? 0),
             confirmThreshold: ocrData.confirm_threshold ?? null,
             profileState,
+            // C18: each question's identity, revision and confirmation state.
+            ...(uploadRecognition ? { confirmation: clientRecognition(uploadRecognition) } : {}),
           },
           learnerContext: homeworkLearnerContextView(learnerContext),
         };
@@ -1702,6 +1740,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         choices: body.choices ?? null,
         questionEdits: body.questionEdits ?? null,
         supportChoice: body.supportChoice ?? null,
+        ...(requestsConfirmationContract(body) ? { confirmationContract: HOMEWORK_CONFIRMATION_CONTRACT } : {}),
       });
       if (idemKey) {
         const reserved = await homeworkIdempotencyReserve(db, { tenantId, route: idemRoute, key: idemKey, requestHash });
@@ -1825,6 +1864,24 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               }
             : prior?.selectedProblem ?? null;
 
+          // C18: every question whose SOURCE this correction changes takes
+          // the new version as its forward-only revision. A confirmation
+          // names the source it confirmed, so a changed question is
+          // unconfirmed again from here; an unchanged one keeps its
+          // revision and its confirmation.
+          const correctedAssignment =
+            edits.length > 0
+              ? { ...locked, extractedProblems: mutated.extractedProblems, adaptedProblems: mutated.adaptedProblems }
+              : locked;
+          const sourceChange = nextConfirmationLedger({
+            prior: confirmationLedgerOf(prior?.provenance),
+            before: homeworkSourceQuestions(locked),
+            after: homeworkSourceQuestions(correctedAssignment),
+            newVersion,
+            at: new Date().toISOString(),
+            optIn: requestsConfirmationContract(body),
+          });
+
           const provenance = {
             ...(prior?.provenance ?? {}),
             corrections: [
@@ -1839,6 +1896,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                 ...(body.supportChoice !== undefined ? { supportChoice: body.supportChoice } : {}),
               },
             ],
+            ...(sourceChange.ledger ? { confirmation: sourceChange.ledger } : {}),
           };
 
           const recognition =
@@ -1957,6 +2015,12 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               adaptedProblems: stripAnswerKeys(mutated.adaptedProblems),
               intakeId,
               provenance,
+              // C18: the questions this correction changed, and every
+              // question's identity, revision and confirmation state now.
+              questionsChanged: sourceChange.changedItems,
+              confirmation: clientRecognition(
+                homeworkRecognitionState({ assignment: { ...correctedAssignment, currentVersion: newVersion }, provenance }),
+              ),
             },
           };
         });
@@ -2045,6 +2109,32 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             };
           })
         : [];
+      // C18: on the current version each question carries its identity, its
+      // forward-only revision and its confirmation state. `uncertainSpans`
+      // is always empty with `uncertainSpansAvailable: false`: the
+      // recognizer keeps one confidence per question, never per span.
+      const recognitionState =
+        row.version === (assignment.currentVersion ?? 1) ? await loadHomeworkRecognition(db, assignment) : null;
+      const identifiedQuestions = normalizedQuestions.map((q) => {
+        const item = recognitionState?.items[q.index];
+        if (!item) return { ...q, uncertainSpans: [], uncertainSpansAvailable: false };
+        const view = clientRecognitionItem(item);
+        return {
+          ...q,
+          questionId: view.questionId,
+          questionRevision: view.questionRevision,
+          confirmation: {
+            status: view.status,
+            basis: view.basis,
+            reason: view.reason,
+            confirmedBy: view.confirmedBy,
+            confirmedAt: view.confirmedAt,
+            coachingBlocked: view.coachingBlocked,
+          },
+          uncertainSpans: view.uncertainSpans,
+          uncertainSpansAvailable: view.uncertainSpansAvailable,
+        };
+      });
       return {
         assignmentId,
         version: row.version,
@@ -2052,7 +2142,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         status: assignment.status,
         pages: row.recognition.pages,
         questions: strippedQuestions,
-        normalizedQuestions,
+        normalizedQuestions: identifiedQuestions,
+        confirmation: recognitionState ? clientRecognition(recognitionState) : null,
         selectedProblem: row.selectedProblem ?? null,
         subject: row.subject,
         tutorSlug,
@@ -2299,8 +2390,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       }
 
       try {
-        // BH04: resume any open session for this (learnerId, assignmentId) on
-        // the current version rather than creating duplicate metered sessions.
+        const startRecognition = await loadHomeworkRecognition(db, assignment);
+        // BH04: resume any open session for this (learnerId, assignmentId)
+        // rather than creating duplicate metered sessions.
         if (!forceNew) {
           const existingRows = await db
             .select()
@@ -2314,13 +2406,19 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             .orderBy(desc(homeworkSessions.startedAt))
             .limit(5)
             .catch(() => [] as any[]);
-          const openMatch = Array.isArray(existingRows)
-            ? existingRows.find((s: any) => {
-                if (!s || s.endedAt) return false;
-                const rt = (s.runtimeState ?? {}) as Record<string, unknown>;
-                return rt.assignmentVersion == null || rt.assignmentVersion === currentAssignmentVersion;
-              })
-            : null;
+          // C18: an open session is the learner's attempt and holds their
+          // work, so it is resumed across a correction too. Before, a
+          // session on an older version was orphaned with its drafts and a
+          // second metered session was started. One on the current version
+          // is still preferred.
+          const openRows: any[] = Array.isArray(existingRows) ? existingRows.filter((s: any) => s && !s.endedAt) : [];
+          const openMatch =
+            openRows.find((s: any) => {
+              const rt = (s.runtimeState ?? {}) as Record<string, unknown>;
+              return rt.assignmentVersion == null || rt.assignmentVersion === currentAssignmentVersion;
+            }) ??
+            openRows[0] ??
+            null;
           if (openMatch) {
             // Resuming is tutoring too: reopen the meter (which re-checks the
             // plan and the allowance) before handing the session back. An
@@ -2353,6 +2451,19 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               learnerId,
               messages: openMatch.messages,
             });
+            const resumedRuntime = { ...((openMatch.runtimeState ?? {}) as Record<string, unknown>) };
+            if (resumedRuntime.assignmentVersion != null && resumedRuntime.assignmentVersion !== currentAssignmentVersion) {
+              // The attempt now follows the corrected assignment. Work bound
+              // to a corrected question stays as it was until it is rebound.
+              await db
+                .update(homeworkSessions)
+                .set({
+                  runtimeState: sql`jsonb_set(${homeworkSessions.runtimeState}, '{assignmentVersion}', to_jsonb(${currentAssignmentVersion}::int))`,
+                })
+                .where(eq(homeworkSessions.id, openMatch.id))
+                .catch(() => undefined);
+              resumedRuntime.assignmentVersion = currentAssignmentVersion;
+            }
             const resumedPayload = {
               sessionId: openMatch.id,
               assignmentId,
@@ -2367,7 +2478,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               messages: resumedRelease.messages,
               // C3: which client example cards are cleared for each item.
               exampleCards: resumedRelease.exampleCards,
-              runtimeState: sanitizeClientRuntimeState(openMatch.runtimeState),
+              runtimeState: sanitizeClientRuntimeState(resumedRuntime),
+              recognition: clientRecognition(startRecognition),
+              work: homeworkWorkView({
+                sessionId: openMatch.id,
+                assignmentId,
+                runtimeState: resumedRuntime,
+                recognition: startRecognition,
+              }),
               ...(resumedHelperUsage ? { homeworkHelper: resumedHelperUsage } : {}),
             };
             if (startIdemKey) {
@@ -2382,6 +2500,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             }
             return resumedPayload;
           }
+        }
+
+        // C18: no NEW session (and no helper time) on a question whose
+        // recognition is not confirmed. An open session is resumed above
+        // either way: it holds the learner's work.
+        const unconfirmedStart = homeworkStartGate(startRecognition, questionIndex);
+        if (unconfirmedStart) {
+          if (startIdemKey) {
+            await homeworkIdempotencyRelease(db, { tenantId: startTenantId, route: startIdemRoute, key: startIdemKey });
+          }
+          return reply.code(409).send(unconfirmedStart.body);
         }
 
         // Homework Helper gate (read-only) before a session row exists, so a
@@ -2552,6 +2681,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             await homeworkSessionReleaseView(db, { assignment, sessionId: session.id, learnerId, messages: [] })
           ).exampleCards,
           runtimeState: sanitizeClientRuntimeState(initialRuntimeState),
+          recognition: clientRecognition(startRecognition),
+          work: homeworkWorkView({
+            sessionId: session.id,
+            assignmentId,
+            runtimeState: initialRuntimeState,
+            recognition: startRecognition,
+          }),
           ...(usage ? { usage } : {}),
         };
         if (startIdemKey) {
@@ -2598,6 +2734,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .select()
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, session.homeworkAssignmentId));
+      const stateRecognition = assignment ? await loadHomeworkRecognition(db, assignment) : null;
 
       // C3: reading the state is a replay (reconnect, a second device, a
       // reviewer): stored helper turns are shown only as released, and the
@@ -2624,6 +2761,14 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         messages: stateRelease.messages,
         exampleCards: stateRelease.exampleCards,
         runtimeState: sanitizeClientRuntimeState((session as { runtimeState?: unknown }).runtimeState),
+        // C18: the confirmed question each item is on, and the attempt's saved work.
+        recognition: stateRecognition ? clientRecognition(stateRecognition) : null,
+        work: homeworkWorkView({
+          sessionId: session.id,
+          assignmentId: session.homeworkAssignmentId,
+          runtimeState: (session as { runtimeState?: unknown }).runtimeState,
+          recognition: stateRecognition,
+        }),
         startedAt: session.startedAt,
         endedAt: session.endedAt,
       };
@@ -2894,6 +3039,22 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
+      // C18: no coaching on a question whose recognition is not confirmed,
+      // on a question the client no longer has current, or on saved work
+      // that has moved on. Decided from stored rows before anything is
+      // charged, stored or sent to the model; the refusal carries no cue.
+      // A message the safety screen routes is never held back by it.
+      const recognition = assignment ? await loadHomeworkRecognition(db, assignment) : null;
+      const turnGate = homeworkTurnGate(recognition, {
+        sessionId,
+        runtimeState: (session as { runtimeState?: unknown }).runtimeState,
+        itemNumber: requestedProblemNumber,
+        body: request.body,
+      });
+      if (turnGate.refusal && screenLearnerMessage(trimmedMessage).route !== "safety_route") {
+        return reply.code(turnGate.refusal.status as 409).send({ ...turnGate.refusal.body, sessionId });
+      }
+
       // Homework Helper: charge the active interval since the last turn and
       // make sure this turn may be answered. A turn that was already answered
       // returned above without being charged again. If the meter cannot be
@@ -2919,7 +3080,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           sourcePlatform: "homework_tutor",
         });
         if (turnGate.kind === "refused") {
-          return reply.code(turnGate.refusal.status).send({ ...turnGate.refusal.body, sessionId });
+          return reply.code(turnGate.refusal.status as 409).send({ ...turnGate.refusal.body, sessionId });
         }
         helperTurn = { usage: turnGate.usage, exhausted: turnGate.exhausted === true };
       }
@@ -3000,6 +3161,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const currentProblemText = currentItem?.text || undefined;
       const currentProblemNumber = currentItem?.itemNumber ?? null;
       userTurn.problemNumber = currentProblemNumber;
+      // C18: the question revision (and the saved work, by id) this turn is on.
+      Object.assign(userTurn, turnGate.stamp);
       const runtimeState = ((session as { runtimeState?: unknown }).runtimeState ?? {}) as Record<string, unknown>;
       const persistedProblemSessionId =
         typeof runtimeState.problemSessionId === "string" ? runtimeState.problemSessionId : undefined;
@@ -3042,7 +3205,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         }
       }
 
-      const hintCount = homeworkHintCount(existingMessages, currentProblemNumber);
+      // C18: turns on a question from before it was corrected are not its
+      // coaching context (hint count, work ids, history sent to the model).
+      const coachingTurns = currentCoachingTurns(existingMessages, recognition);
+      const hintCount = homeworkHintCount(coachingTurns, currentProblemNumber);
       const submittedAnswer = learnerSubmittedAnswer(trimmedMessage, {
         analysis: (userTurn.analysis as any) ?? null,
         expectedAnswer: currentItem?.expectedAnswer ?? null,
@@ -3062,7 +3228,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         expectedAnswer: currentItem?.expectedAnswer ?? null,
         problemText: currentItem?.text ?? null,
         choices: currentItem?.choices ?? null,
-        draft: currentProblemNumber == null ? undefined : savedDrafts[currentProblemNumber],
+        draft:
+          currentProblemNumber == null
+            ? undefined
+            : draftWithConfirmedWork(savedDrafts[currentProblemNumber], runtimeState, currentProblemNumber, recognition),
       });
       let rung = deriveRung({ hintCount, learnerSubmittedAnswer: submittedAnswer });
       const withholdingProblemText =
@@ -3216,7 +3385,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // current item's id (ownership + version), this attempt's work ids,
       // the hint ceiling (the rung above), the response mode and the
       // approved example ids. All of it comes from stored rows.
-      const coachingWorkIds = attemptWorkIds(existingMessages, currentProblemNumber);
+      const coachingWorkIds = attemptWorkIds(coachingTurns, currentProblemNumber);
+      // C18: a turn bound to saved work names it by the saved work's own id.
+      if (turnGate.workRef) coachingWorkIds.set(existingMessages.length - 1, turnGate.workRef);
       const coachingContext = buildCoachingTurnContext({
         assignmentId: assignment?.id ?? null,
         sessionId,
@@ -3290,11 +3461,17 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                   }
                 : {}),
             },
-            messages: existingMessages.map((m: any, i: number) => ({
-              role: m.role,
-              content: m.content,
-              ...(coachingWorkIds.has(i) ? { work_id: coachingWorkIds.get(i) } : {}),
-            })),
+            messages: coachingTurns.flatMap((m: any, i: number) =>
+              m
+                ? [
+                    {
+                      role: m.role,
+                      content: m.content,
+                      ...(coachingWorkIds.has(i) ? { work_id: coachingWorkIds.get(i) } : {}),
+                    },
+                  ]
+                : [],
+            ),
             locale: replyLocale,
             ...responseLanguageField(responseLanguage),
           }),
@@ -3600,6 +3777,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .map((p, i) => resolveCurrentHomeworkProblem(problemPool, normalizeHomeworkProblem(p, i + 1).itemNumber))
         .filter((item): item is NonNullable<typeof item> => item !== null);
 
+      // C18: confirmed work saved through the durable work contract is read
+      // as saved work too (only work bound to a question's current revision).
+      const completionRecognition = assignment ? await loadHomeworkRecognition(db, assignment).catch(() => null) : null;
+
       // Replay-safe completion: an already-ended session is answered from
       // what its completion recorded. Nothing is re-stamped, no counter is
       // rewritten and the posted counts are not read, so a replay returns
@@ -3676,7 +3857,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           const folded = foldHomeworkCompletionEvidence({
             messages,
             items: evidenceItems,
-            drafts: currentRuntime.drafts,
+            drafts: draftsWithConfirmedWork(currentRuntime, completionRecognition),
             selfReported: { done: problemsCompleted, attempted: problemsAttempted },
           });
           const evidence = folded.evidence;
@@ -3964,4 +4145,28 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       return { children: results };
     },
   );
+
+  // ---- C18: the confirmed question and the learner's work (./homework-work.ts)
+  registerHomeworkWorkRoutes(app, db, {
+    extractAuth,
+    verifyLearnerOwnership,
+    authorizeHomeworkLearnerRead,
+    sendHomeworkReadDenied,
+    sendAuditUnavailable,
+    materializeVersion: async (tx, assignment) => {
+      const legacy = await loadAssignmentVersion(tx, assignment, assignment.currentVersion ?? 1);
+      if (!legacy) return null;
+      return {
+        assignmentId: assignment.id,
+        version: legacy.version,
+        subject: legacy.subject,
+        tutorSku: legacy.tutorSku,
+        artifactId: legacy.artifactId,
+        pageIndex: legacy.pageIndex,
+        recognition: legacy.recognition,
+        selectedProblem: legacy.selectedProblem,
+        provenance: legacy.provenance,
+      };
+    },
+  });
 }

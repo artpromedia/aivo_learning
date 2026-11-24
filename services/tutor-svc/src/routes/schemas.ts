@@ -493,6 +493,15 @@ export const tutorsHomeworkSessionBySessionIdMessageSchema = {
       currentProblemNumber: { anyOf: [{ type: "integer" }, { type: "string", maxLength: 64 }, { type: "null" }] },
       studioPhase: { type: "string", maxLength: 32 },
       clientEventId: { type: "string", maxLength: 200 },
+      // C18 (all optional): the question the client is showing and the saved
+      // work a check is about. A stale one is a 409 `stale_question_revision`
+      // / `stale_work_revision`; an unconfirmed question is a 409
+      // `unconfirmed_question` whether or not these are sent.
+      questionId: { type: "string", maxLength: 200 },
+      questionRevision: { type: "integer", minimum: 1, maximum: 10000 },
+      workId: { type: "string", maxLength: 200 },
+      workRevision: { type: "integer", minimum: 0, maximum: 1000000 },
+      selectedStepId: { type: "string", maxLength: 160 },
     },
   },
   response: {
@@ -555,6 +564,147 @@ export const getTutorsHomeworkParentByParentIdSchema = {
   // 503: an audited support read could not append its audit row, so the
   // homework is not returned (routes/homework.ts "Audit trail unavailable").
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
+} as const;
+
+// ---- C18: the confirmed question and the learner's work (routes/homework-work.ts) ----
+
+const homeworkItemNumber = {
+  anyOf: [
+    { type: "integer", minimum: 1, maximum: 500 },
+    { type: "string", minLength: 1, maxLength: 64 },
+  ],
+} as const;
+
+const homeworkSessionParams = {
+  type: "object",
+  required: ["sessionId"],
+  additionalProperties: true,
+  properties: { sessionId: { type: "string", maxLength: 128 } },
+} as const;
+
+export const tutorsHomeworkConfirmationSchema = {
+  tags: ["Tutor"],
+  operationId: "tutorsHomeworkConfirmation",
+  summary: "POST /api/tutors/homework/:assignmentId/confirmation",
+  params: {
+    type: "object",
+    required: ["assignmentId"],
+    additionalProperties: true,
+    properties: { assignmentId: { type: "string", maxLength: 128 } },
+  },
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      learnerId: { type: "string", maxLength: 128 },
+      // The assignment version the confirming client is showing. A stale
+      // version is a 409 `stale_version`: nobody confirms a reading they did
+      // not see.
+      expectedVersion: { type: "integer", minimum: 1, maximum: 10000 },
+      // The uploaded page the client is showing (photo entry); must be the assignment's own.
+      artifactId: { type: "string", maxLength: 128 },
+      // One question: by its 0-based index or its item number.
+      itemIndex: { type: "integer", minimum: 0, maximum: 500 },
+      itemNumber: homeworkItemNumber,
+      // Or several, or every question of the assignment.
+      all: { type: "boolean" },
+      items: {
+        type: "array",
+        maxItems: 500,
+        items: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            itemIndex: { type: "integer", minimum: 0, maximum: 500 },
+            itemNumber: homeworkItemNumber,
+          },
+        },
+      },
+    },
+  },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not served.
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
+export const getTutorsHomeworkSessionBySessionIdWorkSchema = {
+  tags: ["Tutor"],
+  operationId: "getTutorsHomeworkSessionBySessionIdWork",
+  summary: "GET /api/tutors/homework/session/:sessionId/work",
+  params: homeworkSessionParams,
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { itemNumber: { type: "string", maxLength: 64 } },
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
+} as const;
+
+export const putTutorsHomeworkSessionBySessionIdWorkSchema = {
+  tags: ["Tutor"],
+  operationId: "putTutorsHomeworkSessionBySessionIdWork",
+  summary: "PUT /api/tutors/homework/session/:sessionId/work",
+  params: homeworkSessionParams,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      itemNumber: homeworkItemNumber,
+      // The question the work was written for (its forward-only revision, and optionally its id).
+      questionRevision: { type: "integer", minimum: 1, maximum: 10000 },
+      questionId: { type: "string", maxLength: 200 },
+      // Optimistic concurrency: the work revision the client last saw (0 = none).
+      baseRevision: { type: "integer", minimum: 0, maximum: 1000000 },
+      // A learner-work/v1 envelope (@aivo/lesson-shell `learnerWorkSchema`), validated by the handler.
+      value: passthroughObject,
+    },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    413: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
+export const tutorsHomeworkSessionBySessionIdWorkRebindSchema = {
+  tags: ["Tutor"],
+  operationId: "tutorsHomeworkSessionBySessionIdWorkRebind",
+  summary: "POST /api/tutors/homework/session/:sessionId/work/rebind",
+  params: homeworkSessionParams,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      itemNumber: homeworkItemNumber,
+      questionRevision: { type: "integer", minimum: 1, maximum: 10000 },
+      questionId: { type: "string", maxLength: 200 },
+      baseRevision: { type: "integer", minimum: 0, maximum: 1000000 },
+    },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
 } as const;
 
 export const speechBuddySessionsSchema = {
