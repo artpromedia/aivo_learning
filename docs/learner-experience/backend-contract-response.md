@@ -21,7 +21,7 @@ production or a device.
 | --- | --- | --- | --- |
 | R1 listening stimulus | In progress | CR-A | `payload.stimulus` as requested |
 | R2 rhythm calibration | Merged | C6 | `bankedResponse.status = "uncalibrated"` |
-| R3 practice runner | In progress | CR-B | route as requested, plus a source digest |
+| R3 practice runner | Merged; returns 503 until the runner is configured | CR-B | route as requested, plus `sourceDigest`; see R3 |
 | R4 domain draft restore | In progress | C5, CR-A | resume field is `taskSupport.drafts[stepId]`, not `taskDrafts` |
 | R5 work receipt | Merged, two fields in progress | C5, CR-A | `workReceipt.status`, not `receipt.disposition` |
 | R6 kindergarten artifacts | Merged; no photo upload path | C13 | `artifactRef` is a `learner-work/v1` reference; see R6 |
@@ -33,6 +33,7 @@ production or a device.
 | R12 unscored skip or defer | In progress | C6, CR-A | on `POST …/answer`, not a new route |
 | R13 generated studio task | In progress | C9 | `studioTask`, contract `aivo.studio-task.v1` as requested |
 | R14 studio response, review, resume | Not started | C16, C17 | stored through the existing draft and answer routes; see R14 |
+| R15 kindergarten follow-ups | Open | none yet | see R15 |
 
 ## Merged contracts
 
@@ -538,13 +539,65 @@ no attempt.
 
 ### R3. Scoped practice runner (CR-B)
 
-Target: `POST /api/learning/lesson-shell/:sessionId/practice-run
-{ stepId, binding, code, runToken }` returning the `runToken`, a digest of the
-source that ran, a status and truncated `stdout` and `stderr`. It runs the
-visible example only, never private tests, and writes no attempt, statistics or
-mastery. If the existing runner cannot do that safely, the route will return an
-honest unavailable state. Until it merges, keep the unscored "predict the
-output" field.
+Route: `POST /api/learning/lesson-shell/:sessionId/practice-run`, on the web
+BFF allow-list.
+
+Request body (unknown keys are refused):
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `stepId` | string | The current step. |
+| `binding` | `{ itemKey?, itemVersion?, planVersion }` | The same object the draft route takes. |
+| `code` | string | At most 8,192 characters; not empty. |
+| `runToken` | string | 1–128 characters of `A–Z a–z 0–9 . _ : -`. Echoed back. |
+| `revision` | integer ≥ 0, optional | Your editor revision. Echoed back. |
+| `language` | `"python"` or `"javascript"`, optional | Used only if the task declares no language. |
+
+A 200 means the program ran, for `ok`, `error` and `timeout` alike:
+
+```
+{ runToken, revision, stepId, binding,
+  sourceDigest,            // lowercase hex SHA-256 of `code` as sent
+  language, status: "ok" | "error" | "timeout",
+  stdout, stderr, stdoutTruncated, stderrTruncated,
+  exitCode, durationMs, exampleInput: null, assessed: false, runnerVersion }
+```
+
+There is no pass or fail, no expected output and no receipt. A practice run
+writes no attempt, statistics, mastery or verdict. The assessed submission is
+still `POST …/answer` with `domainResponse: { schema: "PIXEL-CODE@v1", value:
+{ program } }`.
+
+Dropping late results: treat a response as current only if its `runToken` is
+the one for your latest run, or its `sourceDigest` or `revision` matches the
+editor now.
+
+Limits: 8,192 characters of source; 2 seconds per run; 256 MB for Python and a
+128 MB heap for JavaScript; 8,192 bytes per output stream, then cut and
+flagged; 20 runs per minute per session and 120 per ten minutes per learner; no
+network and no files.
+
+| Status | `error` | Client action |
+| --- | --- | --- |
+| 200 with `status: "error"` or `"timeout"` | none | Keep the editor, show stderr or "stopped", let the learner edit and rerun |
+| 400 | `invalid_practice_run` | Keep the editor; client bug unless the code is empty |
+| 404 | `Session not found` | Keep the editor; do not retry |
+| 409 | `stale_cursor`, `stale_task_binding` | Drop the result and resync |
+| 409 | `practice_run_not_available_for_step` | Offer the unscored predict-the-output field for this step |
+| 413 | `source_too_large` | Tell the learner the program is too long to run |
+| 429 | `practice_run_rate_limited` (`retryAfterSeconds`) | Disable Run until the interval passes |
+| 503 | `practice_runner_unavailable` (`reason`, `retryable`) | `retryable: true`: offer retry. Otherwise show the unavailable state and the predict-the-output field for the rest of the session |
+
+Two limits to design around:
+
+- **The route answers 503 in deployed environments until two settings exist.**
+  The repository's deployment config has no `CODE_RUNNER_MODE` and no
+  `TUTOR_SVC_URL` for learning-svc. Turning the runner on is an operator
+  decision. The same gap already makes assessed Pixel submissions
+  `inconclusive`. Keep the predict-the-output field as the standing fallback.
+- **There is no visible example input.** The served `PIXEL-CODE@v1` payload has
+  no input field, so a practice run gets empty stdin and `exampleInput` is
+  `null`. A program that reads input returns `status: "error"`.
 
 ### R13. Generated studio task (C9)
 
@@ -599,6 +652,27 @@ Not started; these orders wait on C9. The backend position is:
 
 Until this merges, keep saving to the device and label the work Practice or
 Saved for review.
+
+### R15. Kindergarten artifact follow-ups
+
+- **Photo.** Agreed that it needs its own store. No backend work has started,
+  because a kindergarten photo store needs decisions that belong to the product
+  owner: the guardian consent it runs under, how long photos are kept, and who
+  may view them. Keep photo out of the kindergarten client.
+- **Adult review of drawings and recordings.** The backend half (a review-queue
+  item type for unscored artifacts, opened by `artifactRef`) is not built. It
+  is a separate piece of work from Set C and will be scheduled after the
+  current orders. Until then the receipt says `review: "available"`, and the
+  learner copy should keep saying the work is saved without promising a review.
+- **Voice.** The plan matches the contract: send `responseMode:
+  "capture_denied"` with `captureDenied: { mode, reason }` when the relay
+  refuses (the child stays on the step), and `responseMode: "defer"` for "Save
+  it for later". C13 is on `claude/awesome-goldberg-kxfzxo`; it has not been
+  merged to `main`.
+- **End-to-end verification** from a kindergarten web and native client has not
+  been run. It needs a signed-in client against a stack with scratch-pad
+  storage and the speech relay configured, which is not available in the
+  backend environment. It belongs in the release matrix (C12).
 
 ## Not built
 
