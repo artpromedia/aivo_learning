@@ -31,13 +31,28 @@
  *
  * `--self-test` proves the strengthening: a file containing only an import and
  * a comment must NOT qualify.
+ *
+ * ── Delegation (route adapters) ──────────────────────────────────────────────
+ * Some entries under src/screens/ are route adapters: they resolve a route
+ * intent and render a feature component that lives next to its siblings in a
+ * feature folder (src/adultJourney/, src/preparation/). The adapter itself
+ * renders no copy, so "binds and calls a translator" is the wrong question to
+ * ask of that FILE — the right question is whether the screen the user sees is
+ * localized. Such a file qualifies only when it RENDERS a locally imported
+ * component whose own module binds AND calls a translator (one hop, resolved
+ * on disk — an import alone still proves nothing). Any literal the adapter
+ * itself might render is still caught by the companion gate
+ * apps/mobile/scripts/audit-hardcoded-copy.mjs, which scans every file under
+ * src/, so delegation does not reopen the hole this check closed.
  */
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SCREENS_DIR = join(ROOT, "apps/mobile/src/screens");
+const SRC_DIR = join(ROOT, "apps/mobile/src");
+const SCREENS_DIR = join(SRC_DIR, "screens");
 const BASELINE_FILE = join(ROOT, "scripts/mobile-i18n-consumption-baseline.json");
 const FINDINGS_FILE = join(ROOT, ".sweep/findings-mobile-i18n-consumption.json");
 const UPDATE = process.argv.includes("--update-baseline");
@@ -76,6 +91,63 @@ export function consumesTranslations(src) {
   );
 }
 
+/** Resolve a wrapper's import specifier to a module file on disk, or null.
+ *  Only local code counts: relative paths and the app's own `@mobile/` alias.
+ *  A package import (react, @aivo/…) never satisfies this check — the gate is
+ *  about THIS app's screens, and a dependency cannot vouch for one. */
+function resolveLocalModule(spec, fromFile, srcDir) {
+  let base = null;
+  if (spec.startsWith(".")) base = join(dirname(fromFile), spec);
+  else if (spec.startsWith("@mobile/")) base = join(srcDir, spec.slice("@mobile/".length));
+  if (!base) return null;
+  for (const candidate of [base, `${base}.tsx`, `${base}.ts`, join(base, "index.tsx"), join(base, "index.ts")]) {
+    if (candidate.endsWith(".tsx") || candidate.endsWith(".ts")) {
+      if (existsSync(candidate)) return candidate;
+    }
+  }
+  return null;
+}
+
+/**
+ * True when the screen file RENDERS a locally imported component whose own
+ * module binds and calls a translator. One hop only, and only through JSX
+ * usage: importing a localized module without rendering anything from it is
+ * exactly the "mention" this check was strengthened against.
+ */
+export function delegatesToLocalizedComponent(src, file, srcDir = SRC_DIR, readModule = (p) => readFileSync(p, "utf8")) {
+  for (const m of src.matchAll(/import\s+(?:type\s+)?(?:([A-Za-z_$][\w$]*)|\{([^}]*)\})\s*from\s*["']([^"']+)["']/g)) {
+    const spec = m[3];
+    const names = m[1]
+      ? [m[1]]
+      : m[2]
+          .split(",")
+          .map((part) => part.trim())
+          .filter((part) => part && !part.startsWith("type "))
+          .map((part) => {
+            const aliased = /\bas\s+([A-Za-z_$][\w$]*)$/.exec(part);
+            return aliased ? aliased[1] : part.split(/\s+/)[0];
+          });
+    const rendered = names.filter((name) => /^[A-Z]/.test(name) && new RegExp(`<${name}[\\s/>]`).test(src));
+    if (rendered.length === 0) continue;
+    const resolved = resolveLocalModule(spec, file, srcDir);
+    if (!resolved) continue;
+    let moduleSrc;
+    try {
+      moduleSrc = readModule(resolved);
+    } catch {
+      continue;
+    }
+    if (consumesTranslations(moduleSrc)) return true;
+  }
+  return false;
+}
+
+/** A screen is localized when it consumes translations itself, or when it is a
+ *  route adapter rendering a localized local component (see header). */
+export function screenIsLocalized(src, file, srcDir) {
+  return consumesTranslations(src) || delegatesToLocalizedComponent(src, file, srcDir);
+}
+
 if (process.argv.includes("--self-test")) {
   const cases = [
     ["an import alone does not qualify", 'import { useTranslations } from "@mobile/i18n";\nexport function S() { return <Text>Hello</Text>; }', false],
@@ -92,9 +164,36 @@ if (process.argv.includes("--self-test")) {
     console.log(`${ok ? "  ok  " : " FAIL "} ${name} (expected ${expected}, got ${got})`);
     if (!ok) failures++;
   }
+
+  // Delegation: a route adapter counts only when it RENDERS a local component
+  // whose module itself binds and calls a translator. Fixtures live on disk
+  // because resolution does — an import that resolves nowhere proves nothing.
+  const fixtures = mkdtempSync(join(tmpdir(), "i18n-consumption-selftest-"));
+  const localized = 'import { useTranslations } from "../i18n";\nconst t = useTranslations("ns");\nexport function Impl() { return <Text>{t("hello")}</Text>; }\n';
+  const unlocalizedImpl = 'export function Impl() { return <Text>Hello</Text>; }\n';
+  writeFileSync(join(fixtures, "LocalizedImpl.tsx"), localized);
+  writeFileSync(join(fixtures, "UnlocalizedImpl.tsx"), unlocalizedImpl);
+  const screensDir = join(fixtures, "screens");
+  mkdirSync(screensDir);
+  const wrapper = (module, render) =>
+    `import { Impl as ScreenImpl } from "../${module}";\nexport function S() { return ${render ? "<ScreenImpl token={t} />" : "null"}; }\n`;
+  const delegationCases = [
+    ["a wrapper rendering a localized local component qualifies", wrapper("LocalizedImpl", true), true],
+    ["a wrapper rendering an UNLOCALIZED local component does not", wrapper("UnlocalizedImpl", true), false],
+    ["importing a localized component without rendering it does not", wrapper("LocalizedImpl", false), false],
+    ["a wrapper whose import resolves nowhere does not", wrapper("Missing", true), false],
+  ];
+  for (const [name, src, expected] of delegationCases) {
+    const got = screenIsLocalized(src, join(screensDir, "S.tsx"), fixtures);
+    const ok = got === expected;
+    console.log(`${ok ? "  ok  " : " FAIL "} ${name} (expected ${expected}, got ${got})`);
+    if (!ok) failures++;
+  }
+  rmSync(fixtures, { recursive: true, force: true });
+
   console.log(
     failures === 0
-      ? "\ncheck-mobile-i18n-consumption self-test: consumption is proven by a CALL, not a mention."
+      ? "\ncheck-mobile-i18n-consumption self-test: consumption is proven by a CALL, not a mention — a rendered, localized delegate counts; anything less does not."
       : `\ncheck-mobile-i18n-consumption self-test: ${failures} case(s) failed.`,
   );
   process.exit(failures === 0 ? 0 : 1);
@@ -102,7 +201,7 @@ if (process.argv.includes("--self-test")) {
 
 const screens = readdirSync(SCREENS_DIR).filter((f) => f.endsWith(".tsx")).sort();
 const unlocalized = screens.filter(
-  (f) => !consumesTranslations(readFileSync(join(SCREENS_DIR, f), "utf8")),
+  (f) => !screenIsLocalized(readFileSync(join(SCREENS_DIR, f), "utf8"), join(SCREENS_DIR, f)),
 );
 
 let baseline = null;
