@@ -160,6 +160,7 @@ import {
   type RenderProfile,
   type ResponseMethod,
   type Step,
+  type TaskDraftRecord,
   type PracticeGuidedReason,
   type SpeechEvidence,
   type TutorAdaptationProfile,
@@ -172,6 +173,8 @@ import {
   LEARNER_WORK_MAX_BYTES,
   isGradedStep,
   activityAllowsSkip,
+  activityGuidedByDesign,
+  hasEvidenceBinding,
   TASK_SUPPORT_KEY_SCHEMAS,
   TASK_SUPPORT_PAYLOAD_SCHEMAS,
   TASK_SUPPORT_RESPONSE_SCHEMAS,
@@ -243,6 +246,21 @@ import {
   submittedWorkReceipt,
   type WorkCommit,
 } from "../services/learner-work.js";
+import {
+  CLARIFICATION_LINES,
+  countClarificationHolds,
+  evidenceFormScorer,
+  readWorkEvidence,
+  scoredWorkEvidence,
+  studioDraftWire,
+  studioLogFields,
+  studioRequestRefusal,
+  studioResumeWire,
+  studioScoringInput,
+  studioWorkFor,
+  workEvidenceBlock,
+  type WorkEvidenceReading,
+} from "../services/work-evidence.js";
 import { isTenantFlagEnabled } from "../lib/tenant-flags.js";
 import {
   ADJUST_EVENT_TYPE,
@@ -2655,6 +2673,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           taskSupport: {
             ...taskSupportWire(resumed.state),
             work: await learnerWorkResumeReceipts(db, { sessionId: row.id, tenantId, learnerId: row.learnerId, lesson: resumed.lesson, state: resumed.state }),
+            ...studioDraftsWire(resumed.lesson, resumed.state),
           },
           agentic: await agenticProbe,
         });
@@ -5957,6 +5976,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // receipt + sibling rows in the same transaction — or nothing. The
     // response carries the canonical receipt on both the original and every
     // replay, so no client ever has to guess a receipt id.
+    // aivo.studio-response.v1 (C17): a studio task's response is checked
+    // against the step's served task and becomes the two things this
+    // transaction already takes: the learner-work/v1 envelope (`work`), and
+    // the `response` the keyed scorer reads. It is mapped here, before the
+    // attempt's input digest is taken, so a retry digests identically and
+    // the same key with another response is refused like any changed input.
+    const studioIn = body.studio ?? null;
+    if (studioIn) {
+      if (body.work) {
+        return reply.code(400).send({ error: "invalid_answer", issues: [{ path: ["studio"], message: "send studio or work, not both" }] });
+      }
+      const studioStep = shellData.lesson.steps.find((s) => s.id === body.stepId)!;
+      const refused = studioRequestRefusal(studioStep, studioIn, { learner: access.relationship === "self" });
+      if (refused) return reply.code(refused.status).send(refused.body);
+      const itemRef = studioStep.domainTask?.itemRef;
+      body.response = studioScoringInput(studioStep, studioIn.response);
+      body.work = {
+        binding: { ...(itemRef ? { itemKey: itemRef.itemKey, itemVersion: itemRef.version } : {}), planVersion: adaptiveLedgerOf(shellData.state).planVersion },
+        baseRevision: studioIn.baseRevision,
+        value: studioWorkFor(studioStep, studioIn.response, body.inputMode),
+      };
+      // A composed response says how it was given (typed, AAC, dictated):
+      // that is the attempt's input mode, on the receipt too.
+      if (studioIn.response.action === "compose" && body.work.value.responseMode) body.inputMode = body.work.value.responseMode;
+    }
+
     const scope = { sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug };
     const attemptKey = body.clientEventId;
     // B10: a speech receipt is part of the attempt's input — the stored
@@ -6053,6 +6098,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // every artifact reference against the store that owns it. A refusal
         // aborts the attempt with the stored draft untouched. What comes
         // back is committed with the verdict below, or not at all.
+        // C17: the studio response was mapped against the step as it was read
+        // before the lock. It is for THIS task or it is refused: a task id
+        // names the task's content, so the same id is the same mapping.
+        if (studioIn) {
+          const stale = studioRequestRefusal(step, studioIn, { learner: access.relationship === "self" });
+          if (stale) throw new AnswerReject(stale.status, { ...stale.body, attemptKey });
+        }
         const workCtx = learnerWorkContext({ ...scope, step, state: prior });
         // CR-A: the explicit unscored alternative on a banked domain step
         // (any schema): the learner passes a task whose renderer cannot be
@@ -6076,7 +6128,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           speechClient: defaultSpeechEvalClient(),
           now: new Date(),
         });
-        if (isLearnerWorkRefusal(workResolved)) throw new AnswerReject(workResolved.status, { ...workResolved.body, attemptKey });
+        if (isLearnerWorkRefusal(workResolved)) {
+          // C17: a studio writer refused as stale gets the newer draft back as
+          // the studio response it was saved from, as the draft route does.
+          const newer = studioIn && workResolved.body.error === "draft_conflict" ? studioDraftWire(step, (workResolved.body as { current?: TaskDraftRecord | null }).current ?? null) : null;
+          throw new AnswerReject(workResolved.status, { ...workResolved.body, ...(newer ? { studio: newer } : {}), attemptKey });
+        }
         const workCommit: WorkCommit | null = workResolved;
         // A capture the learner could not give is an access failure, not an
         // answer: recorded with its work, never scored, never a miss. The
@@ -6152,6 +6209,55 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
         }
 
+        // 3c. work-evidence/v1 (C17): constructed work on a generated
+        // activity, a studio task or an evidence form is read against what
+        // the step was served with, before anything is scored. A response
+        // that cannot be read yet (blank, an untouched starter, a part still
+        // empty, something not on the served task) is a clarification
+        // request: the work is saved, the step stays current, no attempt is
+        // counted and nothing is marked wrong. An adapter outcome (a form
+        // read by its registered definition, an observation, studio
+        // practice, work kept for review, a scorer that was not available)
+        // replaces the keyed scorer below. A keyed activity is scored
+        // exactly as before and gains its criterion feedback. Null: this
+        // step is not the adapter's, and nothing changes.
+        const evidenceRead: WorkEvidenceReading | null = readWorkEvidence({
+          step,
+          state: prior,
+          work: body.work?.value ?? null,
+          studio: studioIn?.response ?? null,
+          hintsUsed: body.hintsUsed,
+          answerExposed: isItemExposed(prior, step.id),
+          priorHolds: hasEvidenceBinding(step) ? await countClarificationHolds(tx, sessionId, step.id) : 0,
+        });
+        if (evidenceRead) {
+          learningRouteLog.logger.info(
+            {
+              event: "work_evidence.read",
+              sessionId,
+              stepId: step.id,
+              reading: evidenceRead.kind,
+              reasonCode: evidenceRead.kind === "hold" ? evidenceRead.reasonCode : evidenceRead.kind === "outcome" ? evidenceRead.validity.reasonCode : null,
+              ...(studioIn ? studioLogFields(step, studioIn) : {}),
+            },
+            "constructed work read (codes and counts only, no learner text)",
+          );
+        }
+        if (evidenceRead?.kind === "hold") {
+          return recordClarificationAttempt(tx, scope, current, step, attemptKey, inputDigest, {
+            inputMode: body.inputMode,
+            hintsUsed: body.hintsUsed,
+            clientMs: body.clientMs ?? null,
+            pins: body.pins ?? null,
+            work: workCommit ? { commit: workCommit, locked } : null,
+            reasonCode: evidenceRead.reasonCode,
+            line: evidenceRead.line,
+            evidence: evidenceRead,
+            studio: studioIn !== null,
+          });
+        }
+        const evidenceOutcome = evidenceRead?.kind === "outcome" ? evidenceRead : null;
+
         // 3. A genuinely new attempt: score + apply (pure), plan the continuation.
         const shellDef = getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!;
         // task-support@v1: a word-problem / sentence / tense step is scored
@@ -6206,7 +6312,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             throw new AnswerReject(verified.status, { error: verified.error, detail: verified.detail, retryable: verified.retryable, stepId: step.id, attemptId: body.speech.attemptId });
           }
           speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt });
-        } else if (step.kind === "speak" && !taskSchema && !domainUnscored) {
+        } else if (step.kind === "speak" && !taskSchema && !domainUnscored && !evidenceOutcome) {
           speechScoring = typedFallbackOutcome({
             step,
             shell: shellDef,
@@ -6448,6 +6554,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // BH-09: neutral — no verdict, no deltas, no hint; applied so the
           // withheld task is never re-served.
           ? { result: "recorded" as const, masteryDelta: 0, starsDelta: 0, revealHint: null, revealAnotherWay: null, advance: true, feedback: "" }
+          // C17: the evidence adapter's own verdict (see 3c).
+          : evidenceOutcome
+          ? evidenceOutcome.outcome
           : taskAttempt
           ? taskAttempt.outcome
           : domainUnscored
@@ -6752,6 +6861,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // C7: a movement counter's participation label, snapshotted so a
           // replay reports the same unscored, self-reported record.
           ...(movementParticipation ?? {}),
+          // C17: the adapter's validity and stable reason (kept for review,
+          // studio practice, an observation record, a criterion not met).
+          ...(evidenceOutcome && !withheld ? evidenceOutcome.validity : {}),
           ...(scratchPadVerified?.ok
             ? {
                 scratchPadEvidence: {
@@ -6785,7 +6897,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           {
             result: outcome.result,
             masteryDelta: outcome.masteryDelta,
-            practice: practice?.mode ?? null,
+            // C17: a generated activity worked with the tutor by design (the
+            // modelled example) is supported practice on the receipt.
+            practice: practice?.mode ?? (activityGuidedByDesign(step) ? "guided" : null),
             validity: verdictSnapshot.validity ?? null,
             reasonCode: verdictSnapshot.reasonCode ?? null,
             countsTowardMastery: verdictSnapshot.countsTowardMastery,
@@ -6798,13 +6912,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               hintsUsed: body.hintsUsed,
               practiceReason: practice?.reason ?? null,
               solveTogether: outcome.result === "support",
-              adultObservation: wlEvidenceClassification === "adult_observation",
+              adultObservation: wlEvidenceClassification === "adult_observation" || evidenceOutcome?.observation === true,
               inputMode: body.inputMode,
             }),
             inputMode: body.inputMode,
+            // C17: the scorer that read a constructed response, when one did.
+            ...(evidenceOutcome ? { evidenceScorer: evidenceOutcome.scorer } : step.evidenceForm ? { evidenceScorer: evidenceFormScorer(step) } : {}),
           },
           new Date(),
         );
+        // C17: how the submission read against the step's criteria and the
+        // one thing to revisit, snapshotted with the verdict. Its outcome and
+        // the studio disposition are read off the receipt just built.
+        const evidenceCore = withheld
+          ? null
+          : evidenceOutcome ?? (evidenceRead?.kind === "score" ? scoredWorkEvidence(step, effectiveResponseForScoring, outcome) : null);
+        if (evidenceCore) verdictSnapshot.workEvidence = workEvidenceBlock(step, verdictSnapshot.workReceipt, evidenceCore, studioIn !== null);
         if (workCommit) {
           learningRouteLog.logger.info(
             { event: "learner_work.submitted", ...learnerWorkLogFields(workCtx, workCommit.record, verdictSnapshot.workReceipt.status) },
@@ -6973,7 +7096,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
 
     const freshShell = shellOf((await db.select({ sessionData: lessonSessions.sessionData }).from(lessonSessions).where(eq(lessonSessions.id, sessionId)).limit(1))[0] ?? { sessionData: null });
-    return { ...committed.response, progress: freshShell ? progressFor(freshShell) : null, usage: committed.fresh ? usageSnapshot : committed.response.usage };
+    // C17: a studio review names the durable verdict row it was recorded as
+    // (the same id as `receipt.receiptId`), on the original and on a replay.
+    const answered = committed.response;
+    const workEvidence =
+      answered.workEvidence?.studio && answered.receipt
+        ? { ...answered.workEvidence, studio: { ...answered.workEvidence.studio, receiptId: answered.receipt.receiptId } }
+        : answered.workEvidence;
+    return { ...answered, ...(workEvidence ? { workEvidence } : {}), progress: freshShell ? progressFor(freshShell) : null, usage: committed.fresh ? usageSnapshot : answered.usage };
   });
 
   // ---- Support events -------------------------------------------------------
@@ -7607,12 +7737,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     if (!shellOf(row)) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
-    const out = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<{ status: 200 | 400 | 403 | 409 | 503; body: Record<string, unknown> }> => {
+    const out = await withLockedShell(db, sessionId, async (tx, locked, shellData): Promise<{ status: 200 | 400 | 403 | 409 | 413 | 503; body: Record<string, unknown> }> => {
       if (!locked || !shellData) return { status: 409, body: { error: "not_a_lesson_shell_session" } };
       const state = shellData.state;
       const step = shellData.lesson.steps[state.stepIndex];
       if (state.completedAt || !step) return { status: 409, body: { error: "lesson_completed" } };
       if (step.id !== body.stepId) return { status: 409, body: { error: "stale_cursor", retryable: false, cursorStepId: step.id } };
+      // aivo.studio-response.v1 (C17): a studio draft is checked against the
+      // step's served task and saved as the learner-work/v1 envelope it maps
+      // to. Same store, same revisions, same receipt as any other draft.
+      if (body.studio) {
+        if (body.work) return { status: 400, body: { error: "invalid_task_draft", issues: [{ path: ["studio"], message: "send studio or work, not both" }] } };
+        const refused = studioRequestRefusal(step, body.studio, { learner: access.relationship === "self" });
+        if (refused) return { status: refused.status, body: refused.body };
+        body.work = studioWorkFor(step, body.studio.response, body.studio.inputMode);
+        if (Buffer.byteLength(JSON.stringify(body.work), "utf8") > LEARNER_WORK_MAX_BYTES) {
+          return { status: 413, body: { error: "work_too_large", maxBytes: LEARNER_WORK_MAX_BYTES } };
+        }
+      }
       const schema = taskSchemaOf(step);
       // CR-A: what this step's draft may hold. A task-support step keeps its
       // workspace state; any other banked domain step (ATL-MAP, SAGE-COMP,
@@ -7651,10 +7793,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         await saveShell(tx, sessionId, locked, { ...shellData, state: withDraft(tickClock(state, now), step.id, saved.record) });
         if (saved.record.work) {
           learningRouteLog.logger.info(
-            { event: "learner_work.saved", ...learnerWorkLogFields(workCtx, saved.record, "draft") },
+            { event: "learner_work.saved", ...learnerWorkLogFields(workCtx, saved.record, "draft"), ...(body.studio ? studioLogFields(step, body.studio) : {}) },
             "learner work saved as a draft (ids, revision and shape only, no learner text)",
           );
         }
+      }
+      // C17: a studio writer refused as stale gets the newer draft back as
+      // the studio response it was saved from, beside the stored record.
+      if (body.studio && saved.status === 409) {
+        const newer = studioDraftWire(step, (saved.body as { current?: TaskDraftRecord | null }).current ?? null);
+        if (newer) return { status: saved.status, body: { ...saved.body, studio: newer } };
       }
       return { status: saved.status, body: saved.body };
     });
@@ -9336,6 +9484,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       taskSupport: {
         ...taskSupportWire(shellData.state),
         work: await learnerWorkResumeReceipts(db, { sessionId: row.id, tenantId: access.tenantId, learnerId: row.learnerId, lesson: shellData.lesson, state: shellData.state }),
+        ...studioDraftsWire(shellData.lesson, shellData.state),
       },
       // F1: served-content version + live quarantine status for revalidate
       // (a resumed/offline client checks this before claiming credit).
@@ -9693,6 +9842,16 @@ function taskSupportWire(state: LessonShellState) {
   };
 }
 
+/**
+ * C17 resume payload: `taskSupport.studio[stepId]`, each saved studio draft
+ * as the `aivo.studio-response.v1` value it was saved from. Absent when the
+ * session holds none, so an existing client sees the payload it always saw.
+ */
+function studioDraftsWire(lesson: { steps: Step[] }, state: LessonShellState): { studio?: ReturnType<typeof studioResumeWire> } {
+  const studio = studioResumeWire(lesson, state);
+  return Object.keys(studio).length > 0 ? { studio } : {};
+}
+
 function pickShellState(state: LessonShellState) {
   return {
     stars: state.stars,
@@ -9733,6 +9892,7 @@ type VerdictSnapshot = Pick<
   | "bankedResponse"
   | "workReceipt"
   | "homeworkEvidence"
+  | "workEvidence"
 >;
 
 interface AnswerCommit {
@@ -9991,6 +10151,16 @@ async function replayCommittedAttempt(
         ? {
             homeworkEvidence: snap.homeworkEvidence,
             ...(snap.advance === false ? { advance: false, nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex) } : {}),
+          }
+        : {}),
+      // C17: the criterion reading exactly as committed. A clarification
+      // request and a first miss on a form never advanced; a second miss on
+      // a form and work kept for review did. The replay keeps whichever it was.
+      ...(snap?.workEvidence
+        ? {
+            workEvidence: snap.workEvidence,
+            advance: snap.advance,
+            nextStepIndex: state.completedAt ? null : snap.advance ? state.stepIndex : Math.max(0, stepIndex),
           }
         : {}),
     },
@@ -10525,6 +10695,112 @@ async function recordHomeworkCoachingTurn(
   });
   await answerFaultPoint("after_verdict_event");
   await answerFaultPoint("before_commit");
+  return {
+    fresh: false,
+    state: null,
+    response: {
+      ...snapshot,
+      reveal: null,
+      replacementSteps: null,
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: false,
+    },
+  } satisfies AnswerCommit;
+}
+
+/**
+ * work-evidence/v1 (C17): record a clarification request. The submission
+ * could not be read as a response to the served task yet (blank, an
+ * untouched starter, a part still empty, something that is not on the task).
+ * It is never a miss: the work that was sent is saved as the step's latest
+ * revision, the attempt and its verdict rows are written so a retry replays
+ * verbatim, and nothing is scored. Zero mastery, zero stars, no attempt
+ * counted, no hint rung charged; the step stays current. Same shape as a
+ * denied-capture attempt.
+ */
+async function recordClarificationAttempt(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string,
+  args: {
+    inputMode: string;
+    hintsUsed: number;
+    clientMs: number | null;
+    pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
+    work: { commit: WorkCommit; locked: LockedSessionRow } | null;
+    reasonCode: string;
+    line: string;
+    evidence: Extract<WorkEvidenceReading, { kind: "hold" }>;
+    studio: boolean;
+  },
+): Promise<AnswerCommit> {
+  const state = current.state;
+  if (args.work) {
+    await saveShell(tx, scope.sessionId, args.work.locked, { ...current, state: withDraft(state, step.id, args.work.commit.record) });
+    await answerFaultPoint("after_state_write");
+  }
+  await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_submitted",
+    stepId: step.id,
+    clientEventId: attemptKey,
+    payload: {
+      result: "recorded",
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      clientMs: args.clientMs,
+      inputDigest,
+      ...(args.work ? { work: args.work.commit.attemptWork } : {}),
+      ...attemptPinsPayload(current, args.pins),
+    },
+  });
+  await answerFaultPoint("after_attempt_event");
+  const workReceipt = heldAttemptWorkReceipt(scope, current, step, attemptKey, args.work?.commit ?? null, {
+    inputMode: args.inputMode,
+    hintsUsed: args.hintsUsed,
+    validity: "unscored",
+    reasonCode: args.reasonCode,
+    // The verdict, not the envelope, says what this attempt was: a request to clarify, never a pass.
+    disposition: "response",
+  });
+  const snapshot: VerdictSnapshot = {
+    result: "recorded",
+    feedback: args.line || CLARIFICATION_LINES.blank_response!,
+    revealHint: null,
+    revealAnotherWay: null,
+    masteryDelta: 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: false,
+    nextStepIndex: state.stepIndex,
+    completed: Boolean(state.completedAt),
+    practice: null,
+    validity: "unscored",
+    reasonCode: args.reasonCode,
+    countsTowardMastery: false,
+    workReceipt,
+    workEvidence: workEvidenceBlock(step, workReceipt, args.evidence, args.studio),
+  };
+  const verdictRow = await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_recorded",
+    stepId: step.id,
+    clientEventId: verdictClientEventId(attemptKey),
+    payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot },
+  });
+  await answerFaultPoint("after_verdict_event");
+  await answerFaultPoint("before_commit");
+  if (args.work) {
+    learningRouteLog.logger.info(
+      { event: "learner_work.submitted", ...learnerWorkLogFields({ sessionId: scope.sessionId, step }, args.work.commit.record, workReceipt.status) },
+      "learner work kept with a clarification request (ids, revision and shape only, no learner text)",
+    );
+  }
   return {
     fresh: false,
     state: null,

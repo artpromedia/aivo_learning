@@ -18,6 +18,7 @@
  */
 import { z } from "zod";
 import { learnerWorkBindingSchema, learnerWorkSchema, type LearnerWork, type LearnerWorkLink } from "../learner-work.js";
+import { studioDraftSchema } from "../studio-response.js";
 import {
   ASPECTS,
   ASSISTANCE_KINDS,
@@ -489,6 +490,14 @@ export const taskDraftRequestSchema = z
     draft: z.record(z.unknown()).default({}),
     /** learner-work/v1: the learner's work on this step. Absent = unchanged contract. */
     work: learnerWorkSchema.optional(),
+    /**
+     * aivo.studio-response.v1: a studio task's response saved as a draft
+     * (`{ contract, taskId, version, response, inputMode? }`). The runtime
+     * checks it against the step's served `studioTask`, maps it onto the
+     * learner-work/v1 envelope and saves that as `work`. It takes the place
+     * of `work`: a request carries one or the other.
+     */
+    studio: studioDraftSchema.optional(),
   })
   .strict();
 export type TaskDraftRequest = z.infer<typeof taskDraftRequestSchema>;

@@ -62,6 +62,12 @@ export * from "./homework-step.js";
 // generated-activity/v1: the templates a generated lesson is built from, the
 // plan, the realizer and the check both the generator and the cache read run.
 export * from "./generated-activity.js";
+// aivo.studio-response.v1: the studio response value and its mapping onto learner-work/v1.
+export * from "./studio-response.js";
+// constructed-response/v1: the evidence form a client mounts and its response (client-safe half).
+export * from "./constructed-response.js";
+// work-evidence/v1: the evidence binding and the answer response's criterion feedback block.
+export * from "./work-evidence.js";
 export * from "./task-support/index.js";
 // C03: the scene client/server contract, from the client-safe content-pack
 // subpaths (never the content-pack root).
