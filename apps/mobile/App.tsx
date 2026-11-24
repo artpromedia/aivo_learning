@@ -376,7 +376,7 @@ function RoleSwitcher() {
 
 /** Adult roles · professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:IncomingInvitation|null }) {
-  const { role, screen, logout, setScreen, navigate, detail, intent, currentUser, pendingInviteToken, setPendingInviteToken } = useApp();
+  const { role, screen, logout, setScreen, detail, intent, currentUser, pendingInviteToken, setPendingInviteToken } = useApp();
   const tCommon = useTranslations("common.actions");
   const [menu, setMenu] = React.useState(false);
 
