@@ -657,6 +657,7 @@
                 "tests/k-lessons-route.test.ts": 15,
                 "tests/c1-homework-completion-evidence.test.ts": 11,
                 "tests/c18-homework-work.test.ts": 4,
+                "tests/crd-homework-heldout-gaps.test.ts": 8,
                 "tests/c13-k-learner-work.test.ts": 14,
                 "tests/k12-7-agent-plan-paths.test.ts": 6,
                 "tests/k12-7-k-lessons-objective.test.ts": 8,

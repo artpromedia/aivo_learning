@@ -49,6 +49,8 @@ import {
   deriveRung,
   guardChildReply,
   learnerSubmittedAnswer,
+  problemRowChoices,
+  problemRowIdentityChoices,
   stripAnswerKeys,
   withServerAnswerKeys,
   withholdAnswerInGuides,
@@ -62,6 +64,7 @@ import {
   neutralCoachingCue,
   readUpstreamCoaching,
   recordCoachingOutcome,
+  transferEligible,
   type ClientCoaching,
   type CoachingItem,
 } from "../lib/homework-coaching.js";
@@ -401,11 +404,26 @@ export function normalizeHomeworkProblem(
  * rows by the normalized item number (same matching as G02). Carries the
  * server-held answer key and the choice texts for the validator only; the
  * key never reaches a client or a prompt.
+ *
+ * CR-D: `choices` are the options as every guard reads them
+ * (`problemRowChoices`: `choices`, else `extracted_choices`). Before CR-D
+ * only `choices` was read, so an assignment served from recognized rows
+ * (adaptation returned none) had no options here and the choice rules of
+ * C2 and C3 could not fire on it. The item id is NOT moved by this: when
+ * the options the guards read are not the ones the id's digest has always
+ * covered, the latter ride along as `identityChoices` and `coachingItemId`
+ * uses them (see `problemRowIdentityChoices` for why).
  */
 export function resolveCurrentHomeworkProblem(
   problems: unknown,
   currentProblemNumber: unknown,
-): { itemNumber: string; text: string; expectedAnswer: string | null; choices: string[] | null } | null {
+): {
+  itemNumber: string;
+  text: string;
+  expectedAnswer: string | null;
+  choices: string[] | null;
+  identityChoices?: string[] | null;
+} | null {
   if (currentProblemNumber == null || !Array.isArray(problems)) return null;
   const wanted = String(currentProblemNumber);
   for (let i = 0; i < problems.length; i += 1) {
@@ -413,10 +431,13 @@ export function resolveCurrentHomeworkProblem(
     if (normalized.itemNumber !== wanted) continue;
     const row =
       problems[i] && typeof problems[i] === "object" ? (problems[i] as Record<string, unknown>) : {};
+    const choices = problemRowChoices(row);
+    const identityChoices = problemRowIdentityChoices(row);
     return {
       ...normalized,
       expectedAnswer: cleanExpectedAnswer(row.expected_answer ?? row.expectedAnswer),
-      choices: cleanChoices(row.choices),
+      choices,
+      ...(JSON.stringify(identityChoices) === JSON.stringify(choices) ? {} : { identityChoices }),
     };
   }
   return null;
@@ -3388,6 +3409,13 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       const coachingWorkIds = attemptWorkIds(coachingTurns, currentProblemNumber);
       // C18: a turn bound to saved work names it by the saved work's own id.
       if (turnGate.workRef) coachingWorkIds.set(existingMessages.length - 1, turnGate.workRef);
+      // CR-D: a `transfer` may be offered on this turn, whatever its hint
+      // level, when the learner asks for another problem of their own after
+      // demonstrating work on this item earlier in the attempt (the stored
+      // turns of the current question; this turn has no reply yet and does
+      // not count). Before CR-D it could only be offered on the turn that
+      // submitted the answer. What a transfer may say is decided below.
+      const transferOnRequest = transferEligible({ message: trimmedMessage, turns: coachingTurns, item: currentItem });
       const coachingContext = buildCoachingTurnContext({
         assignmentId: assignment?.id ?? null,
         sessionId,
@@ -3395,6 +3423,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         rung,
         responseMode: (learnerContext.access_plan?.responseMode as string | undefined) ?? null,
         workIds: coachingWorkIds,
+        transferEligible: transferOnRequest,
       });
 
       // C3: the ledger of homework-release/1 — what the helper already
@@ -3576,6 +3605,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           servedAction?.action === "parallel_example"
             ? (coachingContext.approved_examples.find((e) => e.id === servedAction.example_ref) ?? null)
             : null;
+        // CR-D: a `transfer` action's question is the new problem it poses.
+        // It is judged as one against the assigned item (not its numbers,
+        // situation, wording or options again), at every hint level.
         const released = releaseHomeworkText(responseText, {
           item: releaseItem,
           displayed: displayedHints,
@@ -3583,6 +3615,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           rung,
           locale: releaseLocale,
           pairedExample,
+          transferProblem: servedAction?.action === "transfer" ? servedAction.question : null,
         });
         if (released.served === "candidate" && released.example && servedAction) {
           coaching = clientCoaching(coachingContext, {

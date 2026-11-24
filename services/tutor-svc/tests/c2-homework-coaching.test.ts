@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { LADDER_LINES, parallelExample } from "@aivo/answer-withholding";
 import {
   ACTIONS_BY_RUNG,
+  ACTIONS_WHEN_TRANSFER_ELIGIBLE,
   COACHING_ACTION_SCHEMA,
   COACHING_ACTIONS,
   COACHING_ADAPTER_VERSION,
@@ -82,6 +83,15 @@ describe("C2 coaching contract — pinned to the shared fixture", () => {
     assert.deepEqual(JSON.parse(JSON.stringify(COACHING_ACTION_SCHEMA)), FIXTURE.schema);
     assert.deepEqual(JSON.parse(JSON.stringify(ACTIONS_BY_RUNG)), FIXTURE.actionsByRung);
     assert.deepEqual([...COACHING_ACTIONS], FIXTURE.schema.properties.action.enum);
+    // CR-D: what a transfer-eligible turn adds, and the trusted field that marks it.
+    assert.deepEqual([...ACTIONS_WHEN_TRANSFER_ELIGIBLE], FIXTURE.transferOnRequest.adds);
+    assert.equal(FIXTURE.transferOnRequest.contextField, "transfer_eligible");
+    const marked: CoachingTurnContext = { ...ctx(), [FIXTURE.transferOnRequest.contextField]: true };
+    for (const rung of Object.keys(FIXTURE.actionsByRung) as Array<CoachingTurnContext["hint_ceiling"]>) {
+      const plain = allowedCoachingActions({ ...ctx(), hint_ceiling: rung });
+      const eligible = allowedCoachingActions({ ...marked, hint_ceiling: rung });
+      assert.deepEqual(eligible, [...plain, ...FIXTURE.transferOnRequest.adds.filter((a: string) => !(plain as string[]).includes(a))], rung);
+    }
   });
 });
 

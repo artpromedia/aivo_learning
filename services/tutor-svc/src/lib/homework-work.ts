@@ -75,7 +75,7 @@ import {
   type LearnerWorkReceipt,
   type LearnerWorkStimulus,
 } from "@aivo/lesson-shell/client";
-import { cleanChoices } from "./answer-withholding.js";
+import { problemRowIdentityChoices, problemRowSourceChoiceList } from "./answer-withholding.js";
 import { coachingItemId } from "./homework-coaching.js";
 
 /**
@@ -162,7 +162,7 @@ export function homeworkSourceQuestions(assignment: {
       typeof sourceRow === "string"
         ? sourceRow.trim()
         : clean(src.problem_text || src.text || src.prompt || src.original || src.adapted);
-    const choices = cleanList(src.extracted_choices ?? src.choices);
+    const choices = cleanList(problemRowSourceChoiceList(src));
     const visualSupports = Array.isArray(src.visual_supports)
       ? cleanList(src.visual_supports)
       : src.diagram_description
@@ -180,13 +180,15 @@ export function homeworkSourceQuestions(assignment: {
       digest: homeworkSourceDigest(source),
       // The same reading of a stored row the routes use
       // (normalizeHomeworkProblem + resolveCurrentHomeworkProblem), so the id
-      // built from it is the C2 item id of the turn.
+      // built from it is the C2 item id of the turn. The choices are the
+      // ones the id's digest covers (CR-D: `problemRowIdentityChoices`),
+      // not the ones the guards read.
       served: {
         text:
           typeof servedRow === "string"
             ? servedRow.trim()
             : clean(numbered.adapted || numbered.original || numbered.problem_text || numbered.text || numbered.prompt),
-        choices: cleanChoices(numbered.choices),
+        choices: problemRowIdentityChoices(numbered),
       },
     };
   });

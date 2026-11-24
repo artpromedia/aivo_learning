@@ -216,6 +216,9 @@ def test_instruction_schema_and_versions_match_the_shared_contract_fixture():
     assert FIXTURE["schemaText"] == hc.COACHING_ACTION_SCHEMA_TEXT
     assert FIXTURE["schema"] == hc.COACHING_ACTION_SCHEMA
     assert {k: list(v) for k, v in hc.ACTIONS_BY_RUNG.items()} == FIXTURE["actionsByRung"]
+    # CR-D: what a transfer-eligible turn adds, and the context field that marks it.
+    assert FIXTURE["transferOnRequest"]["contextField"] == hc.TRANSFER_ELIGIBLE_FIELD
+    assert FIXTURE["transferOnRequest"]["adds"] == list(hc.ACTIONS_WHEN_TRANSFER_ELIGIBLE)
     assert set(hc.COACHING_ACTION_SCHEMA["required"]) == ACTION_KEYS
     assert hc.COACHING_ACTION_SCHEMA["additionalProperties"] is False
 
@@ -231,6 +234,11 @@ def test_the_contract_is_published_with_its_versions_and_recovery_behaviour(monk
     assert body["schema"] == FIXTURE["schema"]
     assert body["schema_digest"] == hc.COACHING_SCHEMA_DIGEST
     assert body["system_instruction"].split("\n") == FIXTURE["systemInstruction"]
+    assert body["actions_by_hint_level"] == FIXTURE["actionsByRung"]
+    assert body["transfer_on_request"] == {
+        "context_field": FIXTURE["transferOnRequest"]["contextField"],
+        "adds": FIXTURE["transferOnRequest"]["adds"],
+    }
     assert body["recovery"] == {
         "max_regenerations": 1,
         "then": "reviewed_neutral_cue",
@@ -892,6 +900,87 @@ def test_actions_allowed_follow_the_hint_ceiling():
     assert "parallel_example" not in _ctx("prompt", approved_examples=example).allowed_actions
     review = _ctx("review_chat").allowed_actions
     assert "check_step" in review and "transfer" in review and "cue" not in review
+
+
+def test_a_transfer_eligible_turn_adds_the_transfer_at_every_hint_level_and_nothing_else():
+    example = (hc.ApprovedExample("px:1", "6 × 8 = 48"),)
+    for rung in ("reread", "prompt", "scaffold", "review_chat"):
+        plain = _ctx(rung, approved_examples=example).allowed_actions
+        eligible = _ctx(rung, approved_examples=example, transfer_eligible=True).allowed_actions
+        assert "transfer" in eligible, rung
+        assert set(eligible) - set(plain) <= {"transfer"}, rung
+        assert eligible[: len(plain)] == plain, rung
+        assert len(eligible) == len(set(eligible)), rung
+    # It does not bring the parallel example with it.
+    assert "parallel_example" not in _ctx("prompt", transfer_eligible=True).allowed_actions
+    # Only the caller's trusted block can mark a turn; an older caller's derived context never is.
+    derived, _dropped = hc.resolve_coaching_context(
+        None,
+        rung="prompt",
+        step_contract=derive_step_contract(None),
+        current_problem_number=1,
+        problem_text="What is 6 × 7?",
+        expected_answer="42",
+        choices=None,
+    )
+    assert derived.transfer_eligible is False and "transfer" not in derived.allowed_actions
+
+
+# ── CR-D: a transfer on the turn after the learner showed their work ─────
+
+_ANOTHER_ONE = "Can I try another one like it on my own?"
+_NEW_PROBLEM = "Here is a new one to try on your own: what is 9 × 4?"
+
+
+@pytest.mark.parametrize("rung", ["reread", "prompt", "scaffold"])
+def test_stub_a_transfer_is_served_below_the_review_level_on_a_transfer_eligible_turn(
+    monkeypatch, rung
+):
+    tc, calls = _client(monkeypatch, [act(_NEW_PROBLEM, action="transfer")])
+    body = _post(tc, _body("math", _ANOTHER_ONE, rung=rung, coaching={"transfer_eligible": True}))
+    assert len(calls) == 1, "a valid transfer is not regenerated"
+    assert body["response"] == _NEW_PROBLEM
+    coaching = body["coaching"]
+    assert coaching["outcome"] == "pass" and coaching["source"] == "model"
+    assert coaching["action"]["action"] == "transfer" and coaching["hint_ceiling"] == rung
+    # The model was told it may, and what a transfer must be.
+    prompt = calls[0]["system_prompt"]
+    assert "action transfer is allowed this turn" in prompt
+    assert "transfer." in prompt.split("Actions allowed this turn: ")[1].split("\n")[0]
+    _assert_no_answer(body, "math")
+
+
+def test_stub_without_the_mark_a_transfer_below_the_review_level_is_still_refused(monkeypatch):
+    reply = act(_NEW_PROBLEM, action="transfer")
+    for coaching in ({}, {"transfer_eligible": False}):
+        tc, calls = _client(monkeypatch, [reply, reply])
+        body = _post(tc, _body("math", _ANOTHER_ONE, rung="prompt", coaching=coaching))
+        assert len(calls) == 2
+        assert "action transfer is allowed this turn" not in calls[0]["system_prompt"]
+        assert body["response"] == _neutral_cue("math", "prompt")
+        assert body["coaching"]["codes"] == ["action_not_allowed_at_hint_level"]
+        assert body["coaching"]["action"] is None
+
+
+def test_stub_a_transfer_eligible_turn_still_withholds_the_assigned_answer(monkeypatch):
+    # The mark widens the action table by one action. Every content rule still applies.
+    leak = act("Here is a new one: the answer to yours is 42. What is 9 × 4?", action="transfer")
+    tc, _calls = _client(monkeypatch, [leak, leak])
+    body = _post(
+        tc, _body("math", _ANOTHER_ONE, rung="prompt", coaching={"transfer_eligible": True})
+    )
+    assert body["coaching"]["source"] != "model" and body["coaching"]["action"] is None
+    _assert_no_answer(body, "math")
+
+
+def test_a_transfer_mark_that_is_not_a_boolean_is_a_malformed_trusted_block(monkeypatch):
+    tc, calls = _client(monkeypatch, [act("What next?")])
+    for bad in ("true", 1, "yes", None):
+        res = tc.post(
+            "/api/ai/homework/chat", json=_body("math", coaching={"transfer_eligible": bad})
+        )
+        assert res.status_code == 422, bad
+    assert calls == []
 
 
 def test_the_reading_limit_follows_the_learners_step_contract_and_the_phase():

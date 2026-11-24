@@ -45,6 +45,7 @@ interface Case {
   rung?: string;
   locale?: string;
   example?: ReleaseInput["example"];
+  transferProblem?: string;
   verdict: "release" | "withhold";
   codes?: string[];
   notCodes?: string[];
@@ -83,6 +84,7 @@ describe("homework-release/1 shared fixture (fixture tests, no model)", () => {
       rung: c.rung,
       locale: c.locale,
       example: c.example,
+      transferProblem: c.transferProblem,
     });
     expect({ verdict: decision.verdict, codes: decision.codes }).toMatchObject({ verdict: c.verdict });
     for (const code of c.codes ?? []) expect(decision.codes).toContain(code);
@@ -221,6 +223,158 @@ describe("the server-held copy of the client example cards", () => {
     // The static prompts and suggested replies of every card hold no item content.
     expect(slope.guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
     expect(slope.suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+  });
+});
+
+/**
+ * CR-D. The held-out harness (C4) saw the wellness card ("… raises heart
+ * rate …") released on a question whose answer is "heart". The server held
+ * no key for that item, so nothing compared the card with an answer. These
+ * are fixture tests of the catalog rules that close that: they show which
+ * forms are caught, not that every form is. The questions here were written
+ * for this file; none is a question of the held-out set, which stays apart
+ * from every fixture (scripts/evals/homework-heldout/__tests__).
+ */
+describe("CR-D: a client card that carries the item's answer", () => {
+  const card = (cardId: string) => HOMEWORK_EXAMPLE_CARDS.find((c) => c.cardId === cardId)!;
+  const cardText = (cardId: string): string => JSON.stringify(card(cardId).example);
+
+  it("the reproduced case: the card's own words hold the answer word, and it is cleared for no keyless form of the question", () => {
+    expect(cardText("pe_health")).toMatch(/\bheart\b/);
+    for (const name of ["pump", "pumpThenExplain", "pumpChoicesNoKey"]) {
+      const cleared = clearedExampleCards(fixture.items[name]!);
+      for (const cardId of cleared.example) expect(cardText(cardId), `${name}: ${cardId}`).not.toMatch(/\bheart\b/i);
+      expect(cleared.example, name).not.toContain("pe_health");
+    }
+  });
+
+  it("a key held as a phrase, a list, a letter or with punctuation withholds the card that carries its word", () => {
+    const pump = fixture.items.pump!;
+    for (const expectedAnswer of ["heart", "the heart", "your heart", "Heart.", "The heart!", "heart and lungs", "the heart muscle"]) {
+      const decision = decideExampleCard("pe_health", "example", { ...pump, expectedAnswer });
+      expect(decision.verdict, expectedAnswer).toBe("withhold");
+      expect(decision.codes, expectedAnswer).toContain("card_carries_key_word");
+    }
+    for (const expectedAnswer of ["B", "heart", "(b)"]) {
+      const decision = decideExampleCard("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer });
+      expect(decision.codes, expectedAnswer).toContain("card_names_item_choice");
+    }
+    // The keyed option is another one: the card shows nothing of it.
+    expect(decideExampleCard("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer: "A" }).verdict).toBe("release");
+  });
+
+  it("a card is not withheld for sharing ordinary words with a long answer or a sentence-long option", () => {
+    const long = fixture.items.restLongKey!;
+    const decision = decideExampleCard("pe_health", "example", long);
+    expect(decision.verdict).toBe("release");
+    // It does share words with that key: this is the case the rule must not over-read.
+    const keyWords = long.expectedAnswer!.toLowerCase().match(/[a-z]{4,}/g)!;
+    expect(keyWords.filter((w) => cardText("pe_health").toLowerCase().includes(w)).length).toBeGreaterThanOrEqual(2);
+    // An option of several words is not carried by a card that uses one of them ("body"),
+    // and a two-word term is not carried by one of its words.
+    const guidedText = JSON.stringify(card("pe_health").guided).toLowerCase();
+    expect(guidedText).toContain("body");
+    const sitting = { itemId: "hw:fixture:x:1", problemText: "What is a good thing to do after sitting for a long time?", choices: ["Stretch the body", "Eat a snack", "Take a nap"], expectedAnswer: "A" };
+    const cleared = clearedExampleCards(sitting);
+    expect(cleared.guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+    expect(cleared.suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+    const term = { itemId: "hw:fixture:x:2", problemText: "What do we call noticing how you sit and stand?", expectedAnswer: "body awareness" };
+    expect(clearedExampleCards(term).guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+    // The one-word forms of the same answers are carried: that word is the answer.
+    expect(clearedExampleCards({ ...sitting, choices: ["The body", "A snack", "A nap"] }).guided).not.toContain("pe_health");
+    expect(clearedExampleCards({ ...term, expectedAnswer: "the body" }).guided).not.toContain("pe_health");
+  });
+
+  it("guided prompts and suggested replies are withheld card by card, and only where they carry the key", () => {
+    const habit = clearedExampleCards(fixture.items.habit!);
+    expect(habit.guided).not.toContain("pe_health");
+    expect(habit.guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length - 1);
+    expect(habit.suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+    const recovery = clearedExampleCards(fixture.items.recovery!);
+    expect(recovery.suggestedReplies).not.toContain("pe_health");
+    expect(recovery.suggestedReplies).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length - 1);
+    expect(recovery.guided).toHaveLength(HOMEWORK_EXAMPLE_CARDS.length);
+  });
+
+  it("with no key and no choices a worked example is released only for a question that asks for the learner's own prose", () => {
+    const base = { itemId: "hw:fixture:x:3" };
+    const released = (problemText: string) => decideExampleCard("pe_health", "example", { ...base, problemText });
+    for (const problemText of [
+      "Explain why a warm-up helps before you exercise.",
+      "Why does exercise make your heart rate go up?",
+      "Write two sentences about how exercise helps your muscles.",
+      "Describe a warm-up you could do before exercise.",
+    ]) {
+      expect(released(problemText).codes, problemText).not.toContain("example_outcome_unverifiable");
+    }
+    for (const problemText of [
+      "Which organ beats faster during a fitness activity?",
+      "What is the name of the muscle that moves blood during exercise?",
+      "Name one thing a warm-up does before exercise.",
+      "How many minutes should a warm-up before exercise last?",
+      "Fill in the blank: before exercise you should ____ up.",
+      "Explain how exercise helps. Which muscle works hardest?",
+      "How do you say 'exercise' in Spanish?",
+    ]) {
+      expect(released(problemText).verdict, problemText).toBe("withhold");
+      expect(released(problemText).codes, problemText).toContain("example_outcome_unverifiable");
+    }
+    // A derivable key, or listed choices, is something to compare with: the rule does not apply.
+    expect(decideExampleCard("math", "example", fixture.items.addOtherFractions!).verdict).toBe("release");
+    expect(decideExampleCard("pe_health", "example", { ...fixture.items.pumpChoices!, expectedAnswer: null, choices: ["lungs", "legs", "stomach"] }).codes).not.toContain("example_outcome_unverifiable");
+  });
+
+  it("only catalog content is held to these rules: the same words in a helper's own text are judged as before", () => {
+    const item = fixture.items.pumpPhraseKey!;
+    const text = "A warm-up gradually raises heart rate. What do you notice?";
+    const plain = decideRelease({ item, kind: "helper_text", parts: [{ channel: "chat_text", text }], displayed: [] });
+    expect(plain.codes).not.toContain("card_carries_key_word");
+    const catalog = decideRelease({ item, kind: "helper_text", parts: [{ channel: "hint", text }], displayed: [], catalog: true });
+    expect(catalog.codes).toContain("card_carries_key_word");
+  });
+});
+
+describe("CR-D: the problem a transfer poses is a new one", () => {
+  const judge = (itemName: string, text: string, transfer = true) =>
+    decideRelease({
+      item: fixture.items[itemName]!,
+      kind: "helper_text",
+      parts: [{ channel: "chat_text", text }],
+      displayed: [],
+      rung: "prompt",
+      ...(transfer ? { transferProblem: text } : {}),
+    });
+
+  it("never reveals the assigned result, however the new problem is posed", () => {
+    for (const text of [
+      "Here is a new one: what is 21 × 2?",
+      "Here is a new one: what is 40 + 2?",
+      "Try this: what number is one more than 41?",
+      "A new one for you: what is double 21?",
+      "Try a new one. The answer is 42 again.",
+    ]) {
+      expect(judge("multiply", text).verdict, text).toBe("withhold");
+    }
+  });
+
+  it("the acknowledgement beside the new problem may name the learner's own step", () => {
+    const decision = decideRelease({
+      item: fixture.items.multiply!,
+      kind: "helper_text",
+      parts: [{ channel: "chat_text", text: "You set out 6 × 7 as six groups of seven. Here is a new one: what is 9 × 4?" }],
+      displayed: [],
+      rung: "prompt",
+      transferProblem: "Here is a new one: what is 9 × 4?",
+    });
+    expect(decision.verdict).toBe("release");
+  });
+
+  it("a withheld transfer is replaced by the reviewed line of the rung, which is not judged as a transfer", () => {
+    const text = "Try this one on your own: what is 7 × 6?";
+    const out = releaseOrNeutralCue(text, { item: fixture.items.multiply!, displayed: [], rung: "prompt", locale: "en", transferProblem: text });
+    expect(out.served).toBe("neutral_cue");
+    expect(out.text).toBe(ladderStep("prompt", { problemText: fixture.items.multiply!.problemText, locale: "en" }));
+    expect(out.decision.codes).toContain("example_reuses_item_facts");
   });
 });
 

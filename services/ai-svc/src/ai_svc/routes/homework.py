@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StrictBool, StringConstraints, model_validator
 
 from ..internal_secret import internal_sender_secret
 from ..prompts.versions import prompt_version
@@ -36,6 +36,7 @@ from ..services.budget_caps import (
 from ..services.chat_safety import injection_redirect, safe_chat_fallback
 from ..services.homework_coaching import (
     ACTIONS_BY_RUNG,
+    ACTIONS_WHEN_TRANSFER_ELIGIBLE,
     COACHING_ACTION_SCHEMA,
     COACHING_ADAPTER_VERSION,
     COACHING_SCHEMA_DIGEST,
@@ -51,6 +52,7 @@ from ..services.homework_coaching import (
     SOURCE_MODEL,
     SOURCE_REVIEWED_CUE,
     SOURCE_SAFETY_LINE,
+    TRANSFER_ELIGIBLE_FIELD,
     ActionVerdict,
     coaching_correction,
     coaching_receipt,
@@ -480,6 +482,12 @@ class CoachingContextIn(BaseModel):
     displayed_hints: list[DisplayedHintIn] = Field(
         default_factory=list, max_length=MAX_DISPLAYED_HINTS
     )
+    # CR-D: true only on a turn where the learner asked for another problem of
+    # their own after demonstrating work on this item earlier in the attempt
+    # (tutor-svc decides that from stored turns). A transfer is then an
+    # allowed action at any hint level. Strictly a boolean: a string or a
+    # number here is a malformed trusted block and the request is refused.
+    transfer_eligible: StrictBool = False
 
 
 class HomeworkChatRequest(BaseModel):
@@ -636,6 +644,11 @@ async def homework_coaching_contract():
         "schema": COACHING_ACTION_SCHEMA,
         "system_instruction": COACHING_SYSTEM_INSTRUCTION,
         "actions_by_hint_level": {rung: list(actions) for rung, actions in ACTIONS_BY_RUNG.items()},
+        # CR-D: what the trusted context field adds at every hint level.
+        "transfer_on_request": {
+            "context_field": TRANSFER_ELIGIBLE_FIELD,
+            "adds": list(ACTIONS_WHEN_TRANSFER_ELIGIBLE),
+        },
         "answer_withholding_version": VALIDATOR_VERSION,
         "recovery": {
             "max_regenerations": 1,

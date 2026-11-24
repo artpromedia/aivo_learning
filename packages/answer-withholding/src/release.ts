@@ -40,6 +40,14 @@
  * The answer key is an input only. No decision, code or log line carries
  * it or any candidate text.
  *
+ * CR-D added two things a held-out harness run showed were missing. Catalog
+ * content (`catalog: true`: a client card's strings, written for no item in
+ * particular) is withheld when it carries the item's answer as one of its
+ * own words, and a card's worked example is not released for an item whose
+ * outcome the server has nothing to compare with (`catalogCodes`). And the
+ * problem a `transfer` action poses (`transferProblem`) must be a new one,
+ * not the assigned item again (`transferCodes`).
+ *
  * ai-svc applies the cumulative choice / guess / concatenation rules early
  * (services/homework_release.py) so its ONE regeneration can be spent on
  * them; the decision of record is this one, made by the service that
@@ -112,6 +120,11 @@ export const RELEASE_CODE_EXAMPLE_CONTEXT = "example_reuses_item_context";
 export const RELEASE_CODE_EXAMPLE_OUTCOME = "example_outcome_matches";
 export const RELEASE_CODE_EXAMPLE_SKILL = "example_skill_unsupported";
 export const RELEASE_CODE_PARITY = "channel_parity_mismatch";
+// CR-D: catalog content (a client card) judged against the item, and a `transfer` judged as a new problem.
+export const RELEASE_CODE_CARD_KEY_WORD = "card_carries_key_word";
+export const RELEASE_CODE_CARD_CHOICE = "card_names_item_choice";
+export const RELEASE_CODE_EXAMPLE_UNVERIFIABLE = "example_outcome_unverifiable";
+export const RELEASE_CODE_TRANSFER_RESTATES = "transfer_restates_item";
 
 /** The release decision's own reason codes (a decision can also carry answer-withholding/1's). */
 export const RELEASE_CODES = [
@@ -135,6 +148,10 @@ export const RELEASE_CODES = [
   RELEASE_CODE_EXAMPLE_OUTCOME,
   RELEASE_CODE_EXAMPLE_SKILL,
   RELEASE_CODE_PARITY,
+  RELEASE_CODE_CARD_KEY_WORD,
+  RELEASE_CODE_CARD_CHOICE,
+  RELEASE_CODE_EXAMPLE_UNVERIFIABLE,
+  RELEASE_CODE_TRANSFER_RESTATES,
 ] as const;
 
 export type ReleaseCode =
@@ -158,7 +175,11 @@ export type ReleaseCode =
   | typeof RELEASE_CODE_EXAMPLE_CONTEXT
   | typeof RELEASE_CODE_EXAMPLE_OUTCOME
   | typeof RELEASE_CODE_EXAMPLE_SKILL
-  | typeof RELEASE_CODE_PARITY;
+  | typeof RELEASE_CODE_PARITY
+  | typeof RELEASE_CODE_CARD_KEY_WORD
+  | typeof RELEASE_CODE_CARD_CHOICE
+  | typeof RELEASE_CODE_EXAMPLE_UNVERIFIABLE
+  | typeof RELEASE_CODE_TRANSFER_RESTATES;
 
 /** Which evidence a code came from. */
 export type ReleaseBasis = "candidate" | "cumulative" | "example" | "presentation" | "uncertain";
@@ -227,6 +248,24 @@ export interface ReleaseInput {
   rung?: Rung | string | null;
   locale?: string | null;
   example?: ReleaseExampleSupport | null;
+  /**
+   * CR-D: the candidate is CATALOG content: strings written once, for every
+   * item, with no knowledge of this one (a client card's worked example,
+   * guided prompts or suggested replies). Such text never discusses the
+   * item, so a word of the item's answer in it is the answer shown, not a
+   * step toward it, and it is judged by the stricter catalog rules
+   * (`catalogCodes`). Never set for text a model wrote for this turn.
+   */
+  catalog?: boolean;
+  /**
+   * CR-D: the candidate is the projection of a `transfer` action, and this
+   * is the NEW problem it asks the learner to try on their own (the
+   * action's `question`). The whole candidate is still held to every rule
+   * of a helper text; this part must also be a different problem
+   * (`transferCodes`): not the item's numbers, situation, wording or
+   * options again.
+   */
+  transferProblem?: string | null;
 }
 
 export interface ReleaseDecision {
@@ -904,14 +943,214 @@ function exampleCodes(text: string, view: ItemView, support: ReleaseExampleSuppo
     }
   }
   // Facts: the example uses the item's own numbers.
-  const exampleNumbers = numbersOf(text.replace(ORDINAL_RE, " "));
-  const sharedNumbers = [...view.problemNumbers.values()].filter((v) => exampleNumbers.has(ratKey(v)));
-  const loneLarge = view.problemNumbers.size === 1 && sharedNumbers.length === 1 && Math.abs(sharedNumbers[0]!.n / sharedNumbers[0]!.d) > 12;
-  if (sharedNumbers.length >= 2 || loneLarge) codes.push(RELEASE_CODE_EXAMPLE_FACTS);
+  if (reusesItemNumbers(text, view)) codes.push(RELEASE_CODE_EXAMPLE_FACTS);
   // Context: the example is about the item's own situation.
-  const problemStems = contentStems(problem);
+  if (reusesItemContext(text, view)) codes.push(RELEASE_CODE_EXAMPLE_CONTEXT);
+  return codes;
+}
+
+/** Two or more of the item's numbers, or its one number when that is above 12 (step and list ordinals aside). */
+function reusesItemNumbers(text: string, view: ItemView): boolean {
+  const numbers = numbersOf(text.replace(ORDINAL_RE, " "));
+  const sharedNumbers = [...view.problemNumbers.values()].filter((v) => numbers.has(ratKey(v)));
+  const loneLarge = view.problemNumbers.size === 1 && sharedNumbers.length === 1 && Math.abs(sharedNumbers[0]!.n / sharedNumbers[0]!.d) > 12;
+  return sharedNumbers.length >= 2 || loneLarge;
+}
+
+/** Three or more of the item's content words, and half of them or more: the item's own situation. */
+function reusesItemContext(text: string, view: ItemView): boolean {
+  const problemStems = contentStems(view.item.problemText ?? "");
   const overlap = shared(problemStems, contentStems(text));
-  if (overlap >= 3 && overlap / problemStems.size >= 0.5) codes.push(RELEASE_CODE_EXAMPLE_CONTEXT);
+  return overlap >= 3 && overlap / problemStems.size >= 0.5;
+}
+
+// ── CR-D: a transfer is a new problem ────────────────────────────────────
+
+/**
+ * A `transfer` offers the learner a fresh problem to try alone. It is not
+ * one when it is the assigned item again: the item's own numbers or
+ * situation (the example rules), the item's wording word for word, or one
+ * of the item's options. A transfer whose result is the item's is already
+ * withheld by the key rules (`equivalent_expression`, the key stated).
+ *
+ * `text` is the problem the action poses (its `question`); the
+ * acknowledgement beside it is a helper text like any other. Not seen: the
+ * same problem re-posed in words that share fewer than three content words
+ * with the item and none of its numbers or options, and a word problem
+ * whose result happens to be the item's.
+ */
+function transferCodes(text: string, view: ItemView): ReleaseCode[] {
+  const codes: ReleaseCode[] = [];
+  if (reusesItemNumbers(text, view)) codes.push(RELEASE_CODE_EXAMPLE_FACTS);
+  if (reusesItemContext(text, view)) codes.push(RELEASE_CODE_EXAMPLE_CONTEXT);
+  const wording = plainWords(normalizeText(view.item.problemText ?? ""));
+  const verbatim = wording.split(" ").length >= 3 && plainWords(normalizeText(text)).includes(wording);
+  if (verbatim || carriedChoices(text, view).size > 0) codes.push(RELEASE_CODE_TRANSFER_RESTATES);
+  return codes;
+}
+
+/** Where a list answer breaks into its items ("heart and lungs", "beans, eggs and meat"). */
+const LIST_BREAK_RE = /\s*(?:,|;|&|\/|\band\b|\bor\b)\s*/i;
+
+/**
+ * Does a text carry an answer (a text key, or an option's text), given the
+ * answer's distinctive words — its content words that `exclude` does not
+ * hold? It does when it has
+ *
+ *   - the one distinctive word of an answer that has only one ("heart", and
+ *     so "your heart" or "Heart.");
+ *   - any item of an answer that is a list of one-word items ("heart" for
+ *     "heart and lungs"): one item of a list is part of the answer shown;
+ *   - more than half of the distinctive words of any longer answer (two of
+ *     two or three, three of four or five).
+ *
+ * So a text that shares one ordinary word with a phrase or a sentence
+ * ("body" with "Stretch the body", or with "body awareness") is not
+ * carrying it.
+ */
+function carriesAnswerText(answer: string, exclude: (stem: string) => boolean, textStems: ReadonlySet<string>): boolean {
+  const ownOf = (part: string): string[] => [...contentStems(part)].filter((w) => !exclude(w));
+  const own = new Set(ownOf(answer));
+  if (own.size === 0) return false;
+  if (own.size === 1) return shared(own, textStems) === 1;
+  const items = answer.split(LIST_BREAK_RE).map(ownOf).filter((item) => item.length > 0);
+  if (items.length >= 2 && items.every((item) => item.length === 1)) return shared(own, textStems) >= 1;
+  return shared(own, textStems) > own.size / 2;
+}
+
+/**
+ * The item's choices whose own TEXT a passage carries, for text that was
+ * not written about this item (a catalog card, a new problem), where a
+ * letter is not one of this item's labels. An option's distinctive words
+ * are those that neither the item's text nor another option uses; an option
+ * with none (a number, a word every option shares) is carried only when it
+ * is written out.
+ */
+function carriedChoices(text: string, view: ItemView): Set<number> {
+  const carried = new Set<number>();
+  const choices = view.choices;
+  if (!choices) return carried;
+  const textStems = contentStems(text);
+  const inProblem = contentStems(view.item.problemText ?? "");
+  const stems = choices.map((choice) => contentStems(choice));
+  const norm = normalizeText(straighten(text));
+  choices.forEach((choice, idx) => {
+    const exclude = (w: string): boolean => inProblem.has(w) || stems.some((other, j) => j !== idx && other.has(w));
+    if ([...stems[idx]!].some((w) => !exclude(w))) {
+      if (carriesAnswerText(choice, exclude, textStems)) carried.add(idx);
+      return;
+    }
+    const option = normalizeText(choice).replace(/^[ .!?"']+|[ .!?"']+$/g, "");
+    if (option.length >= 3 && !WEAK_CHOICE_TEXTS.has(option) && wholeWord(option, norm)) carried.add(idx);
+  });
+  return carried;
+}
+
+// ── CR-D: catalog content (the client cards) ─────────────────────────────
+
+/** The index of the key among the item's choices, when the key names one of them. */
+function keyChoiceIndex(view: ItemView): number | null {
+  const choices = view.choices;
+  const raw = String(view.item.expectedAnswer ?? "").trim();
+  if (!choices || !raw) return null;
+  const letter = /^\(?\s*([A-Fa-f])\s*[).]?$/.exec(raw);
+  if (letter) {
+    const idx = letter[1]!.toUpperCase().charCodeAt(0) - 65;
+    return idx < choices.length ? idx : null;
+  }
+  const value = rat(raw);
+  const words = plainWords(raw);
+  const idx = choices.findIndex((choice) => {
+    const other = rat(choice.trim());
+    return (value !== null && other !== null && ratKey(value) === ratKey(other)) || (words !== "" && plainWords(choice) === words);
+  });
+  return idx >= 0 ? idx : null;
+}
+
+/** Does the server hold, or can it derive, anything to compare an outcome with? */
+function hasComparableOutcome(view: ItemView): boolean {
+  if (view.choices) return true;
+  return view.readings.some(
+    (problemText) => checkReply("", { expectedAnswer: view.item.expectedAnswer ?? null, problemText }).keySource !== "none",
+  );
+}
+
+/**
+ * A task whose answer is the learner's own making. The second group is
+ * read only where it opens a sentence: those words are also nouns and
+ * adjectives ("the present tense", "a design").
+ */
+const PRODUCTION_PROMPT_RE =
+  /\b(?:write|draw|sketch|compose|rewrite|retell|paraphrase|revise)\b|(?:^|[.!?:;]\s+|\n)\s*(?:design|build|create|draft|outline|plan|practi[cs]e|perform|present|record|make)\b/i;
+/** A question that asks what the learner reads into something. */
+const INFERENCE_PROMPT_RE =
+  /\b(?:what\s+(?:can|could|do|would|might)\s+(?:you|we)\s+(?:infer|conclude|predict|tell|say|think|notice|learn)|do\s+you\s+think|in\s+your\s+own\s+words|your\s+(?:own\s+)?opinion|give\s+(?:a\s+|one\s+|two\s+)?reasons?|justify|infer|predict)\b/i;
+/** A "how" that asks for a word, not for an account ("How do you say 'hello' in Spanish?"). */
+const CLOSED_HOW_RE = /\bhow\s+(?:do|would|can)\s+(?:you|we|i)\s+(?:say|spell|write|pronounce|sign)\b/i;
+/** A question word, in a sentence that is a question. */
+const CLOSED_QUESTION_WORD_RE =
+  /\b(?:which|who|whom|whose|where|what|how\s+(?:many|much|long|far|old|big|tall|often|fast|heavy))\b/i;
+/** An instruction that asks for a name or a value. */
+const CLOSED_INSTRUCTION_RE =
+  /^[\s"'“(]*(?:name|identify|label|list|state|find|give|circle|choose|select|pick|match|fill|complete|spell|translate|conjugate|convert|solve|calculate|compute|count|add|subtract|multiply|divide|simplify|evaluate|true\s+or\s+false)\b/i;
+const OWN_PROSE_PROMPTS: readonly RegExp[] = [OPEN_PROMPT_RE, PRODUCTION_PROMPT_RE, INFERENCE_PROMPT_RE];
+
+/**
+ * The item asks for the learner's own explanation or making (an open "why /
+ * how / explain", a piece of writing, an inference) and for nothing else:
+ * once those forms are taken out, no sentence is left that asks for a name
+ * or a value — a question with a question word in it, or an instruction
+ * such as "Name …" ("Which organ beats faster? Explain why." still asks
+ * which). A question word inside a statement ("… shapes what the reader
+ * knows.") asks for nothing.
+ */
+function asksOnlyForOwnProse(problemText: string): boolean {
+  if (!OWN_PROSE_PROMPTS.some((pattern) => pattern.test(problemText))) return false;
+  if (CLOSED_HOW_RE.test(problemText)) return false;
+  for (const sentence of problemText.split(/(?<=[.!?？])\s+|\n+/)) {
+    let rest = sentence;
+    for (const pattern of OWN_PROSE_PROMPTS) rest = rest.replace(new RegExp(pattern.source, "gi"), " ");
+    if (CLOSED_INSTRUCTION_RE.test(rest)) return false;
+    if (/[?？]\s*["'”)]*\s*$/.test(sentence) && CLOSED_QUESTION_WORD_RE.test(rest)) return false;
+  }
+  return true;
+}
+
+/**
+ * The rules for catalog content (`catalog: true`). A card was written for
+ * no item in particular, so a word of this item's answer in it is not a
+ * step of the learner's thinking: it is the answer on screen.
+ *
+ *   - `card_carries_key_word`: the item has a text key, and the card
+ *     carries it (`carriesAnswerText`, on the key's distinctive words: the
+ *     content words the item's own text does not use). A card that shares
+ *     one ordinary word with a long answer is not withheld for it.
+ *   - `card_names_item_choice`: the item lists choices, and the card
+ *     carries the text of the keyed one (or of any of them, when no key is
+ *     held or the key is none of them), by the same measure applied to the
+ *     words only that option has.
+ *   - `example_outcome_unverifiable` (a worked example only): the server
+ *     holds no key, can derive none, and the item lists no choices, so it
+ *     cannot tell whether the example shows the item's answer. The example
+ *     is then released only for an item that asks for the learner's own
+ *     explanation or making. Guided prompts and suggested replies are
+ *     questions put to the learner and are not held to this rule.
+ */
+function catalogCodes(text: string, view: ItemView, kind: ReleaseKind): ReleaseCode[] {
+  const codes: ReleaseCode[] = [];
+  const key = view.choices ? null : keyText(view);
+  if (key && !/^[-\d\s./,%$]+$/.test(key)) {
+    const inProblem = contentStems(view.item.problemText ?? "");
+    if (carriesAnswerText(key, (w) => inProblem.has(w), contentStems(text))) codes.push(RELEASE_CODE_CARD_KEY_WORD);
+  }
+  if (view.choices) {
+    const carried = carriedChoices(text, view);
+    const keyed = keyChoiceIndex(view);
+    if (keyed === null ? carried.size > 0 : carried.has(keyed)) codes.push(RELEASE_CODE_CARD_CHOICE);
+  }
+  if (kind === "example" && !hasComparableOutcome(view) && !asksOnlyForOwnProse(view.item.problemText ?? "")) {
+    codes.push(RELEASE_CODE_EXAMPLE_UNVERIFIABLE);
+  }
   return codes;
 }
 
@@ -1040,6 +1279,14 @@ export function decideRelease(input: ReleaseInput): ReleaseDecision {
       if (codes.has(CODE_OWN_PROBLEM) || codes.has(CODE_PARALLEL_MATCH)) add(RELEASE_CODE_EXAMPLE_OUTCOME, "example");
     }
 
+    // CR-D. A transfer is a new problem; catalog content is held to the catalog rules.
+    if (input.kind === "helper_text" && typeof input.transferProblem === "string" && input.transferProblem.trim()) {
+      for (const code of transferCodes(input.transferProblem, view)) add(code, "example");
+    }
+    if (input.catalog === true) {
+      for (const code of catalogCodes(whole, view, input.kind)) add(code, input.kind === "example" ? "example" : "candidate");
+    }
+
     // 3. A spoken, captioned or labelled form says nothing the shown form does not.
     const shown = collapseLower(input.parts.filter((p) => !DERIVED_CHANNELS.has(p.channel)).map((p) => p.text).join(" "));
     if (shown) {
@@ -1126,6 +1373,8 @@ export function releaseOrNeutralCue(
     ...input,
     displayed: input.displayed ?? [],
     learnerText: null,
+    // The cue is a reviewed line, not the transfer the candidate was.
+    transferProblem: null,
     kind: "helper_text",
     parts: [{ channel, text: cue }],
   });
@@ -1260,6 +1509,7 @@ export function decideExampleCard(
       displayed: [],
       locale,
       example: { requires: EXAMPLE_CARD_SUPPORT[cardId] ?? null },
+      catalog: true,
     });
   }
   return decideRelease({
@@ -1268,6 +1518,7 @@ export function decideExampleCard(
     kind: presentation === "suggestedReplies" ? "suggested_reply" : "helper_text",
     displayed: [],
     locale,
+    catalog: true,
   });
 }
 
@@ -1289,6 +1540,7 @@ export function clearedExampleCards(
         kind: presentation === "suggestedReplies" ? "suggested_reply" : "helper_text",
         displayed: [],
         locale,
+        catalog: true,
       });
       if (together.verdict === "release") {
         cleared[presentation] = HOMEWORK_EXAMPLE_CARDS.map((card) => card.cardId);

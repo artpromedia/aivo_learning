@@ -60,7 +60,9 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (the fixed system instruction, the trusted turn context and the
     # homework-coaching-action/1 response schema). Bump when that block's
     # wording changes; the schema and the adapter carry their own versions.
-    "homework_coaching": "homework-coaching/2026-11-23.1",
+    # (2026-11-24: one more trusted-context line, on a turn the caller marks
+    # transfer_eligible — a transfer is allowed and must be a new problem.)
+    "homework_coaching": "homework-coaching/2026-11-24.1",
     # services/iep_drafter.py — decision-support IEP draft
     "iep_draft": "iep-draft/2026-07-04.1",
     # prompts/iep_agent_turn.py — stateless IEP Agent model turn
