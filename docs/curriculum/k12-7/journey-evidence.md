@@ -154,6 +154,8 @@ Fixture and synthetic observations appear only under `rehearsal`, with a notice.
 
 `scripts/curriculum/grade-learner-coverage.mjs` exports `ingestJourneyReceipts(ledger, receipts, context)`, `readJourneyReceipts(dir)` and `writeJourneyEvidence(ledger, options)`.
 
+`scripts/curriculum/pilot-outcome-report.mjs` calls `computeLearningMeasures` per approved pilot cohort and passes this verifier's whole-ledger measures through unchanged (see [pilot outcome report](pilot-outcome-report.md)). `scripts/release/generated-lesson-promotion.mjs` reads this verifier's report to decide which journeys a promotion candidate has proven.
+
 `scripts/curriculum/objective-delivery-validation.mjs` uses the same verifier: with `--receipts-dir` it now needs `--candidate`, and an objective is witnessed only where the cell's latest verified attempt passed.
 
 ## Recording receipts

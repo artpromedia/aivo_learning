@@ -2216,8 +2216,14 @@ jobs:
       # verification, the fixture and synthetic refusals, and the
       # learning-measure denominators. The suite also runs the importer on the
       # committed synthetic sample and compares its report byte for byte.
+      # C21: the pilot outcome report lays the same verifier's measures out per
+      # approved cohort beside coded learner observations. Its suite checks
+      # the denominators at the report level, reproduces the committed
+      # synthetic rehearsal byte for byte, and checks that the report on the
+      # committed evidence shows every measure unavailable and human outcomes
+      # unmeasured.
       - name: K12-7 journey evidence verifier
-        run: node --test scripts/curriculum/__tests__/grade-learner-coverage.test.mjs scripts/curriculum/__tests__/journey-evidence.test.mjs
+        run: node --test scripts/curriculum/__tests__/grade-learner-coverage.test.mjs scripts/curriculum/__tests__/journey-evidence.test.mjs scripts/curriculum/__tests__/pilot-outcome-report.test.mjs
 
       - name: K12-7 sequence fixtures fresh
         run: pnpm k12:fixtures:check
