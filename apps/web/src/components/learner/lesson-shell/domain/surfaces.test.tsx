@@ -103,6 +103,20 @@ await click(    [...container.querySelectorAll("button")].at(-1)!);
     expect(q(container, "atlas-text-steps").textContent).toContain("Go north");
   });
 
+  it("keeps text-only Atlas steps submittable with an empty route", async () => {
+    const { container, onRespond } = await panel("ATL-MAP@v1", { textSteps: ["Turn left at the next street."] });
+    expect(q(container, "atlas-text-steps").textContent).toContain("Turn left at the next street.");
+    expect(container.textContent).not.toContain("Available stops");
+    expect(container.textContent).not.toContain("Itinerary");
+    expect(q(container, "atlas-clear")).toBeNull();
+    expect(q(container, "atlas-undo")).toBeNull();
+
+    const check = [...container.querySelectorAll("button")].at(-1)! as HTMLButtonElement;
+    expect(check.disabled).toBe(false);
+    await click(check);
+    expect(onRespond).toHaveBeenCalledWith({ route: [] });
+  });
+
   it("starts an Atlas itinerary empty instead of preselecting every stop", async () => {
     const { container, onRespond } = await panel("ATL-MAP@v1", {
       routeNodes: [{ id: "home", label: "Home" }, { id: "school", label: "School" }],

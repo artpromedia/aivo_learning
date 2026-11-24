@@ -551,50 +551,54 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
   return (
     <DomainFrame variant={variant} title={t("atlas.textAlt")} prompt={ctx.step.prompt} testId="atlas-map">
       <div style={panelStyle}>
-        <h3 id="atlas-available-stops">{t("atlas.availableStops")}</h3>
-        <ul aria-labelledby="atlas-available-stops">
-          {items.filter((item) => !route.includes(item.id)).map((item) => (
-            <li key={item.id}>
-              <span>{item.label}</span>
-              <button
-                type="button"
-                data-testid={`atlas-add-${item.id}`}
-                aria-label={t("atlas.addStop", { label: item.label })}
-                onClick={() => dispatch({ type: "add", id: item.id })}
-              >{t("atlas.add")}</button>
-            </li>
-          ))}
-        </ul>
-        <h3 id="atlas-itinerary">{t("atlas.itinerary")}</h3>
-        {route.length === 0 ? <p>{t("atlas.emptyItinerary")}</p> : (
-          <ol aria-label={t("atlas.itinerary")}>
-            {route.map((id, index) => {
-              const stop = nodes.find((node) => node.id === id);
-              if (!stop) return null;
-              return <li key={id}>
-                {stop.label}
-                <button type="button" data-testid={`atlas-remove-${id}`} aria-label={t("atlas.removeStop", { label: stop.label })} onClick={() => dispatch({ type: "remove", id })}>{t("atlas.remove")}</button>
-                <button type="button" data-testid={`atlas-move-up-${id}`} aria-label={t("atlas.moveStopUp", { label: stop.label })} disabled={index === 0} onClick={() => dispatch({ type: "move", from: index, to: index - 1 })}>{t("atlas.moveUp")}</button>
-                <button type="button" data-testid={`atlas-move-down-${id}`} aria-label={t("atlas.moveStopDown", { label: stop.label })} disabled={index === route.length - 1} onClick={() => dispatch({ type: "move", from: index, to: index + 1 })}>{t("atlas.moveDown")}</button>
-              </li>;
-            })}
-          </ol>
-        )}
-        <button type="button" data-testid="atlas-clear" disabled={route.length === 0} onClick={() => dispatch({ type: "clear" })}>{t("atlas.clear")}</button>
-        <button type="button" data-testid="atlas-undo" disabled={!itinerary.undoRoute} onClick={() => dispatch({ type: "undo" })}>{t("atlas.undo")}</button>
-        {variant.singleSwitch && route.length ? (
-          <ScanControls
-            register={variant.register}
-            testId="atlas-map-scan"
-            labels={route.map((id) => items.find((item) => item.id === id)?.label ?? id)}
-            onSelect={(index) => {
-              if (scanAnchor === null) setScanAnchor(index);
-              else {
-                dispatch({ type: "move", from: scanAnchor, to: index });
-                setScanAnchor(null);
-              }
-            }}
-          />
+        {nodes.length > 0 ? (
+          <>
+            <h3 id="atlas-available-stops">{t("atlas.availableStops")}</h3>
+            <ul aria-labelledby="atlas-available-stops">
+              {items.filter((item) => !route.includes(item.id)).map((item) => (
+                <li key={item.id}>
+                  <span>{item.label}</span>
+                  <button
+                    type="button"
+                    data-testid={`atlas-add-${item.id}`}
+                    aria-label={t("atlas.addStop", { label: item.label })}
+                    onClick={() => dispatch({ type: "add", id: item.id })}
+                  >{t("atlas.add")}</button>
+                </li>
+              ))}
+            </ul>
+            <h3 id="atlas-itinerary">{t("atlas.itinerary")}</h3>
+            {route.length === 0 ? <p>{t("atlas.emptyItinerary")}</p> : (
+              <ol aria-label={t("atlas.itinerary")}>
+                {route.map((id, index) => {
+                  const stop = nodes.find((node) => node.id === id);
+                  if (!stop) return null;
+                  return <li key={id}>
+                    {stop.label}
+                    <button type="button" data-testid={`atlas-remove-${id}`} aria-label={t("atlas.removeStop", { label: stop.label })} onClick={() => dispatch({ type: "remove", id })}>{t("atlas.remove")}</button>
+                    <button type="button" data-testid={`atlas-move-up-${id}`} aria-label={t("atlas.moveStopUp", { label: stop.label })} disabled={index === 0} onClick={() => dispatch({ type: "move", from: index, to: index - 1 })}>{t("atlas.moveUp")}</button>
+                    <button type="button" data-testid={`atlas-move-down-${id}`} aria-label={t("atlas.moveStopDown", { label: stop.label })} disabled={index === route.length - 1} onClick={() => dispatch({ type: "move", from: index, to: index + 1 })}>{t("atlas.moveDown")}</button>
+                  </li>;
+                })}
+              </ol>
+            )}
+            <button type="button" data-testid="atlas-clear" disabled={route.length === 0} onClick={() => dispatch({ type: "clear" })}>{t("atlas.clear")}</button>
+            <button type="button" data-testid="atlas-undo" disabled={!itinerary.undoRoute} onClick={() => dispatch({ type: "undo" })}>{t("atlas.undo")}</button>
+            {variant.singleSwitch && route.length ? (
+              <ScanControls
+                register={variant.register}
+                testId="atlas-map-scan"
+                labels={route.map((id) => items.find((item) => item.id === id)?.label ?? id)}
+                onSelect={(index) => {
+                  if (scanAnchor === null) setScanAnchor(index);
+                  else {
+                    dispatch({ type: "move", from: scanAnchor, to: index });
+                    setScanAnchor(null);
+                  }
+                }}
+              />
+            ) : null}
+          </>
         ) : null}
         {p.textSteps?.length && (p.textSteps.length !== nodes.length || p.textSteps.some((text, index) => text !== nodes[index]?.label)) ? (
           <div>
@@ -604,7 +608,7 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
             </ol>
           </div>
         ) : null}
-        <SubmitButton register={variant.register} disabled={route.length === 0} onClick={() => ctx.onRespond({ route })}>{t("check")}</SubmitButton>
+        <SubmitButton register={variant.register} disabled={nodes.length > 0 && route.length === 0} onClick={() => ctx.onRespond({ route })}>{t("check")}</SubmitButton>
       </div>
     </DomainFrame>
   );

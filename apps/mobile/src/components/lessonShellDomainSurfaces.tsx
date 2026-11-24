@@ -360,40 +360,44 @@ export function AtlasMapSurface({ step, onRespond, submissionPending, t, variant
   const sortedNodes = sortAtlasStops(nodes);
   return (
     <View testID="atlas-map" style={s.card}>
-      <Text style={s.label}>{t("domain.atlas.availableStops")}</Text>
-      {sortedNodes.filter((node) => !order.includes(node.id)).map((node) => (
-        <View key={node.id} style={s.rowWrap}>
-          <Text style={s.seqTxt}>{node.label}</Text>
-          <Pressable testID={`atlas-add-${node.id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.addStop", { label: node.label })} onPress={() => dispatch({ type: "add", id: node.id })}><Text>{t("domain.atlas.add")}</Text></Pressable>
-        </View>
-      ))}
-      <Text style={s.label}>{t("domain.atlas.itinerary")}</Text>
-      {order.length === 0 ? <Text style={s.note}>{t("domain.atlas.emptyItinerary")}</Text> : order.map((id, index) => {
-        const stop = nodes.find((node) => node.id === id);
-        return stop ? <View key={id} style={s.rowWrap}>
-          <Text style={s.seqTxt}>{stop.label}</Text>
-          <Pressable testID={`atlas-remove-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.removeStop", { label: stop.label })} onPress={() => dispatch({ type: "remove", id })}><Text>{t("domain.atlas.remove")}</Text></Pressable>
-          <Pressable testID={`atlas-move-up-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.moveStopUp", { label: stop.label })} disabled={index === 0} onPress={() => dispatch({ type: "move", from: index, to: index - 1 })}><Text>{t("domain.atlas.moveUp")}</Text></Pressable>
-          <Pressable testID={`atlas-move-down-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.moveStopDown", { label: stop.label })} disabled={index === order.length - 1} onPress={() => dispatch({ type: "move", from: index, to: index + 1 })}><Text>{t("domain.atlas.moveDown")}</Text></Pressable>
-        </View> : null;
-      })}
-      <View style={s.rowWrap}>
-        <Pressable testID="atlas-clear" accessibilityRole="button" disabled={!order.length} onPress={() => dispatch({ type: "clear" })}><Text>{t("domain.atlas.clear")}</Text></Pressable>
-        <Pressable testID="atlas-undo" accessibilityRole="button" disabled={!itinerary.undoRoute} onPress={() => dispatch({ type: "undo" })}><Text>{t("domain.atlas.undo")}</Text></Pressable>
-      </View>
-      {variant?.singleSwitch && order.length ? (
-        <ScanControls
-          register={variant.register}
-          testID="atlas-map-scan"
-          labels={order.map((id) => nodes.find((node) => node.id === id)?.label ?? id)}
-          onSelect={(index) => {
-            if (scanAnchor === null) setScanAnchor(index);
-            else {
-              dispatch({ type: "move", from: scanAnchor, to: index });
-              setScanAnchor(null);
-            }
-          }}
-        />
+      {nodes.length > 0 ? (
+        <>
+          <Text style={s.label}>{t("domain.atlas.availableStops")}</Text>
+          {sortedNodes.filter((node) => !order.includes(node.id)).map((node) => (
+            <View key={node.id} style={s.rowWrap}>
+              <Text style={s.seqTxt}>{node.label}</Text>
+              <Pressable testID={`atlas-add-${node.id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.addStop", { label: node.label })} onPress={() => dispatch({ type: "add", id: node.id })}><Text>{t("domain.atlas.add")}</Text></Pressable>
+            </View>
+          ))}
+          <Text style={s.label}>{t("domain.atlas.itinerary")}</Text>
+          {order.length === 0 ? <Text style={s.note}>{t("domain.atlas.emptyItinerary")}</Text> : order.map((id, index) => {
+            const stop = nodes.find((node) => node.id === id);
+            return stop ? <View key={id} style={s.rowWrap}>
+              <Text style={s.seqTxt}>{stop.label}</Text>
+              <Pressable testID={`atlas-remove-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.removeStop", { label: stop.label })} onPress={() => dispatch({ type: "remove", id })}><Text>{t("domain.atlas.remove")}</Text></Pressable>
+              <Pressable testID={`atlas-move-up-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.moveStopUp", { label: stop.label })} disabled={index === 0} onPress={() => dispatch({ type: "move", from: index, to: index - 1 })}><Text>{t("domain.atlas.moveUp")}</Text></Pressable>
+              <Pressable testID={`atlas-move-down-${id}`} accessibilityRole="button" accessibilityLabel={t("domain.atlas.moveStopDown", { label: stop.label })} disabled={index === order.length - 1} onPress={() => dispatch({ type: "move", from: index, to: index + 1 })}><Text>{t("domain.atlas.moveDown")}</Text></Pressable>
+            </View> : null;
+          })}
+          <View style={s.rowWrap}>
+            <Pressable testID="atlas-clear" accessibilityRole="button" disabled={!order.length} onPress={() => dispatch({ type: "clear" })}><Text>{t("domain.atlas.clear")}</Text></Pressable>
+            <Pressable testID="atlas-undo" accessibilityRole="button" disabled={!itinerary.undoRoute} onPress={() => dispatch({ type: "undo" })}><Text>{t("domain.atlas.undo")}</Text></Pressable>
+          </View>
+          {variant?.singleSwitch && order.length ? (
+            <ScanControls
+              register={variant.register}
+              testID="atlas-map-scan"
+              labels={order.map((id) => nodes.find((node) => node.id === id)?.label ?? id)}
+              onSelect={(index) => {
+                if (scanAnchor === null) setScanAnchor(index);
+                else {
+                  dispatch({ type: "move", from: scanAnchor, to: index });
+                  setScanAnchor(null);
+                }
+              }}
+            />
+          ) : null}
+        </>
       ) : null}
       {p.textSteps && p.textSteps.length > 0 && (p.textSteps.length !== nodes.length || p.textSteps.some((text, index) => text !== nodes[index]?.label)) && (
         <View testID="atlas-text-steps">
@@ -401,7 +405,7 @@ export function AtlasMapSurface({ step, onRespond, submissionPending, t, variant
           {p.textSteps.map((x, i) => <Text key={x} style={s.seqTxt}>{i + 1}. {x}</Text>)}
         </View>
       )}
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: submissionPending || !order.length }} disabled={submissionPending || !order.length} style={s.btn} onPress={() => onRespond({ route: order })}>
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: submissionPending || (nodes.length > 0 && !order.length) }} disabled={submissionPending || (nodes.length > 0 && !order.length)} style={s.btn} onPress={() => onRespond({ route: order })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>

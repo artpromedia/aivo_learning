@@ -177,6 +177,22 @@ it("keeps one Atlas route list and submit, with tap-tap and unchanged route ids"
   expect(screen.onRespond).toHaveBeenCalledWith({ route: ["start", "finish"] });
 });
 
+it("keeps text-only Atlas steps submittable with an empty route", async () => {
+  const screen = panel("ATL-MAP@v1", { textSteps: ["Turn left at the next street."] });
+  expect(screen.getByTestId("atlas-text-steps")).toBeTruthy();
+  expect(screen.queryByText("domain.atlas.availableStops")).toBeNull();
+  expect(screen.queryByText("domain.atlas.itinerary")).toBeNull();
+  expect(screen.queryByTestId("atlas-clear")).toBeNull();
+  expect(screen.queryByTestId("atlas-undo")).toBeNull();
+  const check = screen.getAllByRole("button").find((button) =>
+    button.findAllByType(require("react-native").Text).some((text) => text.props.children === "domain.check"),
+  )!;
+  expect(check.props.accessibilityState?.disabled ?? check.props.disabled).toBe(false);
+  fireEvent.press(check);
+  await act(async () => {});
+  expect(screen.onRespond).toHaveBeenCalledWith({ route: [] });
+});
+
 it("keeps distinct Atlas directions and text-only fallback on native", () => {
   const screen = panel("ATL-MAP@v1", { routeNodes: [{ id: "start", label: "Start" }], textSteps: ["Turn left"] });
   expect(screen.getByText("1. Turn left")).toBeTruthy();
