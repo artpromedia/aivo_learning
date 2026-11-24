@@ -1,0 +1,2049 @@
+{
+  "contract": "work-evidence/v1",
+  "note": "Sample answer responses observed by learning-svc tests/c17-*.integration.test.ts over Postgres (stub generation, synthetic work). Session ids, attempt keys, digests, receipt ids and times are placeholders. Rewrite with UPDATE_WORK_EVIDENCE_SAMPLES=1.",
+  "samples": {
+    "form.choice-alone": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "This task needs your own work in the form. Fill it in, then send it.",
+        "validity": "unscored",
+        "reasonCode": "form_response_required",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-clarify",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "form_response_required",
+          "recordedAt": "<time>",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 1
+            },
+            "rubricId": "fixture.evidence-explain@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-form-clarify:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "fixture.evidence-explain@1",
+          "criteria": [],
+          "feedback": {
+            "criterionId": "response",
+            "target": {
+              "kind": "step",
+              "id": "c17-form-clarify"
+            },
+            "cue": "This task needs your own work in the form. Fill it in, then send it."
+          }
+        }
+      }
+    },
+    "form.equivalent-explanation.a": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Nice thinking!",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-equivalent",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 1
+            },
+            "rubricId": "fixture.evidence-explain@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "c17-form-equivalent:form",
+              "carrier": "form",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "fixture.evidence-explain@1",
+          "criteria": [
+            {
+              "id": "evidence",
+              "outcome": "met"
+            },
+            {
+              "id": "reasoning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "form.equivalent-explanation.b-aac": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Nice thinking!",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-equivalent",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "aac",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 1
+            },
+            "rubricId": "fixture.evidence-explain@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "c17-form-equivalent:form",
+              "carrier": "form",
+              "mode": "aac",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "fixture.evidence-explain@1",
+          "criteria": [
+            {
+              "id": "evidence",
+              "outcome": "met"
+            },
+            {
+              "id": "reasoning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "form.irrelevant-mark": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Good try — let's look again.",
+        "validity": "valid",
+        "reasonCode": "criterion_not_met",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-irrelevant",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "criterion_not_met",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 1
+            },
+            "rubricId": "fixture.evidence-explain@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "c17-form-irrelevant:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "fixture.evidence-explain@1",
+          "criteria": [
+            {
+              "id": "evidence",
+              "outcome": "not_met"
+            },
+            {
+              "id": "reasoning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "evidence",
+            "target": {
+              "kind": "field",
+              "id": "sentence"
+            },
+            "cue": "Read the sentence you chose again. Does it report something that was measured?"
+          }
+        }
+      }
+    },
+    "form.one-value-alone": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "One part is not finished yet. Finish it, then send it again.",
+        "validity": "unscored",
+        "reasonCode": "incomplete_response",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-clarify",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "incomplete_response",
+          "recordedAt": "<time>",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 1
+            },
+            "rubricId": "fixture.evidence-explain@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-form-clarify:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "fixture.evidence-explain@1",
+          "criteria": [
+            {
+              "id": "evidence",
+              "outcome": "met"
+            },
+            {
+              "id": "reasoning",
+              "outcome": "blank"
+            }
+          ],
+          "feedback": {
+            "criterionId": "reasoning",
+            "target": {
+              "kind": "field",
+              "id": "why"
+            },
+            "cue": "This part is still empty."
+          }
+        }
+      }
+    },
+    "form.outside-rubric": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your response is saved. We can check the idea another way.",
+        "validity": "unscored",
+        "reasonCode": "outside_rubric_review",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-outside",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "outside_rubric_review",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 1
+            },
+            "rubricId": "fixture.evidence-explain@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-form-outside:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "outside_rubric_review",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "outside_rubric_review",
+          "rubricId": "fixture.evidence-explain@1",
+          "criteria": [
+            {
+              "id": "evidence",
+              "outcome": "met"
+            },
+            {
+              "id": "reasoning",
+              "outcome": "outside_rubric"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "form.revised-after-feedback": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 6,
+        "feedback": "Nice thinking!",
+        "validity": "valid",
+        "reasonCode": null,
+        "countsTowardMastery": true,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "supported",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-irrelevant",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 1,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": true,
+          "reasonCode": "hint_used",
+          "recordedAt": "<time>",
+          "assistance": "cue",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 1
+            },
+            "rubricId": "fixture.evidence-explain@1",
+            "scorer": "constructed-response-scorer/1",
+            "method": {
+              "surfaceId": "c17-form-irrelevant:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "supported_success",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "supported_success",
+          "rubricId": "fixture.evidence-explain@1",
+          "criteria": [
+            {
+              "id": "evidence",
+              "outcome": "met"
+            },
+            {
+              "id": "reasoning",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "form.scorer-unavailable": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your response is saved. We can check the idea another way.",
+        "validity": "unscored",
+        "reasonCode": "scorer_unavailable",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-unregistered",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "scorer_unavailable",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 9
+            },
+            "rubricId": "fixture.evidence-explain@9",
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-form-unregistered:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "review_pending",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "review_pending",
+          "rubricId": "fixture.evidence-explain@9",
+          "criteria": [],
+          "feedback": null
+        }
+      }
+    },
+    "form.whitespace-only": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Nothing is here yet. Add your work, then send it again.",
+        "validity": "unscored",
+        "reasonCode": "blank_response",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-form-clarify",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "blank_response",
+          "recordedAt": "<time>",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "evidence_form",
+              "id": "fixture.evidence-explain",
+              "version": 1
+            },
+            "rubricId": "fixture.evidence-explain@1",
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-form-clarify:form",
+              "carrier": "form",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "fixture.evidence-explain@1",
+          "criteria": [
+            {
+              "id": "evidence",
+              "outcome": "blank"
+            },
+            {
+              "id": "reasoning",
+              "outcome": "blank"
+            }
+          ],
+          "feedback": {
+            "criterionId": "evidence",
+            "target": {
+              "kind": "field",
+              "id": "sentence"
+            },
+            "cue": "This part is still empty."
+          }
+        }
+      }
+    },
+    "generated.compose.capture-denied": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Your work is saved. You can answer another way.",
+        "validity": "unscored",
+        "reasonCode": "capture_denied",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-explain-denied",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "capture_denied",
+          "recordedAt": "<time>",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "explain-your-thinking.s6.f6a84dd0",
+              "version": 1
+            },
+            "rubricId": "explain-your-thinking@1/practice",
+            "scorer": null,
+            "method": {
+              "surfaceId": "s6:speech",
+              "carrier": "speak",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "non_assessable_access",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      }
+    },
+    "generated.mark.hint-assisted-correct": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 5,
+        "feedback": "That sentence supports the claim.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "supported",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-evidence-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": "hint_used",
+          "recordedAt": "<time>",
+          "assistance": "cue",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "find-the-evidence.s5.3d41c31f",
+              "version": 1
+            },
+            "rubricId": "find-the-evidence@1/practice",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s5:choices",
+              "carrier": "mcq",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "supported_success",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "supported_success",
+          "rubricId": "find-the-evidence@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "generated.mark.irrelevant-mark": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Almost! One more look.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-evidence-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "find-the-evidence.s5.3d41c31f",
+              "version": 1
+            },
+            "rubricId": "find-the-evidence@1/practice",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s5:choices",
+              "carrier": "mcq",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "find-the-evidence@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "not_met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "keyed",
+            "target": {
+              "kind": "option",
+              "id": "option:1"
+            },
+            "cue": "Reread the claim. Then read each sentence."
+          }
+        }
+      }
+    },
+    "generated.model.fresh-unaided-transfer": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "Every part is matched.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-model-check",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "generated_activity",
+              "id": "build-the-model@1",
+              "version": 1
+            },
+            "rubricId": "build-the-model@1/independent_check",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s7:scene",
+              "carrier": "manipulate",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "build-the-model@1/independent_check",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "generated.model.misplaced-part": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Almost! One more look.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-model-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "generated_activity",
+              "id": "build-the-model@1",
+              "version": 1
+            },
+            "rubricId": "build-the-model@1/practice",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s5:scene",
+              "carrier": "manipulate",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "build-the-model@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "not_met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "keyed",
+            "target": {
+              "kind": "source",
+              "id": "source:0"
+            },
+            "cue": "Start with the part under the ground."
+          }
+        }
+      }
+    },
+    "generated.order.fresh-unaided-transfer": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "That is the right order.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-order-check",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "put-in-order.s7.c30c8b5f",
+              "version": 1
+            },
+            "rubricId": "put-in-order@1/independent_check",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s7:order",
+              "carrier": "order",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "put-in-order@1/independent_check",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "generated.order.fresh-unaided-transfer.aac": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "That is the right order.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-order-check",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 0,
+          "workDigest": null,
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "aac",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "put-in-order.s7.c30c8b5f",
+              "version": 1
+            },
+            "rubricId": "put-in-order@1/independent_check",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s7:order",
+              "carrier": "order",
+              "mode": "aac",
+              "route": "accessible"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "put-in-order@1/independent_check",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null
+        }
+      }
+    },
+    "studio.board.review": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your practice is saved.",
+        "validity": "unscored",
+        "reasonCode": "studio_practice",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-board",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "studio_practice",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "fixture-board.c17-studio-board.00000001",
+              "version": 1
+            },
+            "rubricId": null,
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-studio-board:studio",
+              "carrier": "checkin",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "practice",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "practice",
+          "rubricId": null,
+          "criteria": [],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "fixture-board.c17-studio-board.00000001",
+            "version": 1,
+            "disposition": "practice",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.compose.review": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your response is saved. We can check the idea another way.",
+        "validity": "unscored",
+        "reasonCode": "rubric_review_pending",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-compose",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "rubric_review_pending",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "aac",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "explain-your-thinking.s6.f6a84dd0",
+              "version": 1
+            },
+            "rubricId": "explain-your-thinking@1/practice",
+            "scorer": null,
+            "method": {
+              "surfaceId": "s6:speech",
+              "carrier": "speak",
+              "mode": "aac",
+              "route": "accessible"
+            },
+            "outcome": "review_pending",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "review_pending",
+          "rubricId": "explain-your-thinking@1/practice",
+          "criteria": [
+            {
+              "id": "look-1",
+              "outcome": "not_read"
+            },
+            {
+              "id": "look-2",
+              "outcome": "not_read"
+            }
+          ],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "explain-your-thinking.s6.f6a84dd0",
+            "version": 1,
+            "disposition": "pending_review",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.compose.whitespace-only": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Nothing is here yet. Add your work, then send it again.",
+        "validity": "unscored",
+        "reasonCode": "blank_response",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-compose-seed",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 1,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": false,
+          "reasonCode": "blank_response",
+          "recordedAt": "<time>",
+          "inputMode": "type",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "explain-your-thinking.s6.f6a84dd0",
+              "version": 1
+            },
+            "rubricId": "explain-your-thinking@1/practice",
+            "scorer": null,
+            "method": {
+              "surfaceId": "s6:speech",
+              "carrier": "speak",
+              "mode": "type",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "explain-your-thinking@1/practice",
+          "criteria": [
+            {
+              "id": "look-1",
+              "outcome": "not_read"
+            },
+            {
+              "id": "look-2",
+              "outcome": "not_read"
+            }
+          ],
+          "feedback": {
+            "criterionId": "look-1",
+            "target": {
+              "kind": "step",
+              "id": "c17-studio-compose-seed"
+            },
+            "cue": "Nothing is here yet. Add your work, then send it again."
+          },
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "explain-your-thinking.s6.f6a84dd0",
+            "version": 1,
+            "disposition": "practice",
+            "feedbackCue": "Nothing is here yet. Add your work, then send it again.",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.mark.blank": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Nothing is here yet. Add your work, then send it again.",
+        "validity": "unscored",
+        "reasonCode": "blank_response",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-mark-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "blank_response",
+          "recordedAt": "<time>",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "find-the-evidence.s5.3d41c31f",
+              "version": 1
+            },
+            "rubricId": "find-the-evidence@1/practice",
+            "scorer": null,
+            "method": {
+              "surfaceId": "s5:choices",
+              "carrier": "mcq",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "find-the-evidence@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "not_read"
+            }
+          ],
+          "feedback": {
+            "criterionId": "keyed",
+            "target": {
+              "kind": "step",
+              "id": "c17-studio-mark-practice"
+            },
+            "cue": "Nothing is here yet. Add your work, then send it again."
+          },
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "find-the-evidence.s5.3d41c31f",
+            "version": 1,
+            "disposition": "practice",
+            "feedbackCue": "Nothing is here yet. Add your work, then send it again.",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.mark.hint-assisted-correct": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 5,
+        "feedback": "That sentence supports the claim.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "supported",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-mark-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 4,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 3,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": true,
+          "reasonCode": "hint_used",
+          "recordedAt": "<time>",
+          "assistance": "cue",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "find-the-evidence.s5.3d41c31f",
+              "version": 1
+            },
+            "rubricId": "find-the-evidence@1/practice",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s5:choices",
+              "carrier": "mcq",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "supported_success",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "supported_success",
+          "rubricId": "find-the-evidence@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "find-the-evidence.s5.3d41c31f",
+            "version": 1,
+            "disposition": "practice",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.mark.irrelevant-mark": {
+      "status": 200,
+      "body": {
+        "result": "incorrect",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "Mistakes grow brains. Try again!",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-mark-practice",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 3,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": {
+            "attemptKey": "<attempt>",
+            "revision": 2,
+            "workDigest": "<digest>"
+          },
+          "countsTowardMastery": false,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "find-the-evidence.s5.3d41c31f",
+              "version": 1
+            },
+            "rubricId": "find-the-evidence@1/practice",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s5:choices",
+              "carrier": "mcq",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "accepted_attempt",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "accepted_attempt",
+          "rubricId": "find-the-evidence@1/practice",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "not_met"
+            }
+          ],
+          "feedback": {
+            "criterionId": "keyed",
+            "target": {
+              "kind": "option",
+              "id": "option:1"
+            },
+            "cue": "Reread the claim. Then read each sentence."
+          },
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "find-the-evidence.s5.3d41c31f",
+            "version": 1,
+            "disposition": "practice",
+            "feedbackCue": "Reread the claim. Then read each sentence.",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.mark.review": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "That sentence supports the claim.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-mark",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "find-the-evidence.s7.843b4aae",
+              "version": 1
+            },
+            "rubricId": "find-the-evidence@1/independent_check",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s7:choices",
+              "carrier": "mcq",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "find-the-evidence@1/independent_check",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "find-the-evidence.s7.843b4aae",
+            "version": 1,
+            "disposition": "independent",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.model.review": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your practice is saved.",
+        "validity": "unscored",
+        "reasonCode": "studio_practice",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-model",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "studio_practice",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "fixture-model.c17-studio-model.00000001",
+              "version": 1
+            },
+            "rubricId": null,
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-studio-model:studio",
+              "carrier": "checkin",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "practice",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "practice",
+          "rubricId": null,
+          "criteria": [],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "fixture-model.c17-studio-model.00000001",
+            "version": 1,
+            "disposition": "practice",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.observe.declined": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Saved. No observation was recorded.",
+        "validity": "unscored",
+        "reasonCode": "observation_declined",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-observe-rules",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "observation_declined",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "fixture-observe.c17-studio-observe-rules.00000001",
+              "version": 1
+            },
+            "rubricId": null,
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-studio-observe-rules:studio",
+              "carrier": "checkin",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "not_assessed",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "not_assessed",
+          "rubricId": null,
+          "criteria": [],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "fixture-observe.c17-studio-observe-rules.00000001",
+            "version": 1,
+            "disposition": "practice",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.observe.review": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "The observation is saved.",
+        "validity": "unscored",
+        "reasonCode": "adult_observation",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "supported",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-observe",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "adult_observation",
+          "recordedAt": "<time>",
+          "assistance": "observation",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "fixture-observe.c17-studio-observe.00000001",
+              "version": 1
+            },
+            "rubricId": null,
+            "scorer": null,
+            "method": {
+              "surfaceId": "c17-studio-observe:studio",
+              "carrier": "checkin",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "observed",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "observed",
+          "rubricId": null,
+          "criteria": [],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "fixture-observe.c17-studio-observe.00000001",
+            "version": 1,
+            "disposition": "observed",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.order.review": {
+      "status": 200,
+      "body": {
+        "result": "correct",
+        "advance": true,
+        "masteryDelta": 12,
+        "feedback": "That is the right order.",
+        "validity": null,
+        "reasonCode": null,
+        "countsTowardMastery": null,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "independent",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-order",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": true,
+          "reasonCode": null,
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "put-in-order.s7.c30c8b5f",
+              "version": 1
+            },
+            "rubricId": "put-in-order@1/independent_check",
+            "scorer": "keyed-step/1",
+            "method": {
+              "surfaceId": "s7:order",
+              "carrier": "order",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "independent_demonstration",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "independent_demonstration",
+          "rubricId": "put-in-order@1/independent_check",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "met"
+            }
+          ],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "put-in-order.s7.c30c8b5f",
+            "version": 1,
+            "disposition": "independent",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.order.unchanged-seed": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": false,
+        "masteryDelta": 0,
+        "feedback": "This is still the starting version. Change it to show your thinking, then send it again.",
+        "validity": "unscored",
+        "reasonCode": "unchanged_starter",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-seed",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "unchanged_starter",
+          "recordedAt": "<time>",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "put-in-order.s7.c30c8b5f",
+              "version": 1
+            },
+            "rubricId": "put-in-order@1/independent_check",
+            "scorer": null,
+            "method": {
+              "surfaceId": "s7:order",
+              "carrier": "order",
+              "mode": "tap",
+              "route": "primary"
+            },
+            "outcome": "clarification_requested",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "clarification_requested",
+          "rubricId": "put-in-order@1/independent_check",
+          "criteria": [
+            {
+              "id": "keyed",
+              "outcome": "not_read"
+            }
+          ],
+          "feedback": {
+            "criterionId": "keyed",
+            "target": {
+              "kind": "step",
+              "id": "c17-studio-seed"
+            },
+            "cue": "This is still the starting version. Change it to show your thinking, then send it again."
+          },
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "put-in-order.s7.c30c8b5f",
+            "version": 1,
+            "disposition": "practice",
+            "feedbackCue": "This is still the starting version. Change it to show your thinking, then send it again.",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.sketch.review": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your response is saved. We can check the idea another way.",
+        "validity": "unscored",
+        "reasonCode": "rubric_review_pending",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "submitted",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-sketch",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 2,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "rubric_review_pending",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "draw-to-show.s5.97143fe9",
+              "version": 1
+            },
+            "rubricId": "draw-to-show@1/practice",
+            "scorer": null,
+            "method": {
+              "surfaceId": "s5:ink",
+              "carrier": "ink",
+              "mode": "tap",
+              "route": "other"
+            },
+            "outcome": "review_pending",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "review_pending",
+          "rubricId": "draw-to-show@1/practice",
+          "criteria": [
+            {
+              "id": "look-1",
+              "outcome": "not_read"
+            },
+            {
+              "id": "look-2",
+              "outcome": "not_read"
+            }
+          ],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "draw-to-show.s5.97143fe9",
+            "version": 1,
+            "disposition": "pending_review",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    },
+    "studio.sketch.strokes-only": {
+      "status": 200,
+      "body": {
+        "result": "recorded",
+        "advance": true,
+        "masteryDelta": 0,
+        "feedback": "Your practice is saved.",
+        "validity": "unscored",
+        "reasonCode": "studio_practice",
+        "countsTowardMastery": false,
+        "workReceipt": {
+          "contractVersion": "learner-work/v1",
+          "status": "unassessed",
+          "lessonSessionId": "<session>",
+          "stepId": "c17-studio-strokes",
+          "binding": {
+            "itemKey": null,
+            "itemVersion": null,
+            "planVersion": 0
+          },
+          "revision": 1,
+          "workDigest": "<digest>",
+          "stimulus": null,
+          "attemptKey": "<attempt>",
+          "revisedFrom": null,
+          "countsTowardMastery": false,
+          "reasonCode": "studio_practice",
+          "recordedAt": "<time>",
+          "assistance": "none",
+          "inputMode": "tap",
+          "evidence": {
+            "content": {
+              "kind": "studio_task",
+              "id": "draw-to-show.s5.97143fe9",
+              "version": 1
+            },
+            "rubricId": "draw-to-show@1/practice",
+            "scorer": null,
+            "method": {
+              "surfaceId": "s5:ink",
+              "carrier": "ink",
+              "mode": "tap",
+              "route": "other"
+            },
+            "outcome": "practice",
+            "servedDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        "workEvidence": {
+          "contractVersion": "work-evidence/v1",
+          "outcome": "practice",
+          "rubricId": "draw-to-show@1/practice",
+          "criteria": [
+            {
+              "id": "look-1",
+              "outcome": "not_read"
+            },
+            {
+              "id": "look-2",
+              "outcome": "not_read"
+            }
+          ],
+          "feedback": null,
+          "studio": {
+            "contract": "aivo.studio-response.v1",
+            "taskId": "draw-to-show.s5.97143fe9",
+            "version": 1,
+            "disposition": "practice",
+            "receiptId": "<receipt>"
+          }
+        }
+      }
+    }
+  }
+}

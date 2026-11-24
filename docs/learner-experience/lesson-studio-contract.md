@@ -417,7 +417,10 @@ shape per action. The studio screens do not send that union. Their ports hand
 over `Work` and `Session`, so those are the bodies of this contract.
 
 The union is kept as `aivo.studio-response.v1` (`studioResponseSchema`), for
-the server-side evidence adapter. `studioResponseFromWork(tool, work,
+the server-side evidence adapter. It has one definition, in
+`@aivo/lesson-shell` (`studio-response.ts`), which the lesson-shell `studio`
+field validates (see R14 in `backend-contract-response.md`);
+`@aivo/lesson-studio` re-exports it. `studioResponseFromWork(tool, work,
 context)` is the mapping:
 
 | Tool | `Work` fields | `StudioResponse` | Not carried by the union (stays in the stored `Work`) |
@@ -436,6 +439,10 @@ context)` is the mapping:
 - `observerRole` comes from the server's own authorization of the adult or
   partner. It is never read from the body.
 - `declined` has no source: the screens have no control for it.
+- The result always parses as `studioResponseSchema`. The union's ids are 1
+  to 160 characters of `A-Z a-z 0-9 _ . : -`, the characters a
+  `learner-work/v1` operation stores; an option id outside them maps to no
+  value and stays in the stored `Work`. Authored option ids fit.
 
 Bounds on a body: 512 KiB serialized; at most 256 strokes, 1,024 points per
 stroke and 16,384 points in all; text fields up to 4,000 characters; a

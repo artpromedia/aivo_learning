@@ -140,7 +140,8 @@
                 "placement",
                 "selection",
                 "artifact",
-                "capture_denied"
+                "capture_denied",
+                "observation"
               ],
               "modes": [
                 "tap",

@@ -9,10 +9,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LEARNER_WORK_RESPONSE_MODES, LEARNER_WORK_STATUSES, type LearnerWorkReceipt } from "@aivo/lesson-shell/client";
+import * as shell from "@aivo/lesson-shell/client";
 import {
   LEARNER_WORK_INPUT_MODE_BY_STUDIO_MODE,
+  STUDIO_COMPOSE_INPUT_MODES,
   STUDIO_DISPOSITIONS,
   STUDIO_DISPOSITION_RECEIPT,
+  STUDIO_OBSERVATION_STATUSES,
+  STUDIO_OBSERVER_ROLES,
+  STUDIO_RESPONSE_CONTRACT,
   STUDIO_RESPONSE_MODES,
   STUDIO_TOOLS,
   emptyStudioWork,
@@ -339,5 +344,54 @@ describe("the mapping to aivo.studio-response.v1", () => {
   it("names every runtime mode in the receipt's vocabulary", () => {
     expect(Object.keys(LEARNER_WORK_INPUT_MODE_BY_STUDIO_MODE).sort()).toEqual([...STUDIO_RESPONSE_MODES].sort());
     for (const mode of Object.values(LEARNER_WORK_INPUT_MODE_BY_STUDIO_MODE)) expect(LEARNER_WORK_RESPONSE_MODES).toContain(mode);
+  });
+});
+
+describe("aivo.studio-response.v1 has one definition", () => {
+  const widest: StudioSubmittedWork = {
+    ...emptyStudioWork(),
+    selected: Array.from({ length: 10 }, (_, index) => `p${index}`),
+    ordered: Array.from({ length: 10 }, (_, index) => `p${9 - index}`),
+    quantities: Object.fromEntries(Array.from({ length: 10 }, (_, index) => [`p${index}`, 100])),
+    recordedCounts: true,
+    fields: Object.fromEntries(Array.from({ length: 3 }, (_, index) => [`p${index}`, "w".repeat(4000)])),
+    strokes: [[{ x: 0, y: 0 }]],
+    cells: Object.fromEntries(["A1", "B2", "C3", "D4", "E1", "F4"].map((cell, index) => [cell, `p${index}`])),
+    description: "d".repeat(2000),
+    observation: "p1",
+    support: "prompted",
+  };
+  const optionIds = Array.from({ length: 10 }, (_, index) => `p${index}`);
+
+  it("is the lesson runtime's union, re-exported, under the names this package published", () => {
+    expect(studioResponseSchema).toBe(shell.studioResponseSchema);
+    expect(STUDIO_RESPONSE_CONTRACT).toBe(shell.STUDIO_RESPONSE_CONTRACT);
+    expect(STUDIO_COMPOSE_INPUT_MODES).toBe(shell.STUDIO_COMPOSE_INPUT_MODES);
+    expect(STUDIO_OBSERVER_ROLES).toBe(shell.LEARNER_WORK_OBSERVER_ROLES);
+    expect(STUDIO_OBSERVATION_STATUSES).toBe(shell.LEARNER_WORK_OBSERVATION_STATUSES);
+  });
+
+  it("takes everything the widest Work maps to, for every tool, and each value is stored and read back through learner-work/v1", () => {
+    expect(studioSubmittedWorkSchema.safeParse(widest).success).toBe(true);
+    for (const tool of STUDIO_TOOLS) {
+      const response = studioResponseFromWork(tool, widest, { optionIds, inputMode: "type", observerRole: "adult" });
+      expect(response, tool).not.toBeNull();
+      expect(shell.studioResponseSchema.safeParse(response).success, tool).toBe(true);
+      const task = { action: response!.action, options: optionIds.map((id) => ({ id, label: id })), model: Object.fromEntries(optionIds.map((id) => [id, {}])) };
+      const work = shell.studioResponseToLearnerWork(task, response!, { surfaceId: "step:studio" });
+      expect(shell.learnerWorkToStudioResponse(task, JSON.parse(JSON.stringify(work))), tool).toEqual(response);
+    }
+  });
+
+  it("maps to null, never to an unparseable value, when an option id is not one a learner-work operation stores", () => {
+    expect(studioResponseFromWork("mark", { ...emptyStudioWork(), selected: ["two words"] }, { optionIds: ["two words"] })).toBeNull();
+    expect(studioResponseFromWork("mark", { ...emptyStudioWork(), selected: ["p1"] }, { optionIds: ["p1"] })).toEqual({ action: "mark", selectedIds: ["p1"] });
+  });
+
+  it("the lesson runtime reads this contract's four receipts as the same four outcomes", () => {
+    for (const disposition of STUDIO_DISPOSITIONS) {
+      expect(shell.studioDispositionOf(STUDIO_DISPOSITION_RECEIPT[disposition]), disposition).toBe(disposition);
+      expect(studioDispositionOf(STUDIO_DISPOSITION_RECEIPT[disposition]), disposition).toBe(disposition);
+    }
   });
 });

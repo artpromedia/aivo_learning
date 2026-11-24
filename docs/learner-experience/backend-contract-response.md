@@ -29,10 +29,10 @@ production or a device.
 | R8 coach response shape | Merged | C2, C3 | `coaching.action`, schema verbatim; `coaching.example`; `exampleCards` |
 | R9 done without work | Merged | C1 | no per-item receipt; see R9 |
 | R10 Today resume target | Merged, opt-in per request | CR-C | `target.resume` and `target.rewards`; see R10 |
-| R11 secondary evidence forms | Not started | C17, C8, C22–C24 | waits on C9 |
+| R11 secondary evidence forms | Contract and scorer merged; no lesson serves a form yet | C17, then C8, C22–C24 | `step.evidenceForm`; the response rides in `work`; see R11 |
 | R12 unscored skip or defer | Merged | C6, CR-A | on `POST …/answer`, not a new route |
 | R13 generated studio task | Merged for four of the seven actions | C9 | `studioTask`, contract `aivo.studio-task.v1`; see R13 |
-| R14 studio response, review, resume | Not started | C16, C17 | stored through the existing draft and answer routes; see R14 |
+| R14 studio response, review, resume | Merged | C16, C17 | a `studio` field on `PUT …/task-draft` and `POST …/answer`, not new routes; see R14 |
 | R15 kindergarten follow-ups | Open | none yet | see R15 |
 | Lesson studio (`aivo.lesson.v1`) | Contract and example published; no route yet | LS-1 | bodies are the studio screens' own `Session` and `Work`; see `lesson-studio-contract.md` |
 
@@ -869,43 +869,170 @@ Staging and production are pinned to authored lessons until a generated-lesson
 evaluation is run and its scorecard sealed (see C10). `studioTask` is absent on
 authored lessons. Nothing here has run against a live model or on a device.
 
-### R14. Studio response, review and resume (C16, C17)
+### R14. Studio response, review and resume (C16, C17, merged)
 
-Not started; these orders wait on C9. The backend position is:
+There are no `studio-draft` or `studio-review` routes. The `StudioResponse`
+union is accepted as requested, as a `studio` field on the two routes that
+already save and submit work. It is stored as a `learner-work/v1` envelope in
+the one work store, and the receipt is the one described under R5.
 
-- The `StudioResponse` union is accepted as requested, as a validated value
-  with version `aivo.studio-response.v1`.
-- There is one durable work store and one receipt. A studio draft is saved
-  through `PUT /api/learning/lesson-shell/:sessionId/task-draft` and a studio
-  submission through `POST …/answer`, and both return the `learner-work/v1`
-  receipt described under R5. `studio-draft` and `studio-review` may be added
-  as thin wrappers over those transactions; the as-built routes will be stated
-  here.
-- The four requested dispositions map onto receipt statuses:
+Which route takes which body:
 
-| Requested | `workReceipt.status` | Reason |
+| Screen | Route | Body |
 | --- | --- | --- |
-| `practice` | `unassessed` | practice only |
-| `observed` | `supported` | adult or partner observation |
-| `pending_review` | `submitted` | review pending |
-| `independent` | `independent` | fresh eligible evidence |
+| A lesson-shell step with `studioTask` (R13) | `PUT …/lesson-shell/:sessionId/task-draft`, `POST …/lesson-shell/:sessionId/answer` | `studio` holding a `StudioResponse` (this section) |
+| The independent try of a studio practice lesson (`practiceTurn`, step `sp-try`) | the same two routes | `studio` holding a `StudioResponse`, or a plain `work` envelope |
+| The studio screens that play an `aivo.lesson.v1` sequence | the `aivo.lesson.v1` ports | the screens' own `Session` (save) and `Work` (check); see `lesson-studio-contract.md` |
 
-- The server owns correctness and eligibility. An unchanged seed, an
-  accommodation alone or an observation never yields `independent`.
-  `strokeCount` is never evidence. A `declined` observation is never a wrong
-  answer.
-- Today resume (R10) reads the same saved draft.
+The union has one definition, `studioResponseSchema` in `@aivo/lesson-shell`
+(`@aivo/lesson-studio` re-exports it). Bounds: ids are 1 to 160 characters of
+`A-Z a-z 0-9 _ . : -`; up to 12 marked or ordered ids; model values are
+numbers from -1,000,000 to 1,000,000 or `null`; up to 16 composed fields of
+up to 4000 characters; up to 48 placements on columns and rows 0 to 11;
+`description` and `note` up to 2000 characters.
 
-Until this merges, keep saving to the device and label the work Practice or
-Saved for review.
+**Draft.** `PUT /api/learning/lesson-shell/:sessionId/task-draft`
+
+```
+{ stepId, binding: { planVersion }, baseRevision,
+  studio: { contract: "aivo.studio-response.v1", taskId, version, response, inputMode? } }
+```
+
+- `taskId` and `version` are the served `studioTask.taskId` and
+  `studioTask.version`. On a studio practice try they are the step id and `1`.
+- Send `studio` or `work`, never both. `hintLevel` and `revisions[]` are not
+  accepted: the server owns hints and history.
+- 200: `{ saved, replayed, revision, savedAt, receipt }`, `receipt.status:
+  "draft"`.
+- 409 `draft_conflict`: `{ current, receipt, studio }`. `studio` is the newer
+  draft as `{ contract, taskId, version, revision, savedAt, response }`.
+
+**Resume.** `GET /:sessionId`, and prepare with `resumeSessionId`:
+`taskSupport.studio[stepId] = { contract, taskId, version, revision, savedAt,
+response }` for a step with a `studioTask`. It is absent when nothing is
+saved, and when the step changed since the save (the saved envelope is then
+still in `taskSupport.drafts[stepId]` with a `conflict` receipt). On a studio
+practice try there is no served action to read the envelope against, so
+restore it with `learnerWorkToStudioResponse({ action, options: [] }, work)`
+from `@aivo/lesson-shell/client`, with the action the screen mounted.
+Today resume (R10) reads the same saved draft.
+
+**Review.** `POST /api/learning/lesson-shell/:sessionId/answer`
+
+```
+{ stepId, response: {}, hintsUsed, inputMode, clientEventId,
+  studio: { contract, taskId, version, baseRevision, response } }
+```
+
+- The request's own `response` is not read when `studio` is present.
+- `transfer` is not accepted. The transfer is its own step (the step whose
+  `studioTask.taskId` is the practice task's `transfer.taskId`) and is
+  reviewed as its own request.
+- The response is the usual answer response, with `workReceipt` and, on a step
+  with a `studioTask`:
+
+```
+workEvidence: { contractVersion: "work-evidence/v1", outcome, rubricId,
+  criteria: [{ id, outcome: "met" | "not_met" | "blank" | "outside_rubric" | "not_read" }],
+  feedback: { criterionId, target: { kind, id }, cue } | null,
+  studio: { contract, taskId, version, disposition, feedbackCue?, receiptId } }
+```
+
+- `receiptId` is `receipt.receiptId`. `feedbackCue` is `feedback.cue`: the
+  hint the ladder revealed for that miss, cleared against the key, or a
+  neutral line. `feedback.target` names the learner's own mark (`option`,
+  `item`, `source`) or the step.
+- After a response that held the step, the next `baseRevision` is
+  `workReceipt.revision`.
+- A `compose` response sets the receipt's `inputMode` (`typed` → `type`,
+  `aac` → `aac`, `dictated` → `voice`).
+
+The four dispositions are a reading of the receipt. The receipt stays the
+authority:
+
+| `disposition` | `workReceipt.status` | `reasonCode` |
+| --- | --- | --- |
+| `independent` | `independent` | `null` |
+| `observed` | `supported` | `adult_observation`, `partner_observation`, `practice_adult_observation` |
+| `pending_review` | `submitted` | `rubric_review_pending`, `outside_rubric_review`, `scorer_unavailable`, `adult_review_pending` |
+| `practice` | `unassessed` | `studio_practice`, a clarification reason, `observation_declined`, `not_observed`, any `practice_…` reason |
+| `practice` | `supported` | `hint_used`, `revised_after_feedback`, `guided_practice` (a success with help) |
+| `practice` | `submitted` | `null` (a miss the learner may revise) |
+| `practice` | `skipped` | any |
+
+`studioDispositionOf(receipt)` in `@aivo/lesson-shell/client` is that table.
+
+What the server does with each action on a generated studio task:
+
+- A keyed `mark` or `order` is scored. A first miss returns `result:
+  "incorrect"`, `advance: false`.
+- Nothing marked, two marks, an incomplete order, the served order sent back,
+  untouched frames, only spaces, or an id that is not on the task: `result:
+  "recorded"`, `advance: false`, status `unassessed`, with `reasonCode`
+  `blank_response`, `one_choice_needed`, `incomplete_response`,
+  `unchanged_starter` or `response_not_on_served_task`. It is not an attempt
+  and never a miss. After two of these the step closes unscored.
+- `compose` and `sketch` with content are `pending_review`. No queue notifies
+  an adult yet (see R15): the work is kept on the attempt and an authorized
+  adult reads it through `GET …/task-work`. Do not promise a review.
+- A sketch with strokes and nothing else is `practice` and moves on.
+  `strokeCount` is never evidence.
+- `model` and `board` are `practice`: no template serves them and no scorer
+  reads them.
+- `observe` is `observed`, never `independent`, whatever level was chosen.
+  `declined` and `not_observed` are `unassessed` and never a miss.
+- A hint, or an answer after feedback, makes a correct response `supported`.
+  The modelled example (a `guided` step) is `supported` / `guided_practice`
+  even when answered unaided.
+
+On the independent try of a studio practice lesson (C16) the same request is
+read by that step's own rules, and everything is practice. The answer carries
+`practiceTurn` (status, the work handed back, one cue, `disposition:
+"practice" | "observed"`) and no `workEvidence`.
+
+- The learner's own content is `practiceTurn.status: "work_received"` and
+  moves on.
+- The starter sent back, nothing at all, or strokes with nothing else is
+  `starter_unchanged`: the learner stays on the try. This differs from a
+  generated sketch task on purpose. The try has explicit ways out ("I did it
+  away from the screen", "Not now"); send those as C16's `work` envelope.
+- An adult's observation is `observed`. `not_observed` and `declined` keep
+  the learner on the try.
+
+Codes:
+
+- 400 `invalid_answer`, `invalid_task_draft` (a body the contract does not
+  have, or both `studio` and `work`)
+- 403 `adult_observer_required`: an `observe` response from a learner token,
+  on the draft and on the review, on every step
+- 403 `practice_observation_requires_adult`: a `work` envelope that records
+  an observation on a practice try, from a learner token
+- 409 `not_a_studio_step`
+- 409 `stale_studio_task` with `current: { taskId, version }`
+- 409 `studio_action_mismatch` with `expected`
+- 409 `draft_conflict`, `stale_task_binding`, `stale_cursor`,
+  `answer_key_reused`
+- 413 `work_too_large`
+
+Client notes:
+
+- The web-local runtime under `apps/web/src/app/api/lesson-shell` parses
+  `studio` and drops it, then scores its own `response`.
+- `workReceipt.evidence` and `workEvidence` are present on every generated
+  step, including one answered the old way. `evidence` names the served
+  content version, the rubric id, the scorer and the response method.
+- Sample answer responses for each case are in
+  `packages/lesson-shell/fixtures/work-evidence-samples.json`.
+
+Nothing here has run from a web or native client, against a live model or in
+a deployed environment.
 
 For the studio screens that play an `aivo.lesson.v1` sequence, the wire bodies
 are settled in `docs/learner-experience/lesson-studio-contract.md`. Those
 screens hand their ports the `Session` and `Work` objects, not this union, so
-`Session` and `Work` are the save and check bodies there. The union above is
-kept as `aivo.studio-response.v1` for the server-side evidence adapter, and
-that document gives the mapping from `Work` to it. The receipt and the four
-outcome mappings in the table above are unchanged.
+`Session` and `Work` are the save and check bodies there. The union is the
+same `aivo.studio-response.v1` value, and that document gives the mapping
+from `Work` to it (`studioResponseFromWork`).
 
 ### R15. Kindergarten artifact follow-ups
 
@@ -928,13 +1055,55 @@ outcome mappings in the table above are unchanged.
   storage and the speech relay configured, which is not available in the
   backend environment. It belongs in the release matrix (C12).
 
-## Not built
+### R11. Secondary evidence forms (C17 merged; C8 and C22–C24 not started)
 
-### R11. Secondary evidence forms (C17, then C8 and C22–C24)
+The contract and the scorer are merged. No lesson serves a form yet: the four
+subject definitions are separate orders.
 
-These orders wait on C9. The requested form shape
-(`{ formId, version, fields[], assistanceAllowed: false }`) has been passed to
-them as a requirement.
+A step that asks for the learner's own work on a fresh independent check
+carries:
+
+```
+evidenceForm: { formId, version,
+  fields: [{ id, kind: "number" | "text" | "table" | "ordering" | "interval",
+             label, unit?, rows?, cols? }],
+  assistanceAllowed: false }
+```
+
+When `evidenceForm` is absent the step makes no independent
+constructed-response claim. Four optional field keys were added, because the
+requested shape could not say what is ordered or what a table's columns are:
+`options: [{ id, label }]` on an `ordering` field, `columns` and `rowLabels`
+on a `table` field, and `optional: true` on a field the learner may leave
+empty (it is saved and never graded).
+
+The response rides in the existing `work` field, on `PUT …/task-draft` and on
+`POST …/answer`. Helpers in `@aivo/lesson-shell/client`:
+
+- `evidenceFormToLearnerWork(form, { values }, { stepId, responseMode })`
+- `learnerWorkToEvidenceFormResponse(form, work)`
+
+`values[fieldId]` is one of `{ kind: "number" | "text", value }`, `{ kind:
+"table", cells }`, `{ kind: "ordering", order }`, `{ kind: "interval", lower,
+upper }`. Numbers are sent as typed (`6 m/s`, `-0.5`, `3/4`).
+
+| Reading | `result` | `advance` | `workReceipt.status` / `reasonCode` |
+| --- | --- | --- | --- |
+| Every criterion met | `correct` | true | `independent`, or `supported` after help |
+| A criterion not met, first time | `incorrect` | false | `submitted` / `criterion_not_met` |
+| A criterion not met, second time | `incorrect` | true | `submitted` / `criterion_not_met`; no credit, nothing revealed |
+| Blank, or a part still empty | `recorded` | false | `unassessed` / `blank_response` or `incomplete_response` |
+| No form work at all (a choice or a tap) | `recorded` | false | `unassessed` / `form_response_required` |
+| Outside the rubric | `recorded` | true | `submitted` / `outside_rubric_review` |
+| Definition missing, or its scorer failed | `recorded` | true | `submitted` / `scorer_unavailable` |
+
+`workEvidence.criteria` gives each criterion's id and outcome, and
+`workEvidence.feedback` is `{ criterionId, target: { kind: "field", id }, cue
+}` for the first criterion to revisit. No accepted value, criterion text or
+pattern is sent. A blank or unfinished response is not an attempt; after two
+of them the step closes unscored. A response an accessible route gives
+(`inputMode: "aac"`, `"switch"`, `"partner"`) earns what the same response
+earns typed.
 
 ## Related merged behaviour the client will notice
 

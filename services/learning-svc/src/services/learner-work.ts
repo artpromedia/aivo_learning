@@ -53,10 +53,13 @@ import {
   canonicalLearnerWorkResponse,
   canonicalLearnerWorkStimulus,
   classifyLearnerWork,
+  evidenceBindingOf,
   learnerWorkArtifactRefs,
   learnerWorkAssistance,
+  learnerWorkEvidenceOutcome,
   learnerWorkReceiptSchema,
   learnerWorkShape,
+  projectStepForClient,
   rootItemId,
   stableStringify,
   unconfirmedLearnerWork,
@@ -764,7 +767,16 @@ export type WorkReceiptFacts = Omit<LearnerWorkVerdictFacts, "disposition"> & {
   inputMode?: string | null;
   /** Set when the verdict, not the submitted work, decides what the attempt was (a repair request is never a pass). */
   disposition?: LearnerWorkDisposition;
+  /**
+   * C17: the scorer that read this response against the step's rubric, when
+   * the caller knows (an evidence form's definition scorer, or null when it
+   * was not read). Undefined: the step's own approved scorer, if it has one.
+   */
+  evidenceScorer?: string | null;
 };
+
+/** Evidence outcomes that are a scored claim: only these name a scorer on the receipt. */
+const SCORED_EVIDENCE_OUTCOMES: ReadonlySet<string> = new Set(["accepted_attempt", "supported_success", "independent_demonstration"]);
 
 /**
  * The receipt snapshotted on the verdict row of a committed attempt. The
@@ -776,6 +788,12 @@ export type WorkReceiptFacts = Omit<LearnerWorkVerdictFacts, "disposition"> & {
  * verdict says what it is. A `skipReason` in the facts makes the receipt
  * `skipped` whatever the work's own disposition says: the explicit unscored
  * alternative passed the step.
+ *
+ * C17: on a step that carries a generated activity, a studio task or an
+ * evidence form the receipt also says what the submission was read against
+ * (`evidence`: the served content version, the rubric, the scorer and the
+ * response method) and what it is as evidence. That block is derived from
+ * the same classified status; it cannot raise it.
  */
 export function submittedWorkReceipt(
   ctx: Pick<LearnerWorkContext, "sessionId" | "step" | "planVersion">,
@@ -784,11 +802,14 @@ export function submittedWorkReceipt(
   facts: WorkReceiptFacts,
   now: Date,
 ): LearnerWorkReceipt {
-  const { inputMode, disposition, ...verdictFacts } = facts;
+  const { inputMode, disposition, evidenceScorer, ...verdictFacts } = facts;
   const verdict = classifyLearnerWork({
     ...verdictFacts,
     disposition: disposition ?? (facts.skipReason ? "skipped" : commit?.attemptWork.disposition ?? "response"),
   });
+  const binding = evidenceBindingOf(ctx.step, { inputMode, formScorer: evidenceScorer ?? null });
+  const outcome = learnerWorkEvidenceOutcome(verdict);
+  const scorer = binding && SCORED_EVIDENCE_OUTCOMES.has(outcome) ? (evidenceScorer === undefined ? binding.scorer : evidenceScorer) : null;
   return {
     contractVersion: LEARNER_WORK_CONTRACT_VERSION,
     status: verdict.status,
@@ -805,6 +826,9 @@ export function submittedWorkReceipt(
     recordedAt: now.toISOString(),
     ...(facts.assistance !== undefined ? { assistance: facts.assistance } : {}),
     ...receiptInputMode(inputMode),
+    // The digest is of the step's CLIENT projection, so it names the served
+    // content without being a digest of anything server-held.
+    ...(binding ? { evidence: { ...binding, outcome, scorer, servedDigest: sha(stableStringify(projectStepForClient(ctx.step))) } } : {}),
   };
 }
 

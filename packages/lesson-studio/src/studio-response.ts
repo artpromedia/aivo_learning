@@ -1,60 +1,42 @@
 /**
  * `aivo.studio-response.v1`: the seven response shapes the front end sent
- * the backend earlier (request R14), one per action, kept verbatim.
+ * the backend earlier (request R14), one per action.
+ *
+ * The union has ONE definition, in `@aivo/lesson-shell`
+ * (`studio-response.ts`), where it is validated on the lesson-shell draft
+ * and answer routes and mapped onto the `learner-work/v1` envelope. This
+ * module re-exports it and adds the one thing that belongs here: the mapping
+ * from the studio runtime's `Work` to the union.
  *
  * The studio screens do NOT send this union. Their ports hand over the
  * runtime's `Work` (`work.ts`), and that is the wire body of a save and a
- * check. This module is the mapping from that body to the union, for the
- * evidence adapter that stores studio work through the `learner-work/v1`
- * transactions. The mapping loses nothing a scorer may use: what has no
- * place in the union stays in the stored `Work`, and this file says where.
+ * check. The mapping loses nothing a scorer may use: what has no place in
+ * the union stays in the stored `Work`, and this file says where.
  *
- * Client-safe: zod only.
+ * Client-safe: zod and the client entry of `@aivo/lesson-shell`.
  */
 import { z } from "zod";
-import { servedIdentifierSchema, type StudioResponseMode, type StudioTool } from "./served.js";
+import {
+  LEARNER_WORK_OBSERVATION_STATUSES,
+  LEARNER_WORK_OBSERVER_ROLES,
+  STUDIO_COMPOSE_INPUT_MODES,
+  STUDIO_RESPONSE_CONTRACT,
+  studioResponseSchema,
+  type LearnerWorkObservationStatus,
+  type LearnerWorkObserverRole,
+  type StudioComposeInputMode,
+  type StudioResponse,
+} from "@aivo/lesson-shell/client";
+import type { StudioResponseMode, StudioTool } from "./served.js";
 import { studioCellPosition, type StudioSubmittedWork } from "./work.js";
 
-export const STUDIO_RESPONSE_CONTRACT = "aivo.studio-response.v1" as const;
+export { STUDIO_COMPOSE_INPUT_MODES, STUDIO_RESPONSE_CONTRACT, studioResponseSchema, type StudioComposeInputMode, type StudioResponse };
 
-const id = servedIdentifierSchema;
-const col = z.number().int().min(0).max(5);
-const row = z.number().int().min(0).max(3);
-
-export const STUDIO_COMPOSE_INPUT_MODES = ["typed", "aac", "dictated"] as const;
-export type StudioComposeInputMode = (typeof STUDIO_COMPOSE_INPUT_MODES)[number];
-export const STUDIO_OBSERVER_ROLES = ["adult", "partner"] as const;
-export type StudioObserverRole = (typeof STUDIO_OBSERVER_ROLES)[number];
-export const STUDIO_OBSERVATION_STATUSES = ["independent", "prompted", "partner_assisted", "not_observed", "declined"] as const;
-export type StudioObservationStatus = (typeof STUDIO_OBSERVATION_STATUSES)[number];
-
-export const studioResponseSchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("mark"), selectedIds: z.array(id).max(10) }).strict(),
-  z.object({ action: z.literal("order"), orderedIds: z.array(id).max(10) }).strict(),
-  z.object({ action: z.literal("model"), values: z.record(id, z.number().int().min(0).max(100).nullable()) }).strict(),
-  z.object({ action: z.literal("compose"), fields: z.record(id, z.string().max(4000)), inputMode: z.enum(STUDIO_COMPOSE_INPUT_MODES) }).strict(),
-  z
-    .object({
-      action: z.literal("sketch"),
-      /** Never evidence. It says only that something was drawn. */
-      strokeCount: z.number().int().min(0),
-      placements: z.array(z.object({ tokenId: id, col, row }).strict()).max(24),
-      description: z.string().max(2000),
-    })
-    .strict(),
-  z.object({ action: z.literal("board"), placements: z.array(z.object({ pieceId: id, col, row }).strict()).max(24) }).strict(),
-  z
-    .object({
-      action: z.literal("observe"),
-      observerRole: z.enum(STUDIO_OBSERVER_ROLES),
-      status: z.enum(STUDIO_OBSERVATION_STATUSES),
-      mode: z.string().max(512).optional(),
-      /** Adult or partner free text. Never logged. */
-      note: z.string().max(2000).optional(),
-    })
-    .strict(),
-]);
-export type StudioResponse = z.infer<typeof studioResponseSchema>;
+/** Who may record an observation, and what they may record: the learner-work/v1 vocabulary, under the names this package published. */
+export const STUDIO_OBSERVER_ROLES = LEARNER_WORK_OBSERVER_ROLES;
+export type StudioObserverRole = LearnerWorkObserverRole;
+export const STUDIO_OBSERVATION_STATUSES = LEARNER_WORK_OBSERVATION_STATUSES;
+export type StudioObservationStatus = LearnerWorkObservationStatus;
 
 /** A versioned studio response value. */
 export const versionedStudioResponseSchema = z.object({ contract: z.literal(STUDIO_RESPONSE_CONTRACT), response: studioResponseSchema }).strict();
@@ -113,7 +95,10 @@ const SUPPORT_TO_STATUS = {
 
 /**
  * The `aivo.studio-response.v1` value for a step's `Work`, or null when the
- * work has no faithful value in the union.
+ * work has no faithful value in the union. The result always parses as
+ * `studioResponseSchema`: a value the union's bounds do not take (an option
+ * id outside the characters a learner-work operation stores, which an
+ * authored lesson never serves) maps to null and stays in the stored `Work`.
  *
  * What the union cannot carry, and where it stays:
  *   - `model`: counters the learner has not recorded map to `null` for every
@@ -130,6 +115,12 @@ const SUPPORT_TO_STATUS = {
  * `declined` has no source in `Work`: the screens have no control for it.
  */
 export function studioResponseFromWork(tool: StudioTool, work: StudioSubmittedWork, context: StudioResponseMappingContext): StudioResponse | null {
+  const mapped = mapWork(tool, work, context);
+  const parsed = mapped ? studioResponseSchema.safeParse(mapped) : null;
+  return parsed?.success ? parsed.data : null;
+}
+
+function mapWork(tool: StudioTool, work: StudioSubmittedWork, context: StudioResponseMappingContext): StudioResponse | null {
   const known = new Set(context.optionIds);
   switch (tool) {
     case "mark":
