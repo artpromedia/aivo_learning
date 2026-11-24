@@ -9,6 +9,7 @@ import type { SequenceItem } from "../../stage/kit/Sequencer";
 import { controlStyle, targetStyle } from "../../stage/kit/kitStyles";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import type { DomainTaskCtx } from "./index";
+import { EMPTY_ATLAS_ITINERARY, reduceAtlasItinerary, sortAtlasStops } from "./atlasItinerary";
 import {
   ChoiceTiles,
   ChunkPager,
@@ -539,22 +540,57 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
   const variant = useDomainVariant(ctx);
   const p = ctx.step.domainTask!.payload as { routeNodes?: { id: string; label: string }[]; textSteps?: string[] };
   const nodes = p.routeNodes ?? [];
-  const items = nodes.map((node) => ({ id: node.id, label: node.label }));
-  const [order, setOrder] = React.useState(items.map((item) => item.id));
+  const items = sortAtlasStops(nodes);
+  const savedRoute = ctx.task?.resume?.drafts[ctx.step.id]?.draft.route;
+  const restoredRoute = Array.isArray(savedRoute)
+    ? Array.from(new Set(savedRoute.filter((id): id is string => typeof id === "string" && nodes.some((node) => node.id === id))))
+    : [];
+  const [itinerary, dispatch] = React.useReducer(reduceAtlasItinerary, { ...EMPTY_ATLAS_ITINERARY, route: restoredRoute });
   const [scanAnchor, setScanAnchor] = React.useState<number | null>(null);
+  const route = itinerary.route;
   return (
     <DomainFrame variant={variant} title={t("atlas.textAlt")} prompt={ctx.step.prompt} testId="atlas-map">
       <div style={panelStyle}>
-        {nodes.length ? <Sequencer register={variant.register} items={items} order={order} onOrderChange={setOrder} /> : null}
-        {variant.singleSwitch && nodes.length ? (
+        <h3 id="atlas-available-stops">{t("atlas.availableStops")}</h3>
+        <ul aria-labelledby="atlas-available-stops">
+          {items.filter((item) => !route.includes(item.id)).map((item) => (
+            <li key={item.id}>
+              <span>{item.label}</span>
+              <button
+                type="button"
+                data-testid={`atlas-add-${item.id}`}
+                aria-label={t("atlas.addStop", { label: item.label })}
+                onClick={() => dispatch({ type: "add", id: item.id })}
+              >{t("atlas.add")}</button>
+            </li>
+          ))}
+        </ul>
+        <h3 id="atlas-itinerary">{t("atlas.itinerary")}</h3>
+        {route.length === 0 ? <p>No stops yet. Add stops in the order you&apos;d travel.</p> : (
+          <ol aria-label={t("atlas.itinerary")}>
+            {route.map((id, index) => {
+              const stop = nodes.find((node) => node.id === id);
+              if (!stop) return null;
+              return <li key={id}>
+                {stop.label}
+                <button type="button" data-testid={`atlas-remove-${id}`} aria-label={t("atlas.removeStop", { label: stop.label })} onClick={() => dispatch({ type: "remove", id })}>{t("atlas.remove")}</button>
+                <button type="button" data-testid={`atlas-move-up-${id}`} aria-label={t("atlas.moveStopUp", { label: stop.label })} disabled={index === 0} onClick={() => dispatch({ type: "move", from: index, to: index - 1 })}>{t("atlas.moveUp")}</button>
+                <button type="button" data-testid={`atlas-move-down-${id}`} aria-label={t("atlas.moveStopDown", { label: stop.label })} disabled={index === route.length - 1} onClick={() => dispatch({ type: "move", from: index, to: index + 1 })}>{t("atlas.moveDown")}</button>
+              </li>;
+            })}
+          </ol>
+        )}
+        <button type="button" data-testid="atlas-clear" disabled={route.length === 0} onClick={() => dispatch({ type: "clear" })}>{t("atlas.clear")}</button>
+        <button type="button" data-testid="atlas-undo" disabled={!itinerary.undoRoute} onClick={() => dispatch({ type: "undo" })}>{t("atlas.undo")}</button>
+        {variant.singleSwitch && route.length ? (
           <ScanControls
             register={variant.register}
             testId="atlas-map-scan"
-            labels={order.map((id) => items.find((item) => item.id === id)?.label ?? id)}
+            labels={route.map((id) => items.find((item) => item.id === id)?.label ?? id)}
             onSelect={(index) => {
               if (scanAnchor === null) setScanAnchor(index);
               else {
-                setOrder((current) => swapAt(current, scanAnchor, index));
+                dispatch({ type: "move", from: scanAnchor, to: index });
                 setScanAnchor(null);
               }
             }}
@@ -568,7 +604,7 @@ export function AtlasMapSurface(ctx: DomainTaskCtx) {
             </ol>
           </div>
         ) : null}
-        <SubmitButton register={variant.register} onClick={() => ctx.onRespond({ route: order })}>{t("check")}</SubmitButton>
+        <SubmitButton register={variant.register} disabled={route.length === 0} onClick={() => ctx.onRespond({ route })}>{t("check")}</SubmitButton>
       </div>
     </DomainFrame>
   );

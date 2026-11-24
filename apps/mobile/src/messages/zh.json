@@ -3166,7 +3166,19 @@
       "compareLabel": "两个来源哪里一致、哪里不同？"
     },
     "atlas": {
-      "textAlt": "文字步骤（不需要地图）"
+      "textAlt": "文字步骤（不需要地图）",
+      "availableStops": "可用地点",
+      "itinerary": "路线",
+      "add": "添加",
+      "addStop": "添加{label}",
+      "remove": "移除",
+      "removeStop": "移除{label}",
+      "moveUp": "上移",
+      "moveDown": "下移",
+      "moveStopUp": "将{label}上移",
+      "moveStopDown": "将{label}下移",
+      "clear": "清除",
+      "undo": "撤销"
     },
     "cadence": {
       "beatPrompt": "跟着节拍点{count}次",

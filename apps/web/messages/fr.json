@@ -31921,7 +31921,19 @@
       "compareLabel": "Sur quoi les sources sont-elles d'accord ou pas ?"
     },
     "atlas": {
-      "textAlt": "Étapes en texte (sans carte)"
+      "textAlt": "Étapes en texte (sans carte)",
+      "availableStops": "Étapes disponibles",
+      "itinerary": "Itinéraire",
+      "add": "Ajouter",
+      "addStop": "Ajouter {label}",
+      "remove": "Retirer",
+      "removeStop": "Retirer {label}",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "moveStopUp": "Monter {label}",
+      "moveStopDown": "Descendre {label}",
+      "clear": "Effacer",
+      "undo": "Annuler"
     },
     "cadence": {
       "beatPrompt": "Tape {count} fois en rythme",

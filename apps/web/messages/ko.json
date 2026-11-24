@@ -31921,7 +31921,19 @@
       "compareLabel": "두 자료가 어디서 같고 어디서 달라?"
     },
     "atlas": {
-      "textAlt": "글 단계 (지도 없이)"
+      "textAlt": "글 단계 (지도 없이)",
+      "availableStops": "이용 가능한 장소",
+      "itinerary": "경로",
+      "add": "추가",
+      "addStop": "{label} 추가",
+      "remove": "삭제",
+      "removeStop": "{label} 삭제",
+      "moveUp": "위로",
+      "moveDown": "아래로",
+      "moveStopUp": "{label} 위로",
+      "moveStopDown": "{label} 아래로",
+      "clear": "지우기",
+      "undo": "실행 취소"
     },
     "cadence": {
       "beatPrompt": "박자에 맞춰 {count}번 탭 해",

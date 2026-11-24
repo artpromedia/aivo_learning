@@ -103,6 +103,18 @@ await click(    [...container.querySelectorAll("button")].at(-1)!);
     expect(q(container, "atlas-text-steps").textContent).toContain("Go north");
   });
 
+  it("starts an Atlas itinerary empty instead of preselecting every stop", async () => {
+    const { container, onRespond } = await panel("ATL-MAP@v1", {
+      routeNodes: [{ id: "home", label: "Home" }, { id: "school", label: "School" }],
+    });
+    const check = [...q(container, "atlas-map").querySelectorAll("button")].at(-1) as HTMLButtonElement;
+    expect(check.disabled).toBe(true);
+    await click(q(container, "atlas-add-school"));
+    await click(q(container, "atlas-add-home"));
+    await click(check);
+    expect(onRespond).toHaveBeenCalledWith({ route: ["school", "home"] });
+  });
+
   it("CadenceBeat: tap N times then submit", async () => {
     const { container, onRespond } = await panel("CAD-BEAT@v1", { beats: 2 });
     const tap = q(container, "cadence-tap");

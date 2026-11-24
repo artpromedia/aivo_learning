@@ -165,16 +165,16 @@ it("keeps native sequence tap-tap/move controls and the Harmony share response",
 
 it("keeps one Atlas route list and submit, with tap-tap and unchanged route ids", async () => {
   const screen = panel("ATL-MAP@v1", { routeNodes: [{ id: "start", label: "Start" }, { id: "finish", label: "Finish" }], textSteps: ["Start", "Finish"] });
-  expect(screen.getAllByText("Start")).toHaveLength(1);
-  expect(screen.getAllByText("Finish")).toHaveLength(1);
-  expect(screen.queryByTestId("workbench-sequence-check")).toBeNull();
+  expect(screen.getByText("No stops yet. Add stops in the order you'd travel.")).toBeTruthy();
   const checks = screen.getAllByRole("button").filter((button) => button.findAllByType(require("react-native").Text).some((text) => text.props.children === "domain.check"));
   expect(checks).toHaveLength(1);
-  fireEvent.press(screen.getByTestId("workbench-sequence-item-start"));
-  fireEvent.press(screen.getByTestId("workbench-sequence-item-finish"));
+  expect(checks[0].props.accessibilityState?.disabled ?? checks[0].props.disabled).toBe(true);
+  fireEvent.press(screen.getByTestId("atlas-add-finish"));
+  fireEvent.press(screen.getByTestId("atlas-add-start"));
+  fireEvent.press(screen.getByTestId("atlas-move-down-finish"));
   fireEvent.press(checks[0]);
   await act(async () => {});
-  expect(screen.onRespond).toHaveBeenCalledWith({ route: ["finish", "start"] });
+  expect(screen.onRespond).toHaveBeenCalledWith({ route: ["start", "finish"] });
 });
 
 it("keeps distinct Atlas directions and text-only fallback on native", () => {

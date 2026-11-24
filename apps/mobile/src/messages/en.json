@@ -3247,7 +3247,19 @@
       "compareLabel": "What do the sources agree or disagree on?"
     },
     "atlas": {
-      "textAlt": "Text steps (no map needed)"
+      "textAlt": "Text steps (no map needed)",
+      "availableStops": "Available stops",
+      "itinerary": "Itinerary",
+      "add": "Add",
+      "addStop": "Add {label}",
+      "remove": "Remove",
+      "removeStop": "Remove {label}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "moveStopUp": "Move {label} up",
+      "moveStopDown": "Move {label} down",
+      "clear": "Clear",
+      "undo": "Undo"
     },
     "cadence": {
       "beatPrompt": "Tap {count} times on the beat",

@@ -102,11 +102,17 @@ it.each([
 ])("renders one list and Check for $schema and preserves tap-tap response values", async ({ schema, payload, value }) => {
   const onRespond = vi.fn();
   const view = await renderWithIntl(<DomainTaskPanel step={clientStep(schema, payload)} register="prek2" presentationMode="supported" onRespond={onRespond} />);
-  expect(view.container.querySelectorAll("ol")).toHaveLength(1);
-  expect(view.container.querySelectorAll("li")).toHaveLength(2);
+  if (schema === "ATL-MAP@v1") {
+    expect(buttonsNamed(view.container, "Check")[0].disabled).toBe(true);
+    await click(byTestId(view.container, "atlas-add-a"));
+    await click(byTestId(view.container, "atlas-add-b"));
+  } else {
+    expect(view.container.querySelectorAll("ol")).toHaveLength(1);
+    expect(view.container.querySelectorAll("li")).toHaveLength(2);
+    await click(buttonsNamed(view.container, "B, 1")[0]);
+    await click(buttonsNamed(view.container, "A, 2")[0]);
+  }
   expect(buttonsNamed(view.container, "Check")).toHaveLength(1);
-  await click(buttonsNamed(view.container, "B, 1")[0]);
-  await click(buttonsNamed(view.container, "A, 2")[0]);
   await click(buttonsNamed(view.container, "Check")[0]);
   expect(onRespond).toHaveBeenCalledTimes(1);
   expect(onRespond).toHaveBeenCalledWith(value);
@@ -134,6 +140,7 @@ async function enterValue(element: HTMLInputElement | HTMLTextAreaElement, value
 
 async function completeSurface(container: HTMLElement, schema: string) {
   const choose = async (id: string) => click(byTestId(container, id));
+  if (schema === "ATL-MAP@v1" && byTestId(container, "atlas-add-a")) await choose("atlas-add-a");
   if (schema === "SAGE-DEC@v1") {
     if (container.querySelector('[data-testid="sage-word-0"]')) await choose("sage-word-0");
     else await enterValue(container.querySelector("textarea") as HTMLTextAreaElement, "cat");
