@@ -670,6 +670,14 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // fr homograph: the teacher-weekly "Direct" context badge (direct
   // instruction, out-of-school) — the French adjective is spelled the same.
   "Direct",
+  // Verified identical after translation (adult-journeys workspace): the
+  // placeholder-only teacher score format, the de homographs Feedback and
+  // Person, and the fr homographs Participant/Participants.
+  "{points} / {max}",
+  "Feedback",
+  "Person",
+  "Participant",
+  "Participants",
   "{n} · {text}",
   "Quiz",
   "Effort",
