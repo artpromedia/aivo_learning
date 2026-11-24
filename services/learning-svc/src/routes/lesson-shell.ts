@@ -209,6 +209,7 @@ import { countNotYetResponses, hydrateDomainItemPayloads, loadDomainItem, scoreB
 import { BANKED_REPAIR_FEEDBACK, bankedPassReason, bankedResponseReceiptFor, bankedStepDeferral, type BankedResponseReceipt } from "../services/banked-domain-response.js";
 import { RELEASE_VERSION, isCompiledHomeworkProgram, releaseHomeworkProgram } from "../services/homework-program-release.js";
 import { RELEASE_VERSION as HOMEWORK_STEP_RELEASE_VERSION, homeworkEntryForClient, homeworkStageTaskOf, resolveHomeworkStep } from "../services/homework-step-evidence.js";
+import { practiceTurnWithReturnedWork, resolveStudioPracticeTurn, studioPracticeDraftGate, type StudioPracticeTurnResolution } from "../services/studio-practice-turn.js";
 import type { HomeworkEvidenceReceipt } from "@aivo/lesson-shell";
 import { defaultCodeRunnerClient } from "../services/code-run-client.js";
 import { handlePracticeRun } from "../services/practice-run.js";
@@ -6152,6 +6153,42 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
         }
 
+        // 3c. C16 (studio-practice-turn/v1): a step of a compiled studio
+        // practice lesson. Its independent try can take the learner's own
+        // work (the learner-work/v1 envelope resolved above), the explicit
+        // done-away-from-the-screen action, a pass, or an adult's
+        // observation; the steps after it are a self-rating and a closing
+        // preference. It is read here, before anything is scored, from the
+        // envelope and from who the request was authenticated as. An
+        // observation from the learner's own token is refused. An envelope
+        // that holds nothing beyond the served starter is not work: the
+        // learner stays on the step. Everything else is stamped below as
+        // unscored practice. A step with no `practiceTurn` resolves to null
+        // and is scored exactly as before. Codes only are logged.
+        const practiceTurnStep = resolveStudioPracticeTurn({
+          step,
+          submitted: body.work?.value ?? null,
+          commit: workCommit,
+          submittedBy: access.relationship === "self" ? "learner" : "adult",
+        });
+        if (practiceTurnStep?.kind === "refused") throw new AnswerReject(practiceTurnStep.status, { ...practiceTurnStep.body, attemptKey });
+        const practiceTurn = practiceTurnStep?.kind === "recorded" ? practiceTurnStep : null;
+        if (practiceTurn) {
+          learningRouteLog.logger.info(
+            { event: "lesson_shell.studio_practice_turn", sessionId, stepId: step.id, templateId: current.templateId, inputMode: body.inputMode, ...practiceTurn.log },
+            "studio practice turn read (codes and counts only, no learner text)",
+          );
+        }
+        if (practiceTurn?.stay) {
+          return recordStudioPracticeHold(tx, scope, current, step, attemptKey, inputDigest, {
+            inputMode: body.inputMode,
+            hintsUsed: body.hintsUsed,
+            clientMs: body.clientMs ?? null,
+            pins: body.pins ?? null,
+            turn: practiceTurn,
+          });
+        }
+
         // 3. A genuinely new attempt: score + apply (pure), plan the continuation.
         const shellDef = getTutorShell(current.mode === "homework" ? "homework" : current.tutorSlug)!;
         // task-support@v1: a word-problem / sentence / tense step is scored
@@ -6752,6 +6789,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // C7: a movement counter's participation label, snapshotted so a
           // replay reports the same unscored, self-reported record.
           ...(movementParticipation ?? {}),
+          // C16: a studio practice step is unscored practice with a stable
+          // practice reason, never toward mastery; the independent try's
+          // `feedback` is its one cue. The block names the kept work by
+          // revision and digest (the attempt row holds the work itself).
+          ...(practiceTurn ? practiceTurn.verdict : {}),
           ...(scratchPadVerified?.ok
             ? {
                 scratchPadEvidence: {
@@ -6798,10 +6840,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               hintsUsed: body.hintsUsed,
               practiceReason: practice?.reason ?? null,
               solveTogether: outcome.result === "support",
-              adultObservation: wlEvidenceClassification === "adult_observation",
+              adultObservation: wlEvidenceClassification === "adult_observation" || practiceTurn?.reading.status === "observed",
               inputMode: body.inputMode,
             }),
             inputMode: body.inputMode,
+            // C16: a studio practice step's own facts. They only narrow:
+            // unassessed, a pass, or an adult's observation with no credit.
+            ...(practiceTurn ? practiceTurn.receiptFacts : {}),
           },
           new Date(),
         );
@@ -6926,6 +6971,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             replayed: false,
             // BH-04: intent recorded, delivery pending — never a "shared" claim.
             wholeLearnerShare: wholeLearnerShare ? { requestId: wholeLearnerShare.requestId, state: wholeLearnerShare.state } : null,
+            // C16: the same block as the snapshot, with the kept work handed back.
+            ...(practiceTurn ? { practiceTurn: practiceTurn.returned } : {}),
           },
         } satisfies AnswerCommit;
       });
@@ -7623,6 +7670,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const gate = learnerWorkStepGate(step);
       if (gate && (surface === "none" || body.work)) return { status: 409, body: gate.body };
       if (surface === "work_only" && !body.work) return { status: 409, body: { error: "not_a_task_support_step", stepId: step.id } };
+      // C16: an observation on a studio practice try is an adult's record. A learner's own token cannot save one.
+      const observationGate = studioPracticeDraftGate(step, body.work, access.relationship === "self" ? "learner" : "adult");
+      if (observationGate) return { status: observationGate.status as 403, body: observationGate.body };
       const workCtx = learnerWorkContext({ sessionId, tenantId: access.tenantId, learnerId: row.learnerId, step, state });
       const staleBinding = checkLearnerWorkBinding(workCtx, body.binding);
       if (staleBinding) return { status: 409, body: staleBinding.body };
@@ -9733,6 +9783,7 @@ type VerdictSnapshot = Pick<
   | "bankedResponse"
   | "workReceipt"
   | "homeworkEvidence"
+  | "practiceTurn"
 >;
 
 interface AnswerCommit {
@@ -9990,6 +10041,16 @@ async function replayCommittedAttempt(
       ...(snap?.homeworkEvidence
         ? {
             homeworkEvidence: snap.homeworkEvidence,
+            ...(snap.advance === false ? { advance: false, nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex) } : {}),
+          }
+        : {}),
+      // C16: a studio practice step's record exactly as committed, with the
+      // kept work put back from the attempt that submitted it. A turn that
+      // held the learner on the step never advanced; its replay keeps the
+      // step current.
+      ...(snap?.practiceTurn
+        ? {
+            practiceTurn: practiceTurnWithReturnedWork(snap.practiceTurn, { attemptPayload: attemptRow.payload, state, stepId: step.id, attemptKey }),
             ...(snap.advance === false ? { advance: false, nextStepIndex: state.completedAt ? null : Math.max(0, stepIndex) } : {}),
           }
         : {}),
@@ -10514,6 +10575,102 @@ async function recordHomeworkCoachingTurn(
       hintsUsed: args.hintsUsed,
       validity: "unscored",
       reasonCode: args.reasonCode,
+    }),
+  };
+  const verdictRow = await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_recorded",
+    stepId: step.id,
+    clientEventId: verdictClientEventId(attemptKey),
+    payload: { result: "recorded", masteryDelta: 0, starsDelta: 0, inputDigest, verdict: snapshot },
+  });
+  await answerFaultPoint("after_verdict_event");
+  await answerFaultPoint("before_commit");
+  return {
+    fresh: false,
+    state: null,
+    response: {
+      ...snapshot,
+      reveal: null,
+      replacementSteps: null,
+      usage: null,
+      receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
+      replayed: false,
+    },
+  } satisfies AnswerCommit;
+}
+
+/**
+ * C16 (studio-practice-turn/v1): record a turn on a studio practice lesson's
+ * independent try that is not work and does not move on — an envelope that
+ * holds nothing beyond the served starter, or an adult's record that the try
+ * was not seen (or that the observation was declined). The attempt and its
+ * verdict rows are written under the attempt key, so a retry replays
+ * verbatim and never mints a second record. The shell state is NOT changed:
+ * nothing is scored, no attempt is counted, the step's saved work is left
+ * exactly as it was (an unchanged starter is not saved as work), and the
+ * step stays current, so the learner can add their own work, say they did
+ * it away from the screen, pass, or acknowledge the card. The verdict
+ * carries the one cue. Same shape as a homework coaching turn.
+ */
+async function recordStudioPracticeHold(
+  tx: any,
+  scope: AnswerScope,
+  current: ShellSessionData["lessonShell"],
+  step: Step,
+  attemptKey: string,
+  inputDigest: string,
+  args: {
+    inputMode: string;
+    hintsUsed: number;
+    clientMs: number | null;
+    pins: { supportsRevision?: number; planVersion?: number; profileRevisionId?: string | null } | null;
+    turn: Extract<StudioPracticeTurnResolution, { kind: "recorded" }>;
+  },
+): Promise<AnswerCommit> {
+  const state = current.state;
+  const { verdict } = args.turn;
+  await recordShellEventStrict(tx, {
+    ...scope,
+    eventType: "response_submitted",
+    stepId: step.id,
+    clientEventId: attemptKey,
+    payload: {
+      result: "recorded",
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      clientMs: args.clientMs,
+      inputDigest,
+      practiceTurn: { role: verdict.practiceTurn.role, status: verdict.practiceTurn.status },
+      ...attemptPinsPayload(current, args.pins),
+    },
+  });
+  await answerFaultPoint("after_attempt_event");
+  const snapshot: VerdictSnapshot = {
+    result: "recorded",
+    feedback: verdict.feedback ?? "",
+    revealHint: null,
+    revealAnotherWay: null,
+    masteryDelta: 0,
+    starsDelta: 0,
+    masteryEst: state.masteryEst,
+    stars: state.stars,
+    advance: false,
+    nextStepIndex: state.stepIndex,
+    completed: Boolean(state.completedAt),
+    practice: null,
+    validity: verdict.validity,
+    reasonCode: verdict.reasonCode,
+    countsTowardMastery: false,
+    practiceTurn: verdict.practiceTurn,
+    // CR-A: every answer carries a work receipt. This turn kept no work, so
+    // the receipt names none and is never assessed.
+    workReceipt: heldAttemptWorkReceipt(scope, current, step, attemptKey, null, {
+      inputMode: args.inputMode,
+      hintsUsed: args.hintsUsed,
+      validity: "unscored",
+      reasonCode: verdict.reasonCode,
+      disposition: "response",
     }),
   };
   const verdictRow = await recordShellEventStrict(tx, {

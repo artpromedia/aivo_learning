@@ -25,6 +25,7 @@ import type { TeachingCursor, TeachingShellLedger, TeachingStepAssistance, Teach
 import { answerPinsSchema } from "./support-wire.js";
 import { learnerWorkSubmissionSchema, type LearnerWorkReceipt } from "./learner-work.js";
 import { homeworkStepSchema, type HomeworkEvidenceReceipt } from "./homework-step.js";
+import { studioPracticeTurnSchema, type PracticeTurnVerdict } from "./studio-practice-turn.js";
 import { stepActivitySchema, studioTaskV1Schema, type ClientStepActivity } from "./generated-activity-contract.js";
 import {
   domainTaskSupportBindingSchema,
@@ -410,6 +411,16 @@ export const stepSchema = z.object({
    * before v2, which keeps its stored shape and scoring. Carries no key.
    */
   homework: homeworkStepSchema.optional(),
+  /**
+   * studio-practice-turn/v1: what this step is in a compiled studio practice
+   * lesson (studio-practice/v1): the learner's own try (with the work it can
+   * take, as a learner-work/v1 envelope, and its explicit ways out), a
+   * self-rating, or the closing preference. Set by the compiler only. Always
+   * practice: it carries no key and leads to no check. Absent on every other
+   * lesson and on a practice lesson stored before the contract, which keeps
+   * its stored shape and behaviour.
+   */
+  practiceTurn: studioPracticeTurnSchema.optional(),
   /**
    * task-support@v1 cross-subject task understanding: server-computed
    * anchors (offsets into THIS step's prompt) for the relation language the
@@ -1647,6 +1658,17 @@ export interface AnswerResponse {
    * compiled before v2.
    */
   homeworkEvidence?: HomeworkEvidenceReceipt | null;
+  /**
+   * studio-practice-turn/v1: what a step of a compiled studio practice lesson
+   * recorded: its role, the status of the submission (work received, the
+   * starter unchanged, done away from the screen, passed, observed, and so
+   * on), the learner's work handed back and one cue. Always practice: never
+   * checked, never toward mastery. Snapshotted on the verdict row (without
+   * the work itself, which the attempt row keeps), so a replay carries it.
+   * Absent on every other step and on a practice lesson stored before the
+   * contract.
+   */
+  practiceTurn?: PracticeTurnVerdict | null;
 }
 
 export const WHOLE_LEARNER_EVIDENCE_CLASSIFICATIONS = [

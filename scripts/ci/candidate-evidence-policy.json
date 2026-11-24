@@ -471,6 +471,7 @@
                 "tests/scored-lessons.integration.test.ts": 12,
                 "tests/studio-authored-only-prepare.integration.test.ts": 6,
                 "tests/studio-practice-prepare.integration.test.ts": 6,
+                "tests/c16-studio-practice-turn-routes.test.ts": 14,
                 "tests/task-support-runtime.test.ts": 4,
                 "tests/teacher-target-preview.test.ts": 3,
                 "tests/teaching-program-prepare.integration.test.ts": 3,

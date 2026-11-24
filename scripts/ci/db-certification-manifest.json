@@ -1607,6 +1607,10 @@
           "minCases": 6
         },
         {
+          "file": "tests/c16-studio-practice-turn-routes.test.ts",
+          "minCases": 14
+        },
+        {
           "file": "tests/ix01-contract-lesson-shell.test.ts",
           "minCases": 3
         },

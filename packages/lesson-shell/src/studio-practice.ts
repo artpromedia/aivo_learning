@@ -15,6 +15,19 @@
  * evidence and moves no level. When a qualified item is authored for a
  * skill, an authored lesson with a real check should replace its row.
  *
+ * The learner's own try (studio-practice-turn/v1). The try-it card
+ * (`sp-try`) can take the learner's own work: a draft, a short explanation,
+ * a directed action or an adult's observation, as a learner-work/v1 envelope
+ * through the draft and answer routes that already carry one. The runtime
+ * hands the work back with one cue. The card keeps its explicit ways out
+ * (done away from the screen, not now, and the plain acknowledgement), and
+ * the steps after it are a self-rating and a closing preference. None of
+ * them holds a key, so none can be recorded as a checked attempt, and the
+ * try leads to no check: a fresh check belongs to a lesson with its own
+ * eligible objective and evidence rules. `studioPracticeGuaranteeProblems`
+ * is the list of what a compiled lesson must never carry; a row that would
+ * break it is not compiled.
+ *
  * How it is reached. Only by objective: the planner (or topic intake) names
  * the exact skill and no authored lesson teaches that skill or a bridge to
  * it. It never enters band selection, and it is offered once: a learner who
@@ -43,6 +56,7 @@ import { getTutorShell } from "./registry.js";
 import { generateTeachingSegment, scoredAnswerTokens } from "./teaching-generators.js";
 import { TEACHING_STUDIOS, teachingSegmentSchema, type TeachingSegment } from "./teaching-segment.js";
 import { STUDIO_PRACTICE_MANIFEST, type StudioPracticeEntry } from "./templates/studio-practice-manifest.js";
+import { STUDIO_PRACTICE_STEP_IDS, independentTryTurn, selfReportTurn, studioPracticeTurnSchema } from "./studio-practice-turn.js";
 import type { Lesson, LessonTemplate, Step } from "./types.js";
 
 export const STUDIO_PRACTICE_VERSION = 1;
@@ -60,12 +74,62 @@ function objectiveFrom(description: string): string {
 
 /** Compile the practice lesson for one manifest row. Pure and deterministic. Throws for a pinned studio that cannot be served. */
 export function compileStudioPracticeTemplate(entry: StudioPracticeEntry): LessonTemplate {
-  const template = compileWith(entry, getTutorShell(entry.tutor)?.name ?? "Your tutor");
-  if (!entry.pinnedStudio) return template;
-  const steps = template.lesson.steps.map((step) =>
-    step.id === "sp-model" ? { ...step, teaching: pinnedStudioSegment(entry, template.lesson.steps) } : step,
-  );
-  return { ...template, lesson: { ...template.lesson, steps } };
+  const frame = compileWith(entry, getTutorShell(entry.tutor)?.name ?? "Your tutor");
+  const template = entry.pinnedStudio
+    ? {
+        ...frame,
+        lesson: {
+          ...frame.lesson,
+          steps: frame.lesson.steps.map((step) => (step.id === "sp-model" ? { ...step, teaching: pinnedStudioSegment(entry, frame.lesson.steps) } : step)),
+        },
+      }
+    : frame;
+  // A lesson that is not unscored practice is never compiled (see below).
+  const problems = studioPracticeGuaranteeProblems(template);
+  if (problems.length > 0) throw new Error(`studio practice ${entry.tutor}/${entry.kind}: ${problems.join("; ")}`);
+  return template;
+}
+
+/**
+ * What a compiled practice lesson must never carry, as a list of what is
+ * wrong with one (empty when it holds). This is the line between unscored
+ * practice and scored teaching: a lesson that crosses it is not compiled
+ * (`compileStudioPracticeSet` reports the row and offers nothing for it), so
+ * a studio cannot become scored teaching by an edit to the frame alone.
+ *   - the template is `practice_only`;
+ *   - no step holds a key (a keyed choice, an expected value, a scene, a
+ *     banked item), a mastery weight, a check flag, or another response
+ *     contract with its own scoring;
+ *   - every step that asks how something went, or for a try, is a practice
+ *     turn of a known role. There is exactly one independent try: an
+ *     acknowledgeable card that offers both ways out and leads to no check;
+ *   - the self-ratings and the closing preference each serve at least two
+ *     choices, so a learner always has an explicit control to finish with.
+ */
+export function studioPracticeGuaranteeProblems(template: Pick<LessonTemplate, "evidenceRole" | "lesson">): string[] {
+  const problems: string[] = [];
+  if (template.evidenceRole !== "practice_only") problems.push("the template is not practice_only");
+  const steps = template.lesson.steps;
+  const untouched: readonly string[] = [STUDIO_PRACTICE_STEP_IDS.ready, STUDIO_PRACTICE_STEP_IDS.checkin, STUDIO_PRACTICE_STEP_IDS.model];
+  for (const step of steps) {
+    const at = (what: string) => problems.push(`${step.id} ${what}`);
+    if ((step.choices ?? []).some((choice) => choice.correct !== undefined || choice.misconception !== undefined)) at("holds a keyed choice");
+    if (step.answer !== undefined || step.scene !== undefined || step.domainTask !== undefined) at("holds a keyed response");
+    if ((step.masteryDelta ?? 0) !== 0) at("carries a mastery weight");
+    if (step.isCheck) at("is marked as a check");
+    if (step.activity !== undefined || step.studioTask !== undefined || step.homework !== undefined) at("carries another response contract");
+    if (step.practiceTurn && !studioPracticeTurnSchema.safeParse(step.practiceTurn).success) at("carries a practice turn that is not valid");
+    if (!untouched.includes(step.id) && !step.practiceTurn) at("takes a response and is not a practice turn");
+    if (step.practiceTurn && step.practiceTurn.role !== "independent_try" && (step.choices?.length ?? 0) < 2) at("is a self-report with no explicit choice to finish on");
+  }
+  const tries = steps.filter((step) => step.practiceTurn?.role === "independent_try");
+  if (tries.length !== 1) problems.push(`the lesson has ${tries.length} independent tries, not 1`);
+  for (const step of tries) {
+    if (step.kind !== "teach") problems.push(`${step.id} is not an acknowledgeable card`);
+    if (step.practiceTurn!.work?.actions.options.length !== 2) problems.push(`${step.id} does not offer both ways out`);
+  }
+  if (!steps.some((step) => step.practiceTurn?.role === "exit_preference" && step.stage === "reflect")) problems.push("the lesson has no closing preference");
+  return problems;
 }
 
 /** The segment id of a pinned studio (at most 80 characters, the schema's limit). */
@@ -152,8 +216,14 @@ function compileWith(entry: StudioPracticeEntry, tutor: string): LessonTemplate 
       choices: [{ t: "I did it", e: "✅" }, { t: "I used a hint", e: "💡" }, { t: "I want to see it again", e: "🔁" }],
       hints: [],
       brainWhy: unscored,
+      // The learner's word for how the guided try went. Never a check.
+      practiceTurn: selfReportTurn("self_rating"),
     },
     {
+      // The learner's own try. It can take their work (a draft, a short
+      // explanation, a directed action, an adult's observation) as a
+      // learner-work/v1 envelope; a client that sends none acknowledges it
+      // exactly as before. It can always be passed, and it leads to no check.
       id: "sp-try", stage: "practice", kind: "teach", purpose: "practice", objectiveRole: "target",
       title: "Your turn, your way",
       prompt: "Now try it once more, your own way.",
@@ -164,6 +234,7 @@ function compileWith(entry: StudioPracticeEntry, tutor: string): LessonTemplate 
       ],
       hints: [],
       brainWhy: "Trying it your own way is how it starts to stick.",
+      practiceTurn: independentTryTurn(STUDIO_PRACTICE_STEP_IDS.try),
     },
     {
       id: "sp-show", stage: "show", kind: "checkin", purpose: "reflection",
@@ -171,22 +242,26 @@ function compileWith(entry: StudioPracticeEntry, tutor: string): LessonTemplate 
       choices: [{ t: "It worked", e: "🌟" }, { t: "Part of it worked", e: "🧩" }, { t: "I'd like another go", e: "🔁" }],
       hints: [],
       brainWhy: unscored,
+      // A self-rating of the learner's own try. Never a check, whatever was sent on the try.
+      practiceTurn: selfReportTurn("self_rating"),
     },
     {
       // The lesson schema requires one step of a scored kind. This is an
-      // exit ticket on which EVERY choice is accepted (the compiled homework
-      // studio closes the same way): it is a self-report, it can never be
-      // marked wrong, and with `masteryDelta: 0` on a practice-only template
-      // it moves nothing.
+      // exit ticket that holds NO key: an exit whose choices are unkeyed is a
+      // check-in, so every choice is accepted, none can be marked wrong, and
+      // the preference is never recorded as a correct answer. (Before
+      // studio-practice-turn/v1 every choice was keyed correct instead, and a
+      // preference was recorded as a correct, first-try answer.)
       id: "sp-reflect", stage: "reflect", kind: "exit", purpose: "reflection",
       prompt: "What would help most next time?",
       choices: [
-        { t: "Another one like this", e: "🔁", correct: true },
-        { t: "Something a bit harder", e: "⛰️", correct: true },
-        { t: "A slower walk-through", e: "🐢", correct: true },
+        { t: "Another one like this", e: "🔁" },
+        { t: "Something a bit harder", e: "⛰️" },
+        { t: "A slower walk-through", e: "🐢" },
       ],
       hints: [],
       masteryDelta: 0,
+      practiceTurn: selfReportTurn("exit_preference"),
       feedbackRight: `Thanks. ${tutor} will use that to plan what comes next.`,
       brainWhy: `${tutor} uses your answer to plan what comes next.`,
     },
