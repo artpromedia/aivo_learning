@@ -11,6 +11,26 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react-nativ
 const learnerId = "l-disc";
 
 // COPPA ordering: these runs belong to an already-consented learner.
+
+// The generated-discovery shell around Baseline reads the app identity and
+// asks the discovery service which pathway serves this learner; this suite
+// exercises the legacy runner, so the client reports the legacy pathway.
+jest.mock("@mobile/discovery/client", () => ({
+  nativeDiscoveryClient: () => ({
+    state: async () => ({ status: "legacy" }),
+    start: async () => ({ status: "legacy" }),
+  }),
+}));
+jest.mock("@mobile/AppContext", () => ({
+  ...jest.requireActual("@mobile/AppContext"),
+  useApp: () => ({
+    role: "parent",
+    currentUser: { userId: "adult-1", tenantId: "tenant-1" },
+    setScreen: jest.fn(),
+    navigate: jest.fn(),
+  }),
+}));
+
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
@@ -91,7 +111,7 @@ test("renders the four-area progress strip on start", async () => {
     data: { sessionId: "s1", bank: { bankId: "b", bankVersion: "v2.0.0" }, item: ITEM("math"), done: false, discovery: coverage("in_progress") },
   });
   renderBaseline();
-  fireEvent.press(screen.getByText(/Start .*discovery/i));
+  fireEvent.press(await screen.findByText(/Start .*discovery/i));
   // The four friendly area labels render (coverage states only, no grades).
   await waitFor(() => expect(screen.getByText("Numbers")).toBeTruthy());
   expect(screen.getByText("Words")).toBeTruthy();
@@ -110,7 +130,7 @@ test("a section boundary offers a break; Finish later pauses the bundle and adva
   });
   pauseMock.mockResolvedValue({ status: "success", data: { sessionId: "s1", paused: true, breaksTaken: 1, discovery: coverage("paused") } });
   const onComplete = renderBaseline();
-  fireEvent.press(screen.getByText(/Start .*discovery/i));
+  fireEvent.press(await screen.findByText(/Start .*discovery/i));
   await waitFor(() => expect(screen.getByText("First")).toBeTruthy());
   fireEvent.press(screen.getByText("First"));
   // The break overlay appears at the section boundary.
@@ -132,7 +152,7 @@ test("Keep going dismisses the break and shows the next item", async () => {
     data: { item: ITEM("ela"), done: false, itemsAnswered: 4, phase: "independent", sectionCompleted: true, offerBreak: true, discovery: coverage("in_progress") },
   });
   renderBaseline();
-  fireEvent.press(screen.getByText(/Start .*discovery/i));
+  fireEvent.press(await screen.findByText(/Start .*discovery/i));
   await waitFor(() => expect(screen.getByText("First")).toBeTruthy());
   fireEvent.press(screen.getByText("First"));
   await waitFor(() => expect(screen.getByTestId("baseline-break")).toBeTruthy());

@@ -29,6 +29,26 @@ const learnerId = "l-ada";
 // tiny pure helpers verbatim (jest.mock is hoisted; it must not close over
 // imports).
 // COPPA ordering: these runs belong to an already-consented learner.
+
+// The generated-discovery shell around Baseline reads the app identity and
+// asks the discovery service which pathway serves this learner; this suite
+// exercises the legacy runner, so the client reports the legacy pathway.
+jest.mock("@mobile/discovery/client", () => ({
+  nativeDiscoveryClient: () => ({
+    state: async () => ({ status: "legacy" }),
+    start: async () => ({ status: "legacy" }),
+  }),
+}));
+jest.mock("@mobile/AppContext", () => ({
+  ...jest.requireActual("@mobile/AppContext"),
+  useApp: () => ({
+    role: "parent",
+    currentUser: { userId: "adult-1", tenantId: "tenant-1" },
+    setScreen: jest.fn(),
+    navigate: jest.fn(),
+  }),
+}));
+
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
@@ -480,7 +500,7 @@ describe("baseline prerequisite gate (rendered)", () => {
     });
     const onComplete = jest.fn();
     render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
-    fireEvent.press(screen.getByText(/Start .*discovery/i));
+    fireEvent.press(await screen.findByText(/Start .*discovery/i));
 
     await waitFor(() =>
       expect(screen.getByText("A grown-up is getting your learning adventure ready!")).toBeTruthy(),
@@ -502,7 +522,7 @@ describe("baseline prerequisite gate (rendered)", () => {
       error: { code: "SERVICE_UNREACHABLE", message: "down", ref: "AIVO-SVC-502" },
     });
     render(<Baseline learnerId={learnerId} name="Ada" onOutcome={jest.fn()} />);
-    fireEvent.press(screen.getByText(/Start .*discovery/i));
+    fireEvent.press(await screen.findByText(/Start .*discovery/i));
 
     await waitFor(() => expect(screen.getByText(/couldn't start the discovery/i)).toBeTruthy());
     expect(screen.queryByText(/grown-up is getting your learning adventure ready/i)).toBeNull();

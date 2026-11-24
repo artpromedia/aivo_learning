@@ -2,6 +2,26 @@ import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 const mockGetItem = jest.fn(async () => null);
+
+// The generated-discovery shell around Baseline reads the app identity and
+// asks the discovery service which pathway serves this learner; this suite
+// exercises the legacy runner, so the client reports the legacy pathway.
+jest.mock("@mobile/discovery/client", () => ({
+  nativeDiscoveryClient: () => ({
+    state: async () => ({ status: "legacy" }),
+    start: async () => ({ status: "legacy" }),
+  }),
+}));
+jest.mock("@mobile/AppContext", () => ({
+  ...jest.requireActual("@mobile/AppContext"),
+  useApp: () => ({
+    role: "parent",
+    currentUser: { userId: "adult-1", tenantId: "tenant-1" },
+    setScreen: jest.fn(),
+    navigate: jest.fn(),
+  }),
+}));
+
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({ role: "parent", navigate: jest.fn() }),
   useSessionUserId: () => "parent-1",

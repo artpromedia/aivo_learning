@@ -8,6 +8,26 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react-nativ
  * never a "Try again" that can never succeed.
  */
 
+
+// The generated-discovery shell around Baseline reads the app identity and
+// asks the discovery service which pathway serves this learner; this suite
+// exercises the legacy runner, so the client reports the legacy pathway.
+jest.mock("@mobile/discovery/client", () => ({
+  nativeDiscoveryClient: () => ({
+    state: async () => ({ status: "legacy" }),
+    start: async () => ({ status: "legacy" }),
+  }),
+}));
+jest.mock("@mobile/AppContext", () => ({
+  ...jest.requireActual("@mobile/AppContext"),
+  useApp: () => ({
+    role: "parent",
+    currentUser: { userId: "adult-1", tenantId: "tenant-1" },
+    setScreen: jest.fn(),
+    navigate: jest.fn(),
+  }),
+}));
+
 jest.mock("@/lib/api/baseline-new", () => {
   const actual = jest.requireActual("@/lib/api/baseline-new");
   return { ...actual, startAdaptiveBaseline: jest.fn() };

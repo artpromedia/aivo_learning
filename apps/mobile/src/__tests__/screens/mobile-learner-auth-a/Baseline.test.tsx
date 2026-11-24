@@ -1,6 +1,17 @@
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
 jest.setTimeout(15000);
 // COPPA ordering: these runs belong to an already-consented learner.
+
+// The generated-discovery shell around Baseline reads the app identity and
+// asks the discovery service which pathway serves this learner; this suite
+// exercises the legacy runner, so the client reports the legacy pathway.
+jest.mock("@mobile/discovery/client", () => ({
+  nativeDiscoveryClient: () => ({
+    state: async () => ({ status: "legacy" }),
+    start: async () => ({ status: "legacy" }),
+  }),
+}));
+
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
@@ -78,6 +89,8 @@ test("Baseline shows the prerequisite waiting state and retries the server gate"
     error: { code: "SVC_409", details: { error: "baseline_prerequisites_incomplete" } },
   });
   const screen = renderBaseline();
+  // Let the generated-discovery gate resolve to the legacy runner.
+  await act(async () => {});
   expect(screen.getByText("Now it's Mira's turn")).toBeTruthy();
   expect(screen.getByTestId("baseline-start")).toBeTruthy();
   expectEmojiFree(screen.toJSON());
@@ -103,6 +116,7 @@ test("Baseline keeps transient errors separate from unsupported content", async 
     error: { code: "NETWORK", message: "request failed" },
   });
   let screen = renderBaseline();
+  await act(async () => {});
   await act(async () => {
     fireEvent.press(screen.getByTestId("baseline-start"));
   });
@@ -116,6 +130,7 @@ test("Baseline keeps transient errors separate from unsupported content", async 
     error: { code: "BASELINE_BANK_INSUFFICIENT", message: "content is not ready" },
   });
   screen = renderBaseline();
+  await act(async () => {});
   await act(async () => {
     fireEvent.press(screen.getByTestId("baseline-start"));
   });
@@ -133,6 +148,7 @@ test("Baseline keeps transient errors separate from unsupported content", async 
     error: { code: "BASELINE_BANK_UNAVAILABLE", message: "no servable bank" },
   });
   screen = renderBaseline();
+  await act(async () => {});
   await act(async () => {
     fireEvent.press(screen.getByTestId("baseline-start"));
   });
@@ -150,6 +166,8 @@ test("Baseline renders server-served choices and submits the selected choice", a
     data: { itemsAnswered: 1, phase: "supported_retest", item: nextItem, done: false },
   });
   const screen = renderBaseline();
+  // Let the generated-discovery gate resolve to the legacy runner.
+  await act(async () => {});
 
   await act(async () => {
     fireEvent.press(screen.getByTestId("baseline-start"));
@@ -187,6 +205,8 @@ test("Baseline answer choices meet the 56px learner target and frame the item as
     data: { sessionId: "session-1", item: firstItem, done: false },
   });
   const screen = renderBaseline();
+  // Let the generated-discovery gate resolve to the legacy runner.
+  await act(async () => {});
   await act(async () => {
     fireEvent.press(screen.getByTestId("baseline-start"));
   });
@@ -212,6 +232,8 @@ test("Baseline renders a dedicated recoverable retryable state on 503 access_con
     });
 
   const screen = renderBaseline();
+  // Let the generated-discovery gate resolve to the legacy runner.
+  await act(async () => {});
   await act(async () => {
     fireEvent.press(screen.getByTestId("baseline-start"));
   });
@@ -247,6 +269,8 @@ test("Baseline surfaces last_authorized_snapshot with expiresAt and applies redu
   });
 
   const screen = renderBaseline();
+  // Let the generated-discovery gate resolve to the legacy runner.
+  await act(async () => {});
   await act(async () => {
     fireEvent.press(screen.getByTestId("baseline-start"));
   });

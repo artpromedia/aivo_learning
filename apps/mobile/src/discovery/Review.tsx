@@ -179,9 +179,15 @@ function Reader({
   legacy?: React.ReactNode;
 }) {
   const tClient = useTranslations("mobileDiscovery.client");
+  // Same stability rule as the player: the client follows only the learner.
+  const tClientRef = React.useRef(tClient);
+  tClientRef.current = tClient;
   const api = React.useMemo(
-    () => nativeDiscoveryClient(learnerId, tClient),
-    [learnerId, tClient],
+    () =>
+      nativeDiscoveryClient(learnerId, (key, values) =>
+        tClientRef.current(key, values),
+      ),
+    [learnerId],
   );
   const [state, setState] = React.useState<DiscoveryReviewState | null>(null);
   const [notice, setNotice] = React.useState("");
@@ -218,7 +224,8 @@ function Reader({
       setState(verify(next));
       setConfirm(false);
     }
-  }, [api, sessionId, learnerId, reportId, t]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `t` resolves copy only; a per-render translator identity must not re-trigger loads
+  }, [api, sessionId, learnerId, reportId]);
   React.useEffect(() => {
     live.current = true;
     void load();

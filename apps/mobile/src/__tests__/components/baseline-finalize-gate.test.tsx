@@ -28,6 +28,26 @@ const learnerId = "l-ada";
 // classifier (finalizeFailureFrom) and typed-code constants in play — only
 // the network calls are mocked.
 // COPPA ordering: these runs belong to an already-consented learner.
+
+// The generated-discovery shell around Baseline reads the app identity and
+// asks the discovery service which pathway serves this learner; this suite
+// exercises the legacy runner, so the client reports the legacy pathway.
+jest.mock("@mobile/discovery/client", () => ({
+  nativeDiscoveryClient: () => ({
+    state: async () => ({ status: "legacy" }),
+    start: async () => ({ status: "legacy" }),
+  }),
+}));
+jest.mock("@mobile/AppContext", () => ({
+  ...jest.requireActual("@mobile/AppContext"),
+  useApp: () => ({
+    role: "parent",
+    currentUser: { userId: "adult-1", tenantId: "tenant-1" },
+    setScreen: jest.fn(),
+    navigate: jest.fn(),
+  }),
+}));
+
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
@@ -93,7 +113,7 @@ function arrangeOneItemRun() {
 
 /** Drive the screen from the intro card through answering the single item. */
 async function playThroughToFinalize() {
-  fireEvent.press(screen.getByText(/Start .*discovery/i));
+  fireEvent.press(await screen.findByText(/Start .*discovery/i));
   await waitFor(() => expect(screen.getByText(ITEM.prompt)).toBeTruthy());
   fireEvent.press(screen.getByText("The elephant"));
 }

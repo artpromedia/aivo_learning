@@ -24,6 +24,26 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react-nativ
  *
  * The real classifier and relabelling run; only the network calls are mocked.
  */
+
+// The generated-discovery shell around Baseline reads the app identity and
+// asks the discovery service which pathway serves this learner; this suite
+// exercises the legacy runner, so the client reports the legacy pathway.
+jest.mock("@mobile/discovery/client", () => ({
+  nativeDiscoveryClient: () => ({
+    state: async () => ({ status: "legacy" }),
+    start: async () => ({ status: "legacy" }),
+  }),
+}));
+jest.mock("@mobile/AppContext", () => ({
+  ...jest.requireActual("@mobile/AppContext"),
+  useApp: () => ({
+    role: "parent",
+    currentUser: { userId: "adult-1", tenantId: "tenant-1" },
+    setScreen: jest.fn(),
+    navigate: jest.fn(),
+  }),
+}));
+
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   getConsentStatus: jest.fn().mockResolvedValue({ status: "success", data: { learnerId: "l", active: true, thirdPartyAi: false } }),
@@ -81,7 +101,7 @@ const SERVICE_CONSENT = refused({
 const BFF_CONSENT = refused({ status: "error", error: { code: "COPPA_CONSENT_REQUIRED", action: "record_consent", retryable: false } });
 
 async function reachTheItem() {
-  fireEvent.press(screen.getByText(/Start .*discovery/i));
+  fireEvent.press(await screen.findByText(/Start .*discovery/i));
   await waitFor(() => expect(screen.getByText(ITEM.prompt)).toBeTruthy());
 }
 
@@ -120,7 +140,7 @@ describe("native Discovery runner: refusals that are states", () => {
   it("a learner session refused for consent on start gets the waiting screen, never the consent form", async () => {
     startMock.mockResolvedValue(BFF_CONSENT);
     render(<Baseline learnerId="l-ada" name="Ada" audience="learner" onOutcome={jest.fn()} />);
-    fireEvent.press(screen.getByText(/Start .*discovery/i));
+    fireEvent.press(await screen.findByText(/Start .*discovery/i));
 
     expect(await screen.findByTestId("baseline-prerequisite-waiting")).toBeTruthy();
     expect(screen.queryByTestId("baseline-consent-grant")).toBeNull();

@@ -322,9 +322,17 @@ export function GeneratedPlayer({
   const tp = useTranslations("mobilePreparation");
   const openReview = useOpenReview();
   const tClient = useTranslations("mobileDiscovery.client");
+  // The client's identity must follow only the learner: a host could hand the
+  // tree an unmemoized translator, and a client rebuilt per render would
+  // re-run the read effect forever. The ref always resolves current copy.
+  const tClientRef = React.useRef(tClient);
+  tClientRef.current = tClient;
   const api = React.useMemo(
-    () => nativeDiscoveryClient(learnerId, tClient),
-    [learnerId, tClient],
+    () =>
+      nativeDiscoveryClient(learnerId, (key, values) =>
+        tClientRef.current(key, values),
+      ),
+    [learnerId],
   );
   const [state, setState] = React.useState<DiscoveryPlayerState | null>(null);
   const [busy, setBusy] = React.useState(false);

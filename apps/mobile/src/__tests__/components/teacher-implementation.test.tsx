@@ -229,7 +229,10 @@ describe("TeacherImplementation mobile parity", () => {
     expect(screen.getByText(/Plan lapsed · Version 2 ended/)).toBeTruthy();
   });
 
-  it("formats plural upcoming duties using the English fallback when a locale lacks the mobile copy", async () => {
+  // The mobileAccessAndIep overlay now ships translated in every locale, so a
+  // Spanish session renders the Spanish plural — the per-key English fallback
+  // for genuinely missing keys stays covered by the i18n-resolve node tests.
+  it("formats plural upcoming duties from the locale's own mobile copy", async () => {
     const learner = INBOX_DATA.learners[0];
     const upcoming = learner.responsibilities[1];
     mockGetInbox.mockReturnValue(ok({
@@ -242,7 +245,7 @@ describe("TeacherImplementation mobile parity", () => {
     }));
     render(<LocaleProvider initialLocale="es"><TeacherImplementation /></LocaleProvider>);
 
-    expect(await screen.findByTestId("inbox-upcoming-duty-l-1")).toHaveTextContent(/Includes 2 upcoming Version 4 duties/);
+    expect(await screen.findByTestId("inbox-upcoming-duty-l-1")).toHaveTextContent(/Incluye 2 responsabilidades de la próxima versión 4/);
   });
 
   it("renders scheduled version header, scheduledAccommodations What changed diff, and allows early ack of appliesFromScheduledVersion duties", async () => {
