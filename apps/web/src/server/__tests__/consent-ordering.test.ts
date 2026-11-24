@@ -2,9 +2,10 @@
  * COPPA consent ordering + honest method (marketing pack M06, 2026-09-18).
  *
  *  • Persisting the CHILD's baseline responses is covered child-data
- *    processing: without an active guardian consent the write is refused
- *    (409 COPPA_CONSENT_REQUIRED) — the flow collects consent BEFORE the
- *    child's activities, and the server enforces it whatever the client did.
+ *    processing. The legacy client-scored route is retired outright
+ *    (410 BASELINE_ROUTE_RETIRED, nothing persists); the server-scored
+ *    Discovery path collects consent BEFORE the child's activities, and the
+ *    BFF child-data gate enforces it whatever the client did.
  *  • The BFF child-data gate addresses the adaptive baseline start path the
  *    same way (the assessment service collects the answers).
  *  • The recorded method is HONEST: an on-screen guardian affirmation is
@@ -64,25 +65,28 @@ beforeAll(async () => {
 }, 120_000);
 
 describe("consent BEFORE the child's baseline responses", () => {
-  it("refuses to persist baseline responses without an active guardian consent (409)", async () => {
+  // The legacy client-scored route is RETIRED (410): a client score has no
+  // authenticated preparation cycle or server-scored run, so NOTHING persists
+  // through it — consented or not. The consent-before-child-data ordering now
+  // holds on the server-scored path, whose writes the BFF child-data gate
+  // below refuses without an active guardian consent.
+  it("refuses to persist baseline responses without an active guardian consent (410, route retired)", async () => {
     const res = await postBaseline("co-kid", { score: 3, total: 5, responses: [{ correct: true }] });
-    expect(res.status).toBe(409);
-    expect((await json(res)).error?.code).toBe("COPPA_CONSENT_REQUIRED");
+    expect(res.status).toBe(410);
+    expect((await json(res)).error?.code).toBe("BASELINE_ROUTE_RETIRED");
   });
 
-  it("names the next step on the refusal: record_consent, not retryable, for this learner", async () => {
-    // A client that only sees a 409 retries a write that cannot succeed until
-    // a guardian records consent; the typed action lets it open that step.
+  it("names the next step on the refusal: the server-scored Discovery assessment", async () => {
+    // A client that only sees the status would retry a write that can never
+    // succeed; the message names the path that replaced it.
     const res = await postBaseline("co-kid-unconsented", { score: 1, total: 2, responses: [] });
-    expect(res.status).toBe(409);
-    const error = (await json(res)).error;
-    expect(error?.code).toBe("COPPA_CONSENT_REQUIRED");
-    expect(error?.action).toBe("record_consent");
-    expect(error?.retryable).toBe(false);
-    expect(error?.learnerId).toBe("co-kid-unconsented");
+    expect(res.status).toBe(410);
+    const error = (await json(res)).error as { code?: string; message?: string } | undefined;
+    expect(error?.code).toBe("BASELINE_ROUTE_RETIRED");
+    expect(String(error?.message ?? "")).toMatch(/Discovery/);
   });
 
-  it("records the on-screen grant with its honest method + surface evidence, then the write proceeds", async () => {
+  it("records the on-screen grant with its honest method + surface evidence; the retired route still refuses", async () => {
     const granted = await postConsent({
       action: "grant",
       learnerId: "co-kid",
@@ -102,8 +106,10 @@ describe("consent BEFORE the child's baseline responses", () => {
     expect(rows[0].evidenceRef).toBe("web/onboarding/baseline-adaptive#guardian-consent");
     expect(rows[0].guardianId).toBe("co-parent");
 
+    // Consent opens the server-scored path — never the retired legacy route:
+    // a historic client score stays unwritable whatever the grant state.
     const res = await postBaseline("co-kid", { score: 3, total: 5, responses: [{ correct: true }] });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(410);
   });
 });
 

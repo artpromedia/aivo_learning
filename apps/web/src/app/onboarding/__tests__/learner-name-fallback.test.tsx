@@ -48,6 +48,23 @@ vi.mock("@/lib/api/onboarding-projection", () => ({
   getAdaptiveOnboardingProjection: vi.fn(async () => ({ status: "success", data: null })),
 }));
 vi.mock("@/components/brain-clone/BrainCloneWatch", () => ({ BrainCloneWatch: () => null }));
+// The brain-review page now opens through the generated-discovery review
+// gate; a learner with no discovery report ("not_started") falls through to
+// the legacy review this suite pins.
+vi.mock("@/components/discovery/player/service", () => {
+  const notStarted = async () => ({ status: "not_started" });
+  return {
+    browserDiscoveryClient: () => ({
+      state: notStarted,
+      start: notStarted,
+      answer: notStarted,
+      pause: notStarted,
+      report: notStarted,
+      approve: notStarted,
+      correct: notStarted,
+    }),
+  };
+});
 vi.mock("@/components/onboarding/BaselineResultCards", () => ({
   BaselineResultCards: ({ name }: { name: string }) => <div data-testid="baseline-cards-name">{name}</div>,
 }));

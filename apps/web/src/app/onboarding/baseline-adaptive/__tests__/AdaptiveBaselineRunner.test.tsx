@@ -32,6 +32,24 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("learnerId=lrn-1&name=Leo"),
 }));
 
+// The runner now opens through the generated-discovery gate; these suites pin
+// the legacy server-scored runner, so the discovery service reports the
+// legacy pathway (the fetch stubs below only know the baseline API).
+vi.mock("@/components/discovery/player/service", () => {
+  const legacy = async () => ({ status: "legacy" });
+  return {
+    browserDiscoveryClient: () => ({
+      state: legacy,
+      start: legacy,
+      answer: legacy,
+      pause: legacy,
+      report: legacy,
+      approve: legacy,
+      correct: legacy,
+    }),
+  };
+});
+
 import AdaptiveBaselineRunner from "../AdaptiveBaselineRunner";
 
 const flush = async () => {

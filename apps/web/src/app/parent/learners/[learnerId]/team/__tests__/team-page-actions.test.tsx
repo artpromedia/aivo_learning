@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 /**
- * Parent Team page: what Remind and Remove send, and what the page then
- * shows. The real API client and transport are driven; only `fetch` is
- * stubbed with family-svc's answers, so the requests asserted here are the
- * ones that leave the browser.
+ * Parent Team page after the adult-workspace migration: the page LISTS the
+ * team and hands member management (remove, reminders) to the adult
+ * workspace — it renders no inline Remind/Remove controls and sends no
+ * writes of its own. The real API client and transport are driven; only
+ * `fetch` is stubbed with family-svc's answers, so the requests asserted
+ * here are the ones that leave the browser.
  *
- * An invited co-parent ("Other parent or guardian") row is listed like every
- * other role. Remove used to go to an older collaboration route with the
- * row's role as `memberType`, which refused "parent" with 400, so the row
- * could never be removed. It now goes to the per-learner removal route, which
- * finds the member by id.
+ * History this file used to pin: Remove once went to an older collaboration
+ * route with the row's role as `memberType`, which refused "parent" with
+ * 400, so a co-parent row could never be removed; a later fix sent it to the
+ * per-learner removal route. Those actions now live in the adult workspace
+ * (`@aivo/adult-journeys`, reached through AdultWorkspaceEntry), whose flows
+ * carry their own coverage in packages/adult-journeys — what this page must
+ * keep doing is list every row and link to that workspace.
  */
 import * as React from "react";
 import { act } from "react";
@@ -39,7 +43,7 @@ interface Sent {
 }
 type Answer = (sent: Sent) => Response | undefined;
 
-/** family-svc as the page sees it: the member list, plus the writes under test. */
+/** family-svc as the page sees it: the member list, plus anything under test. */
 function stubFamilyService(writes: Answer): Sent[] {
   const sent: Sent[] = [];
   vi.stubGlobal(
@@ -81,13 +85,6 @@ async function renderPage() {
   return view;
 }
 const buttons = (root: ParentNode = document.body) => Array.from(root.querySelectorAll("button"));
-const byText = (text: string, root: ParentNode = document.body) =>
-  buttons(root).filter((b) => (b.textContent ?? "").trim() === text);
-async function click(el: HTMLElement | undefined) {
-  expect(el, "the control is rendered").toBeTruthy();
-  await act(async () => el!.click());
-  await settle();
-}
 /** The card of the member with this address. */
 function card(email: string): HTMLElement {
   const label = Array.from(view!.container.querySelectorAll("div")).find((d) => d.textContent === email);
@@ -96,86 +93,37 @@ function card(email: string): HTMLElement {
 }
 const writesOf = (sent: Sent[]) => sent.filter((c) => c.method !== "GET");
 
-describe("Team page, invited co-parent row", () => {
-  it("Remove goes to the per-learner removal route and the row shows as removed", async () => {
-    const sent = stubFamilyService((call) =>
-      call.method === "DELETE" && call.path === `${BFF}/api/learners/${LEARNER_ID}/team/members/${CO_PARENT}`
-        ? json(200, { status: "removed" })
-        : // What the older route answered for a co-parent row.
-          call.method === "DELETE"
-          ? json(400, { error: "memberType query param required (teacher|caregiver|therapist)" })
-          : undefined,
-    );
+describe("Team page after the adult-workspace migration", () => {
+  it("lists the invited co-parent row like every other role, with no inline member actions", async () => {
+    const sent = stubFamilyService(() => undefined);
     await renderPage();
 
-    await click(byText("Remove", card(CO_PARENT_EMAIL))[0]);
-    // The confirmation dialog's own Remove button.
-    const confirm = byText("Remove").find((b) => !view!.container.contains(b));
-    await click(confirm);
+    // Both parent rows render from the real member list.
+    const coParent = card(CO_PARENT_EMAIL);
+    expect(coParent.textContent).toContain(CO_PARENT_EMAIL);
+    expect(card("me@example.test").textContent).toContain("me@example.test");
 
-    expect(writesOf(sent)).toEqual([
-      { method: "DELETE", path: `${BFF}/api/learners/${LEARNER_ID}/team/members/${CO_PARENT}` },
-    ]);
-    expect(view!.container.querySelector('[role="alert"]')).toBeNull();
-    expect(card(CO_PARENT_EMAIL).textContent).toContain("Access removed");
-    expect(byText("Remove", card(CO_PARENT_EMAIL))).toHaveLength(0);
+    // Member management moved to the adult workspace: the rows carry no
+    // Remove/Remind controls, and rendering the page sends no writes.
+    expect(buttons(coParent)).toHaveLength(0);
+    expect(buttons(card("me@example.test"))).toHaveLength(0);
+    expect(writesOf(sent)).toEqual([]);
   });
 
-  it("Remind sends the row's role as the kind and shows the reminder as sent", async () => {
-    const sent = stubFamilyService((call) =>
-      call.method === "POST" && call.path === `${BFF}/api/family/collaboration/invites/parent/${CO_PARENT}/resend`
-        ? json(200, { success: true })
-        : undefined,
-    );
+  it("links to the adult workspace's team subview for this learner", async () => {
+    stubFamilyService(() => undefined);
     await renderPage();
 
-    await click(byText("Remind", card(CO_PARENT_EMAIL))[0]);
-
-    expect(writesOf(sent)).toEqual([
-      { method: "POST", path: `${BFF}/api/family/collaboration/invites/parent/${CO_PARENT}/resend` },
-    ]);
-    expect(view!.container.querySelector('[role="alert"]')).toBeNull();
-    expect(byText("Reminder sent", card(CO_PARENT_EMAIL))).toHaveLength(1);
+    const hrefs = Array.from(view!.container.querySelectorAll("a")).map((a) => a.getAttribute("href") ?? "");
+    const entry = hrefs.find((h) => h.startsWith("/adult-workspace?"));
+    expect(entry, "the workspace entry link is rendered").toBeTruthy();
+    const query = new URLSearchParams(entry!.split("?")[1]);
+    expect(query.get("screen")).toBe("AC1");
+    expect(query.get("learnerId")).toBe(LEARNER_ID);
+    expect(query.get("subview")).toBe("team");
   });
 
-  it.each([
-    ["failed", "Invite created, but the invitation email could not be sent because the messaging service is unreachable."],
-    ["not_sent", "provider_not_configured"],
-  ])("a reminder family-svc could not send (%s) is not shown as sent", async (status, reason) => {
-    stubFamilyService((call) =>
-      call.method === "POST" && call.path.endsWith("/resend")
-        ? json(200, { success: true, emailDelivery: { status, reason } })
-        : undefined,
-    );
-    await renderPage();
-
-    await click(byText("Remind", card(CO_PARENT_EMAIL))[0]);
-
-    expect(byText("Reminder sent", card(CO_PARENT_EMAIL))).toHaveLength(0);
-    const alert = view!.container.querySelector('[role="alert"]');
-    expect(alert?.textContent).toBe(
-      `Invitation to ${CO_PARENT_EMAIL} recorded, but the email could not be delivered. You can resend it.`,
-    );
-    // Still offered, so the parent can try again once email works.
-    const remind = byText("Remind", card(CO_PARENT_EMAIL))[0] as HTMLButtonElement;
-    expect(remind.disabled).toBe(false);
-  });
-
-  it.each(["sent", "queued", "pending"])("a reminder reported as %s is shown as sent", async (status) => {
-    stubFamilyService((call) =>
-      call.method === "POST" && call.path.endsWith("/resend")
-        ? json(200, { success: true, emailDelivery: { status } })
-        : undefined,
-    );
-    await renderPage();
-
-    await click(byText("Remind", card(CO_PARENT_EMAIL))[0]);
-
-    expect(byText("Reminder sent", card(CO_PARENT_EMAIL))).toHaveLength(1);
-    expect(view!.container.querySelector('[role="alert"]')).toBeNull();
-  });
-
-  it("offers neither action on the primary parent's own seat, which the service never removes", async () => {
+  it("offers no action on the primary parent's own seat, which the service never removes", async () => {
     stubFamilyService(() => undefined);
     await renderPage();
 
