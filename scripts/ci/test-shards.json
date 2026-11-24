@@ -130,6 +130,7 @@
         "@aivo/otel-bootstrap",
         "@aivo/overlay-kit",
         "@aivo/pedagogy",
+        "@aivo/prelearner",
         "@aivo/public-claims-contract",
         "@aivo/public-claims-registry",
         "@aivo/public-terminology",
