@@ -148,11 +148,13 @@ export interface LeveledCell {
    */
   instructionContract?: LessonInstructionContract | null;
   /**
-   * C9: the de-identified learner context (generation-learner-context/1)
+   * C9 / CR-E: the de-identified learner context (generation-learner-context/2)
    * the lesson is generated for: response method, reading load, supports,
-   * accommodations, a scenario theme and the learner's IEP goal LINKS. It
-   * carries no id and no goal text. Its fingerprint is part of the cache
-   * key, so a script written for one profile is never read for another.
+   * accommodations, a scenario theme, the learner's IEP goal links and the
+   * bounded, de-identified statements of the goals relevant to this lesson.
+   * It carries no id. It is sent to ai-svc and never logged or stored; its
+   * fingerprint is part of the cache key, so a script written for one
+   * profile or one set of goals is never read for another.
    * Absent for a program-authored cell (pre-generation, evals).
    */
   learnerContext?: GenerationLearnerContext | null;
@@ -381,13 +383,31 @@ function sortKeysDeep(value: unknown): unknown {
 }
 
 /**
+ * CR-E — the learner a cell is private to, as a digest, or null for a shared
+ * cell. A cell is private when its learner context says an IEP is in force.
+ * The digest is over the learner and tenant ids the cell already carries
+ * (`brainContext`); it is not reversible and is the only form in which they
+ * enter the key. A cell that names no learner is keyed on its context
+ * digest alone, as before.
+ */
+export function privateCellScope(cell: LeveledCell): string | null {
+  if (cell.learnerContext?.iep.state !== "in_force") return null;
+  const learner = typeof cell.brainContext?.learner_id === "string" && cell.brainContext.learner_id ? cell.brainContext.learner_id : null;
+  if (!learner) return null;
+  const tenant = typeof cell.brainContext?.tenant_id === "string" ? cell.brainContext.tenant_id : null;
+  return `sha256:${sha256Hex(stableStringify({ scope: "learner-private-cell/1", tenant, learner }))}`;
+}
+
+/**
  * R04 — the ONE grounding key the cross-learner cache binds to. It commits
  * to the immutable curriculum/objective/source bundle, the content-relevant
  * access fingerprint, the language pair, every version that changes the
  * words or their evaluation, and the authorization scope of the sources —
- * and to NOTHING that identifies a learner. Two learners whose contracts
- * share this bundle share the cell; a changed objective, curriculum
- * version, source digest, access need or language pair is a different cell.
+ * and to NOTHING readable that identifies a learner. Two learners whose
+ * contracts share this bundle share the cell; a changed objective,
+ * curriculum version, source digest, access need or language pair is a
+ * different cell. The one exception is deliberate (CR-E): a learner with an
+ * IEP in force has a cell of their own (`privateCellScope`, a digest).
  */
 export function scriptGroundingKey(cell: LeveledCell): string {
   const c = cell.instructionContract ?? null;
@@ -445,6 +465,12 @@ export function scriptGroundingKey(cell: LeveledCell): string {
     // context adds nothing the contract's access fingerprint does not
     // already bind (see learnerContextKeyPart).
     learnerContext: learnerContextKeyPart(cell.learnerContext, c !== null),
+    // CR-E: a learner with an IEP in force is keyed to a cell of their own.
+    // The lesson may have been written from that learner's goal statements,
+    // so it is never read back for another learner, even one whose context
+    // digest is equal. Present only for such a learner, so every other cell
+    // keeps its key and stays shared.
+    ...(privateCellScope(cell) ? { privateTo: privateCellScope(cell) } : {}),
     versions: {
       contract: c?.contractVersion ?? null,
       prompt: LESSON_PROMPT_VERSION,
@@ -717,6 +743,12 @@ function computeGroundingReceipt(
     // C9: the plan is recomputed from the cell on every serve, so a cached
     // lesson is held to the same template contract as a fresh one.
     activity: { plan: activityPlanForCell(cell), tutorSlug: cell.tutorSlug, skillCode: cell.skillCode, subject: cell.subject },
+    // CR-E: what this generation was told of the learner's IEP goals, so a
+    // lesson that quotes or reveals it is rejected (fresh or cached: a cell
+    // is keyed by the context digest, so the statements are the same).
+    learnerContextDisclosure: {
+      goalStatements: cell.learnerContext?.iep.state === "in_force" ? cell.learnerContext.iep.goalSummary.statements : [],
+    },
   });
   return buildGroundingReceipt({
     curriculumSource: curriculumVersionId,

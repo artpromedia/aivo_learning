@@ -1161,9 +1161,10 @@ Generate 5 practice problems as JSON:
         # learning-svc's real parser and serving gates (see that module).
         plan = activity_plan or default_activity_plan(grade_target, delivery_level)
         user_prompt_parts.append(build_lesson_shell_contract(plan))
-        # generation-learner-context/1: the governed, de-identified profile
-        # and IEP links the lesson is written for. Supports and context only;
-        # the objective stays the grade-target objective.
+        # generation-learner-context/2: the governed, de-identified profile,
+        # the IEP links and the bounded goal summary the lesson is written
+        # for. Supports and context only; the objective stays the
+        # grade-target objective. Never logged.
         if learner_context:
             user_prompt_parts.append(build_learner_profile_block(learner_context))
 

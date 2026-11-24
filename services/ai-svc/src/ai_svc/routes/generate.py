@@ -199,11 +199,12 @@ class ContentRequest(BaseModel):
     # fields, and the prompt would fall back to the default plan with no
     # error. A plan naming a template this build does not hold is refused.
     activity_plan: dict | None = None
-    # generation-learner-context/1: the governed, de-identified learner
+    # generation-learner-context/2: the governed, de-identified learner
     # profile a LESSON_SHELL lesson is written for (response method, reading
-    # load, supports, accommodations, a scenario theme and IEP goal LINKS —
-    # no learner id, no goal text). Must be declared, or pydantic drops it
-    # and the lesson is written for nobody in particular. Never logged.
+    # load, supports, accommodations, a scenario theme, IEP goal links and
+    # the bounded, de-identified statements of the goals relevant to the
+    # lesson — no learner id). Must be declared, or pydantic drops it and
+    # the lesson is written for nobody in particular. Never logged.
     learner_context: dict | None = None
     # aivo.lesson.v1 (content_type "LESSON_STUDIO_V1" only): the studio
     # format's public request envelope, exactly the JSON the model's user

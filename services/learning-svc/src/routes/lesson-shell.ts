@@ -3330,12 +3330,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // shed instructional prompts, never the approved access in force.
       if (adaptivePlan) adaptivePlan = { ...adaptivePlan, accessPlan: applyRequiredSupportFloor(adaptivePlan.accessPlan, earlySupports) };
       // C9: what a generated lesson is told about THIS learner
-      // (generation-learner-context/1): the governed profile outcome, the
+      // (generation-learner-context/2): the governed profile outcome, the
       // floored access plan, the active accommodations, the interest
-      // constraint engine's theme and the learner's IEP goal LINKS (never
-      // goal text). Built only from sources this prepare already governs:
-      // a withdrawn consent returned before this line. De-identified, sent
-      // to ai-svc only, never logged; the cache key carries its digest.
+      // constraint engine's theme, the learner's IEP goal links and (CR-E)
+      // the de-identified statement of the few goals relevant to the
+      // lesson. Built only from sources this prepare already governs: a
+      // withdrawn consent returned before this line. Sent to ai-svc only,
+      // never logged; the cache key carries its digest. The learner's name
+      // is passed for one use: removing it from goal statements.
       const generationLearnerContextFor = adaptivePlan
         ? createLearnerContextResolver(db, {
             tenantId,
@@ -3346,6 +3348,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
             activeAccommodations: governed.plannerInputs.activeAccommodations,
             resolveInterestTheme: () => resolveHomeworkInterestTheme({ tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
+            learnerNames: [learnerRow.name],
           })
         : null;
       // BX06: the planner's verdict on the class objective (bound / bridge /
